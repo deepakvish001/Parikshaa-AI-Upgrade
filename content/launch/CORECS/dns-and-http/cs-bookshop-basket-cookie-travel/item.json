@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-bookshop-basket-cookie-travel",
+  "version": 1,
+  "title": "Where a bookshop's basket cookie goes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-cn",
+  "topic": "dns-and-http",
+  "tags": {
+    "topics": [
+      "dns-and-http"
+    ],
+    "patterns": [
+      "cookie-scope"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A response from `https://shop.example.com/cart/view` contains:\n\n`Set-Cookie: basket=7; Domain=example.com; Path=/cart; Secure`\n\nThe browser accepts it. Which of these later requests, typed into the address bar before the cookie expires, carries `basket=7`?",
+  "options": [
+    "http://shop.example.com/cart/view",
+    "https://shop.example.com/cartoons",
+    "https://shop.example.org/cart/view",
+    "https://pay.example.com/cart/items"
+  ],
+  "correct": 3,
+  "explanation": "Three tests must all pass.\n\n1. **Domain**: `Domain=example.com` sends the cookie to example.com and every subdomain of it, so `pay.example.com` qualifies even though `shop` set it.\n2. **Path**: `/cart` matches `/cart` itself and anything under `/cart/`.\n3. **Secure**: only over HTTPS.\n\n`https://pay.example.com/cart/items` passes all three.\n\n`http://shop.example.com/cart/view` fails on Secure. `https://shop.example.com/cartoons` begins with the same letters, but path matching needs the next character after `/cart` to be a `/`, so it fails. `https://shop.example.org/cart/view` is a different domain altogether.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "forgot that Secure cookies are not sent over plain HTTP"
+    },
+    {
+      "option": 1,
+      "mistake": "matched the path as a plain text prefix"
+    },
+    {
+      "option": 2,
+      "mistake": "ignored that the domain must be example.com or below it"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nfrom http.cookiejar import domain_match\nfrom urllib.parse import urlsplit\ndef sent(url):\n    u = urlsplit(url)\n    path_ok = u.path == \"/cart\" or u.path.startswith(\"/cart/\")\n    return u.scheme == \"https\" and domain_match(u.hostname, \".example.com\") and path_ok\nurls = [\"https://pay.example.com/cart/items\", \"http://shop.example.com/cart/view\", \"https://shop.example.com/cartoons\", \"https://shop.example.org/cart/view\"]\nhit = [u for u in urls if sent(u)]\nassert len(hit) == 1\nprint(json.dumps({\"answer\": hit[0]}))\n",
+  "revision_card": {
+    "front": "What does Domain=example.com on a cookie do?",
+    "back": "It is sent to example.com and all its subdomains."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Bookshop ki basket cookie kahan jaati hai",
+      "stem": "`https://shop.example.com/cart/view` ke response me yeh hai:\n\n`Set-Cookie: basket=7; Domain=example.com; Path=/cart; Secure`\n\nBrowser ise maan leta hai. Cookie expire hone se pehle address bar me type ki gayi inme se kaunsi request `basket=7` le jaati hai?",
+      "options": [
+        "http://shop.example.com/cart/view",
+        "https://shop.example.com/cartoons",
+        "https://shop.example.org/cart/view",
+        "https://pay.example.com/cart/items"
+      ],
+      "explanation": "Teen test teeno pass hone chahiye.\n\n1. **Domain**: `Domain=example.com` cookie ko example.com aur uske har subdomain par bhejta hai, isliye `pay.example.com` chalega, bhale cookie `shop` ne set ki ho.\n2. **Path**: `/cart` khud `/cart` aur `/cart/` ke andar ki har cheez se match karta hai.\n3. **Secure**: sirf HTTPS par.\n\n`https://pay.example.com/cart/items` teeno pass karta hai.\n\n`http://shop.example.com/cart/view` Secure par fail hota hai. `https://shop.example.com/cartoons` unhi letters se shuru hota hai, par path match ke liye `/cart` ke baad agla character `/` hona chahiye, isliye fail. `https://shop.example.org/cart/view` bilkul alag domain hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "bhool gaye ki Secure cookie plain HTTP par nahi jaati"
+        },
+        {
+          "option": 1,
+          "mistake": "path ko sirf text prefix ki tarah match kiya"
+        },
+        {
+          "option": 2,
+          "mistake": "dhyan nahi diya ki domain example.com ya uske neeche hona chahiye"
+        }
+      ],
+      "revision_card": {
+        "front": "Cookie par Domain=example.com kya karta hai?",
+        "back": "Cookie example.com aur uske saare subdomains par jaati hai."
+      }
+    }
+  }
+}

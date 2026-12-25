@@ -1,0 +1,415 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-bus-ticket-text-check",
+  "version": 1,
+  "title": "Checking a bus ticket message",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "error-handling",
+      "json"
+    ],
+    "patterns": [
+      "input-validation",
+      "throw",
+      "json-parse"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of checking untrusted text and throwing a clear message.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Collections, iterators and errors",
+      "position": 205
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines follow, each one ticket text of at most 200 characters. A line is never empty.",
+  "output_format": "One line for every text: the returned object as JSON text, or `rejected: MESSAGE`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- every line has 1 to 200 characters\n- numbers in a valid fare are at most `100000` with at most two digits after the point",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-array-passes-as-object.js"
+      },
+      "expect": "WA",
+      "why": "typeof an array is \"object\", so an array is reported as a bad name."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-converts-strings.js"
+      },
+      "expect": "WA",
+      "why": "Number() accepts a seat or fare written as a string."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-infinity-fare.js"
+      },
+      "expect": "WA",
+      "why": "A very large literal such as 1e400 parses to Infinity and passes the fare test."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n{\"name\":\" Asha \",\"seat\":12,\"fare\":45,\"bus\":7}\n{\"name\":\"Ravi\",\"seat\":41,\"fare\":45}\n[1,2]\n{\"name\":\n",
+          "expected": "{\"name\":\"Asha\",\"seat\":12,\"fare\":45}\nrejected: bad seat\nrejected: not an object\nrejected: bad json\n",
+          "explanation": "The first ticket is fine: the name is trimmed and `bus` is left out. Seat 41 does not exist. An array is not an object, and the last text is cut off."
+        },
+        {
+          "input": "3\n{\"name\":\" \",\"seat\":0,\"fare\":0}\n{\"name\":\"Jo\",\"seat\":\"7\",\"fare\":10}\n{\"seat\":5,\"name\":\"Jo\",\"fare\":-2.5}\n",
+          "expected": "rejected: bad name\nrejected: bad seat\nrejected: bad fare\n",
+          "explanation": "The first line is wrong everywhere but the name is checked first. `\"7\"` is a string. The last fare is below zero."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\n",
+          "note": "smallest broken text"
+        },
+        {
+          "input": "1\n{}\n",
+          "note": "empty object"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n{\"name\":\"A\",\"seat\":1,\"fare\":1}\n{\"name\":\"A\",\"seat\":40,\"fare\":1}\n{\"name\":\"A\",\"seat\":0,\"fare\":1}\n{\"name\":\"A\",\"seat\":41,\"fare\":1}\n",
+          "note": "seat limits"
+        },
+        {
+          "input": "4\n{\"name\":\"A\",\"seat\":1,\"fare\":0.01}\n{\"name\":\"A\",\"seat\":1,\"fare\":0}\n{\"name\":\"A\",\"seat\":1,\"fare\":100000}\n{\"name\":\"A\",\"seat\":1,\"fare\":-0.0}\n",
+          "note": "fare limits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n{\"name\":\"A\",\"seat\":2,\"fare\":1e400}\n{\"name\":\"A\",\"seat\":1e400,\"fare\":5}\n{\"name\":\"A\",\"seat\":2,\"fare\":-1e400}\n",
+          "note": "huge literal becomes Infinity"
+        },
+        {
+          "input": "6\nnull\n[]\n\"hello\"\n17\ntrue\n[{\"name\":\"A\",\"seat\":1,\"fare\":1}]\n",
+          "note": "not objects"
+        },
+        {
+          "input": "3\n{\"name\":\"A\",\"seat\":\"3\",\"fare\":20}\n{\"name\":\"A\",\"seat\":3,\"fare\":\"20\"}\n{\"name\":\"A\",\"seat\":true,\"fare\":20}\n",
+          "note": "strings in place of numbers"
+        },
+        {
+          "input": "4\nNaN\nundefined\n{'name':'A'}\n{\"name\":\"A\",\"seat\":1,\"fare\":1,}\n",
+          "note": "words JSON does not know"
+        },
+        {
+          "input": "3\n{\"name\":\"A\",\"seat\":7.0,\"fare\":30.00}\n{\"name\":\"A\",\"seat\":4e1,\"fare\":1e2}\n{\"name\":\"A\",\"seat\":7.5,\"fare\":1}\n",
+          "note": "whole numbers written differently"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\noops\n7\n{\"name\":null,\"seat\":1,\"fare\":1}\n{\"name\":\"B\",\"seat\":null,\"fare\":1}\n{\"name\":\"B\",\"seat\":1,\"fare\":null}\n",
+          "note": "every line rejected, one per message"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          "name"
+        ],
+        [
+          3,
+          8,
+          "seat"
+        ],
+        [
+          4,
+          8,
+          "fare"
+        ],
+        [
+          5,
+          6,
+          "junk"
+        ],
+        [
+          6,
+          10,
+          "good"
+        ],
+        [
+          7,
+          9,
+          "mix"
+        ],
+        [
+          8,
+          5,
+          "seat"
+        ],
+        [
+          9,
+          12,
+          "fare"
+        ],
+        [
+          10,
+          7,
+          "junk"
+        ],
+        [
+          11,
+          10,
+          "name"
+        ],
+        [
+          12,
+          14,
+          "mix"
+        ],
+        [
+          13,
+          3,
+          "good"
+        ],
+        [
+          14,
+          9,
+          "fare"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "good"
+        ],
+        [
+          23,
+          2000,
+          "junk"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "seat"
+        ],
+        [
+          32,
+          2000,
+          "fare"
+        ],
+        [
+          33,
+          2000,
+          "name"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`JSON.parse` throws by itself on wrong text: catch that and throw your own message.",
+    "`typeof null` and `typeof []` are both `\"object\"`, so test for them separately.",
+    "`Number.isInteger` and `Number.isFinite` do not turn strings into numbers. Build a new object for the answer."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * L)",
+      "space": "O(L)",
+      "summary": "Search the text for the three fields by hand; spaces, quotes and broken brackets make this very fragile."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * L)",
+      "space": "O(L)",
+      "summary": "Parse inside try, then test the shape and each field in the stated order, throwing at the first failure."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What must you check after `JSON.parse` of text you do not trust?",
+    "back": "That it parsed, that it is a real object (not `null` or an array), and each field's type and range. Then build a new object with only those fields."
+  },
+  "related": [
+    "js-school-card-through-json",
+    "js-library-slip-stops-at-first-problem"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bus ticket message ki jaanch",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` lines, har ek ek ticket text, zyada se zyada 200 characters. Koi line khaali nahi.",
+      "output_format": "Har text ke liye ek line: returned object JSON text ke roop mein, ya `rejected: MESSAGE`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- har line mein 1 se 200 characters hote hain\n- valid fare ke numbers zyada se zyada `100000` hain, point ke baad zyada se zyada do digits",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek line hamesha hoti hai."
+      },
+      "hints": [
+        "Galat text par `JSON.parse` khud throw karta hai: use pakdo aur apna message throw karo.",
+        "`typeof null` aur `typeof []` dono `\"object\"` hain, isliye unhe alag se check karo.",
+        "`Number.isInteger` aur `Number.isFinite` strings ko numbers nahi banate. Answer ke liye naya object banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Text mein teeno fields haath se dhoondo; spaces, quotes aur toote brackets ise bahut nazuk banate hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "try ke andar parse karo, phir shape aur har field ko diye order mein check karo, pehli failure par throw karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla ticket sahi hai: name trim hota hai aur `bus` chhod diya jaata hai. Seat 41 hoti hi nahi. Array object nahi, aur aakhri text adhoora hai."
+            },
+            {
+              "explanation": "Pehli line har jagah galat hai par name pehle check hota hai. `\"7\"` string hai. Aakhri fare zero se kam hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Bharose ke bina wale text ko `JSON.parse` karne ke baad kya check karna hai?",
+        "back": "Parse hua ya nahi, asli object hai (`null` ya array nahi), aur har field ka type aur range. Phir sirf un fields ka naya object banao."
+      }
+    }
+  }
+}

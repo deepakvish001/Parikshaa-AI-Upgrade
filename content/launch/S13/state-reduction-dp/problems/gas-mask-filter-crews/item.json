@@ -1,0 +1,848 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "gas-mask-filter-crews",
+  "version": 1,
+  "title": "Crews with one filter set in a gassy tunnel",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "sliding-window"
+    ],
+    "patterns": [
+      "partition-dp",
+      "monotonic-deque",
+      "relaxed-state",
+      "few-distinct-values"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of crews that clear a gassy mine tunnel, with our own numbers and tests; partition DP over the few values of a suffix union is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hard DP",
+      "position": 302
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `k` and `setup`. The second line has `k + 1` integers `price[0], ..., price[k]`. The third line has `n` integers `gas[1], ..., gas[n]`.",
+  "output_format": "Print one integer: the smallest total cost.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ k ≤ 12`\n- `0 ≤ setup ≤ 10^9`\n- `0 ≤ price[0] ≤ price[1] ≤ ... ≤ price[k] ≤ 10^6`\n- `0 ≤ gas[i] < 2^k`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "setup",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "never decreasing"
+    },
+    {
+      "name": "gas",
+      "type": "int",
+      "min": 0,
+      "max": 4095,
+      "note": "below 2^k"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A single metre is one stretch: its cost is setup plus the price for its kinds of gas."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cut-only-at-new-gas.py"
+      },
+      "expect": "WA",
+      "why": "Starts a stretch only at a metre that holds a kind its neighbour before it does not; a cheap crew may also start right after a kind ends."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-longest-stretch-only.cpp"
+      },
+      "expect": "WA",
+      "why": "For each number of filters tries only the longest stretch, because the cost before it is smallest there; a shorter stretch can be cheaper."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cheaper-next-step.py"
+      },
+      "expect": "WA",
+      "why": "At each metre keeps the crew or hires a new one, whichever is cheaper at that moment."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-cost-in-int.java"
+      },
+      "expect": "WA",
+      "why": "Multiplies the price by the length in 32-bit numbers, which overflow for a long stretch."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-every-start.cpp"
+      },
+      "expect": "TLE",
+      "why": "Tries every start of the last stretch, about 5 billion steps for 100000 metres."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 3 5\n1 2 4 7\n1 1 3 4 4 0\n",
+          "expected": "28\n",
+          "explanation": "The first crew clears metres 1 to 3, where kinds 0 and 1 appear: 3 · 4 + 5 = 17. The second clears metres 4 to 6 with one filter: 3 · 2 + 5 = 11. Together 28. One crew for everything would cost 6 · 7 + 5 = 47."
+        },
+        {
+          "input": "4 1 10\n3 5\n0 1 0 1\n",
+          "expected": "30\n",
+          "explanation": "One crew with one filter costs 4 · 5 + 10 = 30. Every further crew adds 10, more than it can save."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 0\n0 0\n0\n",
+          "note": "one metre of clean air"
+        },
+        {
+          "input": "1 3 4\n1 2 3 9\n7\n",
+          "note": "one metre with every kind"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 2\n0 1 4\n1 2\n",
+          "note": "two metres: two crews are cheaper by one"
+        },
+        {
+          "input": "2 2 6\n0 1 4\n1 2\n",
+          "note": "two metres: one crew costs the same as two"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 2 3\n0 1 5\n3 1 1 1 0 0 0\n",
+          "note": "a new crew right after a kind ends"
+        },
+        {
+          "input": "5 3 0\n0 2 5 9\n7 0 3 4 0\n",
+          "note": "hiring is free: every metre alone"
+        },
+        {
+          "input": "6 3 4\n5 5 5 5\n1 2 4 1 2 4\n",
+          "note": "all prices are equal: one crew"
+        },
+        {
+          "input": "6 3 2\n1 1 1 8\n1 2 1 4 2 4\n",
+          "note": "more filters can cost the same as fewer"
+        },
+        {
+          "input": "8 2 3\n0 2 9\n2 2 1 1 1 0 0 0\n",
+          "note": "a stretch shorter than the longest one with the same mask is best"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2 0\n0 0 0\n3 0 1 2\n",
+          "note": "nothing costs anything"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          2,
+          "mix",
+          "tiny"
+        ],
+        [
+          2,
+          5,
+          2,
+          "single",
+          "free"
+        ],
+        [
+          3,
+          6,
+          3,
+          "mix",
+          "flat"
+        ],
+        [
+          4,
+          7,
+          3,
+          "blocks",
+          "tiny"
+        ],
+        [
+          5,
+          8,
+          3,
+          "falling",
+          "line"
+        ],
+        [
+          6,
+          8,
+          3,
+          "rising",
+          "line"
+        ],
+        [
+          7,
+          10,
+          4,
+          "nested",
+          "tiny"
+        ],
+        [
+          8,
+          10,
+          4,
+          "turns",
+          "line"
+        ],
+        [
+          9,
+          12,
+          4,
+          "rare",
+          "tiny"
+        ],
+        [
+          10,
+          12,
+          4,
+          "rare",
+          "steps"
+        ],
+        [
+          11,
+          12,
+          5,
+          "blocks",
+          "steps"
+        ],
+        [
+          12,
+          14,
+          3,
+          "mix",
+          "steps"
+        ],
+        [
+          13,
+          15,
+          2,
+          "turns",
+          "steps"
+        ],
+        [
+          14,
+          15,
+          5,
+          "nested",
+          "line"
+        ],
+        [
+          15,
+          18,
+          6,
+          "single",
+          "tiny"
+        ],
+        [
+          16,
+          20,
+          4,
+          "falling",
+          "steps"
+        ],
+        [
+          17,
+          20,
+          4,
+          "rising",
+          "steps"
+        ],
+        [
+          18,
+          22,
+          5,
+          "rare",
+          "line"
+        ],
+        [
+          19,
+          24,
+          3,
+          "blocks",
+          "line"
+        ],
+        [
+          20,
+          25,
+          12,
+          "mix",
+          "big"
+        ],
+        [
+          21,
+          28,
+          12,
+          "rare",
+          "line"
+        ],
+        [
+          22,
+          30,
+          6,
+          "nested",
+          "steps"
+        ],
+        [
+          23,
+          35,
+          7,
+          "blocks",
+          "steps"
+        ],
+        [
+          24,
+          40,
+          8,
+          "turns",
+          "steps"
+        ],
+        [
+          25,
+          45,
+          5,
+          "rare",
+          "steps"
+        ],
+        [
+          26,
+          50,
+          9,
+          "nested",
+          "line"
+        ],
+        [
+          27,
+          55,
+          4,
+          "blocks",
+          "line"
+        ],
+        [
+          28,
+          60,
+          6,
+          "falling",
+          "line"
+        ],
+        [
+          29,
+          60,
+          12,
+          "blocks",
+          "big"
+        ],
+        [
+          30,
+          60,
+          3,
+          "single",
+          "steps"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          12,
+          "mix",
+          "big"
+        ],
+        [
+          32,
+          100000,
+          12,
+          "blocks",
+          "line"
+        ],
+        [
+          33,
+          100000,
+          12,
+          "blocks",
+          "dear"
+        ],
+        [
+          34,
+          100000,
+          10,
+          "rare",
+          "steps"
+        ],
+        [
+          35,
+          100000,
+          12,
+          "nested",
+          "line"
+        ],
+        [
+          36,
+          100000,
+          7,
+          "single",
+          "line"
+        ],
+        [
+          37,
+          100000,
+          12,
+          "rare",
+          "big"
+        ],
+        [
+          38,
+          99999,
+          11,
+          "blocks",
+          "steps"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          12,
+          "clean",
+          "huge"
+        ],
+        [
+          42,
+          100000,
+          12,
+          "same",
+          "huge"
+        ],
+        [
+          43,
+          100000,
+          12,
+          "falling",
+          "dear"
+        ],
+        [
+          44,
+          100000,
+          12,
+          "rising",
+          "dear"
+        ],
+        [
+          45,
+          100000,
+          12,
+          "turns",
+          "dear"
+        ],
+        [
+          46,
+          100000,
+          12,
+          "turns",
+          "huge"
+        ],
+        [
+          47,
+          100000,
+          12,
+          "same",
+          "free"
+        ],
+        [
+          48,
+          100000,
+          12,
+          "nested",
+          "steps"
+        ],
+        [
+          49,
+          100000,
+          1,
+          "mix",
+          "line"
+        ],
+        [
+          50,
+          2000,
+          12,
+          "rare",
+          "dear"
+        ],
+        [
+          51,
+          1000,
+          12,
+          "falling",
+          "big"
+        ],
+        [
+          52,
+          1000,
+          6,
+          "blocks",
+          "line"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix the last metre of a stretch and move its first metre to the left. How many different filter counts can you meet?",
+    "A crew may also wear more filters than it needs, because that never makes the plan cheaper. So for a mask of f filters allow every start where at most f kinds appear.",
+    "For a fixed f, the earliest allowed start only moves right, and the cost of a start j is time[j] − price[f] · j plus something that does not depend on j. Keep the minimum of a moving window for each f."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "For every end metre try every start of the last stretch, collect its kinds of gas in a set and add the best cost before it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · k)",
+      "space": "O(n · k)",
+      "summary": "For each filter count f keep a deque of starts from which at most f kinds appear, ordered by cost[j] − price[f] · j. Extra filters never help, so this relaxed choice gives the true minimum."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "gas-mask-filter-crews-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The first three metres cost 7, 9 and 17. Metre 4 starts a new crew, and the costs go on with 24, 26 and 28.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "gas",
+          "cost",
+          "best",
+          "setup",
+          "left",
+          "recent"
+        ],
+        "steps": {
+          "close": {
+            "caption": "Metre {i} holds gas number {gas[i]}. The best last stretch gives {best} before its setup of {setup}, so cost[{i}] = {cost[i]}.",
+            "focus": {
+              "layer": "cost",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the smallest cost of all metres."
+        },
+        "view": [
+          {
+            "id": "gas",
+            "layer": "array",
+            "label": "the gas number of each metre (index 0 is not used)",
+            "value": "gas"
+          },
+          {
+            "id": "cost",
+            "layer": "array",
+            "label": "smallest cost of the first metres",
+            "value": "cost"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "best",
+              "setup"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A segment costs price[number of kinds in it] · length, price never falls. How do you avoid trying every start?",
+    "back": "Relax: allow a mask of f filters on every start with at most f kinds. Extra filters never help, so the minimum is unchanged. For each f the first allowed start only moves right: a monotonic deque of cost[j] − price[f]·j. O(n·k)."
+  },
+  "related": [
+    "cricket-circle-merge-gap-cost",
+    "dust-fall-mine-blasts",
+    "two-cages-short-runs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gas wali tunnel aur filter wali crews",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `k` aur `setup` hain. Doosri line me `k + 1` integers `price[0], ..., price[k]` hain. Teesri line me `n` integers `gas[1], ..., gas[n]` hain.",
+      "output_format": "Ek integer print karo: sabse kam total kharcha.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ k ≤ 12`\n- `0 ≤ setup ≤ 10^9`\n- `0 ≤ price[0] ≤ price[1] ≤ ... ≤ price[k] ≤ 10^6`\n- `0 ≤ gas[i] < 2^k`",
+      "statement_rules": {
+        "output_when_empty": "Ek hi metre ek stretch hai: kharcha setup aur uske gas kinds ka price hai."
+      },
+      "hints": [
+        "Stretch ka aakhri metre fix karo aur pehla metre left le jao. Filter count ki kitni alag values mil sakti hain?",
+        "Crew zaroorat se zyada filters bhi pehen sakti hai, kyunki isse plan kabhi sasta nahi hota. To f filters ke mask ke liye har wo shuruaat allow karo jahan zyada se zyada f kinds aate hain.",
+        "f fix ho to sabse pehli allowed shuruaat sirf right jaati hai, aur shuruaat j ka kharcha time[j] − price[f] · j plus aisi cheez hai jo j par depend nahi karti. Har f ke liye chalti window ka minimum rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har aakhri metre ke liye last stretch ki har shuruaat try karo, uske gas kinds ek set me jodo aur usse pehle ka best kharcha jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har filter count f ke liye un shuruaaton ki deque rakho jahan se zyada se zyada f kinds aate hain, cost[j] − price[f] · j ke order me. Extra filters kabhi faayda nahi dete, isliye ye dheeli choice sahi minimum deti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli crew metres 1 se 3 saaf karti hai, jahan kinds 0 aur 1 hain: 3 · 4 + 5 = 17. Doosri metres 4 se 6 ek filter se: 3 · 2 + 5 = 11. Kul 28. Sabke liye ek hi crew 6 · 7 + 5 = 47 leti."
+            },
+            {
+              "explanation": "Ek filter wali ek crew ka kharcha 4 · 5 + 10 = 30 hai. Har aur crew 10 badhati hai, jo uski bachat se zyada hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "gas-mask-filter-crews-run",
+          "alt": "Pehla sample. Pehle teen metres ka kharcha 7, 9 aur 17 hai. Metre 4 se nayi crew shuru hoti hai, aur kharcha 24, 26 aur 28 hota hai.",
+          "data": {
+            "steps": {
+              "close": {
+                "caption": "Metre {i} me gas number {gas[i]} hai. Sabse achha last stretch setup {setup} se pehle {best} deta hai, to cost[{i}] = {cost[i]}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: saare metres ka sabse kam kharcha."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Segment ka kharcha price[usme kinds ki ginti] · length hai, price kabhi ghatta nahi. Har shuruaat try karne se kaise bachoge?",
+        "back": "Dheela karo: f filters ka mask har us shuruaat par allow karo jahan zyada se zyada f kinds hain. Extra filters kabhi faayda nahi dete, to minimum wahi rehta hai. Har f ke liye pehli allowed shuruaat sirf right jaati hai: cost[j] − price[f]·j ki monotonic deque. O(n·k)."
+      }
+    }
+  }
+}

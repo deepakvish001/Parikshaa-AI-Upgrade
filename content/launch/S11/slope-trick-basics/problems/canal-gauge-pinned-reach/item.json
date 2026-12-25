@@ -1,0 +1,762 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "canal-gauge-pinned-reach",
+  "version": 1,
+  "title": "One gauge is fixed, what does levelling cost",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2150,
+  "tags": {
+    "topics": [
+      "heap",
+      "dynamic-programming",
+      "fenwick-tree"
+    ],
+    "patterns": [
+      "slope-trick",
+      "offline-queries",
+      "prefix-function"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of canal water levels with a gauge forced by an inspector, with our own numbers and tests; the classic idea of the least change to a non-decreasing sequence is used, asked for many forced positions.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP optimizations",
+      "position": 302
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. The second line has `h_1 ... h_n`. Each of the next `q` lines has `k x`.",
+  "output_format": "Print `q` lines, the answer of each plan in order.",
+  "constraints": "- `1 ≤ n, q ≤ 4·10^4`\n- `0 ≤ h_i, x_j ≤ 10^6`\n- `1 ≤ k_j ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "at most n"
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one plan, so at least one line is printed."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-move-the-pinned-reach.cpp"
+      },
+      "expect": "WA",
+      "why": "Levels the canal once without any pin and then only adds the change of the pinned reach, forgetting that its neighbours must move too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-limit-on-the-sides.py"
+      },
+      "expect": "WA",
+      "why": "Takes the best cost of each side as if the pinned level did not limit it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-totals-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the running cost and the answer pieces in 32-bit integers, which overflow on long falling canals."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-run-the-table-for-every-plan.py"
+      },
+      "expect": "TLE",
+      "why": "Runs the whole heap pass again for every plan, which is n times q work."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2\n4 2 6\n3 9\n3 6\n",
+          "expected": "5\n2\n",
+          "explanation": "Plan 1 fixes reach 3 at 9: the levels 3 3 9 cost 1 + 1 + 3 = 5. Plan 2 fixes reach 3 at 6, which it already reads: the levels 3 3 6 cost 2."
+        },
+        {
+          "input": "2 1\n1 8\n1 1\n",
+          "expected": "0\n",
+          "explanation": "The levels 1 and 8 already rise, and reach 1 already reads 1, so no work is needed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5\n1 5\n",
+          "note": "one reach, pinned where it is"
+        },
+        {
+          "input": "1 2\n5\n1 0\n1 1000000\n",
+          "note": "one reach, pinned far away"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\n3 3\n1 0\n2 0\n1 9\n2 9\n",
+          "note": "two reaches, both pins at both ends"
+        },
+        {
+          "input": "3 3\n0 1000000 0\n1 1000000\n2 0\n3 1000000\n",
+          "note": "pin equals the largest level"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 3\n1 2 3 4 5 6\n1 6\n6 0\n3 100\n",
+          "note": "the pin pushes a whole rising run"
+        },
+        {
+          "input": "6 4\n9 8 7 3 2 1\n1 9\n3 5\n4 5\n6 1\n",
+          "note": "the pin splits a falling run"
+        },
+        {
+          "input": "5 3\n4 4 4 4 4\n3 4\n3 3\n3 5\n",
+          "note": "equal levels"
+        },
+        {
+          "input": "4 4\n5 1 5 1\n2 3\n2 3\n2 3\n2 3\n",
+          "note": "repeated plans"
+        },
+        {
+          "input": "7 2\n1 50 1 1 1 1 2\n7 1\n2 1\n",
+          "note": "a high spike before the pin"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n1000000 1000000 0 0\n1 0\n4 1000000\n2 0\n3 1000000\n",
+          "note": "the largest work on a short canal"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          3,
+          "random",
+          6
+        ],
+        [
+          2,
+          3,
+          4,
+          "random",
+          8
+        ],
+        [
+          3,
+          4,
+          5,
+          "rising",
+          8
+        ],
+        [
+          4,
+          4,
+          6,
+          "falling",
+          8
+        ],
+        [
+          5,
+          5,
+          6,
+          "zigzag",
+          7
+        ],
+        [
+          6,
+          6,
+          8,
+          "random",
+          4
+        ],
+        [
+          7,
+          6,
+          8,
+          "equal",
+          9
+        ],
+        [
+          8,
+          7,
+          8,
+          "two",
+          9
+        ],
+        [
+          9,
+          7,
+          9,
+          "cliff",
+          9
+        ],
+        [
+          10,
+          8,
+          9,
+          "random",
+          9
+        ],
+        [
+          11,
+          8,
+          10,
+          "falling",
+          3
+        ],
+        [
+          12,
+          8,
+          8,
+          "other",
+          9
+        ],
+        [
+          13,
+          2,
+          10,
+          "random",
+          9
+        ],
+        [
+          14,
+          9,
+          9,
+          "random",
+          2
+        ],
+        [
+          15,
+          10,
+          10,
+          "random",
+          9
+        ],
+        [
+          16,
+          10,
+          8,
+          "zigzag",
+          3
+        ],
+        [
+          17,
+          12,
+          8,
+          "two",
+          5
+        ],
+        [
+          18,
+          12,
+          10,
+          "rising",
+          4
+        ],
+        [
+          19,
+          15,
+          8,
+          "random",
+          9
+        ],
+        [
+          20,
+          15,
+          10,
+          "falling",
+          9
+        ],
+        [
+          21,
+          20,
+          10,
+          "random",
+          9
+        ],
+        [
+          22,
+          25,
+          8,
+          "random",
+          7
+        ],
+        [
+          23,
+          30,
+          10,
+          "random",
+          3
+        ],
+        [
+          24,
+          9,
+          9,
+          "equal",
+          5
+        ],
+        [
+          25,
+          11,
+          9,
+          "cliff",
+          4
+        ],
+        [
+          26,
+          14,
+          8,
+          "other",
+          6
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          40000,
+          "random",
+          1000000
+        ],
+        [
+          32,
+          40000,
+          40000,
+          "random",
+          100
+        ],
+        [
+          33,
+          40000,
+          40000,
+          "two",
+          1000000
+        ],
+        [
+          34,
+          40000,
+          40000,
+          "other",
+          1000000
+        ],
+        [
+          35,
+          30000,
+          40000,
+          "random",
+          1000000
+        ],
+        [
+          36,
+          40000,
+          30000,
+          "rising",
+          1000000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40000,
+          40000,
+          "falling",
+          1000000
+        ],
+        [
+          42,
+          40000,
+          40000,
+          "zigzag",
+          1000000
+        ],
+        [
+          43,
+          40000,
+          40000,
+          "cliff",
+          1000000
+        ],
+        [
+          44,
+          40000,
+          40000,
+          "rising",
+          1000000
+        ],
+        [
+          45,
+          40000,
+          40000,
+          "equal",
+          1000000
+        ],
+        [
+          46,
+          40000,
+          40000,
+          "random",
+          1000000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Once reach k is fixed at x, the reaches before it and after it no longer depend on each other. What limit does each side have?",
+    "You need the cheapest cost of the first k - 1 reaches with all levels at most x, for every x. A max-heap of slope points already holds that whole function, not just its minimum.",
+    "The function is best + sum of (b - x) over heap points b above x. Sweep k and keep the heap in a Fenwick tree to read that sum. Do the same from the other end by reversing and negating."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n · D), D is the number of different levels",
+      "space": "O(D)",
+      "summary": "For every plan run a table over reaches and levels, allowing only level x at reach k."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n + q)",
+      "summary": "Sweep the reaches once with a max-heap of slope points, mirrored in a Fenwick tree, and read the prefix cost at x for each plan. Reverse and negate the array for the suffix, then add the three parts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "canal-gauge-pinned-reach-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The pass keeps a heap of slope points and reads the cost of the part before each pinned reach, then does the same on the mirrored canal.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "values",
+          "x",
+          "best",
+          "heap",
+          "out",
+          "plan",
+          "v"
+        ],
+        "steps": {
+          "read": {
+            "caption": "A plan pins x = {x} here: the earlier part costs {out[plan]}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'best'"
+            }
+          },
+          "trim": {
+            "caption": "Add level {v} and take out the highest point, to be paid down to {v}.",
+            "focus": {
+              "layer": "heap",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: one line for each plan."
+        },
+        "view": [
+          {
+            "id": "values",
+            "layer": "array",
+            "label": "levels of this pass",
+            "value": "values"
+          },
+          {
+            "id": "heap",
+            "layer": "array",
+            "label": "slope points, stored negated",
+            "value": "heap"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Reach k is forced to level x in a non-decreasing fit. How do you answer many such plans?",
+    "back": "cost = pre_k(x) + |h_k - x| + suf_k(x). The slope-trick heap holds the whole prefix function: best + sum(b - x) over points above x. Fenwick offline, mirror for the suffix."
+  },
+  "related": [
+    "bank-flow-window-median",
+    "haveli-roof-rainwater",
+    "terrace-plots-fill-or-cut"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek gauge fix hai, levelling ka kharch kitna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Doosri line me `h_1 ... h_n`. Agli `q` lines me se har ek me `k x` hai.",
+      "output_format": "`q` lines print karo, har plan ka jawab usi order me.",
+      "constraints": "- `1 ≤ n, q ≤ 4·10^4`\n- `0 ≤ h_i, x_j ≤ 10^6`\n- `1 ≤ k_j ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek plan hota hai, to kam se kam ek line print hoti hai."
+      },
+      "hints": [
+        "Jab reach k level x par fix ho gayi, to uske pehle aur baad wale reaches ek doosre par depend nahi karte. Har taraf kya limit hai?",
+        "Tumhe pehle k - 1 reaches ka sabse sasta kharch chahiye jab sab levels x se zyada na hon, har x ke liye. Slope points ka max-heap poora function rakhta hai, sirf minimum nahi.",
+        "Function hai best + x se upar wale heap points b ka (b - x) ka jod. k par sweep karo aur heap ko Fenwick tree me bhi rakho taaki ye jod nikle. Doosri taraf se reverse aur negate karke yahi karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har plan ke liye reaches aur levels par table chalao, aur reach k par sirf level x allow karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Max-heap ke slope points ko Fenwick tree me bhi rakhkar ek sweep karo aur har plan ke liye x par prefix kharch padho. Suffix ke liye array reverse aur negate karo, phir teeno hisse jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Plan 1 reach 3 ko 9 par fix karta hai: levels 3 3 9 me 1 + 1 + 3 = 5 lagta hai. Plan 2 reach 3 ko 6 par fix karta hai, jo wo pehle se hai: levels 3 3 6 ka kharch 2 hai."
+            },
+            {
+              "explanation": "Levels 1 aur 8 pehle se badh rahe hain aur reach 1 par pehle se 1 hai, to koi kaam nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "canal-gauge-pinned-reach-run",
+          "alt": "Pehla sample. Pass slope points ka heap rakhta hai aur har fix reach se pehle wale hisse ka kharch padhta hai, phir ulti canal par yahi karta hai.",
+          "data": {
+            "steps": {
+              "read": {
+                "caption": "Ek plan yahan x = {x} fix karta hai: pehle wale hisse ka kharch {out[plan]} hai."
+              },
+              "trim": {
+                "caption": "Level {v} jodo aur sabse upar wala point nikaalo, use {v} tak laane ka kharch do."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har plan ki ek line."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Non-decreasing fit me reach k ko level x par force kiya. Aise bahut plans ka jawab kaise doge?",
+        "back": "cost = pre_k(x) + |h_k - x| + suf_k(x). Slope-trick heap poora prefix function rakhta hai: best + x se upar points ka (b - x). Offline Fenwick, suffix ke liye mirror."
+      }
+    }
+  }
+}

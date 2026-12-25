@@ -1,0 +1,422 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-attendance-register-clean-lines",
+  "version": 1,
+  "title": "Clean the attendance file",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "grep",
+      "regex"
+    ],
+    "patterns": [
+      "inverted-match",
+      "anchors"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of dropping blank and comment lines from a file.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "grep, sed and awk",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The lines of the file, at least one.",
+  "output_format": "The real lines, one by one, or `EMPTY` (printed by the program) when there is none.",
+  "constraints": "- `1 ≤ number of lines ≤ 3000`\n- `0 ≤ length of a line ≤ 80`",
+  "constraints_structured": [
+    {
+      "name": "text",
+      "type": "string",
+      "min": 0,
+      "max": 80
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no line is real, the output is EMPTY."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-any-hash.sh"
+      },
+      "expect": "WA",
+      "why": "Removes every line that has a # anywhere, so real lines like \"Roll #7\" are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-no-blank-skip.sh"
+      },
+      "expect": "WA",
+      "why": "Looks for # or the end only at the very first position, so indented notes and space-only lines stay."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-spaces-only-stay.sh"
+      },
+      "expect": "WA",
+      "why": "Treats only truly empty lines as blank, so a line of spaces stays."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-spaces-not-tabs.sh"
+      },
+      "expect": "WA",
+      "why": "Skips only spaces before the note mark, so lines that begin with a tab stay."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "# class 7B\nAsha present\n\nRavi absent\n",
+          "expected": "Asha present\nRavi absent\n",
+          "explanation": "The note and the empty line are dropped."
+        },
+        {
+          "input": "   # check bus list\nRoll #7 present\n    \n  Meena late # rain\n",
+          "expected": "Roll #7 present\n  Meena late # rain\n",
+          "explanation": "The indented note and the line of spaces go; a # in the middle keeps the line, spaces and all."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "Kabir present\n",
+          "note": "one real line"
+        },
+        {
+          "input": "# sunday\n",
+          "note": "one note line"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "#\na\n",
+          "note": "a note mark alone and a letter alone"
+        },
+        {
+          "input": "Sonu present on time today and also yesterday and the day before that as well ok\n#Sonu present on time today and also yesterday and the day before that as well\n",
+          "note": "long lines"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "\t# picnic\n\t\nTara present\n",
+          "note": "tabs before a note and a tab only line"
+        },
+        {
+          "input": "   one\n\ttwo\n",
+          "note": "every line indented real"
+        },
+        {
+          "input": "Roll#3 present\n#Roll 3\n",
+          "note": "hash right after a word"
+        },
+        {
+          "input": "\nAsha\n\n\nRavi\n",
+          "note": "blank lines in the middle and at the start"
+        },
+        {
+          "input": "## week one\na ## b\n",
+          "note": "note marks twice"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "# a\n   # b\n\t#c\n\n# d\n",
+          "note": "nothing is real"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "mix",
+          3
+        ],
+        [
+          2,
+          "mix",
+          5
+        ],
+        [
+          3,
+          "mix",
+          8
+        ],
+        [
+          4,
+          "junk",
+          4
+        ],
+        [
+          5,
+          "real",
+          4
+        ],
+        [
+          6,
+          "mix",
+          2
+        ],
+        [
+          7,
+          "mix",
+          10
+        ],
+        [
+          8,
+          "junk",
+          1
+        ],
+        [
+          9,
+          "real",
+          1
+        ],
+        [
+          10,
+          "mix",
+          12
+        ],
+        [
+          11,
+          "mix",
+          15
+        ],
+        [
+          12,
+          "mix",
+          6
+        ],
+        [
+          13,
+          "mix",
+          7
+        ],
+        [
+          14,
+          "mix",
+          20
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          15,
+          "mix",
+          2000
+        ],
+        [
+          16,
+          "mix",
+          3000
+        ],
+        [
+          17,
+          "real",
+          2500
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          18,
+          "junk",
+          3000
+        ],
+        [
+          19,
+          "mix",
+          2800
+        ],
+        [
+          20,
+          "mix",
+          1000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "It is easier to describe the lines to throw away than the lines to keep.",
+    "One `grep` flag prints the lines that do **not** match the pattern.",
+    "The pattern: start of line, any number of blanks, then either `#` or the end of line."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L)",
+      "space": "O(1)",
+      "summary": "Loop over the file in bash, strip the blanks of each line and test its first character; slow and fiddly."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L)",
+      "space": "O(1)",
+      "summary": "One inverted grep with an anchored extended pattern removes blank and note lines together."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you drop blank lines and `#` notes, keeping a `#` inside a line?",
+    "back": "`grep -v -E '^[[:space:]]*(#|$)'`. `-v` keeps the lines that do not match. `^` pins the match to the start, `[[:space:]]*` skips blanks, `(#|$)` means a `#` or the end."
+  },
+  "related": [
+    "sh-notice-board-word-lines",
+    "sh-chat-library-code-finder"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Attendance file saaf karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "File ki lines, kam se kam ek.",
+      "output_format": "Real lines ek ek karke, ya `EMPTY` (program khud print karta hai) jab koi na ho.",
+      "constraints": "- `1 ≤ number of lines ≤ 3000`\n- `0 ≤ length of a line ≤ 80`",
+      "statement_rules": {
+        "output_when_empty": "Jab koi line real na ho to output EMPTY hota hai."
+      },
+      "hints": [
+        "Rakhne wali lines batane se aasaan hai phenkne wali lines batana.",
+        "`grep` ka ek flag wo lines print karta hai jo pattern se match **nahi** karti.",
+        "Pattern: line ki shuruaat, kitne bhi blanks, phir ya `#` ya line ka end."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bash mein file par loop chalao, har line ke blanks hatao aur pehla character check karo; dheema aur jhanjhat wala."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek ulta grep, anchored extended pattern ke saath, khaali aur note wali lines ek saath hata deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Note aur khaali line hata di jaati hai."
+            },
+            {
+              "explanation": "Indented note aur sirf spaces wali line jaati hai; beech ka # line ko rehne deta hai, spaces samet."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Khaali lines aur `#` notes kaise hatayein, aur line ke andar wala `#` bachaayein?",
+        "back": "`grep -v -E '^[[:space:]]*(#|$)'`. `-v` match na karne wali lines rakhta hai. `^` match ko shuru se baandhta hai, `[[:space:]]*` blanks chhodta hai, `(#|$)` matlab `#` ya end."
+      }
+    }
+  }
+}

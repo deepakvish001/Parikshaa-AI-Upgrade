@@ -1,3 +1,4 @@
+# Modes also: short = one drum less than a full prefix of needs; zero = no water.
 import random
 import sys
 
@@ -49,5 +50,9 @@ if mode == "all":
     print(total + rng.randint(0, 5))
 elif mode == "exact":
     print(sum(order[:rng.randint(1, n)]))
+elif mode == "short":
+    print(sum(order[:rng.randint(n // 2, n)]) - 1)
+elif mode == "zero":
+    print(0)
 else:
     print(rng.randint(0, total))

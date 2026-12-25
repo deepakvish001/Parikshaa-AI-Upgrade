@@ -1,0 +1,930 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "only-the-largest-guard-fees-are-billed",
+  "version": 1,
+  "title": "Only the largest guard fees are billed",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2390,
+  "tags": {
+    "topics": [
+      "graphs",
+      "max-flow",
+      "min-cut"
+    ],
+    "patterns": [
+      "top-k-as-threshold",
+      "parametric-capacities",
+      "incremental-flow"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of roads closed for one night with our own numbers and tests; writing the sum of the k largest values as a minimum over a threshold is a classic idea, here put inside a minimum cut.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs, flows and strings",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `m` and `k`. Each of the next `m` lines has four integers `u v c p`: a one-way road from junction `u` to junction `v`, its barricade cost and its guard fee. Two junctions may have several roads between them.",
+  "output_format": "Print one integer: the smallest total.",
+  "constraints": "- `2 ≤ n ≤ 100`\n- `0 ≤ m ≤ 500`\n- `1 ≤ k ≤ 500`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `0 ≤ c, p ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 100
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 500
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no road, or with no route from junction 1 to junction n, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-threshold-zero.py"
+      },
+      "expect": "WA",
+      "why": "Tries only the given fees as x. When fewer than k roads are closed, x = 0 is the only threshold that gives the real bill."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-binary-search-for-the-valley.py"
+      },
+      "expect": "WA",
+      "why": "Believes that the total first falls and then rises as x grows, and searches for the one valley. The minimum over the cuts can have several valleys."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repairs-the-threshold-until-it-settles.py"
+      },
+      "expect": "WA",
+      "why": "Starts with all fees billed, reads the k-th largest fee of the cut, cuts again with that threshold and stops when nothing changes. This settles in a local best."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-flow-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the flow in an int, but the capacities of several roads together pass 2^31 - 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-every-whole-threshold.cpp"
+      },
+      "expect": "TLE",
+      "why": "Tries every whole number x from the largest fee down to 0, which is up to 10^9 thresholds."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 4 1\n1 2 4 9\n1 3 3 8\n2 4 6 2\n3 4 5 3\n",
+          "expected": "14\n",
+          "explanation": "Closing the two roads into junction 4 costs 6 + 5 for barricades. Only the larger fee, 3, is billed. The total is 14. The two roads out of junction 1 have cheaper barricades, 4 + 3, but then the fee 9 is billed, and the total is 16."
+        },
+        {
+          "input": "3 4 2\n1 2 1 6\n1 2 1 6\n1 2 1 6\n2 3 20 4\n",
+          "expected": "15\n",
+          "explanation": "Closing the three roads from 1 to 2 costs 3 for barricades, and two of the three fees are billed: 3 + 12 = 15. Closing the last road costs 20 + 4 = 24."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 0 1\n",
+          "note": "no road at all"
+        },
+        {
+          "input": "2 1 1\n1 2 5 7\n",
+          "note": "one road"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 3\n2 1 5 7\n",
+          "note": "the only road goes the wrong way"
+        },
+        {
+          "input": "3 2 500\n1 2 4 4\n2 3 1 6\n",
+          "note": "k is far larger than the number of roads"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 2\n1 2 9 9\n1 2 9 9\n2 3 1 8\n",
+          "note": "fewer than k roads are closed, so every fee is billed"
+        },
+        {
+          "input": "4 4 1\n1 2 4 0\n1 3 3 0\n2 4 6 0\n3 4 1 0\n",
+          "note": "all fees are zero"
+        },
+        {
+          "input": "4 5 2\n1 2 0 5\n1 2 0 5\n1 2 0 5\n2 3 0 12\n3 4 0 9\n",
+          "note": "free barricades, only fees count"
+        },
+        {
+          "input": "4 5 1\n1 2 9 9\n2 3 1 1\n3 2 50 50\n3 4 9 9\n1 3 1 1\n",
+          "note": "a road that goes back over the cut is not closed"
+        },
+        {
+          "input": "4 7 1\n1 2 0 30\n2 3 9 9\n2 3 9 9\n3 4 7 6\n3 4 7 6\n3 4 7 6\n2 4 0 1\n",
+          "note": "two valleys: many cheap fees, or one large fee"
+        },
+        {
+          "input": "3 5 2\n1 2 1 4\n1 2 1 4\n1 2 1 4\n2 3 5 4\n2 3 5 4\n",
+          "note": "the same fee on every road"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4 3\n1 2 1000000000 1000000000\n1 2 1000000000 1000000000\n1 2 1000000000 1000000000\n1 2 1000000000 1000000000\n",
+          "note": "the total passes 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          6,
+          1,
+          9,
+          9,
+          "random"
+        ],
+        [
+          2,
+          5,
+          9,
+          2,
+          9,
+          9,
+          "random"
+        ],
+        [
+          3,
+          6,
+          14,
+          1,
+          5,
+          9,
+          "random"
+        ],
+        [
+          4,
+          7,
+          18,
+          3,
+          9,
+          20,
+          "random"
+        ],
+        [
+          5,
+          8,
+          24,
+          2,
+          20,
+          20,
+          "random"
+        ],
+        [
+          6,
+          6,
+          12,
+          1,
+          9,
+          30,
+          "forward"
+        ],
+        [
+          7,
+          8,
+          20,
+          2,
+          9,
+          30,
+          "forward"
+        ],
+        [
+          8,
+          9,
+          24,
+          3,
+          9,
+          40,
+          "forward"
+        ],
+        [
+          9,
+          10,
+          30,
+          1,
+          10,
+          50,
+          "forward"
+        ],
+        [
+          10,
+          8,
+          18,
+          1,
+          9,
+          30,
+          "layers"
+        ],
+        [
+          11,
+          9,
+          24,
+          2,
+          9,
+          30,
+          "layers"
+        ],
+        [
+          12,
+          10,
+          30,
+          3,
+          9,
+          40,
+          "layers"
+        ],
+        [
+          13,
+          5,
+          12,
+          1,
+          12,
+          40,
+          "stages"
+        ],
+        [
+          14,
+          6,
+          16,
+          2,
+          12,
+          40,
+          "stages"
+        ],
+        [
+          15,
+          8,
+          24,
+          2,
+          20,
+          60,
+          "stages"
+        ],
+        [
+          16,
+          9,
+          30,
+          3,
+          20,
+          60,
+          "stages"
+        ],
+        [
+          17,
+          10,
+          40,
+          1,
+          30,
+          90,
+          "stages"
+        ],
+        [
+          18,
+          5,
+          10,
+          1,
+          12,
+          24,
+          "valleys"
+        ],
+        [
+          19,
+          6,
+          15,
+          2,
+          24,
+          60,
+          "valleys"
+        ],
+        [
+          20,
+          7,
+          21,
+          3,
+          30,
+          60,
+          "valleys"
+        ],
+        [
+          21,
+          8,
+          28,
+          2,
+          60,
+          120,
+          "valleys"
+        ],
+        [
+          22,
+          8,
+          20,
+          2,
+          3,
+          3,
+          "same"
+        ],
+        [
+          23,
+          7,
+          14,
+          5,
+          2,
+          7,
+          "same"
+        ],
+        [
+          24,
+          8,
+          16,
+          2,
+          9,
+          9,
+          "blocked"
+        ],
+        [
+          25,
+          9,
+          24,
+          2,
+          9,
+          30,
+          "wide"
+        ],
+        [
+          26,
+          10,
+          30,
+          4,
+          9,
+          30,
+          "wide"
+        ],
+        [
+          27,
+          9,
+          30,
+          20,
+          9,
+          9,
+          "forward"
+        ],
+        [
+          28,
+          10,
+          36,
+          2,
+          0,
+          9,
+          "layers"
+        ],
+        [
+          29,
+          10,
+          24,
+          5,
+          40,
+          100,
+          "stages"
+        ],
+        [
+          30,
+          9,
+          36,
+          4,
+          50,
+          200,
+          "valleys"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100,
+          500,
+          5,
+          1000000000,
+          1000000000,
+          "random"
+        ],
+        [
+          42,
+          100,
+          500,
+          3,
+          1000000000,
+          1000000000,
+          "forward"
+        ],
+        [
+          43,
+          100,
+          500,
+          6,
+          1000000000,
+          1000000000,
+          "layers"
+        ],
+        [
+          44,
+          100,
+          500,
+          2,
+          1000000000,
+          1000000000,
+          "stages"
+        ],
+        [
+          45,
+          30,
+          435,
+          4,
+          1000000000,
+          1000000000,
+          "valleys"
+        ],
+        [
+          46,
+          100,
+          500,
+          40,
+          1000000000,
+          1000000000,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          100,
+          500,
+          1,
+          1000000000,
+          1000000000,
+          "stages"
+        ],
+        [
+          52,
+          60,
+          500,
+          3,
+          300000000,
+          1000000000,
+          "stages"
+        ],
+        [
+          53,
+          31,
+          470,
+          7,
+          1000000000,
+          1000000000,
+          "valleys"
+        ],
+        [
+          54,
+          31,
+          470,
+          2,
+          700000000,
+          1000000000,
+          "valleys"
+        ],
+        [
+          55,
+          100,
+          500,
+          500,
+          1000000000,
+          1000000000,
+          "layers"
+        ],
+        [
+          56,
+          12,
+          500,
+          20,
+          1000000000,
+          1000000000,
+          "layers"
+        ],
+        [
+          57,
+          100,
+          500,
+          10,
+          100000000,
+          1000000000,
+          "forward"
+        ],
+        [
+          58,
+          20,
+          500,
+          12,
+          100000000,
+          1000000000,
+          "forward"
+        ],
+        [
+          59,
+          100,
+          498,
+          80,
+          1000,
+          1000000000,
+          "wide"
+        ],
+        [
+          60,
+          3,
+          500,
+          100,
+          1000000000,
+          1000000000,
+          "forward"
+        ],
+        [
+          61,
+          100,
+          500,
+          4,
+          1000000000,
+          1000000000,
+          "blocked"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix a number x. Bill x for each of the k guards, and for every closed road also the part of its fee above x. Can this bill be smaller than the real one?",
+    "The new bill is never smaller, and for one good x it is equal. So the answer is a minimum over the roads and over x together.",
+    "For a fixed x every closed road has its own price c + max(p - x, 0), which is a plain minimum cut. Only 0 and the given fees are needed as x."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · m log m)",
+      "space": "O(m)",
+      "summary": "Try every set of junctions that stay on the stadium's side, close the roads that leave the set, sort their fees and bill the k largest."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m · F), F is the time to repair the flow after one change of x",
+      "space": "O(n + m)",
+      "summary": "For x going down over the fees and 0, take capacities c + max(p - x, 0), keep the flow found so far and add to it. The answer is the smallest k · x + flow."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "only-the-largest-guard-fees-ar-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The thresholds 9, 8, 3, 2 and 0 give the totals 16, 16, 14, 14 and 16. The answer is 14.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "spot",
+          "x",
+          "k",
+          "sent",
+          "total",
+          "best",
+          "marks"
+        ],
+        "steps": {
+          "mark": {
+            "caption": "Threshold {x}: the flow is {sent}, so the total is {k} · {x} + {sent} = {total}. The best so far is {best}.",
+            "focus": {
+              "layer": "marks",
+              "at": "spot"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the smallest total over all thresholds."
+        },
+        "view": [
+          {
+            "id": "marks",
+            "layer": "array",
+            "label": "the thresholds, largest first",
+            "value": "marks"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "sent",
+              "total",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A cut pays for all its edges, plus an extra fee only for the k largest fees in it. How do you still use a minimum cut?",
+    "back": "The sum of the k largest fees is the minimum over x of k·x + sum of max(p - x, 0). So the answer is the minimum over x in {0, all p} of k·x + mincut(c + max(p - x, 0)). Go down in x: capacities only grow, so keep the flow."
+  },
+  "related": [
+    "one-toll-on-every-route",
+    "best-plan-if-this-station-must-open",
+    "cheapest-pass-within-ride-limit"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sirf sabse badi guard fees ka bill",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `m` aur `k` hain. Agli `m` lines me se har ek me chaar integers `u v c p` hain: junction `u` se junction `v` tak ek one-way road, uske barricades ka kharch aur uske guard ki fee. Do junctions ke beech kai roads ho sakti hain.",
+      "output_format": "Ek integer print karo: sabse chhota total.",
+      "constraints": "- `2 ≤ n ≤ 100`\n- `0 ≤ m ≤ 500`\n- `1 ≤ k ≤ 500`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `0 ≤ c, p ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Koi road na ho, ya junction 1 se junction n tak koi route na ho, to 0 print karo."
+      },
+      "hints": [
+        "Ek number x tay karo. k me se har guard ka bill x lo, aur har band road par fee ka x se upar wala hissa bhi. Kya ye bill asli bill se chhota ho sakta hai?",
+        "Naya bill kabhi chhota nahi hota, aur ek sahi x par barabar hota hai. Isliye jawab roads aur x dono par ek saath minimum hai.",
+        "Tay x par har band road ka apna daam c + max(p - x, 0) hai, jo seedha minimum cut hai. x ke liye sirf 0 aur di hui fees kaafi hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Stadium ki taraf rehne wale junctions ka har set try karo, set se bahar jaane wali roads band karo, unki fees sort karo aur k sabse badi ka bill banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "x ko fees aur 0 par upar se neeche le jao, capacity c + max(p - x, 0) lo, ab tak ka flow rakho aur usme jodo. Jawab sabse chhota k · x + flow hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Junction 4 me aane wali do roads band karne par barricades ka kharch 6 + 5 hai. Bill sirf badi fee 3 ka banta hai. Total 14 hai. Junction 1 se nikalne wali do roads ke barricades saste hain, 4 + 3, par tab fee 9 ka bill banta hai, aur total 16 aata hai."
+            },
+            {
+              "explanation": "1 se 2 wali teen roads band karne par barricades ka kharch 3 hai, aur teen me se do fees ka bill banta hai: 3 + 12 = 15. Aakhri road band karne ka kharch 20 + 4 = 24 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "only-the-largest-guard-fees-ar-run",
+          "alt": "Pehla sample. Thresholds 9, 8, 3, 2 aur 0 par totals 16, 16, 14, 14 aur 16 aate hain. Jawab 14 hai.",
+          "data": {
+            "steps": {
+              "mark": {
+                "caption": "Threshold {x}: flow {sent} hai, to total {k} · {x} + {sent} = {total} hai. Ab tak ka best {best} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: saare thresholds me sabse chhota total."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Cut apne saare edges ka daam deta hai, aur extra fee sirf uski k sabse badi fees ki. Phir bhi minimum cut kaise lagaoge?",
+        "back": "k sabse badi fees ka sum, x par k·x + sum of max(p - x, 0) ka minimum hai. To jawab x in {0, saare p} par k·x + mincut(c + max(p - x, 0)) ka minimum hai. x ko neeche le jao: capacity sirf badhti hai, to flow rakho."
+      }
+    }
+  }
+}

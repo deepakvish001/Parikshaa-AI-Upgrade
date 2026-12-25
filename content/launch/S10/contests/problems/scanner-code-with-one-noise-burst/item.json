@@ -1,0 +1,732 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "scanner-code-with-one-noise-burst",
+  "version": 1,
+  "title": "One Burst of Noise on the Scanner",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "strings",
+      "fenwick-tree"
+    ],
+    "patterns": [
+      "z-function",
+      "both-ends-matching",
+      "offline-sweep",
+      "fenwick-tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a belt scanner whose readings get a burst of noise inside a code, with our own numbers and tests; matching from both ends is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has the string `t`. The second line has the string `p`. The third line has the integer `G`.",
+  "output_format": "Print one integer: the number of pairs `(a, b)`.",
+  "constraints": "- `1 ≤ |t| ≤ 200000`\n- `2 ≤ |p| ≤ 200000`\n- `1 ≤ G ≤ 200000`\n- `t` and `p` have lowercase English letters only",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "string",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "p",
+      "type": "string",
+      "min": 2,
+      "max": 200000
+    },
+    {
+      "name": "G",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no substring is a noisy read, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-every-cut.py"
+      },
+      "expect": "WA",
+      "why": "Adds one for every cut that explains a substring, so a substring with several cuts is counted several times."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-part-may-be-empty.py"
+      },
+      "expect": "WA",
+      "why": "Lets one side take the whole code and the other take nothing, so noise before or after a clean code is counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-small-counter.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the count in a 32-bit int, which overflows when billions of substrings are noisy reads."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-start-for-every-end.py"
+      },
+      "expect": "TLE",
+      "why": "Checks every start of the window for every end, which is about 10^10 steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "abxcabbc\nabc\n2\n",
+          "expected": "2\n",
+          "explanation": "`abxc` is `ab`, noise `x`, `c`. `abbc` is `ab`, noise `b`, `c`. The whole reading is too long: its noise would have 5 letters."
+        },
+        {
+          "input": "aaaaa\naa\n2\n",
+          "expected": "5\n",
+          "explanation": "A noisy read has length 3 or 4 and is made of `a` only, so every such substring works: 3 of length 3 and 2 of length 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\nab\n1\n",
+          "note": "reading shorter than any noisy read"
+        },
+        {
+          "input": "axb\nab\n1\n",
+          "note": "the smallest noisy read"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcd\nabcd\n200000\n",
+          "note": "the code is there but clean, no noise inside"
+        },
+        {
+          "input": "abxxcabxxxc\nabc\n2\n",
+          "note": "noise of exactly G letters and of G plus one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcxx\nabc\n5\n",
+          "note": "clean code followed by junk is not a noisy read"
+        },
+        {
+          "input": "aaaaaaa\naaaa\n3\n",
+          "note": "several cuts, counted once"
+        },
+        {
+          "input": "ababcbabc\nabc\n6\n",
+          "note": "noise that looks like the code"
+        },
+        {
+          "input": "aaaabaaaa\naabaa\n4\n",
+          "note": "the two matched parts overlap in p but not in t"
+        },
+        {
+          "input": "zzzzzzzz\nab\n8\n",
+          "note": "nothing matches"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aaaaaaaaaaaa\naa\n200000\n",
+          "note": "every long enough substring"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          3,
+          "two"
+        ],
+        [
+          2,
+          10,
+          3,
+          "two"
+        ],
+        [
+          3,
+          12,
+          4,
+          "two"
+        ],
+        [
+          4,
+          14,
+          5,
+          "two"
+        ],
+        [
+          5,
+          9,
+          2,
+          "two"
+        ],
+        [
+          6,
+          12,
+          3,
+          "allsame"
+        ],
+        [
+          7,
+          10,
+          2,
+          "allsame"
+        ],
+        [
+          8,
+          15,
+          5,
+          "allsame"
+        ],
+        [
+          9,
+          16,
+          4,
+          "planted"
+        ],
+        [
+          10,
+          20,
+          5,
+          "planted"
+        ],
+        [
+          11,
+          18,
+          3,
+          "planted"
+        ],
+        [
+          12,
+          24,
+          6,
+          "planted"
+        ],
+        [
+          13,
+          12,
+          4,
+          "period"
+        ],
+        [
+          14,
+          16,
+          5,
+          "period"
+        ],
+        [
+          15,
+          20,
+          7,
+          "period"
+        ],
+        [
+          16,
+          14,
+          4,
+          "ends"
+        ],
+        [
+          17,
+          16,
+          6,
+          "ends"
+        ],
+        [
+          18,
+          12,
+          4,
+          "nomatch"
+        ],
+        [
+          19,
+          15,
+          6,
+          "random"
+        ],
+        [
+          20,
+          20,
+          2,
+          "random"
+        ],
+        [
+          21,
+          25,
+          4,
+          "two"
+        ],
+        [
+          22,
+          25,
+          3,
+          "planted"
+        ],
+        [
+          23,
+          11,
+          10,
+          "two"
+        ],
+        [
+          24,
+          6,
+          8,
+          "allsame"
+        ],
+        [
+          25,
+          30,
+          4,
+          "period"
+        ],
+        [
+          26,
+          18,
+          2,
+          "ends"
+        ],
+        [
+          27,
+          22,
+          5,
+          "two"
+        ],
+        [
+          28,
+          24,
+          3,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          200000,
+          3,
+          "two"
+        ],
+        [
+          42,
+          200000,
+          10,
+          "planted"
+        ],
+        [
+          43,
+          200000,
+          6,
+          "period"
+        ],
+        [
+          44,
+          200000,
+          50000,
+          "planted"
+        ],
+        [
+          45,
+          200000,
+          2,
+          "random"
+        ],
+        [
+          46,
+          199999,
+          4,
+          "planted"
+        ],
+        [
+          47,
+          200000,
+          100000,
+          "period"
+        ],
+        [
+          48,
+          200000,
+          5,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          200000,
+          2,
+          "bigsame"
+        ],
+        [
+          52,
+          200000,
+          100000,
+          "bigsame"
+        ],
+        [
+          53,
+          200000,
+          100000,
+          "halfwindow"
+        ],
+        [
+          54,
+          200000,
+          1000,
+          "halfwindow"
+        ],
+        [
+          55,
+          200000,
+          100000,
+          "nomatch"
+        ],
+        [
+          56,
+          200000,
+          2000,
+          "ends"
+        ],
+        [
+          57,
+          200000,
+          200000,
+          "allsame"
+        ],
+        [
+          58,
+          200000,
+          3,
+          "bigsame"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A noisy read has length from `m + 1` to `m + G`. It starts like `p` and ends like `p`. How long are those two matches?",
+    "For every start `a` find the longest common prefix of `t[a..]` with `p`, and for every end `b` the longest common suffix with `p`; cap both at `m - 1`. When do they fit together?",
+    "A pair works exactly when the two lengths add up to at least `m` and its length is in range. Sweep over the ends and keep the starts of the window in a Fenwick tree by length."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · G · m^2)",
+      "space": "O(m)",
+      "summary": "Take every substring of an allowed length and try every cut of p on its two ends."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) log m)",
+      "space": "O(n + m)",
+      "summary": "Z-function gives the capped prefix match at every start and suffix match at every end; a sweep with a Fenwick tree counts the pairs."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scanner-code-with-one-noise-bu-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For each end the sweep counts the starts in the window whose prefix match is long enough.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "end",
+          "head",
+          "tail",
+          "inside",
+          "total"
+        ],
+        "steps": {
+          "end": {
+            "caption": "End {end} matches {tail[end]} letters of p from the back. {inside} starts are in the window; the total before this end is {total}.",
+            "focus": {
+              "layer": "tail",
+              "at": "end"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "head",
+            "layer": "array",
+            "label": "how much of p matches from each start",
+            "value": "head"
+          },
+          {
+            "id": "tail",
+            "layer": "array",
+            "label": "how much of p matches up to each end",
+            "value": "tail"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "end",
+              "inside",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count substrings equal to a pattern with one block of junk inserted inside it.",
+    "back": "head[a] = prefix match at a, tail[b] = suffix match ending at b, both capped at m-1. A pair works when head + tail >= m and the length is in range. Sweep with a Fenwick tree."
+  },
+  "related": [
+    "duplicate-segments-count",
+    "stock-days-queries",
+    "window-distinct-anti-hash",
+    "min-flips-sorted-signal"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Scanner par ek baar ka shor",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me string `t` hai. Doosri line me string `p`. Teesri line me integer `G`.",
+      "output_format": "Ek integer print karo: jodon `(a, b)` ki ginti.",
+      "constraints": "- `1 ≤ |t| ≤ 200000`\n- `2 ≤ |p| ≤ 200000`\n- `1 ≤ G ≤ 200000`\n- `t` aur `p` me sirf lowercase English letters hain",
+      "statement_rules": {
+        "output_when_empty": "Agar koi substring noisy read nahi hai, to 0 print karo."
+      },
+      "hints": [
+        "Noisy read ki length `m + 1` se `m + G` tak hai. Wo `p` ki tarah shuru hota hai aur `p` ki tarah khatam. Ye dono match kitne lambe hain?",
+        "Har start `a` ke liye `t[a..]` aur `p` ka sabse lamba common prefix, aur har end `b` ke liye `p` ke saath sabse lamba common suffix nikaalo; dono ko `m - 1` par roko. Ye kab fit hote hain?",
+        "Jodi tabhi chalti hai jab dono lengths ka jod kam se kam `m` ho aur uski length range me ho. Ends par sweep karo aur window ke starts ko length ke hisaab se Fenwick tree me rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Allowed length ka har substring lo aur uske dono siron par p ka har cut try karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Z-function har start ka capped prefix match aur har end ka suffix match deta hai; Fenwick tree wala sweep jodiyan ginta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`abxc` matlab `ab`, shor `x`, `c`. `abbc` matlab `ab`, shor `b`, `c`. Poori reading bahut lambi hai: uska shor 5 letters ka hota."
+            },
+            {
+              "explanation": "Noisy read ki length 3 ya 4 hai aur usme sirf `a` hain, to aisa har substring chalta hai: length 3 ke 3 aur length 4 ke 2."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scanner-code-with-one-noise-bu-run",
+          "alt": "Pehla sample. Har end ke liye sweep window ke un starts ko ginta hai jinka prefix match kaafi lamba hai.",
+          "data": {
+            "steps": {
+              "end": {
+                "caption": "End {end} peeche se p ke {tail[end]} letters se milta hai. Window me {inside} starts hain; is end se pehle total {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Aise substrings gino jo pattern ke andar ek junk block daalne se bante hain.",
+        "back": "head[a] = a se prefix match, tail[b] = b par khatam suffix match, dono m-1 par capped. Jodi chalti hai jab head + tail >= m aur length range me ho. Fenwick tree ke saath sweep."
+      }
+    }
+  }
+}

@@ -1,0 +1,217 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-telecom-renewed-within-three-days-per-plan",
+  "version": 1,
+  "title": "Telecom: who recharges in time after every expiry",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "subqueries",
+      "aggregation",
+      "dates"
+    ],
+    "patterns": [
+      "for-all-groups",
+      "two-level-aggregation"
+    ],
+    "extra": [
+      "exists",
+      "right-censoring"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Interview and top level",
+      "position": 4
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A telecom company wants to know which prepaid plans keep their customers: per plan, the share of subscribers who came back in time **after each expiry**.\n\n**Table** `recharges`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `recharge_id` | INTEGER, primary key | |\n| `sub_id` | INTEGER, not null | The subscriber |\n| `plan` | TEXT, not null | Plan bought in this recharge |\n| `recharged_on` | TEXT, not null | ISO date of purchase; unique for one subscriber |\n| `expires_on` | TEXT, not null | ISO date, the last day of validity; never before `recharged_on` |\n\nThe data was taken on `'2026-06-30'`, and no recharge is later than that.\n\n- An expiry is **renewed in time** if the same subscriber has a later recharge (a later `recharged_on`), of **any** plan, dated no later than `expires_on` plus 3 days. A recharge made before the expiry counts.\n- An expiry is **judged** only if `expires_on` plus 3 days is on or before `'2026-06-30'`. Others are ignored, whether renewed or not.\n- An expiry belongs to the plan of the recharge that is expiring.\n\nFor each plan, `subscribers` counts the distinct subscribers with at least one judged expiry of that plan, and `always_renewed` counts those of them whose judged expiries of that plan were **all** renewed in time.\n\n**Task:** return `plan`, `subscribers`, `always_renewed` and `share_pct` = 100 × `always_renewed` / `subscribers`, rounded to 1 decimal. Sort by `plan`. A plan with no judged expiry is not listed.",
+  "schema_sql": "CREATE TABLE recharges (\n  recharge_id INTEGER PRIMARY KEY,\n  sub_id INTEGER NOT NULL,\n  plan TEXT NOT NULL,\n  recharged_on TEXT NOT NULL,\n  expires_on TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO recharges VALUES (1,1,'basic','2026-03-01','2026-03-28'),(2,1,'plus','2026-03-30','2026-04-26'),(3,2,'basic','2026-03-05','2026-04-01'),(4,2,'max','2026-04-10','2026-05-07'),(5,3,'basic','2026-04-01','2026-04-28'),(6,3,'max','2026-04-25','2026-05-22');",
+      "expected": "basic\t3\t2\t66.7\nmax\t2\t0\t0.0\nplus\t1\t0\t0.0\n",
+      "explanation": "In basic, subscriber 1 came back 2 days after expiry and subscriber 3 before it, but subscriber 2 took 9 days: 2 of 3. The plus and max expiries shown were never followed by another recharge."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "gap-then-loyal",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO recharges VALUES (1,1,'basic','2026-01-01','2026-01-10'),(2,1,'basic','2026-01-20','2026-01-29'),(3,1,'basic','2026-01-30','2026-02-08'),(4,2,'basic','2026-05-01','2026-06-27'),(5,2,'basic','2026-06-30','2026-07-30');"
+    },
+    {
+      "id": "day-three-and-four",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO recharges VALUES (1,1,'basic','2026-02-01','2026-02-28'),(2,1,'plus','2026-03-03','2026-03-20'),(3,2,'basic','2026-02-01','2026-02-28'),(4,2,'plus','2026-03-04','2026-03-20');"
+    },
+    {
+      "id": "mixed-history",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO recharges VALUES (1,1,'basic','2026-01-01','2026-01-14'),(2,1,'basic','2026-01-15','2026-01-28'),(3,1,'basic','2026-02-20','2026-03-05'),(4,2,'basic','2026-01-01','2026-01-28'),(5,2,'basic','2026-01-29','2026-02-25'),(6,2,'plus','2026-02-26','2026-03-25');"
+    },
+    {
+      "id": "open-window",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO recharges VALUES (1,1,'basic','2026-06-01','2026-06-28'),(2,2,'basic','2026-05-31','2026-06-27'),(3,3,'max','2026-06-10','2026-07-07'),(4,4,'plus','2026-06-01','2026-06-28'),(5,4,'plus','2026-06-29','2026-07-26');"
+    },
+    {
+      "id": "tied-share",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO recharges VALUES (1,1,'basic','2026-02-01','2026-02-10'),(2,1,'max','2026-02-11','2026-02-20'),(3,2,'basic','2026-02-01','2026-02-10'),(4,3,'basic','2026-02-01','2026-02-10'),(5,3,'max','2026-02-12','2026-02-21');"
+    },
+    {
+      "id": "same-day-many-subs",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO recharges VALUES (1,1,'basic','2026-04-01','2026-04-14'),(2,2,'basic','2026-04-01','2026-04-14'),(3,3,'basic','2026-04-01','2026-04-14'),(4,1,'basic','2026-04-15','2026-04-28'),(5,2,'basic','2026-04-15','2026-04-28'),(6,3,'basic','2026-04-15','2026-04-28');"
+    },
+    {
+      "id": "plan-switch",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO recharges VALUES (1,1,'max','2026-03-01','2026-03-07'),(2,1,'basic','2026-03-09','2026-03-15'),(3,1,'max','2026-03-16','2026-03-22');"
+    },
+    {
+      "id": "early-and-leap",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO recharges VALUES (1,1,'plus','2026-02-01','2026-02-28'),(2,1,'plus','2026-02-10','2026-03-09'),(3,2,'plus','2026-02-01','2026-02-27'),(4,2,'plus','2026-03-02','2026-03-29');"
+    },
+    {
+      "id": "single",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO recharges VALUES (1,9,'max','2026-05-01','2026-05-01');"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-lead.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-per-expiry.sql"
+      },
+      "why": "Takes the share over expiries, not over subscribers."
+    },
+    {
+      "src": {
+        "$file": "wrong-less-than-three.sql"
+      },
+      "why": "Uses < instead of <=, so a recharge on the third day is treated as late."
+    },
+    {
+      "src": {
+        "$file": "wrong-open-windows.sql"
+      },
+      "why": "Also judges expiries whose 3-day window has not closed yet."
+    },
+    {
+      "src": {
+        "$file": "wrong-any-not-all.sql"
+      },
+      "why": "MAX counts a subscriber who renewed at least once, not after each expiry."
+    }
+  ],
+  "starter": "-- plan, subscribers, always_renewed, share_pct. Sorted by plan.\n-- Data date: 2026-06-30.\nSELECT plan, COUNT(DISTINCT sub_id) AS subscribers, 0 AS always_renewed, 0.0 AS share_pct\nFROM recharges\nGROUP BY plan\nORDER BY plan;",
+  "hints": [
+    "Decide one expiry at a time first. Which expiries can already be decided on `'2026-06-30'`?",
+    "For a judged expiry, `EXISTS` a recharge of the same `sub_id` with a later `recharged_on` that is `<= date(expires_on, '+3 days')`.",
+    "Group by `plan` and `sub_id` with `MIN` of that flag, then group by `plan` and divide the sum by the count."
+  ],
+  "approaches": [
+    {
+      "name": "EXISTS, then two levels",
+      "summary": "Flag each judged expiry with EXISTS, take MIN per subscriber and plan, then average per plan."
+    },
+    {
+      "name": "LEAD for the next recharge",
+      "summary": "LEAD gives each recharge the next date; count the misses per subscriber and plan."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Telecom: har expiry ke baad time par recharge kaun karta hai",
+      "stem": "Telecom company jaanna chahti hai ki kaunse prepaid plans customers ko rok paate hain: har plan mein un subscribers ka share jo **har expiry ke baad** time par wapas aaye.\n\n**Table** `recharges`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `recharge_id` | INTEGER, primary key | |\n| `sub_id` | INTEGER, not null | Subscriber |\n| `plan` | TEXT, not null | Is recharge mein liya plan |\n| `recharged_on` | TEXT, not null | Khareedne ki ISO date; ek subscriber ke liye unique |\n| `expires_on` | TEXT, not null | ISO date, validity ka aakhri din; `recharged_on` se pehle kabhi nahi |\n\nData `'2026-06-30'` ko nikala gaya hai, aur koi recharge uske baad ka nahi.\n\n- Expiry **time par renew** hui agar usi subscriber ka koi baad wala recharge (baad ki `recharged_on`), **kisi bhi** plan ka, `expires_on` plus 3 din tak ho. Expiry se pehle kiya recharge bhi ginta hai.\n- Expiry tabhi **judge** hoti hai jab `expires_on` plus 3 din `'2026-06-30'` ya usse pehle ho. Baaki ignore hoti hain, renew hui ho ya nahi.\n- Expiry us recharge ke plan ki maani jaati hai jo expire ho raha hai.\n\nHar plan ke liye `subscribers` un distinct subscribers ki ginti hai jinki us plan ki kam se kam ek judged expiry hai, aur `always_renewed` unmein se wo jinki us plan ki **saari** judged expiries time par renew hui.\n\n**Task:** `plan`, `subscribers`, `always_renewed` aur `share_pct` = 100 × `always_renewed` / `subscribers`, 1 decimal tak round karke return karo. `plan` se sort karo. Jis plan ki koi judged expiry nahi, wo list mein nahi.",
+      "hints": [
+        "Pehle ek-ek expiry ka faisla karo. `'2026-06-30'` ko kaunsi expiries ka faisla ho sakta hai?",
+        "Judged expiry ke liye usi `sub_id` ka baad ki `recharged_on` wala recharge `EXISTS` se dhoondo jo `<= date(expires_on, '+3 days')` ho.",
+        "`plan` aur `sub_id` par us flag ka `MIN` lo, phir `plan` par group karke sum ko count se divide karo."
+      ],
+      "approaches": [
+        {
+          "name": "EXISTS, then two levels",
+          "summary": "Har judged expiry ko EXISTS se flag karo, subscriber aur plan par MIN lo, phir plan wise share."
+        },
+        {
+          "name": "LEAD for the next recharge",
+          "summary": "LEAD har recharge ko agli date deta hai; subscriber aur plan par misses gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

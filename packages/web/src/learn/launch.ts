@@ -91,12 +91,12 @@ export function placeQuery(search: string): string {
 
 /**
  * A course's code language from its slug, without loading the catalog (catalog-id.ts `codeLangOf`, until the catalog
- * is read): `cpp`, `java`, or ending in `-cpp` or `-java` (the API refuses a course slug whose ending says another
+ * is read): `cpp`, `java`, or ending in `-c`, `-cpp`, `-java`, `-python` or `-javascript` (the API refuses a course slug whose ending says another
  * language than its own).
  */
-export function langOfCourse(id: string | null): "cpp" | "java" | null {
-  const match = id === null ? null : /(?:^|-)(cpp|java)$/.exec(id);
-  return match === null ? null : (match[1] as "cpp" | "java");
+export function langOfCourse(id: string | null): "c" | "cpp" | "java" | "python" | "javascript" | null {
+  const match = id === null ? null : /(?:^|-)(cpp|java|python|javascript)$|-(c)$/.exec(id);
+  return match === null ? null : ((match[1] ?? match[2]) as "c" | "cpp" | "java" | "python" | "javascript");
 }
 
 export const LEARN_FULL_FLAG = "learn_full";
@@ -136,6 +136,16 @@ export function deviceConfig(config: LearnConfig, search: string, store: FlagSto
 /** A screen's setting (`id` one of LEARN_SCREENS'); undefined for any other page (a lesson, a problem, signing in). */
 export const screenSetting = (config: LearnConfig, id: string | undefined): LearnScreenSetting | undefined => (id === undefined ? undefined : config.screens.find((s) => s.id === id));
 
+/**
+ * The setting an address goes by: its screen's; for `sheet/<slug>`, which may be a study plan's, Study plans' where that
+ * is on and the sheet's screen is not.
+ */
+export function routeSetting(config: LearnConfig, route: string): LearnScreenSetting | undefined {
+  const own = screenSetting(config, screenOfRoute(route)?.id);
+  const plans = route.startsWith("sheet/") && own?.state !== "on" ? screenSetting(config, "study-plans") : undefined;
+  return plans?.state === "on" ? plans : own;
+}
+
 const isOn = (config: LearnConfig, id: string) => screenSetting(config, id)?.state === "on";
 
 /**
@@ -149,13 +159,13 @@ export function homeOf(config: LearnConfig): string {
 
 /**
  * Whether the settings show this address (`route` as LearnApp's `routeOf` gives it, without a query): a screen on
- * or "Soon" and the addresses below it (`sheet/<track>` is the sheet's), onboarding while the plan is on, and
+ * or "Soon" and the addresses below it (`sheet/<track>` is the sheet's, or Study plans'), onboarding while the plan is on, and
  * always a course, a lesson, a problem and its editorial, and signing in and up.
  */
 export function launchShows(route: string, config: LearnConfig = DEFAULT_LEARN_CONFIG): boolean {
   if (LAUNCH_ALSO.includes(route) || LAUNCH_SUB.test(route) || STAGE_TESTS.test(route)) return true;
   if (route === "onboarding") return isOn(config, "plan");
-  const state = screenSetting(config, screenOfRoute(route)?.id)?.state;
+  const state = routeSetting(config, route)?.state;
   return state !== undefined && state !== "off";
 }
 

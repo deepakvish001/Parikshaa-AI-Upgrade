@@ -1,0 +1,717 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "site-radios-pairs-that-talk",
+  "version": 1,
+  "title": "Radio pairs that can talk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "data-structures",
+      "sorting"
+    ],
+    "patterns": [
+      "offline-sweep",
+      "fenwick-tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of hand radios along a highway work site, with our own numbers and tests; offline counting with a Fenwick tree is a classic idea, here with both reaches and a minimum gap.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `d`. Each of the next `n` lines has two integers `x[i]` and `r[i]`.",
+  "output_format": "Print one integer: the number of pairs that can talk.",
+  "constraints": "- `1 ≤ n ≤ 150000`\n- `1 ≤ d ≤ 10^6`\n- `0 ≤ x[i], r[i] ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 150000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no pair can talk, or there is only one radio, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forget-the-gap.py"
+      },
+      "expect": "WA",
+      "why": "It counts pairs closer than d as well."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-left-reach.py"
+      },
+      "expect": "WA",
+      "why": "It checks only the right radio's reach and forgets that the left one must reach too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reach-strict.py"
+      },
+      "expect": "WA",
+      "why": "A radio is switched off when the distance is exactly its reach."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-smaller-reach-only.py"
+      },
+      "expect": "WA",
+      "why": "It counts in order of reach, from large to small, but also throws away the pairs exactly d apart."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-back-window.py"
+      },
+      "expect": "TLE",
+      "why": "For every radio it walks over all partners inside its reach one by one."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-all-pairs-vectorized.cpp"
+      },
+      "expect": "TLE",
+      "why": "Checks every pair in a tight vectorised loop. More than 11 billion checks are still too many."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 2\n7 5\n1 6\n3 2\n4 9\n7 0\n",
+          "expected": "3\n",
+          "explanation": "Three pairs can talk: positions 1 and 3 (2 apart), 1 and 4 (3 apart) and 4 and 7 (3 apart). Positions 3 and 4 are only 1 apart, so they jam. The radio with reach 0 talks to nobody."
+        },
+        {
+          "input": "3 5\n0 10\n4 10\n4 10\n",
+          "expected": "0\n",
+          "explanation": "Every distance is 4 or 0, which is below `d = 5`, so all pairs jam."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5 9\n",
+          "note": "one radio"
+        },
+        {
+          "input": "2 1\n5 9\n5 9\n",
+          "note": "two radios at the same place"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\n10 4\n14 4\n",
+          "note": "distance equals d and both reaches"
+        },
+        {
+          "input": "2 1\n10 3\n14 4\n",
+          "note": "one reach is one metre short"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\n0 1\n5 100\n6 100\n",
+          "note": "the left radio does not reach"
+        },
+        {
+          "input": "3 1\n0 100\n1 100\n9 1\n",
+          "note": "the right radio does not reach"
+        },
+        {
+          "input": "4 6\n0 5\n6 9\n12 9\n18 5\n",
+          "note": "reaches below d never talk"
+        },
+        {
+          "input": "6 1\n2 3\n5 3\n2 3\n5 3\n2 2\n5 3\n",
+          "note": "many radios at two places"
+        },
+        {
+          "input": "4 2\n9 9\n6 9\n3 9\n0 9\n",
+          "note": "the list is in reverse order"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 1\n0 1000000\n1 1000000\n2 1000000\n3 1000000\n4 1000000\n5 1000000\n6 1000000\n1000000 1000000\n",
+          "note": "every pair talks"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "small"
+        ],
+        [
+          2,
+          2,
+          "small"
+        ],
+        [
+          3,
+          3,
+          "small"
+        ],
+        [
+          4,
+          4,
+          "small"
+        ],
+        [
+          5,
+          5,
+          "one"
+        ],
+        [
+          6,
+          6,
+          "same"
+        ],
+        [
+          7,
+          7,
+          "exact"
+        ],
+        [
+          8,
+          8,
+          "jam"
+        ],
+        [
+          9,
+          9,
+          "small"
+        ],
+        [
+          10,
+          10,
+          "one"
+        ],
+        [
+          11,
+          11,
+          "same"
+        ],
+        [
+          12,
+          12,
+          "exact"
+        ],
+        [
+          13,
+          12,
+          "small"
+        ],
+        [
+          14,
+          13,
+          "small"
+        ],
+        [
+          15,
+          14,
+          "one"
+        ],
+        [
+          16,
+          10,
+          "same"
+        ],
+        [
+          17,
+          11,
+          "exact"
+        ],
+        [
+          18,
+          9,
+          "jam"
+        ],
+        [
+          19,
+          14,
+          "small"
+        ],
+        [
+          20,
+          14,
+          "exact"
+        ],
+        [
+          21,
+          13,
+          "one"
+        ],
+        [
+          22,
+          12,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60000,
+          "large"
+        ],
+        [
+          32,
+          60000,
+          "large"
+        ],
+        [
+          33,
+          59999,
+          "large"
+        ],
+        [
+          34,
+          60000,
+          "allreach"
+        ],
+        [
+          35,
+          60000,
+          "deaf"
+        ],
+        [
+          36,
+          60000,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          60000,
+          "line"
+        ],
+        [
+          42,
+          60000,
+          "line"
+        ],
+        [
+          43,
+          60000,
+          "onesided"
+        ],
+        [
+          44,
+          60000,
+          "onesided"
+        ],
+        [
+          45,
+          60000,
+          "allreach"
+        ],
+        [
+          46,
+          60000,
+          "clusters"
+        ],
+        [
+          47,
+          60000,
+          "same"
+        ],
+        [
+          48,
+          59999,
+          "line"
+        ],
+        [
+          49,
+          60000,
+          "allreach"
+        ],
+        [
+          50,
+          60000,
+          "exact"
+        ],
+        [
+          51,
+          150000,
+          "crowd"
+        ],
+        [
+          52,
+          150000,
+          "crowd"
+        ],
+        [
+          53,
+          149999,
+          "crowd"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Sort the radios by position. For each radio, look only at partners on its left.",
+    "A left partner must lie between `x[j] − r[j]` and `x[j] − d`, and its own reach must still cover `x[j]`.",
+    "Sweep from left to right. Switch a radio on once it is at least `d` behind, off once its reach ends, and count the switched-on ones in a position range with a Fenwick tree."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "summary": "Check every pair of radios against the three conditions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort by position and sweep; a Fenwick tree holds the left radios that are far enough and still reach the current one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "site-radios-pairs-that-talk-run",
+      "kind": "dry-run",
+      "alt": "Radios are switched on behind the sweep and each radio counts its partners on the left.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "j",
+          "here",
+          "added",
+          "gone",
+          "first",
+          "total"
+        ],
+        "steps": {
+          "on": {
+            "caption": "The radio at {pos[added]} is now at least d behind {here}: switch it on.",
+            "focus": {
+              "layer": "pos",
+              "at": "added"
+            }
+          },
+          "ask": {
+            "caption": "Radio at {here}: count the switched-on radios inside its reach. Total becomes {total}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'total'"
+            }
+          },
+          "off": {
+            "caption": "A radio can no longer reach {here}: switch it off.",
+            "focus": {
+              "layer": "vars",
+              "at": "'gone'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Every pair is counted once, from its right radio: {join($out)}."
+        },
+        "view": [
+          {
+            "id": "pos",
+            "layer": "array",
+            "label": "positions, sorted",
+            "value": "pos"
+          },
+          {
+            "id": "array2",
+            "layer": "array",
+            "label": "Fenwick tree",
+            "value": "tree[1:]"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "here",
+              "added",
+              "gone",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count pairs where each point lies within the other's reach, and not closer than d. How?",
+    "back": "Sort by position. Sweep: switch a left point on when it is d behind, off after x + r. Count the on points from x[j] - r[j] with a Fenwick tree. O(n log n)."
+  },
+  "related": [
+    "forest-guard-stretches-pieces-and-share",
+    "count-pairs-in-range-sum",
+    "retiring-room-nearest-wanted-number-queue",
+    "three-shops-closest-prices"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Baat kar sakne wale radio jode",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `d` hain. Agli `n` lines me har ek me do integers `x[i]` aur `r[i]` hain.",
+      "output_format": "Ek integer print karo: baat kar sakne wale jodon ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 150000`\n- `1 ≤ d ≤ 10^6`\n- `0 ≤ x[i], r[i] ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Koi joda baat na kar sake, ya ek hi radio ho, to 0 print karo."
+      },
+      "hints": [
+        "Radios ko position se sort karo. Har radio ke liye sirf baayi taraf ke saathi dekho.",
+        "Baaya saathi `x[j] − r[j]` aur `x[j] − d` ke beech hona chahiye, aur uski apni pahunch `x[j]` tak honi chahiye.",
+        "Left se right sweep karo. Radio `d` peeche ho jaye to on karo, uski pahunch khatam ho to off, aur position range me on radios Fenwick tree se gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Radios ke har jode ko teeno sharton par check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Position se sort karke sweep karo; Fenwick tree me wo baaye radio rakho jo kaafi door hain aur ab bhi pahunchte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen jode baat kar sakte hain: position 1 aur 3 (2 door), 1 aur 4 (3 door) aur 4 aur 7 (3 door). 3 aur 4 sirf 1 door hain, to jam hote hain. Reach 0 wala radio kisi se baat nahi karta."
+            },
+            {
+              "explanation": "Har doori 4 ya 0 hai, jo `d = 5` se kam hai, to saare jode jam hote hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "site-radios-pairs-that-talk-run",
+          "alt": "Sweep ke peeche radios on hote hain aur har radio apne baaye saathi ginta hai.",
+          "data": {
+            "steps": {
+              "on": {
+                "caption": "{pos[added]} wala radio ab {here} se kam se kam d peeche hai: on karo."
+              },
+              "ask": {
+                "caption": "{here} wala radio: apni pahunch ke andar on radios gino. Total {total} hua."
+              },
+              "off": {
+                "caption": "Ek radio ab {here} tak nahi pahunch sakta: off karo."
+              }
+            },
+            "end": {
+              "caption": "Har joda ek baar gina, daayein radio se: {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Aise jode gino jahan har point doosre ki pahunch me ho, aur d se paas na ho. Kaise?",
+        "back": "Position se sort. Sweep: baaya point d peeche ho to on, x + r ke baad off. x[j] - r[j] se on points Fenwick tree se gino. O(n log n)."
+      }
+    }
+  }
+}

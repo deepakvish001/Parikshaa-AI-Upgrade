@@ -12,6 +12,8 @@
 #   rising  - inside every digit-sum class the values come in increasing order
 #             (catches keeping the first value of a class instead of the largest)
 #   same    - every value equals vmax
+#   twin    - the largest value comes twice and is the winning pair; every other value is below half of
+#             it (catches asking for 2 different values, or keeping only distinct values)
 import random
 import sys
 
@@ -58,6 +60,10 @@ elif mode == "rising":
         vals = sorted(a[i] for i in idx)
         for i, v in zip(idx, vals):
             a[i] = v
+elif mode == "twin":
+    a = [rng.randint(1, vmax // 2) for _ in range(n - 2)]
+    for _ in range(2):
+        a.insert(rng.randrange(len(a) + 1), vmax)
 elif mode == "same":
     a = [vmax] * n
 else:

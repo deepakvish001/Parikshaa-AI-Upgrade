@@ -6,7 +6,7 @@ import { ScreenLink, useLearn } from "./context.tsx";
 import { useCatalog, useOnline } from "./data.tsx";
 import { deviceStore } from "./flag.ts";
 import { ArrowRight, icon } from "./icons.tsx";
-import { MAX_PINS, pinnable, pinnedCards, pinOf, pinPath, pinsKey, readPins, startingPins, togglePin, writePins, type PinCard } from "./pins.ts";
+import { isPlan, MAX_PINS, pinnable, pinnedCards, pinOf, pinPath, pinsKey, readPins, startingPins, togglePin, writePins, type PinCard } from "./pins.ts";
 import { DB, fill } from "./text.ts";
 import "./learn-dash.css";
 
@@ -120,11 +120,12 @@ export function PinnedCards({ config }: { readonly config: LearnConfig }) {
   );
 }
 
+const kindOf = (card: PinCard): string => (card.kind === "course" ? DB.pinCourse : isPlan(card) ? DB.pinPlan : DB.pinSheet);
+
 function PinnedCard({ card }: { readonly card: PinCard }) {
-  const kind = card.kind === "course" ? DB.pinCourse : DB.pinSheet;
   return (
     <ScreenLink to={pinPath(card)} className="ld-pin">
-      <span className="ld-pin-kind">{kind}</span>
+      <span className="ld-pin-kind">{kindOf(card)}</span>
       <span className="ld-pin-title" data-content="" lang={card.textLanguage}>
         {card.title}
       </span>
@@ -166,6 +167,21 @@ function PinPicker({
 }) {
   const id = useId();
   const full = pins.length >= MAX_PINS;
+  const plans = cards.filter(isPlan);
+  const [plansOpen] = useState(() => plans.some((card) => pins.includes(pinOf(card))));
+  const row = (card: PinCard) => {
+    const pin = pinOf(card);
+    const on = pins.includes(pin);
+    return (
+      <label key={pin} className="ld-pick-row">
+        <input type="checkbox" checked={on} disabled={!on && full} onChange={() => setPins(togglePin(pins, pin))} />
+        <span className="ln-grow" data-content="" lang={card.textLanguage}>
+          {card.title}
+        </span>
+        <span className="ln-faint">{kindOf(card)}</span>
+      </label>
+    );
+  };
   return (
     <Dialog label={DB.pinTitle} onClose={onClose} className="ld-dialog">
       <h2 className="ln-h3">{DB.pinTitle}</h2>
@@ -174,19 +190,14 @@ function PinPicker({
         <p className="ln-faint" id={`${id}-hint`} aria-live="polite">
           {full ? fill(DB.pinFull, { n: MAX_PINS }) : fill(DB.pinHint, { n: MAX_PINS })}
         </p>
-        {cards.map((card) => {
-          const pin = pinOf(card);
-          const on = pins.includes(pin);
-          return (
-            <label key={pin} className="ld-pick-row">
-              <input type="checkbox" checked={on} disabled={!on && full} onChange={() => setPins(togglePin(pins, pin))} />
-              <span className="ln-grow" data-content="" lang={card.textLanguage}>
-                {card.title}
-              </span>
-              <span className="ln-faint">{card.kind === "course" ? DB.pinCourse : DB.pinSheet}</span>
-            </label>
-          );
-        })}
+        {cards.filter((card) => !isPlan(card)).map(row)}
+        {/* There are dozens of these: folded away, unless one is pinned already. */}
+        {plans.length === 0 ? null : (
+          <details className="ld-pick-plans" open={plansOpen}>
+            <summary>{fill(DB.pinPlans, { n: plans.length })}</summary>
+            {plans.map(row)}
+          </details>
+        )}
       </fieldset>
       <div className="ld-dialog-f">
         <button type="button" className="ln-btn ln-btn-pri" onClick={onClose}>

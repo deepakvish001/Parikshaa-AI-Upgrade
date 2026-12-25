@@ -1,0 +1,456 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-waiting-list-command-desk",
+  "version": 1,
+  "title": "The waiting list desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "shell-functions",
+      "shell-arrays"
+    ],
+    "patterns": [
+      "positional-arguments",
+      "shift",
+      "associative-array",
+      "indexed-array"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a command processor that keeps ordered sets.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "Scripts",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` command lines follow, with fields separated by commas. `book` and `cancel` have at least one name.",
+  "output_format": "One line for every command, then the lines of the report.",
+  "constraints": "- `1 ≤ q ≤ 300`\n- at most 8 names in a command\n- train numbers have 5 digits; names use letters and single spaces",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no `book` command ever appears, the report prints nothing."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-split-names.sh"
+      },
+      "expect": "WA",
+      "why": "Loops over the arguments without quotes, so a name with a space becomes two names."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-one-key-for-all-trains.sh"
+      },
+      "expect": "WA",
+      "why": "Remembers names without the train, so the same person cannot be booked on a second train."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-hash-order-report.sh"
+      },
+      "expect": "WA",
+      "why": "Walks the keys of an associative array, whose order has nothing to do with the first booking."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nbook,12952,Ravi,Meena\nbook,12952,Ravi,Imran\ncancel,12952,Meena\nshow,12952\n",
+          "expected": "12952 2\n12952 3\n12952 2\nRavi,Imran\n12952 2\n",
+          "explanation": "`Ravi` is already listed the second time. After `Meena` leaves, the list is `Ravi,Imran`."
+        },
+        {
+          "input": "5\nbook,22436,Asha Rani\nbook,12004,Asha Rani\ncancel,22436,Asha Rani\nshow,22436\nshow,19019\n",
+          "expected": "22436 1\n12004 1\n22436 0\nEMPTY\nEMPTY\n22436 0\n12004 1\n",
+          "explanation": "The same name sits on two trains. The report keeps the order `22436`, `12004` and keeps the empty train."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nshow,12952\n",
+          "note": "only a show"
+        },
+        {
+          "input": "1\nbook,12952,Om\n",
+          "note": "one booking"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nbook,12952,A,B,C,D,E,F,G,H\nshow,12952\n",
+          "note": "eight names at once"
+        },
+        {
+          "input": "2\nbook,12952,Om,Om,Om,Om,Om,Om,Om,Om\nshow,12952\n",
+          "note": "the same name eight times"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nbook,12952,Ravi Kumar,Kumar,Ravi\ncancel,12952,Ravi\nshow,12952\n",
+          "note": "names with spaces"
+        },
+        {
+          "input": "3\ncancel,12952,Om\nshow,12952\nbook,22436,Om\n",
+          "note": "cancel on a train never booked"
+        },
+        {
+          "input": "4\nbook,12952,Om,Jai\ncancel,12952,Om\nbook,12952,Om\nshow,12952\n",
+          "note": "book again after cancel goes to the end"
+        },
+        {
+          "input": "5\nbook,19019,Lata\nbook,12004,Lata\nbook,54321,Lata\ncancel,12004,Lata\nshow,54321\n",
+          "note": "same name on three trains"
+        },
+        {
+          "input": "6\nbook,54321,Om\nbook,11078,Om\nbook,12952,Om\nbook,22436,Om\nbook,19019,Om\nbook,12004,Om\n",
+          "note": "many trains for the report order"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nshow,12952\ncancel,12952,Om\nshow,22436\n",
+          "note": "nothing is ever booked"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          15,
+          "one"
+        ],
+        [
+          2,
+          10,
+          "churn"
+        ],
+        [
+          3,
+          20,
+          "mix"
+        ],
+        [
+          4,
+          20,
+          "nobook"
+        ],
+        [
+          5,
+          10,
+          "mix"
+        ],
+        [
+          6,
+          6,
+          "big"
+        ],
+        [
+          7,
+          13,
+          "mix"
+        ],
+        [
+          8,
+          5,
+          "one"
+        ],
+        [
+          9,
+          16,
+          "churn"
+        ],
+        [
+          10,
+          17,
+          "mix"
+        ],
+        [
+          11,
+          5,
+          "nobook"
+        ],
+        [
+          12,
+          22,
+          "mix"
+        ],
+        [
+          13,
+          18,
+          "big"
+        ],
+        [
+          14,
+          16,
+          "mix"
+        ],
+        [
+          15,
+          17,
+          "one"
+        ],
+        [
+          16,
+          23,
+          "churn"
+        ],
+        [
+          17,
+          5,
+          "mix"
+        ],
+        [
+          18,
+          19,
+          "nobook"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "mix"
+        ],
+        [
+          22,
+          300,
+          "big"
+        ],
+        [
+          23,
+          300,
+          "churn"
+        ],
+        [
+          24,
+          300,
+          "big"
+        ],
+        [
+          25,
+          299,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          300,
+          "big"
+        ],
+        [
+          32,
+          300,
+          "churn"
+        ],
+        [
+          33,
+          300,
+          "one"
+        ],
+        [
+          34,
+          200,
+          "nobook"
+        ],
+        [
+          35,
+          250,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Save the command and the train, then remove them from the arguments so that only names are left.",
+    "After `shift 2`, loop over `\"$@\"`. An associative array with the key `train,name` knows who is on a list, and an indexed array keeps the trains in order.",
+    "Keep each train's list in booking order, for example as entries in one long indexed array that you blank on cancel."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Keep every booking in one array and search all of it for every name."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "An associative array finds a name at once and stores its slot; only `show` walks the slots."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What do `$#`, `\"$@\"` and `shift 2` do inside a function?",
+    "back": "`$#` counts the arguments, `\"$@\"` gives each one unbroken, and `shift 2` drops the first two."
+  },
+  "related": [
+    "sh-ticket-counter-two-functions",
+    "sh-coach-position-counter"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Waiting list desk",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` command lines hain, fields commas se alag. `book` aur `cancel` mein kam se kam ek naam hota hai.",
+      "output_format": "Har command ke liye ek line, phir report ki lines.",
+      "constraints": "- `1 ≤ q ≤ 300`\n- ek command mein zyada se zyada 8 naam\n- train numbers 5 digits ke; naam mein letters aur single spaces",
+      "statement_rules": {
+        "output_when_empty": "Agar koi `book` command aayi hi nahi, to report kuch print nahi karta."
+      },
+      "hints": [
+        "Command aur train ko save karo, phir unhe arguments se hata do taaki sirf naam bachein.",
+        "`shift 2` ke baad `\"$@\"` par loop chalao. `train,name` key wala associative array batata hai ki list mein kaun hai, aur indexed array trains ka order rakhta hai.",
+        "Har train ki list booking order mein rakho, jaise ek lambe indexed array mein entries jinhe cancel par khaali kar do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har booking ek array mein rakho aur har naam ke liye poora array dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Associative array naam turant dhoondhta hai aur uska slot rakhta hai; slots par sirf `show` chalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosri baar `Ravi` pehle se list mein hai. `Meena` ke jaane ke baad list `Ravi,Imran` hai."
+            },
+            {
+              "explanation": "Ek hi naam do trains par hai. Report `22436`, `12004` ka order rakhta hai aur khaali train bhi rakhta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Function ke andar `$#`, `\"$@\"` aur `shift 2` kya karte hain?",
+        "back": "`$#` arguments ginta hai, `\"$@\"` har ek ko bina tode deta hai, aur `shift 2` pehle do hata deta hai."
+      }
+    }
+  }
+}

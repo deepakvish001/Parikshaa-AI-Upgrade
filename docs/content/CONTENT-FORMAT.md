@@ -377,9 +377,12 @@ Learn's lock uses the site's Plus setting until P38).
   title or its slug), so a stage bundle can name modules another stage's bundle brings. A module is in one stage at
   most, once. Kept with the upload's manifest until stages show on Learn (P38).
 - **`checkpoints`** (v1.1, plan D20; at most 60 a track): timed tests after a module, `{id, title, after_module,
-  minutes, pass_percent, sets}`. `id` is a slug, once in the manifest (the schema asks for once in the organisation);
-  `after_module` names a module as a stage does; `minutes` 5–600; `pass_percent` 1–100; `sets` has 2–10 sets of 1–60
-  problem or MCQ slugs: `sets[0]` is the first try and each later set a retake, so a slug is in one set only. Every
+  minutes, pass_percent, sets, kind?}`. `id` is a slug, once in the manifest (the schema asks for once in the organisation);
+  `after_module` names a module as a stage does; `minutes` 5–600; `pass_percent` 1–100; `sets` has 1–10 sets of 1–60
+  problem or MCQ slugs: `sets[0]` is the first try and each later set a retake, so a slug is in one set only; with one
+  set a new try has the same problems, and Learn says so. `kind` is `test` (left out: the same) or `contest`: a practice
+  contest, with one set, on Learn's Contests page by the stage of its module, open at any time, no part of that stage's
+  tests (`prep_checkpoints.kind`, migration 0119; an id `contest-team-…` is a team's). Every
   slug is a problem or MCQ of this bundle or one uploaded to the site already: the upload refuses the bundle
   otherwise; the offline validator, which cannot see the site, warns. A checkpoint's questions are `reserved: true`
   (§4, §6). Publishing writes each test to the site (`prep_checkpoints`) once its track and every problem of its sets
@@ -824,7 +827,7 @@ an item whose picture was taken down (M2b) or left the library since its check, 
 | Title | 1–160 characters (the schemas ask for 3 at least) | DB check |
 | Lesson body | ≤ 200,000 characters | DB check |
 | Bundle file | ≤ 20 MiB as uploaded; a ZIP ≤ 60 MiB unpacked and ≤ 2,000 files | `BUNDLE_LIMITS`, content-bundle.ts |
-| Items in one bundle | ≤ 600 | `BUNDLE_LIMITS` |
+| Items in one bundle | ≤ 600 in the console; ≤ 1,000 in a stage folder the repository's import reads | `BUNDLE_LIMITS`, `FOLDER_LIMITS` |
 | Console uploads | ≤ 60 an hour and ≤ 3,000 items waiting per organisation, else 429 busy (the repository import is exempt) | `INTAKE_LIMITS`, content-uploads.ts |
 | Test input, expected output | ≤ 1 MiB each until P37 (lanes: ≤ 900 KB) | runner, `RUNNER_TEST_BYTES` |
 | Literal test in a test plan | over 2 KB is a warning: use a generator | gate 2 |
@@ -840,7 +843,7 @@ an item whose picture was taken down (M2b) or left the library since its check, 
 | Glossary | ≤ 30 terms an item; term 1–60 characters, meaning 3–400 | common schema |
 | Tracks | ≤ 20 a manifest; `free_modules` 0–60 | bundle schema |
 | Stages | ≤ 20 a track, ≤ 60 modules a stage, title ≤ 80 characters | bundle schema |
-| Checkpoints | ≤ 60 a track; 2–10 sets of 1–60 slugs; `minutes` 5–600; `pass_percent` 1–100 | bundle schema |
+| Checkpoints | ≤ 60 a track; 1–10 sets of 1–60 slugs; `minutes` 5–600; `pass_percent` 1–100 | bundle schema |
 | Languages | `c` (gcc C17), `cpp` (g++ C++17), `java` (class `Main`), `python` (3), `javascript` (Node), `sql` (SQLite 3) | `packages/runner/src/languages.ts` |
 | Text languages | `en`, `hi-Latn` | `packages/core/src/text-language.ts` |
 

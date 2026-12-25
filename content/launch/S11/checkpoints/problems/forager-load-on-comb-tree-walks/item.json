@@ -1,0 +1,809 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "forager-load-on-comb-tree-walks",
+  "version": 1,
+  "title": "The load a forager brings along",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "trees",
+      "data-structures"
+    ],
+    "patterns": [
+      "heavy-light-decomposition",
+      "function-composition",
+      "segment-tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a bee walking between the chambers of a hive with a limited load, with our own numbers and tests; composing add-and-clamp functions in a segment tree over paths of a tree is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n c q`. The second line has `a[1], ..., a[n]`. Each of the next `n − 1` lines has two chambers joined by a passage. Each of the next `q` lines is one operation: `1 v d` or `2 u v x`.",
+  "output_format": "For every operation of type 2, print the final load on its own line.",
+  "constraints": "- `1 ≤ n, q ≤ 25000`\n- `1 ≤ c ≤ 10^9`\n- `−10^9 ≤ a[v], d ≤ 10^9`\n- `0 ≤ x ≤ c`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 25000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 25000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is no operation of type 2, print nothing."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-second-half-in-wrong-order.cpp"
+      },
+      "expect": "WA",
+      "why": "Applies the stretches on the side of v in the order they were found, which is from v upward instead of downward."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-update-one-direction.py"
+      },
+      "expect": "WA",
+      "why": "After a change it rebuilds only the downward functions, so later upward walks use old values."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-limits-pushed-one-side.cpp"
+      },
+      "expect": "WA",
+      "why": "When it joins two functions it checks each old limit against only one of the new limits, so the limits can cross."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-chamber-by-chamber.py"
+      },
+      "expect": "TLE",
+      "why": "Finds every path with a search and walks it chamber by chamber, about 600 million steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 10 4\n4 -7 8 -2\n1 2\n2 3\n2 4\n2 1 3 5\n2 3 1 5\n1 2 -20\n2 1 3 5\n",
+          "expected": "10\n7\n8\n",
+          "explanation": "From 1 to 3 the load goes 5, 9, 2, 10. From 3 to 1 it goes 5, 10, 3, 7. After the change it goes 5, 9, 0, 8."
+        },
+        {
+          "input": "1 5 3\n3\n2 1 1 4\n1 1 -9\n2 1 1 4\n",
+          "expected": "5\n0\n",
+          "explanation": "First 4 plus 3 is cut to 5. After the change, 4 minus 9 is raised to 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n0\n2 1 1 1\n",
+          "note": "one chamber"
+        },
+        {
+          "input": "1 5 1\n2\n1 1 3\n",
+          "note": "only a change, no walk"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1000000000 3\n1000000000 1000000000\n1 2\n2 1 2 1000000000\n1 1 -1000000000\n2 2 1 1000000000\n",
+          "note": "the largest values"
+        },
+        {
+          "input": "3 1 3\n-1000000000 1000000000 -1000000000\n1 2\n2 3\n2 1 3 1\n2 3 1 0\n2 2 2 0\n",
+          "note": "the smallest capacity"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 10 2\n20 -5 1\n1 2\n2 3\n2 1 3 0\n2 3 1 0\n",
+          "note": "clamping in the middle changes the result"
+        },
+        {
+          "input": "7 20 4\n3 -4 5 -6 7 -8 9\n1 2\n1 3\n2 4\n2 5\n3 6\n3 7\n2 4 6 10\n2 6 4 10\n2 5 7 0\n2 7 5 20\n",
+          "note": "the walk turns at the top and both sides have two chains"
+        },
+        {
+          "input": "5 9 4\n1 1 1 1 1\n1 2\n2 3\n3 4\n4 5\n2 5 1 0\n1 3 -9\n2 5 1 8\n2 1 5 8\n",
+          "note": "upward walks after a change"
+        },
+        {
+          "input": "4 100 3\n50 60 -70 80\n1 2\n1 3\n1 4\n2 3 3 40\n2 2 2 40\n2 4 4 40\n",
+          "note": "a walk of one chamber"
+        },
+        {
+          "input": "3 8 4\n0 0 0\n2 1\n1 3\n1 1 5\n1 1 -2\n2 2 3 4\n2 3 2 4\n",
+          "note": "a chamber is changed twice"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 7 3\n-9 -9 -9\n1 2\n1 3\n2 1 2 7\n2 2 3 7\n2 3 1 0\n",
+          "note": "every answer is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          8,
+          "random",
+          10,
+          8
+        ],
+        [
+          2,
+          6,
+          10,
+          "random",
+          7,
+          6
+        ],
+        [
+          3,
+          7,
+          12,
+          "path",
+          12,
+          9
+        ],
+        [
+          4,
+          9,
+          12,
+          "path",
+          9,
+          5
+        ],
+        [
+          5,
+          10,
+          12,
+          "binary",
+          15,
+          10
+        ],
+        [
+          6,
+          12,
+          15,
+          "binary",
+          6,
+          9
+        ],
+        [
+          7,
+          9,
+          12,
+          "star",
+          10,
+          7
+        ],
+        [
+          8,
+          8,
+          12,
+          "comb",
+          11,
+          8
+        ],
+        [
+          9,
+          14,
+          15,
+          "comb",
+          20,
+          9
+        ],
+        [
+          10,
+          12,
+          15,
+          "fork",
+          13,
+          8
+        ],
+        [
+          11,
+          15,
+          20,
+          "deep",
+          17,
+          10
+        ],
+        [
+          12,
+          20,
+          20,
+          "deep",
+          25,
+          12
+        ],
+        [
+          13,
+          15,
+          20,
+          "random",
+          3,
+          3
+        ],
+        [
+          14,
+          25,
+          30,
+          "random",
+          30,
+          9
+        ],
+        [
+          15,
+          31,
+          30,
+          "binary",
+          12,
+          12
+        ],
+        [
+          16,
+          2,
+          8,
+          "path",
+          5,
+          9
+        ],
+        [
+          17,
+          16,
+          20,
+          "deep",
+          1,
+          2
+        ],
+        [
+          18,
+          18,
+          25,
+          "comb",
+          40,
+          7
+        ],
+        [
+          19,
+          1,
+          6,
+          "random",
+          9,
+          9
+        ],
+        [
+          20,
+          30,
+          30,
+          "random",
+          1000000000,
+          1000000000
+        ],
+        [
+          21,
+          22,
+          25,
+          "fork",
+          1000000000,
+          1000000000
+        ],
+        [
+          22,
+          40,
+          40,
+          "binary",
+          50,
+          20
+        ],
+        [
+          23,
+          7,
+          25,
+          "path",
+          10,
+          10
+        ],
+        [
+          24,
+          11,
+          30,
+          "fork",
+          15,
+          9
+        ],
+        [
+          25,
+          50,
+          50,
+          "deep",
+          100,
+          60
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          12000,
+          12000,
+          "random",
+          1000000000,
+          1000000000
+        ],
+        [
+          42,
+          12000,
+          12000,
+          "binary",
+          1000000000,
+          1000000000
+        ],
+        [
+          43,
+          12000,
+          12000,
+          "deep",
+          1000000000,
+          1000000000
+        ],
+        [
+          44,
+          12000,
+          12000,
+          "comb",
+          1000000,
+          1000000
+        ],
+        [
+          45,
+          12000,
+          12000,
+          "star",
+          1000000000,
+          1000000000
+        ],
+        [
+          46,
+          12000,
+          12000,
+          "fork",
+          1000000000,
+          1000000000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          25000,
+          25000,
+          "path",
+          1000,
+          9
+        ],
+        [
+          52,
+          25000,
+          25000,
+          "fork",
+          1000,
+          9
+        ],
+        [
+          53,
+          25000,
+          25000,
+          "path",
+          100,
+          99
+        ],
+        [
+          54,
+          12000,
+          12000,
+          "path",
+          1000000000,
+          1000000000
+        ],
+        [
+          55,
+          25000,
+          25000,
+          "deep",
+          1000,
+          99
+        ],
+        [
+          56,
+          25000,
+          25000,
+          "comb",
+          1000,
+          9
+        ],
+        [
+          57,
+          25000,
+          25000,
+          "binary",
+          100,
+          99
+        ],
+        [
+          58,
+          12000,
+          12000,
+          "fork",
+          1000000000,
+          999999999
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One chamber is a function: add a number, then keep the result between two limits. What do you get if you apply two such functions one after the other?",
+    "The result has the same shape: `x → min(hi, max(lo, x + add))`. So a whole stretch of chambers is three numbers, and order matters.",
+    "Cut the tree into heavy paths, keep a segment tree with the function of every stretch in both directions, and apply the pieces of a walk in walking order."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n)",
+      "space": "O(n)",
+      "summary": "For every walk find the path with a search and apply the chambers one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q · log n) · log n)",
+      "space": "O(n)",
+      "summary": "Heavy paths cut every walk into few stretches, and a segment tree keeps the composed function of each stretch in both directions."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "forager-load-on-comb-tree-walk-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Chambers 1, 2 and 3 form one heavy path. The same path gives load 10 downward and 7 upward, and 8 after chamber 2 changes.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "u",
+          "v",
+          "x",
+          "i",
+          "pos"
+        ],
+        "steps": {
+          "upward": {
+            "caption": "The walk goes from {u} up to {v} on one heavy path. Applying the functions bottom-up leaves load {x}.",
+            "focus": {
+              "layer": "pos",
+              "at": "u"
+            }
+          },
+          "downward": {
+            "caption": "The walk goes from {u} down to {v} on one heavy path, so the downward functions give load {x}.",
+            "focus": {
+              "layer": "pos",
+              "at": "v"
+            }
+          },
+          "update": {
+            "caption": "A chamber's number changed. Rebuild the node above it in both directions.",
+            "focus": {
+              "layer": "pos",
+              "at": "2"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed the loads of the three walks: {join($out)}."
+        },
+        "view": [
+          {
+            "id": "pos",
+            "layer": "array",
+            "label": "place of each chamber in the line of heavy paths (index 0 is not used)",
+            "value": "pos"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "x -> min(C, max(0, x + a)) along tree paths, with point updates. How?",
+    "back": "These functions compose into x -> min(hi, max(lo, x + add)). HLD plus a segment tree storing both directions; apply stretches in walking order, the v side from the top down."
+  },
+  "related": [
+    "dry-canal-length-under-repair-orders",
+    "flow-through-every-sluice-gate",
+    "headworks-inflow-with-limited-sluices",
+    "kth-field-of-crop-on-canal"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Forager apne saath kitna load laati hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n c q` hain. Doosri line me `a[1], ..., a[n]`. Agli `n − 1` lines me se har ek me raaste se jude do chambers hain. Agli `q` lines me se har ek ek operation hai: `1 v d` ya `2 u v x`.",
+      "output_format": "Type 2 ke har operation ke liye aakhri load alag line par print karo.",
+      "constraints": "- `1 ≤ n, q ≤ 25000`\n- `1 ≤ c ≤ 10^9`\n- `−10^9 ≤ a[v], d ≤ 10^9`\n- `0 ≤ x ≤ c`",
+      "statement_rules": {
+        "output_when_empty": "Agar type 2 ka koi operation nahi, to kuch print mat karo."
+      },
+      "hints": [
+        "Ek chamber ek function hai: number jodo, phir result ko do limits ke beech rakho. Aise do functions ek ke baad ek lagao to kya milta hai?",
+        "Result ki shape wahi rehti hai: `x → min(hi, max(lo, x + add))`. To chambers ka poora hissa teen numbers hai, aur order matter karta hai.",
+        "Tree ko heavy paths me kaato, segment tree me har hisse ka function dono directions me rakho, aur walk ke tukde chalne ke order me lagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har walk ke liye search se raasta dhoondho aur chambers ek-ek karke lagao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Heavy paths har walk ko thode hisson me kaatte hain, aur segment tree har hisse ka joda hua function dono directions me rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "1 se 3 tak load 5, 9, 2, 10 hota hai. 3 se 1 tak 5, 10, 3, 7. Badlaav ke baad 5, 9, 0, 8."
+            },
+            {
+              "explanation": "Pehle 4 plus 3 ko 5 par kaata jaata hai. Badlaav ke baad 4 minus 9 ko 0 kar diya jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "forager-load-on-comb-tree-walk-run",
+          "alt": "Pehla sample. Chambers 1, 2 aur 3 ek heavy path hain. Wahi raasta neeche 10 aur upar 7 load deta hai, aur chamber 2 badalne ke baad 8.",
+          "data": {
+            "steps": {
+              "upward": {
+                "caption": "Walk ek heavy path par {u} se upar {v} tak jaati hai. Functions neeche se upar lagane par load {x} bachta hai."
+              },
+              "downward": {
+                "caption": "Walk ek heavy path par {u} se neeche {v} tak jaati hai, to neeche wale functions load {x} dete hain."
+              },
+              "update": {
+                "caption": "Ek chamber ka number badla. Uske upar wala node dono directions me dobara banao."
+              }
+            },
+            "end": {
+              "caption": "Teeno walks ke load print hue: {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tree ke paths par x -> min(C, max(0, x + a)), point updates ke saath. Kaise?",
+        "back": "Ye functions jud kar x -> min(hi, max(lo, x + add)) bante hain. HLD aur segment tree me dono directions rakho; hisson ko chalne ke order me lagao, v wali side upar se neeche."
+      }
+    }
+  }
+}

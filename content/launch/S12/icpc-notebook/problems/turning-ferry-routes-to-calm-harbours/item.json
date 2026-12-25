@@ -1,0 +1,699 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "turning-ferry-routes-to-calm-harbours",
+  "version": 1,
+  "title": "Turn some ferry routes around",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "graphs",
+      "flows"
+    ],
+    "patterns": [
+      "min-cost-flow",
+      "convex-cost-flow",
+      "edge-orientation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of one-way ferry routes and crowded harbours with our own numbers and tests; orienting edges with convex vertex penalties by minimum cost flow is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "ICPC team practice",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `m`. The second line has `w[1], ..., w[n]`. Each of the next `m` lines has `u`, `v` and `c`.",
+  "output_format": "Print one integer, the smallest total.",
+  "constraints": "- `1 ≤ n ≤ 60`\n- `0 ≤ m ≤ 250`\n- `0 ≤ w[i] ≤ 1000`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `0 ≤ c ≤ 10^6`\n- several routes may join the same pair of islands",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 250
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no routes every island has out = in = 0, so print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turn-best-route-greedily.py"
+      },
+      "expect": "WA",
+      "why": "Turns the single route that lowers the total most, again and again, and misses turns that only help together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-price-per-island.py"
+      },
+      "expect": "WA",
+      "why": "Gives every unit of an island the price of the first one, so the payment is not convex any more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-change-by-one.py"
+      },
+      "expect": "WA",
+      "why": "Counts a turned route as changing the difference by 1 at each end instead of 2."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-set-of-routes.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every set of turned routes, which is hopeless beyond about 25 routes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3\n10 10 10\n1 2 5\n2 3 5\n1 3 7\n",
+          "expected": "7\n",
+          "explanation": "Turning the route from 1 to 3 costs 7 and makes a round trip 1, 2, 3, 1. Every island then has out equal to in."
+        },
+        {
+          "input": "2 2\n1 1\n1 2 100\n1 2 100\n",
+          "expected": "8\n",
+          "explanation": "Keeping both routes costs 4 at each island, 8 in all. Turning one costs 100."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n5\n",
+          "note": "one island, no routes"
+        },
+        {
+          "input": "2 1\n1 1\n1 2 3\n",
+          "note": "one route, cheap to leave"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 0\n1000 1000 1000\n",
+          "note": "no routes at all"
+        },
+        {
+          "input": "2 3\n1000 1000\n1 2 1000000\n1 2 1000000\n1 2 1000000\n",
+          "note": "the largest prices and weights"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n100 100 100 100\n1 2 1\n2 3 1\n3 4 1\n1 4 90\n",
+          "note": "turning two routes of a path pays off only together"
+        },
+        {
+          "input": "5 4\n1000 0 0 0 0\n1 2 4\n1 3 3\n1 4 2\n1 5 1\n",
+          "note": "a star with one heavy centre"
+        },
+        {
+          "input": "3 3\n0 0 0\n1 2 5\n1 2 5\n2 3 5\n",
+          "note": "zero weights keep everything"
+        },
+        {
+          "input": "4 3\n7 7 7 7\n1 2 0\n1 3 0\n1 4 0\n",
+          "note": "free turns, odd degrees cannot cancel"
+        },
+        {
+          "input": "6 6\n50 0 0 0 0 50\n1 2 1\n2 3 1\n3 4 1\n4 5 1\n5 6 1\n1 6 1000\n",
+          "note": "a long path to repair a lean"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\n9 9\n1 2 0\n1 2 0\n1 2 0\n1 2 0\n",
+          "note": "the answer is zero after free turns"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          3,
+          "small"
+        ],
+        [
+          2,
+          3,
+          4,
+          "small"
+        ],
+        [
+          3,
+          3,
+          6,
+          "small"
+        ],
+        [
+          4,
+          4,
+          6,
+          "small"
+        ],
+        [
+          5,
+          4,
+          8,
+          "small"
+        ],
+        [
+          6,
+          5,
+          8,
+          "small"
+        ],
+        [
+          7,
+          5,
+          10,
+          "small"
+        ],
+        [
+          8,
+          6,
+          10,
+          "small"
+        ],
+        [
+          9,
+          4,
+          8,
+          "heavy"
+        ],
+        [
+          10,
+          5,
+          9,
+          "heavy"
+        ],
+        [
+          11,
+          5,
+          10,
+          "mixed"
+        ],
+        [
+          12,
+          6,
+          11,
+          "mixed"
+        ],
+        [
+          13,
+          4,
+          10,
+          "chain"
+        ],
+        [
+          14,
+          5,
+          11,
+          "chain"
+        ],
+        [
+          15,
+          6,
+          9,
+          "star"
+        ],
+        [
+          16,
+          4,
+          7,
+          "zero"
+        ],
+        [
+          17,
+          5,
+          9,
+          "dear"
+        ],
+        [
+          18,
+          5,
+          9,
+          "free"
+        ],
+        [
+          19,
+          6,
+          10,
+          "free"
+        ],
+        [
+          20,
+          4,
+          10,
+          "oneway"
+        ],
+        [
+          21,
+          5,
+          11,
+          "oneway"
+        ],
+        [
+          22,
+          6,
+          12,
+          "oneway"
+        ],
+        [
+          23,
+          2,
+          8,
+          "pair"
+        ],
+        [
+          24,
+          7,
+          12,
+          "small"
+        ],
+        [
+          25,
+          8,
+          12,
+          "mixed"
+        ],
+        [
+          26,
+          7,
+          11,
+          "oneway"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          60,
+          250,
+          "small"
+        ],
+        [
+          42,
+          60,
+          250,
+          "mixed"
+        ],
+        [
+          43,
+          60,
+          250,
+          "heavy"
+        ],
+        [
+          44,
+          30,
+          250,
+          "oneway"
+        ],
+        [
+          45,
+          60,
+          120,
+          "small"
+        ],
+        [
+          46,
+          10,
+          250,
+          "free"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          60,
+          250,
+          "oneway"
+        ],
+        [
+          52,
+          60,
+          250,
+          "chain"
+        ],
+        [
+          53,
+          60,
+          250,
+          "mixed"
+        ],
+        [
+          54,
+          2,
+          250,
+          "pair"
+        ],
+        [
+          55,
+          60,
+          250,
+          "star"
+        ],
+        [
+          56,
+          60,
+          250,
+          "dear"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Turning a route changes `out − in` by 2 at both of its ends, in opposite directions. Think of the turn as one unit moving along the route.",
+    "The payment of an island is convex in the number of units it sends or receives, so each extra unit costs more than the one before.",
+    "Build a flow network: a source gives every island units with rising prices, routes carry one unit at price c, and the sink takes back the islands' share."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^m · (n + m))",
+      "space": "O(n)",
+      "summary": "Try every set of turned routes and add up its costs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m · V · E) with shortest paths found by a queue",
+      "space": "O(n + m)",
+      "summary": "A turn is a unit of flow along the route. Convex island payments become parallel unit arcs with rising prices, and a minimum cost flow solves it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "turning-ferry-routes-to-calm-h-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Every island gets one priced arc from the source for each route that touches it.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "t",
+          "lean",
+          "out",
+          "into",
+          "arcs"
+        ],
+        "steps": {
+          "step": {
+            "caption": "Island {i}: unit number {t} from the source gets its own arc and price.",
+            "focus": {
+              "layer": "arcs",
+              "at": "len(arcs) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "The total printed is {join($out)}."
+        },
+        "view": [
+          {
+            "id": "arcs",
+            "layer": "array",
+            "label": "arcs as (from, to, room, price)",
+            "value": "arcs"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "t"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Orient edges (turning costs c) to minimise turns plus sum of w·(out - in)^2. How?",
+    "back": "A turn is one unit of flow (cost c) that changes out - in by 2 at both ends. Convex node payments become unit arcs from the source with rising marginal prices; run min cost flow."
+  },
+  "related": [
+    "headworks-site-with-least-relining",
+    "departure-hours-that-keep-every-rule"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kuch ferry routes ulte karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `m` hain. Doosri line me `w[1], ..., w[n]`. Agli `m` lines me `u`, `v` aur `c` hain.",
+      "output_format": "Ek integer print karo, sabse chhota total.",
+      "constraints": "- `1 ≤ n ≤ 60`\n- `0 ≤ m ≤ 250`\n- `0 ≤ w[i] ≤ 1000`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `0 ≤ c ≤ 10^6`\n- ek hi do islands ke beech kai routes ho sakte hain",
+      "statement_rules": {
+        "output_when_empty": "Routes na hon to har island par out = in = 0 hai, to 0 print karo."
+      },
+      "hints": [
+        "Route ulta karne se dono siron par `out − in` 2 se badalta hai, ulti directions me. Is ulte karne ko route par chalta ek unit samjho.",
+        "Island ka payment us island ke bheje ya paaye gaye units ki ginti me convex hai, matlab har agla unit apne pichhle wale unit se zyada mehenga padta hai.",
+        "Flow network banao: source har island ko badhte daam par units de, routes c daam par ek unit le jaayein, aur sink islands ka hissa wapas le."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ulte kiye routes ka har set try karo aur uska kharcha jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ulta karna route par ek unit flow hai. Convex island payments badhte daam wale parallel unit arcs ban jaate hain, aur minimum cost flow ise solve karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "1 se 3 wale route ko ulta karne ka kharcha 7 hai aur 1, 2, 3, 1 ka chakkar ban jaata hai. Har island par out, in ke barabar hai."
+            },
+            {
+              "explanation": "Dono routes waise rakhne par har island 4 bharta hai, total 8. Ek ulta karna 100 ka hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "turning-ferry-routes-to-calm-h-run",
+          "alt": "Pehla sample. Har island ko use chhoone wale har route ke liye source se ek daam wala arc milta hai.",
+          "data": {
+            "steps": {
+              "step": {
+                "caption": "Island {i}: source se unit number {t} ko apna arc aur daam milta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua total {join($out)} hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Edges ki direction chuno (ulta karne ka cost c) taaki turns plus sum w·(out - in)^2 minimum ho. Kaise?",
+        "back": "Ulta karna ek unit flow hai (cost c) jo dono siron par out - in ko 2 se badalta hai. Convex node payments source se badhte marginal daam wale unit arcs bante hain; min cost flow chalao."
+      }
+    }
+  }
+}

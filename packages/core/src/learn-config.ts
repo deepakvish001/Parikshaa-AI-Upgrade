@@ -49,6 +49,7 @@ export const LEARN_SCREEN_IDS = [
   "ai-track",
   "blog",
   "practice",
+  "study-plans",
   "sheet",
   "sql",
   "aptitude",
@@ -532,7 +533,8 @@ export function learnConfigProblems(input: unknown): readonly string[] {
 /**
  * Any stored or served value as a whole setting: what it has right is kept, the rest is the default. A screen it
  * does not list (one added to Learn after it was saved) comes after the ones it lists, as the default has it; a
- * screen it names that Learn no longer has is dropped. Never throws: null, a string, an older shape all give a setting.
+ * screen it names that Learn no longer has is dropped. "Study plans" was one page with Practice until it had its own: a
+ * setting saved before it has it after Practice, on, soon or off as Practice is. Never throws: null, a string, an older shape all give a setting.
  */
 export function normalizeLearnConfig(input: unknown): LearnConfig {
   if (!isRecord(input)) return DEFAULT_LEARN_CONFIG;
@@ -549,6 +551,11 @@ export function normalizeLearnConfig(input: unknown): LearnConfig {
         signIn: typeof screen["signIn"] === "boolean" ? screen["signIn"] : fallback.signIn,
       });
     }
+  }
+  const practice = screens.findIndex((s) => s.id === "practice");
+  if (practice !== -1 && !seen.has("study-plans")) {
+    seen.add("study-plans");
+    screens.splice(practice + 1, 0, { ...screens[practice]!, id: "study-plans" });
   }
   for (const fallback of DEFAULT_LEARN_CONFIG.screens) if (!seen.has(fallback.id)) screens.push(fallback);
   // Nothing on would leave Learn empty: the default's screens instead.

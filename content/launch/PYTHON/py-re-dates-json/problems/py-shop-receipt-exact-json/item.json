@@ -1,0 +1,500 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-shop-receipt-exact-json",
+  "version": 1,
+  "title": "A receipt that is exact to the paisa",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "json",
+      "decimal"
+    ],
+    "patterns": [
+      "decimal-rounding",
+      "json-sort-keys"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of money arithmetic with decimals and half-up rounding.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "The standard library",
+      "position": 306
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one order in JSON.",
+  "output_format": "One line for each order: the string returned by `receipt`.",
+  "constraints": "- `1 ≤ q ≤ 100`\n- `0 ≤ items ≤ 50` in an order, at most `3000` over all orders\n- `0 ≤ price ≤ 1000000`, at most 3 decimals\n- `1 ≤ qty ≤ 1000`, `0 ≤ tax ≤ 40`\n- A name has 1 to 10 small letters.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "price",
+      "type": "float",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "qty",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "tax",
+      "type": "int",
+      "min": 0,
+      "max": 40
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An order with no items gives count `0`, an empty `lines` and `\"0.00\"` three times."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bankers-rounding.py"
+      },
+      "expect": "WA",
+      "why": "Uses the default rounding of quantize, which sends a half to the even digit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-through-float.py"
+      },
+      "expect": "WA",
+      "why": "Lets JSON make floats and converts later, so a half is already a little below or above."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-round-only-the-sum.py"
+      },
+      "expect": "WA",
+      "why": "Adds the exact line amounts and rounds only at the end."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"tax\":5,\"items\":[{\"name\":\"peda\",\"price\":12.5,\"qty\":2},{\"name\":\"barfi\",\"price\":40,\"qty\":1}]}\n",
+          "expected": "{\"count\":3,\"lines\":{\"barfi\":\"40.00\",\"peda\":\"25.00\"},\"sub\":\"65.00\",\"tax\":\"3.25\",\"total\":\"68.25\"}\n",
+          "explanation": "The amounts are 25.00 and 40.00. 5 percent of 65.00 is 3.25. barfi comes before peda in sorted order."
+        },
+        {
+          "input": "2\n{\"tax\":0,\"items\":[{\"name\":\"ladoo\",\"price\":1.005,\"qty\":1},{\"name\":\"ladoo\",\"price\":1.005,\"qty\":1}]}\n{\"tax\":18,\"items\":[]}\n",
+          "expected": "{\"count\":2,\"lines\":{\"ladoo\":\"2.02\"},\"sub\":\"2.02\",\"tax\":\"0.00\",\"total\":\"2.02\"}\n{\"count\":0,\"lines\":{},\"sub\":\"0.00\",\"tax\":\"0.00\",\"total\":\"0.00\"}\n",
+          "explanation": "Each line 1.005 rounds up to 1.01, and the two are added. The second order is empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"tax\":0,\"items\":[]}\n",
+          "note": "one order, no items"
+        },
+        {
+          "input": "1\n{\"tax\":40,\"items\":[{\"name\":\"a\",\"price\":0,\"qty\":1}]}\n",
+          "note": "one free item"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"tax\":40,\"items\":[{\"name\":\"abcdefghij\",\"price\":999999.999,\"qty\":1000},{\"name\":\"z\",\"price\":1000000,\"qty\":1000}]}\n",
+          "note": "the largest price and quantity"
+        },
+        {
+          "input": "1\n{\"tax\":40,\"items\":[{\"name\":\"a\",\"price\":0.001,\"qty\":1},{\"name\":\"b\",\"price\":0.005,\"qty\":1},{\"name\":\"c\",\"price\":0.004,\"qty\":1}]}\n",
+          "note": "smallest price"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"tax\":0,\"items\":[{\"name\":\"a\",\"price\":0.125,\"qty\":1},{\"name\":\"b\",\"price\":0.165,\"qty\":1}]}\n",
+          "note": "half after an even digit"
+        },
+        {
+          "input": "1\n{\"tax\":0,\"items\":[{\"name\":\"a\",\"price\":2.675,\"qty\":1},{\"name\":\"b\",\"price\":1.015,\"qty\":1}]}\n",
+          "note": "floats fall just below the half"
+        },
+        {
+          "input": "2\n{\"tax\":5,\"items\":[{\"name\":\"a\",\"price\":2.5,\"qty\":1}]}\n{\"tax\":25,\"items\":[{\"name\":\"a\",\"price\":0.5,\"qty\":1}]}\n",
+          "note": "tax is exactly a half"
+        },
+        {
+          "input": "1\n{\"tax\":0,\"items\":[{\"name\":\"a\",\"price\":0.004,\"qty\":1},{\"name\":\"a\",\"price\":0.004,\"qty\":1},{\"name\":\"a\",\"price\":0.004,\"qty\":1}]}\n",
+          "note": "rounding each line matters"
+        },
+        {
+          "input": "1\n{\"tax\":12,\"items\":[{\"name\":\"soan\",\"price\":1,\"qty\":1},{\"name\":\"kaju\",\"price\":2,\"qty\":2},{\"name\":\"barfi\",\"price\":3,\"qty\":3},{\"name\":\"b\",\"price\":4,\"qty\":1}]}\n",
+          "note": "names need sorting"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n{\"tax\":1,\"items\":[{\"name\":\"a\",\"price\":0.01,\"qty\":1}]}\n{\"tax\":40,\"items\":[{\"name\":\"a\",\"price\":0.0,\"qty\":1000}]}\n",
+          "note": "tax rounds down to nothing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          2,
+          "half"
+        ],
+        [
+          2,
+          3,
+          3,
+          "half"
+        ],
+        [
+          3,
+          4,
+          2,
+          "half"
+        ],
+        [
+          4,
+          2,
+          6,
+          "half"
+        ],
+        [
+          5,
+          3,
+          8,
+          "half"
+        ],
+        [
+          6,
+          3,
+          3,
+          "small"
+        ],
+        [
+          7,
+          4,
+          6,
+          "small"
+        ],
+        [
+          8,
+          5,
+          4,
+          "small"
+        ],
+        [
+          9,
+          2,
+          2,
+          "whole"
+        ],
+        [
+          10,
+          3,
+          5,
+          "whole"
+        ],
+        [
+          11,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          12,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          6,
+          6,
+          "mix"
+        ],
+        [
+          14,
+          3,
+          9,
+          "mix"
+        ],
+        [
+          15,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          5,
+          8,
+          "half"
+        ],
+        [
+          17,
+          4,
+          10,
+          "mix"
+        ],
+        [
+          18,
+          6,
+          2,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100,
+          30,
+          "mix"
+        ],
+        [
+          32,
+          60,
+          50,
+          "half"
+        ],
+        [
+          33,
+          60,
+          50,
+          "small"
+        ],
+        [
+          34,
+          60,
+          50,
+          "big"
+        ],
+        [
+          35,
+          100,
+          30,
+          "whole"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100,
+          30,
+          "half"
+        ],
+        [
+          42,
+          100,
+          1,
+          "half"
+        ],
+        [
+          43,
+          60,
+          50,
+          "mix"
+        ],
+        [
+          44,
+          100,
+          30,
+          "small"
+        ],
+        [
+          45,
+          100,
+          30,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A `float` cannot hold `1.005` exactly, so read the prices as something else.",
+    "`json.loads` has a `parse_float` argument; `Decimal` has `quantize`.",
+    "`quantize(Decimal(\"0.01\"), ROUND_HALF_UP)`, then `json.dumps` with `sort_keys` and `separators`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Read each price as text, keep everything as whole thousandths and paise, and build the JSON by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Let JSON make Decimal values, round with ROUND_HALF_UP and dump with sorted keys."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you do money arithmetic that must round halves up?",
+    "back": "Read values as `Decimal` (`json.loads(..., parse_float=Decimal)`) and use `quantize(Decimal(\"0.01\"), ROUND_HALF_UP)`."
+  },
+  "related": [
+    "py-hospital-stay-slip",
+    "py-festival-stall-shares-fraction"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Paise tak sahi receipt",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek mein ek order JSON mein hai.",
+      "output_format": "Har order ke liye ek line: `receipt` ka return kiya string.",
+      "constraints": "- `1 ≤ q ≤ 100`\n- Ek order mein `0 ≤ items ≤ 50`, saare orders milakar zyada se zyada `3000`\n- `0 ≤ price ≤ 1000000`, zyada se zyada 3 decimals\n- `1 ≤ qty ≤ 1000`, `0 ≤ tax ≤ 40`\n- Naam mein 1 se 10 chhote letters hain.",
+      "statement_rules": {
+        "output_when_empty": "Bina items wale order mein count `0`, khaali `lines` aur teen baar `\"0.00\"`."
+      },
+      "hints": [
+        "`float` mein `1.005` poora sahi nahi rehta, isliye price ko kisi aur tarah padho.",
+        "`json.loads` mein `parse_float` argument hai; `Decimal` mein `quantize` hai.",
+        "`quantize(Decimal(\"0.01\"), ROUND_HALF_UP)`, phir `sort_keys` aur `separators` ke saath `json.dumps`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har price ko text padho, sab kuch poore thousandths aur paise mein rakho, aur JSON haath se banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "JSON se seedha Decimal banwao, ROUND_HALF_UP se round karo aur sorted keys ke saath dump karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Amounts 25.00 aur 40.00 hain. 65.00 ka 5 percent 3.25 hai. Sorted order mein barfi peda se pehle hai."
+            },
+            {
+              "explanation": "Har line 1.005 upar round ho kar 1.01 banti hai, aur dono judti hain. Doosra order khaali hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Paise ka hisaab jisme aadha upar jaaye, kaise karte ho?",
+        "back": "Values ko `Decimal` padho (`json.loads(..., parse_float=Decimal)`) aur `quantize(Decimal(\"0.01\"), ROUND_HALF_UP)` lagao."
+      }
+    }
+  }
+}

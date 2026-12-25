@@ -7,12 +7,15 @@
 #   big     - random primes up to 10^18
 #   special - M = 1000000007 itself, primes p = 1 + j * M (p mod M = 1), and random big primes
 #   mix     - mostly big and mid primes, some small, some special
+#   onemod  - every prime is M or 1 + j * M (the ratio p is 1 or 0 mod M on every line)
 # emode (the exponents):
 #   small   - random in 1..5
 #   brute   - random in 1..30 (the brute force adds e + 1 powers)
 #   mid     - random in 1..1000
 #   big     - random in 1..10^18
 #   max     - every e = 10^18
+#   period  - e = k * (M - 1) + d with d in -1..1 (catches e reduced mod M - 1 before e + 1 is counted)
+#   modm    - e = k * M - 1 with a random large k (e + 1 is 0 mod M, but e is not M - 1)
 #   zero    - e = 1000000006 (e + 1 = M, so the count is 0) or 1000000005, mixed with big ones
 import random
 import sys
@@ -83,7 +86,12 @@ def add(p):
         primes.append(p)
 
 
-if pmode == "small":
+if pmode == "onemod":
+    add(M)
+    while len(primes) < m:
+        add(one_mod_prime())
+    rng.shuffle(primes)
+elif pmode == "small":
     for p in first_primes(m):
         add(p)
 else:
@@ -124,6 +132,10 @@ def make_e():
         return TOP
     if emode == "zero":
         return rng.choice([1000000006, 1000000005, rng.randint(1, TOP)])
+    if emode == "period":
+        return rng.randint(1, TOP // (M - 1) - 1) * (M - 1) + rng.randint(-1, 1)
+    if emode == "modm":
+        return rng.randint(2, TOP // M) * M - 1
     raise SystemExit("unknown emode " + emode)
 
 

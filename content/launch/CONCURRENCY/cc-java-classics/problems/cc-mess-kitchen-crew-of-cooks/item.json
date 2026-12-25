@@ -1,0 +1,493 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-mess-kitchen-crew-of-cooks",
+  "version": 1,
+  "title": "The mess kitchen crew",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1520,
+  "tags": {
+    "topics": [
+      "concurrency"
+    ],
+    "patterns": [
+      "thread-pool",
+      "worker-queue"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own mess story and tests; the classic fixed thread pool built by hand.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Java",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `w` and `n`. The second line holds `n` numbers, the plates each job cooks, in the order of `submit`. A `0` means that job burns and throws.",
+  "output_format": "Five lines: `cooks c` (how many different threads ran jobs, which is `min(w, n)`), `plates` followed by each job's plates or `burnt` (`-` if it never ran), `total t` (plates cooked), `together yes` or `no` (jobs that must run side by side could do so), and `order kept` or `broken` (checked when `w` is 1).",
+  "constraints": "- `1 ≤ w ≤ 4`\n- `1 ≤ n ≤ 30`\n- `0 ≤ plates ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "plates",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one job, so all five lines are always printed. When every job burns, the total is `0`."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-burnt-food-kills-the-cook.java"
+      },
+      "expect": "WA",
+      "why": "An exception from a job ends the cook's thread, so the crew shrinks and later jobs lose a cook."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-close-does-not-wait.java"
+      },
+      "expect": "WA",
+      "why": "close() only tells the cooks to stop and returns while jobs are still running."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-close-drops-the-line.java"
+      },
+      "expect": "WA",
+      "why": "A cook stops as soon as the kitchen is closed, leaving jobs that are still in the line."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2\n5 7\n",
+          "expected": "cooks 2\nplates 5 7\ntotal 12\ntogether yes\norder kept\n",
+          "explanation": "Two jobs and three cooks: two different cooks work side by side."
+        },
+        {
+          "input": "2 5\n4 0 3 8 1\n",
+          "expected": "cooks 2\nplates 4 burnt 3 8 1\ntotal 16\ntogether yes\norder kept\n",
+          "explanation": "Job 2 burns, yet both cooks stay and every other job is cooked."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n9\n",
+          "note": "one cook, one job"
+        },
+        {
+          "input": "1 1\n0\n",
+          "note": "one job that burns"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 30\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30\n",
+          "note": "four cooks, thirty jobs"
+        },
+        {
+          "input": "4 3\n100 100 100\n",
+          "note": "more cooks than jobs"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4\n0 5 6 7\n",
+          "note": "the first job burns with a single cook"
+        },
+        {
+          "input": "2 6\n0 1 2 3 4 5\n",
+          "note": "a burnt job among the first ones with two cooks"
+        },
+        {
+          "input": "2 6\n0 0 7 8 9 10\n",
+          "note": "both first jobs burn"
+        },
+        {
+          "input": "1 8\n3 1 4 1 5 9 2 6\n",
+          "note": "long line behind a single cook"
+        },
+        {
+          "input": "3 6\n2 0 2 2 2 2\n",
+          "note": "exactly twice the cooks"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 7\n0 0 0 0 0 0 0\n",
+          "note": "everything burns"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          1,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          2,
+          5,
+          "clean"
+        ],
+        [
+          5,
+          2,
+          7,
+          "early"
+        ],
+        [
+          6,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          7,
+          3,
+          8,
+          "early"
+        ],
+        [
+          8,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          9,
+          4,
+          9,
+          "early"
+        ],
+        [
+          10,
+          2,
+          4,
+          "burnt"
+        ],
+        [
+          11,
+          3,
+          7,
+          "burnt"
+        ],
+        [
+          12,
+          1,
+          6,
+          "one"
+        ],
+        [
+          13,
+          1,
+          9,
+          "one"
+        ],
+        [
+          14,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          15,
+          3,
+          2,
+          "clean"
+        ],
+        [
+          16,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          17,
+          3,
+          10,
+          "mix"
+        ],
+        [
+          18,
+          4,
+          12,
+          "early"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          4,
+          30,
+          "mix"
+        ],
+        [
+          22,
+          3,
+          30,
+          "clean"
+        ],
+        [
+          23,
+          2,
+          30,
+          "early"
+        ],
+        [
+          24,
+          1,
+          30,
+          "one"
+        ],
+        [
+          25,
+          4,
+          29,
+          "burnt"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          4,
+          30,
+          "early"
+        ],
+        [
+          32,
+          3,
+          30,
+          "burnt"
+        ],
+        [
+          33,
+          1,
+          30,
+          "one"
+        ],
+        [
+          34,
+          2,
+          30,
+          "early"
+        ],
+        [
+          35,
+          4,
+          30,
+          "clean"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does each cook do again and again for the whole of its life?",
+    "Keep a queue of jobs and a closed flag. Cooks loop: wait while the queue is empty and not closed, then take a job and run it outside the lock.",
+    "Wrap `job.run()` in `try`/`catch`. A cook stops only when closed **and** the queue is empty; `close()` then calls `join` on every cook."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Start a new thread for every job; the work gets done but the number of threads grows with the orders."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "`w` threads loop over one blocking queue; `close()` sets a flag, wakes all, and calls `join` on them once the queue drains."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What are the parts of a thread pool made by hand?",
+    "back": "A queue of jobs, a fixed set of workers that loop taking jobs, a try/catch around each job, and a close that drains the queue and joins the workers."
+  },
+  "related": [
+    "cc-nets-open-for-three",
+    "cc-hostel-barber-and-bench"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mess kitchen ki cook team",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `w` aur `n` hain. Doosri line mein `n` numbers hain, `submit` ke order mein har job ki plates. `0` matlab wo job jal kar throw karti hai.",
+      "output_format": "Paanch lines: `cooks c` (kitne alag threads ne jobs chalayi, jo `min(w, n)` hai), `plates` aur uske baad har job ki plates ya `burnt` (chali hi nahi to `-`), `total t` (bani plates), `together yes` ya `no` (saath chalne wali jobs saath chal payi ya nahi), aur `order kept` ya `broken` (jab `w` 1 ho tab check hota hai).",
+      "constraints": "- `1 ≤ w ≤ 4`\n- `1 ≤ n ≤ 30`\n- `0 ≤ plates ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek job hoti hai, isliye paanchon lines hamesha print hoti hain. Sab jobs jal jaayein to total `0` hota hai."
+      },
+      "hints": [
+        "Har cook apni poori life mein baar baar kya karta hai?",
+        "Jobs ki queue aur closed flag rakho. Cook loop: queue khaali aur closed nahi ho to wait, phir job uthao aur lock ke bahar chalao.",
+        "`job.run()` ko `try`/`catch` mein rakho. Cook tabhi ruke jab closed ho **aur** queue khaali; phir `close()` har cook ko `join` kare."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har job ke liye naya thread banao; kaam ho jaata hai par threads orders ke saath badhte jaate hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "`w` threads ek blocking queue par loop karte hain; `close()` flag lagata hai, sabko jagata hai aur queue khaali hone ke baad `join` karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do jobs aur teen cooks: do alag cooks saath saath kaam karte hain."
+            },
+            {
+              "explanation": "Job 2 jal jaati hai, phir bhi dono cooks rehte hain aur baaki har job banti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Haath se bane thread pool ke hisse kya hain?",
+        "back": "Jobs ki queue, fixed workers jo loop mein jobs uthate hain, har job par try/catch, aur close jo queue khaali karke workers ko join kare."
+      }
+    }
+  }
+}

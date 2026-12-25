@@ -20,6 +20,11 @@
 #   over  - K = the best block total + 1 (no block reaches K: the answer is -1)
 #   half  - K = max(1, best block total // 2)
 #   tenth - K = max(1, best block total // 10)
+#   dip   - "gain, loss a little smaller than the gain" again and again, then a big gain: the running
+#           total never drops to 0, so resetting the window only at a total <= 0 keeps useless days
+#   jump  - many small gains and then one very big day, K a bit above it: many starts reach K at the
+#           same end, so popping the front only once per end records a block that is too long
+
 import random
 import sys
 
@@ -63,6 +68,15 @@ elif vmode == "maxv":
     a = [V] * n
 elif vmode == "ones":
     a = [1] * n
+elif vmode == "dip":
+    a = []
+    while len(a) < n - 5:
+        g = rng.randint(3, 9)
+        a += [g, -(g - 1)]
+    a = a[:n - 5] + [9, 9, 9, 9, 9]
+elif vmode == "jump":
+    a = [1] * n
+    a[n - 2] = 10**6
 else:
     raise SystemExit("unknown vmode " + vmode)
 

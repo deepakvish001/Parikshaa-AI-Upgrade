@@ -11,7 +11,7 @@ import { seedOrganisation } from "./database.js";
 
 /** The built screens a learner may open (screens.ts `screenIsReal`, but for the AI's). */
 const SCREENS: readonly LearnScreenId[] = [
-  "aaj", "plan", "revision", "courses", "roadmap", "core-cs", "blog", "practice", "sheet", "sql", "aptitude", "potd", "contests", "companies", "experiences", "profile",
+  "aaj", "plan", "revision", "courses", "roadmap", "core-cs", "blog", "practice", "study-plans", "sheet", "sql", "aptitude", "potd", "contests", "companies", "experiences", "profile",
   "achievements", "ide", "hall-of-fame", "pricing", "referral", "help", "lists", "notes", "saved-code", "reports", "posts", "account",
 ];
 /** What would change what the others see: a page of its own at the site's address, and a sign-in that ends the last one. */

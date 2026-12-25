@@ -1,0 +1,826 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "round-board-two-step-pieces",
+  "version": 1,
+  "title": "Two steps at a time on the round board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2320,
+  "tags": {
+    "topics": [
+      "strings",
+      "greedy",
+      "math",
+      "multiple-test-cases"
+    ],
+    "patterns": [
+      "parity-invariant",
+      "circular-flow",
+      "convex-search",
+      "string-matching"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a round chess-like board whose pieces slide exactly two squares, with our own tests; moving tokens around a circle at least cost through the median flow is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hard ad hoc, constructive and games",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `q`, the number of boards. Each board has two lines: the string `s` and the string `t`, both of the same length `n`.",
+  "output_format": "For each board print one line: the fewest number of slides, or `-1`.",
+  "constraints": "- `1 ≤ q ≤ 2 · 10^4`\n- `3 ≤ n ≤ 3 · 10^5`\n- the sum of `n` over all boards is at most `3 · 10^5`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 3,
+      "max": 300000,
+      "note": "the sum over all boards"
+    },
+    {
+      "name": "s",
+      "type": "string",
+      "min": 3,
+      "max": 300000,
+      "note": "letters 0 and 1"
+    },
+    {
+      "name": "t",
+      "type": "string",
+      "min": 3,
+      "max": 300000,
+      "note": "letters 0 and 1"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If s and t are equal, print 0, also when there are no pieces.",
+    "no_answer": "Print -1 if the board t cannot be reached.",
+    "ties": "Only the number of slides is printed, not the slides."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-parity-never-flips.cpp"
+      },
+      "expect": "WA",
+      "why": "Thinks that a slide always keeps the parity of the square, but on a circle with odd n the parity flips between square n and square 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-stuck-board.js"
+      },
+      "expect": "WA",
+      "why": "Trusts the parities alone, but when no piece has two empty squares beside it nothing can move at all."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-searches-one-way.py"
+      },
+      "expect": "WA",
+      "why": "Takes the nearest allowed shift only in one direction from the best one, though the one on the other side can be cheaper."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-cost.java"
+      },
+      "expect": "WA",
+      "why": "Adds the distances in a 32-bit int, which overflows on a large board."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-prices-every-shift.cpp"
+      },
+      "expect": "TLE",
+      "why": "Computes the cost of every allowed shift, which is quadratic when all pieces stand on squares of the same parity."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n10010100\n01100100\n",
+          "expected": "4\n",
+          "explanation": "The piece on 6 slides to 8 and then to 2, the piece on 4 slides to 6, and the piece on 1 slides to 3. The piece on 1 cannot end on 2, because a slide keeps the parity on this board."
+        },
+        {
+          "input": "3\n100100\n001001\n110000\n010100\n000000\n000000\n",
+          "expected": "2\n-1\n0\n",
+          "explanation": "On the first board both pieces slide once. On the second board both goals have even numbers but only one piece does, so it is impossible. On the third board nothing has to be done."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n100\n010\n100\n001\n",
+          "note": "the smallest circle, one piece"
+        },
+        {
+          "input": "1\n0000\n0000\n",
+          "note": "no pieces"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n110\n011\n110\n110\n",
+          "note": "three squares, two pieces: nothing can move"
+        },
+        {
+          "input": "2\n11000\n10000\n00000\n00100\n",
+          "note": "different numbers of pieces"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1000000\n0100000\n1000000\n0001000\n1000000\n0000001\n",
+          "note": "odd circle: one piece can reach every square"
+        },
+        {
+          "input": "2\n10000000\n00001000\n10000000\n00010000\n",
+          "note": "even circle: one piece keeps its parity"
+        },
+        {
+          "input": "3\n10101010\n01010101\n101011\n111010\n1111\n1111\n",
+          "note": "stuck boards whose turned copy has the same parities"
+        },
+        {
+          "input": "2\n110000000\n001100000\n110000000\n000000110\n",
+          "note": "two pieces side by side go around an odd circle"
+        },
+        {
+          "input": "2\n101010000000\n000000010101\n1000100010000000\n0000000001010100\n",
+          "note": "it is cheaper to go the other way round"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1010000000\n1001000000\n11011000\n11000110\n",
+          "note": "the same pieces but the parity pattern never fits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          7,
+          "mix",
+          40
+        ],
+        [
+          2,
+          20,
+          9,
+          "walk",
+          35
+        ],
+        [
+          3,
+          20,
+          9,
+          "turn",
+          35
+        ],
+        [
+          4,
+          30,
+          8,
+          "mix",
+          30
+        ],
+        [
+          5,
+          20,
+          9,
+          "even",
+          60
+        ],
+        [
+          6,
+          12,
+          10,
+          "opposite"
+        ],
+        [
+          7,
+          20,
+          7,
+          "stuck"
+        ],
+        [
+          8,
+          20,
+          9,
+          "stuck"
+        ],
+        [
+          9,
+          15,
+          11,
+          "walk",
+          30
+        ],
+        [
+          10,
+          30,
+          9,
+          "mix",
+          20
+        ],
+        [
+          11,
+          15,
+          11,
+          "turn",
+          25
+        ],
+        [
+          12,
+          30,
+          7,
+          "mix",
+          40
+        ],
+        [
+          13,
+          20,
+          9,
+          "walk",
+          35
+        ],
+        [
+          14,
+          20,
+          9,
+          "turn",
+          35
+        ],
+        [
+          15,
+          30,
+          8,
+          "mix",
+          30
+        ],
+        [
+          16,
+          20,
+          9,
+          "even",
+          60
+        ],
+        [
+          17,
+          12,
+          10,
+          "opposite"
+        ],
+        [
+          18,
+          20,
+          7,
+          "stuck"
+        ],
+        [
+          19,
+          20,
+          9,
+          "stuck"
+        ],
+        [
+          20,
+          15,
+          11,
+          "walk",
+          30
+        ],
+        [
+          21,
+          30,
+          9,
+          "mix",
+          20
+        ],
+        [
+          22,
+          15,
+          11,
+          "turn",
+          25
+        ],
+        [
+          23,
+          30,
+          7,
+          "mix",
+          40
+        ],
+        [
+          24,
+          20,
+          9,
+          "walk",
+          35
+        ],
+        [
+          25,
+          20,
+          9,
+          "turn",
+          35
+        ],
+        [
+          26,
+          30,
+          8,
+          "mix",
+          30
+        ],
+        [
+          27,
+          20,
+          9,
+          "even",
+          60
+        ],
+        [
+          28,
+          12,
+          10,
+          "opposite"
+        ],
+        [
+          29,
+          20,
+          7,
+          "stuck"
+        ],
+        [
+          30,
+          20,
+          9,
+          "stuck"
+        ],
+        [
+          31,
+          15,
+          11,
+          "walk",
+          30
+        ],
+        [
+          32,
+          30,
+          9,
+          "mix",
+          20
+        ],
+        [
+          33,
+          15,
+          11,
+          "turn",
+          25
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1,
+          300000,
+          "walk",
+          30
+        ],
+        [
+          42,
+          1,
+          299999,
+          "turn",
+          30
+        ],
+        [
+          43,
+          2,
+          150000,
+          "mix",
+          10
+        ],
+        [
+          44,
+          20000,
+          15,
+          "walk",
+          30
+        ],
+        [
+          45,
+          30,
+          9999,
+          "turn",
+          20
+        ],
+        [
+          46,
+          1,
+          300000,
+          "even",
+          50
+        ],
+        [
+          47,
+          1000,
+          300,
+          "walk",
+          25
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          61,
+          1,
+          300000,
+          "opposite"
+        ],
+        [
+          62,
+          1,
+          299999,
+          "opposite"
+        ],
+        [
+          63,
+          1,
+          300000,
+          "even",
+          60
+        ],
+        [
+          64,
+          1,
+          300000,
+          "stuck"
+        ],
+        [
+          65,
+          1,
+          300000,
+          "alike"
+        ],
+        [
+          66,
+          5000,
+          59,
+          "turn",
+          30
+        ],
+        [
+          67,
+          1,
+          299999,
+          "turn",
+          1
+        ],
+        [
+          68,
+          1,
+          300000,
+          "even",
+          95
+        ],
+        [
+          69,
+          1,
+          299998,
+          "opposite"
+        ],
+        [
+          70,
+          3,
+          99999,
+          "alike"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Pieces never pass each other, so their order around the circle stays. Which piece can end on which square? Only one number is free: by how many places the order is shifted.",
+    "A slide keeps the parity of a square number, but on a circle with odd n this parity flips when the piece crosses from n to 1. Find all shifts that match the parities.",
+    "For a fixed shift r, look at the border after each square: the number of pieces that cross it is |D + r|, where D does not depend on r. So the cost is convex in r, and only the nearest allowed shifts on both sides of the best one matter."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n)",
+      "space": "O(2^n)",
+      "summary": "Search all boards level by level from s, making every possible slide, until t is found or nothing new appears."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "List the pieces in both boards. Match the parity patterns to find the allowed shifts, take the median of the border differences as the best shift, and try the nearest allowed shift on each side."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "round-board-two-step-pieces-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The differences up to each square are 1, 0, -1, 0, 0, 0, 0, 0. The parities allow the shift 1, whose borders cost 2 + 1 + 0 + 1 + 1 + 1 + 1 + 1 = 8 steps, so 4 slides.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "t",
+          "i",
+          "diff",
+          "border"
+        ],
+        "steps": {
+          "border": {
+            "caption": "Up to square {i + 1} the board s has {diff} more pieces than t, so {abs(diff)} pieces must cross the border after it if the order is not shifted.",
+            "focus": {
+              "layer": "border",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: with the allowed shift 1 the values |difference + 1| add up to 8, and half of that is 4."
+        },
+        "view": [
+          {
+            "id": "border",
+            "layer": "array",
+            "label": "pieces of s minus pieces of t up to each square",
+            "value": "border"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "s",
+              "t",
+              "diff"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Identical pieces move around a circle and never pass. What is the cheapest way to a goal board?",
+    "back": "Only the shift r of the order is free. The border after square x is crossed |D(x) + r| times, so the cost is convex with its best r at minus the median of D. With extra conditions (here parities), check only the nearest allowed r on both sides."
+  },
+  "related": [
+    "odd-sum-blocks-split",
+    "k-distinct-gaps-order",
+    "circle-of-debts-final-look"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gol board par ek baar me do kadam",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `q` hai, boards ki ginti. Har board ki do lines hain: string `s` aur string `t`, dono ki length `n` barabar hai.",
+      "output_format": "Har board ke liye ek line print karo: slides ki sabse kam ginti, ya `-1`.",
+      "constraints": "- `1 ≤ q ≤ 2 · 10^4`\n- `3 ≤ n ≤ 3 · 10^5`\n- saare boards ke `n` ka jod zyada se zyada `3 · 10^5` hai",
+      "statement_rules": {
+        "output_when_empty": "Agar s aur t barabar hain, to 0 print karo, tab bhi jab koi goti nahi hai.",
+        "no_answer": "Agar board t tak nahi pahuncha ja sakta, to -1 print karo.",
+        "ties": "Sirf slides ki ginti print hoti hai, slides nahi."
+      },
+      "hints": [
+        "Gotiyan ek doosre ko paar nahi karti, to ghere me unka kram wahi rehta hai. Kaunsi goti kis khaane par ruk sakti hai? Sirf ek number azaad hai: kram kitni jagah khiska.",
+        "Slide khaane ke number ki parity nahi badalti, par odd n wale ghere me n se 1 paar karne par ye parity palat jaati hai. Wo saare shifts dhoondho jo parity se mel khaate hain.",
+        "Ek tay shift r ke liye har khaane ke baad wali border dekho: use paar karne wali gotiyon ki ginti |D + r| hai, jahan D, r par nirbhar nahi. To cost r me convex hai, aur best ke dono taraf ke sabse paas wale allowed shifts hi maayne rakhte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "s se saare boards level by level dhoondho, har mumkin slide karke, jab tak t na mile ya kuch naya na bache."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono boards ki gotiyan list karo. Parity patterns milakar allowed shifts nikaalo, borders ke farkon ke median se best shift lo, aur dono taraf ka sabse paas wala allowed shift aazmao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "6 wali goti 8 par aur phir 2 par khisakti hai, 4 wali goti 6 par, aur 1 wali goti 3 par. 1 wali goti 2 par nahi ruk sakti, kyunki is board par slide parity nahi badalti."
+            },
+            {
+              "explanation": "Pehle board par dono gotiyan ek ek baar khisakti hain. Doosre board par dono goals even number ke hain par goti sirf ek, isliye namumkin hai. Teesre board par kuch karna hi nahi hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "round-board-two-step-pieces-run",
+          "alt": "Pehla sample. Har khaane tak ke fark 1, 0, -1, 0, 0, 0, 0, 0 hain. Parity shift 1 ko allow karti hai, jiski borders 2 + 1 + 0 + 1 + 1 + 1 + 1 + 1 = 8 kadam leti hain, to 4 slides.",
+          "data": {
+            "steps": {
+              "border": {
+                "caption": "Khaane {i + 1} tak board s me t se {diff} zyada gotiyan hain, to agar kram na khiske to iske baad wali border ko {abs(diff)} gotiyan paar karengi."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: allowed shift 1 ke saath |fark + 1| ka jod 8 hai, aur uska aadha 4 hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek jaisi gotiyan ghere me chalti hain aur ek doosre ko paar nahi karti. Goal board tak sabse sasta raasta kya hai?",
+        "back": "Sirf kram ka shift r azaad hai. Khaane x ke baad wali border |D(x) + r| baar paar hoti hai, to cost convex hai aur best r, D ke median ka minus hai. Extra shartein hon (yahan parity) to dono taraf ka sabse paas wala allowed r hi dekho."
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 {
   "schema": "parikshaa.content/dsa-problem@1",
   "slug": "unique-order-totals",
-  "version": 2,
+  "version": 3,
   "title": "Unique order totals",
   "tier": "public",
   "text_language": "en",
@@ -44,9 +44,9 @@
   "statement": {
     "$file": "statement.md"
   },
-  "input_format": "The first line has two integers `n` and `k`: the number of items on the menu and the amount to spend.\n\nThe second line has `n` integers `a_1 … a_n`: the prices of the items, in menu order.",
+  "input_format": "The first line has two integers `n` and `k`: the number of items on the menu and the amount to spend.\n\nThe second line has `n` integers `a_1 \u2026 a_n`: the prices of the items, in menu order.",
   "output_format": "Print every distinct order with total exactly `k`, one per line: its prices in increasing order, separated by single spaces. The lines come in dictionary order (compare the first prices as numbers, then the second prices, and so on). After them print one line with the number of orders.",
-  "constraints": "- `1 ≤ n ≤ 25`\n- `1 ≤ a_i ≤ 100`\n- `1 ≤ k ≤ 2500`\n- At most 5000 orders have total exactly `k`.\n- At most 100000 different price lists (orders counted by their prices) have a total of at most `k`.\n- The recursion is at most `n + 1 ≤ 26` calls deep.",
+  "constraints": "- `1 \u2264 n \u2264 25`\n- `1 \u2264 a_i \u2264 100`\n- `1 \u2264 k \u2264 2500`\n- At most 5000 orders have total exactly `k`.\n- At most 100000 different price lists (orders counted by their prices) have a total of at most `k`.\n- The recursion is at most `n + 1 \u2264 26` calls deep.",
   "constraints_structured": [
     {
       "name": "n",
@@ -162,7 +162,7 @@
         "$file": "solutions/wrong-all-masks.py"
       },
       "expect": "TLE",
-      "why": "Tries all 2^n sets of items and keeps the right ones in a set: correct, but 2^25 is about 3.4 · 10^7 sets, far too many for Python."
+      "why": "Tries all 2^n sets of items and keeps the right ones in a set: correct, but 2^25 is about 3.4 \u00b7 10^7 sets, far too many for Python."
     },
     {
       "role": "wrong",
@@ -190,6 +190,33 @@
       },
       "expect": "WA",
       "why": "Pushes a[i] before the call but never pops it, so later orders still carry items from earlier branches."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-text-sort.py"
+      },
+      "expect": "WA",
+      "why": "Sorts the finished lines as text, so prices with more digits come in the wrong place."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-skip-from-zero.cpp"
+      },
+      "expect": "WA",
+      "why": "Skips equal prices whenever i > 0 rather than i > start, losing every order that needs the same price twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-take-or-leave.py"
+      },
+      "expect": "TLE",
+      "why": "Take-or-leave search with a set for repeats walks millions of index sets when many items are cheap and equal."
     }
   ],
   "generators": [
@@ -508,6 +535,36 @@
           25,
           100,
           "none"
+        ],
+        [
+          401,
+          25,
+          100,
+          "digits"
+        ],
+        [
+          402,
+          20,
+          100,
+          "digits"
+        ],
+        [
+          403,
+          25,
+          20,
+          "copies"
+        ],
+        [
+          404,
+          25,
+          9,
+          "copies"
+        ],
+        [
+          405,
+          25,
+          6,
+          "bulk"
         ]
       ]
     },
@@ -542,21 +599,21 @@
   },
   "hints": [
     "Sort the prices. How many sets of items does 25 items of price 1 have, and how many different orders with total 12? Your search should only ever make the second kind.",
-    "orders(start, left): if left == 0, save cur. Else loop i from start; skip a[i] when i > start and a[i] == a[i − 1]: an equal price in the same loop grows the same orders. Stop the loop when a[i] > left.",
-    "Push a[i], recurse with (i + 1, left − a[i]), pop. With the skip, each call is a different price list with total at most k, so the number of calls is that number of lists (at most 100000 here), not 2^n."
+    "orders(start, left): if left == 0, save cur. Else loop i from start; skip a[i] when i > start and a[i] == a[i \u2212 1]: an equal price in the same loop grows the same orders. Stop the loop when a[i] > left.",
+    "Push a[i], recurse with (i + 1, left \u2212 a[i]), pop. With the skip, each call is a different price list with total at most k, so the number of calls is that number of lists (at most 100000 here), not 2^n."
   ],
   "approaches": [
     {
       "name": "brute",
-      "time": "O(2^n · n)",
-      "space": "O(2^n · n) for the set",
+      "time": "O(2^n \u00b7 n)",
+      "space": "O(2^n \u00b7 n) for the set",
       "summary": "Try all 2^n sets of items; for each set with total k, put its sorted prices in a set; sort and print. Correct for small n, but 2^25 sets are too many."
     },
     {
       "name": "optimal",
-      "time": "O(L · n), L = different price lists with total ≤ k",
+      "time": "O(L \u00b7 n), L = different price lists with total \u2264 k",
       "space": "O(n) stack and cur, plus the output",
-      "summary": "Sort. build(start, left): left == 0 → save cur. Else for i from start: skip if i > start and a[i] == a[i − 1]; break if a[i] > left; push a[i], recurse on (i + 1, left − a[i]), pop. Each call is a distinct price list with total ≤ k, so the work is bounded by L, not by 2^n."
+      "summary": "Sort. build(start, left): left == 0 \u2192 save cur. Else for i from start: skip if i > start and a[i] == a[i \u2212 1]; break if a[i] > left; push a[i], recurse on (i + 1, left \u2212 a[i]), pop. Each call is a distinct price list with total \u2264 k, so the work is bounded by L, not by 2^n."
     }
   ],
   "editorial": {
@@ -672,8 +729,8 @@
     }
   ],
   "revision_card": {
-    "front": "n ≤ 25 prices that repeat; print every DISTINCT order (each item at most once) with total exactly k. Why is 2^n too slow, and what bounds the good search?",
-    "back": "Sort. build(start, left): left == 0 → save. for i = start..: if i > start and a[i] == a[i−1] continue; if a[i] > left break; push, build(i + 1, left − a[i]), pop. Calls = different price lists with total ≤ k (≤ 10^5 here), not 2^25 ≈ 3.4·10^7. Traps: no skip (millions of repeats), start + 1 instead of i + 1, no pop."
+    "front": "n \u2264 25 prices that repeat; print every DISTINCT order (each item at most once) with total exactly k. Why is 2^n too slow, and what bounds the good search?",
+    "back": "Sort. build(start, left): left == 0 \u2192 save. for i = start..: if i > start and a[i] == a[i\u22121] continue; if a[i] > left break; push, build(i + 1, left \u2212 a[i]), pop. Calls = different price lists with total \u2264 k (\u2264 10^5 here), not 2^25 \u2248 3.4\u00b710^7. Traps: no skip (millions of repeats), start + 1 instead of i + 1, no pop."
   },
   "related": [
     "coin-combos-reusable",
@@ -686,9 +743,9 @@
       "statement": {
         "$file": "statement.hg.md"
       },
-      "input_format": "Pehli line me do integers `n` aur `k`: menu ke items ki ginti aur kharch ki rakam.\n\nDoosri line me `n` integers `a_1 … a_n`: menu ke kram me items ke daam.",
+      "input_format": "Pehli line me do integers `n` aur `k`: menu ke items ki ginti aur kharch ki rakam.\n\nDoosri line me `n` integers `a_1 \u2026 a_n`: menu ke kram me items ke daam.",
       "output_format": "Theek `k` total waala har alag order print karo, har line par ek: uske daam badhte kram me, ek-ek space ke saath. Lines dictionary order me aati hain (pehle daam numbers ki tarah compare karo, phir doosre daam, aur aise hi aage). Unke baad ek line me orders ki ginti print karo.",
-      "constraints": "- `1 ≤ n ≤ 25`\n- `1 ≤ a_i ≤ 100`\n- `1 ≤ k ≤ 2500`\n- Zyada se zyada 5000 orders ka total theek `k` hai.\n- Zyada se zyada 100000 alag daam-lists (daamon se gine orders) ka total zyada se zyada `k` hai.\n- Recursion zyada se zyada `n + 1 ≤ 26` calls gehri hai.",
+      "constraints": "- `1 \u2264 n \u2264 25`\n- `1 \u2264 a_i \u2264 100`\n- `1 \u2264 k \u2264 2500`\n- Zyada se zyada 5000 orders ka total theek `k` hai.\n- Zyada se zyada 100000 alag daam-lists (daamon se gine orders) ka total zyada se zyada `k` hai.\n- Recursion zyada se zyada `n + 1 \u2264 26` calls gehri hai.",
       "statement_rules": {
         "output_when_empty": "Agar kisi order ka total theek k nahi hai, to sirf ek line print karo: 0.",
         "no_answer": "0 print karo aur kuch nahi.",
@@ -696,8 +753,8 @@
       },
       "hints": [
         "Daam sort karo. Daam 1 ke 25 items ke kitne sets hain, aur total 12 ke kitne alag orders? Tumhari search ko sirf doosri tarah ke hi banane chahiye.",
-        "orders(start, left): agar left == 0, to cur save karo. Warna i ko start se loop karo; a[i] skip karo jab i > start aur a[i] == a[i − 1]: same loop me barabar daam wahi orders ugata hai. Jab a[i] > left ho, loop rok do.",
-        "a[i] push karo, (i + 1, left − a[i]) ke saath recurse karo, pop karo. Skip ke saath har call ek alag daam-list hai jiska total zyada se zyada k hai, to calls ki ginti un lists ki ginti hai (yahan zyada se zyada 100000), 2^n nahi."
+        "orders(start, left): agar left == 0, to cur save karo. Warna i ko start se loop karo; a[i] skip karo jab i > start aur a[i] == a[i \u2212 1]: same loop me barabar daam wahi orders ugata hai. Jab a[i] > left ho, loop rok do.",
+        "a[i] push karo, (i + 1, left \u2212 a[i]) ke saath recurse karo, pop karo. Skip ke saath har call ek alag daam-list hai jiska total zyada se zyada k hai, to calls ki ginti un lists ki ginti hai (yahan zyada se zyada 100000), 2^n nahi."
       ],
       "approaches": [
         {
@@ -706,7 +763,7 @@
         },
         {
           "name": "optimal",
-          "summary": "Sort. build(start, left): left == 0 → cur save. Warna i ke liye start se: skip agar i > start aur a[i] == a[i − 1]; break agar a[i] > left; a[i] push, (i + 1, left − a[i]) par recurse, pop. Har call total ≤ k waali ek alag daam-list hai, to kaam L se simit hai, 2^n se nahi."
+          "summary": "Sort. build(start, left): left == 0 \u2192 cur save. Warna i ke liye start se: skip agar i > start aur a[i] == a[i \u2212 1]; break agar a[i] > left; a[i] push, (i + 1, left \u2212 a[i]) par recurse, pop. Har call total \u2264 k waali ek alag daam-list hai, to kaam L se simit hai, 2^n se nahi."
         }
       ],
       "editorial": {
@@ -758,8 +815,8 @@
         }
       ],
       "revision_card": {
-        "front": "n ≤ 25 daam jo repeat hote hain; theek k total waala har ALAG order (har item zyada se zyada ek baar) print karo. 2^n kyun bahut dheema hai, aur achhi search ko kya simit karta hai?",
-        "back": "Sort. build(start, left): left == 0 → save. for i = start..: agar i > start aur a[i] == a[i−1] to continue; agar a[i] > left to break; push, build(i + 1, left − a[i]), pop. Calls = total ≤ k waali alag daam-lists (yahan ≤ 10^5), 2^25 ≈ 3.4·10^7 nahi. Jaal: skip nahi (lakhon repeats), i + 1 ki jagah start + 1, pop nahi."
+        "front": "n \u2264 25 daam jo repeat hote hain; theek k total waala har ALAG order (har item zyada se zyada ek baar) print karo. 2^n kyun bahut dheema hai, aur achhi search ko kya simit karta hai?",
+        "back": "Sort. build(start, left): left == 0 \u2192 save. for i = start..: agar i > start aur a[i] == a[i\u22121] to continue; agar a[i] > left to break; push, build(i + 1, left \u2212 a[i]), pop. Calls = total \u2264 k waali alag daam-lists (yahan \u2264 10^5), 2^25 \u2248 3.4\u00b710^7 nahi. Jaal: skip nahi (lakhon repeats), i + 1 ki jagah start + 1, pop nahi."
       }
     }
   }

@@ -5,6 +5,7 @@
 #             stretch of positions is optimal and the smallest one must be printed),
 #        heavy (one house holds more people than all the others together),
 #        extreme (half the houses at 0 and half at xmax, all with wmax people: the largest total).
+# More mode: offbyone (the total is odd and one side holds floor(total / 2) people).
 import random
 import sys
 
@@ -13,6 +14,19 @@ seed, n, xmax, wmax = map(int, args[:4])
 mode = args[4] if len(args) > 4 else "random"
 rng = random.Random(seed)
 
+if mode == "offbyone":
+    # total people is odd and the left group holds exactly floor(total / 2): not yet half
+    half = n // 2
+    lw = [rng.randint(1, wmax - 1) for _ in range(half)]
+    rw = lw[:] + [1] * (n - 2 * half)
+    if len(rw) == half:
+        rw[rng.randrange(half)] += 1
+    mid = xmax // 2
+    houses = [(rng.randint(0, mid - 1), w) for w in lw] + [(rng.randint(mid + 1, xmax), w) for w in rw]
+    rng.shuffle(houses)
+    print(n)
+    print("\n".join(f"{x} {w}" for x, w in houses))
+    sys.exit()
 if mode == "tie":
     assert n % 2 == 0 and xmax >= 3
     half = n // 2

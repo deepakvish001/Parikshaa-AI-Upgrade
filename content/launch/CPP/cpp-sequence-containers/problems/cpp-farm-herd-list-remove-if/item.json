@@ -1,0 +1,529 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-farm-herd-list-remove-if",
+  "version": 1,
+  "title": "Selling from the herd",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "list",
+      "iterators"
+    ],
+    "patterns": [
+      "remove-if",
+      "iterator-stability"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of removing list elements by a condition while iterators to the others stay valid.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "The STL in depth",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Then `n` lines follow, each with a weight and a bell (`1` or `0`). Then `q` lines: `1 weight bell` (a new cow), `2 limit` (sell), `3 k d` (the `k`-th belled cow gains `d`) or `4` (look). Cows get the tags `1, 2, 3, …` as they come.",
+  "output_format": "For `2`: the number of cows sold. For `3`: the new weight of that cow, or `-1` if there are fewer than `k` belled cows. For `4`: the number of cows, the first tag and the last tag (`0 -1 -1` if empty). At the end, the tags of the herd in order on one line, or `-` if it is empty.",
+  "constraints": "- `0 ≤ n ≤ 100000`\n- `1 ≤ q ≤ 300`\n- `1 ≤ weight ≤ 1000`\n- `1 ≤ limit ≤ 1000000`\n- `1 ≤ k ≤ 100300`\n- `1 ≤ d ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100300
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty herd prints `0 -1 -1` when looked at and `-` at the end."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sells-at-the-limit.cpp"
+      },
+      "expect": "WA",
+      "why": "Also sells a cow whose weight equals the limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-skips-the-neighbour.cpp"
+      },
+      "expect": "WA",
+      "why": "Steps forward again after erase, so the cow after a sold one is never checked."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sells-only-the-first.cpp"
+      },
+      "expect": "WA",
+      "why": "Stops after the first light cow."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-starts-over-after-each-sale.cpp"
+      },
+      "expect": "TLE",
+      "why": "Starts again from the first cow after every erase, which walks the herd once for each cow sold."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 4\n50 0\n20 0\n30 1\n60 0\n2 40\n3 1 5\n1 10 0\n4\n",
+          "expected": "1\n35\n4 1 5\n1 3 4 5\n",
+          "explanation": "Only cow 2 is sold: cow 3 is lighter than 40 but wears a bell. It then gains 5. Cow 5 arrives, so the herd is 1, 3, 4, 5."
+        },
+        {
+          "input": "3 4\n5 0\n5 0\n9 0\n2 9\n3 1 4\n2 100\n4\n",
+          "expected": "2\n-1\n1\n0 -1 -1\n-\n",
+          "explanation": "Cows 1 and 2 are lighter than 9, cow 3 is not. No cow has a bell, so `3 1 4` gives -1. The second sale empties the herd."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 1\n4\n",
+          "note": "no cow at all"
+        },
+        {
+          "input": "1 1\n1 0\n2 2\n",
+          "note": "one cow, sold"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1000 0\n1000 1\n2 1000000\n3 1 1000\n",
+          "note": "largest weight and limit"
+        },
+        {
+          "input": "2 1\n7 0\n6 0\n2 7\n",
+          "note": "weight equal to the limit stays"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 1\n1 0\n1 0\n1 0\n9 0\n1 0\n2 5\n",
+          "note": "light cows side by side"
+        },
+        {
+          "input": "3 3\n1 1\n2 1\n3 1\n2 100\n3 3 2\n4\n",
+          "note": "every cow wears a bell"
+        },
+        {
+          "input": "5 3\n1 0\n2 1\n1 0\n2 1\n1 0\n2 10\n3 1 1\n3 2 1\n",
+          "note": "handles work after the neighbours leave"
+        },
+        {
+          "input": "4 3\n3 0\n5 0\n7 0\n9 0\n2 5\n2 8\n4\n",
+          "note": "a second sale with a higher limit"
+        },
+        {
+          "input": "2 2\n4 1\n4 0\n3 2 1\n3 1 1\n",
+          "note": "ask for a belled cow that does not exist"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 2\n2 5\n4\n",
+          "note": "herd ends empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          0,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          1,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          10,
+          "mix"
+        ],
+        [
+          4,
+          5,
+          12,
+          "mix"
+        ],
+        [
+          5,
+          6,
+          15,
+          "mix"
+        ],
+        [
+          6,
+          7,
+          20,
+          "mix"
+        ],
+        [
+          7,
+          8,
+          20,
+          "bells"
+        ],
+        [
+          8,
+          10,
+          25,
+          "mix"
+        ],
+        [
+          9,
+          10,
+          30,
+          "bells"
+        ],
+        [
+          10,
+          12,
+          30,
+          "mix"
+        ],
+        [
+          11,
+          4,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          15,
+          20,
+          "mix"
+        ],
+        [
+          13,
+          20,
+          30,
+          "bells"
+        ],
+        [
+          14,
+          20,
+          40,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          30,
+          "mix"
+        ],
+        [
+          16,
+          2,
+          50,
+          "mix"
+        ],
+        [
+          17,
+          25,
+          25,
+          "bells"
+        ],
+        [
+          18,
+          9,
+          15,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100000,
+          100,
+          "mix"
+        ],
+        [
+          22,
+          100000,
+          60,
+          "bells"
+        ],
+        [
+          23,
+          50000,
+          300,
+          "mix"
+        ],
+        [
+          24,
+          100000,
+          200,
+          "mix"
+        ],
+        [
+          25,
+          1000,
+          300,
+          "bells"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          5,
+          "front"
+        ],
+        [
+          32,
+          100000,
+          3,
+          "heavy"
+        ],
+        [
+          33,
+          99999,
+          5,
+          "front"
+        ],
+        [
+          34,
+          90000,
+          4,
+          "heavy"
+        ],
+        [
+          35,
+          100000,
+          2,
+          "front"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A `list` has its own member function for removing by a condition.",
+    "`herd.remove_if(...)` takes a lambda that says which cow leaves; only the removed nodes are destroyed.",
+    "The number sold is the size before minus the size after. The lambda is `!c.bell && c.weight < limit`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Make a new list of the cows that stay after every sale."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "`remove_if` walks the list once and destroys only the matching nodes, so iterators to other cows stay valid."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you remove from a `list` by a condition, and which iterators break?",
+    "back": "Call `list.remove_if(predicate)`. It makes one pass, and only iterators to the removed elements become invalid."
+  },
+  "related": [
+    "cpp-hospital-wards-list-splice",
+    "cpp-shop-bill-erase-remove",
+    "cpp-school-desks-safe-handles"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Herd se bechna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Phir `n` lines, har ek mein weight aur ghanti (`1` ya `0`). Phir `q` lines: `1 weight bell` (nayi gaay), `2 limit` (becho), `3 k d` (`k`-vi ghanti wali gaay ka weight `d` badhta hai) ya `4` (dekho). Gaayon ko aane ke order mein `1, 2, 3, …` tags milte hain.",
+      "output_format": "`2` ke liye: bikee hui gaayon ki ginti. `3` ke liye: us gaay ka naya weight, ya `-1` agar ghanti wali gaay `k` se kam hain. `4` ke liye: gaayon ki ginti, pehla tag aur aakhri tag (khali ho to `0 -1 -1`). Ant mein herd ke tags order mein ek line par, ya khali ho to `-`.",
+      "constraints": "- `0 ≤ n ≤ 100000`\n- `1 ≤ q ≤ 300`\n- `1 ≤ weight ≤ 1000`\n- `1 ≤ limit ≤ 1000000`\n- `1 ≤ k ≤ 100300`\n- `1 ≤ d ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Khali herd dekhne par `0 -1 -1` aur ant mein `-` print hota hai."
+      },
+      "hints": [
+        "`list` ke paas condition se hatane ka apna member function hai.",
+        "`herd.remove_if(...)` ek lambda leta hai jo batata hai ki kaunsi gaay jaayegi; sirf hatai gayi nodes destroy hoti hain.",
+        "Bikee gaayon ki ginti pehle ka size minus baad ka size hai. Lambda `!c.bell && c.weight < limit` hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sale ke baad bachne wali gaayon ki nayi list banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "`remove_if` list par ek baar chalta hai aur sirf matching nodes destroy karta hai, to baaki gaayon ke iterators valid rehte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sirf gaay 2 bikti hai: gaay 3 bhi 40 se halki hai par uske ghanti hai. Phir uska weight 5 badhta hai. Gaay 5 aati hai, to herd 1, 3, 4, 5 hai."
+            },
+            {
+              "explanation": "Gaay 1 aur 2 ka weight 9 se kam hai, gaay 3 ka nahi. Kisi ke ghanti nahi, to `3 1 4` par -1 aata hai. Doosri sale herd khali kar deti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`list` se condition ke hisaab se kaise hatate hain, aur kaunse iterators tootte hain?",
+        "back": "`list.remove_if(predicate)` call karo. Ek hi pass hota hai, aur sirf hataye gaye elements ke iterators invalid hote hain."
+      }
+    }
+  }
+}

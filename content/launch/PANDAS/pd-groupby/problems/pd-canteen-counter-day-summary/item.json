@@ -1,0 +1,370 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-canteen-counter-day-summary",
+  "version": 1,
+  "title": "The counter summary",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 900,
+  "tags": {
+    "topics": [
+      "pandas",
+      "groupby"
+    ],
+    "patterns": [
+      "named-aggregation",
+      "group-summary"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school canteen story and tests; the classic idea of several summaries per group in one call.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Groups, joins and shapes",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line holding `n`, followed by `n` slips, one a line: `counter qty price`.",
+  "output_format": "For each case print the number of counters on one line, then one line per counter: `counter slips plates rupees biggest`.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`, and the sum of `n` over all cases is at most `20000`\n- `1 ≤ qty ≤ 20`\n- `1 ≤ price ≤ 200`\n- `counter` is a word of lowercase letters, at most 10 long",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "qty",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every case has at least one slip, so there is at least one row.",
+    "ties": "Counter names are different after grouping, so the alphabetical order is fixed."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-total-times-top-price.py"
+      },
+      "expect": "WA",
+      "why": "Multiplies all the plates by the highest price of the counter instead of adding the money slip by slip."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slips-counts-different-sizes.py"
+      },
+      "expect": "WA",
+      "why": "Counts the different plate numbers, not the slips."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-order-of-arrival.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the counters in the order they first appear."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4\ndosa 2 40\nchai 1 10\ndosa 3 30\nchai 4 10\n",
+          "expected": "2\nchai 2 5 50 4\ndosa 2 5 170 3\n",
+          "explanation": "`dosa` has two slips of 80 and 90 rupees, so 170. Its biggest slip has 3 plates."
+        },
+        {
+          "input": "2\n1\npoha 5 25\n3\nvada 2 15\nidli 2 20\nvada 2 15\n",
+          "expected": "1\npoha 1 5 125 5\n2\nidli 1 2 40 2\nvada 2 4 60 2\n",
+          "explanation": "In the second case `idli` comes before `vada` although its slip arrived later."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\nchai 1 1\n",
+          "note": "one slip"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\nthali 20 200\nthali 20 200\nthali 20 200\n",
+          "note": "largest values on one counter"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\nroll 1 9\npoha 2 8\nidli 3 7\nchai 4 6\n",
+          "note": "every slip its own counter, reverse order"
+        },
+        {
+          "input": "1\n4\ndosa 2 10\ndosa 2 50\ndosa 2 90\ndosa 2 1\n",
+          "note": "one counter, equal plate numbers, different prices"
+        },
+        {
+          "input": "1\n3\nchaat 1 5\ncha 2 5\nchai 3 5\n",
+          "note": "name that is the start of another"
+        },
+        {
+          "input": "2\n2\njuice 20 1\njuice 1 200\n2\nvada 1 1\nsamosa 1 1\n",
+          "note": "cheap bulk slip and costly single slip"
+        },
+        {
+          "input": "2\n1\nmaggi 4 30\n1\nmaggi 6 30\n",
+          "note": "same name in two cases must not mix"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          20,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          25,
+          6,
+          "same"
+        ],
+        [
+          4,
+          20,
+          4,
+          "one"
+        ],
+        [
+          5,
+          40,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          10,
+          2000,
+          "big"
+        ],
+        [
+          12,
+          60,
+          330,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          10,
+          2000,
+          "max"
+        ],
+        [
+          22,
+          60,
+          300,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "The money of a slip is not a column yet. Make it first.",
+    "`groupby` on the counter, then give `agg` one entry for every output column.",
+    "`agg(slips=(\"qty\", \"size\"), plates=(\"qty\", \"sum\"), ...)` builds named columns; `as_index=False` keeps `counter` as a column."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * k)",
+      "space": "O(n)",
+      "summary": "Find the counter names, then walk all slips again for each name and add up."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Add the money of each slip as a column, group once by counter and name each summary in a single agg call."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you get several summaries per group, each with its own column name?",
+    "back": "`df.groupby(key, as_index=False).agg(new_name=(column, function), ...)`; `size` counts the rows of the group."
+  },
+  "related": [
+    "pd-canteen-class-snack-sheet",
+    "pd-canteen-rating-tokens"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Counter ka hisaab",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line se shuru hota hai jisme `n` hai, phir `n` slips, har line mein ek: `counter qty price`.",
+      "output_format": "Har case ke liye pehle ek line mein counters ki ginti print karo, phir har counter ki ek line: `counter slips plates rupees biggest`.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 2000`, aur saare cases ke `n` ka sum zyada se zyada `20000`\n- `1 ≤ qty ≤ 20`\n- `1 ≤ price ≤ 200`\n- `counter` lowercase letters ka ek word hai, lambai 10 tak",
+      "statement_rules": {
+        "output_when_empty": "Har case mein kam se kam ek slip hai, isliye kam se kam ek row hoti hai.",
+        "ties": "Grouping ke baad counter ke naam alag hote hain, isliye alphabetical order pakka hai."
+      },
+      "hints": [
+        "Slip ka paisa abhi column nahi hai. Pehle wo banao.",
+        "Counter par `groupby` karo, phir `agg` ko har output column ki ek entry do.",
+        "`agg(slips=(\"qty\", \"size\"), plates=(\"qty\", \"sum\"), ...)` naam wale columns banata hai; `as_index=False` se `counter` column hi rehta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Counter ke naam nikalo, phir har naam ke liye saari slips dobara dekho aur jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har slip ka paisa column mein jodo, counter par ek baar group karo aur ek hi agg call mein har summary ko naam do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`dosa` ki do slips 80 aur 90 rupaye ki hain, to 170. Uski sabse badi slip mein 3 plates hain."
+            },
+            {
+              "explanation": "Doosre case mein `idli`, `vada` se pehle aata hai, chahe uski slip baad mein aayi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har group ki kai summaries, har ek apne column naam ke saath, kaise nikalte ho?",
+        "back": "`df.groupby(key, as_index=False).agg(new_name=(column, function), ...)`; `size` group ki rows ginta hai."
+      }
+    }
+  }
+}

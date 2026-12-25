@@ -1,0 +1,726 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "exam-block-corridor-signs-short-walks",
+  "version": 1,
+  "title": "Arrows in the exam block",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "dp",
+      "trees"
+    ],
+    "patterns": [
+      "tree-dp",
+      "height-labels",
+      "prefix-minimum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own exam day story with our own numbers and tests; orienting tree edges so that no directed path is long is solved by giving every node a level, a classic fact about acyclic orientations.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `k`. Each of the next `n - 1` lines has two integers `a` and `b`: a corridor between halls `a` and `b`, with the arrow pointing from `a` to `b`.",
+  "output_format": "Print one integer: the fewest arrows to repaint.",
+  "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `1 ≤ k ≤ 50`\n- `1 ≤ a, b ≤ n`, `a ≠ b`, and the corridors join all halls",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every walk already has at most k corridors, for example with one hall, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-levels-by-depth.py"
+      },
+      "expect": "WA",
+      "why": "Gives each hall the level (depth + shift) modulo k+1 and tries every shift, which cannot adapt to the arrows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repaint-when-too-long.py"
+      },
+      "expect": "WA",
+      "why": "Works up the tree and repaints an arrow only when joining it would make a walk too long, never choosing to repaint earlier."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-two-levels.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses only levels 0 and 1, which forbids any walk of two corridors even when k allows it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-equal-levels-allowed.cpp"
+      },
+      "expect": "WA",
+      "why": "Lets two neighbours share a level, so a walk can pass through many halls of one level."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-pair-of-levels.py"
+      },
+      "expect": "TLE",
+      "why": "Compares every level of the parent with every level of the child, about 130 million pairs on the largest block."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 1\n1 2\n2 3\n3 4\n3 5\n",
+          "expected": "1\n",
+          "explanation": "Only walks of one corridor are allowed. Repainting the arrow 2 to 3 into 3 to 2 is enough: then halls 1 and 3 only send, and halls 2, 4 and 5 only receive."
+        },
+        {
+          "input": "4 2\n1 2\n2 3\n3 4\n",
+          "expected": "1\n",
+          "explanation": "The walk 1, 2, 3, 4 has 3 corridors. Repainting the last arrow leaves no walk longer than 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n",
+          "note": "one hall"
+        },
+        {
+          "input": "2 1\n2 1\n",
+          "note": "one corridor"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\n1 2\n2 3\n",
+          "note": "two corridors in a row with k = 1"
+        },
+        {
+          "input": "3 1\n1 2\n3 2\n",
+          "note": "two arrows into one hall are fine with k = 1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9 1\n1 2\n2 3\n3 4\n4 5\n5 6\n6 7\n7 8\n8 9\n",
+          "note": "a long line with k = 1"
+        },
+        {
+          "input": "10 3\n1 2\n2 3\n3 4\n4 5\n5 6\n6 7\n7 8\n8 9\n9 10\n",
+          "note": "a long line with k = 3"
+        },
+        {
+          "input": "8 2\n1 4\n2 4\n3 4\n4 5\n5 6\n5 7\n5 8\n",
+          "note": "one turn in the middle serves many walks"
+        },
+        {
+          "input": "7 1\n2 1\n3 1\n4 1\n1 5\n1 6\n1 7\n",
+          "note": "many walks through the centre with k = 1"
+        },
+        {
+          "input": "6 50\n1 2\n2 3\n3 4\n4 5\n5 6\n",
+          "note": "k is larger than the whole block"
+        },
+        {
+          "input": "11 2\n1 2\n2 3\n3 4\n3 5\n3 6\n3 7\n3 8\n8 9\n9 10\n9 11\n",
+          "note": "repainting at the leaves is worse than one near the top"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "13 1\n1 2\n2 3\n3 4\n4 5\n5 6\n6 7\n7 8\n8 9\n9 10\n10 11\n11 12\n12 13\n",
+          "note": "half of all arrows must be repainted"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          1,
+          "random"
+        ],
+        [
+          2,
+          6,
+          2,
+          "random"
+        ],
+        [
+          3,
+          7,
+          1,
+          "deep"
+        ],
+        [
+          4,
+          8,
+          2,
+          "deep"
+        ],
+        [
+          5,
+          9,
+          3,
+          "deep"
+        ],
+        [
+          6,
+          10,
+          2,
+          "path"
+        ],
+        [
+          7,
+          11,
+          3,
+          "path"
+        ],
+        [
+          8,
+          12,
+          4,
+          "path"
+        ],
+        [
+          9,
+          12,
+          2,
+          "mostly"
+        ],
+        [
+          10,
+          13,
+          3,
+          "mostly"
+        ],
+        [
+          11,
+          11,
+          2,
+          "broom"
+        ],
+        [
+          12,
+          12,
+          1,
+          "broom"
+        ],
+        [
+          13,
+          13,
+          2,
+          "binary"
+        ],
+        [
+          14,
+          12,
+          3,
+          "binary"
+        ],
+        [
+          15,
+          10,
+          2,
+          "star"
+        ],
+        [
+          16,
+          12,
+          1,
+          "caterpillar"
+        ],
+        [
+          17,
+          13,
+          2,
+          "caterpillar"
+        ],
+        [
+          18,
+          12,
+          3,
+          "deepdown"
+        ],
+        [
+          19,
+          13,
+          2,
+          "deepdown"
+        ],
+        [
+          20,
+          13,
+          3,
+          "random"
+        ],
+        [
+          21,
+          14,
+          2,
+          "zigzag"
+        ],
+        [
+          22,
+          13,
+          1,
+          "deep"
+        ],
+        [
+          23,
+          14,
+          4,
+          "deepdown"
+        ],
+        [
+          24,
+          14,
+          2,
+          "deep"
+        ],
+        [
+          25,
+          12,
+          50,
+          "path"
+        ],
+        [
+          26,
+          14,
+          3,
+          "caterpillar"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          50,
+          "random"
+        ],
+        [
+          32,
+          50000,
+          7,
+          "deep"
+        ],
+        [
+          33,
+          50000,
+          3,
+          "binary"
+        ],
+        [
+          34,
+          50000,
+          50,
+          "caterpillar"
+        ],
+        [
+          35,
+          50000,
+          2,
+          "broom"
+        ],
+        [
+          36,
+          50000,
+          1,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          50,
+          "path"
+        ],
+        [
+          42,
+          50000,
+          1,
+          "path"
+        ],
+        [
+          43,
+          50000,
+          50,
+          "deepdown"
+        ],
+        [
+          44,
+          50000,
+          4,
+          "path"
+        ],
+        [
+          45,
+          50000,
+          50,
+          "star"
+        ],
+        [
+          46,
+          49999,
+          49,
+          "mostly"
+        ],
+        [
+          47,
+          50000,
+          5,
+          "deepdown"
+        ],
+        [
+          48,
+          50000,
+          2,
+          "mostly"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If no walk is longer than k, you can write on each hall the length of the longest walk that ends there. What numbers can these be, and how do they change along an arrow?",
+    "So the task is: give every hall a level from 0 to k, neighbours different. An arrow that goes from a higher level to a lower one must be repainted.",
+    "On the tree, keep for every hall and level the fewest repaints below it. For a child, a prefix minimum and a suffix minimum of its row give every level of the parent at once."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n)",
+      "space": "O(n)",
+      "summary": "Try every set of arrows to repaint and keep the smallest set after which no walk is longer than k."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · k)",
+      "space": "O(n · k)",
+      "summary": "Give each hall a level 0..k that differs from its neighbours; a tree DP counts the arrows that point downward, using prefix and suffix minima."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "exam-block-corridor-signs-shor-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Halls are added from the leaves upward, and each parent keeps the fewest repaints for level 0 and level 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "u",
+          "cost",
+          "way",
+          "parent"
+        ],
+        "steps": {
+          "join": {
+            "caption": "Hall {v} is added to hall {u}: for every level of hall {u} take the best level of hall {v}, plus 1 if the arrow then points down.",
+            "focus": {
+              "layer": "tree1",
+              "at": "v - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the smallest value in hall 1."
+        },
+        "view": [
+          {
+            "id": "tree1",
+            "layer": "tree",
+            "label": "block, hall 1 on top",
+            "value": "parent[2:]",
+            "from": "parents"
+          },
+          {
+            "id": "array2",
+            "layer": "array",
+            "label": "fewest repaints under the parent hall for each of its levels",
+            "value": "cost[u]"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "u"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How can you say \"no directed path has more than k edges\" for each node alone?",
+    "back": "Every node gets a level 0..k and each edge goes from a lower level to a higher one (level = longest path ending there). On a tree, DP over levels with prefix and suffix minima, O(nk)."
+  },
+  "related": [
+    "pottery-channels-one-free-reversal",
+    "single-summit-trek-most-camps",
+    "theatre-aisle-guards-marked-spots",
+    "brick-kilns-one-lit-neighbour"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Exam block ke arrows",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `k` hain. Agli `n - 1` lines me har ek me do integers `a` aur `b` hain: hall `a` aur `b` ke beech corridor, jiska arrow `a` se `b` ki taraf hai.",
+      "output_format": "Ek integer print karo: kam se kam repaint hone wale arrows.",
+      "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `1 ≤ k ≤ 50`\n- `1 ≤ a, b ≤ n`, `a ≠ b`, aur corridors saare halls ko jodte hain",
+      "statement_rules": {
+        "output_when_empty": "Agar har walk me pehle se k ya kam corridors hain, jaise ek hi hall ho, to 0 print karo."
+      },
+      "hints": [
+        "Agar koi walk k se lamba nahi, to har hall par wahan khatam hone wale sabse lambe walk ki length likh sakte ho. Ye numbers kya ho sakte hain, aur arrow ke saath kaise badalte hain?",
+        "To kaam ye hai: har hall ko 0 se k tak ek level do, padosiyon ke level alag. Jo arrow upar wale level se neeche jaata hai use repaint karna padega.",
+        "Tree par har hall aur level ke liye neeche ke kam se kam repaints rakho. Child ke liye uski row ka prefix minimum aur suffix minimum parent ke saare levels ek saath de dete hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Repaint hone wale arrows ka har set try karo aur sabse chhota set rakho jiske baad koi walk k se lamba na ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har hall ko padosiyon se alag 0..k level do; tree DP neeche ki taraf point karne wale arrows ginta hai, prefix aur suffix minimum se."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sirf ek corridor ke walks allowed hain. Arrow 2 se 3 ko 3 se 2 kar dena kaafi hai: tab halls 1 aur 3 sirf bhejte hain, aur 2, 4 aur 5 sirf lete hain."
+            },
+            {
+              "explanation": "Walk 1, 2, 3, 4 me 3 corridors hain. Aakhri arrow repaint karne ke baad koi walk 2 se lamba nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "exam-block-corridor-signs-shor-run",
+          "alt": "Pehla sample. Halls leaves se upar ki taraf judte hain, aur har parent level 0 aur level 1 ke liye kam se kam repaints rakhta hai.",
+          "data": {
+            "steps": {
+              "join": {
+                "caption": "Hall {v} ko hall {u} me jodte hain: hall {u} ke har level ke liye hall {v} ka best level lo, aur arrow neeche point kare to plus 1."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: hall 1 ki sabse chhoti value."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "\"Kisi directed path me k se zyada edges nahi\" ko har node par kaise likhoge?",
+        "back": "Har node ko 0..k level do aur har edge neeche level se upar jaaye (level = wahan khatam hone wala sabse lamba path). Tree par levels wala DP, prefix aur suffix minimum ke saath, O(nk)."
+      }
+    }
+  }
+}

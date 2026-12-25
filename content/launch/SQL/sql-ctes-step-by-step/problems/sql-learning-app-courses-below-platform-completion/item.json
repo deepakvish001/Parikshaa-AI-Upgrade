@@ -1,0 +1,216 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-learning-app-courses-below-platform-completion",
+  "version": 1,
+  "title": "Courses that finish worse than the whole app",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "cte",
+      "aggregation",
+      "group-by"
+    ],
+    "patterns": [
+      "compare-with-overall",
+      "ratio-of-sums"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "CTEs and recursion",
+      "position": 5
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A learning app wants to repair its weak courses. A course is weak when learners finish it **less often than they finish courses on the app as a whole**.\n\n**Table** `courses`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `course_id` | INTEGER, primary key | |\n| `title` | TEXT, not null | Two courses can share a title |\n\n**Table** `enrolments`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `enrolment_id` | INTEGER, primary key | |\n| `course_id` | INTEGER, not null | A course in `courses` |\n| `learner_id` | INTEGER, not null | A learner can enrol in a course again; every row counts |\n| `completed_on` | TEXT | Date of completion, NULL if not completed |\n\n- A course's **completion rate** = its completed enrolments / its enrolments.\n- The **platform rate** = all completed enrolments / all enrolments. It is not the average of the course rates.\n- A course with no enrolments has no rate. It is never listed.\n\n**Task:** list the courses whose rate is **strictly lower** than the platform rate. A course exactly at the platform rate is not listed.\n\nReturn `course_id`, `title`, `enrolled`, `completed` and `rate_pct` (the course rate × 100, rounded to 1 decimal). Sort by the exact rate, lowest first (not the rounded value), then by `course_id`. If no course qualifies, return no rows.",
+  "schema_sql": "CREATE TABLE courses (\n  course_id INTEGER PRIMARY KEY,\n  title TEXT NOT NULL\n);\nCREATE TABLE enrolments (\n  enrolment_id INTEGER PRIMARY KEY,\n  course_id INTEGER NOT NULL,\n  learner_id INTEGER NOT NULL,\n  completed_on TEXT\n);",
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-window-totals.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-average-of-rates.sql"
+      },
+      "why": "Takes the plain average of the course rates, so a tiny course weighs as much as a huge one."
+    },
+    {
+      "src": {
+        "$file": "wrong-inner-join-completed.sql"
+      },
+      "why": "Counts completions in a second step and INNER JOINs it, so a course that nobody completed disappears."
+    },
+    {
+      "src": {
+        "$file": "wrong-count-star.sql"
+      },
+      "why": "LEFT JOIN with COUNT(*) gives a course with no enrolments 1 fake enrolment and lists it at 0%."
+    }
+  ],
+  "starter": "-- course_id, title, enrolled, completed, rate_pct\n-- Only courses below the platform rate; lowest rate first, then course_id.\nSELECT course_id, title, 0 AS enrolled, 0 AS completed, 0.0 AS rate_pct\nFROM courses\nORDER BY course_id;",
+  "hints": [
+    "First make 1 row per course with 2 numbers: how many enrolled and how many completed. `COUNT(completed_on)` skips NULL.",
+    "Name that step with `WITH`, then use it twice: once to list the courses and once to add up the totals for the platform rate.",
+    "Compare without rounding: `completed * total_enrolled < total_completed * enrolled` uses only integers. Sort by `1.0 * completed / enrolled`, then `course_id`."
+  ],
+  "approaches": [
+    {
+      "name": "Per-course CTE used twice",
+      "summary": "A CTE counts enrolled and completed per course. A second step sums that CTE into platform totals, and a cross join compares each course with them."
+    },
+    {
+      "name": "Window totals",
+      "summary": "The same per-course step, then SUM() OVER () puts the platform totals on every row and an outer query filters on them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 280
+  },
+  "revision_card": {
+    "front": "Which groups are below the overall rate?",
+    "back": "Make 1 row per group, then sum those rows for the overall rate (ratio of sums, not the average of rates). Compare by cross-multiplying integers."
+  },
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO courses VALUES (1, 'SQL Basics'), (2, 'Python Start'), (3, 'Spoken English'); INSERT INTO enrolments VALUES (1, 1, 100, '2026-03-10'), (2, 1, 101, '2026-03-10'), (3, 1, 102, '2026-03-10'), (4, 1, 103, NULL), (5, 2, 100, '2026-03-10'), (6, 2, 101, NULL), (7, 3, 100, '2026-03-10'), (8, 3, 101, NULL), (9, 3, 102, NULL), (10, 3, 103, NULL), (11, 3, 104, NULL), (12, 3, 105, NULL);",
+      "expected": "3\tSpoken English\t6\t1\t16.7\n",
+      "explanation": "The platform rate is 5 completed out of 12 enrolments, about 41.7%. Spoken English is at 1 of 6, so it is below. SQL Basics (75%) and Python Start (50%) are above."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "nothing-completed",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO courses VALUES (1, 'SQL Basics'), (2, 'Python Start'), (3, 'Spoken English'); INSERT INTO enrolments VALUES (1, 1, 100, NULL), (2, 1, 101, NULL), (3, 2, 100, NULL), (4, 2, 101, NULL), (5, 2, 102, NULL);"
+    },
+    {
+      "id": "big-course-pulls-rate",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO courses VALUES (1, 'SQL Basics'), (2, 'Python Start'), (3, 'Spoken English'); INSERT INTO enrolments VALUES (1, 1, 100, '2026-03-10'), (2, 1, 101, '2026-03-10'), (3, 1, 102, '2026-03-10'), (4, 1, 103, '2026-03-10'), (5, 1, 104, NULL), (6, 1, 105, NULL), (7, 1, 106, NULL), (8, 1, 107, NULL), (9, 1, 108, NULL), (10, 1, 109, NULL), (11, 1, 110, NULL), (12, 1, 111, NULL), (13, 1, 112, NULL), (14, 1, 113, NULL), (15, 1, 114, NULL), (16, 1, 115, NULL), (17, 1, 116, NULL), (18, 1, 117, NULL), (19, 1, 118, NULL), (20, 1, 119, NULL), (21, 2, 100, '2026-03-10'), (22, 2, 101, NULL), (23, 3, 100, '2026-03-10'), (24, 3, 101, NULL);"
+    },
+    {
+      "id": "same-rate-different-size",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO courses VALUES (1, 'SQL Basics'), (2, 'Python Start'), (3, 'Spoken English'), (4, 'Git'), (5, 'Linux'); INSERT INTO enrolments VALUES (1, 4, 100, '2026-03-10'), (2, 4, 101, '2026-03-10'), (3, 4, 102, NULL), (4, 4, 103, NULL), (5, 4, 104, NULL), (6, 4, 105, NULL), (7, 2, 100, '2026-03-10'), (8, 2, 101, NULL), (9, 2, 102, NULL), (10, 3, 100, '2026-03-10'), (11, 3, 101, '2026-03-10'), (12, 3, 102, '2026-03-10'), (13, 3, 103, '2026-03-10'), (14, 3, 104, NULL), (15, 3, 105, NULL), (16, 3, 106, NULL), (17, 3, 107, NULL), (18, 1, 100, '2026-03-10'), (19, 1, 101, '2026-03-10'), (20, 1, 102, '2026-03-10'), (21, 1, 103, '2026-03-10'), (22, 1, 104, '2026-03-10'), (23, 1, 105, '2026-03-10'), (24, 1, 106, '2026-03-10'), (25, 1, 107, '2026-03-10'), (26, 1, 108, NULL), (27, 5, 100, '2026-03-10'), (28, 5, 101, NULL), (29, 5, 102, NULL);"
+    },
+    {
+      "id": "exactly-platform-rate",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO courses VALUES (1, 'SQL Basics'), (2, 'Python Start'), (3, 'Spoken English'); INSERT INTO enrolments VALUES (1, 1, 100, '2026-03-10'), (2, 1, 101, '2026-03-10'), (3, 1, 102, '2026-03-10'), (4, 1, 103, NULL), (5, 2, 100, '2026-03-10'), (6, 2, 101, '2026-03-10'), (7, 2, 102, NULL), (8, 2, 103, NULL), (9, 3, 100, '2026-03-10'), (10, 3, 101, NULL), (11, 3, 102, NULL), (12, 3, 103, NULL);"
+    },
+    {
+      "id": "same-title-repeat-learner",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO courses VALUES (1, 'DSA'), (2, 'DSA'); INSERT INTO enrolments VALUES (1, 1, 7, NULL), (2, 1, 7, NULL), (3, 1, 7, '2026-05-01'), (4, 2, 7, '2026-05-02'), (5, 2, 8, '2026-05-02'), (6, 2, 9, NULL);"
+    },
+    {
+      "id": "one-course",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO courses VALUES (1, 'SQL Basics'); INSERT INTO enrolments VALUES (1, 1, 100, '2026-03-10'), (2, 1, 101, NULL), (3, 1, 102, NULL);"
+    },
+    {
+      "id": "zero-completion-course",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO courses VALUES (1, 'SQL Basics'), (2, 'Python Start'), (3, 'Spoken English'); INSERT INTO enrolments VALUES (1, 1, 100, '2026-03-10'), (2, 1, 101, '2026-03-10'), (3, 1, 102, '2026-03-10'), (4, 2, 100, '2026-03-10'), (5, 2, 101, '2026-03-10'), (6, 2, 102, NULL), (7, 3, 100, NULL), (8, 3, 101, NULL), (9, 3, 102, NULL), (10, 3, 103, NULL);"
+    },
+    {
+      "id": "courses-nobody-joined",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO courses VALUES (1, 'SQL Basics'), (2, 'Python Start'), (3, 'Spoken English'), (4, 'Excel Charts'), (5, 'Aptitude'); INSERT INTO enrolments VALUES (1, 1, 100, '2026-03-10'), (2, 1, 101, '2026-03-10'), (3, 1, 102, NULL), (4, 2, 100, NULL), (5, 2, 101, NULL);"
+    },
+    {
+      "id": "only-empty-courses",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO courses VALUES (1, 'SQL Basics'), (2, 'Python Start'), (3, 'Spoken English');"
+    },
+    {
+      "id": "big-mix",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 120 6000"
+      }
+    },
+    {
+      "id": "many-small-courses",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "29 600 9000"
+      }
+    }
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo courses jo poore app se kam complete hote hain",
+      "stem": "Ek learning app apne kamzor courses theek karna chahta hai. Course kamzor tab hai jab learners use **poore app ke courses ke muqable kam baar complete karte hain**.\n\n**Table** `courses`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `course_id` | INTEGER, primary key | |\n| `title` | TEXT, not null | Do courses ka title same ho sakta hai |\n\n**Table** `enrolments`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `enrolment_id` | INTEGER, primary key | |\n| `course_id` | INTEGER, not null | `courses` ka ek course |\n| `learner_id` | INTEGER, not null | Learner usi course mein dobara enrol ho sakta hai; har row ginti mein aati hai |\n| `completed_on` | TEXT | Completion ki date, complete nahi kiya to NULL |\n\n- Course ka **completion rate** = uske completed enrolments / uske saare enrolments.\n- **Platform rate** = saare completed enrolments / saare enrolments. Ye course rates ka average nahi hai.\n- Jis course mein koi enrolment nahi, uska koi rate nahi. Wo kabhi list mein nahi aata.\n\n**Task:** un courses ki list do jinka rate platform rate se **strictly kam** hai. Jo course bilkul platform rate par hai wo list mein nahi aata.\n\nReturn karo `course_id`, `title`, `enrolled`, `completed` aur `rate_pct` (course rate × 100, 1 decimal tak round). Sort exact rate se karo, sabse kam pehle (rounded value se nahi), phir `course_id` se. Koi course qualify na kare to koi row mat do.",
+      "hints": [
+        "Pehle har course ki 1 row banao jisme 2 numbers hon: kitne enrol hue aur kitno ne complete kiya. `COUNT(completed_on)` NULL ko chhod deta hai.",
+        "Us step ko `WITH` se naam do, phir use dono jagah use karo: courses ki list ke liye aur platform rate ke totals jodne ke liye.",
+        "Bina rounding ke compare karo: `completed * total_enrolled < total_completed * enrolled` mein sirf integers hain. Sort `1.0 * completed / enrolled` se karo, phir `course_id` se."
+      ],
+      "approaches": [
+        {
+          "name": "Per-course CTE used twice",
+          "summary": "Ek CTE har course ke enrolled aur completed ginta hai. Doosra step usi CTE ko jodkar platform totals banata hai, aur cross join har course ko unse compare karta hai."
+        },
+        {
+          "name": "Window totals",
+          "summary": "Wahi per-course step, phir SUM() OVER () platform totals har row par rakh deta hai aur bahar wali query un par filter karti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Kaunse groups overall rate se neeche hain?",
+        "back": "Har group ki 1 row banao, phir unhi rows ko jodkar overall rate nikalo (ratio of sums, rates ka average nahi). Integers ko cross-multiply karke compare karo."
+      }
+    }
+  }
+}

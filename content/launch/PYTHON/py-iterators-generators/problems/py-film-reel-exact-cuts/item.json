@@ -1,0 +1,505 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-film-reel-exact-cuts",
+  "version": 1,
+  "title": "Exact cuts from one reel",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "generators",
+      "iterators"
+    ],
+    "patterns": [
+      "single-use-generator",
+      "next"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea that a generator is used once and every item pulled from it is gone.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Iterators and generators",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. The second line holds `n` frame numbers. Then `q` lines follow, one command each.",
+  "output_format": "One line for every command, as described above.",
+  "constraints": "- `1 ≤ n ≤ 100000`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ frame, x ≤ 1000`\n- `0 ≤ k ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one command; an empty cut prints `0 0` and the pulled count."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zip-takes-one-more.py"
+      },
+      "expect": "WA",
+      "why": "zip asks the reel first and the range second, so one frame is pulled and thrown away."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-breaks-after-pulling.py"
+      },
+      "expect": "WA",
+      "why": "The loop pulls a frame and only then sees that the list is full."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-list-each-frame.py"
+      },
+      "expect": "TLE",
+      "why": "Makes a new list for every frame, which is quadratic for a long cut."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 3\n4 7 2 7 9\ncut 2\nseek 7\nrest\n",
+          "expected": "2 11 2\nyes 4\n1 5\n",
+          "explanation": "The cut takes 4 and 7. Seek pulls 2 and 7. Only 9 is left."
+        },
+        {
+          "input": "3 3\n5 6 8\nseek 1\ncut 2\nrest\n",
+          "expected": "no 3\n0 0 3\n0 3\n",
+          "explanation": "There is no 1, so seek uses up the whole reel."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n3\ncut 1\n",
+          "note": "one frame, cut it"
+        },
+        {
+          "input": "1 2\n3\ncut 0\nrest\n",
+          "note": "cut nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n1 2 3\ncut 100000\ncut 1\n",
+          "note": "cut more than there is"
+        },
+        {
+          "input": "3 3\n1 2 3\ncut 3\nseek 3\nrest\n",
+          "note": "cut exactly all, then seek"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n1 2 3 4\ncut 0\ncut 0\ncut 1\nrest\n",
+          "note": "zero cuts must not pull"
+        },
+        {
+          "input": "4 3\n5 5 5 5\nseek 5\nseek 5\nrest\n",
+          "note": "seek the very next frame"
+        },
+        {
+          "input": "3 3\n1 2 3\ncut 1\nrest\nrest\n",
+          "note": "rest twice"
+        },
+        {
+          "input": "4 2\n1 2 3 4\nseek 4\ncut 1\n",
+          "note": "seek the last frame"
+        },
+        {
+          "input": "4 3\n9 1 1 1\ncut 1\nseek 9\ncut 1\n",
+          "note": "seek a frame already passed"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\n1 1\nrest\ncut 2\nseek 1\ncut 0\n",
+          "note": "only empty cuts after the end"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          8,
+          8,
+          "cut"
+        ],
+        [
+          4,
+          5,
+          7,
+          "seek"
+        ],
+        [
+          5,
+          1,
+          5,
+          "mix"
+        ],
+        [
+          6,
+          10,
+          6,
+          "zero"
+        ],
+        [
+          7,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          8,
+          6,
+          6,
+          "mix"
+        ],
+        [
+          9,
+          8,
+          8,
+          "cut"
+        ],
+        [
+          10,
+          5,
+          7,
+          "seek"
+        ],
+        [
+          11,
+          1,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          10,
+          6,
+          "zero"
+        ],
+        [
+          13,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          14,
+          6,
+          6,
+          "mix"
+        ],
+        [
+          15,
+          8,
+          8,
+          "cut"
+        ],
+        [
+          16,
+          5,
+          7,
+          "seek"
+        ],
+        [
+          17,
+          1,
+          5,
+          "mix"
+        ],
+        [
+          18,
+          10,
+          6,
+          "zero"
+        ],
+        [
+          19,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          20,
+          6,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          2000,
+          "mix"
+        ],
+        [
+          102,
+          100000,
+          2000,
+          "seek"
+        ],
+        [
+          103,
+          100000,
+          2000,
+          "cut"
+        ],
+        [
+          104,
+          100000,
+          2000,
+          "mix"
+        ],
+        [
+          105,
+          100000,
+          2000,
+          "seek"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          1,
+          "big"
+        ],
+        [
+          202,
+          100000,
+          3,
+          "big"
+        ],
+        [
+          203,
+          99999,
+          2,
+          "big"
+        ],
+        [
+          204,
+          100000,
+          1,
+          "big"
+        ],
+        [
+          205,
+          100000,
+          3,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which function gives you one item from a generator and nothing more?",
+    "Ask at most `k` times, and give `next` a default so that the end is not an error.",
+    "A `for` loop or `zip` may pull an item before you decide to stop; check the count before pulling."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "summary": "Keep the frames in a list with a position and move the position exactly as the commands say."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q)",
+      "space": "O(k)",
+      "summary": "Call next at most k times with a default; for seek, the in operator pulls items until it finds one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you take exactly k items from a generator without losing one?",
+    "back": "Call next(gen, default) at most k times. zip with the generator first, or a break after the pull, loses an item."
+  },
+  "related": [
+    "py-farm-sack-view-that-waits",
+    "py-milk-line-lazy-stages"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek reel se sateek cuts",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Doosri line mein `n` frame numbers hain. Phir `q` lines, har ek mein ek command.",
+      "output_format": "Har command ke liye ek line, jaisa upar bataya hai.",
+      "constraints": "- `1 ≤ n ≤ 100000`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ frame, x ≤ 1000`\n- `0 ≤ k ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command hoti hai; khaali cut `0 0` aur khinchi ginti print karta hai."
+      },
+      "hints": [
+        "Kaunsa function generator se ek item deta hai aur kuch nahi?",
+        "Zyada se zyada `k` baar maango, aur `next` ko default do taaki end error na bane.",
+        "`for` loop ya `zip` rukne ke faisle se pehle item khinch sakte hain; khinchne se pehle ginti check karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Frames ko list mein position ke saath rakho aur commands ke hisaab se position theek utni badhao."
+        },
+        {
+          "name": "optimal",
+          "summary": "next ko default ke saath zyada se zyada k baar call karo; seek ke liye in operator milne tak items khinchta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Cut 4 aur 7 leta hai. Seek 2 aur 7 khinchta hai. Sirf 9 bacha."
+            },
+            {
+              "explanation": "1 hai hi nahi, to seek poori reel khatam kar deta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Generator se theek k items bina ek bhi khoye kaise lete ho?",
+        "back": "next(gen, default) zyada se zyada k baar call karo. Generator ko pehle rakh kar zip, ya khinchne ke baad break, ek item kho deta hai."
+      }
+    }
+  }
+}

@@ -1,6 +1,7 @@
 # Args: seed n maxa [mode]. Prints one test: n daily distances (1 <= a <= maxa).
 # mode: random (default), equal, few (values 1..3), inc, dec, big (all maxa), blocks (runs of equal values),
-#       valley (falls then rises), mid (large values with one tiny value in the middle).
+#       valley (falls then rises), mid (large values with one tiny value in the middle),
+#       mountain (rises then falls, every value twice), saw (rising teeth of 1000 days, each tooth ending low).
 import random
 import sys
 
@@ -26,6 +27,14 @@ elif mode == "blocks":
     a = a[:n]
 elif mode == "valley":
     a = sorted((rng.randint(1, maxa) for _ in range(n // 2)), reverse=True) + sorted(rng.randint(1, maxa) for _ in range(n - n // 2))
+elif mode == "mountain":
+    up = sorted(rng.randint(1, maxa) for _ in range(n // 2))
+    a = up + up[::-1] + [1] * (n - 2 * (n // 2))
+elif mode == "saw":
+    a = []
+    while len(a) < n:
+        a += sorted(rng.randint(1, maxa) for _ in range(1000))
+    a = a[:n]
 elif mode == "mid":
     a = [rng.randint(max(1, maxa - maxa // 10), maxa) for _ in range(n)]
     a[n // 2] = 1

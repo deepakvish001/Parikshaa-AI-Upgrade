@@ -1,0 +1,500 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-mess-counter-lazy-line",
+  "version": 1,
+  "title": "The lazy line at the mess counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "generators",
+      "iterators"
+    ],
+    "patterns": [
+      "lazy-pipelines",
+      "generator-functions"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of chaining lazy map, filter and take.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Collections, iterators and errors",
+      "position": 104
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, the second the `n` token numbers (empty if `n` is `0`). The third line holds `m`. Then `m` station lines follow: `add x`, `times x`, `keep d r` (lets a number through when it leaves remainder `r` on division by `d`, counted from `0` to `d - 1` also for negative numbers) or `take k`. The last line holds `w`.",
+  "output_format": "For every value that leaves the line, print the value and the number of tokens pulled so far. At the end print `pulled` and the final number.",
+  "constraints": "- `0 ≤ n ≤ 5000`\n- `-1000 ≤ token ≤ 1000`\n- `0 ≤ m ≤ 8`\n- `-10 ≤ x ≤ 10`, `1 ≤ d ≤ 10`, `0 ≤ r < d`, `0 ≤ k ≤ 5000`\n- `0 ≤ w ≤ 5000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 5000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 8
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 0,
+      "max": 5000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When nothing leaves the line, only the `pulled` line is printed."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-take-pulls-one-more.js"
+      },
+      "expect": "WA",
+      "why": "The limit is noticed only when the next value has already been pulled."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-map-reads-everything.js"
+      },
+      "expect": "WA",
+      "why": "The map station turns the whole source into an array first."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-take-zero-gives-one.js"
+      },
+      "expect": "WA",
+      "why": "The count is compared with k after the first yield, so k = 0 never matches."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n1 2 3 4 5 6\n3\nkeep 2 0\ntimes 10\ntake 2\n10\n",
+          "expected": "20 2\n40 4\npulled 4\n",
+          "explanation": "Tokens 2 and 4 pass. The line closes after the second value, so tokens 5 and 6 stay in the box."
+        },
+        {
+          "input": "3\n7 8 9\n1\nadd -1\n2\n",
+          "expected": "6 1\n7 2\npulled 2\n",
+          "explanation": "The driver wants two values, so only two tokens are pulled."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\n\n0\n5\n",
+          "note": "empty box"
+        },
+        {
+          "input": "1\n-1000\n0\n1\n",
+          "note": "one token, no station"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 2 3\n1\ntake 0\n9\n",
+          "note": "take zero"
+        },
+        {
+          "input": "2\n5 6\n1\ntake 5000\n5000\n",
+          "note": "take more than there is"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 2 3\n1\nadd 1\n0\n",
+          "note": "the driver wants nothing"
+        },
+        {
+          "input": "6\n-5 -4 -3 -2 -1 0\n1\nkeep 3 2\n10\n",
+          "note": "negative remainders"
+        },
+        {
+          "input": "5\n1 2 3 4 5\n2\ntake 2\ntake 4\n10\n",
+          "note": "two takes, the smaller one first"
+        },
+        {
+          "input": "6\n2 4 5 6 7 8\n2\ntake 3\nkeep 2 1\n10\n",
+          "note": "filter after take"
+        },
+        {
+          "input": "4\n1 3 5 7\n2\nkeep 2 0\ntake 1\n10\n",
+          "note": "nothing passes"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n4 5 6\n1\ntimes 0\n10\n",
+          "note": "every value is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "mix",
+          3
+        ],
+        [
+          2,
+          8,
+          "mix",
+          4
+        ],
+        [
+          3,
+          8,
+          "takes",
+          2
+        ],
+        [
+          4,
+          6,
+          "zero",
+          3
+        ],
+        [
+          5,
+          10,
+          "mix",
+          5
+        ],
+        [
+          6,
+          10,
+          "open",
+          4
+        ],
+        [
+          7,
+          7,
+          "nothing",
+          2
+        ],
+        [
+          8,
+          9,
+          "takes",
+          3
+        ],
+        [
+          9,
+          1,
+          "mix",
+          2
+        ],
+        [
+          10,
+          12,
+          "mix",
+          8
+        ],
+        [
+          11,
+          9,
+          "zero",
+          5
+        ],
+        [
+          12,
+          12,
+          "open",
+          3
+        ],
+        [
+          13,
+          12,
+          "mix",
+          4
+        ],
+        [
+          14,
+          6,
+          "takes",
+          1
+        ],
+        [
+          15,
+          0,
+          "mix",
+          3
+        ],
+        [
+          16,
+          11,
+          "mix",
+          6
+        ],
+        [
+          17,
+          15,
+          "zero",
+          2
+        ],
+        [
+          18,
+          14,
+          "nothing",
+          3
+        ],
+        [
+          19,
+          13,
+          "mix",
+          3
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          5000,
+          "mix",
+          4
+        ],
+        [
+          22,
+          5000,
+          "open",
+          8
+        ],
+        [
+          23,
+          5000,
+          "takes",
+          8
+        ],
+        [
+          24,
+          5000,
+          "nothing",
+          5
+        ],
+        [
+          25,
+          5000,
+          "zero",
+          4
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          5000,
+          "takes",
+          1
+        ],
+        [
+          32,
+          5000,
+          "open",
+          3
+        ],
+        [
+          33,
+          5000,
+          "takes",
+          3
+        ],
+        [
+          34,
+          5000,
+          "zero",
+          8
+        ],
+        [
+          35,
+          5000,
+          "mix",
+          2
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A generator that loops over its source with `for...of` asks for one value only when it is asked for one.",
+    "In `lazyTake`, check the count after the `yield`, not after the next value has already arrived.",
+    "Return at once if `k` is `0`; otherwise yield, add one, and `return` as soon as the count reaches `k`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * m) always",
+      "space": "O(n)",
+      "summary": "Turn the source into an array at every station and use map, filter and slice; every token is pulled even when one value is wanted."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m) per pulled token",
+      "space": "O(m)",
+      "summary": "Each station is a generator that passes one value on at a time, and take stops right after its last yield."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why is a chain of generators called lazy?",
+    "back": "Nothing runs until the last link is asked for a value; then one value travels through the chain, and a take must stop right after its last yield."
+  },
+  "related": [
+    "js-hostel-wash-days-register",
+    "js-cricket-scorecard-inside-scorecard",
+    "js-bus-stand-endless-timetable"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mess counter ki lazy line",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n`, doosri mein `n` token numbers (`n` `0` ho to khaali). Teesri line mein `m`. Phir `m` station lines: `add x`, `times x`, `keep d r` (number tab aage jaata hai jab `d` se divide karne par remainder `r` bache, negative numbers ke liye bhi `0` se `d - 1` tak gina gaya) ya `take k`. Aakhri line mein `w`.",
+      "output_format": "Line se nikalne wali har value ke liye value aur ab tak nikale tokens ki ginti print karo. Aakhir mein `pulled` aur final ginti print karo.",
+      "constraints": "- `0 ≤ n ≤ 5000`\n- `-1000 ≤ token ≤ 1000`\n- `0 ≤ m ≤ 8`\n- `-10 ≤ x ≤ 10`, `1 ≤ d ≤ 10`, `0 ≤ r < d`, `0 ≤ k ≤ 5000`\n- `0 ≤ w ≤ 5000`",
+      "statement_rules": {
+        "output_when_empty": "Line se kuch na nikle to sirf `pulled` wali line print hoti hai."
+      },
+      "hints": [
+        "Jo generator apne source par `for...of` chalata hai wo ek value tabhi maangta hai jab usse ek maangi jaaye.",
+        "`lazyTake` mein ginti `yield` ke baad check karo, agli value aa jaane ke baad nahi.",
+        "`k` `0` ho to turant return; warna yield karo, ek jodo, aur ginti `k` hote hi `return`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har station par source ko array banao aur map, filter, slice chalao; ek value chahiye tab bhi saare tokens nikalte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har station ek generator hai jo ek baar mein ek value aage deta hai, aur take apne aakhri yield ke turant baad ruk jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Tokens 2 aur 4 pass hote hain. Doosri value ke baad line band ho jaati hai, isliye 5 aur 6 box mein hi rehte hain."
+            },
+            {
+              "explanation": "Driver ko do values chahiye, isliye sirf do tokens nikalte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Generators ki chain ko lazy kyun kehte hain?",
+        "back": "Aakhri kadi se value maange bina kuch nahi chalta; phir ek value poori chain se guzarti hai, aur take ko apne aakhri yield ke turant baad rukna hota hai."
+      }
+    }
+  }
+}

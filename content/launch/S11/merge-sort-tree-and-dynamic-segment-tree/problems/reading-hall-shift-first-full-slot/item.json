@@ -1,0 +1,721 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "reading-hall-shift-first-full-slot",
+  "version": 1,
+  "title": "When will this shift find the hall full",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "segment-tree",
+      "binary-search"
+    ],
+    "patterns": [
+      "segment-tree-descent",
+      "max-prefix-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a reading hall gate register; the classic idea of walking down a segment tree with prefix maxima is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Advanced data structures",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. The second line has `n` integers `change[1..n]`. Each of the next `q` lines is one event, `1 i v` or `2 l c`.",
+  "output_format": "For every event of type `2`, print the slot or `-1` on a new line.",
+  "constraints": "- `1 ≤ n, q ≤ 30000`\n- `-10000 ≤ change[i], v ≤ 10000`\n- `1 ≤ i, l ≤ n`\n- `1 ≤ c ≤ 10^9`\n- At least one event is of type `2`.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "change",
+      "type": "int",
+      "min": -10000,
+      "max": 10000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print -1 when the counter never reaches c, up to slot n.",
+    "no_answer": "-1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-search-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Binary searches the last slot on the sum of l..r, which works only if the counter never goes down."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-prefix-from-slot-one.cpp"
+      },
+      "expect": "WA",
+      "why": "Searches for the first prefix of the whole register that reaches c plus the sum before l, which may already happen before slot l."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-best-of-children-only.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the larger of the two best prefixes and forgets that a prefix of the right half includes the whole left half."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-add-every-slot.py"
+      },
+      "expect": "TLE",
+      "why": "Adds the slots one by one for every shift, about 900 million steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 5\n3 -1 4 -2 5 1\n2 1 6\n2 4 5\n1 4 2\n2 4 5\n2 1 6\n",
+          "expected": "3\n-1\n5\n3\n",
+          "explanation": "From slot 1 the counter is 3, 2, 6. From slot 4 it is -2, 3, 4 and never reaches 5. After the correction it is 2, 7."
+        },
+        {
+          "input": "3 2\n-5 -5 8\n2 1 1\n2 3 8\n",
+          "expected": "-1\n3\n",
+          "explanation": "From slot 1 the counter is -5, -10, -2. From slot 3 it is 8 at once."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1\n2 1 1\n",
+          "note": "one slot, enough"
+        },
+        {
+          "input": "1 1\n0\n2 1 1\n",
+          "note": "one slot, not enough"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1\n1 1 1 1\n2 1 4\n",
+          "note": "exactly c at the last slot"
+        },
+        {
+          "input": "4 1\n1 1 1 1\n2 1 5\n",
+          "note": "one more than the hall ever holds"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3\n9 -20 1 1 30\n2 1 9\n2 2 9\n2 1 10\n",
+          "note": "the counter drops after reaching c, then rises again"
+        },
+        {
+          "input": "6 3\n50 -50 0 0 3 0\n2 3 3\n2 2 1\n2 3 4\n",
+          "note": "a prefix before l already reaches the target"
+        },
+        {
+          "input": "5 3\n1 2 3 4 5\n2 5 5\n2 5 6\n1 5 7\n",
+          "note": "the shift starts at the last slot"
+        },
+        {
+          "input": "3 5\n0 0 0\n2 1 1\n1 3 1\n2 1 1\n1 1 -1\n2 1 1\n",
+          "note": "correction then query on the same slot"
+        },
+        {
+          "input": "8 4\n2 2 2 2 2 -9 1 1\n2 1 10\n2 2 8\n2 3 7\n2 6 1\n",
+          "note": "the best prefix of a block crosses its middle"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n-10000 -10000 -10000 -10000\n2 1 1\n2 2 1\n2 3 1\n2 4 1000000000\n",
+          "note": "every shift fails"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          4,
+          "tiny"
+        ],
+        [
+          2,
+          2,
+          6,
+          "tiny"
+        ],
+        [
+          3,
+          3,
+          10,
+          "tiny"
+        ],
+        [
+          4,
+          4,
+          12,
+          "tiny"
+        ],
+        [
+          5,
+          5,
+          15,
+          "tiny"
+        ],
+        [
+          6,
+          6,
+          18,
+          "tiny"
+        ],
+        [
+          7,
+          7,
+          20,
+          "tiny"
+        ],
+        [
+          8,
+          8,
+          25,
+          "tiny"
+        ],
+        [
+          9,
+          9,
+          30,
+          "tiny"
+        ],
+        [
+          10,
+          12,
+          30,
+          "tiny"
+        ],
+        [
+          11,
+          16,
+          40,
+          "tiny"
+        ],
+        [
+          12,
+          17,
+          40,
+          "tiny"
+        ],
+        [
+          13,
+          33,
+          50,
+          "tiny"
+        ],
+        [
+          14,
+          6,
+          20,
+          "zero"
+        ],
+        [
+          15,
+          10,
+          20,
+          "wave"
+        ],
+        [
+          16,
+          17,
+          40,
+          "wave"
+        ],
+        [
+          17,
+          9,
+          20,
+          "up"
+        ],
+        [
+          18,
+          16,
+          30,
+          "up"
+        ],
+        [
+          19,
+          12,
+          30,
+          "late"
+        ],
+        [
+          20,
+          25,
+          40,
+          "late"
+        ],
+        [
+          21,
+          8,
+          30,
+          "neg"
+        ],
+        [
+          22,
+          30,
+          50,
+          "neg"
+        ],
+        [
+          23,
+          13,
+          30,
+          "mid"
+        ],
+        [
+          24,
+          31,
+          50,
+          "mid"
+        ],
+        [
+          25,
+          40,
+          60,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          30000,
+          "mid"
+        ],
+        [
+          32,
+          30000,
+          30000,
+          "tiny"
+        ],
+        [
+          33,
+          30000,
+          30000,
+          "up"
+        ],
+        [
+          34,
+          16384,
+          30000,
+          "neg"
+        ],
+        [
+          35,
+          16385,
+          30000,
+          "mid"
+        ],
+        [
+          36,
+          30000,
+          30000,
+          "neg"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          30000,
+          "zero"
+        ],
+        [
+          42,
+          29999,
+          30000,
+          "zero"
+        ],
+        [
+          43,
+          30000,
+          30000,
+          "wave"
+        ],
+        [
+          44,
+          30000,
+          30000,
+          "late"
+        ],
+        [
+          45,
+          16384,
+          30000,
+          "wave"
+        ],
+        [
+          46,
+          16385,
+          30000,
+          "zero"
+        ],
+        [
+          47,
+          30000,
+          30000,
+          "up"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The counter goes up and down, so you cannot binary search on the sum of `l..r`.",
+    "For a block of slots, two numbers are enough: its total, and the largest total of a beginning of the block.",
+    "Visit the blocks that cover `l..n` from left to right with the count so far. Skip a block if count plus its best beginning is below `c`; otherwise go down inside it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "For every shift, add the slots one by one from l until the counter reaches c."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n)",
+      "summary": "A segment tree keeps each block's total and largest prefix sum. Walk the blocks from l to the right, skip those that cannot reach c, and descend into the first one that can."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "reading-hall-shift-first-full-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The first shift finds slot 3. The second never reaches 5. After slot 4 is corrected, it reaches 5 at slot 5. The last shift again finds slot 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "total",
+          "size",
+          "n",
+          "node",
+          "acc",
+          "c",
+          "v"
+        ],
+        "steps": {
+          "skip": {
+            "caption": "This block cannot reach {c}, so it is taken whole: the counter is {acc}.",
+            "focus": {
+              "layer": "total",
+              "at": "node"
+            }
+          },
+          "found": {
+            "caption": "Slot {node - size + 1} is the first where the counter reaches {c}.",
+            "focus": {
+              "layer": "total",
+              "at": "node"
+            }
+          },
+          "fix": {
+            "caption": "The register is corrected at this slot.",
+            "focus": {
+              "layer": "total",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "The answers were {join($out)}."
+        },
+        "view": [
+          {
+            "id": "total",
+            "layer": "array",
+            "label": "total of every node (1 is the whole day, leaves at the end)",
+            "value": "total"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "acc",
+              "c"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "With positive and negative values, how do you find the first r ≥ l where the sum of l..r reaches c?",
+    "back": "Keep total and largest prefix sum per node. Walk the blocks from l rightwards with the sum so far; skip a block if sum + best < c, else descend into it. O(log n)."
+  },
+  "related": [
+    "stock-days-queries",
+    "min-flips-sorted-signal"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Is shift me hall kab bharega",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Doosri line me `n` integers `change[1..n]` hain. Agli `q` lines me har line ek event hai, `1 i v` ya `2 l c`.",
+      "output_format": "Har type `2` event ke liye slot ya `-1` nayi line par print karo.",
+      "constraints": "- `1 ≤ n, q ≤ 30000`\n- `-10000 ≤ change[i], v ≤ 10000`\n- `1 ≤ i, l ≤ n`\n- `1 ≤ c ≤ 10^9`\n- At least one event is of type `2`.",
+      "statement_rules": {
+        "output_when_empty": "Agar slot n tak counter kabhi c tak na pahunche to -1 print karo.",
+        "no_answer": "-1."
+      },
+      "hints": [
+        "Counter upar neeche hota hai, isliye `l..r` ke sum par binary search nahi kar sakte.",
+        "Slots ke ek block ke liye do numbers kaafi hain: uska total, aur block ki kisi shuruaat ka sabse bada total.",
+        "`l..n` ko cover karne wale blocks par left se right chalo, ab tak ka count saath rakho. Agar count plus best shuruaat `c` se kam hai to block chhodo; warna uske andar utro."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har shift me l se ek ek slot jodte jao jab tak counter c tak na pahunche."
+        },
+        {
+          "name": "optimal",
+          "summary": "Segment tree har block ka total aur sabse bada prefix sum rakhta hai. l se right ke blocks par chalo, jo c tak nahi pahuncha sakte unhe chhodo, aur pehle layak block me utro."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Slot 1 se counter 3, 2, 6 hota hai. Slot 4 se -2, 3, 4 hota hai aur 5 tak nahi pahunchta. Correction ke baad 2, 7 hota hai."
+            },
+            {
+              "explanation": "Slot 1 se counter -5, -10, -2 hota hai. Slot 3 se turant 8 ho jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "reading-hall-shift-first-full-run",
+          "alt": "Pehla sample. Pehli shift slot 3 dhoondhti hai. Doosri kabhi 5 tak nahi pahunchti. Slot 4 theek hone ke baad wo slot 5 par 5 tak pahunchti hai. Aakhri shift phir slot 3 deti hai.",
+          "data": {
+            "steps": {
+              "skip": {
+                "caption": "Ye block {c} tak nahi pahuncha sakta, to poora le liya: counter {acc} hai."
+              },
+              "found": {
+                "caption": "Slot {node - size + 1} pehla hai jahan counter {c} tak pahunchta hai."
+              },
+              "fix": {
+                "caption": "Is slot ka register theek kiya gaya."
+              }
+            },
+            "end": {
+              "caption": "Jawab {join($out)} aaye."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Positive aur negative values me pehla r ≥ l kaise dhoondhoge jahan l..r ka sum c tak pahunche?",
+        "back": "Har node me total aur sabse bada prefix sum rakho. l se right ke blocks par ab tak ke sum ke saath chalo; sum + best < c ho to block chhodo, warna andar utro. O(log n)."
+      }
+    }
+  }
+}

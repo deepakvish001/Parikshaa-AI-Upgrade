@@ -1,0 +1,695 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "token-number-after-crossing-rounds",
+  "version": 1,
+  "title": "Which token is still waiting",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "big-integers",
+      "math",
+      "simulation"
+    ],
+    "patterns": [
+      "reverse-the-process",
+      "big-add-and-small-divide"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a ticket counter crossing out tokens in rounds, with our own numbers and tests; the classic idea is to follow one position backwards through a sieve.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "CP maths I",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `r`. The second line has `r` integers `k[1], ..., k[r]`, in the order of the rounds.",
+  "output_format": "Print the original number of the token in full.",
+  "constraints": "- `1 ≤ n ≤ 10^18`\n- `1 ≤ r ≤ 10000`\n- `2 ≤ k[i] ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000000000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The line is endless, so the n-th remaining token always exists."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-x-not-x-minus-one.py"
+      },
+      "expect": "WA",
+      "why": "Adds x // (k - 1), which counts one crossed token too many when x is a multiple of k - 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-in-given-order.py"
+      },
+      "expect": "WA",
+      "why": "Undoes the rounds from first to last, but the last round must be undone first."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-uses-a-64-bit-number.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the token in a 64-bit integer, which overflows after enough rounds."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walks-the-line.py"
+      },
+      "expect": "TLE",
+      "why": "Passes the tokens through the rounds one by one, and the answer can have thousands of digits."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 4\n2 3 4 5\n",
+          "expected": "13\n",
+          "explanation": "Undo the rounds from the last: place 4 was 4 before the step 5 round, then 5 before the step 4 round, 7 before the step 3 round, and 13 before them all. So the answer is 13."
+        },
+        {
+          "input": "3 3\n2 2 2\n",
+          "expected": "17\n",
+          "explanation": "Every round removes every second token. The survivors are 1, 9, 17, 25, so the third one is 17."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n2\n",
+          "note": "the first token is never crossed out"
+        },
+        {
+          "input": "2 1\n2\n",
+          "note": "one round"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000000000000000000 1\n1000000000\n",
+          "note": "the largest n with the largest step"
+        },
+        {
+          "input": "1000000000000000000 1\n2\n",
+          "note": "the largest n with the smallest step"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 1\n4\n",
+          "note": "the place is just at a multiple of k - 1"
+        },
+        {
+          "input": "7 1\n4\n",
+          "note": "the place is one past a multiple of k - 1"
+        },
+        {
+          "input": "5 2\n5 2\n",
+          "note": "the order of the rounds matters"
+        },
+        {
+          "input": "5 2\n2 5\n",
+          "note": "the same rounds the other way round"
+        },
+        {
+          "input": "1 8\n2 3 4 5 6 7 8 9\n",
+          "note": "the first token survives many rounds"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 10\n2 2 2 2 2 2 2 2 2 2\n",
+          "note": "many doublings on a small place"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          1,
+          "small"
+        ],
+        [
+          2,
+          9,
+          2,
+          "small"
+        ],
+        [
+          3,
+          12,
+          3,
+          "small"
+        ],
+        [
+          4,
+          15,
+          3,
+          "small"
+        ],
+        [
+          5,
+          20,
+          4,
+          "small"
+        ],
+        [
+          6,
+          25,
+          4,
+          "small"
+        ],
+        [
+          7,
+          30,
+          5,
+          "small"
+        ],
+        [
+          8,
+          10,
+          6,
+          "small"
+        ],
+        [
+          9,
+          8,
+          8,
+          "small"
+        ],
+        [
+          10,
+          5,
+          1,
+          "two"
+        ],
+        [
+          11,
+          6,
+          3,
+          "two"
+        ],
+        [
+          12,
+          4,
+          5,
+          "two"
+        ],
+        [
+          13,
+          3,
+          8,
+          "two"
+        ],
+        [
+          14,
+          8,
+          4,
+          "three"
+        ],
+        [
+          15,
+          12,
+          6,
+          "three"
+        ],
+        [
+          16,
+          5,
+          8,
+          "three"
+        ],
+        [
+          17,
+          12,
+          3,
+          "multiple"
+        ],
+        [
+          18,
+          16,
+          4,
+          "multiple"
+        ],
+        [
+          19,
+          20,
+          5,
+          "multiple"
+        ],
+        [
+          20,
+          8,
+          6,
+          "multiple"
+        ],
+        [
+          21,
+          40,
+          2,
+          "small"
+        ],
+        [
+          22,
+          7,
+          7,
+          "small"
+        ],
+        [
+          23,
+          1,
+          6,
+          "small"
+        ],
+        [
+          24,
+          2,
+          9,
+          "two"
+        ],
+        [
+          25,
+          18,
+          5,
+          "small"
+        ],
+        [
+          26,
+          30,
+          3,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          10000,
+          "random"
+        ],
+        [
+          32,
+          1,
+          10000,
+          "low"
+        ],
+        [
+          33,
+          1,
+          9999,
+          "mix"
+        ],
+        [
+          34,
+          1,
+          5000,
+          "three"
+        ],
+        [
+          35,
+          1,
+          10000,
+          "huge"
+        ],
+        [
+          36,
+          1,
+          200,
+          "low"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1,
+          10000,
+          "all2"
+        ],
+        [
+          42,
+          1,
+          10000,
+          "max2"
+        ],
+        [
+          43,
+          1,
+          10000,
+          "up"
+        ],
+        [
+          44,
+          1,
+          10000,
+          "mix"
+        ],
+        [
+          45,
+          1,
+          10000,
+          "huge"
+        ],
+        [
+          46,
+          1,
+          60,
+          "all2"
+        ],
+        [
+          47,
+          1,
+          63,
+          "max2"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do not think about all the tokens. Follow only the one you are asked about.",
+    "Start at the end: it is the `n`-th token after the last round. What was its place in the line just before that round?",
+    "To keep `x` tokens in a round with `k`, exactly `(x - 1) // (k - 1)` crossed tokens stood before it. Add them, from the last round to the first, with your own big numbers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(answer · r)",
+      "space": "O(r)",
+      "summary": "Go through the tokens 1, 2, 3, ... and pass each through the rounds, counting how many reached every round, until n tokens survive."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r · d), d is the number of limbs of the answer",
+      "space": "O(d)",
+      "summary": "Walk the rounds from last to first. A place x after a round was the place x + (x-1)//(k-1) before it. Keep x as a big number."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "token-number-after-crossing-ro-run",
+      "kind": "dry-run",
+      "alt": "The rounds of the first sample are undone from the last one to the first.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "step"
+        ],
+        "steps": {
+          "round": {
+            "caption": "Undoing a round with step {step} puts the token at place {x}.",
+            "focus": {
+              "layer": "k",
+              "at": "len(k) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "The place before the first round is the token number, {join($out)}."
+        },
+        "view": [
+          {
+            "id": "k",
+            "layer": "array",
+            "label": "the rounds, undone from the right",
+            "value": "k"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "step"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Rounds remove every k-th of the tokens left. How do you find the n-th survivor's number?",
+    "back": "Follow that one token backwards: x = x + (x-1)//(k-1), from the last round to the first. Use big numbers, with one small division and one addition per round."
+  },
+  "related": [
+    "reservation-window-token-wheels",
+    "repeated-squaring-steps"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunsa token abhi bhi bacha hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `r` hain. Doosri line me `r` integers `k[1], ..., k[r]` hain, rounds ke kram me.",
+      "output_format": "Token ka asli number poora print karo.",
+      "constraints": "- `1 ≤ n ≤ 10^18`\n- `1 ≤ r ≤ 10000`\n- `2 ≤ k[i] ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Line kabhi khatam nahi hoti, to n-va bacha token hamesha hota hai."
+      },
+      "hints": [
+        "Saare tokens ke baare me mat socho. Sirf usko follow karo jiske baare me poocha hai.",
+        "Ant se shuru karo: wo aakhri round ke baad `n`-va token hai. Us round se theek pehle line me uski jagah kya thi?",
+        "`k` wale round me `x`-ve bache token se pehle theek `(x - 1) // (k - 1)` kate hue token the. Unhe aakhri round se pehle round tak jodte jao, apne big numbers ke saath."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Tokens 1, 2, 3, ... ko ek ek karke rounds se guzaro, har round me pahunche tokens gino, jab tak n bach na jaayen."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rounds ko aakhri se pehle tak chalo. Round ke baad wali jagah x, us se pehle x + (x-1)//(k-1) thi. x ko big number me rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rounds aakhri se ulte karo: jagah 4, step 5 wale round se pehle bhi 4 thi, step 4 se pehle 5, step 3 se pehle 7, aur sabse pehle 13. To jawab 13 hai."
+            },
+            {
+              "explanation": "Har round har doosra token hata deta hai. Bache tokens 1, 9, 17, 25 hain, to teesra 17 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "token-number-after-crossing-ro-run",
+          "alt": "Pehle sample ke rounds aakhri se pehle tak ulte kiye jaate hain.",
+          "data": {
+            "steps": {
+              "round": {
+                "caption": "Step {step} wala round ulta karne par token jagah {x} par aata hai."
+              }
+            },
+            "end": {
+              "caption": "Pehle round se pehle wali jagah hi token number hai, {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Rounds me bache tokens ka har k-va hatta hai. n-ve bache token ka number kaise nikaaloge?",
+        "back": "Us ek token ko ulta follow karo: x = x + (x-1)//(k-1), aakhri round se pehle tak. Big numbers lo, har round me ek chhota division aur ek jod."
+      }
+    }
+  }
+}

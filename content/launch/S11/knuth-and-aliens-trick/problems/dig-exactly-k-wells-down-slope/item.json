@@ -1,0 +1,744 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "dig-exactly-k-wells-down-slope",
+  "version": 1,
+  "title": "Dig exactly k wells on the slope",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2350,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "binary-search"
+    ],
+    "patterns": [
+      "aliens-trick",
+      "convex-hull-trick",
+      "partition-dp"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of wells dug along a sloping road with one hose per field; it uses the penalty search for an exact number of groups with a monotone hull inside.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP optimizations",
+      "position": 207
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `k`. Each of the next `n` lines has `x[i]`, `w[i]` and `d[i]`.",
+  "output_format": "Print the smallest total cost with exactly `k` wells.",
+  "constraints": "- `1 ≤ n ≤ 50000`\n- `1 ≤ k ≤ n`\n- `1 ≤ x[1] < x[2] < ... < x[n] ≤ 10^5`\n- `1 ≤ w[i] ≤ 10`\n- `0 ≤ d[i] ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "strictly increasing"
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one field and k = 1 the cost is d[1], since its hoses have length 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-count-instead-of-k.py"
+      },
+      "expect": "WA",
+      "why": "Takes back the fee times the number of wells the DP used, not times k, which fails when several counts tie."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-at-most-k.py"
+      },
+      "expect": "WA",
+      "why": "Never lets the fee go below zero, so it may dig fewer than k wells."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-hose-cost-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Computes a position times a hose count in 32 bits, which overflows on long roads."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-set-of-wells.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every set of k wells, which is exponential."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 2\n1 2 5\n3 1 9\n8 3 4\n10 1 7\n",
+          "expected": "13\n",
+          "explanation": "Dig at fields 1 and 3 for 5 + 4. Field 2 needs one hose of 2 metres and field 4 one hose of 2 metres, so 9 + 4 = 13."
+        },
+        {
+          "input": "3 3\n2 1 10\n4 5 10\n9 2 1\n",
+          "expected": "21\n",
+          "explanation": "Three wells for three fields: each digs its own, 10 + 10 + 1 = 21."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5 3 17\n",
+          "note": "one field"
+        },
+        {
+          "input": "1 1\n100000 10 0\n",
+          "note": "one field, free digging, far down"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1 1 0\n100000 10 0\n",
+          "note": "two fields, one well far above"
+        },
+        {
+          "input": "2 2\n1 1 0\n2 1 1000000000\n",
+          "note": "two fields, two wells forced though the second is dear"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n1 1 1000000000\n2 1 1\n3 1 1\n4 1 1\n",
+          "note": "the top well is very dear but cannot be avoided"
+        },
+        {
+          "input": "6 3\n1 1 0\n2 1 0\n3 1 0\n4 1 0\n5 1 0\n6 1 0\n",
+          "note": "every well placement ties"
+        },
+        {
+          "input": "5 2\n1 1 1\n5 1 1\n9 10 30\n10 1 1\n11 1 1\n",
+          "note": "the heavy field is not where to dig first"
+        },
+        {
+          "input": "7 4\n1 1 2\n2 1 2\n3 1 2\n4 1 2\n5 1 2\n6 1 2\n7 1 2\n",
+          "note": "all digging equal, many counts tie"
+        },
+        {
+          "input": "5 1\n3 2 0\n10 2 0\n20 2 0\n40 2 0\n80 2 0\n",
+          "note": "free wells but only one allowed"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n99998 10 1000000000\n99999 10 1000000000\n100000 10 1000000000\n",
+          "note": "the largest possible digging bill"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          -1,
+          "random"
+        ],
+        [
+          2,
+          2,
+          -1,
+          "random"
+        ],
+        [
+          3,
+          3,
+          -1,
+          "free"
+        ],
+        [
+          4,
+          4,
+          2,
+          "random"
+        ],
+        [
+          5,
+          5,
+          -1,
+          "same"
+        ],
+        [
+          6,
+          6,
+          3,
+          "same"
+        ],
+        [
+          7,
+          7,
+          -1,
+          "tight"
+        ],
+        [
+          8,
+          7,
+          2,
+          "dear"
+        ],
+        [
+          9,
+          8,
+          -1,
+          "random"
+        ],
+        [
+          10,
+          8,
+          4,
+          "tight"
+        ],
+        [
+          11,
+          9,
+          -1,
+          "free"
+        ],
+        [
+          12,
+          9,
+          3,
+          "cheaphead"
+        ],
+        [
+          13,
+          9,
+          -1,
+          "rising"
+        ],
+        [
+          14,
+          10,
+          1,
+          "random"
+        ],
+        [
+          15,
+          10,
+          10,
+          "random"
+        ],
+        [
+          16,
+          10,
+          5,
+          "tight"
+        ],
+        [
+          17,
+          10,
+          -1,
+          "random"
+        ],
+        [
+          18,
+          10,
+          3,
+          "rising"
+        ],
+        [
+          19,
+          11,
+          -1,
+          "same"
+        ],
+        [
+          20,
+          11,
+          4,
+          "free"
+        ],
+        [
+          21,
+          12,
+          -1,
+          "random"
+        ],
+        [
+          22,
+          12,
+          6,
+          "random"
+        ],
+        [
+          23,
+          12,
+          2,
+          "cheaphead"
+        ],
+        [
+          24,
+          12,
+          -1,
+          "dear"
+        ],
+        [
+          25,
+          12,
+          7,
+          "tight"
+        ],
+        [
+          26,
+          12,
+          3,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          100,
+          "random"
+        ],
+        [
+          32,
+          50000,
+          5000,
+          "random"
+        ],
+        [
+          33,
+          50000,
+          -1,
+          "random"
+        ],
+        [
+          34,
+          50000,
+          25000,
+          "free"
+        ],
+        [
+          35,
+          40000,
+          3,
+          "cheaphead"
+        ],
+        [
+          36,
+          50000,
+          700,
+          "rising"
+        ],
+        [
+          37,
+          50000,
+          1,
+          "random"
+        ],
+        [
+          38,
+          49999,
+          -1,
+          "dear"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          1,
+          "far"
+        ],
+        [
+          42,
+          50000,
+          50000,
+          "far"
+        ],
+        [
+          43,
+          50000,
+          2,
+          "dear"
+        ],
+        [
+          44,
+          50000,
+          25000,
+          "tight"
+        ],
+        [
+          45,
+          50000,
+          37,
+          "tight"
+        ],
+        [
+          46,
+          50000,
+          49999,
+          "dear"
+        ],
+        [
+          47,
+          50000,
+          1,
+          "free"
+        ],
+        [
+          48,
+          50000,
+          50000,
+          "free"
+        ],
+        [
+          49,
+          50000,
+          12345,
+          "same"
+        ],
+        [
+          50,
+          50000,
+          2,
+          "tight"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The topmost field has nothing above it. So wells split the list into blocks, and each block is served by the well at its first field.",
+    "Adding one more well saves less and less. Put a fee on every well and drop the count; binary search the fee.",
+    "For one fee, the cost of the block starting at i and ending at j is linear in the total number of hoses up to j. Keep the candidate lines on a hull with two moving ends."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n)",
+      "space": "O(n)",
+      "summary": "Try every set of k wells that contains field 1 and send each field to the nearest well above it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log S), S is the range of the fee",
+      "space": "O(n)",
+      "summary": "Binary search a fee per well. For one fee the block DP is a minimum over lines with falling slopes and rising queries, kept in a deque."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "dig-exactly-k-wells-down-slope-run",
+      "kind": "dry-run",
+      "alt": "The binary search tries fees. A low fee digs many wells, a high fee few. It stops at the smallest fee with at most 2 wells.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "low",
+          "high",
+          "mid",
+          "value",
+          "runs"
+        ],
+        "steps": {
+          "fee": {
+            "caption": "Fee {mid}: the cheapest plan with fees digs {runs} wells, so the search moves to the side that needs k wells.",
+            "focus": {
+              "layer": "vars",
+              "at": "'runs'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the two wells are at the first and third fields."
+        },
+        "view": [
+          {
+            "id": "x",
+            "layer": "array",
+            "label": "position of each field",
+            "value": "x"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "low",
+              "high",
+              "mid",
+              "value",
+              "runs"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Split a list into exactly k blocks with a linear-hull cost, n = 50000. What replaces the k dimension?",
+    "back": "Charge a fee per block and binary search it; keep fewest blocks on ties. Inside, a deque of lines gives O(n). Answer = cost - fee · k."
+  },
+  "related": [
+    "exactly-k-runs-round-field",
+    "weld-pipe-pieces-for-wells"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dhalaan par theek k kuen khodo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `k` hain. Agli `n` lines me har ek me `x[i]`, `w[i]` aur `d[i]` hain.",
+      "output_format": "Theek `k` wells ke saath sabse chhota total kharcha print karo.",
+      "constraints": "- `1 ≤ n ≤ 50000`\n- `1 ≤ k ≤ n`\n- `1 ≤ x[1] < x[2] < ... < x[n] ≤ 10^5`\n- `1 ≤ w[i] ≤ 10`\n- `0 ≤ d[i] ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Ek field aur k = 1 ho to kharcha d[1] hai, kyunki uske hoses ki length 0 hai."
+      },
+      "hints": [
+        "Sabse upar wale field ke upar kuch nahi. To wells list ko blocks me baant'te hain, aur har block ko uske pehle field ka well pani deta hai.",
+        "Har naya well pichhle se kam bachaata hai. Har well par fee lagao, ginti hata do, aur fee par binary search karo.",
+        "Ek fee ke liye, i se j tak ke block ka kharcha j tak ke total hoses me linear hai. Candidate lines ko do chalne wale siron wale hull par rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Field 1 wala k wells ka har set try karo aur har field ko uske upar wale sabse paas ke well se jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har well ki fee par binary search. Ek fee ke liye block DP girte slope wali lines aur badhte queries par minimum hai, jo deque me rehta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Field 1 aur 3 par khodo, kharcha 5 + 4. Field 2 ko 2 metre ka ek hose aur field 4 ko bhi 2 metre ka ek hose chahiye, to 9 + 4 = 13."
+            },
+            {
+              "explanation": "Teen fields ke liye teen wells: har ek apna khodta hai, 10 + 10 + 1 = 21."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "dig-exactly-k-wells-down-slope-run",
+          "alt": "Binary search alag fees try karti hai. Kam fee par zyada wells, zyada fee par kam. Wo sabse chhoti fee par rukti hai jahan wells 2 se zyada nahi.",
+          "data": {
+            "steps": {
+              "fee": {
+                "caption": "Fee {mid}: fee ke saath sabse sasta plan {runs} wells khodta hai, to search k wells wali taraf jaati hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: do wells pehle aur teesre field par hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "List ko theek k blocks me baanto, hull wala cost, n = 50000. k wali dimension ki jagah kya?",
+        "back": "Har block par fee lagao aur fee binary search karo; tie me sabse kam blocks. Andar lines ka deque O(n) deta hai. Jawab = cost - fee · k."
+      }
+    }
+  }
+}

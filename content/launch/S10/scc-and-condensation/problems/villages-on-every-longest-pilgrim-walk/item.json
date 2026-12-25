@@ -1,0 +1,855 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "villages-on-every-longest-pilgrim-walk",
+  "version": 1,
+  "title": "The villages no longest walk can skip",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "graphs",
+      "strongly-connected-components",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "condensation",
+      "dag-dp",
+      "critical-path",
+      "interval-sweep"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a pilgrim on one-way mountain paths, with our own numbers and tests; longest walks on a condensed graph are a classic idea, and here the question is which villages every longest walk shares.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs II and trees",
+      "position": 504
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `m`. Each of the next `m` lines has a path `u v`.",
+  "output_format": "Print two integers: the best score and the number of villages on every best walk.",
+  "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `0 ≤ m ≤ 6·10^4`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- The same path may be listed more than once.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 60000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no village is on every best walk, the second number is 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-start-only.py"
+      },
+      "expect": "WA",
+      "why": "Calls a group skippable only when another useful group starts at the very same place on the line, and misses stretches that merely overlap."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-village-steps.py"
+      },
+      "expect": "WA",
+      "why": "Compares groups by how many groups come before them, which ignores that groups have different sizes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-branch-points-only.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at the neighbours on best walks and calls a group forced when it has at most one of them on each side, which misses a separate best walk elsewhere."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drop-each-group.py"
+      },
+      "expect": "TLE",
+      "why": "Removes every useful group in turn and finds the longest walk again, which is quadratic on a long chain."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 7\n1 2\n2 1\n2 3\n3 4\n2 5\n5 4\n6 4\n",
+          "expected": "4 3\n",
+          "explanation": "The best walks are 1, 2, 3, 4 and 1, 2, 5, 4 (with 1 and 2 in either order). Both have villages 1, 2 and 4, so the answer is 4 and 3."
+        },
+        {
+          "input": "5 4\n1 2\n2 3\n3 1\n4 5\n",
+          "expected": "3 3\n",
+          "explanation": "The loop 1, 2, 3 scores 3, and the walk 4, 5 scores only 2. So there is one set of best villages."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n",
+          "note": "one village"
+        },
+        {
+          "input": "2 0\n",
+          "note": "two villages with no path"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1 2\n",
+          "note": "one path"
+        },
+        {
+          "input": "4 2\n1 2\n3 4\n",
+          "note": "two separate equal walks share nothing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 5\n1 2\n2 3\n3 1\n4 5\n5 6\n",
+          "note": "a big group against a chain of the same length"
+        },
+        {
+          "input": "6 7\n1 2\n2 3\n3 6\n1 4\n4 5\n5 4\n5 6\n",
+          "note": "a group of 2 overlaps two single villages of the other branch"
+        },
+        {
+          "input": "5 4\n1 3\n2 3\n3 4\n3 5\n",
+          "note": "two walks that meet in the middle only"
+        },
+        {
+          "input": "4 4\n1 2\n2 3\n3 4\n1 4\n",
+          "note": "a shortcut that is not a best walk"
+        },
+        {
+          "input": "9 8\n1 2\n2 3\n3 4\n4 5\n6 7\n6 8\n7 9\n8 9\n",
+          "note": "a long chain beside a diamond that is shorter"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 4\n1 2\n2 3\n3 4\n4 5\n",
+          "note": "every village is on every best walk"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          5,
+          9,
+          "random"
+        ],
+        [
+          102,
+          8,
+          15,
+          "dag"
+        ],
+        [
+          103,
+          5,
+          9,
+          "diamonds"
+        ],
+        [
+          104,
+          8,
+          7,
+          "layers"
+        ],
+        [
+          105,
+          3,
+          8,
+          "rings"
+        ],
+        [
+          106,
+          7,
+          6,
+          "bypass"
+        ],
+        [
+          107,
+          2,
+          4,
+          "pairs"
+        ],
+        [
+          108,
+          4,
+          3,
+          "cycle"
+        ],
+        [
+          109,
+          2,
+          5,
+          "triples"
+        ],
+        [
+          110,
+          8,
+          2,
+          "twins"
+        ],
+        [
+          111,
+          6,
+          7,
+          "dag"
+        ],
+        [
+          112,
+          5,
+          11,
+          "lanes"
+        ],
+        [
+          113,
+          7,
+          6,
+          "path"
+        ],
+        [
+          114,
+          6,
+          1,
+          "outstar"
+        ],
+        [
+          115,
+          8,
+          17,
+          "diamonds"
+        ],
+        [
+          116,
+          2,
+          1,
+          "random"
+        ],
+        [
+          117,
+          2,
+          2,
+          "dag"
+        ],
+        [
+          118,
+          3,
+          1,
+          "diamonds"
+        ],
+        [
+          119,
+          8,
+          15,
+          "layers"
+        ],
+        [
+          120,
+          4,
+          8,
+          "rings"
+        ],
+        [
+          121,
+          6,
+          14,
+          "bypass"
+        ],
+        [
+          122,
+          3,
+          4,
+          "pairs"
+        ],
+        [
+          123,
+          7,
+          10,
+          "cycle"
+        ],
+        [
+          124,
+          5,
+          1,
+          "triples"
+        ],
+        [
+          125,
+          7,
+          3,
+          "twins"
+        ],
+        [
+          126,
+          5,
+          11,
+          "dag"
+        ],
+        [
+          127,
+          4,
+          7,
+          "lanes"
+        ],
+        [
+          128,
+          6,
+          14,
+          "path"
+        ],
+        [
+          129,
+          2,
+          6,
+          "outstar"
+        ],
+        [
+          130,
+          4,
+          6,
+          "diamonds"
+        ],
+        [
+          131,
+          8,
+          8,
+          "random"
+        ],
+        [
+          132,
+          6,
+          5,
+          "dag"
+        ],
+        [
+          133,
+          2,
+          1,
+          "diamonds"
+        ],
+        [
+          134,
+          6,
+          13,
+          "layers"
+        ],
+        [
+          135,
+          2,
+          4,
+          "rings"
+        ],
+        [
+          136,
+          2,
+          3,
+          "bypass"
+        ],
+        [
+          137,
+          5,
+          2,
+          "pairs"
+        ],
+        [
+          138,
+          2,
+          6,
+          "cycle"
+        ],
+        [
+          139,
+          2,
+          2,
+          "triples"
+        ],
+        [
+          140,
+          3,
+          1,
+          "twins"
+        ],
+        [
+          141,
+          5,
+          7,
+          "dag"
+        ],
+        [
+          142,
+          7,
+          13,
+          "lanes"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          50000,
+          60000,
+          "random"
+        ],
+        [
+          202,
+          50000,
+          60000,
+          "dag"
+        ],
+        [
+          203,
+          50000,
+          60000,
+          "diamonds"
+        ],
+        [
+          204,
+          50000,
+          60000,
+          "layers"
+        ],
+        [
+          205,
+          50000,
+          60000,
+          "bypass"
+        ],
+        [
+          206,
+          50000,
+          60000,
+          "rings"
+        ],
+        [
+          207,
+          50000,
+          60000,
+          "twins"
+        ],
+        [
+          208,
+          50000,
+          60000,
+          "lanes"
+        ],
+        [
+          209,
+          50000,
+          40000,
+          "random"
+        ],
+        [
+          210,
+          50000,
+          60000,
+          "bigrings"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          301,
+          50000,
+          60000,
+          "asis"
+        ],
+        [
+          302,
+          50000,
+          60000,
+          "back"
+        ],
+        [
+          303,
+          50000,
+          60000,
+          "path"
+        ],
+        [
+          304,
+          50000,
+          60000,
+          "cycle"
+        ],
+        [
+          305,
+          50000,
+          60000,
+          "diamonds"
+        ],
+        [
+          307,
+          49999,
+          60000,
+          "twins"
+        ],
+        [
+          309,
+          50000,
+          60000,
+          "bypass"
+        ],
+        [
+          311,
+          50000,
+          60000,
+          "comb"
+        ],
+        [
+          313,
+          50000,
+          60000,
+          "pairs"
+        ],
+        [
+          315,
+          50000,
+          60000,
+          "layers"
+        ],
+        [
+          317,
+          50000,
+          60000,
+          "backpath"
+        ],
+        [
+          319,
+          50000,
+          0,
+          "random"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A best walk that enters a strongly connected group visits all of it. So shrink each group to one point that weighs its size.",
+    "For each point compute the heaviest path ending there and starting there; this tells which points lie on some best walk. That is not yet \"every\" best walk.",
+    "Lay the best walk on a line of length \"best score\": a point always covers the same stretch. It is on every best walk exactly when no other useful point's stretch overlaps its own."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m · 2^n)",
+      "space": "O(n · 2^n)",
+      "summary": "Explore every pair (current village, set of villages seen), take the largest sets, and intersect them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m)",
+      "space": "O(n + m)",
+      "summary": "Condense the groups, find the heaviest path into and out of every point, give each point on a best path its fixed stretch of the line 0 to best, and add the sizes of the points whose stretch nothing else overlaps."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "villages-on-every-longest-pilg-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The groups are filled from the ends of the map backwards. Villages 1 and 2 form one group of weight 2; the two branches after it tie, so only that group and village 4 are shared.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "c",
+          "size",
+          "below",
+          "down"
+        ],
+        "steps": {
+          "group": {
+            "caption": "Group {c} has {size[c]} village(s). The heaviest path after it weighs {below}, so from here a walk scores {down[c]}.",
+            "focus": {
+              "layer": "down",
+              "at": "c"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the best score, then the villages every best walk shares."
+        },
+        "view": [
+          {
+            "id": "down",
+            "layer": "array",
+            "label": "heaviest path starting at each group",
+            "value": "down"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "c",
+              "below"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "In a weighted DAG, which vertices lie on every heaviest path?",
+    "back": "A vertex on a heaviest path always covers the same stretch of 0..best. Every heaviest path fills the whole line, so the vertex is on all of them iff no other such vertex overlaps its stretch. O(n + m)."
+  },
+  "related": [
+    "earliest-and-latest-gate-turn",
+    "longest-rule-list-that-works"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jin gaon ko koi sabse lamba walk nahi chhodta",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `m` hain. Agli `m` lines me har ek me ek raasta `u v` hai.",
+      "output_format": "Do integers print karo: best score aur har best walk par aane wale gaon ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `0 ≤ m ≤ 6·10^4`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- Ek hi raasta ek se zyada baar likha ho sakta hai.",
+      "statement_rules": {
+        "output_when_empty": "Agar koi gaon har best walk par nahi aata, to doosra number 0 hai."
+      },
+      "hints": [
+        "Best walk jis strongly connected group me ghusta hai uske saare gaon ghoomta hai. To har group ko ek point banao jiska weight uska size hai.",
+        "Har point ke liye wahan khatam hone wala aur wahan se shuru hone wala sabse bhaari path nikaalo; isse pata chalta hai kaun se points kisi best walk par hain. Ye abhi \"har\" best walk nahi hai.",
+        "Best walk ko \"best score\" lambai ki line par rakho: har point hamesha wahi tukda dhakta hai. Wo har best walk par tabhi hai jab kisi doosre kaam ke point ka tukda uske tukde se overlap na kare."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jode (abhi wala gaon, dekhe gaye gaon ka set) ko explore karo, sabse bade sets lo aur unka intersection nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Groups condense karo, har point tak aur har point se sabse bhaari path nikaalo, best path wale har point ko line 0 se best par uska tay tukda do, aur un points ke size jodo jinke tukde par koi aur nahi aata."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Best walks hain 1, 2, 3, 4 aur 1, 2, 5, 4 (1 aur 2 kisi bhi order me). Dono me gaon 1, 2 aur 4 hain, to jawab 4 aur 3 hai."
+            },
+            {
+              "explanation": "Loop 1, 2, 3 ka score 3 hai, aur walk 4, 5 ka sirf 2. To best gaon ka ek hi set hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "villages-on-every-longest-pilg-run",
+          "alt": "Pehla sample. Groups map ke ant se peeche ki taraf bharte hain. Gaon 1 aur 2 weight 2 ka ek group hain; uske baad ki do branches barabar hain, to sirf ye group aur gaon 4 saanjhe hain.",
+          "data": {
+            "steps": {
+              "group": {
+                "caption": "Group {c} me {size[c]} gaon hain. Iske baad sabse bhaari path {below} ka hai, to yahan se walk ka score {down[c]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: best score, phir wo gaon jo har best walk me hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Weighted DAG me kaun se vertex har sabse bhaari path par hote hain?",
+        "back": "Sabse bhaari path wala vertex hamesha 0..best ka wahi tukda dhakta hai. Har aisa path poori line bharta hai, to vertex sab par tabhi hai jab koi doosra aisa vertex uske tukde se overlap na kare. O(n + m)."
+      }
+    }
+  }
+}

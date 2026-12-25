@@ -75,7 +75,7 @@ export interface JudgeOptions {
 /** Contest programs started in a row, while practice waits, before one of practice's. */
 export const CONTEST_SHARE = 4;
 
-export const JUDGE_DEFAULTS = { concurrency: 8, maxWaiting: 2000, waitMs: 60_000 } as const;
+export const JUDGE_DEFAULTS = { concurrency: 8, maxWaiting: 2000, waitMs: 45_000 } as const;
 
 /**
  * The content lane's: two items' programs at once on a runner of its own, one

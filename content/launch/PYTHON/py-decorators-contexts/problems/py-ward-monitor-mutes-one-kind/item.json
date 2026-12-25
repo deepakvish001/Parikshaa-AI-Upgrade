@@ -1,0 +1,487 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-ward-monitor-mutes-one-kind",
+  "version": 1,
+  "title": "The monitor that mutes one kind",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "context-managers"
+    ],
+    "patterns": [
+      "exit-method",
+      "exception-hierarchy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hospital story and tests; the classic idea of a context manager that suppresses one kind of exception.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Decorators, contexts and errors",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines holds a kind to mute (`glitch`, `wire`, `battery` or `alarm`), a number `k`, and then `k` readings. A reading is `ok`, `glitch` (`SensorGlitch`), `wire` (`LooseWire`), `battery` (`LowBattery`) or `alarm` (`PatientAlarm`).",
+  "output_format": "For each check one line with three things: how many `ok` readings ran, then `clean`, `muted` or the class name of the error that got out, then the `muted` count of the object used.",
+  "constraints": "- `1 ≤ q ≤ 3000`\n- `0 ≤ k ≤ 50`\n- at most `30000` readings in all",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A check with no readings prints `0 clean` and the count."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exact-class.py"
+      },
+      "expect": "WA",
+      "why": "Compares the class exactly, so a child error such as a loose wire gets out of a glitch monitor."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-swallows-all.py"
+      },
+      "expect": "WA",
+      "why": "Returns True for every error, so a patient alarm is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-wrong-way-round.py"
+      },
+      "expect": "WA",
+      "why": "Asks whether the muted kind is a child of the error, so a wire monitor also mutes a plain glitch."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nglitch 3 ok wire ok\nglitch 2 ok ok\nglitch 1 glitch\n",
+          "expected": "1 muted 1\n2 clean 1\n0 muted 2\n",
+          "explanation": "A loose wire is a sensor glitch, so it is muted after one good reading. The clean block adds nothing."
+        },
+        {
+          "input": "3\nwire 2 ok glitch\nwire 1 wire\nbattery 2 alarm ok\n",
+          "expected": "1 SensorGlitch 0\n0 muted 1\n0 PatientAlarm 0\n",
+          "explanation": "A plain glitch is not a loose wire, so it gets out. The alarm gets out of the battery monitor."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nglitch 0\n",
+          "note": "one check, no readings"
+        },
+        {
+          "input": "1\nalarm 1 ok\n",
+          "note": "one good reading"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nglitch 50 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok battery\n",
+          "note": "fifty readings, the last one bad"
+        },
+        {
+          "input": "1\nwire 50 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok\n",
+          "note": "fifty good readings"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nglitch 1 glitch\nglitch 1 wire\nglitch 1 battery\nglitch 1 alarm\n",
+          "note": "every error against the parent kind"
+        },
+        {
+          "input": "3\nwire 1 battery\nbattery 1 wire\nbattery 1 glitch\n",
+          "note": "sibling kinds do not cover each other"
+        },
+        {
+          "input": "5\nwire 1 wire\nalarm 1 alarm\nwire 1 wire\nalarm 1 alarm\nwire 0\n",
+          "note": "each object keeps its own count"
+        },
+        {
+          "input": "2\nalarm 4 alarm glitch ok ok\nglitch 4 ok alarm glitch ok\n",
+          "note": "readings after the bad one are never reached"
+        },
+        {
+          "input": "3\nglitch 1 wire\nglitch 1 alarm\nglitch 1 ok\n",
+          "note": "count stays after an error gets out"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nalarm 1 alarm\nalarm 1 alarm\nalarm 1 alarm\nalarm 1 alarm\n",
+          "note": "every line the same but the count"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          5,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          6,
+          5,
+          4,
+          "parent"
+        ],
+        [
+          7,
+          5,
+          4,
+          "parent"
+        ],
+        [
+          8,
+          5,
+          4,
+          "parent"
+        ],
+        [
+          9,
+          5,
+          4,
+          "parent"
+        ],
+        [
+          10,
+          5,
+          4,
+          "child"
+        ],
+        [
+          11,
+          5,
+          4,
+          "child"
+        ],
+        [
+          12,
+          5,
+          4,
+          "child"
+        ],
+        [
+          13,
+          4,
+          3,
+          "other"
+        ],
+        [
+          14,
+          4,
+          3,
+          "other"
+        ],
+        [
+          15,
+          3,
+          3,
+          "late"
+        ],
+        [
+          16,
+          3,
+          3,
+          "late"
+        ],
+        [
+          17,
+          3,
+          0,
+          "empty"
+        ],
+        [
+          18,
+          4,
+          4,
+          "clean"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          500,
+          40,
+          "mix"
+        ],
+        [
+          32,
+          800,
+          30,
+          "parent"
+        ],
+        [
+          33,
+          800,
+          30,
+          "child"
+        ],
+        [
+          34,
+          1000,
+          25,
+          "other"
+        ],
+        [
+          35,
+          1500,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          3000,
+          10,
+          "parent"
+        ],
+        [
+          52,
+          3000,
+          10,
+          "child"
+        ],
+        [
+          53,
+          3000,
+          10,
+          "other"
+        ],
+        [
+          54,
+          600,
+          50,
+          "late"
+        ],
+        [
+          55,
+          3000,
+          10,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does `__exit__` receive when the block ends normally, and what when it fails?",
+    "The return value of `__exit__` decides whether the error continues.",
+    "Return `True` only when there is an error and its class is `kind` or a child of it; count only then."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total readings)",
+      "space": "O(1)",
+      "summary": "Without any class, find the first bad reading of each check and look up in a table which kinds cover it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total readings)",
+      "space": "O(1)",
+      "summary": "`__exit__` gets the error class; `issubclass` against the muted kind decides, and only a real swallow is counted."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does a context manager swallow only one kind of error?",
+    "back": "`__exit__` returns True only when the exception class passes `issubclass(exc_type, kind)`; None or False lets it go on."
+  },
+  "related": [
+    "py-bus-fare-answers-remembered",
+    "py-cricket-score-stacked-decorators"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek hi kism chup karne wala monitor",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek mein chup karne wali kind (`glitch`, `wire`, `battery` ya `alarm`), ek number `k`, aur phir `k` readings hain. Reading `ok`, `glitch` (`SensorGlitch`), `wire` (`LooseWire`), `battery` (`LowBattery`) ya `alarm` (`PatientAlarm`) hoti hai.",
+      "output_format": "Har check ke liye ek line mein teen cheezein: kitni `ok` readings chali, phir `clean`, `muted` ya bahar nikli error ki class ka naam, phir use hue object ka `muted` count.",
+      "constraints": "- `1 ≤ q ≤ 3000`\n- `0 ≤ k ≤ 50`\n- kul milakar `30000` se zyada readings nahi",
+      "statement_rules": {
+        "output_when_empty": "Bina reading wala check `0 clean` aur count print karta hai."
+      },
+      "hints": [
+        "Block normal khatam ho to `__exit__` ko kya milta hai, aur fail ho to kya?",
+        "`__exit__` ki return value tay karti hai ki error aage jaayegi ya nahi.",
+        "`True` sirf tab return karo jab error ho aur uski class `kind` ya uska child ho; count bhi tabhi badhao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bina class ke, har check ki pehli kharab reading dhoondo aur table se dekho ki kaun si kinds use cover karti hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "`__exit__` ko error class milti hai; chup wali kind ke saath `issubclass` faisla karta hai, aur sirf asli swallow gina jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Loose wire bhi sensor glitch hai, isliye ek achhi reading ke baad wo chup ho jaati hai. Saaf block kuch nahi jodta."
+            },
+            {
+              "explanation": "Saadi glitch loose wire nahi hai, isliye bahar nikalti hai. Alarm battery monitor se bahar aata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Context manager sirf ek kism ki error kaise nigalta hai?",
+        "back": "`__exit__` True tabhi return kare jab `issubclass(exc_type, kind)` sahi ho; None ya False ho to error aage jaati hai."
+      }
+    }
+  }
+}

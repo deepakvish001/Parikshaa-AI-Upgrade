@@ -1,0 +1,334 @@
+=== meta
+n: 1
+slug: cpp-library-desk-lamp-guard
+title: The desk lamp guard
+title_hg: Desk lamp ka guard
+level: L1
+topics: classes
+patterns: raii, destructors
+fn: LampGuard
+related: cpp-queue-token-guard, cpp-door-that-closes-itself
+origin: Our own story and tests; the classic idea of an object that undoes its work in the destructor.
+
+=== statement.en
+A library has `n` reading desks, each with a lamp. A visitor switches a lamp on when they sit down, and it must go off when they leave, **however they leave**.
+
+**Write the class `LampGuard`.** `LampGuard g(desk, lamps)` switches the lamp of `desk` on. When `g` ends its life, the lamp goes off again. If the lamp was on already, the guard changes nothing, at its start and at its end.
+
+The program around the class is written for you. It plays each visit in a block of its own, and a visit of kind `2` ends early, by an exception. After every visit it prints how many lamps are on.
+
+=== statement.hg
+Ek library mein `n` padhne ki desks hain, har ek par lamp hai. Visitor baithte waqt lamp on karta hai, aur uske jaane par lamp off hona chahiye, **chahe wo kaise bhi jaaye**.
+
+**Class `LampGuard` likho.** `LampGuard g(desk, lamps)` us `desk` ka lamp on karta hai. Jab `g` ki life khatam ho, lamp phir off ho jaata hai. Agar lamp pehle se on tha, to guard kuch nahi badalta, na shuru mein na ant mein.
+
+Class ke aas paas ka program likha hua hai. Wo har visit ko apne block mein chalata hai, aur kind `2` ki visit exception se jaldi khatam hoti hai. Har visit ke baad wo print karta hai ki kitne lamps on hain.
+
+=== input.en
+The first line holds `n` and `q`. The second line holds `n` numbers, `1` for a lamp left on in the morning and `0` for one that is off. Then `q` lines follow, each with a kind (`1` or `2`) and a desk.
+
+=== input.hg
+Pehli line mein `n` aur `q` hain. Doosri line mein `n` numbers hain, `1` matlab lamp subah se on hai aur `0` matlab off. Phir `q` lines hain, har ek mein kind (`1` ya `2`) aur desk.
+
+=== output.en
+For every visit two numbers on one line: the lamps on during the visit, and the lamps on after it.
+
+=== output.hg
+Har visit ke liye ek line mein do numbers: visit ke dauraan on lamps, aur uske baad on lamps.
+
+=== constraints
+- `1 ≤ n ≤ 1000`
+- `1 ≤ q ≤ 2000`
+- `1 ≤ desk ≤ n`
+
+=== vars
+n int 1 1000
+q int 1 2000
+desk int 1 1000
+
+=== rules.en
+output_when_empty: There is always at least one visit.
+
+=== rules.hg
+output_when_empty: Kam se kam ek visit hamesha hoti hai.
+
+=== hints.en
+- What runs by itself when an object leaves its block, even when an exception ends the block?
+- Do the switching on in the constructor and the switching off in the destructor.
+- The destructor must know whether this guard is the one that switched the lamp on: keep a `bool` for it.
+
+=== hints.hg
+- Jab object apne block se bahar jaata hai, exception se bhi, to apne aap kya chalta hai?
+- Lamp on karna constructor mein karo aur off karna destructor mein.
+- Destructor ko pata hona chahiye ki lamp isi guard ne on kiya tha ya nahi: iske liye ek `bool` rakho.
+
+=== brute
+time: O(q * n)
+space: O(1)
+en: Switch the lamp off by hand at every place where a visit can end; one forgotten place leaves it on.
+hg: Jahan jahan visit khatam ho sakti hai wahan haath se lamp off karo; ek jagah bhooli to lamp on reh jaata hai.
+
+=== optimal
+time: O(q * n)
+space: O(1)
+en: The constructor switches on and remembers whether it did; the destructor undoes exactly that.
+hg: Constructor lamp on karta hai aur yaad rakhta hai ki usne kiya ya nahi; destructor wahi wapas karta hai.
+
+=== py
+import sys
+
+
+def main():
+    data = list(map(int, sys.stdin.read().split()))
+    n, q = data[0], data[1]
+    on = sum(data[2:2 + n])
+    lamps = [0] + data[2:2 + n]
+    out = []
+    for i in range(q):
+        desk = data[2 + n + 2 * i + 1]
+        during = on + (1 - lamps[desk])
+        out.append(f"{during} {on}")
+    print("\n".join(out))
+
+
+main()
+
+=== cpp
+#include <iostream>
+#include <stdexcept>
+#include <vector>
+using namespace std;
+
+//> // Write the class LampGuard here: its constructor takes (int desk, vector<int>& lamps). ~ class LampGuard { ~ public: ~     LampGuard(int desk, vector<int>& lamps) {} ~ };
+class LampGuard {
+    int desk;
+    vector<int>& lamps;
+    bool mine;
+
+public:
+    LampGuard(int desk, vector<int>& lamps) : desk(desk), lamps(lamps), mine(lamps[desk] == 0) {
+        if (mine) lamps[desk] = 1;
+    }
+    LampGuard(const LampGuard&) = delete;
+    LampGuard& operator=(const LampGuard&) = delete;
+    ~LampGuard() {
+        if (mine) lamps[desk] = 0;
+    }
+};
+//<
+
+int lampsOn(const vector<int>& lamps) {
+    int on = 0;
+    for (int x : lamps) on += x;
+    return on;
+}
+
+int main() {
+    int n, q;
+    cin >> n >> q;
+    vector<int> lamps(n + 1, 0);
+    for (int i = 1; i <= n; i++) cin >> lamps[i];
+    while (q--) {
+        int kind, desk;
+        cin >> kind >> desk;
+        try {
+            LampGuard g(desk, lamps);
+            cout << lampsOn(lamps) << ' ';
+            if (kind == 2) throw runtime_error("fire drill");
+        } catch (const runtime_error&) {
+        }
+        cout << lampsOn(lamps) << '\n';
+    }
+    return 0;
+}
+
+=== wrong always-switches-off cpp WA
+why: The destructor switches the lamp off even when it was on before the visit.
+<<<
+        if (mine) lamps[desk] = 0;
+---
+        lamps[desk] = 0;
+>>>
+
+=== wrong no-destructor cpp WA
+why: Nothing switches the lamp off when the guard ends its life.
+<<<
+        if (mine) lamps[desk] = 0;
+---
+>>>
+
+=== wrong toggles cpp WA
+why: Flips the lamp at the start and at the end, so a lamp that was on is dark during the visit.
+<<<
+        if (mine) lamps[desk] = 1;
+---
+        lamps[desk] = 1 - lamps[desk];
+>>>
+
+=== gen
+n, q, kind = A[1], A[2], A[3]
+p = {"off": 0, "on": 100}.get(kind, 40)
+print(n, q)
+print(*[1 if rng.randint(1, 100) <= p else 0 for _ in range(n)])
+for _ in range(q):
+    print(2 if kind == "throw" else 1 if kind == "calm" else rng.randint(1, 2), rng.randint(1, n if kind != "same" else 1))
+
+=== valid
+n, q = ints(2, 1)
+need(n <= 1000 and q <= 2000, "n or q is too large")
+ints(n, 0, 1)
+for _ in range(q):
+    kind, desk = ints(2, 1)
+    need(kind <= 2 and desk <= n, "a visit is out of range")
+
+=== sample
+3 3
+0 1 0
+1 1
+2 3
+1 2
+->
+2 1
+2 1
+1 1
+en: Desk 2 is on from the morning. Desks 1 and 3 light up for their visits and go dark after them; the visit to desk 2 changes nothing.
+hg: Desk 2 subah se on hai. Desk 1 aur 3 apni visit ke liye on hote hain aur baad mein off; desk 2 ki visit kuch nahi badalti.
+
+=== sample
+2 2
+1 1
+2 1
+1 2
+->
+2 2
+2 2
+en: Both lamps were on already, so no guard may switch one off.
+hg: Dono lamps pehle se on the, isliye koi guard unhe off nahi kar sakta.
+
+=== tests minimal
+# one desk, off
+1 1
+0
+1 1
+---
+# one desk, on, ends by an exception
+1 1
+1
+2 1
+
+=== tests boundary
+# the last desk
+4 1
+0 0 0 0
+2 4
+---
+# the first desk twice
+4 2
+1 0 0 0
+1 1
+2 1
+
+=== tests edge
+# the same desk again and again
+2 4
+0 0
+2 1
+2 1
+1 1
+2 1
+---
+# on and off desks by turns
+3 4
+1 0 1
+1 1
+1 2
+2 3
+2 2
+---
+# all on
+3 2
+1 1 1
+2 2
+1 3
+---
+# all off, all by exception
+3 3
+0 0 0
+2 1
+2 2
+2 3
+---
+# a lamp that was on, by exception
+2 1
+0 1
+2 2
+
+=== tests output_edge
+# every visit gives the same line
+1 3
+0
+1 1
+2 1
+1 1
+
+=== args random_small
+1 3 4 mix
+2 4 5 mix
+3 5 6 throw
+4 2 6 calm
+5 6 6 off
+6 6 6 on
+7 3 8 same
+8 1 5 mix
+9 7 7 mix
+10 8 9 throw
+11 4 9 calm
+12 9 9 mix
+13 5 5 same
+14 6 10 mix
+
+=== args random_large
+21 1000 2000 mix
+22 1000 2000 calm
+23 999 2000 throw
+
+=== args anti
+31 1000 2000 on
+32 1000 2000 off
+33 1000 2000 same
+
+=== card.en
+front: How do you make sure something is undone however a block ends?
+back: Do it in a constructor and undo it in the destructor of a local object; remember in the object whether it did anything.
+
+=== card.hg
+front: Block kaise bhi khatam ho, kaam wapas ho hi jaaye, ye kaise pakka karte ho?
+back: Local object ke constructor mein karo aur destructor mein wapas karo; object mein yaad rakho ki usne kuch kiya tha ya nahi.
+
+=== editorial.en
+task: Which class switches a lamp on for one block and always puts it back as it was?
+sample: Desk 2 was on from the morning, so during the visits to desks 1 and 3 two lamps are on, and one lamp after each. The visit to desk 2 lights nothing new and switches nothing off.
+points: - A visit of kind `2` leaves its block by an exception, so no line written after the visit's work would run.
+- "On after the visit" must equal "on before the visit", for every kind.
+note: a lamp that was on before the visit does not belong to the guard.
+example: a visit cut short
+walk: Take two desks, the first one on. A visit of kind `2` to desk 2 builds the guard: the lamp was off, so the guard switches it on and stores `mine = true`; two lamps are on. The exception leaves the block, the guard is destroyed on the way out, `mine` is true, and the lamp goes off. One lamp is on, as before.
+why: the switch-off happened although the program never reached the end of the block.
+brute: Call a function `off(desk)` wherever a visit can end: after the normal work and in the `catch`. It works here with two places, but each new way out needs its own call, and the one you forget leaves a lamp on.
+optimal: C++ destroys a local object whenever its block ends, by reaching the end, by `return` or by an exception. So the constructor does the work and the destructor undoes it. The guard keeps a `bool` that says whether it switched the lamp on, and undoes only that. Copying is deleted: two guards with the same `mine` would both switch it off.
+mistake: switching the lamp off in every destructor, also when it was on before the visit; the count after the visit is then one too small.
+last: Let an object own the thing to be undone, and its destructor will never forget.
+
+=== editorial.hg
+task: Kaunsi class ek block ke liye lamp on karti hai aur hamesha use pehle jaisa kar deti hai?
+sample: Desk 2 subah se on tha, isliye desk 1 aur 3 ki visits ke dauraan do lamps on hain, aur har ek ke baad ek lamp. Desk 2 ki visit na kuch naya on karti hai na kuch off.
+points: - Kind `2` ki visit exception se block chhodti hai, isliye visit ke kaam ke baad likhi koi line nahi chalti.
+- "Visit ke baad on" aur "visit se pehle on" barabar hone chahiye, har kind ke liye.
+note: jo lamp visit se pehle on tha wo guard ka nahi hai.
+example: beech mein kati visit
+walk: Do desks lo, pehli on hai. Desk 2 par kind `2` ki visit guard banati hai: lamp off tha, to guard use on karta hai aur `mine = true` rakhta hai; do lamps on hain. Exception block se bahar nikalti hai, raaste mein guard destroy hota hai, `mine` true hai, aur lamp off ho jaata hai. Ek lamp on hai, pehle jaisa.
+why: lamp off ho gaya jabki program block ke ant tak pahuncha hi nahi.
+brute: Jahan jahan visit khatam ho sakti hai wahan `off(desk)` function call karo: normal kaam ke baad aur `catch` mein. Yahan do jagah hain to chal jaata hai, par har naye raaste ko apni call chahiye, aur jo bhooli wahan lamp on reh jaata hai.
+optimal: C++ local object ko tab destroy karta hai jab block khatam ho, chahe ant tak pahunch kar, `return` se ya exception se. Isliye constructor kaam karta hai aur destructor use wapas karta hai. Guard ek `bool` rakhta hai jo batata hai ki lamp usne on kiya tha ya nahi, aur sirf wahi wapas karta hai. Copy karna band hai: ek jaise `mine` wale do guards dono use off kar dete.
+mistake: har destructor mein lamp off kar dena, tab bhi jab wo visit se pehle on tha; phir visit ke baad ki ginti ek kam aati hai.
+last: Jo cheez wapas karni hai use ek object ko do, uska destructor kabhi nahi bhoolega.

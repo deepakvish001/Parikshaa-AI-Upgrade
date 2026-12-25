@@ -1,0 +1,201 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-bank-four-call-lists",
+  "version": 1,
+  "title": "Four call lists for the branch",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "window-functions"
+    ],
+    "patterns": [
+      "ntile",
+      "bucketing"
+    ],
+    "extra": [
+      "uneven-buckets",
+      "null-handling",
+      "tie-break"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 2
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A bank branch is splitting its savings customers into **four call lists** for its relationship officers. List 1 gets the richest customers, list 4 the rest.\n\n**Table** `accounts`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `account_no` | TEXT, primary key | Like `'AC00012'` |\n| `holder` | TEXT, not null | |\n| `balance` | INTEGER | Rupees, can be zero or negative; **NULL if not yet reconciled** |\n| `status` | TEXT, not null | `'open'` or `'closed'` |\n\nOnly **open** accounts with a known balance are listed. Order them by `balance` from high to low; equal balances by `account_no` ascending. Cut this line into 4 consecutive lists whose sizes differ by at most one, with the **bigger lists first**. With fewer than 4 accounts, each gets its own list, starting at 1.\n\n**Task:** return `call_list` (1 to 4), `account_no`, `holder` and `balance`. Sort by `call_list` ascending, then `balance` descending, then `account_no` ascending.",
+  "schema_sql": "CREATE TABLE accounts (\n  account_no TEXT PRIMARY KEY,\n  holder TEXT NOT NULL,\n  balance INTEGER,\n  status TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO accounts VALUES ('AC00001', 'Ira', 90000, 'open'), ('AC00002', 'Manu', 72000, 'open'), ('AC00003', 'Noor', 65000, 'open'), ('AC00004', 'Pavan', 40000, 'open'), ('AC00005', 'Ritu', 31000, 'open'), ('AC00006', 'Sahil', 12000, 'open'), ('AC00007', 'Tanvi', 500, 'open'), ('AC00008', 'Varun', 100, 'closed');",
+      "explanation": "Varun's account is closed, so 7 accounts remain: lists of 2, 2, 2 and 1.",
+      "expected": "1\tAC00001\tIra\t90000\n1\tAC00002\tManu\t72000\n2\tAC00003\tNoor\t65000\n2\tAC00004\tPavan\t40000\n3\tAC00005\tRitu\t31000\n3\tAC00006\tSahil\t12000\n4\tAC00007\tTanvi\t500\n"
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO accounts VALUES ('AC00001', 'H1', 800, 'open'), ('AC00002', 'H2', 5000, 'open'), ('AC00003', 'H3', -200, 'open');",
+      "explanation": "Three accounts fill lists 1, 2 and 3; there is no list 4."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unreconciled",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO accounts VALUES ('AC00001', 'H1', NULL, 'open'), ('AC00002', 'H2', 900, 'open'), ('AC00003', 'H3', 800, 'open'), ('AC00004', 'H4', NULL, 'open'), ('AC00005', 'H5', 700, 'open'), ('AC00006', 'H6', 600, 'open'), ('AC00007', 'H7', 500, 'open'), ('AC00008', 'H8', 400, 'open'), ('AC00009', 'H9', NULL, 'closed');"
+    },
+    {
+      "id": "equal-at-the-cut",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO accounts VALUES ('AC00006', 'H6', 500, 'open'), ('AC00005', 'H5', 500, 'open'), ('AC00004', 'H4', 500, 'open'), ('AC00003', 'H3', 500, 'open'), ('AC00002', 'H2', 900, 'open'), ('AC00001', 'H1', 100, 'open');"
+    },
+    {
+      "id": "one-balance-everywhere",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO accounts VALUES ('AC00010', 'H10', 1000, 'open'), ('AC00003', 'H3', 1000, 'open'), ('AC00008', 'H8', 1000, 'open'), ('AC00001', 'H1', 1000, 'open'), ('AC00009', 'H9', 1000, 'open'), ('AC00002', 'H2', 1000, 'open'), ('AC00007', 'H7', 1000, 'open'), ('AC00004', 'H4', 1000, 'open'), ('AC00006', 'H6', 1000, 'open'), ('AC00005', 'H5', 1000, 'open');"
+    },
+    {
+      "id": "nothing-eligible-but-one",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO accounts VALUES ('AC00001', 'H1', 9000, 'closed'), ('AC00002', 'H2', NULL, 'open'), ('AC00003', 'H3', 0, 'open');"
+    },
+    {
+      "id": "overdrawn-and-closed",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO accounts VALUES ('AC00001', 'H1', 100000, 'closed'), ('AC00002', 'H2', 0, 'open'), ('AC00003', 'H3', -50, 'open'), ('AC00004', 'H4', 0, 'open'), ('AC00005', 'H5', -9000, 'open'), ('AC00006', 'H6', 10, 'open'), ('AC00007', 'H7', 99999, 'closed');"
+    },
+    {
+      "id": "town-branch",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 602 5000"
+      }
+    },
+    {
+      "id": "city-branch",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 3003 100"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-by-hand.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-filter-after.sql"
+      },
+      "why": "Cuts all accounts first, so closed and unreconciled ones occupy places in the lists."
+    },
+    {
+      "src": {
+        "$file": "wrong-proportional-formula.sql"
+      },
+      "why": "The proportional formula puts the extra rows in other lists than the bigger-first rule."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-tie-break.sql"
+      },
+      "why": "Equal balances are cut in an arbitrary order, so they can land in the wrong lists."
+    }
+  ],
+  "starter": "-- call_list, account_no, holder, balance for open accounts with a balance.\nSELECT 1 AS call_list, account_no, holder, balance\nFROM accounts;",
+  "hints": [
+    "Decide first which accounts are in the line, and in what exact order.",
+    "You need to cut an ordered list into 4 nearly equal pieces; there is a window function for that.",
+    "Filter in `WHERE`, then use `NTILE(4) OVER (ORDER BY balance DESC, account_no)`."
+  ],
+  "approaches": [
+    {
+      "name": "NTILE",
+      "summary": "Filter the accounts, then let NTILE(4) cut the ordered line."
+    },
+    {
+      "name": "Position arithmetic",
+      "summary": "Number the line, count it, and give the first remainder lists one extra row."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How does NTILE(4) split 10 rows, and when must filtering happen?",
+    "back": "3, 3, 2, 2: extra rows go to the earlier buckets. Filter in WHERE, before the window function runs."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Branch ke liye chaar call lists",
+      "stem": "Ek bank branch apne savings customers ko relationship officers ke liye **chaar call lists** me baant rahi hai. List 1 me sabse ameer customers, list 4 me baaki.\n\n**Table** `accounts`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `account_no` | TEXT, primary key | Jaise `'AC00012'` |\n| `holder` | TEXT, not null | |\n| `balance` | INTEGER | Rupees, zero ya negative bhi ho sakta hai; **NULL agar abhi reconcile nahi hua** |\n| `status` | TEXT, not null | `'open'` ya `'closed'` |\n\nList me sirf **open** accounts aate hain jinka balance pata hai. Inhe `balance` ke hisaab se zyada se kam order karo; barabar balance par `account_no` ascending. Is line ko 4 lagataar lists me kaato jinke size me zyada se zyada ek ka farak ho, aur **badi lists pehle** aayen. 4 se kam accounts hon to har ek ki apni list, 1 se shuru.\n\n**Task:** `call_list` (1 se 4), `account_no`, `holder` aur `balance` return karo. `call_list` ascending, phir `balance` descending, phir `account_no` ascending sort karo.",
+      "hints": [
+        "Pehle tay karo line me kaunse accounts hain, aur kis pakke order me.",
+        "Ordered list ko 4 lagbhag barabar tukdon me kaatna hai; iske liye ek window function hai.",
+        "`WHERE` me filter karo, phir `NTILE(4) OVER (ORDER BY balance DESC, account_no)` lagao."
+      ],
+      "approaches": [
+        {
+          "name": "NTILE",
+          "summary": "Accounts filter karo, phir NTILE(4) se ordered line kaato."
+        },
+        {
+          "name": "Position arithmetic",
+          "summary": "Line ko number do, count lo, aur shuru ki remainder lists ko ek extra row do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "NTILE(4) 10 rows ko kaise baantta hai, aur filter kab hona chahiye?",
+        "back": "3, 3, 2, 2: extra rows pehle wale buckets ko milti hain. Filter WHERE me karo, window function se pehle."
+      }
+    }
+  }
+}

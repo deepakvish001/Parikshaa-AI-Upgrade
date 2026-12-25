@@ -1,0 +1,702 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "one-new-cable-most-safe-pairs",
+  "version": 1,
+  "title": "One more cable for the district",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "graphs",
+      "trees",
+      "divide-and-conquer"
+    ],
+    "patterns": [
+      "bridges",
+      "bridge-tree",
+      "centroid-decomposition",
+      "li-chao-tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a district fibre network and one extra cable; the classic bridge tree is combined with a search for the path with the largest sum of pairwise products.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. Each of the next `m` lines has two integers `u` and `v`, a cable between villages `u` and `v`.",
+  "output_format": "Print one integer, the largest number of safe pairs.",
+  "constraints": "- `1 ≤ n ≤ 50000`\n- `n - 1 ≤ m ≤ 70000`\n- `1 ≤ u, v ≤ n` and `u ≠ v`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 70000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "different from u"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one village there are no pairs, so print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-same-pair-is-bridge.cpp"
+      },
+      "expect": "WA",
+      "why": "Skips the parent village instead of the cable it came by, so two cables between the same villages look like one."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-longest-chain.cpp"
+      },
+      "expect": "WA",
+      "why": "Closes the path with the most bridges, found with two searches, and ignores how large the groups on it are."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-heaviest-half-paths.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps from every child only the downward path with the most villages, but a lighter path with more pairs inside it can win higher up."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-every-end-pair.cpp"
+      },
+      "expect": "TLE",
+      "why": "Walks the whole tree from every leaf of the bridge tree, which is billions of steps when there are many leaves."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 6\n1 2\n2 3\n3 1\n3 4\n4 5\n4 6\n",
+          "expected": "10\n",
+          "explanation": "Villages 1, 2, 3 are already safe with each other, 3 pairs. A new cable from the triangle to village 5 also closes village 4 into the ring: 5 villages, 10 pairs."
+        },
+        {
+          "input": "3 3\n1 2\n1 2\n2 3\n",
+          "expected": "3\n",
+          "explanation": "Villages 1 and 2 are already safe. A new cable from 3 to 1 makes all three safe, so 3 pairs."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n",
+          "note": "one village"
+        },
+        {
+          "input": "2 1\n1 2\n",
+          "note": "two villages, one cable"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1 2\n2 1\n",
+          "note": "two villages with two cables already"
+        },
+        {
+          "input": "3 2\n1 2\n2 3\n",
+          "note": "three villages in a line"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n1 2\n2 3\n3 4\n4 1\n",
+          "note": "a ring, nothing left to gain"
+        },
+        {
+          "input": "5 4\n1 2\n1 3\n1 4\n1 5\n",
+          "note": "a star, only two arms can be closed"
+        },
+        {
+          "input": "6 7\n1 2\n2 3\n3 1\n4 5\n5 6\n6 4\n3 4\n",
+          "note": "two triangles joined by one cable"
+        },
+        {
+          "input": "9 10\n1 2\n2 3\n3 4\n4 5\n1 6\n6 7\n7 8\n8 9\n9 6\n5 4\n",
+          "note": "the big group sits on a short arm"
+        },
+        {
+          "input": "5 6\n1 2\n2 3\n3 2\n3 4\n4 5\n5 4\n",
+          "note": "doubled cables in the middle of a chain"
+        },
+        {
+          "input": "32 37\n1 13\n13 14\n14 1\n2 1\n3 2\n3 4\n4 5\n5 6\n6 7\n7 8\n8 9\n9 10\n10 11\n11 12\n12 3\n2 15\n15 16\n16 17\n17 15\n17 18\n18 19\n19 20\n20 18\n20 21\n21 22\n22 23\n23 21\n1 24\n24 25\n25 26\n26 27\n27 28\n28 29\n29 30\n30 31\n31 32\n32 1\n",
+          "note": "below village 2 the heavier group is not the better end"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 5\n1 2\n2 3\n3 4\n4 5\n5 6\n",
+          "note": "every pair safe after the one new cable"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "random"
+        ],
+        [
+          2,
+          5,
+          "random"
+        ],
+        [
+          3,
+          7,
+          "random"
+        ],
+        [
+          4,
+          8,
+          "random"
+        ],
+        [
+          5,
+          6,
+          "path"
+        ],
+        [
+          6,
+          7,
+          "star"
+        ],
+        [
+          7,
+          8,
+          "binary"
+        ],
+        [
+          8,
+          8,
+          "deep"
+        ],
+        [
+          9,
+          8,
+          "clusters"
+        ],
+        [
+          10,
+          8,
+          "clusters"
+        ],
+        [
+          11,
+          7,
+          "deepclusters"
+        ],
+        [
+          12,
+          8,
+          "deepclusters"
+        ],
+        [
+          13,
+          8,
+          "bincluster"
+        ],
+        [
+          14,
+          7,
+          "pathclusters"
+        ],
+        [
+          15,
+          8,
+          "double"
+        ],
+        [
+          16,
+          6,
+          "double"
+        ],
+        [
+          17,
+          5,
+          "ring"
+        ],
+        [
+          18,
+          8,
+          "caterpillar"
+        ],
+        [
+          19,
+          8,
+          "trap"
+        ],
+        [
+          20,
+          8,
+          "trap"
+        ],
+        [
+          21,
+          7,
+          "mixed"
+        ],
+        [
+          22,
+          8,
+          "mixed"
+        ],
+        [
+          23,
+          8,
+          "broom"
+        ],
+        [
+          24,
+          8,
+          "clusters"
+        ],
+        [
+          25,
+          3,
+          "random"
+        ],
+        [
+          26,
+          8,
+          "mixed"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          "random"
+        ],
+        [
+          32,
+          50000,
+          "clusters"
+        ],
+        [
+          33,
+          50000,
+          "deepclusters"
+        ],
+        [
+          34,
+          50000,
+          "mixed"
+        ],
+        [
+          35,
+          40000,
+          "double"
+        ],
+        [
+          36,
+          50000,
+          "deep"
+        ],
+        [
+          37,
+          50000,
+          "bincluster"
+        ],
+        [
+          38,
+          30000,
+          "pathclusters"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "binary"
+        ],
+        [
+          42,
+          50000,
+          "caterpillar"
+        ],
+        [
+          43,
+          50000,
+          "broom"
+        ],
+        [
+          44,
+          50000,
+          "trap"
+        ],
+        [
+          45,
+          50000,
+          "path"
+        ],
+        [
+          46,
+          50000,
+          "star"
+        ],
+        [
+          47,
+          50000,
+          "ring"
+        ],
+        [
+          48,
+          50000,
+          "bincluster"
+        ],
+        [
+          49,
+          35000,
+          "double"
+        ],
+        [
+          51,
+          50000,
+          "heavyhalf"
+        ],
+        [
+          52,
+          40000,
+          "heavyhalf"
+        ],
+        [
+          53,
+          311,
+          "heavyhalf"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which pairs are safe before the new cable? Shrink every group of villages that no single cut can separate into one node. What shape is left?",
+    "The new cable closes one path of that tree into a ring. With group sizes s on the path, the new safe pairs are the sum of s_i times s_j over all two different groups on it. You want the best path, which is not always the longest or the heaviest one.",
+    "Split the tree at its centre of size again and again. For two half paths with sizes S and pair sums P, the value is linear in S of one half, with slope S of the other. Keep a structure of lines."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n² · m²)",
+      "space": "O(n + m)",
+      "summary": "Try every pair of villages for the new cable, then test which cables still cut the network when removed, and count the pairs joined by the rest."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log² n + m)",
+      "space": "O(n + m)",
+      "summary": "Make the tree of bridges, then use centroid decomposition with a Li Chao tree to find the path with the largest sum of pairwise products of sizes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "one-new-cable-most-safe-pairs-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Villages 1, 2 and 3 form one group, and villages 4, 5 and 6 are groups of one. The best new cable gives 10 safe pairs.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "comp",
+          "size",
+          "low",
+          "tin"
+        ],
+        "steps": {
+          "piece": {
+            "caption": "Village {v} has low {low[v]} and entry time {tin[v]}. It belongs to group {comp[v]}, which now has {size[comp[v]]} villages.",
+            "focus": {
+              "layer": "size",
+              "at": "comp[v]"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the safe pairs after closing the best path of groups."
+        },
+        "view": [
+          {
+            "id": "size",
+            "layer": "array",
+            "label": "villages in each group, by group number",
+            "value": "size"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Add one edge to a connected graph to maximise the pairs that survive any single edge cut. Plan?",
+    "back": "Contract 2-edge-connected groups into the bridge tree. The new edge merges one tree path; gain = sum of s_i*s_j on it. Maximise with centroid decomposition and a Li Chao tree: value = (P_a + w S_a) + S_a S_b + (P_b + w S_b)."
+  },
+  "related": [
+    "shared-trench-from-any-substation",
+    "pottery-channels-one-free-reversal",
+    "headworks-site-with-least-relining",
+    "theatre-aisle-guards-marked-spots"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "District ke liye ek aur cable",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Agli `m` lines me har ek me do integers `u` aur `v` hain, villages `u` aur `v` ke beech ek cable.",
+      "output_format": "Ek integer print karo, safe jodiyon ki sabse badi ginti.",
+      "constraints": "- `1 ≤ n ≤ 50000`\n- `n - 1 ≤ m ≤ 70000`\n- `1 ≤ u, v ≤ n` aur `u ≠ v`",
+      "statement_rules": {
+        "output_when_empty": "Ek hi village ho to koi jodi nahi, 0 print karo."
+      },
+      "hints": [
+        "Nayi cable se pehle kaunsi jodiyan safe hain? Villages ke har us group ko ek node bana do jise koi ek cut alag nahi kar sakta. Kaunsi shakal bachti hai?",
+        "Nayi cable us tree ke ek path ko ring bana deti hai. Path par group sizes s hon, to nayi safe jodiyan har do alag groups ke s_i guna s_j ka sum hain. Tumhe sabse achha path chahiye, jo hamesha sabse lamba ya sabse bhaari nahi hota.",
+        "Tree ko baar baar uske size wale centre par todo. Do aadhe paths, jinke size S aur pair sum P hain, unki value ek aadhe ke S me linear hai, jiska slope doosre ka S hai. Lines ka structure rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Nayi cable ke liye har village jodi try karo, phir dekho kaunsi cables hatane par network tootta hai, aur baaki se judi jodiyan gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Bridges ka tree banao, phir centroid decomposition aur Li Chao tree se sizes ke pairwise products ke sabse bade sum wala path dhoondo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Villages 1, 2, 3 pehle se aapas me safe hain, 3 jodiyan. Triangle se village 5 tak nayi cable village 4 ko bhi ring me le aati hai: 5 villages, 10 jodiyan."
+            },
+            {
+              "explanation": "Villages 1 aur 2 pehle se safe hain. 3 se 1 tak nayi cable teeno ko safe kar deti hai, to 3 jodiyan."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "one-new-cable-most-safe-pairs-run",
+          "alt": "Pehla sample. Villages 1, 2 aur 3 ek group hain, aur 4, 5, 6 akele groups hain. Sabse achhi nayi cable se 10 safe jodiyan banti hain.",
+          "data": {
+            "steps": {
+              "piece": {
+                "caption": "Village {v} ka low {low[v]} aur entry time {tin[v]} hai. Wo group {comp[v]} me hai, jisme ab {size[comp[v]]} villages hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: groups ka sabse achha path band karne ke baad safe jodiyan."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Connected graph me ek edge jodo taaki sabse zyada jodiyan kisi bhi ek edge cut se bachein. Plan?",
+        "back": "2-edge-connected groups ko ek node banao, bridge tree milega. Nayi edge tree ka ek path merge karti hai; faayda = us par s_i*s_j ka sum. Centroid decomposition aur Li Chao tree se maximum: value = (P_a + w S_a) + S_a S_b + (P_b + w S_b)."
+      }
+    }
+  }
+}

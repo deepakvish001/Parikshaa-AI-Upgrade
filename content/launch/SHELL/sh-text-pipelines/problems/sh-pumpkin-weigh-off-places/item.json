@@ -1,0 +1,506 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-pumpkin-weigh-off-places",
+  "version": 1,
+  "title": "Places at the pumpkin weigh-off",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "sort",
+      "awk",
+      "pipes"
+    ],
+    "patterns": [
+      "top-n-with-ties",
+      "numeric-sort"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own harvest fair story and tests; the classic idea of a top list that keeps ties.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "Commands and pipes",
+      "position": 109
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `k`. Then `n` lines follow, each with a name (letters only, all names different) and a weight in grams.",
+  "output_format": "One line `place name weight` for every farmer with place at most `k`.",
+  "constraints": "- `0 ≤ n ≤ 50000`\n- `1 ≤ k ≤ 100000`\n- `1 ≤ weight ≤ 1000000`\n- `1 ≤ length of a name ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 50000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no farmers, print nothing.",
+    "ties": "Equal weights share a place and are printed in byte order of the names."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-cuts-with-head.sh"
+      },
+      "expect": "WA",
+      "why": "head keeps exactly k lines, so farmers tied at place k are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-dense-places.sh"
+      },
+      "expect": "WA",
+      "why": "The place goes up by one for every new weight, so no place is skipped after a tie."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-global-reverse.sh"
+      },
+      "expect": "WA",
+      "why": "A global -r also reverses the tie order of the names."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-text-order.sh"
+      },
+      "expect": "WA",
+      "why": "Without n the weights are compared as text, so 900 comes before 1000."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 2\nmeena 5200\nravi 6100\nsuraj 4800\nkamla 5900\n",
+          "expected": "1 ravi 6100\n2 kamla 5900\n",
+          "explanation": "Ravi's pumpkin is the heaviest and Kamla's is next. The other two have places 3 and 4, which are more than `k`."
+        },
+        {
+          "input": "5 2\ngopal 900\nLata 1200\nbina 900\nasha 700\nDev 900\n",
+          "expected": "1 Lata 1200\n2 Dev 900\n2 bina 900\n2 gopal 900\n",
+          "explanation": "Three pumpkins share place 2, so all three are printed although `k` is 2. `Dev` comes first because `D` is a capital."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 1\n",
+          "note": "nobody came"
+        },
+        {
+          "input": "1 1\nasha 1\n",
+          "note": "one farmer"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 100000\na 1\nb 1000000\nc 2\n",
+          "note": "k far larger than n, largest weight"
+        },
+        {
+          "input": "3 1\nzed 50\nAmy 50\nbob 49\n",
+          "note": "smallest k with a tie at the top"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\na 900\nb 1000\nc 90\n",
+          "note": "1000 against 900"
+        },
+        {
+          "input": "5 3\na 10\nb 9\ne 8\nd 8\nc 7\n",
+          "note": "a tie exactly at place k"
+        },
+        {
+          "input": "5 3\np 9\nq 9\nr 8\ns 7\nt 6\n",
+          "note": "the skipped place"
+        },
+        {
+          "input": "4 1\nb 5\nB 5\na 5\nA 5\n",
+          "note": "capitals and small letters tied"
+        },
+        {
+          "input": "3 3\nramu 4\nram 4\nrama 4\n",
+          "note": "a name that starts another name"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 1\nf 3\ne 3\nd 3\nc 3\nb 3\na 3\n",
+          "note": "everyone is printed because all are equal"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          1,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          7,
+          2,
+          "few"
+        ],
+        [
+          5,
+          8,
+          3,
+          "few"
+        ],
+        [
+          6,
+          6,
+          1,
+          "same"
+        ],
+        [
+          7,
+          7,
+          4,
+          "same"
+        ],
+        [
+          8,
+          5,
+          3,
+          "wide"
+        ],
+        [
+          9,
+          8,
+          2,
+          "wide"
+        ],
+        [
+          10,
+          9,
+          4,
+          "mix"
+        ],
+        [
+          11,
+          10,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          3,
+          9,
+          "mix"
+        ],
+        [
+          13,
+          1,
+          2,
+          "mix"
+        ],
+        [
+          14,
+          12,
+          6,
+          "few"
+        ],
+        [
+          15,
+          12,
+          2,
+          "wide"
+        ],
+        [
+          16,
+          10,
+          9,
+          "mix"
+        ],
+        [
+          17,
+          9,
+          1,
+          "few"
+        ],
+        [
+          18,
+          11,
+          7,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          50000,
+          10,
+          "big"
+        ],
+        [
+          22,
+          50000,
+          100000,
+          "big"
+        ],
+        [
+          23,
+          50000,
+          25000,
+          "big"
+        ],
+        [
+          24,
+          40000,
+          500,
+          "mix"
+        ],
+        [
+          25,
+          45000,
+          3,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          1,
+          "same"
+        ],
+        [
+          32,
+          50000,
+          2,
+          "few"
+        ],
+        [
+          33,
+          30000,
+          20001,
+          "few"
+        ],
+        [
+          34,
+          2000,
+          7,
+          "wide"
+        ],
+        [
+          35,
+          50000,
+          40000,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First put the lines in the order in which you have to print them.",
+    "The line number after sorting gives the place, except when the weight repeats.",
+    "In `awk`, change the place to `NR` only when the weight differs from the line before, and stop once the place passes `k`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "For every farmer, count the heavier pumpkins by reading the whole list again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort once by weight and name, then one pass of awk gives the places."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you take the top k without losing the ties?",
+    "back": "Sort, give equal values the same place in awk, and filter on the place instead of cutting with head."
+  },
+  "related": [
+    "sh-harvest-basket-count-table",
+    "sh-parade-order-village-marks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaddu tolne ke muqable ke places",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `k` hain. Phir `n` lines hain, har ek mein naam (sirf letters, saare naam alag) aur weight grams mein.",
+      "output_format": "Har us kisan ki ek line `place name weight` jiski place zyada se zyada `k` hai.",
+      "constraints": "- `0 ≤ n ≤ 50000`\n- `1 ≤ k ≤ 100000`\n- `1 ≤ weight ≤ 1000000`\n- `1 ≤ length of a name ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Koi kisan na ho to kuch print mat karo.",
+        "ties": "Barabar weight wale ek place share karte hain aur naam ke byte order mein print hote hain."
+      },
+      "hints": [
+        "Pehle lines ko us order mein lagao jismein print karna hai.",
+        "Sort ke baad line number hi place hai, bas jab weight repeat ho tab nahi.",
+        "`awk` mein place ko `NR` tabhi banao jab weight pichhli line se alag ho, aur place `k` se aage jaaye to ruk jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har kisan ke liye poori list dobara padh kar bhaari kaddu gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek baar weight aur naam se sort karo, phir awk ka ek pass places de deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ravi ka kaddu sabse bhaari hai aur Kamla ka uske baad. Baaki do ki places 3 aur 4 hain, jo `k` se badi hain."
+            },
+            {
+              "explanation": "Teen kaddu place 2 share karte hain, isliye `k` 2 hone par bhi teeno print hote hain. `Dev` pehle hai kyunki `D` capital hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ties khoye bina top k kaise nikalte ho?",
+        "back": "Sort karo, awk mein barabar values ko ek hi place do, aur head se kaatne ke bajaye place par filter lagao."
+      }
+    }
+  }
+}

@@ -7,7 +7,8 @@
 #        ties (only 2 urgency values and few arrival minutes: the order of arrival and number decides),
 #        edge (every phone arrives exactly when the previous one would end, more urgent half of the time),
 #        idle (arrivals far apart: the desk is often empty),
-#        long (every phone arrives at minute 0 or 1 with long work: the total wait passes 2^31).
+#        long (every phone arrives at minute 0 or 1 with long work: the total wait passes 2^31),
+#        group (groups arrive in the same minute, later numbers more urgent: at most one pause per group).
 import random
 import sys
 
@@ -48,11 +49,19 @@ for _ in range(t):
             d = rng.randint(1, maxd)
             ph.append((min(a, maxa), d, rng.randint(1, maxu)))
             a += d + rng.randint(0, maxd)
+    elif mode == "group":
+        a = 0
+        while len(ph) < n:
+            base = rng.randint(1, max(1, maxu - 10))
+            for i in range(min(8, n - len(ph))):
+                ph.append((min(a, maxa), rng.randint(1, maxd), min(maxu, base + i)))
+            a += rng.randint(1, 4 * maxd)
     elif mode == "long":
         ph = [(rng.randint(0, 1), rng.randint(maxd // 2, maxd), rng.randint(1, maxu)) for _ in range(n)]
     else:
         ph = [(rng.randint(0, maxa), rng.randint(1, maxd), rng.randint(1, maxu)) for _ in range(n)]
-    rng.shuffle(ph)
+    if mode != "group":
+        rng.shuffle(ph)
     lines.append(str(n))
     for a, d, u in ph:
         lines.append(f"{a} {d} {u}")

@@ -1,0 +1,466 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-growing-list-of-guest-names",
+  "version": 1,
+  "title": "The guest list that keeps growing",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "dynamic-memory",
+      "strings"
+    ],
+    "patterns": [
+      "array-of-strings",
+      "realloc"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a growing array of owned strings.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Structs and memory",
+      "position": 205
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines follow, each one of: `add name`, `remove name`, `show k`, `count`. A name is 1 to 60 small letters.",
+  "output_format": "`remove` prints `yes` or `no`. `show k` prints the `k`-th name (counting from 1), or `none`. `count` prints the number of guests. `add` prints nothing. At the end the program prints `list` and then all names, one a line.",
+  "constraints": "- `1 ≤ q ≤ 3000`\n- `1 ≤ length of a name ≤ 60`\n- `1 ≤ k ≤ 3000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The line `list` is always printed, even when no guest is left."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-buffer.c"
+      },
+      "expect": "WA",
+      "why": "It stores the pointer it was given instead of a copy, so every guest becomes whatever is in the buffer now."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-last-takes-the-gap.c"
+      },
+      "expect": "WA",
+      "why": "The last name is moved into the gap, so the others do not keep their order."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-removes-every-match.c"
+      },
+      "expect": "WA",
+      "why": "It goes on after the first match and removes all guests with that name."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nadd meera\nadd kabir\nadd meera\nremove meera\nshow 1\ncount\nshow 5\n",
+          "expected": "yes\nkabir\n2\nnone\nlist\nkabir\nmeera\n",
+          "explanation": "`remove` takes away only the first `meera`, so `kabir` is now first and the second `meera` stays."
+        },
+        {
+          "input": "3\nadd om\nremove tara\nremove om\n",
+          "expected": "no\nyes\nlist\n",
+          "explanation": "There is no `tara`. After removing `om` the list is empty, and only the word `list` is printed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ncount\n",
+          "note": "only a count on an empty list"
+        },
+        {
+          "input": "1\nadd a\n",
+          "note": "one guest"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nadd abababababababababababababababababababababababababababababab\nshow 1\nremove abababababababababababababababababababababababababababababab\n",
+          "note": "a name of 60 letters"
+        },
+        {
+          "input": "3\nadd a\nshow 3000\nshow 2\n",
+          "note": "k far past the end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nadd ashaa\nadd asha\nremove ash\nremove asha\nshow 1\n",
+          "note": "a name that starts like another"
+        },
+        {
+          "input": "3\nremove z\nadd z\nshow 1\n",
+          "note": "remove from an empty list, then add"
+        },
+        {
+          "input": "11\nadd a\nadd b\nadd c\nadd d\nadd e\nadd f\nadd g\nadd h\nadd i\nshow 9\ncount\n",
+          "note": "many names, past the first room"
+        },
+        {
+          "input": "6\nadd x\nadd y\nadd x\nadd x\nremove x\ncount\n",
+          "note": "same name three times"
+        },
+        {
+          "input": "6\nadd p\nadd q\nremove q\nremove p\nadd r\nshow 1\n",
+          "note": "emptied and filled again"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nremove a\nremove b\nremove c\n",
+          "note": "nothing but no"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "few"
+        ],
+        [
+          2,
+          8,
+          "few"
+        ],
+        [
+          3,
+          10,
+          "few"
+        ],
+        [
+          4,
+          12,
+          "few"
+        ],
+        [
+          5,
+          14,
+          "mix"
+        ],
+        [
+          6,
+          16,
+          "mix"
+        ],
+        [
+          7,
+          18,
+          "mix"
+        ],
+        [
+          8,
+          20,
+          "mix"
+        ],
+        [
+          9,
+          25,
+          "mix"
+        ],
+        [
+          10,
+          25,
+          "few"
+        ],
+        [
+          11,
+          30,
+          "empty"
+        ],
+        [
+          12,
+          12,
+          "empty"
+        ],
+        [
+          13,
+          40,
+          "empty"
+        ],
+        [
+          14,
+          20,
+          "grow"
+        ],
+        [
+          15,
+          30,
+          "grow"
+        ],
+        [
+          16,
+          15,
+          "long"
+        ],
+        [
+          17,
+          30,
+          "long"
+        ],
+        [
+          18,
+          35,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3000,
+          "mix"
+        ],
+        [
+          22,
+          3000,
+          "few"
+        ],
+        [
+          23,
+          3000,
+          "long"
+        ],
+        [
+          24,
+          2999,
+          "empty"
+        ],
+        [
+          25,
+          2500,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          3000,
+          "grow"
+        ],
+        [
+          32,
+          3000,
+          "few"
+        ],
+        [
+          33,
+          3000,
+          "long"
+        ],
+        [
+          34,
+          3000,
+          "empty"
+        ],
+        [
+          35,
+          2000,
+          "grow"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The buffer you are given changes later. What must the list own?",
+    "Make room with `realloc` when `count` reaches `cap`, then store a fresh copy of the name.",
+    "To remove: find it with `strcmp`, free that copy, and move every later pointer one place to the left."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Allocate a new pointer array for every add and copy all pointers into it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Double the pointer array when it is full, own a copy of every name, and shift pointers on remove."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A list keeps strings that come from a reused buffer. What must `add` store?",
+    "back": "Its own copy (`malloc(strlen(s) + 1)` and `strcpy`), freed when the name is removed; the pointer array grows with `realloc`."
+  },
+  "related": [
+    "c-read-line-of-any-length",
+    "c-copy-the-timetable-without-sharing"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Badhti hui guest list",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` lines hain, har ek in mein se: `add name`, `remove name`, `show k`, `count`. Naam 1 se 60 chhote letters ka hota hai.",
+      "output_format": "`remove` `yes` ya `no` print karta hai. `show k` `k`-wa naam print karta hai (ginti 1 se), ya `none`. `count` guests ki ginti print karta hai. `add` kuch print nahi karta. Ant mein program `list` print karta hai aur phir saare naam, har ek alag line mein.",
+      "constraints": "- `1 ≤ q ≤ 3000`\n- `1 ≤ length of a name ≤ 60`\n- `1 ≤ k ≤ 3000`",
+      "statement_rules": {
+        "output_when_empty": "Line `list` hamesha print hoti hai, chahe koi guest na bacha ho."
+      },
+      "hints": [
+        "Jo buffer tumhe milta hai wo baad mein badal jaata hai. List ke paas apna kya hona chahiye?",
+        "Jab `count` `cap` tak pahunche to `realloc` se jagah banao, phir naam ki nayi copy rakho.",
+        "Hatane ke liye: `strcmp` se dhoondo, wo copy free karo, aur baad ke har pointer ko ek jagah left khiskao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har add par nayi pointer array banao aur saare pointers usme copy karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pointer array bharne par double karo, har naam ki apni copy rakho, aur remove par pointers khiskao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`remove` sirf pehli `meera` hatata hai, isliye `kabir` ab pehla hai aur doosri `meera` rehti hai."
+            },
+            {
+              "explanation": "`tara` hai hi nahi. `om` hatane ke baad list khaali hai, aur sirf `list` print hota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "List reuse hone wale buffer se strings leti hai. `add` ko kya rakhna chahiye?",
+        "back": "Apni copy (`malloc(strlen(s) + 1)` aur `strcpy`), jo naam hatne par free ho; pointer array `realloc` se badhti hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-timestamp-first-rejected-step",
+  "version": 1,
+  "title": "The first step timestamp ordering rejects",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-dbms",
+  "topic": "concurrency-control",
+  "tags": {
+    "topics": [
+      "concurrency-control"
+    ],
+    "patterns": [
+      "timestamp-ordering"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "Basic timestamp ordering is used (no Thomas write rule). TS(T1) = 10, TS(T2) = 20, TS(T3) = 30, and all item timestamps start at 0. Operations arrive in this order, with no commits in between:\n\n`r1(X), w2(X), r3(Y), r1(Y), w1(Z), r2(Z), w2(Y), w3(X)`\n\nWhich operation is the **first** to be rejected?",
+  "options": [
+    "r1(Y)",
+    "w2(Y)",
+    "w2(X)",
+    "w3(X)"
+  ],
+  "correct": 1,
+  "explanation": "A read by T is rejected if TS(T) < write_TS(item). A write by T is rejected if TS(T) < read_TS(item) or TS(T) < write_TS(item).\n\nr1(X) sets read_TS(X) = 10. w2(X) passes (20 is not less than 10). r3(Y) sets read_TS(Y) = 30. r1(Y) passes, since a read checks only write_TS(Y), which is 0; read_TS(Y) stays 30. w1(Z) and r2(Z) pass. **w2(Y)** fails: 20 < read_TS(Y) = 30, because a younger transaction has already read the old value. T2 is rolled back.\n\nSo r1(Y) and w2(X) are legal, and w3(X) comes later and would pass anyway.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "rejected a read just because a younger one had read, though reads do not conflict"
+    },
+    {
+      "option": 2,
+      "mistake": "thought a write cannot follow another transaction's read"
+    },
+    {
+      "option": 3,
+      "mistake": "thought two writes of one item always conflict fatally"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json, re\nts = {1: 10, 2: 20, 3: 30}\nrts, wts = {}, {}\nfirst = None\nfor op in \"r1(X) w2(X) r3(Y) r1(Y) w1(Z) r2(Z) w2(Y) w3(X)\".split():\n    kind, t, item = re.match(r\"([rw])(\\d)\\((\\w)\\)\", op).groups()\n    s = ts[int(t)]\n    if s < wts.get(item, 0) or (kind == \"w\" and s < rts.get(item, 0)):\n        first = op\n        break\n    if kind == \"r\":\n        rts[item] = max(s, rts.get(item, 0))\n    else:\n        wts[item] = s\nprint(json.dumps({\"answer\": first}))\n",
+  "revision_card": {
+    "front": "Timestamp ordering: when is a write by T rejected?",
+    "back": "When a younger transaction has already read or written the item."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Timestamp ordering sabse pehle kya reject karta hai",
+      "stem": "Basic timestamp ordering chal raha hai (Thomas write rule nahi). TS(T1) = 10, TS(T2) = 20, TS(T3) = 30, aur sab items ke timestamp 0 se shuru hote hain. Operations is order me aate hain, beech me koi commit nahi:\n\n`r1(X), w2(X), r3(Y), r1(Y), w1(Z), r2(Z), w2(Y), w3(X)`\n\n**Sabse pehle** kaun sa operation reject hota hai?",
+      "options": [
+        "r1(Y)",
+        "w2(Y)",
+        "w2(X)",
+        "w3(X)"
+      ],
+      "explanation": "T ka read reject hota hai agar TS(T) < write_TS(item). T ka write reject hota hai agar TS(T) < read_TS(item) ya TS(T) < write_TS(item).\n\nr1(X) read_TS(X) = 10 karta hai. w2(X) pass hota hai (20, 10 se chhota nahi). r3(Y) read_TS(Y) = 30 karta hai. r1(Y) pass hota hai, kyunki read sirf write_TS(Y) dekhta hai, jo 0 hai; read_TS(Y) 30 hi rehta hai. w1(Z) aur r2(Z) pass. **w2(Y)** fail: 20 < read_TS(Y) = 30, kyunki ek chhota (younger) transaction purani value padh chuka hai. T2 rollback hota hai.\n\nYaani r1(Y) aur w2(X) sahi hain, aur w3(X) baad me aata hai aur waise bhi pass hota.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "sirf chhote transaction ke read ki wajah se read reject kiya, jabki reads conflict nahi karte"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki doosre ke read ke baad write ho hi nahi sakta"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki ek item par do write hamesha reject karate hain"
+        }
+      ],
+      "revision_card": {
+        "front": "Timestamp ordering: T ka write kab reject hota hai?",
+        "back": "Jab koi younger transaction item pehle hi padh ya likh chuka ho."
+      }
+    }
+  }
+}

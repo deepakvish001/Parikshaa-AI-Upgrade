@@ -11,6 +11,8 @@
 #   allhash  - every key is '#': both texts end empty (the slowest case for erasing at the front)
 #   front    - a long run of '#' first, then letters: erasing at the front moves the whole tail
 #   samefinal - every pair has equal final texts (all YES)
+#   suffix   - one final text has 1 to 3 extra letters at the front, the rest is equal (catches
+#              stopping as soon as one log runs out)
 import random
 import sys
 
@@ -92,6 +94,13 @@ for _ in range(t):
         other = base[:i] + c + base[i + 1:]
         a = type_text(base, L)
         b = type_text(other, L)
+    elif mode == "suffix":
+        base = "".join(letter() for _ in range(max(1, L // 3)))
+        other = "".join(letter() for _ in range(rng.randint(1, 3))) + base
+        a = type_text(base, L)
+        b = type_text(other, L)
+        if rng.random() < 0.5:
+            a, b = b, a
     elif mode == "allhash":
         a, b = "#" * L, "#" * L
     elif mode == "front":

@@ -1,0 +1,470 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-film-gate-optional-van-driver",
+  "version": 1,
+  "title": "Who drives you in",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "optional",
+      "lambdas",
+      "hash-map"
+    ],
+    "patterns": [
+      "optional-chaining",
+      "lazy-fallback"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own film set story and tests; the classic idea of an Optional chain with a lazy fallback.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Lambdas and streams",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines follow:\n\n- `p name status van` signs an entry; status is `in` or `out`, and van is a van id or `-` for none;\n- `v id driver` sets the van `id`; driver is a name or `-` for none (a later line replaces it);\n- `g name` is a person arriving at the gate.",
+  "output_format": "For every `g` line, the driver's name or `TEMP-k` for the `k`-th slip. The last line holds the number of slips printed.",
+  "constraints": "- `1 ≤ q ≤ 45000`\n- Names and van ids are `1` to `6` characters, lowercase letters and digits.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 45000
+    },
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no `g` line the output is just `0`.",
+    "ties": "A newer entry for a name or a van replaces the older one."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-slip-printed-eagerly.java"
+      },
+      "expect": "WA",
+      "why": "orElse builds its argument every time, so a slip is printed even when there is a driver."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-filter.java"
+      },
+      "expect": "WA",
+      "why": "People whose latest entry says out still get a driver."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-first-entry.java"
+      },
+      "expect": "WA",
+      "why": "A newer entry for the same name is ignored."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-walks-a-list.java"
+      },
+      "expect": "TLE",
+      "why": "The register is a list, so every sign and every search walks through all entries."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nv v1 ramu\np asha in v1\ng asha\ng ravi\np asha out v1\ng asha\n",
+          "expected": "ramu\nTEMP-1\nTEMP-2\n2\n",
+          "explanation": "Asha gets her driver. Ravi is not in the register. Then Asha's newer entry says `out`, so she gets a slip."
+        },
+        {
+          "input": "5\np dev in v7\ng dev\nv v7 -\np dev in -\ng dev\n",
+          "expected": "TEMP-1\nTEMP-2\n2\n",
+          "explanation": "First van `v7` is not known yet. Then Dev's entry names no van."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ng a\n",
+          "note": "only an unknown person"
+        },
+        {
+          "input": "1\np a in v1\n",
+          "note": "no gate at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nv vvvvv1 driver\np abcdef in vvvvv1\ng abcdef\n",
+          "note": "six character names and ids"
+        },
+        {
+          "input": "4\np a in v1\ng a\nv v1 ramu\ng a\n",
+          "note": "entry before the van is known, then the van arrives"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nv v1 -\np a in v1\ng a\n",
+          "note": "the van has no driver"
+        },
+        {
+          "input": "5\nv v1 ramu\np a in v1\ng a\nv v1 gopi\ng a\n",
+          "note": "the driver is replaced"
+        },
+        {
+          "input": "5\nv v1 ramu\np a out v1\ng a\np a in v1\ng a\n",
+          "note": "out then in again"
+        },
+        {
+          "input": "4\nv v1 ramu\np a in v1\np a in -\ng a\n",
+          "note": "a newer entry without a van"
+        },
+        {
+          "input": "3\ng z\ng z\ng z\n",
+          "note": "the same stranger many times"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nv v1 sita\np a in v1\ng a\ng a\n",
+          "note": "nobody needs a slip"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          10,
+          "mix"
+        ],
+        [
+          4,
+          12,
+          "good"
+        ],
+        [
+          5,
+          15,
+          "mix"
+        ],
+        [
+          6,
+          15,
+          "nobody"
+        ],
+        [
+          7,
+          20,
+          "mix"
+        ],
+        [
+          8,
+          20,
+          "good"
+        ],
+        [
+          9,
+          25,
+          "mix"
+        ],
+        [
+          10,
+          25,
+          "nogate"
+        ],
+        [
+          11,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          "mix"
+        ],
+        [
+          13,
+          40,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          "good"
+        ],
+        [
+          15,
+          50,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          "mix"
+        ],
+        [
+          17,
+          60,
+          "nobody"
+        ],
+        [
+          18,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          45000,
+          "mix"
+        ],
+        [
+          22,
+          45000,
+          "good"
+        ],
+        [
+          23,
+          45000,
+          "nobody"
+        ],
+        [
+          24,
+          45000,
+          "nogate"
+        ],
+        [
+          25,
+          30000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          45000,
+          "crowd"
+        ],
+        [
+          32,
+          45000,
+          "crowd"
+        ],
+        [
+          33,
+          45000,
+          "crowd"
+        ],
+        [
+          34,
+          42000,
+          "crowd"
+        ],
+        [
+          35,
+          45000,
+          "crowd"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A `HashMap` from name to the latest entry makes `find` quick, and `Optional.ofNullable` wraps what it gives.",
+    "`filter` drops the people who are `out`; `map` turns `null` results into an empty `Optional`.",
+    "Chain `map` for the van id, the van and the driver, and end with `orElseGet`, not `orElse`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Keep the entries in a list, remove the old one on every sign and search by walking the list; right, but each command walks all entries."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "A HashMap holds the latest entry; an Optional chain of filter and maps walks to the driver and orElseGet prints a slip only when the chain is empty."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "orElse or orElseGet?",
+    "back": "orElse takes a value, which is built even when it is not used; orElseGet takes a Supplier and calls it only for an empty Optional."
+  },
+  "related": [
+    "java-film-clapboard-frozen-cue-notes",
+    "java-festival-judges-own-rank-rule"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gate par driver kaun",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` lines hain:\n\n- `p name status van` ek entry likhta hai; status `in` ya `out`, aur van ek van id ya `-` (koi nahi);\n- `v id driver` van `id` set karta hai; driver ek naam ya `-` (koi nahi); baad wali line use badal deti hai;\n- `g name` matlab banda gate par aaya.",
+      "output_format": "Har `g` line ke liye driver ka naam ya `k`-wi slip ke liye `TEMP-k`. Aakhri line mein chhapi slips ki ginti.",
+      "constraints": "- `1 ≤ q ≤ 45000`\n- Names aur van ids `1` se `6` characters ke hain, lowercase letters aur digits.",
+      "statement_rules": {
+        "output_when_empty": "Koi `g` line na ho to output sirf `0` hai.",
+        "ties": "Naam ya van ki nayi entry purani ko badal deti hai."
+      },
+      "hints": [
+        "Naam se latest entry wala `HashMap` `find` ko tez karta hai, aur `Optional.ofNullable` uske jawab ko wrap karta hai.",
+        "`filter` `out` walon ko hatata hai; `map` `null` result ko khaali `Optional` bana deta hai.",
+        "Van id, van aur driver ke liye `map` jodo, aur ant mein `orElseGet` lagao, `orElse` nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Entries list mein rakho, har sign par purani hatao aur list par chal kar dhoondo; sahi hai, par har command saari entries par chalti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "HashMap latest entry rakhta hai; filter aur maps ki Optional chain driver tak jaati hai aur orElseGet slip tabhi chhapta hai jab chain khaali ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Asha ko uska driver milta hai. Ravi register mein nahi hai. Phir Asha ki nayi entry `out` kehti hai, to use slip milti hai."
+            },
+            {
+              "explanation": "Pehle van `v7` pata hi nahi hai. Phir Dev ki entry mein koi van nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "orElse ya orElseGet?",
+        "back": "orElse ek value leta hai, jo use na hone par bhi banti hai; orElseGet Supplier leta hai aur use sirf khaali Optional par call karta hai."
+      }
+    }
+  }
+}

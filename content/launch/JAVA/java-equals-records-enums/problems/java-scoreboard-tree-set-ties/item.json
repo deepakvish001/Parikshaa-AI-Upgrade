@@ -1,0 +1,482 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-scoreboard-tree-set-ties",
+  "version": 1,
+  "title": "The scoreboard with equal scores",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "comparable",
+      "tree-set"
+    ],
+    "patterns": [
+      "compare-to-consistent-with-equals"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic trap of a TreeSet that drops elements whose compareTo gives zero.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Value objects and errors",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each request is `1 name runs balls` (put), `2 name` (remove), `3 name` (who is below) or `4 name1 runs1 balls1 name2 runs2 balls2` (compare two new scores, without touching the board).",
+  "output_format": "For put: the size and the leader. For remove: `true` or `false`, then the size and the leader. For type 3: the name below. For type 4: `equals` of the two, then `-1`, `0` or `1`, the sign of `compareTo` of the first with the second.",
+  "constraints": "- `1 ≤ q ≤ 60000`\n- `name` has `1` to `6` lowercase letters\n- `0 ≤ runs ≤ 1000`\n- `0 ≤ balls ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "runs",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "balls",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request; an empty board has leader `-`.",
+    "ties": "Equal runs and balls are ordered by name."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-name-in-order.java"
+      },
+      "expect": "WA",
+      "why": "compareTo gives zero for equal runs and balls, so the TreeSet silently refuses the second player."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-keeps-old-score.java"
+      },
+      "expect": "WA",
+      "why": "The old score of a player is not removed from the TreeSet when a new one arrives."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-more-balls-first.java"
+      },
+      "expect": "WA",
+      "why": "With equal runs the player who used more balls is placed higher."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-sorts-every-time.java"
+      },
+      "expect": "TLE",
+      "why": "The leader is found by sorting all the scores again after every request."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n1 virat 40 30\n1 rohit 40 30\n3 rohit\n4 a 5 5 b 5 5\n",
+          "expected": "1 virat\n2 rohit\nvirat\nfalse -1\n",
+          "explanation": "Both have 40 from 30 balls, so the name decides: `rohit` is above `virat`, and both stay. The two new scores are not equal, and `a` stands before `b`."
+        },
+        {
+          "input": "3\n1 jay 10 8\n1 jay 2 1\n2 jay\n",
+          "expected": "1 jay\n1 jay\ntrue 0 -\n",
+          "explanation": "The second score replaces the first, so the board still has one player. Removing him leaves it empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 a\n",
+          "note": "remove from an empty board"
+        },
+        {
+          "input": "1\n3 a\n",
+          "note": "below on an empty board"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 zzzzzz 1000 0\n1 a 0 1000\n3 zzzzzz\n",
+          "note": "largest and smallest values"
+        },
+        {
+          "input": "1\n4 om 1000 1000 om 1000 1000\n",
+          "note": "same score compared with itself"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1 c 7 7\n1 b 7 7\n1 a 7 7\n3 a\n3 b\n",
+          "note": "three players with one score"
+        },
+        {
+          "input": "3\n1 ann 50 40\n1 bob 50 39\n3 bob\n",
+          "note": "fewer balls wins"
+        },
+        {
+          "input": "5\n1 x 90 10\n1 y 50 10\n1 x 1 10\n3 y\n3 x\n",
+          "note": "the leader drops down"
+        },
+        {
+          "input": "3\n1 k 4 4\n1 k 4 4\n3 k\n",
+          "note": "the same score given again"
+        },
+        {
+          "input": "4\n1 ab 3 3\n1 a 3 3\n3 a\n4 ab 3 3 a 3 4\n",
+          "note": "name prefix order and balls before name"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 m 1 1\n2 m\n2 m\n3 m\n",
+          "note": "the board empties again and again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          10,
+          "ties"
+        ],
+        [
+          4,
+          10,
+          "remove"
+        ],
+        [
+          5,
+          12,
+          "ties"
+        ],
+        [
+          6,
+          12,
+          "ties"
+        ],
+        [
+          7,
+          15,
+          "mix"
+        ],
+        [
+          8,
+          15,
+          "remove"
+        ],
+        [
+          9,
+          20,
+          "wide"
+        ],
+        [
+          10,
+          20,
+          "ties"
+        ],
+        [
+          11,
+          25,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          "remove"
+        ],
+        [
+          13,
+          30,
+          "wide"
+        ],
+        [
+          14,
+          40,
+          "ties"
+        ],
+        [
+          15,
+          40,
+          "mix"
+        ],
+        [
+          16,
+          50,
+          "remove"
+        ],
+        [
+          17,
+          60,
+          "mix"
+        ],
+        [
+          18,
+          60,
+          "ties"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          "mix"
+        ],
+        [
+          22,
+          20000,
+          "ties"
+        ],
+        [
+          23,
+          20000,
+          "remove"
+        ],
+        [
+          24,
+          20000,
+          "wide"
+        ],
+        [
+          25,
+          30000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          52000,
+          "big"
+        ],
+        [
+          32,
+          52000,
+          "big"
+        ],
+        [
+          33,
+          50000,
+          "big"
+        ],
+        [
+          34,
+          48000,
+          "big"
+        ],
+        [
+          35,
+          52000,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A `TreeSet` treats two elements as the same when `compareTo` gives `0`, whatever `equals` says.",
+    "Compare runs, then balls, then the name.",
+    "Keep a `HashMap` from name to its current `Score`, so the old one can be removed; then `first()` and `higher()` answer the questions."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n log n)",
+      "space": "O(n)",
+      "summary": "Sort all the scores again for every question."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log n)",
+      "space": "O(n)",
+      "summary": "A TreeSet keeps the scores in order, with the name as the last step of compareTo, and a map finds the old score of a player."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a TreeSet do with two objects whose compareTo gives 0?",
+    "back": "It keeps only one. So compareTo should give 0 exactly when equals is true: break ties down to the last field."
+  },
+  "related": [
+    "java-order-slip-moving-day",
+    "java-shop-bill-checked-record"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Barabar score wala scoreboard",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Har request `1 name runs balls` (put), `2 name` (remove), `3 name` (neeche kaun) ya `4 name1 runs1 balls1 name2 runs2 balls2` (do nayi scores compare karo, board ko chhue bina) hai.",
+      "output_format": "Put par: size aur leader. Remove par: `true` ya `false`, phir size aur leader. Type 3 par: neeche wala naam. Type 4 par: dono ka `equals`, phir `-1`, `0` ya `1`, pehle score ka doosre ke saath `compareTo` ka sign.",
+      "constraints": "- `1 ≤ q ≤ 60000`\n- `name` has `1` to `6` lowercase letters\n- `0 ≤ runs ≤ 1000`\n- `0 ≤ balls ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hoti hai; khaali board ka leader `-` hai.",
+        "ties": "Barabar runs aur balls par naam se order hota hai."
+      },
+      "hints": [
+        "`TreeSet` do elements ko same maanta hai jab `compareTo` `0` de, `equals` kuch bhi kahe.",
+        "Pehle runs, phir balls, phir naam compare karo.",
+        "Naam se current `Score` ka ek `HashMap` rakho taaki purana hataya ja sake; phir `first()` aur `higher()` jawab de dete hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal par saare scores dobara sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "TreeSet scores ko order mein rakhta hai, compareTo ka aakhri step naam hai, aur map se player ka purana score milta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono ke 30 balls par 40 runs hain, to naam decide karta hai: `rohit`, `virat` ke upar hai, aur dono rehte hain. Do nayi scores equal nahi hain, aur `a`, `b` se pehle aata hai."
+            },
+            {
+              "explanation": "Doosra score pehle ki jagah leta hai, to board par ab bhi ek player hai. Use hatane par board khaali ho jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Jin do objects ka compareTo 0 de, TreeSet unka kya karta hai?",
+        "back": "Sirf ek rakhta hai. Isliye compareTo 0 tabhi de jab equals true ho: tie aakhri field tak todo."
+      }
+    }
+  }
+}

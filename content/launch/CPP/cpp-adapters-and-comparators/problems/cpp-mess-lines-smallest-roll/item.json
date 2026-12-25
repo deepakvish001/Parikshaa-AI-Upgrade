@@ -1,0 +1,512 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-mess-lines-smallest-roll",
+  "version": 1,
+  "title": "Serving from many mess lines",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "stl",
+      "queue",
+      "priority-queue"
+    ],
+    "patterns": [
+      "min-heap",
+      "queue",
+      "class-design"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a heap over the fronts of several queues.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "The STL in depth",
+      "position": 204
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `k` and `q`. Each of the next `q` lines is `1 line roll` (a student joins) or `2` (the cook serves).",
+  "output_format": "For every line `2` print the roll number and the line of the student served, or `-1 -1` if all lines are empty.",
+  "constraints": "- `1 ≤ k ≤ 60000`\n- `1 ≤ q ≤ 60000`\n- `1 ≤ line ≤ k`\n- `1 ≤ roll ≤ 1000000`\n- All roll numbers are different, and at least one line of the input is `2`.",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "line",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "roll",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When all lines are empty, serving prints `-1 -1`.",
+    "ties": "There are no ties, since roll numbers are different."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-everyone-in-the-heap.cpp"
+      },
+      "expect": "WA",
+      "why": "Every student goes into the heap, so someone standing at the back can be served first."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-next-front-forgotten.cpp"
+      },
+      "expect": "WA",
+      "why": "After serving, the next student of that line never enters the heap."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-scan-all-lines.cpp"
+      },
+      "expect": "TLE",
+      "why": "Looks at the front of every line at every serve, which is far too slow with many lines."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 7\n1 1 30\n1 1 5\n1 2 12\n2\n2\n2\n2\n",
+          "expected": "12 2\n30 1\n5 1\n-1 -1\n",
+          "explanation": "Roll 5 stands behind 30, so only 30 and 12 can be chosen. After 30 leaves, 5 reaches the front."
+        },
+        {
+          "input": "3 6\n1 3 8\n2\n2\n1 3 6\n1 1 9\n2\n",
+          "expected": "8 3\n-1 -1\n6 3\n",
+          "explanation": "A line that became empty can fill again. Roll 6 is smaller than 9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n2\n",
+          "note": "nobody at all"
+        },
+        {
+          "input": "1 2\n1 1 7\n2\n",
+          "note": "one student"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "60000 3\n1 60000 1000000\n1 1 1\n2\n",
+          "note": "largest line number and roll"
+        },
+        {
+          "input": "1 6\n1 1 9\n1 1 4\n1 1 6\n2\n2\n2\n",
+          "note": "a single line is a plain queue"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 8\n1 1 100\n1 1 1\n1 1 2\n1 2 50\n2\n2\n2\n2\n",
+          "note": "small rolls stuck behind a big one"
+        },
+        {
+          "input": "3 8\n1 1 5\n1 1 6\n1 2 7\n1 3 8\n2\n2\n2\n2\n",
+          "note": "next front beats the other lines"
+        },
+        {
+          "input": "2 5\n2\n1 2 3\n2\n2\n2\n",
+          "note": "empty serve between joins"
+        },
+        {
+          "input": "2 6\n1 1 4\n2\n1 1 9\n1 2 8\n2\n2\n",
+          "note": "a line refills after emptying"
+        },
+        {
+          "input": "3 7\n1 2 20\n1 3 30\n2\n1 1 25\n2\n1 2 1\n2\n",
+          "note": "joins between serves"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 4\n2\n2\n2\n2\n",
+          "note": "only empty serves"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          1,
+          "small"
+        ],
+        [
+          2,
+          6,
+          2,
+          "small"
+        ],
+        [
+          3,
+          8,
+          2,
+          "down"
+        ],
+        [
+          4,
+          10,
+          3,
+          "small"
+        ],
+        [
+          5,
+          12,
+          3,
+          "empty"
+        ],
+        [
+          6,
+          14,
+          4,
+          "up"
+        ],
+        [
+          7,
+          16,
+          2,
+          "small"
+        ],
+        [
+          8,
+          18,
+          1,
+          "mix"
+        ],
+        [
+          9,
+          20,
+          5,
+          "down"
+        ],
+        [
+          10,
+          22,
+          3,
+          "small"
+        ],
+        [
+          11,
+          24,
+          8,
+          "wide"
+        ],
+        [
+          12,
+          26,
+          4,
+          "onefill"
+        ],
+        [
+          13,
+          28,
+          3,
+          "small"
+        ],
+        [
+          14,
+          30,
+          6,
+          "empty"
+        ],
+        [
+          15,
+          32,
+          2,
+          "up"
+        ],
+        [
+          16,
+          34,
+          5,
+          "small"
+        ],
+        [
+          17,
+          36,
+          3,
+          "down"
+        ],
+        [
+          18,
+          38,
+          7,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60000,
+          100,
+          "mix"
+        ],
+        [
+          22,
+          60000,
+          60000,
+          "mix"
+        ],
+        [
+          23,
+          59999,
+          3,
+          "down"
+        ],
+        [
+          24,
+          60000,
+          1000,
+          "up"
+        ],
+        [
+          25,
+          60000,
+          1,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60000,
+          60000,
+          "wide"
+        ],
+        [
+          32,
+          60000,
+          60000,
+          "onefill"
+        ],
+        [
+          33,
+          60000,
+          50000,
+          "wide"
+        ],
+        [
+          34,
+          60000,
+          60000,
+          "down"
+        ],
+        [
+          35,
+          60000,
+          60000,
+          "up"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each line is served in the order of joining, and only its front can be chosen: which container is that?",
+    "Keep a min heap with just one entry for each non-empty line: the roll at its front and the line number.",
+    "Add an entry when an empty line gets a student, and after serving add the new front of that line, if there is one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * k)",
+      "space": "O(k + q)",
+      "summary": "At every serve look at the front of all `k` lines and take the smallest."
+    },
+    {
+      "name": "optimal",
+      "time": "O((k + q) log k)",
+      "space": "O(k + q)",
+      "summary": "One queue for each line, and a min heap holding only the front of every non-empty line."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "You must always take the smallest among the fronts of many queues. What do you keep?",
+    "back": "A min heap with one entry (front value, queue number) for each non-empty queue; refill it after each take."
+  },
+  "related": [
+    "cpp-two-shops-nearest-order",
+    "cpp-canteen-undo-last-serve"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mess ki kai lines se khana",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `k` aur `q` hain. Agli har `q` lines mein `1 line roll` (student lagta hai) ya `2` (cook serve karta hai) hota hai.",
+      "output_format": "Har `2` wali line ke liye serve hue student ka roll number aur line print hoti hai, ya `-1 -1` agar saari lines khali hain.",
+      "constraints": "- `1 ≤ k ≤ 60000`\n- `1 ≤ q ≤ 60000`\n- `1 ≤ line ≤ k`\n- `1 ≤ roll ≤ 1000000`\n- Saare roll numbers alag hain, aur input ki kam se kam ek line `2` hai.",
+      "statement_rules": {
+        "output_when_empty": "Jab saari lines khali hon, to serve `-1 -1` print karta hai.",
+        "ties": "Ties nahi hote, kyunki roll numbers alag hain."
+      },
+      "hints": [
+        "Har line joining ke order mein serve hoti hai, aur sirf aage wala chuna ja sakta hai: ye kaunsa container hai?",
+        "Ek min heap rakho jisme har non-empty line ki sirf ek entry ho: aage wala roll aur line number.",
+        "Khali line mein student aaye to entry daalo, aur serve ke baad us line ka naya front daalo, agar koi ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har serve par saari `k` lines ka front dekho aur sabse chhota lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har line ke liye ek queue, aur ek min heap jisme sirf har non-empty line ka front ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Roll 5, 30 ke peeche khada hai, to sirf 30 aur 12 chune ja sakte hain. 30 ke jaane ke baad 5 aage aata hai."
+            },
+            {
+              "explanation": "Khali hui line phir bhar sakti hai. Roll 6, 9 se chhota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kai queues ke fronts mein se hamesha sabse chhota lena hai. Kya rakhoge?",
+        "back": "Ek min heap jisme har non-empty queue ki ek entry (front value, queue number) ho; har baar lene ke baad use bharo."
+      }
+    }
+  }
+}

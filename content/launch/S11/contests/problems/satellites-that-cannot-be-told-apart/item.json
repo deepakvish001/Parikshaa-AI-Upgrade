@@ -1,0 +1,737 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "satellites-that-cannot-be-told-apart",
+  "version": 1,
+  "title": "Which Satellites Look the Same",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "trees",
+      "hashing"
+    ],
+    "patterns": [
+      "tree-isomorphism",
+      "tree-center",
+      "automorphism-orbits"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a map of satellite links without names; the classic ideas of tree centres and canonical subtree forms, used to find the size of each vertex's symmetry class.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. The second line has `c_1 ... c_n`. Each of the next `n - 1` lines has two integers `u v`: a link.",
+  "output_format": "Print `n` integers: the number of twins of satellite `1`, `2`, ..., `n`.",
+  "constraints": "- `1 ≤ n ≤ 40000`\n- `1 ≤ c_i ≤ 10^6`\n- `1 ≤ u, v ≤ n`, the links form a tree",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "model",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "the model of one satellite"
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one satellite print 1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-subtree-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Calls two satellites twins when their depth and subtree shape agree, although their parents may be different kinds."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-root-at-first.py"
+      },
+      "expect": "WA",
+      "why": "Roots the tree at satellite 1 instead of its centre, so satellite 1 is never a twin of anything."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-of-two-centres.py"
+      },
+      "expect": "WA",
+      "why": "With two centres it picks one of them, so the two halves can never be swapped."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-models-ignored.cpp"
+      },
+      "expect": "WA",
+      "why": "Compares only the shape of the network and forgets the models."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-form-from-every-root.py"
+      },
+      "expect": "TLE",
+      "why": "Builds the canonical form again from every satellite, which is about n times n work."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n7 3 3 2 2 9\n1 2\n1 3\n2 4\n3 5\n1 6\n",
+          "expected": "1 2 2 2 2 1\n",
+          "explanation": "The arms 1-2-4 and 1-3-5 carry the same models, so 2 and 3 can be swapped together with 4 and 5. Satellites 1 and 6 have no twin but themselves."
+        },
+        {
+          "input": "4\n5 5 5 5\n1 2\n2 3\n3 4\n",
+          "expected": "2 2 2 2\n",
+          "explanation": "The line can be read from either end, so 1 swaps with 4 and 2 swaps with 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n",
+          "note": "one satellite"
+        },
+        {
+          "input": "2\n8 8\n1 2\n",
+          "note": "two equal satellites"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 2\n2 1\n",
+          "note": "two different satellites"
+        },
+        {
+          "input": "4\n1000000 1000000 1000000 1000000\n1 2\n1 3\n1 4\n",
+          "note": "a star of equal leaves, the largest model"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1 1 2 1 1 3\n1 2\n2 3\n2 4\n4 5\n4 6\n",
+          "note": "two centres with different halves"
+        },
+        {
+          "input": "6\n1 1 2 2 1 1\n1 2\n2 3\n1 4\n4 5\n2 6\n",
+          "note": "two centres with equal halves"
+        },
+        {
+          "input": "7\n1 2 3 4 4 5 5\n1 2\n1 3\n2 4\n3 5\n2 6\n3 7\n",
+          "note": "equal subtrees under parents that differ"
+        },
+        {
+          "input": "5\n2 2 2 2 2\n2 3\n3 1\n2 4\n4 5\n",
+          "note": "satellite 1 is a leaf of a symmetric line"
+        },
+        {
+          "input": "5\n1 2 3 2 4\n1 2\n2 3\n3 4\n4 5\n",
+          "note": "a line whose models are a palindrome except one end"
+        },
+        {
+          "input": "7\n9 9 9 9 9 9 9\n1 2\n1 3\n2 4\n2 5\n3 6\n3 7\n",
+          "note": "deeper nesting of equal parts"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n1 2 2 2 2 2 2 2 2\n1 2\n1 3\n1 4\n1 5\n1 6\n1 7\n1 8\n1 9\n",
+          "note": "every leaf of a star has all the others as twins"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "random",
+          "one"
+        ],
+        [
+          2,
+          4,
+          "line",
+          "one"
+        ],
+        [
+          3,
+          5,
+          "star",
+          "two"
+        ],
+        [
+          4,
+          6,
+          "random",
+          "two"
+        ],
+        [
+          5,
+          7,
+          "binary",
+          "one"
+        ],
+        [
+          6,
+          8,
+          "deep",
+          "two"
+        ],
+        [
+          7,
+          9,
+          "copies",
+          "one"
+        ],
+        [
+          8,
+          10,
+          "copies",
+          "two"
+        ],
+        [
+          9,
+          11,
+          "copies",
+          "one"
+        ],
+        [
+          10,
+          8,
+          "mirror",
+          "one"
+        ],
+        [
+          11,
+          10,
+          "mirror",
+          "two"
+        ],
+        [
+          12,
+          12,
+          "mirror",
+          "one"
+        ],
+        [
+          13,
+          10,
+          "spider",
+          "two"
+        ],
+        [
+          14,
+          13,
+          "spider",
+          "one"
+        ],
+        [
+          15,
+          7,
+          "line",
+          "pal"
+        ],
+        [
+          16,
+          8,
+          "line",
+          "pal"
+        ],
+        [
+          17,
+          9,
+          "random",
+          "one"
+        ],
+        [
+          18,
+          10,
+          "random",
+          "one"
+        ],
+        [
+          19,
+          11,
+          "binary",
+          "two"
+        ],
+        [
+          20,
+          12,
+          "deep",
+          "one"
+        ],
+        [
+          21,
+          13,
+          "copies",
+          "two"
+        ],
+        [
+          22,
+          14,
+          "mirror",
+          "two"
+        ],
+        [
+          23,
+          15,
+          "random",
+          "two"
+        ],
+        [
+          24,
+          6,
+          "line",
+          "one"
+        ],
+        [
+          25,
+          9,
+          "copies",
+          "one"
+        ],
+        [
+          26,
+          10,
+          "mirror",
+          "one"
+        ],
+        [
+          27,
+          14,
+          "copies",
+          "one"
+        ],
+        [
+          28,
+          12,
+          "binary",
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          40000,
+          "random",
+          "two"
+        ],
+        [
+          102,
+          40000,
+          "deep",
+          "one"
+        ],
+        [
+          103,
+          40000,
+          "copies",
+          "two"
+        ],
+        [
+          104,
+          40000,
+          "mirror",
+          "one"
+        ],
+        [
+          105,
+          40000,
+          "random",
+          "many"
+        ],
+        [
+          106,
+          40000,
+          "binary",
+          "two"
+        ],
+        [
+          107,
+          39999,
+          "copies",
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          40000,
+          "line",
+          "one"
+        ],
+        [
+          202,
+          39999,
+          "line",
+          "pal"
+        ],
+        [
+          203,
+          40000,
+          "star",
+          "one"
+        ],
+        [
+          204,
+          40000,
+          "binary",
+          "one"
+        ],
+        [
+          205,
+          40000,
+          "spider",
+          "one"
+        ],
+        [
+          206,
+          40000,
+          "mirror",
+          "two"
+        ],
+        [
+          207,
+          40000,
+          "line",
+          "many"
+        ],
+        [
+          208,
+          40000,
+          "star",
+          "two"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A renumbering that keeps the picture cannot move the middle of the tree. Where is the middle?",
+    "Root the tree at its centre. If there are two centres, put a new vertex between them. Now give equal ids to subtrees of the same shape and models.",
+    "Go down from the root: two vertices are twins exactly when their parents are twins and their subtree ids are equal."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 log n)",
+      "space": "O(n)",
+      "summary": "Write the whole tree as a canonical form rooted at each satellite in turn; two satellites are twins when the two forms are equal."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Root at the centre, number every distinct subtree from the leaves up, then number every class from the root down by (class of parent, subtree number)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "satellites-that-cannot-be-told-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The centre is satellite 1. Subtrees are numbered from the leaves up. The two arms get the same numbers, so their vertices are twins.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "near",
+          "shape",
+          "x",
+          "order",
+          "key"
+        ],
+        "steps": {
+          "shape": {
+            "caption": "Satellite {x}: its model and the sorted shape numbers below it get the number {shape[x]}.",
+            "focus": {
+              "layer": "shape",
+              "at": "x"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: how many satellites share each satellite's class."
+        },
+        "view": [
+          {
+            "id": "shape",
+            "layer": "array",
+            "label": "shape number of each subtree (0: not yet)",
+            "value": "shape"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Which vertices of a tree can be mapped onto each other by a symmetry?",
+    "back": "Root at the centre (add a middle vertex if there are two). Number subtree shapes bottom-up, then classes top-down by (parent class, shape)."
+  },
+  "related": [
+    "trolley-visits-listed-stations-any-end",
+    "whistle-relay-from-many-towers",
+    "three-sisters-least-travel-house",
+    "shared-trench-from-any-substation"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaun se satellite ek jaise dikhte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` hai. Doosri line me `c_1 ... c_n`. Agli `n - 1` lines me do integers `u v` hain: ek link.",
+      "output_format": "`n` integers print karo: satellite `1`, `2`, ..., `n` ke twins ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 40000`\n- `1 ≤ c_i ≤ 10^6`\n- `1 ≤ u, v ≤ n`, the links form a tree",
+      "statement_rules": {
+        "output_when_empty": "Ek hi satellite ho to 1 print karo."
+      },
+      "hints": [
+        "Tasveer ko wahi rakhne wala renumbering tree ke beech ko nahi hila sakta. Beech kahan hai?",
+        "Tree ko uske centre par root karo. Do centre hon to unke beech ek naya vertex daalo. Ab ek jaise shape aur models wale subtrees ko barabar id do.",
+        "Root se neeche chalo: do vertices twins theek tab hain jab unke parents twins hon aur unke subtree id barabar hon."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har satellite par baari baari root karke poore tree ka canonical form likho; do satellites twins hain jab dono forms barabar hon."
+        },
+        {
+          "name": "optimal",
+          "summary": "Centre par root karo, leaves se upar har alag subtree ko number do, phir root se neeche har class ko (parent ki class, subtree number) se number do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Arms 1-2-4 aur 1-3-5 par same models hain, to 2 aur 3 ko 4 aur 5 ke saath adla badli kar sakte hain. Satellite 1 aur 6 ke twin sirf wahi khud hain."
+            },
+            {
+              "explanation": "Line ko kisi bhi sire se padh sakte hain, to 1 ki jagah 4 aur 2 ki jagah 3 aa sakta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "satellites-that-cannot-be-told-run",
+          "alt": "Pehla sample. Centre satellite 1 hai. Subtrees ko leaves se upar number milta hai. Do arms ko same numbers milte hain, to unke vertices twins hain.",
+          "data": {
+            "steps": {
+              "shape": {
+                "caption": "Satellite {x}: uska model aur neeche ke sorted shape numbers ko number {shape[x]} milta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har satellite ki class me kitne satellites hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tree ke kaun se vertices symmetry se ek doosre par aa sakte hain?",
+        "back": "Centre par root karo (do hon to beech me vertex daalo). Shapes ko neeche se number do, phir classes ko upar se (parent class, shape) se."
+      }
+    }
+  }
+}

@@ -14,6 +14,8 @@
 #            and 1 single entry of -V far from it: the best flip is the long block, not the single entry
 #   wave   - +V, -V, +V, -V, ...
 #   mixed  - mostly positive, with short negative runs that are broken by 1 positive entry
+#   tail   - positive entries, and the best block to turn over is the last tenth, up to the very last
+#            entry (catches loops that stop 1 short)
 import random
 import sys
 
@@ -52,6 +54,10 @@ elif mode == "mixed":
         a += [rng.randint(-V, -1) for _ in range(rng.randint(1, 4))]
         a += [rng.randint(1, max(1, V // 3))]
     a = a[:n]
+elif mode == "tail":
+    a = [rng.randint(1, V) for _ in range(n)]
+    for j in range(n - max(1, n // 10), n):
+        a[j] = rng.randint(-V, -1)
 else:
     raise SystemExit("unknown mode " + mode)
 

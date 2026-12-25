@@ -2,6 +2,7 @@
 # Modes: random (default), sorted (rising), reversed (falling), organ (rising then falling),
 #        equal (all the same), few (only 3 different values), saw (rising runs of 100, again
 #        and again), alt (two values in turn), nearly (sorted, then 10 random swaps).
+# More mode: m3 (the median-of-three killer order).
 import random
 import sys
 
@@ -34,5 +35,15 @@ else:
         for _ in range(10):
             i, j = rng.randrange(n), rng.randrange(n)
             a[i], a[j] = a[j], a[i]
+if mode == "m3":
+    # Musser's median-of-three killer (first, middle, last item): a "smarter" fixed pivot
+    k = n // 2
+    a = [0] * (2 * k)
+    for i in range(1, k + 1):
+        if i % 2 == 1:
+            a[i - 1] = i
+            a[i] = k + i
+        a[k + i - 1] = 2 * i
+    a += [2 * k + 1] * (n - 2 * k)
 print(n)
 print(" ".join(map(str, a)))

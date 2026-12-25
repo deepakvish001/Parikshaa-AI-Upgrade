@@ -10,6 +10,10 @@
 #   poison: n - 1 different weights in lo..hi, and one parcel of target - 1 that nothing can top up
 #           (no parcel weighs 1): NO. The symmetric search fails at once; a search that lets any parcel
 #           start a truck first builds the other trucks in every order.
+#   dups:   a YES case with only a few different weights (lo..hi), so equal weights sit both inside
+#           and outside earlier trucks and many packings exist (only the first one is right).
+#   trap:   a planted YES case on which greedy packing (heaviest first, each parcel into the first
+#           truck with room) fails, so the search has to take parcels out again.
 import random
 import sys
 
@@ -45,7 +49,51 @@ def planted():
     return w
 
 
-if mode in ("plant", "nodiv"):
+def packable(w):
+    total = sum(w)
+    if total % k:
+        return False
+    target = total // k
+    reach = [False] * (1 << n)
+    load = [0] * (1 << n)
+    reach[0] = True
+    for m in range(1 << n):
+        if not reach[m]:
+            continue
+        for i in range(n):
+            if not m >> i & 1 and load[m] + w[i] <= target:
+                nm = m | 1 << i
+                reach[nm] = True
+                load[nm] = (load[m] + w[i]) % target
+    return reach[-1]
+
+
+def greedy_fits(w):
+    loads = [0] * k
+    target = sum(w) // k
+    for x in sorted(w, reverse=True):
+        for t in range(k):
+            if loads[t] + x <= target:
+                loads[t] += x
+                break
+        else:
+            return False
+    return True
+
+
+if mode == "dups":
+    assert n <= 16
+    while True:
+        pool = rng.sample(range(lo, hi + 1), 4)
+        w = [rng.choice(pool) for _ in range(n)]
+        if packable(w):
+            break
+elif mode == "trap":
+    assert n >= k
+    w = planted()
+    while greedy_fits(w):
+        w = planted()
+elif mode in ("plant", "nodiv"):
     assert n >= k
     w = planted()
     if mode == "nodiv":

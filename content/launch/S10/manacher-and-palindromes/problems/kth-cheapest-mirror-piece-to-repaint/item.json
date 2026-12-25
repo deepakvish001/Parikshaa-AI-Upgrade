@@ -1,0 +1,701 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "kth-cheapest-mirror-piece-to-repaint",
+  "version": 1,
+  "title": "The k-th cheapest mirror piece",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "strings",
+      "palindromes",
+      "binary-search",
+      "prefix-sums"
+    ],
+    "patterns": [
+      "manacher",
+      "binary-search-on-answer",
+      "prefix-sums",
+      "kth-smallest"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a signboard painter with a price for every letter; searching on the answer over palindrome radii is the classic idea used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings II",
+      "position": 209
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has the word `s`. The second line has 26 integers `p_1, ..., p_26`. The third line has one integer `k`.",
+  "output_format": "Print one integer: the k-th price, or `-1`.",
+  "constraints": "- `1 ≤ length of s ≤ 5·10^4`\n- `s` has small letters only\n- `1 ≤ p_i ≤ 1000`\n- `1 ≤ k ≤ 10^10`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "k",
+      "type": "int64",
+      "min": 1,
+      "max": 10000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there are fewer than k mirror pieces, print -1.",
+    "ties": "Equal prices stay as separate entries in the list."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-too-far.cpp"
+      },
+      "expect": "WA",
+      "why": "Searches for the first price with more than k pieces below or equal, which is the next entry of the list."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-odd-pieces-only.cpp"
+      },
+      "expect": "WA",
+      "why": "Counts only centres on a letter while searching, so pieces of even length are missing from the list."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-distinct-prices.py"
+      },
+      "expect": "WA",
+      "why": "Sorts the set of prices, so equal prices are counted once."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-every-piece.py"
+      },
+      "expect": "TLE",
+      "why": "Looks at the pieces one by one while counting, which is over a billion steps on a word of one letter."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "abaa\n2 5 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n5\n",
+          "expected": "5\n",
+          "explanation": "The pieces are `a`, `b`, `a`, `a`, `aba` and `aa`, with prices 2, 5, 2, 2, 9 and 4. Sorted: 2, 2, 2, 4, 5, 9. The 5th is 5."
+        },
+        {
+          "input": "zz\n1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 7\n4\n",
+          "expected": "-1\n",
+          "explanation": "There are only 3 mirror pieces: `z`, `z` and `zz`. There is no 4th price."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "q\n1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 9 1 1 1 1 1 1 1 1 1\n1\n",
+          "note": "one letter, first price"
+        },
+        {
+          "input": "a\n3 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n2\n",
+          "note": "one letter, k too big"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "ab\n8 3 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n2\n",
+          "note": "two different letters, last entry"
+        },
+        {
+          "input": "bb\n1 6 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n3\n",
+          "note": "two equal letters, the even piece is last"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aaaab\n1 100 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n10\n",
+          "note": "a short costly piece beats a long cheap one"
+        },
+        {
+          "input": "abababab\n4 4 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n9\n",
+          "note": "many equal prices"
+        },
+        {
+          "input": "abbaabba\n2 3 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n11\n",
+          "note": "only even pieces give the middle entries"
+        },
+        {
+          "input": "abcabc\n1 2 3 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n10000000000\n",
+          "note": "k far above the number of pieces"
+        },
+        {
+          "input": "zazbzaz\n5 6 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1000\n9\n",
+          "note": "the largest price in the middle of the list"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aaaaaa\n1000 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n21\n",
+          "note": "the whole word is the most expensive piece"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "two",
+          "any"
+        ],
+        [
+          2,
+          3,
+          "two",
+          "any"
+        ],
+        [
+          3,
+          4,
+          "two",
+          "last"
+        ],
+        [
+          4,
+          5,
+          "two",
+          "over"
+        ],
+        [
+          5,
+          6,
+          "two",
+          "any"
+        ],
+        [
+          6,
+          7,
+          "two",
+          "mid"
+        ],
+        [
+          7,
+          8,
+          "two",
+          "any"
+        ],
+        [
+          8,
+          9,
+          "two",
+          "first"
+        ],
+        [
+          9,
+          10,
+          "two",
+          "any"
+        ],
+        [
+          10,
+          12,
+          "two",
+          "any"
+        ],
+        [
+          11,
+          14,
+          "two",
+          "last"
+        ],
+        [
+          12,
+          8,
+          "same",
+          "any"
+        ],
+        [
+          13,
+          11,
+          "same",
+          "mid"
+        ],
+        [
+          14,
+          9,
+          "period",
+          "any"
+        ],
+        [
+          15,
+          15,
+          "period",
+          "mid"
+        ],
+        [
+          16,
+          10,
+          "even",
+          "any"
+        ],
+        [
+          17,
+          14,
+          "even",
+          "mid"
+        ],
+        [
+          18,
+          9,
+          "dent",
+          "any"
+        ],
+        [
+          19,
+          13,
+          "dent",
+          "last"
+        ],
+        [
+          20,
+          20,
+          "random",
+          "any"
+        ],
+        [
+          21,
+          16,
+          "random",
+          "over"
+        ],
+        [
+          22,
+          25,
+          "two",
+          "huge"
+        ],
+        [
+          23,
+          30,
+          "period",
+          "any"
+        ],
+        [
+          24,
+          40,
+          "two",
+          "mid"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          "two",
+          "any"
+        ],
+        [
+          32,
+          50000,
+          "period",
+          "mid"
+        ],
+        [
+          33,
+          50000,
+          "random",
+          "any"
+        ],
+        [
+          34,
+          50000,
+          "even",
+          "mid"
+        ],
+        [
+          35,
+          50000,
+          "dent",
+          "mid"
+        ],
+        [
+          36,
+          40000,
+          "two",
+          "last"
+        ],
+        [
+          37,
+          50000,
+          "random",
+          "mid",
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "same",
+          "mid"
+        ],
+        [
+          42,
+          50000,
+          "same",
+          "last"
+        ],
+        [
+          43,
+          50000,
+          "same",
+          "over"
+        ],
+        [
+          44,
+          50000,
+          "dent",
+          "last"
+        ],
+        [
+          45,
+          50000,
+          "period",
+          "last"
+        ],
+        [
+          46,
+          50000,
+          "even",
+          "last"
+        ],
+        [
+          47,
+          49999,
+          "same",
+          "any"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The list can hold more than a billion prices. Instead of building it, ask: how many pieces cost at most X?",
+    "For one centre, a longer mirror piece costs more. So the pieces costing at most X are the short ones.",
+    "Binary search X. For each centre, binary search the prefix sums of prices for the last letter that still fits."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3)",
+      "space": "O(n^2)",
+      "summary": "Take every block, keep the ones that read the same both ways, sort their prices and pick the k-th."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n log S), S is the price of the whole word",
+      "space": "O(n)",
+      "summary": "Find the radius at every centre once. Binary search the answer X; at each centre count the pieces costing at most X with a binary search on the prefix sums."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "kth-cheapest-mirror-piece-to-r-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The search tries price limits and counts the mirror pieces within each. The smallest limit with 5 pieces is 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "low",
+          "high",
+          "mid",
+          "cheap",
+          "k",
+          "pre"
+        ],
+        "steps": {
+          "half": {
+            "caption": "Price limit {mid}: {cheap} pieces cost at most this, and we need {k}.",
+            "focus": {
+              "layer": "pre",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the smallest limit with at least 5 pieces."
+        },
+        "view": [
+          {
+            "id": "pre",
+            "layer": "array",
+            "label": "total price of the first letters",
+            "value": "pre"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "low",
+              "high",
+              "mid",
+              "cheap"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you find the k-th cheapest palindromic substring when there are billions of them?",
+    "back": "Binary search the price X. Each centre's palindromes grow in price, so count the ones up to X with a binary search on prefix sums. O(n log n log S)."
+  },
+  "related": [
+    "stretch-product-queries-mod",
+    "mirror-windows-on-painted-signboard"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "K-wan sabse sasta mirror piece",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me word `s` hai. Doosri line me 26 integers `p_1, ..., p_26` hain. Teesri line me ek integer `k` hai.",
+      "output_format": "Ek integer print karo: k-wan price, ya `-1`.",
+      "constraints": "- `1 ≤ length of s ≤ 5·10^4`\n- `s` has small letters only\n- `1 ≤ p_i ≤ 1000`\n- `1 ≤ k ≤ 10^10`",
+      "statement_rules": {
+        "output_when_empty": "Agar k se kam mirror pieces hain to -1 print karo.",
+        "ties": "Barabar prices list me alag alag entries rehte hain."
+      },
+      "hints": [
+        "List me billion se zyada prices ho sakte hain. Use banane ke bajaye poochho: kitne pieces ka price X tak hai?",
+        "Ek center ke liye lamba mirror piece zyada mehenga hota hai. To X tak price wale pieces chhote wale hi hain.",
+        "X par binary search karo. Har center ke liye prices ke prefix sums me binary search karke aakhri fit hone wala letter nikalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har block lo, dono taraf se same wale rakho, unke prices sort karo aur k-wan uthao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har center ka radius ek baar nikalo. Jawab X par binary search karo; har center par prefix sums me binary search se X tak wale pieces gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pieces `a`, `b`, `a`, `a`, `aba` aur `aa` hain, prices 2, 5, 2, 2, 9 aur 4. Sort karke: 2, 2, 2, 4, 5, 9. 5th wala 5 hai."
+            },
+            {
+              "explanation": "Sirf 3 mirror pieces hain: `z`, `z` aur `zz`. 4th price hai hi nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "kth-cheapest-mirror-piece-to-r-run",
+          "alt": "Pehla sample. Search price limits try karta hai aur har limit ke andar mirror pieces ginta hai. 5 pieces wala sabse chhota limit 5 hai.",
+          "data": {
+            "steps": {
+              "half": {
+                "caption": "Price limit {mid}: {cheap} pieces itne tak ke hain, aur chahiye {k}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse chhota limit jisme kam se kam 5 pieces hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Jab palindromic substrings billions me hon to k-wan sabse sasta kaise nikaaloge?",
+        "back": "Price X par binary search. Har center ke palindromes price me badhte hain, to prefix sums me binary search se X tak wale gino. O(n log n log S)."
+      }
+    }
+  }
+}

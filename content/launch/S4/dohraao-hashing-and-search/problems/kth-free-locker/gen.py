@@ -7,6 +7,8 @@
 #   uni   - n numbers uniform in 1..T (repeats happen when T is small)
 #   rep   - about n / 2 different numbers, each written 1 to 3 times, shuffled
 #   block - every number 1..T is taken (T <= n), the rest of the n entries repeat them
+#   edgeask - runs of taken numbers with gaps of 1 to 3 (within 1..T), and every k is the number of free
+#           lockers below some taken one, give or take 1 (catches an off-by-one in the binary search)
 #   top   - numbers uniform in T - 10n .. T, and every k in K - 10q .. K (the largest numbers)
 import random
 import sys
@@ -28,12 +30,23 @@ elif mode == "block":
     t = list(range(1, T + 1)) + [rng.randint(1, T) for _ in range(n - T)]
 elif mode == "top":
     t = [rng.randint(max(1, T - 10 * n), T) for _ in range(n)]
+elif mode == "edgeask":
+    taken, cur = [], 1
+    while len(taken) < max(1, (2 * n) // 3) and cur <= T:
+        taken.append(cur)
+        cur += 1 if rng.random() < 0.7 else rng.randint(2, 4)
+    t = (taken + [rng.choice(taken) for _ in range(n - len(taken))])[:n]
 else:
     raise SystemExit("unknown mode " + mode)
 rng.shuffle(t)
 
 if mode == "top":
     ks = [rng.randint(max(1, K - 10 * q), K) for _ in range(q)]
+elif mode == "edgeask":
+    ks = []
+    for _ in range(q):
+        i = rng.randrange(len(taken))
+        ks.append(max(1, min(K, taken[i] - 1 - i + rng.randint(-1, 1))))
 else:
     ks = [rng.randint(1, K) for _ in range(q)]
 

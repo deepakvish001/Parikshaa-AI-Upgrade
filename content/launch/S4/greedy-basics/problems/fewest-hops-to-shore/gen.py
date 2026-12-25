@@ -13,6 +13,8 @@
 #   motif  - "2 3 0 0" repeated, then a last stone: jumping as far as possible lands on a 0 (answer 2 per block)
 #   ties   - "2 1 1" repeated, then a last stone: 2 stones in reach have the same a[] (catches picking the first)
 #   exact  - pos, but the last value is adjusted so a layer ends exactly on the last stone often
+#   short  - pos, but no stone can hop past stone n - 1 (the last but one): the far bank is missed by
+#            exactly 1 stone (answer -1; catches a reach test that is off by 1)
 import random
 import sys
 
@@ -47,6 +49,10 @@ elif mode == "motif":
 elif mode == "ties":
     k = max(1, (n - 1) // 3)
     a = [2, 1, 1] * k + [rng.randint(0, 9)]
+elif mode == "short":
+    a = [rng.randint(1, maxv) for _ in range(n)]
+    for i in range(n - 1):
+        a[i] = min(a[i], max(0, n - 2 - i))
 else:
     raise SystemExit("unknown mode " + mode)
 

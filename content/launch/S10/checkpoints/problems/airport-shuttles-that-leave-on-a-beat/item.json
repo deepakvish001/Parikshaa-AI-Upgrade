@@ -1,0 +1,800 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "airport-shuttles-that-leave-on-a-beat",
+  "version": 1,
+  "title": "The hotel guest and the timed shuttles",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "graphs",
+      "shortest-paths"
+    ],
+    "patterns": [
+      "dijkstra",
+      "on-board-states",
+      "periodic-departures"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of shuttle routes in an airport city, with our own numbers and tests; adding a separate on-board state to a shortest path search is a classic modelling idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `r`. Then come the `r` routes, three lines each: first `p_j` and `k_j`, then the `k_j` stops, then the `k_j - 1` driving times `t_1, ..., t_{k_j-1}`.",
+  "output_format": "Print one integer: the earliest minute at stop `n`, or `-1`.",
+  "constraints": "- `2 ≤ n ≤ 5·10^4`\n- `1 ≤ r ≤ 2·10^4`\n- `2 ≤ k_j`, and the sum of all `k_j` is at most `6·10^4`\n- `1 ≤ p_j ≤ 10^9`, `1 ≤ t_i ≤ 10^4`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 50000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 60000
+    },
+    {
+      "name": "stop",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If stop n cannot be reached, print -1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-beat-at-every-stop.py"
+      },
+      "expect": "WA",
+      "why": "Lets shuttles leave every stop at multiples of the period and forgets the driving time before that stop."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shuttle-before-the-first.py"
+      },
+      "expect": "WA",
+      "why": "Allows a shuttle that would have left the first stop before minute 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-minutes.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the departure minute in a 32-bit integer, which overflows after many long waits."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ride-to-every-later-stop.py"
+      },
+      "expect": "TLE",
+      "why": "From a boarding stop it updates every later stop of the route, which is quadratic on a long route."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 2\n10 3\n1 2 4\n5 20\n7 3\n2 3 4\n2 2\n",
+          "expected": "11\n",
+          "explanation": "The guest leaves at 0 and is at stop 2 at minute 5. Staying reaches stop 4 at 25. Getting off and taking the second route at minute 7 reaches it at 11."
+        },
+        {
+          "input": "3 1\n5 2\n2 3\n4\n",
+          "expected": "-1\n",
+          "explanation": "No shuttle ever leaves stop 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n5 2\n1 2\n7\n",
+          "note": "one direct route"
+        },
+        {
+          "input": "2 1\n5 2\n2 1\n7\n",
+          "note": "the only route goes the wrong way"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n100 2\n1 2\n100\n100 2\n2 3\n1\n",
+          "note": "the shuttle of minute 0 is there when the guest arrives"
+        },
+        {
+          "input": "3 2\n100 2\n1 2\n101\n100 2\n2 3\n1\n",
+          "note": "one minute too late for the shuttle"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n9 2\n1 2\n1\n10 3\n1 2 3\n50 4\n",
+          "note": "must not use a shuttle from before minute 0"
+        },
+        {
+          "input": "4 1\n6 5\n2 1 3 1 4\n3 3 3 3\n",
+          "note": "a stop twice in one route"
+        },
+        {
+          "input": "4 3\n50 4\n1 2 3 4\n4 4 40\n3 2\n3 4\n2\n7 2\n2 4\n30\n",
+          "note": "get off early and catch a faster shuttle"
+        },
+        {
+          "input": "5 2\n1000 2\n1 2\n3\n1000 4\n3 2 4 5\n4 4 4\n",
+          "note": "the later boarding point is better"
+        },
+        {
+          "input": "3 3\n8 2\n1 2\n5\n11 2\n2 3\n4\n5 2\n2 3\n9\n",
+          "note": "two routes on the same road, different periods"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 5\n1000000000 2\n1 2\n1\n999999999 2\n2 3\n1\n999999998 2\n3 4\n1\n999999997 2\n4 5\n1\n999999996 2\n5 6\n1\n",
+          "note": "waits push the answer past 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          2,
+          "random",
+          6,
+          8,
+          4
+        ],
+        [
+          2,
+          4,
+          3,
+          "random",
+          9,
+          10,
+          5
+        ],
+        [
+          3,
+          5,
+          3,
+          "random",
+          12,
+          12,
+          6
+        ],
+        [
+          4,
+          6,
+          4,
+          "random",
+          14,
+          15,
+          8
+        ],
+        [
+          5,
+          7,
+          5,
+          "random",
+          20,
+          20,
+          9
+        ],
+        [
+          6,
+          8,
+          4,
+          "random",
+          24,
+          9,
+          20
+        ],
+        [
+          7,
+          5,
+          1,
+          "long",
+          7
+        ],
+        [
+          8,
+          7,
+          3,
+          "long",
+          12
+        ],
+        [
+          9,
+          6,
+          5,
+          "chain",
+          10
+        ],
+        [
+          10,
+          8,
+          7,
+          "chain",
+          14
+        ],
+        [
+          11,
+          5,
+          2,
+          "loop",
+          14
+        ],
+        [
+          12,
+          7,
+          4,
+          "loop",
+          20
+        ],
+        [
+          13,
+          6,
+          6,
+          "hub",
+          18
+        ],
+        [
+          14,
+          9,
+          8,
+          "hub",
+          24
+        ],
+        [
+          15,
+          4,
+          3,
+          "nothing",
+          9
+        ],
+        [
+          16,
+          8,
+          5,
+          "slow",
+          15
+        ],
+        [
+          17,
+          10,
+          6,
+          "slow",
+          20
+        ],
+        [
+          18,
+          10,
+          8,
+          "random",
+          30,
+          40,
+          3
+        ],
+        [
+          19,
+          3,
+          6,
+          "random",
+          18,
+          30,
+          30
+        ],
+        [
+          20,
+          12,
+          10,
+          "random",
+          30,
+          50,
+          10
+        ],
+        [
+          21,
+          9,
+          3,
+          "random",
+          30,
+          6,
+          10
+        ],
+        [
+          22,
+          15,
+          12,
+          "random",
+          40,
+          25,
+          6
+        ],
+        [
+          23,
+          2,
+          2,
+          "random",
+          8,
+          10,
+          10
+        ],
+        [
+          24,
+          6,
+          2,
+          "loop",
+          30
+        ],
+        [
+          25,
+          11,
+          5,
+          "long",
+          18
+        ],
+        [
+          26,
+          8,
+          9,
+          "slow",
+          30
+        ],
+        [
+          27,
+          20,
+          15,
+          "random",
+          60,
+          40,
+          9
+        ],
+        [
+          28,
+          13,
+          4,
+          "random",
+          40,
+          12,
+          12
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          20000,
+          "random",
+          60000,
+          1000,
+          10000
+        ],
+        [
+          42,
+          5000,
+          2000,
+          "random",
+          60000,
+          100,
+          100
+        ],
+        [
+          43,
+          50000,
+          20000,
+          "slow",
+          60000
+        ],
+        [
+          44,
+          1000,
+          500,
+          "random",
+          60000,
+          1000000000,
+          10000
+        ],
+        [
+          45,
+          50000,
+          3000,
+          "random",
+          60000,
+          50,
+          10
+        ],
+        [
+          46,
+          30000,
+          10000,
+          "hub",
+          60000
+        ],
+        [
+          47,
+          10000,
+          5000,
+          "nothing",
+          60000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          50000,
+          1,
+          "long",
+          60000
+        ],
+        [
+          52,
+          20000,
+          2,
+          "loop",
+          60000
+        ],
+        [
+          53,
+          20001,
+          20000,
+          "chain",
+          40000
+        ],
+        [
+          54,
+          50000,
+          5000,
+          "long",
+          60000
+        ],
+        [
+          55,
+          2,
+          2,
+          "loop",
+          60000
+        ],
+        [
+          56,
+          20000,
+          20000,
+          "hub",
+          60000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Reaching a stop earlier is never worse, because you can simply wait there. Which search settles stops in time order?",
+    "A route's i-th stop is visited by a shuttle at minutes `o + m·p`, where `o` is the driving time before it. Sitting in a shuttle is different from standing at a stop.",
+    "Make one node for each stop and one for \"on board at position i of a route\". On board you only move to the next position or get off."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · L)",
+      "space": "O(n + L)",
+      "summary": "Walk along every route again and again, carrying the best time of being on board, until no stop gets any earlier."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + L) log(n + L))",
+      "space": "O(n + L)",
+      "summary": "Dijkstra over stops and on-board positions: boarding waits for the next shuttle, riding one more leg costs only its driving time."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "airport-shuttles-that-leave-on-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The search settles stops and on-board places in time order and reaches stop 4 at minute 11.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "node",
+          "now",
+          "n",
+          "dist"
+        ],
+        "steps": {
+          "pop": {
+            "caption": "Node {node} is settled at minute {now}: stops are 1 to {n}, the rest are on-board places.",
+            "focus": {
+              "layer": "dist",
+              "at": "node"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the change at stop 2 beats staying on the first shuttle."
+        },
+        "view": [
+          {
+            "id": "dist",
+            "layer": "array",
+            "label": "best minute: stops first, then on-board places",
+            "value": "dist"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "node",
+              "now"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Shuttles leave on a fixed beat and you may change at any stop. How do you find the earliest arrival without trying all (board, leave) pairs?",
+    "back": "Dijkstra with two kinds of nodes: stops, and on-board positions. Boarding pays the wait for o + m·p, riding pays one leg, leaving is free."
+  },
+  "related": [
+    "apple-tempo-charges-on-way-down",
+    "each-health-post-nearest-other-post",
+    "handcart-wheel-turns-only-to-right",
+    "helicopter-fittings-between-mountain-villages"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hotel guest aur time wale shuttles",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `r` hain. Phir `r` routes aati hain, har ek ki teen lines: pehle `p_j` aur `k_j`, phir `k_j` stops, phir `k_j - 1` driving times `t_1, ..., t_{k_j-1}`.",
+      "output_format": "Ek integer print karo: stop `n` par sabse pehla minute, ya `-1`.",
+      "constraints": "- `2 ≤ n ≤ 5·10^4`\n- `1 ≤ r ≤ 2·10^4`\n- `2 ≤ k_j`, and the sum of all `k_j` is at most `6·10^4`\n- `1 ≤ p_j ≤ 10^9`, `1 ≤ t_i ≤ 10^4`",
+      "statement_rules": {
+        "output_when_empty": "Agar stop n tak pahunch hi nahi sakte, to -1 print karo."
+      },
+      "hints": [
+        "Stop par jaldi pahunchna kabhi bura nahi, kyunki wahan wait kar sakte ho. Kaunsi search stops ko time ke kram me pakka karti hai?",
+        "Route ke i-we stop par shuttle `o + m·p` minutes par aata hai, jahan `o` usse pehle ka driving time hai. Shuttle me baitha hona stop par khade hone se alag hai.",
+        "Har stop ka ek node banao aur har \"route ki position i par on board\" ka ek node. On board se sirf agli position par jao ya utro."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har route par baar-baar chalo, on board rehne ka best time saath lekar, jab tak kisi stop ka time behtar na ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Stops aur on-board positions par Dijkstra: chadhne me agle shuttle ka wait, ek aur leg baithne me sirf driving time."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Guest 0 par nikalta hai aur minute 5 par stop 2 par hota hai. Baithe rahe to stop 4 par 25 baje. Utar kar minute 7 wali doosri route lene par 11 baje."
+            },
+            {
+              "explanation": "Stop 1 se koi shuttle kabhi nahi nikalta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "airport-shuttles-that-leave-on-run",
+          "alt": "Pehla sample. Search stops aur on-board jagahon ko time ke kram me pakka karti hai aur stop 4 par minute 11 me pahunchti hai.",
+          "data": {
+            "steps": {
+              "pop": {
+                "caption": "Node {node} minute {now} par pakka hua: 1 se {n} tak stops hain, baaki on-board jagah."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: stop 2 par badalna pehle shuttle me baithe rehne se behtar hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Shuttles tay beat par nikalte hain aur kisi bhi stop par badal sakte ho. Har (chadho, utro) jodi try kiye bina sabse jaldi kaise pahuncho?",
+        "back": "Do tarah ke nodes par Dijkstra: stops aur on-board positions. Chadhne me o + m·p tak wait, ek leg ka driving time, utarna free."
+      }
+    }
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-hostel-two-blocks",
+  "version": 1,
+  "title": "Hostel: water off in two blocks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "filtering"
+    ],
+    "patterns": [
+      "where-or-in"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Filtering and NULL",
+      "position": 3
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The water will be off in **block B and block D** of a hostel tomorrow. The warden wants to tell the students who live there.\n\n**Table** `students`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `student_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | |\n| `block` | TEXT, not null | One capital letter |\n\n**Task:** return `name` and `block` of every student in block `'B'` or block `'D'`, in any order. Two students with the same name in the same block give two rows.",
+  "schema_sql": "CREATE TABLE students (\n  student_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  block TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO students VALUES (1, 'Asha', 'A'), (2, 'Binod', 'B'), (3, 'Charu', 'D'), (4, 'Dev', 'A');",
+      "expected": "Binod\tB\nCharu\tD\n",
+      "explanation": "Binod is in block B and Charu is in block D. Asha and Dev are in block A."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "neighbour-blocks",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO students VALUES (1, 'Esha', 'C'), (2, 'Farid', 'B'), (3, 'Gopal', 'E'), (4, 'Hina', 'D'), (5, 'Ira', 'A'), (6, 'Jay', 'C');"
+    },
+    {
+      "id": "same-names",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO students VALUES (1, 'Neha', 'B'), (2, 'Neha', 'B'), (3, 'Neha', 'D'), (4, 'Omar', 'D'), (5, 'Omar', 'C');"
+    },
+    {
+      "id": "nobody-affected",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO students VALUES (1, 'Kiran', 'A'), (2, 'Lata', 'C'), (3, 'Mohan', 'E');"
+    },
+    {
+      "id": "one-block-only",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO students VALUES (1, 'Pooja', 'D'), (2, 'Qadir', 'D'), (3, 'Ravi', 'D');"
+    },
+    {
+      "id": "many-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 250"
+      }
+    },
+    {
+      "id": "many-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "29 700"
+      }
+    }
+  ],
+  "order_matters": false,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-in.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-not-a.sql"
+      },
+      "why": "Leaving out block A is not the same as choosing B and D: blocks C and E come in too."
+    },
+    {
+      "src": {
+        "$file": "wrong-between.sql"
+      },
+      "why": "BETWEEN takes the whole range, so block C is included."
+    },
+    {
+      "src": {
+        "$file": "wrong-distinct.sql"
+      },
+      "why": "Two students with the same name and block become one row."
+    }
+  ],
+  "starter": "-- name and block of students in block B or D.\nSELECT name, block\nFROM students;",
+  "hints": [
+    "Which clause keeps only some rows?",
+    "One row has one block. Can it be B and D at the same time, or is it one or the other?",
+    "Use `WHERE block IN ('B', 'D')`."
+  ],
+  "approaches": [
+    {
+      "name": "OR or IN",
+      "summary": "Keep a row when its block is B or D; IN lists both values in one place."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel: do blocks me paani band",
+      "stem": "Kal hostel ke **block B aur block D** me paani band rahega. Warden wahan rehne wale students ko batana chahta hai.\n\n**Table** `students`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `student_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | |\n| `block` | TEXT, not null | Ek capital letter |\n\n**Kaam:** block `'B'` ya block `'D'` ke har student ka `name` aur `block` lautao, kisi bhi order me. Ek hi block me same naam wale do students ki do rows aayengi.",
+      "hints": [
+        "Sirf kuch rows kaunsa clause rakhta hai?",
+        "Ek row ka ek hi block hota hai. Kya wo ek saath B aur D ho sakta hai, ya dono me se ek?",
+        "`WHERE block IN ('B', 'D')` lagao."
+      ],
+      "approaches": [
+        {
+          "name": "OR or IN",
+          "summary": "Row tab rakho jab uska block B ya D ho; IN dono values ek jagah likhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

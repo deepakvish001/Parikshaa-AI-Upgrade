@@ -3,11 +3,11 @@
 Owner (25 Dec 2026): someone who does all of it, in order, is excellent at SQL. Today there are 8 published problems (the starter
 pack `sql-starter`), so everything below is new. Problems now; lessons later. Top-notch problems, hard datasets.
 
-**Where.** Branch from `claude/content-cp`. Write to `content/launch/SQL/<chapter>/problems/<slug>/`, one bundle with its own
-`manifest.json` (copy the shape of `content/launch/S8/manifest.json`; `bundle_id: sql-v1`, one track: slug `sql`, title "SQL, from
-zero to the top", the modules below in order, English and Hinglish titles). Touch nothing else in the repository but
-`docs/content/curriculum/sql.json`, which you write first: modules, chapters (slug, English and Hinglish title, 3 to 5
-objectives, prerequisites) and problem counts per level.
+**Where.** `content/launch/SQL/<chapter>/problems/<slug>/` (`item.json` with `$file` for the longer texts: `reference.sql`, `alt-*.sql`,
+`wrong-*.sql`, `gen.py`, `editorial.md`, `editorial.hg.md`). The curriculum (`docs/content/curriculum/sql.json`: modules, chapters, objectives, problems
+per level) and the bundle's manifest are there: change neither. Four sessions work at once, each on its own branch and
+modules (first message). `placement`: track `sql`, `module` the module's English title, `position` = the chapter's index in its module (from 0) x 100
++ n (from 1, easiest first). `tier: public`, slugs start with `sql-`.
 
 **The plan: 220 problems.** Position in a module: chapter index x 100 + n, easiest first.
 
@@ -33,10 +33,12 @@ seeded `gen`. **Wrong queries:** 3 at L0 to L2, 4 at L3 and L4: the ones people 
 right table in WHERE, COUNT(*) for COUNT(col), RANK for DENSE_RANK, NOT IN with NULL, a join that multiplies rows, no
 tie-break, default window frame). Each must pass the sample and fail a hidden dataset.
 
-**How to work: fast and cheap.** You only coordinate. One subagent per 9 to 11 problems, four at a time, told its module, levels, story
+**How to work: fast and cheap.** You only coordinate. One subagent (your own model) per 5 problems, four at a time, told its module, levels, story
 world and the stories already used. It plans all problems first (idea, trap, tables), writes, then validates all its items
 together: `npm ci && npm run build` once, then `node scripts/content-validate.mjs --unsafe-local <item.json ...>` until every item says PASS.
+Every command stays under 4 minutes: after a wait of 5 minutes a subagent's whole context is paid again.
 Never print whole files or logs. Commit and push after each chapter. At the end: `node scripts/content-launch-dupes.mjs` and the whole
-bundle with `--no-run`; then one draft pull request into `claude/content-cp`. Never use an API key from the environment; nothing goes to
+bundle with `--no-run`; then message the
+coordinator (`send_message` to the session that created you) in at most 5 lines: counts per level and what you trust least. No pull request. Never use an API key from the environment; nothing goes to
 staging: the coordinating session imports it. Look at the newest `rate_limit_event` of your session before each round and
-stop starting work at `seven_day` 0.90, with everything pushed.
+stop starting work at `seven_day` 0.88, with everything pushed.

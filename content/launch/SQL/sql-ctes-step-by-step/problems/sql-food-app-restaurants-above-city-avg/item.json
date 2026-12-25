@@ -1,0 +1,206 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-food-app-restaurants-above-city-avg",
+  "version": 1,
+  "title": "Food app: restaurants that out-bill their city",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "cte",
+      "aggregation",
+      "joins"
+    ],
+    "patterns": [
+      "named-steps",
+      "group-vs-overall"
+    ],
+    "extra": [
+      "average-of-averages"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "CTEs and recursion",
+      "position": 1
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A food delivery app wants to reward restaurants whose customers spend more per order than is usual in their own city.\n\n**Table** `restaurants`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `restaurant_id` | INTEGER, primary key | |\n| `name` | TEXT, not null, unique | |\n| `city` | TEXT, not null | |\n\n**Table** `orders`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `order_id` | INTEGER, primary key | |\n| `restaurant_id` | INTEGER, not null | Refers to `restaurants` |\n| `amount` | INTEGER | Rupees. NULL means the bill has not reached us |\n| `status` | TEXT, not null | `'delivered'` or `'cancelled'` |\n\nOnly **billed orders** count: `status` is `'delivered'` and `amount` is not NULL (an amount of 0 counts).\n\n- A restaurant's average is the average `amount` of its billed orders.\n- A city's average is the average `amount` of **all billed orders in that city**, taken order by order. It is not the average of the restaurant averages.\n\n**Task:** list the restaurants whose average is **strictly greater** than their city's average. A restaurant with no billed order is not listed. Return `city`, `restaurant` (its name), `avg_order` and `city_avg`, both rounded to 2 decimals. Compare the unrounded values. Sort by `city`, then `restaurant`. If nothing qualifies, return no rows.",
+  "schema_sql": "CREATE TABLE restaurants (\n  restaurant_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE,\n  city TEXT NOT NULL\n);\nCREATE TABLE orders (\n  order_id INTEGER PRIMARY KEY,\n  restaurant_id INTEGER NOT NULL REFERENCES restaurants(restaurant_id),\n  amount INTEGER,\n  status TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO restaurants VALUES (1,'Biryani Junction','Pune'), (2,'Dosa Point','Pune'), (3,'Momo Hut','Pune'); INSERT INTO orders VALUES (1,1,400,'delivered'), (2,1,500,'delivered'), (3,2,150,'delivered'), (4,2,250,'delivered'), (5,3,300,'delivered'), (6,3,200,'delivered'), (7,3,NULL,'cancelled');",
+      "expected": "Pune\tBiryani Junction\t450.0\t300.0\n",
+      "explanation": "Pune has 6 delivered orders worth 1800, so the city average is 300. Biryani Junction averages 450 and is above it. Dosa Point averages 200 and Momo Hut 250, so both are left out. The cancelled order is ignored."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO restaurants VALUES (1,'Chaat Corner','Indore'), (2,'Poha House','Indore'), (3,'Idli Express','Mysuru'), (4,'Kebab Lane','Mysuru'); INSERT INTO orders VALUES (1,1,120,'delivered'), (2,2,180,'delivered'), (3,3,90,'delivered'), (4,4,310,'delivered');",
+      "expected": "Indore\tPoha House\t180.0\t150.0\nMysuru\tKebab Lane\t310.0\t200.0\n",
+      "explanation": "Each city is compared with its own average: 150 in Indore and 200 in Mysuru. Poha House (180) is listed even though it is below the Mysuru average."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unbilled",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO restaurants VALUES (1,'Amber','Jaipur'), (2,'Basil','Jaipur'), (3,'Clove','Jaipur'); INSERT INTO orders VALUES (1,1,NULL,'delivered'), (2,1,300,'delivered'), (3,2,200,'delivered'), (4,2,220,'delivered'), (5,3,NULL,'delivered'), (6,3,NULL,'delivered');"
+    },
+    {
+      "id": "exactly-average",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO restaurants VALUES (1,'Amber','Jaipur'), (2,'Basil','Jaipur'), (3,'Clove','Jaipur'); INSERT INTO orders VALUES (1,1,200,'delivered'), (2,1,200,'delivered'), (3,2,100,'delivered'), (4,3,300,'delivered');"
+    },
+    {
+      "id": "repeat-bills",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO restaurants VALUES (1,'Amber','Jaipur'), (2,'Basil','Jaipur'), (3,'Clove','Jaipur'); INSERT INTO orders VALUES (1,1,500,'delivered'), (2,1,500,'delivered'), (3,1,500,'delivered'), (4,1,500,'delivered'), (5,1,500,'delivered'), (6,2,450,'delivered'), (7,3,100,'delivered'), (8,3,100,'delivered');"
+    },
+    {
+      "id": "lone-restaurant",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO restaurants VALUES (1,'Amber','Jaipur'); INSERT INTO orders VALUES (1,1,100,'delivered'), (2,1,900,'delivered');"
+    },
+    {
+      "id": "busy-cheap",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO restaurants VALUES (1,'Amber','Jaipur'), (2,'Basil','Jaipur'), (3,'Clove','Jaipur'); INSERT INTO orders VALUES (1,1,100,'delivered'), (2,1,100,'delivered'), (3,1,100,'delivered'), (4,1,100,'delivered'), (5,1,100,'delivered'), (6,1,100,'delivered'), (7,1,100,'delivered'), (8,1,100,'delivered'), (9,2,300,'delivered'), (10,3,500,'delivered');"
+    },
+    {
+      "id": "big-cancellations",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO restaurants VALUES (1,'Amber','Jaipur'), (2,'Basil','Jaipur'), (3,'Clove','Jaipur'); INSERT INTO orders VALUES (1,1,400,'delivered'), (2,2,200,'delivered'), (3,3,300,'delivered'), (4,3,5000,'cancelled'), (5,1,10,'cancelled');"
+    },
+    {
+      "id": "quiet-places",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO restaurants VALUES (1,'Amber','Jaipur'), (2,'Basil','Jaipur'), (3,'Clove','Kochi'), (4,'Dill','Kochi'); INSERT INTO orders VALUES (1,1,0,'delivered'), (2,1,101,'delivered'), (3,1,102,'delivered'), (4,3,800,'cancelled');"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "29"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-window-totals.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-average-of-averages.sql"
+      },
+      "why": "Takes the city average as the average of restaurant averages, so a tiny restaurant weighs as much as a busy one."
+    },
+    {
+      "src": {
+        "$file": "wrong-city-counts-cancelled.sql"
+      },
+      "why": "The city step reads the raw orders and forgets the delivered filter."
+    },
+    {
+      "src": {
+        "$file": "wrong-at-least.sql"
+      },
+      "why": "Uses >= and lists a restaurant that only equals the city average."
+    }
+  ],
+  "starter": "-- city, restaurant, avg_order, city_avg. Sorted by city, restaurant.\nSELECT city, name AS restaurant\nFROM restaurants\nORDER BY city, name;",
+  "hints": [
+    "You need two different averages from the same set of billed orders: one per restaurant and one per city.",
+    "Make a first CTE that holds the billed orders with city and name. Then build one step grouped by restaurant and another grouped by city, both reading from it.",
+    "Join the two steps on `city` and keep rows where the restaurant average is greater. Take the city average from the orders, not from the restaurant step."
+  ],
+  "approaches": [
+    {
+      "name": "Three named steps",
+      "summary": "A step of billed orders, then one average per restaurant and one per city from that same step, joined on the city."
+    },
+    {
+      "name": "Totals with a window",
+      "summary": "Sum and count per restaurant, add city totals with a window function, and compare by cross-multiplying whole numbers."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Food app: city se mehenge order wale restaurants",
+      "stem": "Ek food delivery app un restaurants ko reward dena chahta hai jahan customers ek order par apne city ke usual se zyada kharch karte hain.\n\n**Table** `restaurants`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `restaurant_id` | INTEGER, primary key | |\n| `name` | TEXT, not null, unique | |\n| `city` | TEXT, not null | |\n\n**Table** `orders`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `order_id` | INTEGER, primary key | |\n| `restaurant_id` | INTEGER, not null | `restaurants` ko refer karta hai |\n| `amount` | INTEGER | Rupaye. NULL matlab bill abhi humare paas nahi aaya |\n| `status` | TEXT, not null | `'delivered'` ya `'cancelled'` |\n\nSirf **billed orders** gine jaate hain: `status` `'delivered'` ho aur `amount` NULL na ho (amount 0 bhi ginti me aata hai).\n\n- Restaurant ka average uske billed orders ke `amount` ka average hai.\n- City ka average **us city ke saare billed orders** ke `amount` ka average hai, order by order. Ye restaurant averages ka average nahi hai.\n\n**Task:** wo restaurants list karo jinka average apne city ke average se **strictly zyada** hai. Jiska koi billed order nahi wo list me nahi aata. `city`, `restaurant` (uska name), `avg_order` aur `city_avg` return karo, dono 2 decimals tak round. Comparison bina round kiye values par karo. `city`, phir `restaurant` se sort karo. Koi qualify na kare to koi row return mat karo.",
+      "hints": [
+        "Billed orders ke ek hi set se do alag average chahiye: ek har restaurant ka aur ek har city ka.",
+        "Pehla CTE billed orders ka banao, city aur name ke saath. Phir ek step restaurant par group karo aur doosra city par, dono usi se padhein.",
+        "Dono steps ko `city` par join karo aur wo rows rakho jahan restaurant ka average bada hai. City ka average orders se lo, restaurant wale step se nahi."
+      ],
+      "approaches": [
+        {
+          "name": "Three named steps",
+          "summary": "Billed orders ka ek step, phir usi se har restaurant aur har city ka average, aur city par join."
+        },
+        {
+          "name": "Totals with a window",
+          "summary": "Har restaurant ka sum aur count, window function se city ke totals, aur poore numbers ko cross-multiply karke comparison."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

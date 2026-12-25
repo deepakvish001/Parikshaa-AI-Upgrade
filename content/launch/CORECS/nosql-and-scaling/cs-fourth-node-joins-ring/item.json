@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-fourth-node-joins-ring",
+  "version": 1,
+  "title": "A new node joins the hash ring",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-dbms",
+  "topic": "nosql-and-scaling",
+  "tags": {
+    "topics": [
+      "nosql-and-scaling"
+    ],
+    "patterns": [
+      "sharding",
+      "consistent-hashing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A hash ring has positions 0 to 99, and a key belongs to the first node at or clockwise after its position, wrapping from 99 to 0. Nodes are at A = 10, B = 40 and C = 70, with one position each. Keys are at 5, 12, 18, 25, 33, 39, 44, 52, 58, 63, 69, 75, 88 and 95. Node D joins at position 60. Which keys move?",
+  "options": [
+    "Three keys, all taken from B",
+    "Five keys, all taken from C",
+    "Three keys, all taken from C",
+    "Two keys from B and two from C"
+  ],
+  "correct": 2,
+  "explanation": "Before D joins, C owns positions 41 to 70: keys 44, 52, 58, 63 and 69. D at 60 now comes first, clockwise, for positions 41 to 60. So keys 44, 52 and 58 move from C to D. Keys 63 and 69 stay on C, and A and B are untouched. That is the point of consistent hashing: a new node takes keys only from its clockwise successor.\n\nTaking them from B reverses the direction: B owns positions up to 40. Moving five would leave C with nothing between 41 and 70. An even reshuffle across nodes does not happen on a ring; better balance comes from giving each node many virtual positions.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "took the keys from the node before D instead of after it"
+    },
+    {
+      "option": 1,
+      "mistake": "moved all of C's keys instead of only those up to 60"
+    },
+    {
+      "option": 3,
+      "mistake": "rebalanced every node to share the load evenly"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json\nkeys = [5, 12, 18, 25, 33, 39, 44, 52, 58, 63, 69, 75, 88, 95]\ndef owner(k, nodes):\n    for step in range(100):\n        for name, pos in nodes.items():\n            if pos == (k + step) % 100:\n                return name\nbefore = {\"A\": 10, \"B\": 40, \"C\": 70}\nafter = dict(before, D=60)\nmoved = [(owner(k, before), owner(k, after)) for k in keys if owner(k, before) != owner(k, after)]\nassert all(new == \"D\" for _, new in moved)\nsources = {old for old, _ in moved}\nassert len(sources) == 1\nwords = {2: \"Two\", 3: \"Three\", 5: \"Five\"}\nprint(json.dumps({\"answer\": f\"{words[len(moved)]} keys, all taken from {sources.pop()}\"}))\n",
+  "revision_card": {
+    "front": "Consistent hashing: a new node takes keys from whom?",
+    "back": "Only from the next node clockwise."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Hash ring me naya node",
+      "stem": "Ek hash ring me positions 0 se 99 hain, aur key us pehle node ki hai jo uski position par ya clockwise aage ho, 99 ke baad 0. Nodes A = 10, B = 40, C = 70 par hain, har ek ki ek position. Keys 5, 12, 18, 25, 33, 39, 44, 52, 58, 63, 69, 75, 88 aur 95 par hain. Node D position 60 par judta hai. Kaunsi keys hilti hain?",
+      "options": [
+        "Teen keys, sab B se",
+        "Paanch keys, sab C se",
+        "Teen keys, sab C se",
+        "B se do aur C se do keys"
+      ],
+      "explanation": "D ke judne se pehle C ke paas positions 41 se 70 hain: keys 44, 52, 58, 63 aur 69. Ab positions 41 se 60 ke liye clockwise pehla node D (60) hai. To keys 44, 52 aur 58 C se D par jaati hain. 63 aur 69 C par rehti hain, A aur B ko kuch nahi hota. Yahi consistent hashing ka faayda hai: naya node sirf apne clockwise agle node se keys leta hai.\n\nB se lena disha ulti kar deta hai: B ke paas 40 tak ki positions hain. Paanch hilane par 41 se 70 ke beech C ke paas kuch nahi bachta. Ring me sab nodes ke beech barabar baant dobara nahi hoti; behtar balance har node ko kai virtual positions dene se aata hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "D ke baad wale ki jagah pehle wale node se keys le li"
+        },
+        {
+          "option": 1,
+          "mistake": "60 tak ki keys ki jagah C ki saari keys hila di"
+        },
+        {
+          "option": 3,
+          "mistake": "load barabar karne ke liye har node se keys li"
+        }
+      ],
+      "revision_card": {
+        "front": "Consistent hashing: naya node keys kisse leta hai?",
+        "back": "Sirf clockwise agle node se."
+      }
+    }
+  }
+}

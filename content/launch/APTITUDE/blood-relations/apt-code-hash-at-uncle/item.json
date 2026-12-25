@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "apt-code-hash-at-uncle",
+  "version": 1,
+  "title": "Reading the code M # K @ T",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "aptitude-logical",
+  "topic": "blood-relations",
+  "tags": {
+    "topics": [
+      "blood-relations"
+    ],
+    "patterns": [
+      "coded-relations"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "In a code, `P # Q` means P is the brother of Q, and `P @ Q` means P is the mother of Q. There are no half-siblings. In `M # K @ T`, what is M to T?",
+  "options": [
+    "Paternal uncle",
+    "Maternal uncle",
+    "Elder brother",
+    "Grandfather"
+  ],
+  "correct": 1,
+  "explanation": "### Understand\nThe expression has two links that share K. Read them one pair at a time.\n\n### Plan\nTranslate each sign into words, then join the two sentences at K.\n\n### Solve\n1. `M # K`: M is the brother of K.\n2. `K @ T`: K is the mother of T.\n3. M is the brother of T's mother: T's **maternal uncle**.\n\n### Check\n\"Paternal uncle\" needs M to be the brother of T's father, but K is the mother. \"Elder brother\" would need M and T to have the same parents. \"Grandfather\" would need M to be the father of K, not K's brother.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "missed that K is T's mother, so the link is on the mother's side"
+    },
+    {
+      "option": 2,
+      "mistake": "put M in T's own generation"
+    },
+    {
+      "option": 3,
+      "mistake": "counted the brother link as one generation up"
+    }
+  ],
+  "time_target_sec": 45,
+  "solver": "import json\nfrom itertools import product\ndef parents(p, n): return [q for q in p[n] if q]\ndef sib(p, a, b): return a != b and p[a] != (None, None) and p[a] == p[b]\ndef worlds(gen, known, couples=()):\n    # every gender and parent choice; couples are husband and wife, no half-siblings\n    free = [n for n in gen if n not in known]\n    wed = {a: b for a, b in couples} | {b: a for a, b in couples}\n    for g in product(\"MF\", repeat=len(free)):\n        s = dict(known, **dict(zip(free, g)))\n        if any(s[a] == s[b] for a, b in couples): continue\n        opts = []\n        for n in gen:\n            up = [m for m in gen if gen[m] == gen[n] - 1]\n            o = [(None, None)]\n            for f in [None] + [m for m in up if s[m] == \"M\"]:\n                for m in [None] + [m for m in up if s[m] == \"F\"]:\n                    if (f or m) and not (f in wed and wed[f] != m) and not (m in wed and wed[m] != f): o.append((f, m))\n            opts.append(o)\n        for c in product(*opts):\n            p = dict(zip(gen, c))\n            if any(p[a] != p[b] and any(x and x == y for x, y in zip(p[a], p[b])) for a in gen for b in gen): continue\n            if any(sib(p, a, b) for a, b in couples): continue\n            if any(p[n][0] and p[n][1] and sib(p, p[n][0], p[n][1]) for n in gen): continue\n            yield s, p\ndef rel(s, p, couples, x, y):\n    # what x is to y\n    wed = {a: b for a, b in couples} | {b: a for a, b in couples}\n    w = lambda a, b: a if s[x] == \"M\" else b\n    if x in parents(p, y): return w(\"father\", \"mother\")\n    if y in parents(p, x): return w(\"son\", \"daughter\")\n    if sib(p, x, y): return w(\"brother\", \"sister\")\n    if wed.get(y) == x: return w(\"husband\", \"wife\")\n    for q in parents(p, y):\n        side = \"paternal \" if s[q] == \"M\" else \"maternal \"\n        if x in parents(p, q): return side + w(\"grandfather\", \"grandmother\")\n        if sib(p, x, q): return side + w(\"uncle\", \"aunt\")\n    if any(sib(p, q, y) for q in parents(p, x)): return w(\"nephew\", \"niece\")\n    if (y in wed and sib(p, x, wed[y])) or (x in wed and sib(p, wed[x], y)): return w(\"brother-in-law\", \"sister-in-law\")\n    return \"none\"\ndef chain(expr, ops):\n    t = expr.split()\n    names, signs = t[0::2], t[1::2]\n    step = {\"father\": 1, \"mother\": 1, \"brother\": 0, \"sister\": 0, \"wife\": 0, \"daughter\": -1}\n    gen, known, couples, links = {names[0]: 0}, {}, [], []\n    for a, o, b in zip(names, signs, names[1:]):\n        r = ops[o]\n        gen[b] = gen[a] + step[r]\n        known[a] = \"M\" if r in (\"father\", \"brother\") else \"F\"\n        if r == \"wife\": couples.append((a, b))\n        links.append((a, r, b))\n    for a, r, b in links:\n        if r in (\"brother\", \"sister\"): gen[\"parent%d\" % gen[a]] = gen[a] - 1\n    for s, p in worlds(gen, known, couples):\n        ok = True\n        for a, r, b in links:\n            if r in (\"father\", \"mother\"): ok = ok and a in parents(p, b)\n            elif r in (\"brother\", \"sister\"): ok = ok and sib(p, a, b)\n            elif r == \"daughter\": ok = ok and b in parents(p, a)\n        if ok: yield s, p, couples\nout = {rel(s, p, c, \"M\", \"T\") for s, p, c in chain(\"M # K @ T\", {\"#\": \"brother\", \"@\": \"mother\"})}\nassert out == {\"maternal uncle\"}, out\nprint(json.dumps({\"answer\": \"Maternal uncle\"}))\n",
+  "revision_card": {
+    "front": "The mother's brother is which uncle?",
+    "back": "A maternal uncle. The father's brother is a paternal uncle."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Code M # K @ T ko padhna",
+      "stem": "Ek code me `P # Q` ka matlab hai P, Q ka bhai hai, aur `P @ Q` ka matlab hai P, Q ki maa hai. Koi half-sibling nahi hai. `M # K @ T` me M, T ka kya lagta hai?",
+      "options": [
+        "Paternal uncle",
+        "Maternal uncle",
+        "Elder brother",
+        "Grandfather"
+      ],
+      "explanation": "### Samjho\nExpression me do kadiyan hain jinme K common hai. Ek baar me ek jodi padho.\n\n### Plan\nHar sign ko shabdon me badlo, phir dono vaakya K par jodo.\n\n### Hal\n1. `M # K`: M, K ka bhai hai.\n2. `K @ T`: K, T ki maa hai.\n3. M, T ki maa ka bhai hai: T ka **mama (maternal uncle)**.\n\n### Jaancho\n\"Paternal uncle\" ke liye M ko T ke pita ka bhai hona padta, par K maa hai. \"Elder brother\" ke liye M aur T ke maa-baap ek hone chahiye. \"Grandfather\" ke liye M ko K ka pita hona padta, bhai nahi.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "dhyan nahi diya ki K maa hai, rishta maa ki taraf ka hai"
+        },
+        {
+          "option": 2,
+          "mistake": "M ko T ki peedhi me rakh diya"
+        },
+        {
+          "option": 3,
+          "mistake": "bhai wali kadi ko ek peedhi upar gin liya"
+        }
+      ],
+      "revision_card": {
+        "front": "Maa ka bhai kaunsa uncle hai?",
+        "back": "Maternal uncle (mama). Pita ka bhai paternal uncle hai."
+      }
+    }
+  }
+}

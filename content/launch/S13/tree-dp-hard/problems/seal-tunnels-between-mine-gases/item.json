@@ -1,0 +1,852 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "seal-tunnels-between-mine-gases",
+  "version": 1,
+  "title": "Keep the mine gases apart",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2290,
+  "tags": {
+    "topics": [
+      "trees",
+      "dynamic-programming",
+      "hashing"
+    ],
+    "patterns": [
+      "tree-dp",
+      "small-to-large",
+      "lazy-offset"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of gases that must not meet in a coal mine; the tests are our own, and it uses the classic idea of separating marked nodes of a tree by cutting edges, here with any number of kinds and with merged tables.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hard DP",
+      "position": 403
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has `n` integers `g_1, ..., g_n`. Each of the next `n - 1` lines has two integers `p_i` and `w_i`, for `i = 2, 3, ..., n`.",
+  "output_format": "Print one integer: the least total cost. Print `0` if no tunnel has to be sealed.",
+  "constraints": "- `2 ≤ n ≤ 40000`\n- `0 ≤ g_i ≤ n`\n- `1 ≤ p_i < i`\n- `1 ≤ w_i ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 40000
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 0,
+      "max": 40000,
+      "note": "at most n, 0 means no gas"
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 39999,
+      "note": "smaller than i"
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no gas, or with only one kind of gas, the answer is 0.",
+    "multiple_answers": "Only the cost is printed, so any set of tunnels with the least cost will do."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strongest-gas-only.py"
+      },
+      "expect": "WA",
+      "why": "Gives each chamber its cheapest gas at once and forgets the others, though a gas that is second here can win higher up."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-savings-below-zero.java"
+      },
+      "expect": "WA",
+      "why": "Lets a saving fall below 0 when the table drops, so a gas that comes back later starts with a debt."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-the-best-is-cut.cpp"
+      },
+      "expect": "WA",
+      "why": "Cuts the largest saving down to the tunnel's cost but leaves the other savings as they were, so their distance to the best is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-child-into-parent-always.py"
+      },
+      "expect": "TLE",
+      "why": "Always pours the child's table into the parent's, even when the child's is far larger, which is quadratic along a line with side chambers."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n0 0 0 1 2 1\n1 3\n1 4\n2 2\n2 6\n3 5\n",
+          "expected": "5\n",
+          "explanation": "Gas 2 leaks only in chamber 5. Seal the tunnel 4-2 (2 rupees) and the tunnel 2-1 (3 rupees): gas 2 stays in chambers 2 and 5. Sealing the tunnel 5-2 alone would cost 6."
+        },
+        {
+          "input": "4\n3 1 3 2\n1 4\n2 2\n3 7\n",
+          "expected": "13\n",
+          "explanation": "The chambers are in a line, and every two neighbours leak different gases, so all three tunnels are sealed: 4 + 2 + 7."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 2\n1 9\n",
+          "note": "two chambers, two gases"
+        },
+        {
+          "input": "2\n2 2\n1 9\n",
+          "note": "two chambers, one gas in both"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n0 0 0\n1 5\n1 5\n",
+          "note": "no gas at all"
+        },
+        {
+          "input": "3\n0 3 0\n1 5\n2 5\n",
+          "note": "one leak only"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n0 1 2 3\n1 5\n1 8\n1 6\n",
+          "note": "three gases around an empty chamber: keep the dearest one"
+        },
+        {
+          "input": "5\n0 1 1 2 0\n1 3\n1 4\n1 6\n1 1\n",
+          "note": "two cheap leaks of one gas beat one dear leak of another"
+        },
+        {
+          "input": "7\n0 0 1 2 2 2 1\n1 9\n2 5\n2 4\n1 6\n1 1\n1 2\n",
+          "note": "a gas that is second below wins higher up"
+        },
+        {
+          "input": "5\n1 0 2 0 1\n1 3\n2 4\n3 5\n4 6\n",
+          "note": "the same gas on both sides of a different one"
+        },
+        {
+          "input": "8\n0 0 0 1 2 1 2 1\n1 9\n2 2\n3 9\n3 5\n2 4\n2 3\n1 7\n",
+          "note": "a saving falls to 0 and the gas comes back"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1 2 3 4 5\n1 1000000\n2 1000000\n3 1000000\n4 1000000\n",
+          "note": "every tunnel must be sealed at the largest cost"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "random",
+          "leaves",
+          2,
+          5
+        ],
+        [
+          2,
+          5,
+          "random",
+          "some",
+          2,
+          5
+        ],
+        [
+          3,
+          6,
+          "path",
+          "some",
+          3,
+          9
+        ],
+        [
+          4,
+          6,
+          "star",
+          "leaves",
+          3,
+          9
+        ],
+        [
+          5,
+          7,
+          "random",
+          "leaves",
+          2,
+          4
+        ],
+        [
+          6,
+          8,
+          "random",
+          "leaves",
+          3,
+          6
+        ],
+        [
+          7,
+          9,
+          "cater",
+          "leaves",
+          3,
+          9
+        ],
+        [
+          8,
+          9,
+          "binary",
+          "leaves",
+          3,
+          5
+        ],
+        [
+          9,
+          10,
+          "random",
+          "some",
+          3,
+          9
+        ],
+        [
+          10,
+          10,
+          "deep",
+          "leaves",
+          3,
+          8
+        ],
+        [
+          11,
+          11,
+          "random",
+          "leaves",
+          3,
+          9
+        ],
+        [
+          12,
+          11,
+          "cater",
+          "leaves",
+          2,
+          6
+        ],
+        [
+          13,
+          12,
+          "random",
+          "leaves",
+          3,
+          9
+        ],
+        [
+          14,
+          12,
+          "hubs",
+          "leaves",
+          3,
+          9
+        ],
+        [
+          15,
+          12,
+          "cater",
+          "leaves",
+          3,
+          12
+        ],
+        [
+          16,
+          12,
+          "spine",
+          "leaves",
+          3,
+          9
+        ],
+        [
+          17,
+          13,
+          "random",
+          "leaves",
+          3,
+          5
+        ],
+        [
+          18,
+          13,
+          "deep",
+          "leaves",
+          4,
+          9
+        ],
+        [
+          19,
+          13,
+          "cater",
+          "leaves",
+          3,
+          4
+        ],
+        [
+          20,
+          13,
+          "binary",
+          "leaves",
+          3,
+          9
+        ],
+        [
+          21,
+          13,
+          "spine",
+          "leaves",
+          2,
+          9
+        ],
+        [
+          22,
+          13,
+          "random",
+          "same",
+          3,
+          1
+        ],
+        [
+          23,
+          13,
+          "random",
+          "few",
+          3,
+          9
+        ],
+        [
+          24,
+          13,
+          "deep",
+          "some",
+          3,
+          20
+        ],
+        [
+          25,
+          13,
+          "hubs",
+          "same",
+          2,
+          2
+        ],
+        [
+          26,
+          13,
+          "cater",
+          "leaves",
+          4,
+          30
+        ],
+        [
+          27,
+          13,
+          "spine",
+          "leaves",
+          4,
+          15
+        ],
+        [
+          28,
+          13,
+          "random",
+          "own",
+          3,
+          3
+        ],
+        [
+          29,
+          13,
+          "deep",
+          "leaves",
+          2,
+          30
+        ],
+        [
+          30,
+          13,
+          "cater",
+          "same",
+          3,
+          1
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          "random",
+          "leaves",
+          40000,
+          1000000
+        ],
+        [
+          32,
+          40000,
+          "random",
+          "leaves",
+          5,
+          1000000
+        ],
+        [
+          33,
+          40000,
+          "deep",
+          "some",
+          100,
+          1000000
+        ],
+        [
+          34,
+          40000,
+          "binary",
+          "leaves",
+          300,
+          1000000
+        ],
+        [
+          35,
+          40000,
+          "hubs",
+          "leaves",
+          200,
+          1000
+        ],
+        [
+          36,
+          39999,
+          "cater",
+          "few",
+          40000,
+          1000000
+        ],
+        [
+          37,
+          40000,
+          "random",
+          "few",
+          3,
+          1000000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40000,
+          "spine",
+          "own",
+          1,
+          1000000
+        ],
+        [
+          42,
+          40000,
+          "spine",
+          "leaves",
+          40000,
+          1000000
+        ],
+        [
+          43,
+          40000,
+          "star",
+          "own",
+          1,
+          1000000
+        ],
+        [
+          44,
+          40000,
+          "cater",
+          "own",
+          1,
+          1000000
+        ],
+        [
+          45,
+          40000,
+          "path",
+          "some",
+          40000,
+          1000000
+        ],
+        [
+          46,
+          40000,
+          "cater",
+          "leaves",
+          3,
+          1000000
+        ],
+        [
+          47,
+          40000,
+          "deep",
+          "leaves",
+          4,
+          20
+        ],
+        [
+          48,
+          40000,
+          "spine",
+          "leaves",
+          300,
+          50
+        ],
+        [
+          49,
+          40000,
+          "hubs",
+          "same",
+          50,
+          1
+        ],
+        [
+          50,
+          40000,
+          "binary",
+          "own",
+          1,
+          1000000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Say which gas the air of each chamber may hold. A tunnel must be sealed exactly when its two ends hold different gases. What does a parent need to know about its child?",
+    "For a chamber keep, for each gas below, how much cheaper that gas is than a gas that is nowhere below. A tunnel of cost w can pass on a lead of at most w.",
+    "If the largest saving T is above w, every saving in the table drops by T - w, but never below 0. Keep that drop as one number for the whole table, and pour the smaller table into the larger."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n)",
+      "space": "O(n)",
+      "summary": "Try every set of sealed tunnels, spread the gases, and keep the cheapest set where no chamber gets two kinds."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Keep a table of savings per gas at each chamber with one shared offset, cut the lead down to the tunnel's cost, and merge the smaller table into the larger."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "seal-tunnels-between-mine-gase-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The chambers are settled from 6 to 1. The cost ends at 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "pull",
+          "total",
+          "top"
+        ],
+        "steps": {
+          "take": {
+            "caption": "Chamber {v} is settled. The gas it holds saves {pull}, so the cost so far is {total}.",
+            "focus": {
+              "layer": "top",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the least cost for the whole mine."
+        },
+        "view": [
+          {
+            "id": "top",
+            "layer": "array",
+            "label": "largest saving that each chamber passes up (index 0 is not used)",
+            "value": "top"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "pull",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Every node takes one of many colours, and an edge with two colours costs w. What must a child tell its parent?",
+    "back": "For each colour below, its saving against an absent colour, cut so that the best saving is at most w. The cut lowers the whole table by one offset, with a floor of 0. Merge small into large."
+  },
+  "related": [
+    "cave-supply-every-first-cavern",
+    "mine-phones-worst-cable-bill",
+    "theatre-aisle-guards-marked-spots"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mine ki gases ko alag rakho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `n` integers `g_1, ..., g_n` hain. Agli `n - 1` lines me se har ek me do integers `p_i` aur `w_i` hain, `i = 2, 3, ..., n` ke liye.",
+      "output_format": "Ek integer print karo: sabse kam total kharch. Agar koi tunnel seal nahi karni ho to `0` print karo.",
+      "constraints": "- `2 ≤ n ≤ 40000`\n- `0 ≤ g_i ≤ n`\n- `1 ≤ p_i < i`\n- `1 ≤ w_i ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Koi gas na ho, ya sirf ek type ki gas ho, to jawab 0 hai.",
+        "multiple_answers": "Sirf kharch print hota hai, isliye sabse kam kharch wala tunnels ka koi bhi set chalega."
+      },
+      "hints": [
+        "Har chamber ki hawa me kaun si gas ho sakti hai, ye tay karo. Tunnel tabhi seal hoti hai jab uske dono siron par alag gases hon. Parent ko child ke baare me kya jaanna hai?",
+        "Har chamber par, neeche ki har gas ke liye rakho ki wo us gas se kitni sasti hai jo neeche kahin nahi hai. Kharch w wali tunnel zyada se zyada w ki badhat aage bhej sakti hai.",
+        "Agar sabse badi bachat T, w se zyada hai, to table ki har bachat T - w se girti hai, par 0 se neeche nahi. Ye giravat poori table ke liye ek number me rakho, aur chhoti table ko badi me daalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sealed tunnels ka har set aazmao, gases failao, aur wo sabse sasta set rakho jisme kisi chamber me do type na pahunchein."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har chamber par har gas ki bachat ki table rakho jiska ek hi offset ho, badhat ko tunnel ke kharch tak kaato, aur chhoti table ko badi me milao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Gas 2 sirf chamber 5 me leak hoti hai. Tunnel 4-2 (2 rupaye) aur tunnel 2-1 (3 rupaye) seal karo: gas 2 chambers 2 aur 5 me hi rehti hai. Sirf tunnel 5-2 seal karne me 6 lagte."
+            },
+            {
+              "explanation": "Chambers ek line me hain, aur har do padosi chambers me alag gases leak hoti hain, isliye teeno tunnels seal hoti hain: 4 + 2 + 7."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "seal-tunnels-between-mine-gase-run",
+          "alt": "Pehla sample. Chambers 6 se 1 tak tay hote hain. Kharch ant me 5 hai.",
+          "data": {
+            "steps": {
+              "take": {
+                "caption": "Chamber {v} tay hua. Jo gas isme hai wo {pull} bachati hai, to ab tak ka kharch {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: poori mine ka sabse kam kharch."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har node kai colours me se ek leta hai, aur do colours wali edge ka kharch w hai. Child ko parent ko kya batana hai?",
+        "back": "Neeche ke har colour ki, na-maujood colour ke mukable bachat, aise kaati hui ki sabse badi bachat w se zyada na ho. Kaatne par poori table ek offset se girti hai, 0 tak. Chhoti ko badi me milao."
+      }
+    }
+  }
+}

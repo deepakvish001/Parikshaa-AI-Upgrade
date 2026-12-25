@@ -1,0 +1,503 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-post-office-franking-machine-two-queues",
+  "version": 1,
+  "title": "Speed post first, but not for ever",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "condition"
+    ],
+    "patterns": [
+      "reentrant-lock",
+      "two-conditions",
+      "starvation-free"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a priority lock with two condition queues and a limit that prevents starvation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Java",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `k` and `q`. Each of the next `q` lines is `S` (a speed post person arrives), `O` (an ordinary person arrives) or `D` (the person at the machine is done; if nobody is there, nothing happens).",
+  "output_format": "After every line, three items: who is at the machine (`S`, `O` or `-`), then how many wait on the speed condition and on the ordinary condition.",
+  "constraints": "- `1 ≤ k ≤ 5`\n- `1 ≤ q ≤ 60`",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line.",
+    "ties": "Within one queue any person may be chosen; the output does not show which."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-speed-always-first.java"
+      },
+      "expect": "WA",
+      "why": "There is no limit, so ordinary people wait as long as speed post keeps coming."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-count-not-reset.java"
+      },
+      "expect": "WA",
+      "why": "Speed choices made with no ordinary person waiting are counted too."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-if-with-signal-all.java"
+      },
+      "expect": "WA",
+      "why": "Every waiter of the kind is woken and none checks again, so several walk in together."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 4\nS\nO\nD\nD\n",
+          "expected": "S 0 0\nS 0 1\nO 0 0\n- 0 0\n",
+          "explanation": "The ordinary person waits while the speed post person uses the machine, gets it at the first `D`, and leaves it free at the second."
+        },
+        {
+          "input": "1 7\nO\nO\nS\nS\nD\nD\nD\n",
+          "expected": "O 0 0\nO 0 1\nO 1 1\nO 2 1\nS 1 1\nO 1 0\nS 0 0\n",
+          "explanation": "With `k` equal to 1, after one speed post choice made while an ordinary waits, the next choice is ordinary."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nD\n",
+          "note": "only one done with nothing there"
+        },
+        {
+          "input": "1 1\nO\n",
+          "note": "one arrival"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 17\nS\nO\nS\nS\nS\nS\nS\nS\nS\nD\nD\nD\nD\nD\nD\nD\nD\n",
+          "note": "largest k and many speed post with one ordinary"
+        },
+        {
+          "input": "1 13\nO\nS\nS\nS\nO\nO\nD\nD\nD\nD\nD\nD\nD\n",
+          "note": "smallest k alternates"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 14\nS\nS\nS\nS\nD\nD\nO\nS\nS\nS\nD\nD\nD\nD\n",
+          "note": "speed choices with nobody ordinary must not count"
+        },
+        {
+          "input": "3 8\nS\nD\nO\nD\nD\nS\nO\nD\n",
+          "note": "the machine becomes free and is taken again"
+        },
+        {
+          "input": "2 8\nS\nO\nO\nO\nD\nD\nD\nD\n",
+          "note": "two ordinary waiting when the machine is left"
+        },
+        {
+          "input": "3 12\nO\nS\nS\nS\nS\nD\nD\nD\nD\nD\nS\nO\n",
+          "note": "many speed post waiting together"
+        },
+        {
+          "input": "2 8\nO\nS\nO\nD\nS\nD\nD\nD\n",
+          "note": "speed post arrives at a busy ordinary machine"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 5\nD\nD\nD\nD\nD\n",
+          "note": "nothing is ever there"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "mix",
+          1
+        ],
+        [
+          2,
+          8,
+          "mix",
+          2
+        ],
+        [
+          3,
+          10,
+          "speedy",
+          2
+        ],
+        [
+          4,
+          10,
+          "slow",
+          1
+        ],
+        [
+          5,
+          12,
+          "rk",
+          1
+        ],
+        [
+          6,
+          14,
+          "drain",
+          3
+        ],
+        [
+          7,
+          15,
+          "lonely",
+          2
+        ],
+        [
+          8,
+          15,
+          "flood",
+          2
+        ],
+        [
+          9,
+          16,
+          "pile",
+          2
+        ],
+        [
+          10,
+          18,
+          "mix",
+          3
+        ],
+        [
+          11,
+          20,
+          "speedy",
+          1
+        ],
+        [
+          12,
+          20,
+          "rk",
+          1
+        ],
+        [
+          13,
+          12,
+          "pile",
+          1
+        ],
+        [
+          14,
+          16,
+          "flood",
+          1
+        ],
+        [
+          15,
+          22,
+          "lonely",
+          3
+        ],
+        [
+          16,
+          25,
+          "slow",
+          2
+        ],
+        [
+          17,
+          25,
+          "mix",
+          1
+        ],
+        [
+          18,
+          30,
+          "rk",
+          1
+        ],
+        [
+          19,
+          24,
+          "lonely",
+          2
+        ],
+        [
+          20,
+          18,
+          "flood",
+          3
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60,
+          "mix",
+          2
+        ],
+        [
+          22,
+          60,
+          "rk",
+          1
+        ],
+        [
+          23,
+          60,
+          "speedy",
+          3
+        ],
+        [
+          24,
+          60,
+          "lonely",
+          4
+        ],
+        [
+          25,
+          60,
+          "slow",
+          2
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60,
+          "flood",
+          5
+        ],
+        [
+          32,
+          60,
+          "pile",
+          2
+        ],
+        [
+          33,
+          60,
+          "lonely",
+          2
+        ],
+        [
+          34,
+          60,
+          "pile",
+          1
+        ],
+        [
+          35,
+          60,
+          "lonely",
+          3
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A woken thread must be able to tell that the machine was given to its kind, not merely that the machine is free.",
+    "Keep two waiting counts, a busy flag and one \"granted\" flag for each kind; `leave` sets one flag and signals that condition.",
+    "In `leave`, choose ordinary if speed has no waiters or the count of speed choices reached `k`; keep the machine busy during the handover."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q) waiting threads per wake",
+      "space": "O(q)",
+      "summary": "Use one condition and signalAll on every leave, letting every waiter test the rule; correct but it wakes everyone for one machine."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per request",
+      "space": "O(1)",
+      "summary": "leave decides the kind itself, marks it as granted and signals only that condition, so exactly one thread wakes and takes over."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why use two Conditions on one ReentrantLock?",
+    "back": "Each kind of waiter has its own queue, so a signal reaches the right kind. Keep a granted flag and wait in a loop; signal after changing the state."
+  },
+  "related": [
+    "cc-post-office-jammed-stamping-machine",
+    "cc-post-office-pension-window-largest-first"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Speed post pehle, par hamesha nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `k` aur `q` hain. Agli `q` lines mein har ek `S` (speed post wala aata hai), `O` (ordinary wala aata hai) ya `D` (machine wala kaam khatam karta hai; koi na ho to kuch nahi hota) hai.",
+      "output_format": "Har line ke baad teen cheezein: machine par kaun hai (`S`, `O` ya `-`), phir speed condition par aur ordinary condition par kitne ruke hain.",
+      "constraints": "- `1 ≤ k ≤ 5`\n- `1 ≤ q ≤ 60`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek line hamesha hoti hai.",
+        "ties": "Ek queue ke andar koi bhi chuna ja sakta hai; output nahi batata ki kaun."
+      },
+      "hints": [
+        "Jaage hue thread ko pata chalna chahiye ki machine uski kind ko di gayi hai, sirf itna nahi ki machine free hai.",
+        "Do waiting counts, ek busy flag aur har kind ka ek \"granted\" flag rakho; `leave` ek flag set karke us condition ko signal karta hai.",
+        "`leave` mein ordinary chuno agar speed mein koi ruka na ho ya speed ke chunaav `k` tak pahunch gaye hon; handover ke dauraan machine busy hi rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek hi condition rakho aur har leave par signalAll karo, har waiter rule test kare; sahi hai par ek machine ke liye sab jagte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "leave khud kind tay karta hai, use granted mark karta hai aur sirf us condition ko signal karta hai, isliye theek ek thread jaag kar machine leta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ordinary wala tab rukta hai jab speed post wala machine par hai, pehle `D` par use milti hai aur doosre par machine free ho jaati hai."
+            },
+            {
+              "explanation": "`k` 1 hai, to ordinary ke rukte hue ek speed post chunne ke baad agla chunaav ordinary ka hota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek ReentrantLock par do Condition kyun?",
+        "back": "Har kind ke waiter ki apni queue hoti hai, to signal sahi kind tak pahunchta hai. Granted flag rakho, loop mein wait karo, aur state badalne ke baad signal karo."
+      }
+    }
+  }
+}

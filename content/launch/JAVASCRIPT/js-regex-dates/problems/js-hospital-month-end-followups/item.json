@@ -1,0 +1,474 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-hospital-month-end-followups",
+  "version": 1,
+  "title": "Follow-ups and month ends",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "dates"
+    ],
+    "patterns": [
+      "utc-dates",
+      "month-arithmetic"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of adding months to a date while respecting month ends.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Collections, iterators and errors",
+      "position": 306
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines holds `start`, `gap` and `count`.",
+  "output_format": "For each query print its `count` dates on one line, separated by spaces.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `1900 ≤ year of start ≤ 2400`\n- `1 ≤ gap ≤ 24`\n- `1 ≤ count ≤ 12`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "gap",
+      "type": "int",
+      "min": 1,
+      "max": 24
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every query has at least one date."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-rolls-over.js"
+      },
+      "expect": "WA",
+      "why": "Passes the start day to Date.UTC, so a day that does not exist spills into the next month."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-forgets-month-end.js"
+      },
+      "expect": "WA",
+      "why": "A start on the last day of a short month keeps its day number instead of staying at month ends."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-chains-visits.js"
+      },
+      "expect": "WA",
+      "why": "Each visit is computed from the day of the previous one, so a short month shrinks all later days."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-month-from-one.js"
+      },
+      "expect": "WA",
+      "why": "Treats months of Date.UTC as starting at 1, so day 0 gives the length of the month before."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2026-01-30 1 3\n2026-04-15 3 2\n",
+          "expected": "2026-02-28 2026-03-30 2026-04-30\n2026-07-15 2026-10-15\n",
+          "explanation": "February 2026 has 28 days, so the first visit is cut to the 28th; March goes back to the 30th. The second start needs no change."
+        },
+        {
+          "input": "1\n2026-02-28 1 3\n",
+          "expected": "2026-03-31 2026-04-30 2026-05-31\n",
+          "explanation": "28 February 2026 is a month end, so every visit is at a month end."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2026-05-10 1 1\n",
+          "note": "one visit, plain day"
+        },
+        {
+          "input": "1\n1900-01-01 1 1\n",
+          "note": "first day of the range"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2400-12-31 24 12\n",
+          "note": "largest gap and count"
+        },
+        {
+          "input": "1\n2024-01-31 1 12\n",
+          "note": "twelve monthly visits from 31 January"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1900-01-29 1 1\n2000-01-29 1 1\n",
+          "note": "1900 is not a leap year, 2000 is"
+        },
+        {
+          "input": "1\n2024-02-29 12 8\n",
+          "note": "leap day start every year"
+        },
+        {
+          "input": "2\n2024-02-28 1 3\n2023-02-28 12 2\n",
+          "note": "28 February in a leap year is not a month end"
+        },
+        {
+          "input": "2\n2026-11-30 1 4\n2026-12-15 2 3\n",
+          "note": "crossing the year"
+        },
+        {
+          "input": "3\n2026-04-30 1 3\n2026-03-30 1 3\n2026-01-29 1 3\n",
+          "note": "thirty days months"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2026-06-15 12 12\n",
+          "note": "the same date in a row of years"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          5,
+          "mix"
+        ],
+        [
+          4,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          10,
+          "mix"
+        ],
+        [
+          7,
+          3,
+          "ends"
+        ],
+        [
+          8,
+          6,
+          "ends"
+        ],
+        [
+          9,
+          9,
+          "ends"
+        ],
+        [
+          10,
+          12,
+          "ends"
+        ],
+        [
+          11,
+          3,
+          "late"
+        ],
+        [
+          12,
+          6,
+          "late"
+        ],
+        [
+          13,
+          9,
+          "late"
+        ],
+        [
+          14,
+          12,
+          "late"
+        ],
+        [
+          15,
+          4,
+          "century"
+        ],
+        [
+          16,
+          8,
+          "century"
+        ],
+        [
+          17,
+          12,
+          "century"
+        ],
+        [
+          18,
+          1,
+          "ends"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          "mix"
+        ],
+        [
+          22,
+          1000,
+          "mix"
+        ],
+        [
+          23,
+          999,
+          "mix"
+        ],
+        [
+          24,
+          1000,
+          "late"
+        ],
+        [
+          25,
+          998,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          "ends"
+        ],
+        [
+          32,
+          1000,
+          "late"
+        ],
+        [
+          33,
+          1000,
+          "century"
+        ],
+        [
+          34,
+          1000,
+          "ends"
+        ],
+        [
+          35,
+          999,
+          "century"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Months in `Date` are numbered from `0`, and values that are too large roll over into the next month or year.",
+    "Day `0` of a month means the last day of the month before it.",
+    "Get the length of the target month with `Date.UTC(y, m + 1, 0)`, then choose the day, always counting from `start`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * count * months)",
+      "space": "O(1)",
+      "summary": "Move month by month with a table of month lengths and a leap year test, then pick the day."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * count)",
+      "space": "O(1)",
+      "summary": "For each visit ask Date.UTC for the length of the target month and take the smaller of it and the start day, or the length itself for a month-end start."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you get the last day of month `m` (from 0) with `Date`?",
+    "back": "`new Date(Date.UTC(y, m + 1, 0)).getUTCDate()`: day 0 of the next month."
+  },
+  "related": [
+    "js-hospital-dates-year-first",
+    "js-library-shelf-code-scanner"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Follow-up aur month end",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek mein `start`, `gap` aur `count` hain.",
+      "output_format": "Har query ke liye uski `count` dates ek line mein, spaces se alag, print karo.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `1900 ≤ year of start ≤ 2400`\n- `1 ≤ gap ≤ 24`\n- `1 ≤ count ≤ 12`",
+      "statement_rules": {
+        "output_when_empty": "Har query mein kam se kam ek date hoti hai."
+      },
+      "hints": [
+        "`Date` mein months `0` se gine jaate hain, aur badi values agle month ya saal mein chali jaati hain.",
+        "Month ka din `0` matlab usse pichhle month ka aakhri din.",
+        "Target month ki lambai `Date.UTC(y, m + 1, 0)` se lo, phir din chuno, hamesha `start` se gin kar."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Month lengths ki table aur leap year test ke saath mahina dar mahina chalo, phir din chuno."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har visit ke liye Date.UTC se target month ki lambai lo aur usme aur start din mein se chhota lo, ya month-end start ho to lambai hi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "February 2026 mein 28 din hain, isliye pehli visit 28 par aati hai; March mein phir 30. Doosre start mein kuch nahi badalta."
+            },
+            {
+              "explanation": "28 February 2026 month end hai, isliye har visit month end par hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`Date` se month `m` (0 se gina) ka aakhri din kaise nikalte ho?",
+        "back": "`new Date(Date.UTC(y, m + 1, 0)).getUTCDate()`: agle month ka din 0."
+      }
+    }
+  }
+}

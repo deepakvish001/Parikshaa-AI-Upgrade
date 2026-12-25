@@ -1,0 +1,505 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-farm-sack-view-that-waits",
+  "version": 1,
+  "title": "The sack view that waits",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "generators",
+      "iterators"
+    ],
+    "patterns": [
+      "generator-expressions",
+      "lazy-evaluation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea that a generator expression runs its condition only when an item is asked for.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Iterators and generators",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, `q` and the first limit `L`. The second line holds `n` weights. Then `q` lines follow, one command each.",
+  "output_format": "One line for every `next`: the weight, or `-1`.",
+  "constraints": "- `1 ≤ n ≤ 80000`\n- `1 ≤ q ≤ 80000`\n- `1 ≤ w ≤ 1000`\n- `0 ≤ L, x ≤ 1000`\n- There is at least one `next`.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one `next`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-chooses-early.py"
+      },
+      "expect": "WA",
+      "why": "Builds the list of good sacks at the start, so later sacks and limits are ignored."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-limit.py"
+      },
+      "expect": "WA",
+      "why": "Saves the limit in a variable at the start and never sees a new one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slices-the-rest.py"
+      },
+      "expect": "TLE",
+      "why": "Copies the rest of the list before looking at every sack, which is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 5 50\n40 60 70\nnext\nlimit 80\nnext\nadd 90\nnext\n",
+          "expected": "60\n-1\n-1\n",
+          "explanation": "The first request skips 40 and gives 60. With the limit at 80, 70 is too light, so the generator runs out. The sack of 90 comes too late."
+        },
+        {
+          "input": "2 4 10\n20 5\nnext\nadd 30\nlimit 25\nnext\n",
+          "expected": "20\n30\n",
+          "explanation": "The sack of 30 was added before the generator reached the end, so it is found."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 0\n5\nnext\n",
+          "note": "one sack that fits"
+        },
+        {
+          "input": "1 2 6\n5\nnext\nnext\n",
+          "note": "one sack that does not"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 1000\n1000 999\nnext\nnext\n",
+          "note": "equal to the limit"
+        },
+        {
+          "input": "3 4 0\n1 1000 1\nnext\nnext\nnext\nnext\n",
+          "note": "limit zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4 0\n3\nnext\nnext\nadd 9\nnext\n",
+          "note": "added after the end"
+        },
+        {
+          "input": "1 3 0\n3\nnext\nadd 9\nnext\n",
+          "note": "added just before the end is asked"
+        },
+        {
+          "input": "3 2 100\n10 20 30\nlimit 15\nnext\n",
+          "note": "limit lowered before the first request"
+        },
+        {
+          "input": "3 4 25\n10 30 40\nnext\nlimit 0\nnext\nnext\n",
+          "note": "limit lowered after sacks were skipped"
+        },
+        {
+          "input": "2 4 50\n1 2\nadd 3\nadd 60\nnext\nnext\n",
+          "note": "added while nothing fits yet"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3 1000\n1 2\nnext\nnext\nnext\n",
+          "note": "only misses"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          8,
+          "grow"
+        ],
+        [
+          4,
+          6,
+          12,
+          "limit"
+        ],
+        [
+          5,
+          1,
+          9,
+          "mix"
+        ],
+        [
+          6,
+          8,
+          10,
+          "next"
+        ],
+        [
+          7,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          8,
+          5,
+          10,
+          "mix"
+        ],
+        [
+          9,
+          2,
+          8,
+          "grow"
+        ],
+        [
+          10,
+          6,
+          12,
+          "limit"
+        ],
+        [
+          11,
+          1,
+          9,
+          "mix"
+        ],
+        [
+          12,
+          8,
+          10,
+          "next"
+        ],
+        [
+          13,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          14,
+          5,
+          10,
+          "mix"
+        ],
+        [
+          15,
+          2,
+          8,
+          "grow"
+        ],
+        [
+          16,
+          6,
+          12,
+          "limit"
+        ],
+        [
+          17,
+          1,
+          9,
+          "mix"
+        ],
+        [
+          18,
+          8,
+          10,
+          "next"
+        ],
+        [
+          19,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          20,
+          5,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          80000,
+          80000,
+          "mix"
+        ],
+        [
+          102,
+          80000,
+          80000,
+          "grow"
+        ],
+        [
+          103,
+          60000,
+          80000,
+          "limit"
+        ],
+        [
+          104,
+          80000,
+          80000,
+          "mix"
+        ],
+        [
+          105,
+          80000,
+          80000,
+          "grow"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          80000,
+          80000,
+          "next"
+        ],
+        [
+          202,
+          80000,
+          80000,
+          "low"
+        ],
+        [
+          203,
+          79000,
+          80000,
+          "next"
+        ],
+        [
+          204,
+          80000,
+          80000,
+          "next"
+        ],
+        [
+          205,
+          80000,
+          80000,
+          "low"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When should the condition on a sack be checked: at the start, or when the buyer asks?",
+    "Round brackets around a comprehension make something that works only when asked.",
+    "Loop over the list itself and compare each sack with `box[0]` inside the expression."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "summary": "Keep your own position in the list; on each request walk forward to the next sack that fits."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q)",
+      "space": "O(1)",
+      "summary": "A generator expression over the list reads one item at a time and checks the limit at that moment."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When does the condition of a generator expression run?",
+    "back": "Only when the next item is asked for, using the values of that moment. A generator that has run out stays finished."
+  },
+  "related": [
+    "py-film-reel-exact-cuts",
+    "py-milk-line-lazy-stages"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sack view jo intezaar karta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n`, `q` aur pehli limit `L` hain. Doosri line mein `n` weights hain. Phir `q` lines, har ek mein ek command.",
+      "output_format": "Har `next` ke liye ek line: weight, ya `-1`.",
+      "constraints": "- `1 ≤ n ≤ 80000`\n- `1 ≤ q ≤ 80000`\n- `1 ≤ w ≤ 1000`\n- `0 ≤ L, x ≤ 1000`\n- Kam se kam ek `next` hota hai.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek `next` hamesha hota hai."
+      },
+      "hints": [
+        "Bori ki shart kab check honi chahiye: shuru mein, ya jab kharidar maange?",
+        "Comprehension ke aas paas round brackets se aisi cheez banti hai jo maangne par hi kaam karti hai.",
+        "List par hi loop chalao aur expression ke andar har bori ko `box[0]` se compare karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "List mein apni position rakho; har request par agli fit bori tak aage chalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "List par generator expression ek baar mein ek item padhta hai aur limit usi waqt check karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli request 40 chhod kar 60 deti hai. Limit 80 par 70 halka hai, to generator khatam ho jaata hai. 90 wali bori der se aayi."
+            },
+            {
+              "explanation": "30 wali bori generator ke end tak pahunchne se pehle judi, isliye mil jaati hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Generator expression ki shart kab chalti hai?",
+        "back": "Sirf jab agla item maanga jaaye, us waqt ki values se. Jo generator khatam ho gaya wo khatam hi rehta hai."
+      }
+    }
+  }
+}

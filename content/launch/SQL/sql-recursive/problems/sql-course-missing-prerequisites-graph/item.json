@@ -1,0 +1,236 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-course-missing-prerequisites-graph",
+  "version": 1,
+  "title": "Everything a student still has to pass first",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "recursive-cte",
+      "graphs"
+    ],
+    "patterns": [
+      "transitive-closure",
+      "anti-join"
+    ],
+    "extra": [
+      "union-dedupe",
+      "not-exists"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "CTEs and recursion",
+      "position": 105
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A learning app lets a course require other courses first, and those may require others. When a student asks to enrol, the app must list **everything still missing**, however far down the chain.\n\n**Tables**\n\n`courses`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `course_id` | INTEGER, primary key | |\n| `title` | TEXT, not null | |\n\n`prerequisites` (primary key `(course_id, prereq_id)`)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `course_id` | INTEGER, not null | This course |\n| `prereq_id` | INTEGER, not null | directly requires this one |\n\n`attempts`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `attempt_id` | INTEGER, primary key | |\n| `student_id` | INTEGER, not null | |\n| `course_id` | INTEGER, not null | |\n| `score` | INTEGER | 0 to 100; **NULL while the result is pending** |\n| `attempted_on` | TEXT, not null | ISO date |\n\n`enrol_requests` (primary key `(student_id, course_id)`): the course a student wants to join (`student_id`, `course_id`).\n\nA course never requires itself, directly or indirectly.\n\n- A student has **passed** a course if **any** of their attempts scored **40 or more**. A later, worse attempt does not undo a pass.\n- The prerequisites of a course are its direct ones, their prerequisites, and so on. Passing a course does **not** excuse its own prerequisites: an unpassed course further down is still missing.\n\n**Task:** for every request, list each prerequisite the student has not passed, **once**, as `student_id`, `course_id` (the requested course), `missing_course_id` and `missing_title`. A request with nothing missing gives no row. Sort by `student_id`, `course_id`, `missing_course_id`, all ascending.",
+  "schema_sql": "CREATE TABLE courses (\n  course_id INTEGER PRIMARY KEY,\n  title TEXT NOT NULL\n);\nCREATE TABLE prerequisites (\n  course_id INTEGER NOT NULL REFERENCES courses(course_id),\n  prereq_id INTEGER NOT NULL REFERENCES courses(course_id),\n  PRIMARY KEY (course_id, prereq_id)\n);\nCREATE TABLE attempts (\n  attempt_id INTEGER PRIMARY KEY,\n  student_id INTEGER NOT NULL,\n  course_id INTEGER NOT NULL REFERENCES courses(course_id),\n  score INTEGER,\n  attempted_on TEXT NOT NULL\n);\nCREATE TABLE enrol_requests (\n  student_id INTEGER NOT NULL,\n  course_id INTEGER NOT NULL REFERENCES courses(course_id),\n  PRIMARY KEY (student_id, course_id)\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO courses VALUES (1, 'Arithmetic'), (2, 'Algebra'), (3, 'Functions'), (4, 'Calculus'), (5, 'Typing');\nINSERT INTO prerequisites VALUES (2, 1), (3, 2), (4, 3);\nINSERT INTO attempts VALUES (1, 501, 1, 72, '2026-04-01'), (2, 501, 2, 35, '2026-05-01');\nINSERT INTO enrol_requests VALUES (501, 4);",
+      "explanation": "Calculus needs Functions, which needs Algebra, which needs Arithmetic. Arithmetic is passed; Algebra scored 35 and Functions was never tried, so both are listed."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO courses VALUES (1, 'HTML'), (2, 'CSS'), (3, 'Web Project');\nINSERT INTO prerequisites VALUES (3, 1), (3, 2);\nINSERT INTO attempts VALUES (1, 601, 1, 55, '2026-03-10'), (2, 601, 2, 90, '2026-03-12');\nINSERT INTO enrol_requests VALUES (601, 3), (601, 1);",
+      "explanation": "Both prerequisites are passed (55 and 90), so nothing is missing for the project. HTML has no prerequisites. The result is empty."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-requests",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO courses VALUES (1, 'A'), (2, 'B');\nINSERT INTO prerequisites VALUES (2, 1);\nINSERT INTO attempts VALUES (1, 1, 1, 80, '2026-01-05');"
+    },
+    {
+      "id": "diamond",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO courses VALUES (1, 'Base'), (2, 'Left'), (3, 'Right'), (4, 'Capstone');\nINSERT INTO prerequisites VALUES (2, 1), (3, 1), (4, 2), (4, 3);\nINSERT INTO enrol_requests VALUES (7, 4);"
+    },
+    {
+      "id": "passed-middle",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO courses VALUES (1, 'Logic'), (2, 'Python'), (3, 'DSA');\nINSERT INTO prerequisites VALUES (2, 1), (3, 2);\nINSERT INTO attempts VALUES (1, 8, 2, 88, '2026-02-02');\nINSERT INTO enrol_requests VALUES (8, 3);"
+    },
+    {
+      "id": "classmates",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO courses VALUES (1, 'SQL Basics'), (2, 'Joins'), (3, 'Windows');\nINSERT INTO prerequisites VALUES (2, 1), (3, 2);\nINSERT INTO attempts VALUES (1, 1, 1, 90, '2026-01-01'), (2, 1, 2, 90, '2026-01-02');\nINSERT INTO enrol_requests VALUES (1, 3), (2, 3);"
+    },
+    {
+      "id": "pass-mark",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO courses VALUES (1, 'A'), (2, 'B'), (3, 'C'), (4, 'D');\nINSERT INTO prerequisites VALUES (4, 1), (4, 2), (4, 3);\nINSERT INTO attempts VALUES (1, 3, 1, 40, '2026-01-01'), (2, 3, 2, 39, '2026-01-01'), (3, 3, 3, 41, '2026-01-01');\nINSERT INTO enrol_requests VALUES (3, 4);"
+    },
+    {
+      "id": "result-pending",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO courses VALUES (1, 'A'), (2, 'B'), (3, 'C');\nINSERT INTO prerequisites VALUES (2, 1), (3, 2);\nINSERT INTO attempts VALUES (1, 4, 1, NULL, '2026-06-01'), (2, 4, 2, NULL, '2026-06-02'), (3, 4, 2, 65, '2026-04-02');\nINSERT INTO enrol_requests VALUES (4, 3);"
+    },
+    {
+      "id": "retakes",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO courses VALUES (1, 'Stats'), (2, 'ML');\nINSERT INTO prerequisites VALUES (2, 1);\nINSERT INTO attempts VALUES (1, 5, 1, 75, '2026-01-01'), (2, 5, 1, 20, '2026-07-01'), (3, 6, 1, 10, '2026-01-01'), (4, 6, 1, 12, '2026-02-01');\nINSERT INTO enrol_requests VALUES (5, 2), (6, 2);"
+    },
+    {
+      "id": "no-prerequisites",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO courses VALUES (1, 'Yoga'), (2, 'Chess');\nINSERT INTO enrol_requests VALUES (3, 1), (3, 2);"
+    },
+    {
+      "id": "shortcut",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO courses VALUES (1, 'Git'), (2, 'Linux'), (3, 'Docker'), (4, 'K8s');\nINSERT INTO prerequisites VALUES (4, 3), (3, 2), (2, 1), (4, 1), (4, 2);\nINSERT INTO attempts VALUES (1, 9, 3, 50, '2026-03-03');\nINSERT INTO enrol_requests VALUES (9, 4), (9, 3), (2, 4);"
+    },
+    {
+      "id": "season-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "9 40 20"
+      }
+    },
+    {
+      "id": "season-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 90 60"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-closure-then-subtract.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-union-all-repeats.sql"
+      },
+      "why": "UNION ALL keeps one row per route, so a shared prerequisite is listed several times."
+    },
+    {
+      "src": {
+        "$file": "wrong-stops-at-passed.sql"
+      },
+      "why": "Stops walking below a passed course, hiding unpassed courses behind it."
+    },
+    {
+      "src": {
+        "$file": "wrong-anyone-passed.sql"
+      },
+      "why": "Does not match the student, so a classmate's pass excuses everyone."
+    },
+    {
+      "src": {
+        "$file": "wrong-strict-pass-mark.sql"
+      },
+      "why": "Uses score > 40, so exactly 40 wrongly counts as a fail."
+    },
+    {
+      "src": {
+        "$file": "wrong-latest-attempt-only.sql"
+      },
+      "why": "Judges by the latest attempt, so a later fail or pending result cancels an earlier pass."
+    }
+  ],
+  "starter": "-- student_id, course_id, missing_course_id, missing_title.\nSELECT student_id, course_id, course_id AS missing_course_id, '' AS missing_title\nFROM enrol_requests\nORDER BY student_id, course_id;",
+  "hints": [
+    "Split the work: first every course the request depends on, directly or indirectly, and only then the passed test.",
+    "Recurse from each request over `prerequisites`, carrying student and target. UNION removes a course reached by two routes.",
+    "Keep a needed course only if NOT EXISTS an attempt of that student for it with `score >= 40`."
+  ],
+  "approaches": [
+    {
+      "name": "Walk per request",
+      "summary": "Recurse from each request with UNION, then keep the courses with no passing attempt by that student."
+    },
+    {
+      "name": "Closure per course, then subtract",
+      "summary": "Build the closure of each requested course, join it to requests, and anti-join the passed pairs."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 300
+  },
+  "revision_card": {
+    "front": "All unmet direct and indirect prerequisites in a shared graph?",
+    "back": "Recurse with UNION (dedupes shared nodes) from the request, then NOT EXISTS a passing attempt. Do not prune at passed nodes unless the rules say a pass waives what is below."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Student ko pehle kya kya pass karna baaki hai",
+      "stem": "Ek learning app mein course pehle doosre courses maang sakta hai, aur woh aur courses. Jab student enrol karna chahe, app ko **har baaki cheez** batani hai, chain mein chahe kitni neeche ho.\n\n**Tables**\n\n`courses`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `course_id` | INTEGER, primary key | |\n| `title` | TEXT, not null | |\n\n`prerequisites` (primary key `(course_id, prereq_id)`)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `course_id` | INTEGER, not null | Ye course |\n| `prereq_id` | INTEGER, not null | seedha is course ko maangta hai |\n\n`attempts`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `attempt_id` | INTEGER, primary key | |\n| `student_id` | INTEGER, not null | |\n| `course_id` | INTEGER, not null | |\n| `score` | INTEGER | 0 se 100; **result pending ho to NULL** |\n| `attempted_on` | TEXT, not null | ISO date |\n\n`enrol_requests` (primary key `(student_id, course_id)`): student jis course mein aana chahta hai (`student_id`, `course_id`).\n\nKoi course khud ko kabhi nahi maangta, seedhe ya ghoom kar.\n\n- Student ne course **pass** kiya hai agar uske **kisi bhi** attempt mein **40 ya zyada** aaye. Baad ka kharab attempt pass ko nahi mitata.\n- Course ke prerequisites uske seedhe wale, unke prerequisites, aur aage bhi. Kisi course ko pass karna uske prerequisites se chhoot **nahi** deta: neeche ka bina pass course ab bhi missing hai.\n\n**Kaam:** har request ke liye har woh prerequisite **ek baar** dikhao jo student ne pass nahi kiya: `student_id`, `course_id` (maanga hua course), `missing_course_id` aur `missing_title`. Jis request mein kuch missing nahi, uski koi row nahi. `student_id`, `course_id`, `missing_course_id` par ascending sort karo.",
+      "hints": [
+        "Kaam baanto: pehle har woh course jis par request seedhe ya ghoom kar tiki hai, uske baad hi pass wali jaanch.",
+        "Har request se `prerequisites` par recurse karo, student aur target saath rakho. Do raaston se mila course UNION hata deta hai.",
+        "Zaroori course tabhi rakho jab us student ka us course ka `score >= 40` wala attempt NOT EXISTS ho."
+      ],
+      "approaches": [
+        {
+          "name": "Walk per request",
+          "summary": "Har request se UNION ke saath recurse karo, phir woh courses rakho jinka us student ka koi passing attempt nahi."
+        },
+        {
+          "name": "Closure per course, then subtract",
+          "summary": "Har maange gaye course ka closure banao, requests se jodo, aur pass wale jodon ko anti-join se hatao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Shared graph mein saare adhoore seedhe aur ghume prerequisites?",
+        "back": "Request se UNION ke saath recurse (shared node ek baar), phir NOT EXISTS passing attempt. Pass node par walk mat roko jab tak rule chhoot na de."
+      }
+    }
+  }
+}

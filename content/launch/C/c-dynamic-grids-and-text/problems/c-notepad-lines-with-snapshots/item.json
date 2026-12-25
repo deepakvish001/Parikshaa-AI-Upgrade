@@ -1,0 +1,534 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-notepad-lines-with-snapshots",
+  "version": 1,
+  "title": "The notepad that remembers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "dynamic-memory",
+      "strings",
+      "structs"
+    ],
+    "patterns": [
+      "deep-copy",
+      "growable-buffer",
+      "snapshot"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a small text buffer with snapshots.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Structs and memory",
+      "position": 208
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines follow, each one of: `insert i word`, `type i word`, `delete i`, `save`, `load k`, `show i`. Lines are numbered from 1; `insert i` puts the new line at number `i`. `load k` brings back the `k`-th saved state, counted from 1. A word is 1 to 20 small letters. There are at most 50 `save` commands.",
+  "output_format": "An impossible command (no such line, no such saved state, or `insert` further than one past the last line) prints `no`. `show i` prints the length of line `i` and its last 10 letters (the whole line if it is shorter). Other commands print nothing. At the end the program prints `text` and the number of lines, then all lines.",
+  "constraints": "- `1 ≤ q ≤ 3000`\n- `1 ≤ length of a word ≤ 20`\n- `1 ≤ i, k ≤ 3001`\n- at most 50 `save` commands",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "word",
+      "type": "string",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 3001
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 3001
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no line left the output ends with the line `text 0`."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-snapshot-shares-letters.c"
+      },
+      "expect": "WA",
+      "why": "The snapshot gets its own line array but the same letters, so typing into a line changes the saved state too."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-load-hands-over-the-snapshot.c"
+      },
+      "expect": "WA",
+      "why": "Loading gives the text the snapshot itself, so later edits spoil the saved state for the next load."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-delete-moves-last-line.c"
+      },
+      "expect": "WA",
+      "why": "The last line is moved into the gap, so the order of the text changes."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-fixed-line-width.c"
+      },
+      "expect": "WA",
+      "why": "A line refuses to grow past 31 letters."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "9\ninsert 1 welcome\ninsert 2 bye\nsave\ntype 1 all\ndelete 2\nshow 1\nload 1\nshow 1\nload 2\n",
+          "expected": "10 welcomeall\n7 welcome\nno\ntext 2\nwelcome\nbye\n",
+          "explanation": "The text is saved with `welcome` and `bye`. The later edits are undone by `load 1`. There is no second saved state."
+        },
+        {
+          "input": "8\ninsert 1 stall\nsave\nload 1\ntype 1 open\nload 1\nshow 1\ninsert 3 x\ndelete 1\n",
+          "expected": "5 stall\nno\ntext 0\n",
+          "explanation": "The same snapshot is loaded twice and is still `stall` the second time. Line 3 cannot be inserted into a text of one line."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nshow 1\n",
+          "note": "show on an empty text"
+        },
+        {
+          "input": "1\ninsert 1 a\n",
+          "note": "one line"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\ninsert 1 abcdefghijklmnopqrst\ntype 1 abcdefghijklmnopqrst\ntype 1 abcdefghijklmnopqrst\ntype 1 abcdefghijklmnopqrst\nshow 1\ntype 2 z\n",
+          "note": "a line far longer than one word"
+        },
+        {
+          "input": "5\nsave\ninsert 1 a\nload 1\nshow 1\nload 1\n",
+          "note": "saving an empty text and loading it"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\ninsert 1 drum\ntype 1 roll\nsave\ntype 1 now\nload 1\nshow 1\n",
+          "note": "typing after a save must not touch the snapshot"
+        },
+        {
+          "input": "7\ninsert 1 aa\ninsert 2 bb\nsave\nload 1\ndelete 1\ninsert 1 cc\nload 1\n",
+          "note": "edits after a load must not touch the snapshot"
+        },
+        {
+          "input": "5\ninsert 1 a\ninsert 2 b\ninsert 3 c\ndelete 1\nshow 1\n",
+          "note": "delete the first of three"
+        },
+        {
+          "input": "4\ninsert 1 c\ninsert 1 b\ninsert 1 a\nshow 2\n",
+          "note": "insert at the front"
+        },
+        {
+          "input": "8\ninsert 1 x\nsave\ntype 1 y\nsave\ntype 1 z\nload 2\nshow 1\nload 1\n",
+          "note": "two snapshots, older one loaded last"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\ndelete 1\nload 1\ninsert 2 a\ntype 1 a\n",
+          "note": "nothing but no"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "short"
+        ],
+        [
+          2,
+          10,
+          "short"
+        ],
+        [
+          3,
+          12,
+          "short"
+        ],
+        [
+          4,
+          14,
+          "snap"
+        ],
+        [
+          5,
+          16,
+          "snap"
+        ],
+        [
+          6,
+          20,
+          "snap"
+        ],
+        [
+          7,
+          25,
+          "snap"
+        ],
+        [
+          8,
+          30,
+          "snap"
+        ],
+        [
+          9,
+          40,
+          "snap"
+        ],
+        [
+          10,
+          15,
+          "mix"
+        ],
+        [
+          11,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          50,
+          "mix"
+        ],
+        [
+          13,
+          20,
+          "long"
+        ],
+        [
+          14,
+          30,
+          "long"
+        ],
+        [
+          15,
+          15,
+          "oneline"
+        ],
+        [
+          16,
+          30,
+          "oneline"
+        ],
+        [
+          17,
+          20,
+          "many"
+        ],
+        [
+          18,
+          40,
+          "many"
+        ],
+        [
+          19,
+          18,
+          "snap"
+        ],
+        [
+          20,
+          22,
+          "short"
+        ],
+        [
+          21,
+          35,
+          "mix"
+        ],
+        [
+          22,
+          12,
+          "snap"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          3000,
+          "mix"
+        ],
+        [
+          42,
+          3000,
+          "snap"
+        ],
+        [
+          43,
+          3000,
+          "long"
+        ],
+        [
+          44,
+          2999,
+          "short"
+        ],
+        [
+          45,
+          3000,
+          "many"
+        ],
+        [
+          46,
+          2500,
+          "oneline"
+        ],
+        [
+          47,
+          3000,
+          "snap"
+        ],
+        [
+          48,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          3000,
+          "oneline"
+        ],
+        [
+          52,
+          3000,
+          "long"
+        ],
+        [
+          53,
+          3000,
+          "many"
+        ],
+        [
+          54,
+          3000,
+          "snap"
+        ],
+        [
+          55,
+          3000,
+          "short"
+        ],
+        [
+          56,
+          3000,
+          "mix"
+        ],
+        [
+          57,
+          1500,
+          "oneline"
+        ],
+        [
+          58,
+          1000,
+          "snap"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A snapshot that only copies the `Text` struct shares every line with the text you keep editing.",
+    "A deep copy needs a new array of lines and new letters for every line. Which other function needs a deep copy too?",
+    "`restoreText` frees what `t` holds and then puts a fresh `copyText(snap)` into it, so the snapshot stays for next time."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * total letters)",
+      "space": "O(saves * total letters)",
+      "summary": "Allocate every line and the line array afresh at exactly the right size after each change."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * total letters)",
+      "space": "O(saves * total letters)",
+      "summary": "Grow lines and the line array by doubling; save and load both make deep copies."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A snapshot of growable lines is saved and loaded many times. Where are deep copies needed?",
+    "back": "On save and also on load. Each line gets new letters and the line array is new, or later edits change the saved state."
+  },
+  "related": [
+    "c-copy-the-timetable-without-sharing",
+    "c-jagged-shelves-that-grow",
+    "c-read-line-of-any-length"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Yaad rakhne wala notepad",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` lines hain, har ek in mein se: `insert i word`, `type i word`, `delete i`, `save`, `load k`, `show i`. Lines 1 se gini jaati hain; `insert i` nayi line ko number `i` par rakhta hai. `load k` `k`-wi saved haalat wapas laata hai, ginti 1 se. Word 1 se 20 chhote letters ka hai. `save` commands zyada se zyada 50 hain.",
+      "output_format": "Namumkin command (aisi line nahi, aisi saved haalat nahi, ya aakhri line se do ya zyada aage `insert`) `no` print karti hai. `show i` line `i` ki length aur uske aakhri 10 letters print karta hai (line chhoti ho to poori). Baaki commands kuch print nahi karti. Ant mein program `text` aur lines ki ginti print karta hai, phir saari lines.",
+      "constraints": "- `1 ≤ q ≤ 3000`\n- `1 ≤ length of a word ≤ 20`\n- `1 ≤ i, k ≤ 3001`\n- at most 50 `save` commands",
+      "statement_rules": {
+        "output_when_empty": "Koi line na bache to output `text 0` line par khatam hota hai."
+      },
+      "hints": [
+        "Jo snapshot sirf `Text` struct copy kare wo har line us text ke saath share karta hai jise tum edit karte rehte ho.",
+        "Deep copy ko lines ki nayi array aur har line ke naye letters chahiye. Aur kis function ko bhi deep copy chahiye?",
+        "`restoreText` `t` ka memory free karta hai aur phir usme nayi `copyText(snap)` rakhta hai, taaki snapshot agli baar ke liye bacha rahe."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har badlav ke baad har line aur lines ki array bilkul sahi size par naye sire se banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Lines aur lines ki array ko double karke badhao; save aur load dono deep copy banate hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Text `welcome` aur `bye` ke saath save hota hai. Baad ke edits `load 1` se wapas ho jaate hain. Doosri saved haalat hai hi nahi."
+            },
+            {
+              "explanation": "Ek hi snapshot do baar load hota hai aur doosri baar bhi `stall` hi hai. Ek line wale text mein line 3 nahi daali ja sakti."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Badhne wali lines ka snapshot save aur kai baar load hota hai. Deep copy kahan chahiye?",
+        "back": "Save par bhi aur load par bhi. Har line ko naye letters aur nayi line array chahiye, warna baad ke edits saved haalat badal dete hain."
+      }
+    }
+  }
+}

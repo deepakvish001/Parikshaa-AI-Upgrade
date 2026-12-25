@@ -1,0 +1,553 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-library-issue-register-design",
+  "version": 1,
+  "title": "The issue register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "dynamic-memory",
+      "strings"
+    ],
+    "patterns": [
+      "ownership-transfer",
+      "jagged-arrays",
+      "small-to-large"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; a small design mixing owned strings, growable lists and moving lists, with our own merge order rule.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Structs and memory",
+      "position": 110
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines: `1 name` (join), `2 id title` (borrow), `3 id i` (return), `4 from to` (transfer), `5 id` (leave) or `6 id` (report).",
+  "output_format": "`6 id` prints the member's name, the number of books, the first title, the last title (`-` twice if there are none) and the string blocks held. At the end print `held H` after `reg_free`.",
+  "constraints": "- `1 ≤ q ≤ 100000`\n- names and titles have `1` to `8` lowercase letters\n- at most `1000` members join, at most `1000` reports",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 0,
+      "max": 999
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 0,
+      "max": 99999
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no `6` operation only the last line is printed.",
+    "ties": "In a transfer between lists of the same length the books of `to` come first."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-always-appends-to-to.c"
+      },
+      "expect": "WA",
+      "why": "Ignores the rule that the longer list comes first."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-swaps-on-tie.c"
+      },
+      "expect": "WA",
+      "why": "On equal lengths the books of from are put first."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-leave-keeps-titles.c"
+      },
+      "expect": "WA",
+      "why": "A member who leaves frees the list but not the titles in it."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-return-leaks.c"
+      },
+      "expect": "WA",
+      "why": "A returned book's title is never freed."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-copies-every-title.c"
+      },
+      "expect": "TLE",
+      "why": "A transfer makes new copies of all the titles instead of moving pointers."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\n1 asha\n1 bala\n2 0 gita\n2 0 atlas\n2 1 maps\n4 0 1\n6 1\n6 0\n",
+          "expected": "bala 3 gita maps 5\nasha 0 - - 5\nheld 0\n",
+          "explanation": "Asha has two books and Bala one, so Asha's longer list comes first and `maps` is added after it. Five strings are held: two names and three titles."
+        },
+        {
+          "input": "9\n1 om\n1 tara\n2 0 pen\n2 1 ink\n4 0 1\n3 1 0\n6 1\n5 1\n6 0\n",
+          "expected": "tara 1 pen pen 3\nom 0 - - 1\nheld 0\n",
+          "explanation": "The lists are equally long, so Tara's `ink` stays first and `pen` follows. Returning book 0 leaves `pen`. When Tara leaves, only the name `om` is held."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 a\n6 0\n",
+          "note": "one member, one report"
+        },
+        {
+          "input": "2\n1 a\n5 0\n",
+          "note": "a member leaves at once"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 abcdefgh\n2 0 hgfedcba\n6 0\n",
+          "note": "longest words"
+        },
+        {
+          "input": "5\n1 a\n1 b\n4 0 1\n6 1\n6 0\n",
+          "note": "transfer between empty lists"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n1 a\n1 b\n2 0 p\n2 0 q\n2 1 r\n2 1 s\n4 0 1\n6 1\n6 0\n",
+          "note": "tie of two books each"
+        },
+        {
+          "input": "8\n1 a\n1 b\n2 0 p\n2 1 q\n2 1 r\n4 1 0\n6 0\n6 1\n",
+          "note": "longer list arrives"
+        },
+        {
+          "input": "8\n1 a\n1 b\n2 0 p\n4 0 1\n2 0 q\n6 0\n4 1 0\n6 0\n",
+          "note": "borrow after giving away"
+        },
+        {
+          "input": "9\n1 a\n2 0 p\n2 0 q\n2 0 r\n1 b\n2 1 s\n5 0\n6 1\n1 c\n",
+          "note": "leave with many books"
+        },
+        {
+          "input": "7\n1 a\n2 0 p\n2 0 q\n2 0 r\n3 0 0\n3 0 1\n6 0\n",
+          "note": "return the middle book"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 a\n2 0 p\n5 0\n",
+          "note": "nothing printed but the last line"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          12,
+          "mix"
+        ],
+        [
+          4,
+          15,
+          "mix"
+        ],
+        [
+          5,
+          20,
+          "mix"
+        ],
+        [
+          6,
+          25,
+          "mix"
+        ],
+        [
+          7,
+          30,
+          "mix"
+        ],
+        [
+          8,
+          40,
+          "mix"
+        ],
+        [
+          9,
+          50,
+          "mix"
+        ],
+        [
+          10,
+          60,
+          "mix"
+        ],
+        [
+          11,
+          70,
+          "mix"
+        ],
+        [
+          12,
+          80,
+          "mix"
+        ],
+        [
+          13,
+          10,
+          "move"
+        ],
+        [
+          14,
+          15,
+          "move"
+        ],
+        [
+          15,
+          20,
+          "move"
+        ],
+        [
+          16,
+          25,
+          "move"
+        ],
+        [
+          17,
+          30,
+          "move"
+        ],
+        [
+          18,
+          40,
+          "move"
+        ],
+        [
+          19,
+          50,
+          "move"
+        ],
+        [
+          20,
+          60,
+          "move"
+        ],
+        [
+          21,
+          70,
+          "move"
+        ],
+        [
+          22,
+          90,
+          "move"
+        ],
+        [
+          23,
+          16,
+          "move"
+        ],
+        [
+          24,
+          35,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60000,
+          "mix"
+        ],
+        [
+          32,
+          60000,
+          "move"
+        ],
+        [
+          33,
+          50000,
+          "mix"
+        ],
+        [
+          34,
+          50000,
+          "move"
+        ],
+        [
+          35,
+          40000,
+          "mix"
+        ],
+        [
+          36,
+          70000,
+          "move"
+        ],
+        [
+          37,
+          30000,
+          "mix"
+        ],
+        [
+          38,
+          80000,
+          "move"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          "pass"
+        ],
+        [
+          42,
+          100000,
+          "pass"
+        ],
+        [
+          43,
+          99000,
+          "pass"
+        ],
+        [
+          44,
+          98000,
+          "pass"
+        ],
+        [
+          45,
+          100000,
+          "pass"
+        ],
+        [
+          46,
+          97000,
+          "pass"
+        ],
+        [
+          47,
+          96000,
+          "pass"
+        ],
+        [
+          48,
+          95000,
+          "pass"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Books only change owner in a transfer: what really has to move?",
+    "If `from` has the longer list, first exchange the two lists (pointer, size and capacity), then append the shorter one.",
+    "When the lists were equally long no exchange is needed; append `from`'s pointers to `to` and set `from`'s size to 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "On every transfer copy every title of both lists into a new list and free the old ones."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q) in all",
+      "space": "O(n)",
+      "summary": "Exchange lists so the longer one stays, then move only the pointers of the shorter one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you merge two lists of owned strings cheaply?",
+    "back": "Keep the longer list where it is (swap the list structs if needed) and move only the pointers of the shorter one; then the source has size 0 and frees nothing."
+  },
+  "related": [
+    "c-library-shelf-owned-titles",
+    "c-cricket-names-change-hands"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Issue register",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q`. Phir `q` lines: `1 name` (join), `2 id title` (borrow), `3 id i` (return), `4 from to` (transfer), `5 id` (leave) ya `6 id` (report).",
+      "output_format": "`6 id` member ka naam, books ki ginti, pehla title, aakhri title (koi na ho to do baar `-`) aur pakde string blocks print karta hai. Ant mein `reg_free` ke baad `held H`.",
+      "constraints": "- `1 ≤ q ≤ 100000`\n- naam aur title mein `1` se `8` lowercase letters\n- zyada se zyada `1000` members judte hain aur `1000` reports",
+      "statement_rules": {
+        "output_when_empty": "Koi `6` operation na ho to sirf aakhri line.",
+        "ties": "Barabar lambi lists ke transfer mein `to` ki books pehle aati hain."
+      },
+      "hints": [
+        "Transfer mein books bas maalik badalti hain: asal mein kya hilna chahiye?",
+        "`from` ki list lambi ho to pehle dono lists (pointer, size, capacity) badlo, phir chhoti wali jodo.",
+        "Barabar ho to badalne ki zarurat nahi; `from` ke pointers `to` mein jodo aur `from` ka size 0 karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har transfer par dono lists ke har title ko nayi list mein copy karo aur purane free karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Lists badlo taaki lambi wali rahe, phir sirf chhoti wali ke pointers move karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Asha ke paas do books aur Bala ke paas ek, to Asha ki lambi list pehle aati hai aur `maps` baad mein judta hai. Paanch strings pakdi hain: do naam aur teen titles."
+            },
+            {
+              "explanation": "Lists barabar hain, to Tara ka `ink` pehle rehta hai aur `pen` baad mein. Book 0 lautane par `pen` bachta hai. Tara ke jaane par sirf naam `om` pakda hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Owned strings ki do lists saste mein kaise jodte ho?",
+        "back": "Lambi list wahin rakho (zarurat ho to list swap karo) aur sirf chhoti wali ke pointers move karo; phir source ka size 0 hai aur wo kuch free nahi karta."
+      }
+    }
+  }
+}

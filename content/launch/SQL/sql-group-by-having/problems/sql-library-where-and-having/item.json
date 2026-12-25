@@ -1,0 +1,178 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-library-where-and-having",
+  "version": 1,
+  "title": "Library: who earns the reading badge?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "grouping"
+    ],
+    "patterns": [
+      "where-then-having"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Counting and grouping",
+      "position": 106
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The college library gives a reading badge to members who borrowed enough books for pleasure in 2026.\n\n**Table**\n\n`loans` (one row for every book issued)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `loan_id` | INTEGER, primary key | |\n| `member_id` | INTEGER, not null | Who borrowed |\n| `category` | TEXT, not null | `'Fiction'`, `'Science'`, `'Biography'`, `'Textbook'`, ... |\n| `issued_on` | TEXT, not null | ISO date |\n\n**Task:** count only loans that were issued from `'2026-01-01'` to `'2026-12-31'` (both days included) and whose category is **not** `'Textbook'`. Borrowing the same book again counts again. Return `member_id` and `books` (the number of such loans) for members with **3 or more**. Sort by `books` descending, then `member_id` ascending. If nobody qualifies, return no rows.",
+  "schema_sql": "CREATE TABLE loans (\n  loan_id INTEGER PRIMARY KEY,\n  member_id INTEGER NOT NULL,\n  category TEXT NOT NULL,\n  issued_on TEXT NOT NULL\n);\n",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO loans VALUES (1,7,'Fiction','2026-02-10'), (2,3,'Science','2026-03-05'), (3,7,'Biography','2026-04-18'), (4,7,'Fiction','2026-09-01'), (5,3,'Fiction','2025-11-20'), (6,3,'Biography','2026-06-12'), (7,5,'Textbook','2026-07-01'), (8,5,'Textbook','2026-07-02'), (9,5,'Textbook','2026-07-03');",
+      "expected": "7\t3\n",
+      "explanation": "Member 7 has three story-type loans in 2026. Member 3 has only two in 2026 (one is from 2025). Member 5 borrowed only textbooks."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "textbooks-mixed",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO loans VALUES (1,1,'Fiction','2026-01-15'), (2,1,'Textbook','2026-02-15'), (3,1,'Textbook','2026-03-15'), (4,1,'Fiction','2026-04-15'), (5,2,'Textbook','2026-01-15'), (6,2,'Fiction','2026-02-15'), (7,2,'Science','2026-03-15'), (8,2,'Biography','2026-04-15');"
+    },
+    {
+      "id": "year-ends",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO loans VALUES (1,4,'Fiction','2026-01-01'), (2,4,'Fiction','2026-12-31'), (3,4,'Science','2026-06-30'), (4,6,'Fiction','2025-12-31'), (5,6,'Fiction','2027-01-01'), (6,6,'Science','2026-06-30'), (7,8,'Biography','2026-01-01'), (8,8,'Biography','2026-01-01'), (9,8,'Biography','2026-01-01');"
+    },
+    {
+      "id": "next-year",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO loans VALUES (1,9,'Fiction','2026-08-08'), (2,9,'Fiction','2027-01-05'), (3,9,'Fiction','2027-02-05'), (4,10,'Science','2027-03-01'), (5,10,'Science','2027-03-02'), (6,10,'Science','2027-03-03');"
+    },
+    {
+      "id": "tied-readers",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO loans VALUES (1,44,'Fiction','2026-05-01'), (2,44,'Fiction','2026-05-02'), (3,44,'Fiction','2026-05-03'), (4,11,'Fiction','2026-05-01'), (5,11,'Fiction','2026-05-02'), (6,11,'Fiction','2026-05-03'), (7,29,'Fiction','2026-05-01'), (8,29,'Fiction','2026-05-02'), (9,29,'Fiction','2026-05-03'), (10,35,'Science','2026-06-01'), (11,35,'Science','2026-06-02'), (12,35,'Science','2026-06-03'), (13,35,'Science','2026-06-04');"
+    },
+    {
+      "id": "same-day-repeat",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO loans VALUES (1,12,'Fiction','2026-10-10'), (2,12,'Fiction','2026-10-10'), (3,12,'Fiction','2026-10-10'), (4,13,'Textbook','2026-10-10'), (5,13,'Textbook','2026-10-10'), (6,13,'Fiction','2026-10-10');"
+    },
+    {
+      "id": "no-badge",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO loans VALUES (1,2,'Fiction','2026-03-03'), (2,2,'Science','2026-04-04'), (3,14,'Biography','2026-05-05');"
+    },
+    {
+      "id": "big-library",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 600 120"
+      }
+    },
+    {
+      "id": "big-library-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "83 1600 350"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-substr-year.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-no-upper-date.sql"
+      },
+      "why": "Loans of 2027 are counted too."
+    },
+    {
+      "src": {
+        "$file": "wrong-open-range.sql"
+      },
+      "why": "Strict comparisons lose loans issued on 1 January and 31 December."
+    },
+    {
+      "src": {
+        "$file": "wrong-category-in-having.sql"
+      },
+      "why": "The category test in HAVING looks at one row of the group, after textbooks are already counted."
+    }
+  ],
+  "starter": "-- member_id, books\n-- Count only non-textbook loans of 2026.\nSELECT member_id, 0 AS books\nFROM loans;",
+  "hints": [
+    "Two rules are about one loan and one rule is about one member. Which clause takes which?",
+    "Year and category belong in `WHERE`, before the rows are counted.",
+    "`WHERE` on `category` and `issued_on`, then `GROUP BY member_id`, then `HAVING COUNT(*) >= 3`."
+  ],
+  "approaches": [
+    {
+      "name": "Filter rows, then filter groups",
+      "summary": "WHERE picks the loans that count; HAVING picks the members with enough of them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 215
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Library: reading badge kise milega?",
+      "stem": "College library un members ko reading badge deti hai jinhone 2026 me shauk se kaafi kitabein li.\n\n**Table**\n\n`loans` (one row for every book issued)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `loan_id` | INTEGER, primary key | |\n| `member_id` | INTEGER, not null | Kisne li |\n| `category` | TEXT, not null | `'Fiction'`, `'Science'`, `'Biography'`, `'Textbook'`, ... |\n| `issued_on` | TEXT, not null | ISO date |\n\n**Task:** sirf wo loans gino jo `'2026-01-01'` se `'2026-12-31'` tak issue hue (dono din shamil) aur jinki category `'Textbook'` **nahi** hai. Wahi kitab dobara lena dobara ginta hai. **3 ya zyada** aise loans wale members ka `member_id` aur `books` (aise loans ki ginti) do. `books` descending, phir `member_id` ascending se sort karo. Koi na ho to koi row nahi.",
+      "hints": [
+        "Do rules ek loan ke baare me hain aur ek rule ek member ke baare me. Kaunsa clause kya lega?",
+        "Saal aur category `WHERE` me jayenge, rows gine jaane se pehle.",
+        "`category` aur `issued_on` par `WHERE`, phir `GROUP BY member_id`, phir `HAVING COUNT(*) >= 3`."
+      ],
+      "approaches": [
+        {
+          "name": "Filter rows, then filter groups",
+          "summary": "WHERE ginne layak loans chunta hai; HAVING kaafi loans wale members."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

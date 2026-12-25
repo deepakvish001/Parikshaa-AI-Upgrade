@@ -29,7 +29,39 @@ def edges(n, m, connected=False, directed=False):
 
 
 n, m, kind = A[1], A[2], A[3]
-if kind == "random":
+# Args: seed n m kind   (m is used by random only)
+# kind: random | forward | back | mixed (one long river)
+#       detour (a long free way beats a short paid one)
+#       cheaper (every island is first seen through a paid channel, a free way comes later)
+#       cut (island n cannot be reached even by paying)
+#       braid (one river with many random short cuts, answer well above 1)
+if kind in ("detour", "cheaper", "cut", "braid"):
+    order = [1] + rng.sample(range(2, n), n - 2) + [n]
+    if kind == "detour":
+        e = list(zip(order, order[1:]))
+        for _ in range(rng.randint(3, 8)):
+            e.append((order[-1 - rng.randrange(3)], order[rng.randrange(3)]))
+        e = list(dict.fromkeys(e))
+    elif kind == "cheaper":
+        mid = order[1:-1]
+        e = list(zip([1] + mid, mid))
+        e += [(v, 1) for v in mid[1:]]
+        e.append((n, mid[-1]))
+    elif kind == "cut":
+        a, b = order[: n // 2], order[n // 2 :]
+        e = list(zip(a, a[1:])) + list(zip(b, b[1:]))
+        e = [(x, y) if rng.randint(0, 1) else (y, x) for x, y in e]
+    else:
+        e = [(y, x) if rng.random() < 0.7 else (x, y) for x, y in zip(order, order[1:])]
+        have = set(e)
+        for i in rng.sample(range(n - 12), n // 6):
+            x, y = order[i], order[i + rng.randint(2, 10)]
+            p = (x, y) if rng.random() < 0.5 else (y, x)
+            if p not in have:
+                have.add(p)
+                e.append(p)
+    rng.shuffle(e)
+elif kind == "random":
     m = min(m, n * (n - 1) // 2)
     e = edges(n, m, False, False) if n > 1 else []
     e = [(a, b) if rng.randint(0, 1) else (b, a) for a, b in e]

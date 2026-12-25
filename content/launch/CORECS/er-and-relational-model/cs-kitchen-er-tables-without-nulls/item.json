@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-kitchen-er-tables-without-nulls",
+  "version": 1,
+  "title": "Fewest tables when NULLs are banned",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-dbms",
+  "topic": "er-and-relational-model",
+  "tags": {
+    "topics": [
+      "er-and-relational-model"
+    ],
+    "patterns": [
+      "er-to-tables",
+      "participation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A kitchen's ER model has entity sets `Chef`, `Station` and `Dish`, each with a simple key, and three relationships:\n\n- `runs`: one-to-one between `Chef` and `Station`, total on both sides;\n- `plates`: one-to-many from `Station` to `Dish`; some dishes have no station;\n- `likes`: many-to-many between `Chef` and `Dish`.\n\nNo column may ever be NULL and no fact may be stored twice. What is the minimum number of tables?",
+  "options": [
+    "3",
+    "5",
+    "6",
+    "4"
+  ],
+  "correct": 3,
+  "explanation": "1. `runs` is one-to-one and **total on both sides**: every chef has exactly one station and the reverse. Merge them into one table, `ChefStation`: 1 table, no NULLs.\n2. `Dish`: 2 tables.\n3. `plates` could be a station column in `Dish`, but a dish with no station would need NULL. So it gets its own table `Plates(dish_id, station_id)`, key `dish_id`: 3 tables.\n4. `likes` is many-to-many, so it needs `Likes(chef_id, dish_id)`: **4** tables.\n\n\"3\" is the answer only if NULLs are allowed. \"5\" misses the merge. \"6\" is a valid design but not the smallest.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "put the station key in Dish, which leaves NULLs for some dishes"
+    },
+    {
+      "option": 1,
+      "mistake": "kept Chef and Station apart although both sides of the one-to-one are total"
+    },
+    {
+      "option": 2,
+      "mistake": "made a table for every entity set and every relationship"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json, itertools\n# Entity groups start separate; a total-total one-to-one lets its two sets share a table.\nrels = [\n {\"type\": \"1:1\", \"sides\": {\"Chef\": (True, True), \"Station\": (True, True)}},\n {\"type\": \"1:N\", \"sides\": {\"Station\": (False, False), \"Dish\": (True, False)}},\n {\"type\": \"M:N\", \"sides\": {\"Chef\": (False, False), \"Dish\": (False, False)}},\n]\noptions = []\nfor r in rels:\n    o = [\"own\"] + [s for s, (one, total) in r[\"sides\"].items() if one and total]\n    if r[\"type\"] == \"1:1\" and all(all(v) for v in r[\"sides\"].values()):\n        o.append(\"merge\")\n    options.append(o)\nbest = 99\nfor choice in itertools.product(*options):\n    entity_tables = 3 - choice.count(\"merge\")\n    best = min(best, entity_tables + choice.count(\"own\"))\nprint(json.dumps({\"answer\": str(best)}))\n",
+  "revision_card": {
+    "front": "When can a relationship be folded into an entity's table without NULLs?",
+    "back": "When that side has at most one partner and its participation is total."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "NULL mana ho to sabse kam tables",
+      "stem": "Ek kitchen ke ER model me entity sets `Chef`, `Station` aur `Dish` hain, har ek ki simple key, aur teen relationships:\n\n- `runs`: `Chef` aur `Station` ke beech one-to-one, dono taraf total;\n- `plates`: `Station` se `Dish` one-to-many; kuch dishes ka koi station nahi;\n- `likes`: `Chef` aur `Dish` ke beech many-to-many.\n\nKoi column kabhi NULL nahi ho sakta aur koi fact do baar store nahi ho sakta. Kam se kam kitne tables chahiye?",
+      "options": [
+        "3",
+        "5",
+        "6",
+        "4"
+      ],
+      "explanation": "1. `runs` one-to-one hai aur **dono taraf total**: har chef ka theek ek station hai aur ulta bhi. Dono ko ek table `ChefStation` me milao: 1 table, koi NULL nahi.\n2. `Dish`: 2 tables.\n3. `plates` `Dish` me station column ho sakta tha, par bina station wali dish ko NULL chahiye. Isliye alag table `Plates(dish_id, station_id)`, key `dish_id`: 3 tables.\n4. `likes` many-to-many hai, isliye `Likes(chef_id, dish_id)` chahiye: **4** tables.\n\n\"3\" tabhi sahi hai jab NULLs allowed hon. \"5\" merge karna bhool jaata hai. \"6\" valid design hai par sabse chhota nahi.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "station key Dish me rakhi, jisse kuch dishes me NULL aata hai"
+        },
+        {
+          "option": 1,
+          "mistake": "one-to-one dono taraf total hone par bhi Chef aur Station alag rakhe"
+        },
+        {
+          "option": 2,
+          "mistake": "har entity set aur har relationship ka table bana diya"
+        }
+      ],
+      "revision_card": {
+        "front": "Relationship ko bina NULL ke entity table me kab milaa sakte hain?",
+        "back": "Jab us taraf zyada se zyada ek partner ho aur participation total ho."
+      }
+    }
+  }
+}

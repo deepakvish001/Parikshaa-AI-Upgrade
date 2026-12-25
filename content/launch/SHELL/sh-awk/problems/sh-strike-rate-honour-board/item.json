@@ -1,0 +1,402 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-strike-rate-honour-board",
+  "version": 1,
+  "title": "The strike rate honour board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "awk",
+      "text-processing"
+    ],
+    "patterns": [
+      "awk-patterns",
+      "printf",
+      "begin-end"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own cricket story and tests; the classic idea of filtering rows and reporting a maximum.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "grep, sed and awk",
+      "position": 103
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line for each batter: `name runs balls`. The name is one word.",
+  "output_format": "The listed rows, then `listed C`, then `best NAME`.",
+  "constraints": "- `1 ≤ lines ≤ 3000`\n- `0 ≤ balls ≤ 200`\n- `0 ≤ runs ≤ 6 * balls`\n- A name has `1` to `12` letters.",
+  "constraints_structured": [
+    {
+      "name": "lines",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "balls",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With nobody listed, print `listed 0` and `best none`.",
+    "ties": "The batter who comes first in the input wins."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-more-than-ten.sh"
+      },
+      "expect": "WA",
+      "why": "It lists a batter only with more than 10 balls, so exactly 10 balls is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-later-wins-tie.sh"
+      },
+      "expect": "WA",
+      "why": "It replaces the best on an equal strike rate, so the later batter wins the tie."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-most-runs-wins.sh"
+      },
+      "expect": "WA",
+      "why": "It picks the batter with the most runs, not the highest strike rate."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "Aman 30 20\nBina 8 6\nCharu 18 16\n",
+          "expected": "Aman        | 150.00\nCharu       | 112.50\nlisted 2\nbest Aman\n",
+          "explanation": "Bina faced only 6 balls. Aman has the higher rate of the two listed."
+        },
+        {
+          "input": "Dev 4 3\nEsha 0 0\n",
+          "expected": "listed 0\nbest none\n",
+          "explanation": "Nobody reached 10 balls."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "Om 0 0\n",
+          "note": "one batter, no balls"
+        },
+        {
+          "input": "Om 0 10\n",
+          "note": "one listed batter with no runs"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "Ten 12 10\nNine 54 9\n",
+          "note": "exactly ten balls and nine balls"
+        },
+        {
+          "input": "Abcdefghijkl 1200 200\nZed 1199 200\n",
+          "note": "largest rate and longest name"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "Aa 20 10\nBb 40 20\nCc 10 10\n",
+          "note": "equal rates, different runs"
+        },
+        {
+          "input": "Slow 90 90\nQuick 30 12\n",
+          "note": "fewer runs but faster"
+        },
+        {
+          "input": "Pa 0 15\nQa 0 25\n",
+          "note": "all listed rates are zero"
+        },
+        {
+          "input": "Ra 10 10\nSa 11 10\n",
+          "note": "best comes last"
+        },
+        {
+          "input": "Ta 10 12\nUa 20 24\nVa 29 33\n",
+          "note": "recurring decimals"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "Wa 1 200\n",
+          "note": "listed rows with a tiny rate"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "small"
+        ],
+        [
+          2,
+          "small"
+        ],
+        [
+          3,
+          "small"
+        ],
+        [
+          4,
+          "small"
+        ],
+        [
+          5,
+          "ten"
+        ],
+        [
+          6,
+          "ten"
+        ],
+        [
+          7,
+          "ten"
+        ],
+        [
+          8,
+          "tie"
+        ],
+        [
+          9,
+          "tie"
+        ],
+        [
+          10,
+          "tie"
+        ],
+        [
+          11,
+          "none"
+        ],
+        [
+          12,
+          "none"
+        ],
+        [
+          13,
+          "small"
+        ],
+        [
+          14,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          15,
+          "big"
+        ],
+        [
+          16,
+          "big"
+        ],
+        [
+          17,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          18,
+          "ten"
+        ],
+        [
+          19,
+          "tie"
+        ],
+        [
+          20,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A rule in awk can have a condition in front of its block.",
+    "`$3 >= 10 { ... }` runs only for the listed batters; format the row with `printf`.",
+    "Keep the best rate and its name; replace them only when the new rate is strictly greater, and print the summary in `END`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Loop in the shell and format with the shell printf; it cannot divide with decimals, so it needs tricks."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "A pattern picks the listed batters, printf formats each, and END prints the count and the best."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you run an awk block only for some rows and format a decimal?",
+    "back": "Put a pattern first, `$3 >= 10 { ... }`, and use `printf \"%-12s|%7.2f\\n\", $1, r`."
+  },
+  "related": [
+    "sh-over-by-over-run-sheet",
+    "sh-batting-tally-from-ball-log"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Strike rate ka honour board",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Har batter ki ek line: `name runs balls`. Naam ek hi shabd hai.",
+      "output_format": "Listed rows, phir `listed C`, phir `best NAME`.",
+      "constraints": "- `1 ≤ lines ≤ 3000`\n- `0 ≤ balls ≤ 200`\n- `0 ≤ runs ≤ 6 * balls`\n- Naam mein `1` se `12` letters hote hain.",
+      "statement_rules": {
+        "output_when_empty": "Koi listed na ho to `listed 0` aur `best none` print karo.",
+        "ties": "Input mein jo batter pehle aata hai wo jeetta hai."
+      },
+      "hints": [
+        "awk ke rule mein block ke aage condition lag sakti hai.",
+        "`$3 >= 10 { ... }` sirf listed batters par chalta hai; row `printf` se format karo.",
+        "Best rate aur uska naam rakho; tabhi badlo jab naya rate strictly zyada ho, aur summary `END` mein print karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Shell mein loop chalakar shell printf se format karo; wo decimals wala bhaag nahi kar sakta, isliye jugaad lagta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek pattern listed batters chunta hai, printf har row banata hai, aur END count aur best print karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bina ne sirf 6 balls kheli. Listed do mein Aman ka rate zyada hai."
+            },
+            {
+              "explanation": "Koi bhi 10 balls tak nahi pahuncha."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "awk block sirf kuch rows par kaise chalayein aur decimal format kaise karein?",
+        "back": "Pehle pattern likho, `$3 >= 10 { ... }`, aur `printf \"%-12s|%7.2f\\n\", $1, r` use karo."
+      }
+    }
+  }
+}

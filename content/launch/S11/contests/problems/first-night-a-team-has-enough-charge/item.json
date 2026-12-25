@@ -1,0 +1,821 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "first-night-a-team-has-enough-charge",
+  "version": 1,
+  "title": "When is the team charged enough",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "disjoint-set",
+      "binary-search",
+      "graphs"
+    ],
+    "patterns": [
+      "parallel-binary-search",
+      "weighted-dsu",
+      "lazy-add-on-components"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of power stations at an astronomy camp, with our own numbers and tests; answering many first-time questions by searching them together is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`, `m` and `k`. The next `m` lines are the events. Each of the next `k` lines has `need`, `c` and then `c` station numbers: one team.",
+  "output_format": "Print `k` integers on one line: for each team the event number, or `-1` if it never has enough.",
+  "constraints": "- `1 ≤ n, m, k ≤ 20000`\n- `1 ≤ a, b ≤ n` (`a` and `b` may be equal or already joined)\n- `1 ≤ w ≤ 10000`\n- `1 ≤ need ≤ 10^13`\n- the values of `c` add up to at most `20000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "need",
+      "type": "int64",
+      "min": 1,
+      "max": 10000000000000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A team that never reaches its need gets `-1`.",
+    "ties": "A cable between stations already in one group changes nothing."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-newcomers-get-old-charge.py"
+      },
+      "expect": "WA",
+      "why": "Joins groups without correcting the child, so it inherits charge given before it joined."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strictly-more.py"
+      },
+      "expect": "WA",
+      "why": "Asks for more than the need instead of at least the need."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-says-never.py"
+      },
+      "expect": "WA",
+      "why": "Starts the search with the last event as a sure answer, so a team that never has enough gets m."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-halving-loses-charge.py"
+      },
+      "expect": "WA",
+      "why": "Shortens the paths without moving the stored numbers along with them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-replay-per-team.py"
+      },
+      "expect": "TLE",
+      "why": "Replays the whole list of events separately for every team, which is far too slow."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 5 3\n2 1 5\n1 1 2\n2 2 3\n1 3 2\n2 3 4\n8 2 2 3\n11 2 1 2\n1 1 4\n",
+          "expected": "5 3 -1\n",
+          "explanation": "Station 2 joins after station 1 got 5 units, so it does not get them. Team 1 (stations 2 and 3) holds 3 after event 3 and 11 after event 5. Team 2 holds 11 after event 3. Station 4 never gets charge."
+        },
+        {
+          "input": "2 3 2\n2 1 10\n1 1 2\n2 2 1\n10 2 2 1\n12 1 2\n",
+          "expected": "1 -1\n",
+          "explanation": "Team 1 has 10 units at once, from station 1. Station 2 alone only gets 1 unit, at event 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n2 1 5\n5 1 1\n",
+          "note": "one rain that is enough"
+        },
+        {
+          "input": "1 1 1\n1 1 1\n1 1 1\n",
+          "note": "only a self cable"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2 1\n2 1 10000\n2 1 10000\n20001 1 1\n",
+          "note": "just one unit short"
+        },
+        {
+          "input": "2 3 2\n1 1 2\n2 1 10000\n2 2 10000\n10000000000000 2 1 2\n40000 2 2 1\n",
+          "note": "the largest need"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4 3\n2 1 7\n1 1 2\n1 2 3\n2 3 2\n7 1 2\n9 1 1\n6 3 1 2 3\n",
+          "note": "charge before joining is not shared"
+        },
+        {
+          "input": "3 5 2\n1 1 2\n1 2 1\n2 1 4\n1 1 2\n2 2 4\n16 2 1 2\n17 2 2 1\n",
+          "note": "the same cable twice"
+        },
+        {
+          "input": "8 8 2\n1 1 2\n1 3 4\n2 1 5\n1 2 4\n1 5 6\n2 3 1\n1 6 1\n2 5 2\n8 1 1\n22 4 1 3 5 7\n",
+          "note": "a deep join of small groups"
+        },
+        {
+          "input": "2 3 1\n2 1 1\n2 2 1\n2 1 1\n3 2 1 2\n",
+          "note": "answer at the last event"
+        },
+        {
+          "input": "4 4 4\n1 1 2\n2 1 3\n1 3 4\n2 4 2\n3 1 1\n6 2 1 2\n8 3 2 3 4\n100 4 1 2 3 4\n",
+          "note": "teams share stations"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 3\n1 1 2\n1 2 3\n1 3 1\n1 1 1\n2 2 1 2\n5 1 3\n",
+          "note": "nobody ever has enough"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          3,
+          2,
+          "tiny"
+        ],
+        [
+          2,
+          2,
+          5,
+          3,
+          "tiny"
+        ],
+        [
+          3,
+          3,
+          8,
+          4,
+          "tiny"
+        ],
+        [
+          4,
+          4,
+          10,
+          5,
+          "tiny"
+        ],
+        [
+          5,
+          5,
+          12,
+          6,
+          "tiny"
+        ],
+        [
+          6,
+          6,
+          16,
+          8,
+          "tiny"
+        ],
+        [
+          7,
+          8,
+          20,
+          8,
+          "tiny"
+        ],
+        [
+          8,
+          10,
+          30,
+          10,
+          "tiny"
+        ],
+        [
+          9,
+          12,
+          30,
+          12,
+          "any"
+        ],
+        [
+          10,
+          15,
+          40,
+          10,
+          "any"
+        ],
+        [
+          11,
+          8,
+          20,
+          6,
+          "chain"
+        ],
+        [
+          12,
+          16,
+          30,
+          6,
+          "chain"
+        ],
+        [
+          13,
+          8,
+          20,
+          6,
+          "late"
+        ],
+        [
+          14,
+          12,
+          30,
+          10,
+          "late"
+        ],
+        [
+          15,
+          8,
+          24,
+          8,
+          "alt"
+        ],
+        [
+          16,
+          16,
+          40,
+          10,
+          "alt"
+        ],
+        [
+          17,
+          10,
+          24,
+          6,
+          "pairs"
+        ],
+        [
+          18,
+          20,
+          40,
+          12,
+          "pairs"
+        ],
+        [
+          19,
+          4,
+          40,
+          10,
+          "any"
+        ],
+        [
+          20,
+          30,
+          40,
+          8,
+          "tiny"
+        ],
+        [
+          21,
+          6,
+          6,
+          6,
+          "tiny"
+        ],
+        [
+          22,
+          9,
+          18,
+          9,
+          "any"
+        ],
+        [
+          23,
+          14,
+          28,
+          14,
+          "alt"
+        ],
+        [
+          24,
+          7,
+          30,
+          7,
+          "chain"
+        ],
+        [
+          25,
+          5,
+          30,
+          9,
+          "late"
+        ],
+        [
+          26,
+          25,
+          40,
+          20,
+          "any"
+        ],
+        [
+          27,
+          3,
+          12,
+          9,
+          "tiny"
+        ],
+        [
+          28,
+          18,
+          36,
+          9,
+          "pairs"
+        ],
+        [
+          29,
+          11,
+          33,
+          11,
+          "any"
+        ],
+        [
+          30,
+          13,
+          26,
+          13,
+          "tiny"
+        ],
+        [
+          31,
+          16,
+          24,
+          16,
+          "alt"
+        ],
+        [
+          32,
+          6,
+          18,
+          12,
+          "any"
+        ],
+        [
+          33,
+          20,
+          20,
+          10,
+          "chain"
+        ],
+        [
+          34,
+          10,
+          40,
+          20,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          20000,
+          20000,
+          20000,
+          "any"
+        ],
+        [
+          42,
+          20000,
+          20000,
+          100,
+          "tiny"
+        ],
+        [
+          43,
+          20000,
+          20000,
+          5000,
+          "late"
+        ],
+        [
+          44,
+          5000,
+          20000,
+          2000,
+          "any"
+        ],
+        [
+          45,
+          20000,
+          20000,
+          10000,
+          "pairs"
+        ],
+        [
+          46,
+          100,
+          20000,
+          20000,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          20000,
+          20000,
+          6666,
+          "chain"
+        ],
+        [
+          52,
+          20000,
+          20000,
+          10000,
+          "alt"
+        ],
+        [
+          53,
+          20000,
+          20000,
+          6666,
+          "late"
+        ],
+        [
+          54,
+          20000,
+          20000,
+          20000,
+          "alt"
+        ],
+        [
+          55,
+          20000,
+          20000,
+          5000,
+          "any"
+        ],
+        [
+          56,
+          2000,
+          20000,
+          10,
+          "any"
+        ],
+        [
+          57,
+          20000,
+          20000,
+          6666,
+          "alt"
+        ],
+        [
+          58,
+          20000,
+          20000,
+          10000,
+          "chain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A team's total only grows. So for one team, you could binary search on the event number if you knew the charges at that moment.",
+    "Do all the binary searches together: one pass over the events answers one step for every team, and about 15 passes are enough.",
+    "For the charges use a disjoint set without path compression: keep a number on each node so that a station's charge is the sum along its way to the root. On joining, subtract the new parent's number from the child."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m · (n + S))",
+      "space": "O(n + S)",
+      "summary": "For each team replay all the events with a group name on every station and stop when the total is enough."
+    },
+    {
+      "name": "optimal",
+      "time": "O((m + S) log m log n)",
+      "space": "O(n + m + S)",
+      "summary": "Binary search all teams at once; each round replays the events on a disjoint set that stores charges as differences along the tree."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "first-night-a-team-has-enough-run",
+      "kind": "dry-run",
+      "alt": "The first sample: rounds of checks narrow the range of each team until one event is left.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "t",
+          "j",
+          "total",
+          "low",
+          "high"
+        ],
+        "steps": {
+          "check": {
+            "caption": "After event {t}, team {j} holds {total}. Its range is narrowed.",
+            "focus": {
+              "layer": "low",
+              "at": "j"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: one answer for each team."
+        },
+        "view": [
+          {
+            "id": "low",
+            "layer": "array",
+            "label": "smallest event each team can still have",
+            "value": "low"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "t",
+              "j",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Many questions \"after which event does this set reach a total of X\", with groups that merge and get group-wide additions?",
+    "back": "Parallel binary search: replay all events once per round. DSU by size without compression; value = sum of numbers to the root; on link child -= parent, so old charge is not shared."
+  },
+  "related": [
+    "p-pairs-closest-heights",
+    "when-towers-lose-control-room",
+    "torches-for-night-patrol",
+    "fest-teams-from-rumours"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Team ke paas kaafi charge kab",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n`, `m` aur `k`. Agli `m` lines me events. Agli `k` lines me har ek me `need`, `c` aur phir `c` station numbers: ek team.",
+      "output_format": "Ek line me `k` integers print karo: har team ke liye event number, ya kabhi kaafi na ho to `-1`.",
+      "constraints": "- `1 ≤ n, m, k ≤ 20000`\n- `1 ≤ a, b ≤ n` (`a` aur `b` barabar ya pehle se jude ho sakte hain)\n- `1 ≤ w ≤ 10000`\n- `1 ≤ need ≤ 10^13`\n- saare `c` ka jod zyada se zyada `20000` hai",
+      "statement_rules": {
+        "output_when_empty": "Jo team kabhi apni need tak na pahunche use `-1` milta hai.",
+        "ties": "Pehle se ek group wale stations ke beech cable se kuch nahi badalta."
+      },
+      "hints": [
+        "Team ka total sirf badhta hai. To agar us waqt ke charges pata hon, ek team ke liye event number par binary search ho sakta hai.",
+        "Saari binary searches ek saath karo: events par ek pass har team ka ek step tay karta hai, aur lagbhag 15 pass kaafi hain.",
+        "Charges ke liye bina path compression wala disjoint set lo: har node par ek number aisa rakho ki station ka charge root tak ke raaste ka jod ho. Jodte waqt child ke number se naye parent ka number ghatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har team ke liye saare events dobara chalao, har station par group ka naam rakho, aur total kaafi hote hi ruko."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari teams ki binary search ek saath; har round events ko aise disjoint set par chalata hai jo charge tree ke raaste ke antar me rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Station 2 tab judta hai jab station 1 ko 5 units mil chuke, to use wo nahi milte. Team 1 (stations 2, 3) ke paas event 3 ke baad 3 aur event 5 ke baad 11 hai. Team 2 ke paas event 3 ke baad 11 hai. Station 4 ko kabhi charge nahi milta."
+            },
+            {
+              "explanation": "Team 1 ke paas station 1 se turant 10 units hain. Station 2 ko sirf 1 unit milta hai, event 3 par."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "first-night-a-team-has-enough-run",
+          "alt": "Pehla sample: checks ke rounds har team ki range ko ek event tak chhota karte hain.",
+          "data": {
+            "steps": {
+              "check": {
+                "caption": "Event {t} ke baad team {j} ke paas {total} hai. Uski range chhoti hoti hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har team ka ek jawab."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Bahut sawaal \"kis event ke baad is set ka total X hoga\", jab groups judte hain aur poore group me jod hota hai?",
+        "back": "Parallel binary search: har round me saare events ek baar chalao. Bina compression ke size wala DSU; value = root tak numbers ka jod; jodte waqt child -= parent, taaki purana charge na bate."
+      }
+    }
+  }
+}

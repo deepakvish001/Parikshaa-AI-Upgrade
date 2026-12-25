@@ -1,0 +1,758 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "load-plans-built-on-plans",
+  "version": 1,
+  "title": "Load plans made from older plans",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "fenwick-tree",
+      "trees",
+      "offline-queries"
+    ],
+    "patterns": [
+      "fenwick-tree",
+      "offline-version-tree",
+      "undo-on-backtrack"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of load planning at an electricity board, with our own numbers and tests; answering versions offline by a depth-first walk with undo is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Range query structures",
+      "position": 113
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`, `m` and `q`. The second line has the `n` loads. The next `m` lines have `p h x` for plans `1..m`. The last `q` lines have `v l r`.",
+  "output_format": "Print the `q` answers on one line, separated by spaces.",
+  "constraints": "- `1 ≤ n, q ≤ 2·10^4`, `0 ≤ m ≤ 2·10^4`\n- `0 ≤ load[i], x ≤ 10^6`\n- For plan `k`: `0 ≤ p < k`, `1 ≤ h ≤ n`\n- `0 ≤ v ≤ m`, `1 ≤ l ≤ r ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 20000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "load",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With m = 0 every question is about plan 0. There is always at least one question."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-undo.py"
+      },
+      "expect": "WA",
+      "why": "Does not put the old load back when it leaves a plan, so sibling plans see each other's changes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-back-to-todays-load.py"
+      },
+      "expect": "WA",
+      "why": "On leaving a plan it restores the load of plan 0 instead of the load of the parent plan."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-sum.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds loads in 32-bit integers, which overflows for a long part with large loads."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-replay-for-each-question.py"
+      },
+      "expect": "TLE",
+      "why": "Copies the loads and replays the whole chain for every question."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3 4\n5 2 4\n0 1 9\n1 3 1\n0 2 7\n2 1 3\n1 1 3\n3 1 3\n0 1 3\n",
+          "expected": "12 15 16 11\n",
+          "explanation": "Plan 1 is 9 2 4, plan 2 is 9 2 1, plan 3 is 5 7 4. So the totals are 9 + 2 + 1 = 12, 15, 16, and 11 for plan 0."
+        },
+        {
+          "input": "2 1 2\n6 6\n0 2 0\n1 1 2\n0 2 2\n",
+          "expected": "6 6\n",
+          "explanation": "Plan 1 is 6 0, total 6. In plan 0 house 2 still needs 6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 1\n7\n0 1 1\n",
+          "note": "no new plan"
+        },
+        {
+          "input": "1 1 2\n7\n0 1 0\n1 1 1\n0 1 1\n",
+          "note": "one plan"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1 2\n1000000 1000000 1000000\n0 2 1000000\n1 1 3\n0 1 3\n",
+          "note": "largest loads"
+        },
+        {
+          "input": "2 2 2\n0 0\n0 1 0\n1 2 0\n2 1 2\n0 1 2\n",
+          "note": "all loads zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4 5\n1 1\n0 1 5\n1 1 6\n2 1 7\n3 1 8\n4 1 2\n3 1 2\n2 1 2\n1 1 1\n0 1 2\n",
+          "note": "the same house changed again and again along a chain"
+        },
+        {
+          "input": "3 4 4\n1 2 3\n0 1 10\n0 2 20\n0 3 30\n0 1 40\n1 1 3\n2 1 3\n3 1 3\n4 1 3\n",
+          "note": "many copies of plan 0"
+        },
+        {
+          "input": "3 3 3\n4 4 4\n0 1 1\n1 2 1\n1 3 1\n2 1 3\n3 1 3\n3 2 2\n",
+          "note": "a plan made from an old plan after newer ones"
+        },
+        {
+          "input": "2 4 3\n5 5\n0 1 6\n1 1 7\n2 1 8\n1 2 9\n4 1 2\n3 1 2\n4 1 1\n",
+          "note": "undo inside a chain"
+        },
+        {
+          "input": "2 1 3\n3 4\n0 2 5\n1 1 2\n1 1 1\n1 2 2\n",
+          "note": "questions about one plan many times"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 1\n8 9\n0 1 0\n1 2 0\n2 1 2\n",
+          "note": "a total of zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          3,
+          5,
+          "rand"
+        ],
+        [
+          2,
+          3,
+          4,
+          6,
+          "rand"
+        ],
+        [
+          3,
+          4,
+          6,
+          8,
+          "path"
+        ],
+        [
+          4,
+          5,
+          8,
+          10,
+          "star"
+        ],
+        [
+          5,
+          2,
+          8,
+          10,
+          "deep"
+        ],
+        [
+          6,
+          6,
+          10,
+          12,
+          "broom"
+        ],
+        [
+          7,
+          8,
+          12,
+          15,
+          "rand"
+        ],
+        [
+          8,
+          3,
+          0,
+          6,
+          "rand"
+        ],
+        [
+          9,
+          7,
+          15,
+          20,
+          "deep"
+        ],
+        [
+          10,
+          10,
+          20,
+          20,
+          "rand"
+        ],
+        [
+          11,
+          4,
+          12,
+          16,
+          "big"
+        ],
+        [
+          12,
+          5,
+          9,
+          12,
+          "star"
+        ],
+        [
+          13,
+          9,
+          18,
+          20,
+          "path"
+        ],
+        [
+          14,
+          2,
+          14,
+          20,
+          "broom"
+        ],
+        [
+          15,
+          12,
+          25,
+          25,
+          "rand"
+        ],
+        [
+          16,
+          15,
+          30,
+          30,
+          "deep"
+        ],
+        [
+          17,
+          3,
+          10,
+          15,
+          "star"
+        ],
+        [
+          18,
+          20,
+          15,
+          25,
+          "big"
+        ],
+        [
+          19,
+          8,
+          22,
+          25,
+          "broom"
+        ],
+        [
+          20,
+          25,
+          30,
+          30,
+          "rand"
+        ],
+        [
+          21,
+          6,
+          25,
+          30,
+          "path"
+        ],
+        [
+          22,
+          1,
+          10,
+          12,
+          "rand"
+        ],
+        [
+          23,
+          30,
+          30,
+          40,
+          "deep"
+        ],
+        [
+          24,
+          16,
+          24,
+          30,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          20000,
+          20000,
+          20000,
+          "rand"
+        ],
+        [
+          42,
+          20000,
+          20000,
+          20000,
+          "deep"
+        ],
+        [
+          43,
+          20000,
+          20000,
+          20000,
+          "star"
+        ],
+        [
+          44,
+          20000,
+          20000,
+          20000,
+          "broom"
+        ],
+        [
+          45,
+          100,
+          20000,
+          20000,
+          "rand"
+        ],
+        [
+          46,
+          20000,
+          100,
+          20000,
+          "rand"
+        ],
+        [
+          47,
+          15000,
+          20000,
+          20000,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          20000,
+          20000,
+          20000,
+          "path"
+        ],
+        [
+          52,
+          19999,
+          20000,
+          20000,
+          "path"
+        ],
+        [
+          53,
+          20000,
+          20000,
+          20000,
+          "big"
+        ],
+        [
+          54,
+          20000,
+          19999,
+          20000,
+          "broom"
+        ],
+        [
+          55,
+          1,
+          20000,
+          20000,
+          "path"
+        ],
+        [
+          56,
+          20000,
+          20000,
+          20000,
+          "star"
+        ],
+        [
+          57,
+          20000,
+          0,
+          20000,
+          "rand"
+        ],
+        [
+          58,
+          2,
+          20000,
+          20000,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each plan has one parent plan. What shape do all the plans make together?",
+    "They make a tree rooted at plan 0. You know all questions, so you may visit plans in any order you like.",
+    "Walk the tree depth first with one array and one Fenwick tree. Apply a change when you enter a plan, answer its questions, and put the old value back when you leave."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · (n + m))",
+      "space": "O(n + m)",
+      "summary": "For every question, collect the chain of plans from v back to plan 0, replay its changes on a fresh copy of the loads and add up the part."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + (m + q) log n)",
+      "space": "O(n + m + q)",
+      "summary": "The plans form a tree. Walk it depth first, apply each change on the way down and undo it on the way up, so one Fenwick tree serves every plan."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "load-plans-built-on-plans-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The walk enters each plan, changes one load, and restores it on the way back.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "k",
+          "h",
+          "value"
+        ],
+        "steps": {
+          "enter": {
+            "caption": "Enter plan {k}: house {h} now has load {value[h]}.",
+            "focus": {
+              "layer": "value",
+              "at": "h"
+            }
+          },
+          "leave": {
+            "caption": "Leave plan {k}: house {h} goes back to {value[h]}.",
+            "focus": {
+              "layer": "value",
+              "at": "h"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: each answer was read while the walk stood in its plan."
+        },
+        "view": [
+          {
+            "id": "value",
+            "layer": "array",
+            "label": "loads of the plan we are in now (index 0 is not used)",
+            "value": "value"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "k",
+              "h"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Many versions, each made from an older one by one point change. Range sums, all known ahead.",
+    "back": "Versions form a tree. DFS it with one Fenwick tree, apply on entry, answer, undo on exit."
+  },
+  "related": [
+    "stock-days-queries",
+    "fair-removal-count"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Purane plan se bane naye load plan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n`, `m` aur `q` hain. Doosri line me `n` loads hain. Agli `m` lines me plans `1..m` ke `p h x` hain. Aakhri `q` lines me `v l r` hain.",
+      "output_format": "`q` jawab ek line me, space se alag, print karo.",
+      "constraints": "- `1 ≤ n, q ≤ 2·10^4`, `0 ≤ m ≤ 2·10^4`\n- `0 ≤ load[i], x ≤ 10^6`\n- For plan `k`: `0 ≤ p < k`, `1 ≤ h ≤ n`\n- `0 ≤ v ≤ m`, `1 ≤ l ≤ r ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "m = 0 ho to har sawaal plan 0 ke baare me hai. Kam se kam ek sawaal hamesha hota hai."
+      },
+      "hints": [
+        "Har plan ka ek parent plan hai. Saare plans milkar kya shape banate hain?",
+        "Wo plan 0 se shuru hone wala tree banate hain. Saare sawaal pata hain, to plans ko kisi bhi kram me dekh sakte ho.",
+        "Ek array aur ek Fenwick tree ke saath tree par depth first chalo. Plan me ghuste waqt change lagao, uske sawaalon ka jawab do, aur nikalte waqt purani value wapas rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye v se plan 0 tak ki chain jama karo, load ki nayi copy par uske changes dobara lagao aur hissa jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Plans ek tree banate hain. Us par depth first chalo, neeche jate waqt change lagao aur upar aate waqt undo karo, to ek hi Fenwick tree har plan ke kaam aata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Plan 1 hai 9 2 4, plan 2 hai 9 2 1, plan 3 hai 5 7 4. To totals 9 + 2 + 1 = 12, 15, 16 aur plan 0 ke liye 11 hain."
+            },
+            {
+              "explanation": "Plan 1 hai 6 0, total 6. Plan 0 me ghar 2 ko ab bhi 6 chahiye."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "load-plans-built-on-plans-run",
+          "alt": "Pehla sample. Walk har plan me jaati hai, ek load badalti hai, aur wapas aate waqt use lautati hai.",
+          "data": {
+            "steps": {
+              "enter": {
+                "caption": "Plan {k} me gaye: ghar {h} ka load ab {value[h]} hai."
+              },
+              "leave": {
+                "caption": "Plan {k} se nikle: ghar {h} wapas {value[h]} par."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har jawab tab padha gaya jab walk us plan me khadi thi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kai versions, har ek purane se ek point change karke bana. Range sums, sab pehle se pata.",
+        "back": "Versions ek tree hain. Ek Fenwick tree ke saath DFS: ghuste waqt lagao, jawab do, nikalte waqt undo."
+      }
+    }
+  }
+}

@@ -1,0 +1,783 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "downhill-weeding-rounds-exactly-k",
+  "version": 1,
+  "title": "Exactly k downhill weeding rounds",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2250,
+  "tags": {
+    "topics": [
+      "trees",
+      "dynamic-programming",
+      "binary-search"
+    ],
+    "patterns": [
+      "aliens-trick",
+      "tree-dp",
+      "vertex-disjoint-paths"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a tractor weeding canal-side fields, with our own tests; it uses the penalty search for an exact count of vertex-disjoint downward paths in a tree.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP optimizations",
+      "position": 206
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `k`. The second line has `n` integers `a[1..n]`. If `n > 1`, the third line has `n - 1` integers `p[2..n]`.",
+  "output_format": "Print the largest total profit with exactly `k` rounds.",
+  "constraints": "- `1 ≤ n ≤ 50000`\n- `0 ≤ k ≤ n`\n- `-1000 ≤ a[i] ≤ 1000`\n- `1 ≤ p[i] < i`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 50000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 49999,
+      "note": "smaller than i"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With k = 0 nothing is weeded and the profit is 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-count-instead-of-k.py"
+      },
+      "expect": "WA",
+      "why": "Adds the fee times the number of rounds the DP chose, not times k, which is wrong when several counts tie at that fee."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-at-most-k.py"
+      },
+      "expect": "WA",
+      "why": "Never lets the fee go below zero, so it finds the best with at most k rounds and ignores that all k are compulsory."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-round-that-forks.py"
+      },
+      "expect": "WA",
+      "why": "Lets a round go into every helpful child at once, so one round becomes a whole branching piece of the tree."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-try-all-roles.py"
+      },
+      "expect": "TLE",
+      "why": "Tries all three roles for every field, which is exponential."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 2\n3 4 5 6 -2\n1 1 2 2\n",
+          "expected": "18\n",
+          "explanation": "One round goes 1, 2, 4 and earns 13. The other is field 3 alone and earns 5. Field 5 is left."
+        },
+        {
+          "input": "3 3\n5 -4 2\n1 1\n",
+          "expected": "3\n",
+          "explanation": "Three rounds on three fields force every field to be a round of its own: 5 - 4 + 2 = 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n-7\n",
+          "note": "one field, no round"
+        },
+        {
+          "input": "1 1\n-7\n",
+          "note": "one field, forced round on a loss"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n4 9\n1\n",
+          "note": "two fields, one round takes both"
+        },
+        {
+          "input": "2 2\n-1000 -1000\n1\n",
+          "note": "two fields, two rounds forced"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\n1 10 10\n1 1\n",
+          "note": "a bent path through the top is not allowed"
+        },
+        {
+          "input": "3 1\n10 -3 10\n1 2\n",
+          "note": "joining through a loss is worth it"
+        },
+        {
+          "input": "5 2\n-5 -1 -9 -2 -7\n1 1 2 2\n",
+          "note": "all losses, forced rounds take the least bad"
+        },
+        {
+          "input": "6 3\n2 2 2 2 2 2\n1 1 1 1 1\n",
+          "note": "many counts tie at one fee"
+        },
+        {
+          "input": "7 2\n1 5 5 5 5 5 5\n1 1 2 2 3 3\n",
+          "note": "greedy longest round first is wrong"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 4\n0 0 0 0 0 0\n1 2 3 4 5\n",
+          "note": "zero profit everywhere"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          -1,
+          "random",
+          "mix"
+        ],
+        [
+          2,
+          2,
+          -1,
+          "random",
+          "small"
+        ],
+        [
+          3,
+          3,
+          -1,
+          "path",
+          "small"
+        ],
+        [
+          4,
+          4,
+          -1,
+          "star",
+          "mix"
+        ],
+        [
+          5,
+          5,
+          1,
+          "star",
+          "small"
+        ],
+        [
+          6,
+          6,
+          -1,
+          "binary",
+          "mix"
+        ],
+        [
+          7,
+          7,
+          2,
+          "binary",
+          "pos"
+        ],
+        [
+          8,
+          8,
+          -1,
+          "deep",
+          "neg"
+        ],
+        [
+          9,
+          8,
+          8,
+          "random",
+          "mix"
+        ],
+        [
+          10,
+          9,
+          0,
+          "random",
+          "pos"
+        ],
+        [
+          11,
+          9,
+          -1,
+          "comb",
+          "small"
+        ],
+        [
+          12,
+          9,
+          2,
+          "path",
+          "mix"
+        ],
+        [
+          13,
+          10,
+          -1,
+          "random",
+          "big"
+        ],
+        [
+          14,
+          10,
+          3,
+          "binary",
+          "small"
+        ],
+        [
+          15,
+          10,
+          -1,
+          "comb",
+          "mix"
+        ],
+        [
+          16,
+          10,
+          -1,
+          "random",
+          "zero"
+        ],
+        [
+          17,
+          10,
+          2,
+          "random",
+          "same"
+        ],
+        [
+          18,
+          10,
+          9,
+          "random",
+          "small"
+        ],
+        [
+          19,
+          10,
+          1,
+          "deep",
+          "mix"
+        ],
+        [
+          20,
+          9,
+          -1,
+          "star",
+          "neg"
+        ],
+        [
+          21,
+          10,
+          4,
+          "binary",
+          "big"
+        ],
+        [
+          22,
+          10,
+          5,
+          "random",
+          "small"
+        ],
+        [
+          23,
+          8,
+          -1,
+          "random",
+          "small"
+        ],
+        [
+          24,
+          10,
+          -1,
+          "path",
+          "big"
+        ],
+        [
+          25,
+          10,
+          2,
+          "star",
+          "pos"
+        ],
+        [
+          26,
+          10,
+          -1,
+          "deep",
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          100,
+          "random",
+          "mix"
+        ],
+        [
+          32,
+          50000,
+          5000,
+          "binary",
+          "mix"
+        ],
+        [
+          33,
+          50000,
+          -1,
+          "deep",
+          "mix"
+        ],
+        [
+          34,
+          50000,
+          20000,
+          "random",
+          "small"
+        ],
+        [
+          35,
+          40000,
+          7,
+          "comb",
+          "mix"
+        ],
+        [
+          36,
+          50000,
+          25000,
+          "random",
+          "big"
+        ],
+        [
+          37,
+          50000,
+          1,
+          "binary",
+          "mix"
+        ],
+        [
+          38,
+          49999,
+          -1,
+          "random",
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          1,
+          "path",
+          "same"
+        ],
+        [
+          42,
+          50000,
+          50000,
+          "path",
+          "same"
+        ],
+        [
+          43,
+          50000,
+          50000,
+          "random",
+          "neg"
+        ],
+        [
+          44,
+          50000,
+          1,
+          "path",
+          "neg"
+        ],
+        [
+          45,
+          50000,
+          0,
+          "random",
+          "pos"
+        ],
+        [
+          46,
+          50000,
+          2,
+          "star",
+          "same"
+        ],
+        [
+          47,
+          50000,
+          25000,
+          "path",
+          "big"
+        ],
+        [
+          48,
+          50000,
+          30000,
+          "star",
+          "mix"
+        ],
+        [
+          49,
+          50000,
+          17,
+          "comb",
+          "same"
+        ],
+        [
+          50,
+          50000,
+          49999,
+          "binary",
+          "neg"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A tree table that also stores the number of rounds is too big. How does the best profit change when you allow one round more, and then one more?",
+    "The extra profit of each new round never rises. So charge a fee for every round and forget the count; binary search the fee.",
+    "With a fee, each field keeps two numbers: the best in its subtree, and the best when a round starts at this field. That round either stops here or goes into the one child that helps most."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(3^n · n)",
+      "space": "O(n)",
+      "summary": "Give every field one of three roles: not weeded, start of a round, or continuing the round of its uphill field. Keep the valid choices with k starts."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log S), S is the range of the fee",
+      "space": "O(n)",
+      "summary": "Binary search a fee per round. For one fee a bottom-up tree DP finds the best score and the fewest rounds that reach it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "downhill-weeding-rounds-exactl-run",
+      "kind": "dry-run",
+      "alt": "The binary search tries fees. A low fee gives many rounds, a high fee gives few. It stops at the smallest fee with at most 2 rounds.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "low",
+          "high",
+          "mid",
+          "value",
+          "runs"
+        ],
+        "steps": {
+          "fee": {
+            "caption": "Fee {mid}: the best score after fees uses {runs} rounds, so the search moves to the side that needs k rounds.",
+            "focus": {
+              "layer": "vars",
+              "at": "'runs'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the two rounds are fields 1, 2, 4 and field 3."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "profit of each field (index 0 is not used)",
+            "value": "a"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "low",
+              "high",
+              "mid",
+              "value",
+              "runs"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Exactly k disjoint downhill paths in a tree with the largest sum. How, for n = 50000?",
+    "back": "The gain is concave in k. Binary search a fee per path; a two-value tree DP (best, best with a path starting here) returns score and fewest paths. Answer = score + fee · k."
+  },
+  "related": [
+    "exactly-k-runs-round-field",
+    "open-exactly-k-field-valves"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Theek k downhill weeding rounds",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `k` hain. Doosri line me `n` integers `a[1..n]` hain. Agar `n > 1` hai, to teesri line me `n - 1` integers `p[2..n]` hain.",
+      "output_format": "Theek `k` rounds ke saath sabse bada total profit print karo.",
+      "constraints": "- `1 ≤ n ≤ 50000`\n- `0 ≤ k ≤ n`\n- `-1000 ≤ a[i] ≤ 1000`\n- `1 ≤ p[i] < i`",
+      "statement_rules": {
+        "output_when_empty": "k = 0 ho to kuch weed nahi hota aur profit 0 hai."
+      },
+      "hints": [
+        "Tree table me rounds ki ginti bhi rakhna bahut bada hai. Ek aur round, phir ek aur dene par best profit kaise badalta hai?",
+        "Har naye round ka extra profit kabhi badhta nahi. To har round par fee lagao, ginti bhool jao, aur fee par binary search karo.",
+        "Fee ke saath har field do numbers rakhta hai: subtree ka best, aur best jab is field se round shuru ho. Wo round yahin rukta hai ya us ek child me jaata hai jo sabse zyada fayda de."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har field ko teen me se ek role do: weed nahi, naya round shuru, ya upar wale field ka round aage. k starts wale sahi choices me se best lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har round ki fee par binary search. Ek fee ke liye neeche se upar tree DP best score aur usse paane wale sabse kam rounds nikaalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek round 1, 2, 4 par jaata hai aur 13 kamaata hai. Doosra sirf field 3 hai, jo 5 deta hai. Field 5 chhoot jaata hai."
+            },
+            {
+              "explanation": "Teen fields par teen rounds matlab har field ka apna round: 5 - 4 + 2 = 3."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "downhill-weeding-rounds-exactl-run",
+          "alt": "Binary search alag fees try karti hai. Kam fee par zyada rounds, zyada fee par kam. Wo sabse chhoti fee par rukti hai jahan rounds 2 se zyada nahi.",
+          "data": {
+            "steps": {
+              "fee": {
+                "caption": "Fee {mid}: fee katne ke baad best score {runs} rounds use karta hai, to search k rounds wali taraf jaati hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: do rounds hain fields 1, 2, 4 aur field 3."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tree me theek k alag downhill paths ka sabse bada sum. n = 50000 ke liye kaise?",
+        "back": "Gain k me concave hai. Har path ki fee par binary search; do-value tree DP (best, yahan se path shuru wala best) score aur sabse kam paths deta hai. Jawab = score + fee · k."
+      }
+    }
+  }
+}

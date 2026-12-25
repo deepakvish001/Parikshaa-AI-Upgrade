@@ -1,0 +1,522 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-ticket-log-byte-records",
+  "version": 1,
+  "title": "Ticket records as fixed bytes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "struct",
+      "padding",
+      "serialization"
+    ],
+    "patterns": [
+      "struct-padding",
+      "serialization",
+      "byte-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of writing a struct to a fixed byte layout without copying its padding.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Structs and memory",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `k`, the number of records. The second line holds the log, `24 * k` hex digits. The third line holds `q`. Then `q` lines follow, each with a record number `i` (from 1) and a number `d` to add to the fare of that record.",
+  "output_format": "First `tight` if the struct has no padding, else `padded`. Then the number of records and the sum of all fares before any change. Then for every line of the `q`: `cls quota pnr seat fare` after the change, and the new 24 hex digits.",
+  "constraints": "- `1 ≤ k ≤ 30000`\n- `1 ≤ q ≤ 200`\n- `cls` and `quota` are capital letters\n- `0 ≤ pnr ≤ 4294967295`, `0 ≤ seat ≤ 65535`\n- every fare, also after the changes, is between `-1000000000` and `1000000000`\n- `-1000000 ≤ d ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one record and at least one change."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-rescans-whole-log.c"
+      },
+      "expect": "TLE",
+      "why": "Reads every byte with sscanf from the long string, and sscanf first walks to the end of the string on every call."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-seat-little-end-first.c"
+      },
+      "expect": "WA",
+      "why": "Reads the two bytes of the seat in the wrong order."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-fare-as-three-bytes.c"
+      },
+      "expect": "WA",
+      "why": "Drops the biggest byte of the fare, so negative and large fares are wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-padded-order.c"
+      },
+      "expect": "WA",
+      "why": "Keeps the small and big members mixed, so the struct has padding."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4100000102002b47000001f4\n1\n1 -600\n",
+          "expected": "tight\n1 500\nA G 258 43 -100 4100000102002b47ffffff9c\n",
+          "explanation": "The bytes give class A, pnr 258, seat 43, quota G and fare 500. After taking away 600 the fare is -100, written as ffffff9c."
+        },
+        {
+          "input": "2\n42ffffffff0001530000000a5300000000010054fffffffb\n2\n2 5\n1 0\n",
+          "expected": "tight\n2 5\nS T 0 256 0 530000000001005400000000\nB S 4294967295 1 10 42ffffffff0001530000000a\n",
+          "explanation": "The fares are 10 and -5, so the sum is 5. Record 2 gets 5 more and becomes 0; record 1 is printed unchanged."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n410000000000004100000000\n1\n1 0\n",
+          "note": "all zero numbers"
+        },
+        {
+          "input": "1\n5a0000000100015a00000001\n1\n1 -1\n",
+          "note": "smallest change"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n41ffffffffffff423b9aca00\n1\n1 0\n",
+          "note": "largest pnr and seat"
+        },
+        {
+          "input": "1\n4180000000800043c4653600\n1\n1 0\n",
+          "note": "most negative fare"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4100000001000147ffffffff\n2\n1 1\n1 -1\n",
+          "note": "same record changed twice"
+        },
+        {
+          "input": "1\n4a80808080808054c4653601\n1\n1 1000000\n",
+          "note": "bytes above 127 in every number"
+        },
+        {
+          "input": "1\n4100000001000147000000ff\n1\n1 1\n",
+          "note": "fare crosses a byte border"
+        },
+        {
+          "input": "2\n4100000001000247000000644200000003000448000000c8\n1\n2 0\n",
+          "note": "two records, second asked"
+        },
+        {
+          "input": "3\n41000000010001473b9aca0041000000020002473b9aca0041000000030003473b9aca00\n1\n3 -1000000\n",
+          "note": "sum of large fares passes 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n4100000001000147000000074200000002000247fffffff9\n1\n1 -7\n",
+          "note": "sum of fares is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          1,
+          "mix"
+        ],
+        [
+          2,
+          1,
+          3,
+          "neg"
+        ],
+        [
+          3,
+          2,
+          3,
+          "wide"
+        ],
+        [
+          4,
+          2,
+          4,
+          "same"
+        ],
+        [
+          5,
+          3,
+          4,
+          "max"
+        ],
+        [
+          6,
+          3,
+          5,
+          "zero"
+        ],
+        [
+          7,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          8,
+          4,
+          6,
+          "neg"
+        ],
+        [
+          9,
+          5,
+          5,
+          "wide"
+        ],
+        [
+          10,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          11,
+          6,
+          6,
+          "max"
+        ],
+        [
+          12,
+          6,
+          7,
+          "big"
+        ],
+        [
+          13,
+          8,
+          8,
+          "mix"
+        ],
+        [
+          14,
+          8,
+          8,
+          "neg"
+        ],
+        [
+          15,
+          3,
+          8,
+          "same"
+        ],
+        [
+          16,
+          10,
+          10,
+          "wide"
+        ],
+        [
+          17,
+          10,
+          10,
+          "mix"
+        ],
+        [
+          18,
+          12,
+          10,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          200,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          200,
+          "wide"
+        ],
+        [
+          23,
+          3000,
+          200,
+          "neg"
+        ],
+        [
+          24,
+          4000,
+          200,
+          "big"
+        ],
+        [
+          25,
+          30000,
+          200,
+          "mix"
+        ],
+        [
+          26,
+          29999,
+          200,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          200,
+          "max"
+        ],
+        [
+          32,
+          30000,
+          200,
+          "zero"
+        ],
+        [
+          33,
+          30000,
+          200,
+          "neg"
+        ],
+        [
+          34,
+          30000,
+          200,
+          "big"
+        ],
+        [
+          35,
+          30000,
+          1,
+          "mix"
+        ],
+        [
+          36,
+          30000,
+          200,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The bytes in a struct may have gaps, so never copy the struct to or from the log as it is.",
+    "Declare the biggest members first. Build every number from its bytes with shifts, one byte at a time.",
+    "Turn each pair of hex digits into a byte with your own small function; do not call a function that reads the rest of the long string each time."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k)",
+      "space": "O(k)",
+      "summary": "Cut the log into pieces of 24 characters and convert each piece to numbers field by field."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k + q)",
+      "space": "O(k)",
+      "summary": "Read two hex digits at a time by their value, and join the bytes with shifts in the fixed order."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why should you not write a struct to a file or a network byte by byte?",
+    "back": "The compiler may add padding between members and the byte order differs between machines, so write each member at a fixed place with shifts."
+  },
+  "related": [
+    "c-patient-card-in-bits",
+    "c-ward-bed-pointer-register"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ticket records fixed bytes mein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `k` hai, records ki ginti. Doosri line mein log hai, `24 * k` hex digits. Teesri line mein `q` hai. Phir `q` lines hain, har ek mein record number `i` (1 se) aur ek number `d` jo us record ke fare mein judta hai.",
+      "output_format": "Pehle `tight` agar struct mein padding nahi hai, warna `padded`. Phir records ki ginti aur badlav se pehle ke saare fares ka jod. Phir `q` ki har line ke liye: badlav ke baad `cls quota pnr seat fare`, aur naye 24 hex digits.",
+      "constraints": "- `1 ≤ k ≤ 30000`\n- `1 ≤ q ≤ 200`\n- `cls` aur `quota` capital letters hain\n- `0 ≤ pnr ≤ 4294967295`, `0 ≤ seat ≤ 65535`\n- har fare, badlav ke baad bhi, `-1000000000` aur `1000000000` ke beech hai\n- `-1000000 ≤ d ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek record aur ek badlav hota hai."
+      },
+      "hints": [
+        "Struct ke bytes mein gaps ho sakte hain, isliye struct ko jaisa hai waisa log mein copy kabhi mat karo.",
+        "Sabse bade members pehle declare karo. Har number uske bytes se shift karke banao, ek byte ek baar.",
+        "Hex digits ke har jode ko apne chhote function se byte banao; aisa function mat bulao jo har baar poori lambi string padhe."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Log ko 24 characters ke tukdon mein kaato aur har tukde ke fields ko numbers mein badlo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do hex digits ko unki value se ek byte banao, aur bytes ko fixed order mein shift karke jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bytes se class A, pnr 258, seat 43, quota G aur fare 500 milta hai. 600 ghatane par fare -100 hai, jo ffffff9c likha jaata hai."
+            },
+            {
+              "explanation": "Fares 10 aur -5 hain, isliye jod 5 hai. Record 2 mein 5 judkar 0 hota hai; record 1 bina badlav print hota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Struct ko byte by byte file ya network par kyun nahi likhna chahiye?",
+        "back": "Compiler members ke beech padding daal sakta hai aur byte order machine se badalta hai, isliye har member ko shift karke fixed jagah par likho."
+      }
+    }
+  }
+}

@@ -1,0 +1,189 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-school-exam-attendance-count",
+  "version": 1,
+  "title": "Exam hall: who turned up?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "aggregation"
+    ],
+    "patterns": [
+      "count-column"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Counting and grouping",
+      "position": 1
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "After the maths exam, the school office wants three numbers from the mark sheet.\n\n**Table** `exam_sheet`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `roll_no` | INTEGER, primary key | |\n| `student` | TEXT, not null | Two students can share a name |\n| `marks` | INTEGER | 0 to 100; **NULL if the student was absent** |\n\n**Task:** return exactly one row with `enrolled` (all students on the sheet), `appeared` (students who have marks) and `absent` (students without marks). A student who scored 0 did appear. With an empty sheet all three are 0.",
+  "schema_sql": "CREATE TABLE exam_sheet (\n  roll_no INTEGER PRIMARY KEY,\n  student TEXT NOT NULL,\n  marks INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO exam_sheet VALUES (1, 'Asha', 72), (2, 'Bilal', NULL), (3, 'Chitra', 45), (4, 'Dev', 88), (5, 'Ela', NULL);",
+      "expected": "5\t3\t2\n",
+      "explanation": "Five students are on the sheet. Asha, Chitra and Dev have marks. Bilal and Ela were absent."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "all-absent",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO exam_sheet VALUES (1, 'Farid', NULL), (2, 'Gita', NULL), (3, 'Hari', NULL);"
+    },
+    {
+      "id": "same-marks",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO exam_sheet VALUES (1, 'Ira', 60), (2, 'Jai', 60), (3, 'Kiran', 60), (4, 'Lata', NULL);"
+    },
+    {
+      "id": "same-names",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO exam_sheet VALUES (1, 'Mohan', 33), (2, 'Mohan', 71), (3, 'Mohan', NULL), (4, 'Nila', 90);"
+    },
+    {
+      "id": "one-student",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO exam_sheet VALUES (1, 'Om', NULL);"
+    },
+    {
+      "id": "zero-scores",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO exam_sheet VALUES (1, 'Pia', 0), (2, 'Qadir', 0), (3, 'Rina', NULL), (4, 'Sam', 100);"
+    },
+    {
+      "id": "nobody-absent",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO exam_sheet VALUES (1, 'Tanu', 10), (2, 'Uma', 0), (3, 'Vik', 10);"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 700"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "61 1800"
+      }
+    }
+  ],
+  "order_matters": false,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-sum.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-positive-marks.sql"
+      },
+      "why": "A score of 0 is counted as absent, and SUM over no rows gives NULL."
+    },
+    {
+      "src": {
+        "$file": "wrong-distinct-marks.sql"
+      },
+      "why": "DISTINCT counts different scores, not students."
+    },
+    {
+      "src": {
+        "$file": "wrong-distinct-names.sql"
+      },
+      "why": "Two students with one name are counted once."
+    }
+  ],
+  "starter": "-- One row: enrolled, appeared, absent.\nSELECT 0 AS enrolled, 0 AS appeared, 0 AS absent;",
+  "hints": [
+    "Which form of `COUNT` counts every row, and which one skips NULL?",
+    "`COUNT(*)` counts students; `COUNT(marks)` counts only filled marks.",
+    "The absent ones are `COUNT(*) - COUNT(marks)`."
+  ],
+  "approaches": [
+    {
+      "name": "Two kinds of COUNT",
+      "summary": "`COUNT(*)` counts rows, `COUNT(marks)` counts non-NULL marks, and the gap is the absentees."
+    },
+    {
+      "name": "Sum a test",
+      "summary": "`marks IS NULL` is 1 or 0, so summing it counts the absentees."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Exam hall: kaun aaya?",
+      "stem": "Maths exam ke baad school office ko mark sheet se teen number chahiye.\n\n**Table** `exam_sheet`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `roll_no` | INTEGER, primary key | |\n| `student` | TEXT, not null | Do students ka naam same ho sakta hai |\n| `marks` | INTEGER | 0 se 100; **student absent tha to NULL** |\n\n**Kaam:** theek ek row lautao jisme `enrolled` (sheet ke saare students), `appeared` (jinke marks hain) aur `absent` (jinke marks nahi hain) ho. 0 laane wala student aaya tha. Sheet khali ho to teeno 0.",
+      "hints": [
+        "`COUNT` ka kaunsa roop har row ginta hai, aur kaunsa NULL chhod deta hai?",
+        "`COUNT(*)` students ginta hai; `COUNT(marks)` sirf bhare hue marks.",
+        "Absent wale hain `COUNT(*) - COUNT(marks)`."
+      ],
+      "approaches": [
+        {
+          "name": "Two kinds of COUNT",
+          "summary": "`COUNT(*)` rows ginta hai, `COUNT(marks)` non-NULL marks, aur dono ka farak absent students hain."
+        },
+        {
+          "name": "Sum a test",
+          "summary": "`marks IS NULL` 1 ya 0 hota hai, isliye uska sum absent students ginta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

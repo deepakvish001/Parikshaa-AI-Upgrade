@@ -1,0 +1,721 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "heavy-log-entries-on-a-stretch",
+  "version": 1,
+  "title": "The loader's heavy bag log",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "arrays",
+      "stack",
+      "fenwick-tree",
+      "offline-queries"
+    ],
+    "patterns": [
+      "offline-sweep",
+      "fenwick-tree",
+      "monotonic-stack"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a loader who logs record weights per flight, with our own numbers and tests; answering range questions by sorting them by their right end is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The S10 ladder",
+      "position": 20
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. The second line has `n` integers `f[1..n]`. The third line has `n` integers `w[1..n]`. Each of the next `q` lines has `l` and `r`.",
+  "output_format": "Print `q` lines: the number of log entries of each shift, in order.",
+  "constraints": "- `1 ≤ n, q ≤ 40000`\n- `1 ≤ f[i] ≤ n`\n- `1 ≤ w[i] ≤ 10^6`\n- `1 ≤ l ≤ r ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "f",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "at most n"
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A shift always has at least one bag, so every answer is at least 1.",
+    "ties": "A bag as heavy as an earlier one of its flight is not written."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-equal-weight-is-written.cpp"
+      },
+      "expect": "WA",
+      "why": "Treats a bag as heavy as an earlier one as a new record."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-compares-only-the-last-bag.cpp"
+      },
+      "expect": "WA",
+      "why": "Looks only at the previous bag of the flight, not at the heaviest one of the shift."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-answers-before-the-last-bag.py"
+      },
+      "expect": "WA",
+      "why": "Answers a shift before the last bag of the shift has put its mark."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walks-every-shift.py"
+      },
+      "expect": "TLE",
+      "why": "Walks over all bags of every shift, up to 1.6 billion steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 3\n1 2 1 1 2\n5 4 3 6 9\n1 5\n3 4\n2 5\n",
+          "expected": "4\n2\n4\n",
+          "explanation": "In shift 1 to 5 only bag 3 is skipped: bag 1 of the same flight weighs 5. In shift 3 to 4 bag 3 is written, because it is the first of its flight there."
+        },
+        {
+          "input": "4 2\n3 3 3 3\n2 8 5 9\n1 4\n3 4\n",
+          "expected": "3\n2\n",
+          "explanation": "The whole row has one flight: the weights 2, 8 and 9 are records. In shift 3 to 4, both 5 and 9 are records."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1\n5\n1 1\n",
+          "note": "one bag"
+        },
+        {
+          "input": "2 3\n1 1\n4 4\n1 2\n2 2\n1 1\n",
+          "note": "two equal bags of one flight"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n3 3 3\n1000000 1000000 1000000\n1 3\n2 3\n",
+          "note": "the largest weight everywhere"
+        },
+        {
+          "input": "4 2\n4 3 2 1\n1 2 3 4\n1 4\n2 3\n",
+          "note": "every bag another flight"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 4\n1 1 1 1 1\n5 3 4 6 2\n1 5\n2 4\n3 5\n1 3\n",
+          "note": "a dip after a peak, the older peak is not the nearest block"
+        },
+        {
+          "input": "3 2\n2 2 2\n9 1 1\n1 3\n2 3\n",
+          "note": "the blocking bag is exactly at l"
+        },
+        {
+          "input": "6 3\n1 1 1 1 1 1\n9 8 7 6 5 4\n1 6\n4 6\n6 6\n",
+          "note": "weights go down"
+        },
+        {
+          "input": "4 3\n1 2 2 1\n8 3 3 1\n1 4\n1 3\n2 4\n",
+          "note": "the last bag of a shift is skipped"
+        },
+        {
+          "input": "4 4\n1 1 2 2\n2 1 2 3\n3 4\n1 4\n3 4\n1 2\n",
+          "note": "the same shift asked twice, out of order"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 2\n1 1 1 1 1 1 1 1\n1 2 3 4 5 6 7 8\n1 8\n5 8\n",
+          "note": "every bag of the row is written"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          8,
+          "random"
+        ],
+        [
+          2,
+          8,
+          12,
+          "random"
+        ],
+        [
+          3,
+          12,
+          15,
+          "random"
+        ],
+        [
+          4,
+          20,
+          25,
+          "random"
+        ],
+        [
+          5,
+          30,
+          40,
+          "random"
+        ],
+        [
+          6,
+          25,
+          30,
+          "one"
+        ],
+        [
+          7,
+          15,
+          20,
+          "one"
+        ],
+        [
+          8,
+          9,
+          12,
+          "down"
+        ],
+        [
+          9,
+          16,
+          20,
+          "up"
+        ],
+        [
+          10,
+          10,
+          15,
+          "equal"
+        ],
+        [
+          11,
+          18,
+          25,
+          "equal"
+        ],
+        [
+          12,
+          7,
+          8,
+          "alone"
+        ],
+        [
+          13,
+          20,
+          30,
+          "two"
+        ],
+        [
+          14,
+          30,
+          40,
+          "two"
+        ],
+        [
+          15,
+          40,
+          50,
+          "two"
+        ],
+        [
+          16,
+          12,
+          18,
+          "saw"
+        ],
+        [
+          17,
+          25,
+          25,
+          "random"
+        ],
+        [
+          18,
+          35,
+          45,
+          "one"
+        ],
+        [
+          19,
+          6,
+          10,
+          "two"
+        ],
+        [
+          20,
+          14,
+          20,
+          "random"
+        ],
+        [
+          21,
+          22,
+          30,
+          "random"
+        ],
+        [
+          22,
+          28,
+          35,
+          "two"
+        ],
+        [
+          23,
+          3,
+          5,
+          "equal"
+        ],
+        [
+          24,
+          50,
+          60,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          40000,
+          "random"
+        ],
+        [
+          32,
+          40000,
+          40000,
+          "one"
+        ],
+        [
+          33,
+          40000,
+          40000,
+          "two"
+        ],
+        [
+          34,
+          40000,
+          40000,
+          "saw"
+        ],
+        [
+          35,
+          40000,
+          40000,
+          "alone"
+        ],
+        [
+          36,
+          40000,
+          40000,
+          "equal"
+        ],
+        [
+          37,
+          39999,
+          40000,
+          "down"
+        ],
+        [
+          38,
+          40000,
+          39999,
+          "up"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40000,
+          40000,
+          "down"
+        ],
+        [
+          42,
+          40000,
+          40000,
+          "up"
+        ],
+        [
+          43,
+          40000,
+          40000,
+          "one"
+        ],
+        [
+          44,
+          40000,
+          40000,
+          "random"
+        ],
+        [
+          45,
+          40000,
+          40000,
+          "two"
+        ],
+        [
+          46,
+          40000,
+          40000,
+          "saw"
+        ],
+        [
+          47,
+          40000,
+          40000,
+          "equal"
+        ],
+        [
+          48,
+          40000,
+          40000,
+          "alone"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Turn the question around: which bags of the shift are **not** written, and what single earlier bag is the reason?",
+    "For every bag find the nearest earlier bag of the same flight that is at least as heavy. The bag is skipped exactly when that one is inside the shift.",
+    "Sort the shifts by `r`. While the right end moves, mark the positions of those earlier bags in a Fenwick tree and count the marks from `l` onwards."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n)",
+      "space": "O(n)",
+      "summary": "For every shift walk over its bags and keep the heaviest weight seen of each flight."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n + q)",
+      "summary": "A bag is skipped only if its nearest earlier at-least-as-heavy bag of the same flight is in the shift; count those with a Fenwick tree while sweeping the right end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "heavy-log-entries-on-a-stretch-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For each of the five bags the nearest earlier bag of the same flight that is at least as heavy is found. Only bag 3 has one, bag 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "flight",
+          "weight",
+          "block",
+          "stack"
+        ],
+        "steps": {
+          "bag": {
+            "caption": "Bag {i} of flight {flight[i - 1]} weighs {weight[i - 1]}. The nearest earlier bag of this flight that is as heavy: {block} (0 means none).",
+            "focus": {
+              "layer": "weight",
+              "at": "i - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: only bag 3 has a blocking bag, and it counts only for a shift that holds bag 1."
+        },
+        "view": [
+          {
+            "id": "weight",
+            "layer": "array",
+            "label": "weight of each bag, left to right",
+            "value": "weight"
+          },
+          {
+            "id": "flight",
+            "layer": "array",
+            "label": "flight of each bag",
+            "value": "flight"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "block"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count the \"prefix records per group\" inside a range [l, r], many ranges.",
+    "back": "For each item find the nearest earlier item of its group that is at least as big (stack per group). It is not a record in [l, r] exactly when that index is at least l. Sweep r, keep a Fenwick tree over those indices."
+  },
+  "related": [
+    "longest-roll-with-one-push",
+    "bags-with-no-close-tag-nearby"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Loader ka heavy bag register",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Doosri line me `n` integers `f[1..n]` hain. Teesri line me `n` integers `w[1..n]` hain. Agli har `q` lines me `l` aur `r` hain.",
+      "output_format": "`q` lines print karo: har shift ki entries ki ginti, usi kram me.",
+      "constraints": "- `1 ≤ n, q ≤ 40000`\n- `1 ≤ f[i] ≤ n`\n- `1 ≤ w[i] ≤ 10^6`\n- `1 ≤ l ≤ r ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Shift me hamesha kam se kam ek bag hota hai, to har jawab kam se kam 1 hai.",
+        "ties": "Jo bag usi flight ke pehle wale bag jitna hi bhaari hai, wo nahi likha jaata."
+      },
+      "hints": [
+        "Sawaal ulta karo: shift ke kaunse bags **nahi** likhe jaate, aur uski wajah kaunsa ek pehle wala bag hai?",
+        "Har bag ke liye usi flight ka sabse paas wala pehle ka bag dhoondho jo kam se kam utna bhaari ho. Bag tabhi chhootta hai jab wo shift ke andar ho.",
+        "Shifts ko `r` ke hisaab se sort karo. Right end aage badhate hue un pehle wale bags ki positions Fenwick tree me mark karo aur `l` se aage ke marks gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har shift ke bags par chalo aur har flight ka ab tak ka sabse bhaari wazan rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Bag tabhi chhootta hai jab usi flight ka sabse paas wala utna ya zyada bhaari pehla bag shift me ho; right end sweep karte hue Fenwick tree se unhe gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shift 1 se 5 me sirf bag 3 chhootta hai: usi flight ka bag 1 wazan 5 ka hai. Shift 3 se 4 me bag 3 likha jaata hai, kyunki wahan wo apni flight ka pehla hai."
+            },
+            {
+              "explanation": "Poori line ek hi flight ki hai: wazan 2, 8 aur 9 record hain. Shift 3 se 4 me 5 aur 9 dono record hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "heavy-log-entries-on-a-stretch-run",
+          "alt": "Pehla sample. Paanchon bags ke liye usi flight ka sabse paas wala utna ya zyada bhaari pehla bag dhoondha jaata hai. Sirf bag 3 ke paas aisa bag hai, bag 1.",
+          "data": {
+            "steps": {
+              "bag": {
+                "caption": "Flight {flight[i - 1]} ke bag {i} ka wazan {weight[i - 1]} hai. Is flight ka sabse paas wala utna bhaari pehla bag: {block} (0 matlab koi nahi)."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sirf bag 3 ka rokne wala bag hai, aur wo tabhi ginta hai jab shift me bag 1 ho."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Range [l, r] ke andar har group ke \"prefix records\" gino, kai ranges.",
+        "back": "Har item ke liye apne group ka sabse paas wala utna ya bada pehla item nikaalo (har group ka stack). Wo [l, r] me record tabhi nahi hai jab wo index kam se kam l ho. r sweep karo aur un indices par Fenwick tree rakho."
+      }
+    }
+  }
+}

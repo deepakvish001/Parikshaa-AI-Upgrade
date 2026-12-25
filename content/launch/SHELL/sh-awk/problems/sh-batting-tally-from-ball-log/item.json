@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-batting-tally-from-ball-log",
+  "version": 1,
+  "title": "Batting tally from the ball log",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "awk",
+      "associative-arrays"
+    ],
+    "patterns": [
+      "awk-arrays",
+      "counting",
+      "printf"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own cricket story and tests; the classic idea of grouping by key with associative arrays.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "grep, sed and awk",
+      "position": 104
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line for each ball: `batter,bowler,result`. Names may contain single spaces.",
+  "output_format": "One row for each batter, then the `top` line.",
+  "constraints": "- `1 ≤ balls ≤ 5000`\n- A name has letters and single spaces, at most `14` characters.\n- One batter faces at most `150` balls.",
+  "constraints_structured": [
+    {
+      "name": "balls",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one ball.",
+    "ties": "For the `top` line, the batter who appeared first wins."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-zero-score-repeats.sh"
+      },
+      "expect": "WA",
+      "why": "It treats a batter with zero runs so far as new, so such a batter is listed again."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-later-wins-top.sh"
+      },
+      "expect": "WA",
+      "why": "It updates the top scorer on an equal score, so the later batter wins the tie."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-sorted-by-name.sh"
+      },
+      "expect": "WA",
+      "why": "It prints the batters in alphabetical order, not in the order they came to bat."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "Aman,Zed,4\nBina Rao,Zed,1\nAman,Vik,2\nBina Rao,Vik,W\n",
+          "expected": "Aman             6   2 300.00 notout\nBina Rao         1   2  50.00 out\ntop Aman 6\n",
+          "explanation": "Aman scored 4 and 2 off two balls. Bina Rao made 1 and was then out."
+        },
+        {
+          "input": "Dev,Zed,0\nCharu,Zed,6\nDev,Zed,6\n",
+          "expected": "Dev              6   2 300.00 notout\nCharu            6   1 600.00 notout\ntop Dev 6\n",
+          "explanation": "Dev faced first, so Dev comes first and wins the tie on 6 runs."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "Om,Zed,0\n",
+          "note": "one dot ball"
+        },
+        {
+          "input": "Om,Zed,W\n",
+          "note": "out first ball"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "Abcdefg Hijklm,Nopqrst Uvwxyz,6\n",
+          "note": "longest names and a six"
+        },
+        {
+          "input": "Aa,Z,W\nBb,Z,W\nCc,Z,W\n",
+          "note": "everyone out at once"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "Ria,Zed,0\nRia,Zed,0\nRia,Zed,4\n",
+          "note": "starts with dots then scores"
+        },
+        {
+          "input": "Zoya,V,2\nAbe,V,2\n",
+          "note": "tie where the later name sorts first"
+        },
+        {
+          "input": "ravi,Z,1\nRavi,Z,2\n",
+          "note": "names that differ only in case"
+        },
+        {
+          "input": "Yan,Z,1\nBo,Z,6\nCy,Z,3\n",
+          "note": "order differs from score"
+        },
+        {
+          "input": "Sam,Tom,1\nTom,Sam,4\n",
+          "note": "one bowler name equals a batter name"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "Ka,Z,0\nAb,Z,0\nKa,Z,W\n",
+          "note": "all scores zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "small"
+        ],
+        [
+          2,
+          "small"
+        ],
+        [
+          3,
+          "small"
+        ],
+        [
+          4,
+          "small"
+        ],
+        [
+          5,
+          "small"
+        ],
+        [
+          6,
+          "small"
+        ],
+        [
+          7,
+          "zeros"
+        ],
+        [
+          8,
+          "zeros"
+        ],
+        [
+          9,
+          "zeros"
+        ],
+        [
+          10,
+          "zeros"
+        ],
+        [
+          11,
+          "tie"
+        ],
+        [
+          12,
+          "tie"
+        ],
+        [
+          13,
+          "tie"
+        ],
+        [
+          14,
+          "tie"
+        ],
+        [
+          15,
+          "small"
+        ],
+        [
+          16,
+          "small"
+        ],
+        [
+          17,
+          "small"
+        ],
+        [
+          18,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          19,
+          "big"
+        ],
+        [
+          20,
+          "big"
+        ],
+        [
+          21,
+          "big"
+        ],
+        [
+          22,
+          "big"
+        ],
+        [
+          23,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          24,
+          "zeros"
+        ],
+        [
+          25,
+          "tie"
+        ],
+        [
+          26,
+          "big"
+        ],
+        [
+          27,
+          "zeros"
+        ],
+        [
+          28,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You need several totals for each name. Which awk structure is indexed by text?",
+    "Keep arrays `runs`, `balls` and `out` indexed by the name, and a second array that remembers the order of arrival.",
+    "Add a name to the order list when `!($1 in balls)`, and walk the list by number in `END`; `for (k in a)` has no fixed order."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(balls * batters)",
+      "space": "O(balls)",
+      "summary": "For each batter, run grep over the whole log again and add up its lines."
+    },
+    {
+      "name": "optimal",
+      "time": "O(balls)",
+      "space": "O(batters)",
+      "summary": "One awk pass adds into arrays keyed by name and notes each new name in order; END prints them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you total values per name in awk and keep the first-seen order?",
+    "back": "`!($1 in seen) { order[++n] = $1 }` then add into `seen[$1]`; in `END` loop `i = 1..n` over `order`."
+  },
+  "related": [
+    "sh-strike-rate-honour-board",
+    "sh-two-scorers-ball-mismatch"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ball log se batting tally",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Har ball ki ek line: `batter,bowler,result`. Naam mein single spaces ho sakte hain.",
+      "output_format": "Har batter ki ek row, phir `top` line.",
+      "constraints": "- `1 ≤ balls ≤ 5000`\n- Naam mein letters aur single spaces hote hain, zyada se zyada `14` characters.\n- Ek batter zyada se zyada `150` balls khelta hai.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek ball hamesha hoti hai.",
+        "ties": "`top` line mein jo batter pehle aaya wo jeetta hai."
+      },
+      "hints": [
+        "Har naam ke liye kai totals chahiye. awk ka kaunsa structure text se index hota hai?",
+        "Naam se index hone wale arrays `runs`, `balls` aur `out` rakho, aur ek doosra array jo aane ka order yaad rakhe.",
+        "Naam order list mein tab daalo jab `!($1 in balls)` ho, aur `END` mein list number se chalo; `for (k in a)` ka order fixed nahi hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har batter ke liye poore log par grep dobara chalao aur uski lines jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek awk pass naam wale arrays mein jodta hai aur naya naam order mein likhta hai; END unhe print karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Aman ne do balls par 4 aur 2 banaye. Bina Rao ne 1 banaya aur phir out hui."
+            },
+            {
+              "explanation": "Dev ne pehle ball kheli, isliye Dev pehle aata hai aur 6 runs ki tie jeetta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "awk mein har naam ka total kaise karein aur pehli baar dikhne ka order kaise rakhein?",
+        "back": "`!($1 in seen) { order[++n] = $1 }`, phir `seen[$1]` mein jodo; `END` mein `order` par `i = 1..n` loop."
+      }
+    }
+  }
+}

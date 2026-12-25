@@ -1,0 +1,664 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pieces-after-cutting-the-star-chart",
+  "version": 1,
+  "title": "Pieces of the star chart",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "geometry",
+      "sweep-line",
+      "disjoint-set",
+      "segment-tree"
+    ],
+    "patterns": [
+      "sweep-line",
+      "euler-formula",
+      "segment-tree-of-uniform-components"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a craft hour at an astronomy camp, with our own numbers and tests; Euler's formula and a sweep over horizontal and vertical segments are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. Each of the next `n` lines has `x1 y1 x2 y2`.",
+  "output_format": "Print one integer: the number of pieces.",
+  "constraints": "- `1 ≤ n ≤ 30000`\n- `0 ≤ x1, y1, x2, y2 ≤ 100000`\n- every `y` written by a horizontal cut (once) and by a vertical cut (both ends) is different from all the others\n- every `x` written by a vertical cut (once) and by a horizontal cut (both ends) is different from all the others",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "x1",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "y1",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "x2",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "y2",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no part is closed off, the answer is 1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-assumes-one-group.py"
+      },
+      "expect": "WA",
+      "why": "Uses Euler's formula as if all the cuts formed one connected drawing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-trusts-both-halves.py"
+      },
+      "expect": "WA",
+      "why": "Marks a node as one group whenever both halves are one group, without checking that it is the same group."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-outer-piece-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the outer piece that holds the border."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-pair-of-cuts.py"
+      },
+      "expect": "TLE",
+      "why": "Tests every pair of cuts and joins them one crossing at a time, which is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n1 3 9 3\n2 6 10 6\n4 1 4 8\n7 2 7 9\n12 11 14 11\n",
+          "expected": "2\n",
+          "explanation": "The first four cuts cross in 4 points and close one rectangle, which falls out. The fifth cut is alone and closes nothing."
+        },
+        {
+          "input": "3\n0 5 9 5\n3 1 3 8\n6 2 6 9\n",
+          "expected": "1\n",
+          "explanation": "One horizontal cut crosses two vertical ones. No loop is made, so the paper stays in one piece."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 0 100000 0\n",
+          "note": "one horizontal cut"
+        },
+        {
+          "input": "2\n0 1 2 1\n1 0 1 2\n",
+          "note": "one crossing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n0 1 99999 1\n2 99999 100000 99999\n1 0 1 100000\n99998 2 99998 99998\n",
+          "note": "one square at the far corners"
+        },
+        {
+          "input": "3\n1 0 1 100000\n2 1 2 99999\n3 2 3 99998\n",
+          "note": "only vertical cuts"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n0 1 5 1\n1 6 6 6\n2 0 2 7\n4 2 4 8\n10 11 15 11\n11 16 16 16\n12 10 12 17\n14 12 14 18\n",
+          "note": "two separate squares"
+        },
+        {
+          "input": "8\n0 1 20 1\n1 19 19 19\n2 0 2 21\n18 2 18 20\n5 6 12 6\n6 14 13 14\n7 5 7 15\n11 7 11 16\n",
+          "note": "a square inside a square, not touching"
+        },
+        {
+          "input": "7\n0 10 5 10\n1 8 1 12\n2 9 2 13\n7 30 16 30\n8 28 8 32\n9 29 9 33\n1000 0 1000 1\n",
+          "note": "two groups joined late by one long cut"
+        },
+        {
+          "input": "6\n0 3 10 3\n1 5 11 5\n2 7 12 7\n4 0 4 11\n6 1 6 12\n8 2 8 13\n",
+          "note": "a grid of three by three"
+        },
+        {
+          "input": "5\n0 2 9 2\n1 20 8 20\n12 10 19 10\n5 0 5 30\n15 1 15 33\n",
+          "note": "one vertical meets groups above and below, not the middle"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n0 0 3 0\n1 2 2 2\n10 4 10 6\n12 7 12 9\n",
+          "note": "no crossing at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "small"
+        ],
+        [
+          2,
+          2,
+          "small"
+        ],
+        [
+          3,
+          4,
+          "small"
+        ],
+        [
+          4,
+          6,
+          "small"
+        ],
+        [
+          5,
+          8,
+          "small"
+        ],
+        [
+          6,
+          10,
+          "small"
+        ],
+        [
+          7,
+          12,
+          "dense"
+        ],
+        [
+          8,
+          16,
+          "dense"
+        ],
+        [
+          9,
+          20,
+          "dense"
+        ],
+        [
+          10,
+          30,
+          "dense"
+        ],
+        [
+          11,
+          40,
+          "dense"
+        ],
+        [
+          12,
+          8,
+          "long"
+        ],
+        [
+          13,
+          20,
+          "long"
+        ],
+        [
+          14,
+          12,
+          "crosses"
+        ],
+        [
+          15,
+          9,
+          "comb"
+        ],
+        [
+          16,
+          30,
+          "comb"
+        ],
+        [
+          17,
+          16,
+          "frames"
+        ],
+        [
+          18,
+          25,
+          "frames"
+        ],
+        [
+          19,
+          20,
+          "wall"
+        ],
+        [
+          20,
+          14,
+          "small"
+        ],
+        [
+          21,
+          24,
+          "dense"
+        ],
+        [
+          22,
+          40,
+          "small"
+        ],
+        [
+          23,
+          11,
+          "dense"
+        ],
+        [
+          24,
+          18,
+          "small"
+        ],
+        [
+          25,
+          28,
+          "dense"
+        ],
+        [
+          26,
+          7,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          "huge"
+        ],
+        [
+          42,
+          30000,
+          "dense"
+        ],
+        [
+          43,
+          29999,
+          "small"
+        ],
+        [
+          44,
+          30000,
+          "huge"
+        ],
+        [
+          45,
+          30000,
+          "comb"
+        ],
+        [
+          46,
+          30000,
+          "frames"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          30000,
+          "long"
+        ],
+        [
+          52,
+          30000,
+          "long"
+        ],
+        [
+          53,
+          30000,
+          "crosses"
+        ],
+        [
+          54,
+          30000,
+          "comb"
+        ],
+        [
+          55,
+          30000,
+          "wall"
+        ],
+        [
+          56,
+          30000,
+          "frames"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Think of the cuts as a drawing: crossing points and ends are its dots, the parts of cuts between them are its lines.",
+    "Euler's formula for a drawing gives the answer from just two numbers: the crossings and the number of separate groups of cuts that touch.",
+    "Sweep from left to right. Count crossings and join groups in one segment tree over the horizontal cuts, and stop early at a node whose active cuts are already in one group."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "summary": "Test every pair of cuts, join the crossing ones, then use Euler's formula."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log² n)",
+      "space": "O(n)",
+      "summary": "The answer is crossings − n + groups + 1; a sweep over x with a segment tree over the heights finds both."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "pieces-after-cutting-the-star-run",
+      "kind": "dry-run",
+      "alt": "The first sample: the sweep moves right, adds and removes horizontal cuts and lets each vertical cut meet them.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "kind",
+          "i",
+          "crossings",
+          "size"
+        ],
+        "steps": {
+          "sweep": {
+            "caption": "At x = {x} the sweep handles cut {i}. Crossings found before this step: {crossings}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'x'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: crossings minus cuts plus groups plus one."
+        },
+        "view": [
+          {
+            "id": "active",
+            "layer": "array",
+            "label": "cuts being swept, by tree node",
+            "value": "active"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "crossings"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Horizontal and vertical segments in general position cut a sheet. How many regions?",
+    "back": "Euler: regions = crossings - segments + connected groups + 1. Sweep over x; a segment tree over horizontals counts crossings, and nodes already in one DSU group are joined in one step."
+  },
+  "related": [
+    "handshakes-big",
+    "chessboard-squares-big",
+    "product-mod-billion",
+    "exact-ratio-standings"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Star chart ke tukde",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n`. Agli `n` lines me `x1 y1 x2 y2`.",
+      "output_format": "Ek integer print karo: tukdon ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 30000`\n- `0 ≤ x1, y1, x2, y2 ≤ 100000`\n- horizontal cut ka `y` (ek baar) aur vertical cut ke dono siron ke heights sab ek doosre se alag hain\n- vertical cut ka `x` (ek baar) aur horizontal cut ke dono siron ke columns sab ek doosre se alag hain",
+      "statement_rules": {
+        "output_when_empty": "Agar koi hissa band nahi hota, to jawab 1 hai."
+      },
+      "hints": [
+        "Cuts ko ek drawing samjho: crossing points aur sire uske dots hain, unke beech ke cut ke hisse uski lines.",
+        "Drawing ke liye Euler formula jawab sirf do numbers se deta hai: crossings, aur ek doosre ko chhoote cuts ke alag groups ki ginti.",
+        "Left se right sweep karo. Horizontal cuts par ek segment tree se crossings gino aur groups jodo, aur jis node ke active cuts pehle se ek group me hon wahan ruk jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har do cuts ko jaancho, cross karne walon ko jodo, phir Euler formula lagao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jawab crossings − n + groups + 1 hai; x par sweep aur heights par segment tree dono nikaal dete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle chaar cuts 4 points par cross karke ek rectangle band karte hain, jo gir jaata hai. Paanchva cut akela hai aur kuch band nahi karta."
+            },
+            {
+              "explanation": "Ek horizontal cut do vertical cuts ko cross karta hai. Koi loop nahi banta, to paper ek hi tukda rehta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "pieces-after-cutting-the-star-run",
+          "alt": "Pehla sample: sweep daayein chalta hai, horizontal cuts jodta aur hatata hai, aur har vertical cut unse milta hai.",
+          "data": {
+            "steps": {
+              "sweep": {
+                "caption": "x = {x} par sweep cut {i} ko leta hai. Is step se pehle mile crossings: {crossings}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: crossings minus cuts plus groups plus ek."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "General position ke horizontal aur vertical segments sheet kaatte hain. Kitne regions?",
+        "back": "Euler: regions = crossings - segments + jude groups + 1. x par sweep; horizontals par segment tree crossings ginta hai, aur ek DSU group wale node ek step me jud jate hain."
+      }
+    }
+  }
+}

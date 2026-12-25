@@ -1,0 +1,220 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-music-listeners-identical-artist-sets",
+  "version": 1,
+  "title": "Listeners with exactly the same artists",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "tags": {
+    "topics": [
+      "joins",
+      "aggregation"
+    ],
+    "patterns": [
+      "relational-division",
+      "set-equality"
+    ],
+    "extra": [
+      "self-join",
+      "window-functions"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Interview and top level",
+      "position": 108
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A music app wants to suggest \"taste twins\": two listeners who have heard **exactly the same set of artists**.\n\n**Table** `plays`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `play_id` | INTEGER, primary key | One play of one song |\n| `listener_id` | INTEGER, not null | Who played it |\n| `artist_id` | INTEGER | The artist; **NULL** for an uploaded file that could not be matched |\n| `ms_played` | INTEGER, not null | How long it played, in milliseconds |\n\nA play **counts** when `artist_id` is not NULL and `ms_played` is **30000 or more**. A listener's **artist set** is the set of artists in their counting plays; how often an artist was played does not matter. Two listeners are twins when their sets are equal: every artist of one is also in the other's set, and the other way round. A listener with no counting play has no twins (two empty sets are not reported).\n\n**Task:** return each pair of twins once as `listener_a`, `listener_b`, `artists`, where `listener_a` is the smaller id and `artists` is the number of artists in the set. Sort by `listener_a`, then `listener_b`, both ascending.",
+  "schema_sql": "CREATE TABLE plays (\n  play_id INTEGER PRIMARY KEY,\n  listener_id INTEGER NOT NULL,\n  artist_id INTEGER,\n  ms_played INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO plays VALUES (1, 1, 10, 200000), (2, 1, 20, 200000), (3, 2, 20, 200000), (4, 2, 10, 200000), (5, 3, 10, 200000), (6, 3, 30, 200000), (7, 4, 40, 200000), (8, 5, 40, 200000);",
+      "expected": "1\t2\t2\n4\t5\t1\n",
+      "explanation": "Listeners 1 and 2 both heard artists 10 and 20. Listeners 4 and 5 both heard only artist 40. Listener 3 heard 10 and 30, which matches nobody."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO plays VALUES (1, 7, 11, 200000), (2, 7, 11, 200000), (3, 7, 12, 30000), (4, 8, 12, 200000), (5, 8, 11, 200000), (6, 8, 13, 1500), (7, 9, 11, 200000), (8, 10, 11, 200000), (9, 10, 12, 200000), (10, 10, 14, 200000), (11, 11, NULL, 200000), (12, 12, NULL, 200000);",
+      "expected": "7\t8\t2\n",
+      "explanation": "7 and 8 both have the set {11, 12}: the repeat does not matter, a play of exactly 30000 counts and 8's short play of artist 13 does not. 9 has only part of that set and 10 has one artist more. 11 and 12 have no counting play."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unmatched-files",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO plays VALUES (1, 1, NULL, 200000), (2, 2, NULL, 200000), (3, 3, 5, 200000), (4, 3, NULL, 200000), (5, 4, 5, 200000), (6, 5, NULL, 200000), (7, 5, 6, 200000);"
+    },
+    {
+      "id": "repeat-plays",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO plays VALUES (1, 1, 5, 200000), (2, 1, 5, 200000), (3, 1, 5, 200000), (4, 1, 6, 200000), (5, 2, 5, 200000), (6, 2, 6, 200000), (7, 2, 6, 200000), (8, 3, 6, 200000), (9, 3, 6, 200000);"
+    },
+    {
+      "id": "same-count-same-sum",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO plays VALUES (1, 1, 1, 200000), (2, 1, 4, 200000), (3, 2, 2, 200000), (4, 2, 3, 200000), (5, 3, 4, 200000), (6, 3, 1, 200000), (7, 4, 1, 200000), (8, 4, 5, 200000), (9, 4, 9, 200000), (10, 5, 3, 200000), (11, 5, 5, 200000), (12, 5, 7, 200000);"
+    },
+    {
+      "id": "nested-sets",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO plays VALUES (1, 1, 1, 200000), (2, 2, 1, 200000), (3, 2, 2, 200000), (4, 3, 1, 200000), (5, 3, 2, 200000), (6, 3, 3, 200000), (7, 4, 3, 200000), (8, 4, 2, 200000), (9, 4, 1, 200000);"
+    },
+    {
+      "id": "thirty-second-line",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO plays VALUES (1, 1, 1, 30000), (2, 2, 1, 200000), (3, 3, 1, 29999), (4, 3, 2, 200000), (5, 4, 2, 30000), (6, 4, 1, 0);"
+    },
+    {
+      "id": "only-short-plays",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO plays VALUES (1, 1, 1, 10), (2, 2, 1, 10), (3, 3, 1, 200000);"
+    },
+    {
+      "id": "a-big-group",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO plays VALUES (1, 9, 3, 200000), (2, 9, 8, 200000), (3, 2, 3, 200000), (4, 2, 8, 200000), (5, 7, 3, 200000), (6, 7, 8, 200000), (7, 4, 3, 200000), (8, 4, 8, 200000), (9, 1, 3, 200000), (10, 1, 8, 200000);"
+    },
+    {
+      "id": "many-listeners",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "17 600 40"
+      }
+    },
+    {
+      "id": "many-listeners-few-artists",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "91 500 12"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-ordered-signature.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-subset-only.sql"
+      },
+      "why": "Checks only that all of one listener's artists are in the other's set, so a smaller set matches a bigger one."
+    },
+    {
+      "src": {
+        "$file": "wrong-fan-out.sql"
+      },
+      "why": "Joins plays without removing repeats, so the match count is multiplied and no longer means shared artists."
+    },
+    {
+      "src": {
+        "$file": "wrong-sum-as-fingerprint.sql"
+      },
+      "why": "Compares the count and sum of artist ids, which different sets can share."
+    },
+    {
+      "src": {
+        "$file": "wrong-strict-thirty-seconds.sql"
+      },
+      "why": "Drops plays of exactly 30000 milliseconds, which count."
+    }
+  ],
+  "starter": "-- listener_a, listener_b, artists for every pair with the same artist set.\n-- Sorted by listener_a, then listener_b.\nSELECT listener_id AS listener_a, listener_id AS listener_b, 1 AS artists\nFROM plays\nORDER BY listener_id;",
+  "hints": [
+    "First reduce `plays` to one row per listener and artist, keeping only counting plays. Everything else works on that list.",
+    "Join the list to itself on `artist_id`. The number of joined rows for a pair is the number of artists they share. What must that number equal?",
+    "Attach each listener's set size with `COUNT(*) OVER (PARTITION BY listener_id)`. Equal sets mean both sizes are equal and the number of shared artists equals that size."
+  ],
+  "approaches": [
+    {
+      "name": "Count the overlap",
+      "summary": "Self-join the distinct list on artist, keep pairs with equal sizes whose shared count equals the size."
+    },
+    {
+      "name": "Ordered signature",
+      "summary": "Build one text of sorted artist ids per listener and join listeners with the same text."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "Find pairs whose sets of items are exactly equal.",
+    "back": "Make (owner, item) distinct first. Self-join on item with a < b, require equal set sizes and COUNT(*) = size. Or compare an ordered signature. Never compare only counts or sums."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Bilkul same artists wale listeners",
+      "stem": "Ek music app \"taste twins\" suggest karna chahta hai: do listeners jinhone **bilkul same artists ka set** suna hai.\n\n**Table** `plays`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `play_id` | INTEGER, primary key | Ek gaane ka ek play |\n| `listener_id` | INTEGER, not null | Kisne chalaya |\n| `artist_id` | INTEGER | Artist; upload ki hui file jo match nahi hui uske liye **NULL** |\n| `ms_played` | INTEGER, not null | Kitni der chala, milliseconds mein |\n\nPlay tab **ginta** hai jab `artist_id` NULL na ho aur `ms_played` **30000 ya zyada** ho. Listener ka **artist set** uske ginne wale plays ke artists ka set hai; artist kitni baar chala, isse farq nahi padta. Do listeners twins hain jab unke sets barabar hon: ek ka har artist dusre ke set mein ho, aur ulta bhi. Jiske paas koi ginne wala play nahi uska koi twin nahi (do khali sets report nahi hote).\n\n**Kaam:** har twin pair ek hi baar `listener_a`, `listener_b`, `artists` ke roop mein lautao, jahan `listener_a` chhota id hai aur `artists` set ke artists ki ginti hai. `listener_a`, phir `listener_b` se sort karo, dono ascending.",
+      "hints": [
+        "Pehle `plays` ko har listener aur artist ki ek row tak ghatao, sirf ginne wale plays rakh kar. Baaki sab isi list par chalega.",
+        "List ko khud se `artist_id` par join karo. Kisi pair ki joined rows ki ginti unke common artists ki ginti hai. Woh ginti kiske barabar honi chahiye?",
+        "`COUNT(*) OVER (PARTITION BY listener_id)` se har listener ke set ka size jodo. Barabar sets matlab dono size barabar aur common artists ki ginti usi size ke barabar."
+      ],
+      "approaches": [
+        {
+          "name": "Count the overlap",
+          "summary": "Distinct list ko artist par self-join karo, barabar size wale woh pairs rakho jinki common ginti size ke barabar hai."
+        },
+        {
+          "name": "Ordered signature",
+          "summary": "Har listener ke sorted artist ids ka ek text banao aur same text wale listeners ko join karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Aise pairs dhoondo jinke items ke sets bilkul barabar hon.",
+        "back": "Pehle (owner, item) distinct karo. Item par a < b ke saath self-join, set sizes barabar aur COUNT(*) = size. Ya ordered signature compare karo. Sirf ginti ya sum kabhi compare mat karo."
+      }
+    }
+  }
+}

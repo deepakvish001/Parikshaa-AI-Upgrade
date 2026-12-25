@@ -11,6 +11,7 @@
 #   dec    - non-increasing: the first pole is the tallest
 #   same   - every pole has the same height
 #   inc    - strictly increasing where possible (sorted heights)
+#   saw    - teeth: heights climb and drop again and again, each tooth a little higher than the last
 #   spike  - short poles with 1 tallest pole somewhere in the middle
 # qmode (the asked heights):
 #   rand   - uniform in 1..vmax
@@ -19,6 +20,7 @@
 #   over   - mostly above the tallest pole (answer -1), the rest random
 #   high   - in the top tenth of the record heights: answers near the end of the road
 #   mix    - a mix of all of the above
+#   next   - 1 more than a record height (the pole of that record is just too short)
 import random
 import sys
 
@@ -51,6 +53,10 @@ elif vmode == "same":
     a = [v] * n
 elif vmode == "inc":
     a = sorted(rng.randint(1, vmax) for _ in range(n))
+elif vmode == "saw":
+    tooth = rng.randint(5, 40)
+    teeth = n // tooth + 1
+    a = [max(1, min(vmax, vmax * (i // tooth + 1) // teeth * (i % tooth + 1) // tooth)) for i in range(n)]
 elif vmode == "spike":
     low = max(1, vmax // 2)
     a = [rng.randint(1, low) for _ in range(n)]
@@ -69,6 +75,8 @@ for v in a:
 def ask(qm):
     if qm == "mix":
         qm = rng.choice(["rand", "exact", "over", "high"])
+    if qm == "next":
+        return min(10**9, rng.choice(recs) + 1)
     if qm == "exact":
         return rng.choice(recs)
     if qm == "over":

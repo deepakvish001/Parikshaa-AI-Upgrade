@@ -1,0 +1,206 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-meter-day-units-reached-200",
+  "version": 1,
+  "title": "The day a meter reached 200 units",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "window-functions"
+    ],
+    "patterns": [
+      "running-total",
+      "threshold-crossing"
+    ],
+    "extra": [
+      "dates",
+      "null-handling",
+      "top-1-per-group"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 205
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "An electricity company charges a higher rate from the moment a meter's use in a calendar month reaches **200 units**. It wants to tell each customer when that happened.\n\n**Table** `usage_log`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `entry_id` | INTEGER, primary key | |\n| `meter_no` | TEXT, not null | |\n| `used_on` | TEXT, not null | ISO date |\n| `units` | INTEGER | Units in this entry; negative for a correction; **NULL when the upload failed** (counts as nothing) |\n\nEntries of a meter are applied in order of `used_on`, and on the same date in order of `entry_id`. A meter's total starts from 0 in every calendar month.\n\n**Task:** for every meter and month in which the total reaches 200 or more, return `meter_no`, `month` (like `'2026-12'`), `crossed_on` (the date of the **first** entry after which the total was at least 200) and `total_units` (the total just after that entry). Give one row per meter and month, even if a correction later takes the total below 200 and it climbs back. Sort by `meter_no`, then `month`.",
+  "schema_sql": "CREATE TABLE usage_log (\n  entry_id INTEGER PRIMARY KEY,\n  meter_no TEXT NOT NULL,\n  used_on TEXT NOT NULL,\n  units INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO usage_log VALUES (1, 'MT-11', '2026-12-03', 90), (2, 'MT-11', '2026-12-11', 80), (3, 'MT-11', '2026-12-19', 40), (4, 'MT-11', '2026-12-27', 60), (5, 'MT-22', '2026-12-05', 150), (6, 'MT-22', '2026-12-20', 30);",
+      "explanation": "MT-11 reads 90, 170, then 210 after the entry of 19 December, which is the first time it is at least 200. MT-22 stops at 180, so it has no row."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO usage_log VALUES (1, 'MT-30', '2026-11-28', 120), (2, 'MT-30', '2026-12-02', 120), (3, 'MT-30', '2026-11-30', 95), (4, 'MT-30', '2026-12-09', 90);",
+      "explanation": "November reaches 215 on 30 November. December starts again from 0 and reaches 210 on 9 December."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "failed-uploads",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO usage_log VALUES (1, 'MT-1', '2026-12-01', NULL), (2, 'MT-1', '2026-12-02', 199), (3, 'MT-1', '2026-12-03', NULL), (4, 'MT-1', '2026-12-04', 1), (5, 'MT-1', '2026-12-05', NULL), (6, 'MT-2', '2026-12-01', NULL);"
+    },
+    {
+      "id": "same-date-entries",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO usage_log VALUES (8, 'MT-4', '2026-12-10', 50), (2, 'MT-4', '2026-12-10', 150), (5, 'MT-4', '2026-12-10', 70), (9, 'MT-4', '2026-12-10', 30), (1, 'MT-4', '2026-12-12', 10);"
+    },
+    {
+      "id": "equal-entries",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO usage_log VALUES (1, 'MT-5', '2026-12-01', 100), (2, 'MT-5', '2026-12-01', 100), (3, 'MT-5', '2026-12-01', 100), (4, 'MT-6', '2026-12-01', 100), (5, 'MT-6', '2026-12-01', 100);"
+    },
+    {
+      "id": "nobody-reaches",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO usage_log VALUES (1, 'MT-7', '2026-12-01', 199), (2, 'MT-8', '2026-12-01', 50);"
+    },
+    {
+      "id": "correction-and-climb",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO usage_log VALUES (1, 'MT-9', '2026-12-02', 210), (2, 'MT-9', '2026-12-04', -40), (3, 'MT-9', '2026-12-06', 50), (4, 'MT-9', '2026-12-08', 0), (5, 'MT-9', '2028-02-29', 200), (6, 'MT-9', '2028-03-01', 199);"
+    },
+    {
+      "id": "month-ends-out-of-order",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO usage_log VALUES (1, 'MT-3', '2026-12-31', 5), (2, 'MT-3', '2027-01-01', 195), (3, 'MT-3', '2026-12-01', 195), (4, 'MT-3', '2027-01-31', 5), (5, 'MT-3', '2027-12-01', 199), (6, 'MT-12', '2026-12-15', 500), (7, 'MT-12', '2026-12-01', 0);"
+    },
+    {
+      "id": "quarter-of-meters",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "17 40 2000"
+      }
+    },
+    {
+      "id": "heavy-users",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 6 1800"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-self-join.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-strictly-over.sql"
+      },
+      "why": "Uses > for 'reaches 200', missing the entry that lands exactly on 200."
+    },
+    {
+      "src": {
+        "$file": "wrong-date-peers.sql"
+      },
+      "why": "Orders the total by date only, so total_units includes later entries of the same day."
+    },
+    {
+      "src": {
+        "$file": "wrong-every-crossing.sql"
+      },
+      "why": "Picks every entry that steps over 200, so a correction followed by a new climb gives a second row."
+    }
+  ],
+  "starter": "-- meter_no, month, crossed_on, total_units\n-- Sorted by meter_no, month.\nSELECT meter_no, strftime('%Y-%m', used_on) AS month, used_on AS crossed_on, units AS total_units\nFROM usage_log;",
+  "hints": [
+    "First give every entry the meter's total of that month just after it.",
+    "Then only entries with a total of at least 200 matter, and you want the earliest of them per meter and month.",
+    "Running `SUM(units)` partitioned by `meter_no` and month, ordered by `used_on, entry_id`; keep totals `>= 200`; number them with `ROW_NUMBER()` in the same order and keep number 1."
+  ],
+  "approaches": [
+    {
+      "name": "Running total, then first hit",
+      "summary": "Total per meter and month, filter rows at or above 200, keep the first by date and id."
+    },
+    {
+      "name": "Self-join and NOT EXISTS",
+      "summary": "Build the same totals by joining earlier entries, then keep a hit with no earlier hit."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How do you find the first row where a total reaches a limit?",
+    "back": "Compute the running total in one step, filter total >= limit in the next, and keep the earliest row per group. Filtering on the window needs a subquery or CTE."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Meter 200 units tak kis din pahuncha",
+      "stem": "Ek bijli company us pal se zyada rate lagati hai jab kisi meter ka ek calendar month ka use **200 units** tak pahunch jaata hai. Wo har customer ko batana chahti hai ki ye kab hua.\n\n**Table** `usage_log`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `entry_id` | INTEGER, primary key | |\n| `meter_no` | TEXT, not null | |\n| `used_on` | TEXT, not null | ISO date |\n| `units` | INTEGER | Is entry ke units; correction me negative; **upload fail ho to NULL** (kuch nahi gina jaata) |\n\nMeter ki entries `used_on` ke order me lagti hain, aur same date par `entry_id` ke order me. Meter ka total har calendar month me 0 se shuru hota hai.\n\n**Task:** har us meter aur month ke liye jisme total 200 ya zyada pahunchta hai, `meter_no`, `month` (jaise `'2026-12'`), `crossed_on` (**pehli** entry ki date jiske baad total kam se kam 200 tha) aur `total_units` (us entry ke turant baad ka total) return karo. Har meter aur month ki ek hi row do, chahe baad me correction se total 200 se neeche jaaye aur phir chadhe. Sort: `meter_no`, phir `month`.",
+      "hints": [
+        "Pehle har entry ko us month ka meter total do, jo us entry ke turant baad tha.",
+        "Phir sirf wo entries kaam ki hain jinka total kam se kam 200 hai, aur har meter aur month me sabse pehli chahiye.",
+        "`meter_no` aur month par partition karke `used_on, entry_id` order me running `SUM(units)` lo; `>= 200` wale rakho; usi order me `ROW_NUMBER()` do aur number 1 rakho."
+      ],
+      "approaches": [
+        {
+          "name": "Running total, then first hit",
+          "summary": "Meter aur month ka total banao, 200 ya zyada wali rows rakho, date aur id se pehli lo."
+        },
+        {
+          "name": "Self-join and NOT EXISTS",
+          "summary": "Purani entries join karke wahi total banao, phir wo hit rakho jisse pehle koi hit nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Wo pehli row kaise dhoondein jahan total limit tak pahunche?",
+        "back": "Ek step me running total banao, agle me total >= limit filter karo, aur har group ki sabse pehli row rakho. Window par filter ke liye subquery ya CTE chahiye."
+      }
+    }
+  }
+}

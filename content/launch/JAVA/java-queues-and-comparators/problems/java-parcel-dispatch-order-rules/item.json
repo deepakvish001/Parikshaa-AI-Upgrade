@@ -1,0 +1,490 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-parcel-dispatch-order-rules",
+  "version": 1,
+  "title": "The dispatch desk's rules",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "comparator",
+      "tree-set"
+    ],
+    "patterns": [
+      "comparator-comparing",
+      "then-comparing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own post office story and tests; the classic idea of an order with several keys.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Collections in depth",
+      "position": 205
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` commands follow, one a line: `add id city priority weight`, or `send`.",
+  "output_format": "For every `send` print the id of the parcel that leaves, or `-` if none is waiting. After the last command print the ids still waiting, in dispatch order, on one line, or `-`.",
+  "constraints": "- `1 ≤ q ≤ 20000`\n- `1 ≤ id ≤ 1000000000`, a new `id` in every `add`\n- a `city` has 1 to 8 lowercase letters\n- `1 ≤ priority ≤ 5`\n- `1 ≤ weight ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "city",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "priority",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "`-` for a `send` with nothing waiting, and `-` if nothing is left at the end.",
+    "ties": "Equal priority, city and weight go by smaller id first."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-id-at-the-end.java"
+      },
+      "expect": "WA",
+      "why": "Parcels equal in the first three keys count as one in the TreeSet, so later ones vanish."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-weight-before-city.java"
+      },
+      "expect": "WA",
+      "why": "The second and third rule are chained in the wrong order."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-weight-as-text.java"
+      },
+      "expect": "WA",
+      "why": "Weights are compared as strings, so 10 comes before 9."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nadd 4 pune 2 30\nadd 9 agra 2 80\nadd 6 kota 1 50\nsend\nsend\n",
+          "expected": "6\n9\n4\n",
+          "explanation": "Parcel 6 has priority 1. Then `agra` comes before `pune`, so 9 leaves and 4 waits."
+        },
+        {
+          "input": "4\nadd 7 goa 3 10\nadd 2 goa 3 10\nadd 5 goa 3 9\nsend\n",
+          "expected": "5\n2 7\n",
+          "explanation": "Weight 9 is lighter than 10. Parcels 2 and 7 are equal in all but the id."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nsend\n",
+          "note": "send with nothing"
+        },
+        {
+          "input": "1\nadd 1 goa 1 1\n",
+          "note": "one parcel stays"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nadd 1000000000 zzzzzzzz 5 100000\nsend\n",
+          "note": "largest values"
+        },
+        {
+          "input": "3\nadd 1 a 1 1\nsend\nsend\n",
+          "note": "smallest values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nadd 1 agra 1 5\nadd 2 agr 1 5\nsend\n",
+          "note": "a city that is the start of another"
+        },
+        {
+          "input": "3\nadd 1 agra 2 1\nadd 2 zira 1 100000\nsend\n",
+          "note": "priority beats everything"
+        },
+        {
+          "input": "5\nadd 30 bhuj 2 7\nadd 10 bhuj 2 7\nadd 20 bhuj 2 7\nadd 40 bhuj 2 7\nsend\n",
+          "note": "same keys, many ids"
+        },
+        {
+          "input": "5\nadd 1 kota 3 5\nadd 2 kota 3 6\nsend\nadd 3 kota 1 9\nsend\n",
+          "note": "a better parcel arrives later"
+        },
+        {
+          "input": "5\nadd 1 puri 2 100\nadd 2 puri 2 20\nadd 3 puri 2 3\nsend\nsend\n",
+          "note": "weights with different lengths"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nadd 8 goa 1 1\nsend\nsend\nsend\n",
+          "note": "nothing left at the end"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          7,
+          "ties"
+        ],
+        [
+          2,
+          8,
+          "drain"
+        ],
+        [
+          3,
+          9,
+          "often"
+        ],
+        [
+          4,
+          10,
+          "weights"
+        ],
+        [
+          5,
+          11,
+          "mix"
+        ],
+        [
+          6,
+          12,
+          "ties"
+        ],
+        [
+          7,
+          13,
+          "drain"
+        ],
+        [
+          8,
+          14,
+          "often"
+        ],
+        [
+          9,
+          15,
+          "weights"
+        ],
+        [
+          10,
+          16,
+          "mix"
+        ],
+        [
+          11,
+          17,
+          "ties"
+        ],
+        [
+          12,
+          18,
+          "drain"
+        ],
+        [
+          13,
+          19,
+          "often"
+        ],
+        [
+          14,
+          20,
+          "weights"
+        ],
+        [
+          15,
+          21,
+          "mix"
+        ],
+        [
+          16,
+          22,
+          "ties"
+        ],
+        [
+          17,
+          23,
+          "drain"
+        ],
+        [
+          18,
+          24,
+          "often"
+        ],
+        [
+          19,
+          25,
+          "weights"
+        ],
+        [
+          20,
+          26,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          "mix"
+        ],
+        [
+          32,
+          20000,
+          "ties"
+        ],
+        [
+          33,
+          20000,
+          "drain"
+        ],
+        [
+          34,
+          18000,
+          "often"
+        ],
+        [
+          35,
+          20000,
+          "weights"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          20000,
+          "nosend"
+        ],
+        [
+          42,
+          20000,
+          "ties"
+        ],
+        [
+          43,
+          20000,
+          "weights"
+        ],
+        [
+          44,
+          19999,
+          "nosend"
+        ],
+        [
+          45,
+          20000,
+          "drain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write the rules as a chain: the first key, then what breaks its ties, and so on.",
+    "Start with `Comparator.comparingInt(Parcel::priority)` and add `thenComparing` calls in the order of the rules.",
+    "A `TreeSet` treats two parcels as the same one when the comparator returns 0, so the chain must end with the `id`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Keep a plain list and search all of it for the best parcel at every send."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "A TreeSet with a chained comparator keeps the parcels sorted; pollFirst takes the next one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you order by several keys in Java?",
+    "back": "Comparator.comparingInt or comparing for the first key, then thenComparing for each tie-breaker. In a TreeSet end with a unique key."
+  },
+  "related": [
+    "java-money-order-balance-sorting",
+    "java-ticket-window-waiting-line"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dispatch desk ke niyam",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` commands hain, har line mein ek: `add id city priority weight`, ya `send`.",
+      "output_format": "Har `send` par jaane wale parcel ka id print karo, ya koi wait nahi kar raha to `-`. Aakhri command ke baad bache hue ids dispatch order mein ek line par print karo, ya `-`.",
+      "constraints": "- `1 ≤ q ≤ 20000`\n- `1 ≤ id ≤ 1000000000`, har `add` mein naya `id`\n- `city` mein 1 se 8 lowercase letters hain\n- `1 ≤ priority ≤ 5`\n- `1 ≤ weight ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Kuch wait na kar raha ho to `send` par `-`, aur end mein kuch na bache to `-`.",
+        "ties": "Priority, city aur weight barabar hon to chhota id pehle."
+      },
+      "hints": [
+        "Rules ko ek chain ki tarah likho: pehli key, phir uski tie todne wali, aur aage.",
+        "`Comparator.comparingInt(Parcel::priority)` se shuru karo aur rules ke order mein `thenComparing` jodo.",
+        "`TreeSet` do parcels ko ek hi maanta hai jab comparator 0 de, isliye chain `id` par khatam honi chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saadi list rakho aur har send par sabse achha parcel dhoondhne ke liye poori list dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Chained comparator wala TreeSet parcels ko sorted rakhta hai; pollFirst agla utha leta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Parcel 6 ki priority 1 hai. Phir `agra`, `pune` se pehle hai, to 9 jaata hai aur 4 wait karta hai."
+            },
+            {
+              "explanation": "Weight 9, 10 se halka hai. Parcels 2 aur 7 id ke alawa har cheez mein barabar hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Java mein kai keys se order kaise karte hain?",
+        "back": "Pehli key ke liye Comparator.comparingInt ya comparing, phir har tie ke liye thenComparing. TreeSet mein aakhri key unique rakho."
+      }
+    }
+  }
+}

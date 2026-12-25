@@ -1,0 +1,190 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-school-subject-marks-pivot",
+  "version": 1,
+  "title": "Report card: one row per student, one column per subject",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "conditional-aggregation",
+      "grouping"
+    ],
+    "patterns": [
+      "pivot-case"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, table, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Counting and grouping",
+      "position": 204
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A school wants one line per student for the report card, but the marks are stored one row per test.\n\n**Table** `marks`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `mark_id` | INTEGER, primary key | |\n| `roll_no` | INTEGER, not null | The student |\n| `student_name` | TEXT, not null | Two students can share a name |\n| `subject` | TEXT, not null | `'Maths'`, `'Science'`, `'English'`, `'Hindi'`, ... |\n| `score` | INTEGER | 0 to 100; **NULL if the student was absent** |\n\nA student may have written the same subject again (a retest), so there can be several rows for one subject. The **best** score counts.\n\n**Task:** return one row for every `roll_no` in the table, with `roll_no`, `student_name`, `maths`, `science`, `english` and `missing`.\n\n- A subject column is **NULL** when the student has no score in it (no row, or only absent rows). A score of 0 is a real score, not a missing one.\n- `missing` is how many of these three subjects have no score (0 to 3).\n- Other subjects such as Hindi get no column, but their students still appear.\n\nSort by `roll_no` ascending. With no rows, return nothing.",
+  "schema_sql": "CREATE TABLE marks (\n  mark_id INTEGER PRIMARY KEY,\n  roll_no INTEGER NOT NULL,\n  student_name TEXT NOT NULL,\n  subject TEXT NOT NULL,\n  score INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO marks VALUES (1, 7, 'Anu', 'Maths', 88), (2, 7, 'Anu', 'Science', 72), (3, 7, 'Anu', 'English', 65), (4, 3, 'Bharat', 'Maths', 54), (5, 3, 'Bharat', 'English', 0);",
+      "expected": "3\tBharat\t54\tNULL\t0\t1\n7\tAnu\t88\t72\t65\t0\n",
+      "explanation": "Anu (roll 7) has all three. Bharat (roll 3) has no Science row, so `science` is NULL and `missing` is 1. His English 0 is a real score."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "absent",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO marks VALUES (1, 1, 'Chetan', 'Maths', NULL), (2, 1, 'Chetan', 'Science', 40), (3, 1, 'Chetan', 'English', NULL), (4, 2, 'Divya', 'Maths', NULL);"
+    },
+    {
+      "id": "same-name",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO marks VALUES (1, 12, 'Ravi', 'Maths', 61), (2, 11, 'Ravi', 'Maths', 61), (3, 12, 'Ravi', 'Science', 70), (4, 11, 'Ravi', 'English', 70);"
+    },
+    {
+      "id": "retests",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO marks VALUES (1, 4, 'Esha', 'Maths', 35), (2, 4, 'Esha', 'Maths', 80), (3, 4, 'Esha', 'Maths', 80), (4, 4, 'Esha', 'Science', NULL), (5, 4, 'Esha', 'Science', 55);"
+    },
+    {
+      "id": "one-row",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO marks VALUES (1, 9, 'Farid', 'Science', 91);"
+    },
+    {
+      "id": "hindi-only",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO marks VALUES (1, 5, 'Gita', 'Hindi', 77), (2, 6, 'Harsh', 'Maths', 50), (3, 6, 'Harsh', 'Hindi', 90), (4, 8, 'Isha', 'Art', 10);"
+    },
+    {
+      "id": "zeros",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO marks VALUES (1, 2, 'Jai', 'Maths', 0), (2, 2, 'Jai', 'Science', 0), (3, 2, 'Jai', 'English', 0), (4, 2, 'Jai', 'Maths', NULL);"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 60 500"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 300 900"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-filter.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-sum.sql"
+      },
+      "why": "SUM adds every attempt, so a retest gives a score higher than any the student got."
+    },
+    {
+      "src": {
+        "$file": "wrong-where-filter.sql"
+      },
+      "why": "Filtering in WHERE removes students who have no score in the three subjects, so they get no row."
+    },
+    {
+      "src": {
+        "$file": "wrong-count-rows.sql"
+      },
+      "why": "Counting rows for missing treats an absent row as a mark and counts a retest twice."
+    }
+  ],
+  "starter": "-- One row per roll_no: roll_no, student_name, maths, science, english, missing.\n-- Sorted by roll_no.\nSELECT roll_no, student_name\nFROM marks;",
+  "hints": [
+    "One output row per student means one group per `roll_no`. How can each of the three columns look at only its own subject?",
+    "Put a `CASE` inside an aggregate. With no `ELSE` the other rows become NULL, and `MAX` ignores them and keeps the best score.",
+    "Use `MAX(CASE WHEN subject = 'Maths' THEN score END)` for each subject, and for `missing` add up which of the three results `IS NULL`."
+  ],
+  "approaches": [
+    {
+      "name": "MAX over CASE",
+      "summary": "Group by student; each column is MAX of a CASE that keeps one subject's score. Count the NULL columns."
+    },
+    {
+      "name": "Aggregate FILTER",
+      "summary": "MAX(score) FILTER (WHERE subject = ...) per column, and 3 minus the distinct subjects that have a score."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Report card: har student ki ek row, har subject ka column",
+      "stem": "School ko report card ke liye har student ki ek line chahiye, lekin marks har test ki alag row mein rakhe hain.\n\n**Table** `marks`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `mark_id` | INTEGER, primary key | |\n| `roll_no` | INTEGER, not null | Student |\n| `student_name` | TEXT, not null | Do students ka naam same ho sakta hai |\n| `subject` | TEXT, not null | `'Maths'`, `'Science'`, `'English'`, `'Hindi'`, ... |\n| `score` | INTEGER | 0 se 100; **student absent tha to NULL** |\n\nStudent ne ek subject dobara bhi likha ho sakta hai (retest), isliye ek subject ki kai rows ho sakti hain. **Sabse acha** score ginna hai.\n\n**Kaam:** table ke har `roll_no` ki ek row lautao, columns `roll_no`, `student_name`, `maths`, `science`, `english` aur `missing`.\n\n- Subject ka column **NULL** hoga jab student ka us mein koi score nahi (row hi nahi, ya sirf absent rows). 0 score asli score hai, missing nahi.\n- `missing` batata hai ki in teen subjects mein se kitno mein score nahi (0 se 3).\n- Hindi jaise baaki subjects ka column nahi banta, par unke students phir bhi dikhte hain.\n\n`roll_no` ke hisaab se ascending sort karo. Koi row nahi to kuch mat lautao.",
+      "hints": [
+        "Har student ki ek row matlab har `roll_no` ka ek group. Teeno column sirf apna subject kaise dekhenge?",
+        "Aggregate ke andar `CASE` lagao. `ELSE` na ho to baaki rows NULL ban jaati hain, aur `MAX` unhe chhod kar sabse acha score rakhta hai.",
+        "Har subject ke liye `MAX(CASE WHEN subject = 'Maths' THEN score END)` lagao, aur `missing` ke liye jodo ki teen mein se kaun se result `IS NULL` hain."
+      ],
+      "approaches": [
+        {
+          "name": "MAX over CASE",
+          "summary": "Student par group karo; har column ek CASE ka MAX hai jo ek subject ka score rakhta hai. NULL columns gino."
+        },
+        {
+          "name": "Aggregate FILTER",
+          "summary": "Har column ke liye MAX(score) FILTER (WHERE subject = ...), aur 3 mein se score wale distinct subjects ghatao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

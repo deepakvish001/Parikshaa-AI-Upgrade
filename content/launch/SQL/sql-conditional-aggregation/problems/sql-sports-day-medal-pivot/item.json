@@ -1,0 +1,189 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-sports-day-medal-pivot",
+  "version": 1,
+  "title": "Sports day: turn finishing places into a medal table",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "grouping"
+    ],
+    "patterns": [
+      "pivot-with-case"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Counting and grouping",
+      "position": 203
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The sports teacher has one row for every finish of the day, and wants the medal table with one row per house and one column per medal.\n\n**Table** `finishes`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `finish_id` | INTEGER, primary key | |\n| `event` | TEXT, not null | `'100m'`, `'long jump'`, ... |\n| `house` | TEXT, not null | House of the runner |\n| `position` | INTEGER | 1, 2, 3, 4, ...; **NULL if the runner was disqualified** |\n\nPosition 1 wins a gold medal, 2 a silver and 3 a bronze. Every other row wins nothing. Two runners can share a position, and each gets that medal.\n\n**Task:** return `house`, `gold`, `silver`, `bronze` for **every house in the table**, including houses with no medal (all 0). Sort by `gold`, then `silver`, then `bronze` (each largest first), then `house` from A to Z. With no rows in the table, return no rows.",
+  "schema_sql": "CREATE TABLE finishes (\n  finish_id INTEGER PRIMARY KEY,\n  event TEXT NOT NULL,\n  house TEXT NOT NULL,\n  position INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO finishes VALUES (1,'100m','Red',1),(2,'100m','Blue',2),(3,'100m','Green',3),(4,'200m','Blue',1),(5,'200m','Red',2),(6,'200m','Green',3),(7,'relay','Red',1),(8,'relay','Green',2),(9,'relay','Blue',3),(10,'long jump','Green',1),(11,'long jump','Red',2),(12,'long jump','Blue',3),(13,'high jump','Red',3);",
+      "expected": "Red\t2\t2\t1\nBlue\t1\t1\t2\nGreen\t1\t1\t2\n",
+      "explanation": "Red has 2 gold, so it leads. Blue and Green have 1 gold and 1 silver each, and they also have 2 bronze each, so the name decides."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-medal-house",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO finishes VALUES (1,'100m','Red',1),(2,'100m','Blue',2),(3,'100m','Green',4),(4,'200m','Yellow',9),(5,'200m','Red',3);"
+    },
+    {
+      "id": "disqualified",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO finishes VALUES (1,'100m','Green',NULL),(2,'100m','Red',NULL),(3,'100m','Blue',1),(4,'200m','Red',2),(5,'200m','Green',NULL);"
+    },
+    {
+      "id": "shared-places",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO finishes VALUES (1,'high jump','Blue',1),(2,'high jump','Blue',1),(3,'high jump','Red',1),(4,'shot put','Red',2),(5,'shot put','Red',2),(6,'shot put','Green',2);"
+    },
+    {
+      "id": "full-tie",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO finishes VALUES (1,'100m','Yellow',1),(2,'100m','Blue',2),(3,'200m','Blue',1),(4,'200m','Yellow',2),(5,'relay','Red',3),(6,'relay','Green',3);"
+    },
+    {
+      "id": "quality-beats-count",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO finishes VALUES (1,'100m','Red',1),(2,'200m','Blue',2),(3,'400m','Blue',2),(4,'800m','Blue',3),(5,'relay','Blue',3),(6,'discus','Green',2),(7,'javelin','Green',3),(8,'javelin','Yellow',2),(9,'discus','Yellow',2);"
+    },
+    {
+      "id": "one-house",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO finishes VALUES (1,'chess','Red',5),(2,'carrom','Red',NULL);"
+    },
+    {
+      "id": "big-meet",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "17 200"
+      }
+    },
+    {
+      "id": "annual-meet",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 1000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-count.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-where-medals.sql"
+      },
+      "why": "Filtering to medal rows removes houses that won no medal."
+    },
+    {
+      "src": {
+        "$file": "wrong-sum-no-else.sql"
+      },
+      "why": "Without ELSE 0 a house with no medal of a kind gets NULL instead of 0, which also upsets the sort."
+    },
+    {
+      "src": {
+        "$file": "wrong-order-total.sql"
+      },
+      "why": "Sorting by the total number of medals is not the same as ranking by gold, then silver, then bronze."
+    }
+  ],
+  "starter": "-- house, gold, silver, bronze\nSELECT house, position AS gold, 0 AS silver, 0 AS bronze\nFROM finishes;",
+  "hints": [
+    "You want one row per house, so group by `house`. Each medal column then counts different rows of the same group.",
+    "`SUM(CASE WHEN position = 1 THEN 1 ELSE 0 END)` is the gold column. Make silver and bronze the same way.",
+    "Do not filter in `WHERE`, or medal-less houses vanish. Order by all three medal columns descending, then `house`."
+  ],
+  "approaches": [
+    {
+      "name": "SUM of CASE per column",
+      "summary": "One conditional sum for each medal, grouped by house."
+    },
+    {
+      "name": "COUNT of CASE per column",
+      "summary": "A CASE without ELSE gives NULL for other rows, and COUNT skips NULLs, so no medals means 0."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Sports day: finishing places se medal table banao",
+      "stem": "Sports teacher ke paas din ke har finish ki ek row hai, aur unhe medal table chahiye: har house ki ek row aur har medal ka ek column.\n\n**Table** `finishes`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `finish_id` | INTEGER, primary key | |\n| `event` | TEXT, not null | `'100m'`, `'long jump'`, ... |\n| `house` | TEXT, not null | Runner ka house |\n| `position` | INTEGER | 1, 2, 3, 4, ...; **runner disqualify hua to NULL** |\n\nPosition 1 ko gold medal, 2 ko silver aur 3 ko bronze milta hai. Baaki kisi row ko kuch nahi. Do runners ek hi position share kar sakte hain, aur dono ko wahi medal milta hai.\n\n**Kaam:** **table ke har house** ke liye `house`, `gold`, `silver`, `bronze` lautao, bina medal wale house bhi (sab 0). `gold`, phir `silver`, phir `bronze` se (har ek bada pehle), phir `house` se A to Z sort karo. Table me koi row na ho to koi row nahi.",
+      "hints": [
+        "Har house ki ek row chahiye, to `house` se group karo. Phir har medal column usi group ki alag rows ginta hai.",
+        "`SUM(CASE WHEN position = 1 THEN 1 ELSE 0 END)` gold column hai. Silver aur bronze bhi aise hi banao.",
+        "`WHERE` me filter mat karo, warna bina medal wale house gayab ho jaayenge. Teeno medal columns descending, phir `house` se order karo."
+      ],
+      "approaches": [
+        {
+          "name": "SUM of CASE per column",
+          "summary": "Har medal ke liye ek conditional sum, house se grouped."
+        },
+        {
+          "name": "COUNT of CASE per column",
+          "summary": "Bina ELSE ka CASE baaki rows par NULL deta hai aur COUNT NULL chhodta hai, to medal na ho to 0."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

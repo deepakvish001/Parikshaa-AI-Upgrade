@@ -1,0 +1,368 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-shop-stock-day-end",
+  "version": 1,
+  "title": "Stock at the end of the day",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "pandas",
+      "dataframe"
+    ],
+    "patterns": [
+      "set-index",
+      "reindex",
+      "index-alignment"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of lining up several tables on one index in a chosen order.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Tables",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`. Each case starts with `a b c`, the sizes of `stock`, `delivery` and `sold`. Then `a + b + c` lines `item qty`, table after table.",
+  "output_format": "For each case the number of rows, then one line `item before in sold after` per row.",
+  "constraints": "- `1 ≤ t ≤ 150`\n- `1 ≤ a ≤ 25`\n- `0 ≤ b, c`, with `b ≤ 25`\n- `0 ≤ qty ≤ 1000` in `stock` and `delivery`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 150
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 25
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 25
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "stock always has an item, so there is at least one row. Items with 0 left are still listed."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stock-items-only.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only the items of the morning stock, so new items are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sorted-union.py"
+      },
+      "expect": "WA",
+      "why": "union sorts the names when the two indexes differ, so the asked order is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-concat-then-fill.py"
+      },
+      "expect": "WA",
+      "why": "Joins the columns first and fills afterwards, so columns with gaps become floats and print as 5.0."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2 2\natta 10\ndal 4\natta 5\ndal 1\natta 3\ndal 5\n",
+          "expected": "2\natta 10 5 3 12\ndal 4 1 5 0\n",
+          "explanation": "Atta: 10 + 5 - 3 = 12. Dal: 4 + 1 - 5 = 0, and it is still listed."
+        },
+        {
+          "input": "1\n2 2 1\nsoap 6\nrice 2\ntea 9\nrice 3\ntea 4\n",
+          "expected": "3\nsoap 6 0 0 6\nrice 2 3 0 5\ntea 0 9 4 5\n",
+          "explanation": "Tea is new, so it comes after the stock items with `before` 0. Soap got no delivery and no sale."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0 0\na 0\n",
+          "note": "one item, nothing happens"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\na 1000\na 1000\na 2000\n",
+          "note": "largest quantities, all sold"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 0 2\nc 5\na 6\nb 7\nb 7\nc 1\n",
+          "note": "no delivery"
+        },
+        {
+          "input": "1\n2 3 0\nm 1\nk 2\nz 3\na 4\nb 5\n",
+          "note": "no sales, only new items, names not in order"
+        },
+        {
+          "input": "1\n1 1 1\npen 8\ngum 6\ngum 6\n",
+          "note": "everything sold from a new item only"
+        },
+        {
+          "input": "1\n3 3 3\na 1\nb 2\nc 3\nc 30\na 10\nb 20\nb 2\nc 3\na 1\n",
+          "note": "same items in another order"
+        },
+        {
+          "input": "2\n2 0 1\nx 5\ny 5\ny 2\n2 2 0\ny 1\nx 1\nx 2\nw 3\n",
+          "note": "a sale but no delivery, then a delivery but no sale"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          4,
+          "new"
+        ],
+        [
+          3,
+          6,
+          5,
+          "quiet"
+        ],
+        [
+          4,
+          8,
+          4,
+          "same"
+        ],
+        [
+          5,
+          8,
+          5,
+          "clear"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          150,
+          25,
+          "mix"
+        ],
+        [
+          12,
+          150,
+          25,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          25,
+          "new"
+        ],
+        [
+          22,
+          150,
+          25,
+          "nosale"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Make each table a `Series` of quantities indexed by item; then the tables meet by name.",
+    "First build the index you want: the stock items, then the delivery items that are not among them.",
+    "`reindex` every Series to that index with `fill_value=0`; the integers stay integers."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(a * (a + b + c))",
+      "space": "O(a + b)",
+      "summary": "List the items in the wanted order and search each table for every item."
+    },
+    {
+      "name": "optimal",
+      "time": "O(a + b + c)",
+      "space": "O(a + b)",
+      "summary": "Build the wanted index first, then reindex each quantity Series to it with 0 and subtract."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you line up several tables on one index, in your own order, without getting floats?",
+    "back": "Build the index first, then `reindex(order, fill_value=0)` each integer Series to it."
+  },
+  "related": [
+    "pd-two-matches-total-runs",
+    "pd-depot-bus-call-list"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Din ke ant ka stock",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai. Har case `a b c` se shuru hota hai, yaani `stock`, `delivery` aur `sold` ke size. Phir `a + b + c` lines `item qty`, ek table ke baad doosri.",
+      "output_format": "Har case ke liye rows ki ginti, phir har row ki line `item before in sold after`.",
+      "constraints": "- `1 ≤ t ≤ 150`\n- `1 ≤ a ≤ 25`\n- `0 ≤ b, c`, with `b ≤ 25`\n- `0 ≤ qty ≤ 1000` in `stock` and `delivery`",
+      "statement_rules": {
+        "output_when_empty": "stock mein hamesha item hota hai, isliye kam se kam ek row hai. 0 bache wale items bhi list hote hain."
+      },
+      "hints": [
+        "Har table ko item se index ki hui quantities ki `Series` banao; phir tables naam se milti hain.",
+        "Pehle wo index banao jo chahiye: stock ke items, phir delivery ke wo items jo unme nahi hain.",
+        "Har Series ko `fill_value=0` ke saath us index par `reindex` karo; integers integers hi rehte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Items ko chahiye wale order mein likho aur har item ko har table mein dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle chahiye wala index banao, phir har quantity Series ko 0 ke saath us par reindex karo aur calculate karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Atta: 10 + 5 - 3 = 12. Dal: 4 + 1 - 5 = 0, aur wo phir bhi list mein hai."
+            },
+            {
+              "explanation": "Tea naya hai, isliye stock ke items ke baad aata hai aur `before` 0 hai. Soap ki na delivery aayi na sale hui."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kai tables ko apne order wale ek index par bina float banaye kaise milate ho?",
+        "back": "Pehle index banao, phir har integer Series ko `reindex(order, fill_value=0)` se us par lao."
+      }
+    }
+  }
+}

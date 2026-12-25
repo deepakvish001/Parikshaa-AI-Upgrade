@@ -8,7 +8,9 @@
 #         book costs about q^2 / 4);
 #   falling (books put on the right, thickest first, then taken from the left with questions:
 #            the thickest book changes after every removal);
-#   tiny (thicknesses 1..3, many ties).
+#   tiny (thicknesses 1..3, many ties);
+#   drain (again and again: a few books go on one end, then all of them come off the other end,
+#         with questions in between and on the empty trolley: stale maxima show).
 import random
 import sys
 
@@ -51,6 +53,18 @@ elif mode == "tall":
         put(rng.choice((1, 2)), rng.randint(1, hi))
     while len(ops) < q:
         ops.append("5")
+elif mode == "drain":
+    while len(ops) < q:
+        side = rng.choice((1, 2))
+        for _ in range(rng.randint(1, 40)):
+            if len(ops) < q:
+                put(side, rng.randint(1, hi))
+        while size > 0 and len(ops) < q:
+            take(3 if side == 2 else 4)
+            if len(ops) < q and rng.random() < 0.6:
+                ops.append("5")
+        if len(ops) < q:
+            ops.append("5")
 elif mode == "falling":
     vals = sorted((rng.randint(1, hi) for _ in range(q // 3)), reverse=True)
     for x in vals:

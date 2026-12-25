@@ -9,6 +9,7 @@
 #   star    `param` top bosses (default 1), everyone else directly under one of them
 #   broom   a chain of `param` people (default n / 2), everyone else under the last one of the chain
 #   tops    everyone is a top boss
+#   zigzag  one chain whose ids go 1, n, 2, n - 1, ... from the top: the next boss is now bigger, now smaller
 #   revchain  boss[i] = i + 1, boss[n] = 0 (ids NOT shuffled: every boss has a bigger id)
 #   fwdchain  boss[i] = i - 1, boss[1] = 0 (ids NOT shuffled: every boss has a smaller id)
 import random
@@ -28,7 +29,7 @@ elif mode == "deep":
     w = 3 if param is None else param
     for k in range(1, n):
         par[k] = rng.randrange(max(0, k - w), k)
-elif mode in ("chain", "revchain", "fwdchain"):
+elif mode in ("chain", "revchain", "fwdchain", "zigzag"):
     for k in range(1, n):
         par[k] = k - 1
 elif mode == "chains":
@@ -52,6 +53,8 @@ if mode == "revchain":
     label = [n - k for k in range(n)]   # position 0 (the top) is id n
 elif mode == "fwdchain":
     label = [k + 1 for k in range(n)]   # position 0 (the top) is id 1
+elif mode == "zigzag":
+    label = [k // 2 + 1 if k % 2 == 0 else n - k // 2 for k in range(n)]
 else:
     label = list(range(1, n + 1))
     rng.shuffle(label)

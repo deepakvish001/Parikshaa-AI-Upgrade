@@ -1,0 +1,693 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "closed-plots-from-walls",
+  "version": 1,
+  "title": "How many closed plots do the walls make?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "geometry",
+      "sweep-line",
+      "union-find",
+      "fenwick-tree"
+    ],
+    "patterns": [
+      "euler-formula",
+      "sweep-line",
+      "merge-active-neighbours"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of east-west and north-south walls on a survey map; Euler's formula and a sweep are classic tools, combined here with our own tests.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Maths IV and geometry II",
+      "position": 610
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. Each of the next `n` lines has four integers `x1 y1 x2 y2`, the two ends of a wall in any order.",
+  "output_format": "Print one integer: the number of closed plots.",
+  "constraints": "- `1 ≤ n ≤ 20000`\n- `-10^8 ≤ x, y ≤ 10^8`\n- Every wall has length at least 1 and is east-west or north-south.\n- Two walls of the same direction have no common point.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "x1",
+      "type": "int",
+      "min": -100000000,
+      "max": 100000000
+    },
+    {
+      "name": "y1",
+      "type": "int",
+      "min": -100000000,
+      "max": 100000000
+    },
+    {
+      "name": "x2",
+      "type": "int",
+      "min": -100000000,
+      "max": 100000000
+    },
+    {
+      "name": "y2",
+      "type": "int",
+      "min": -100000000,
+      "max": 100000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If nothing is shut in, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-assumes-one-group.py"
+      },
+      "expect": "WA",
+      "why": "Uses meetings minus walls plus one, which is right only when all walls hang together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ends-do-not-touch.py"
+      },
+      "expect": "WA",
+      "why": "Removes an east-west wall before looking at north-south walls at the same x, so a corner at its east end is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-new-wall-taken-as-joined.cpp"
+      },
+      "expect": "WA",
+      "why": "When a wall appears between two joined neighbours, the lower one still counts as joined to the newcomer."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-removed-wall-link-kept.cpp"
+      },
+      "expect": "WA",
+      "why": "When a wall leaves, the wall below is not marked again, so it counts as joined to a stranger."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-active-wall.py"
+      },
+      "expect": "TLE",
+      "why": "Walks over every wall in the range of each north-south wall, which is one step for every meeting point."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n0 0 10 0\n0 3 10 3\n1 -1 1 4\n4 -1 4 4\n7 -1 7 4\n9 -1 9 4\n",
+          "expected": "3\n",
+          "explanation": "Two long walls and four cross walls make three closed boxes in a row. The wall ends that stick out close nothing."
+        },
+        {
+          "input": "4\n0 2 6 2\n0 4 6 4\n2 0 2 6\n4 0 4 6\n",
+          "expected": "1\n",
+          "explanation": "The four walls cross like a noughts and crosses board; only the middle square is closed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 0 1 0\n",
+          "note": "one wall"
+        },
+        {
+          "input": "2\n0 0 5 0\n5 0 5 5\n",
+          "note": "two walls meeting at a corner"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n-100000000 -100000000 100000000 -100000000\n100000000 100000000 -100000000 100000000\n-100000000 100000000 -100000000 -100000000\n100000000 -100000000 100000000 100000000\n",
+          "note": "the largest square from corner to corner"
+        },
+        {
+          "input": "4\n0 0 1 0\n0 1 1 1\n0 0 0 1\n1 0 1 1\n",
+          "note": "unit square"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n0 0 2 0\n0 2 2 2\n0 0 0 2\n2 0 2 2\n10 0 12 0\n10 2 12 2\n10 0 10 2\n12 0 12 2\n",
+          "note": "two separate squares need the number of groups"
+        },
+        {
+          "input": "8\n0 0 10 0\n0 10 10 10\n0 0 0 10\n10 0 10 10\n3 3 6 3\n3 6 6 6\n3 3 3 6\n6 3 6 6\n",
+          "note": "a square inside a square, not touching"
+        },
+        {
+          "input": "5\n0 0 4 0\n0 4 4 4\n0 0 0 4\n4 0 4 4\n2 2 2 6\n",
+          "note": "a wall sticking into a plot"
+        },
+        {
+          "input": "7\n0 0 20 0\n0 10 20 10\n1 0 1 10\n3 5 20 5\n5 0 5 5\n8 0 8 10\n12 5 12 10\n",
+          "note": "a new wall appears between two joined walls"
+        },
+        {
+          "input": "7\n0 0 20 0\n0 5 4 5\n0 10 20 10\n2 0 2 5\n6 0 6 10\n9 0 9 10\n3 5 3 10\n",
+          "note": "a middle wall leaves and the neighbours are not joined by it"
+        },
+        {
+          "input": "4\n0 0 5 0\n0 1 5 1\n0 2 5 2\n0 3 5 3\n",
+          "note": "only parallel walls"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\n0 0 9 0\n0 2 9 2\n0 4 9 4\n0 6 9 6\n0 8 9 8\n0 0 0 8\n2 0 2 8\n4 0 4 8\n6 0 6 8\n8 0 8 8\n",
+          "note": "a small grid with many plots"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small"
+        ],
+        [
+          2,
+          12,
+          "long"
+        ],
+        [
+          3,
+          30,
+          "boxes"
+        ],
+        [
+          4,
+          10,
+          "small"
+        ],
+        [
+          5,
+          24,
+          "long"
+        ],
+        [
+          6,
+          8,
+          "boxes"
+        ],
+        [
+          7,
+          18,
+          "small"
+        ],
+        [
+          8,
+          6,
+          "long"
+        ],
+        [
+          9,
+          14,
+          "boxes"
+        ],
+        [
+          10,
+          6,
+          "small"
+        ],
+        [
+          11,
+          14,
+          "long"
+        ],
+        [
+          12,
+          4,
+          "boxes"
+        ],
+        [
+          13,
+          12,
+          "small"
+        ],
+        [
+          14,
+          30,
+          "long"
+        ],
+        [
+          15,
+          10,
+          "boxes"
+        ],
+        [
+          16,
+          24,
+          "small"
+        ],
+        [
+          17,
+          8,
+          "long"
+        ],
+        [
+          18,
+          18,
+          "boxes"
+        ],
+        [
+          19,
+          8,
+          "small"
+        ],
+        [
+          20,
+          18,
+          "long"
+        ],
+        [
+          21,
+          6,
+          "boxes"
+        ],
+        [
+          22,
+          14,
+          "small"
+        ],
+        [
+          23,
+          4,
+          "long"
+        ],
+        [
+          24,
+          12,
+          "boxes"
+        ],
+        [
+          25,
+          30,
+          "small"
+        ],
+        [
+          26,
+          10,
+          "long"
+        ],
+        [
+          27,
+          24,
+          "boxes"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          20000,
+          "random"
+        ],
+        [
+          102,
+          20000,
+          "gridcut"
+        ],
+        [
+          103,
+          20000,
+          "churn"
+        ],
+        [
+          104,
+          20000,
+          "bricks"
+        ],
+        [
+          105,
+          20000,
+          "frames"
+        ],
+        [
+          106,
+          15000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          20000,
+          "grid"
+        ],
+        [
+          202,
+          20000,
+          "gridcut"
+        ],
+        [
+          203,
+          20000,
+          "churn"
+        ],
+        [
+          204,
+          20000,
+          "frames"
+        ],
+        [
+          205,
+          20000,
+          "bricks"
+        ],
+        [
+          206,
+          19999,
+          "grid"
+        ],
+        [
+          207,
+          20000,
+          "random"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Think of the walls as a drawing with points and edges. Is there a formula that links points, edges and enclosed regions?",
+    "Euler gives: plots = meeting points - walls + connected groups of walls. So you never need to trace any plot.",
+    "Sweep from west to east. A north-south wall meets every active wall in its range, so join them all, but skip neighbours that are already joined."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(R^2), R is the coordinate range",
+      "space": "O(R^2)",
+      "summary": "Draw the walls on a fine grid and count the empty areas that cannot be reached from outside."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "By Euler's formula the answer is meeting points minus successful unions. Sweep in x, count meetings, and join only neighbouring active walls that are not yet joined."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "closed-plots-from-walls-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each north-south wall meets both long walls; only the first one needs to join them, and every later meeting closes a plot.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "i",
+          "lo",
+          "meetings",
+          "unions",
+          "active"
+        ],
+        "steps": {
+          "wall": {
+            "caption": "North-south wall at x = {x}: {meetings} meeting points and {unions} joins so far, so {meetings - unions} plots.",
+            "focus": {
+              "layer": "active",
+              "at": "lo"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: eight meetings minus five joins."
+        },
+        "view": [
+          {
+            "id": "active",
+            "layer": "array",
+            "label": "heights of the east-west walls at this x",
+            "value": "active"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "meetings",
+              "unions"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Axis-parallel walls: how to count closed regions without tracing them?",
+    "back": "Euler: regions = meetings - walls + groups = meetings - successful unions. Sweep in x, count meetings, and join only neighbours not yet joined."
+  },
+  "related": [
+    "northern-face-of-each-fence",
+    "wells-inside-stepped-estate"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Deewaron se kitne band plots bante hain?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Agli `n` lines me har line par chaar integers `x1 y1 x2 y2` hain, deewar ke do sire, kisi bhi order me.",
+      "output_format": "Ek integer print karo: band plots ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 20000`\n- `-10^8 ≤ x, y ≤ 10^8`\n- Har deewar ki length kam se kam 1 hai aur wo east-west ya north-south hai.\n- Ek hi disha wali do deewaron ka koi common point nahi.",
+      "statement_rules": {
+        "output_when_empty": "Agar kuch bhi band nahi hai, to 0 print karo."
+      },
+      "hints": [
+        "Deewaron ko points aur edges wali drawing socho. Kya koi formula points, edges aur band regions ko jodta hai?",
+        "Euler se: plots = meeting points - walls + deewaron ke connected groups. To kisi plot ko trace karne ki zaroorat hi nahi.",
+        "West se east sweep karo. North-south deewar apni range ki har active deewar se milti hai, to sabko jodo, par jo padosi pehle se jude hain unhe skip karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Deewarein ek baareek grid par banao aur wo khaali hisse gino jahan bahar se nahi pahunch sakte."
+        },
+        {
+          "name": "optimal",
+          "summary": "Euler formula se jawab hai meeting points minus successful unions. x me sweep karo, meetings gino, aur sirf un padosi active walls ko jodo jo abhi jude nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do lambi deewarein aur chaar cross deewarein ek line me teen band dabbe banati hain. Bahar nikle sire kuch band nahi karte."
+            },
+            {
+              "explanation": "Chaaron deewarein tic-tac-toe board ki tarah cross karti hain; sirf beech wala square band hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "closed-plots-from-walls-run",
+          "alt": "Pehla sample. Har north-south deewar dono lambi deewaron se milti hai; sirf pehli ko unhe jodna padta hai, aur baad ki har meeting ek plot band karti hai.",
+          "data": {
+            "steps": {
+              "wall": {
+                "caption": "x = {x} par north-south deewar: ab tak {meetings} meeting points aur {unions} joins, yaani {meetings - unions} plots."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: aath meetings minus paanch joins."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Axis-parallel deewarein: band regions bina trace kiye kaise ginoge?",
+        "back": "Euler: regions = meetings - walls + groups = meetings - successful unions. x me sweep karo, meetings gino, aur sirf unhi padosiyon ko jodo jo jude nahi."
+      }
+    }
+  }
+}

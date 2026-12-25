@@ -103,6 +103,17 @@ describe("LearnCatalog", () => {
     expect(view.levels.map((l) => [l.label, l.done, l.total])).toEqual([["Warm-up", 1, 1], ["Steady", 0, 1], ["Stretch", 0, 0]]);
   });
 
+  it("lays a study plan out by its track's modules, in order, whatever its problems are written in", async () => {
+    const item = (slug: string, languages: readonly string[], status: "done" | null = null) => ({ kind: "problem", slug, title: slug, difficulty: "easy", estMinutes: 10, status, locked: false, languages });
+    const plan = { modules: [{ title: "Queries", items: [item("first-query", ["sql"], "done")] }, { title: "Scripts", items: [item("first-pipe", ["bash"]), item("any-language", ["cpp", "java"])] }] };
+    const store = { tree: async () => ({ nodes: [], cards: [], items: [] }), hasRows: async () => false, activeLearners: async () => 0, headline: async () => ({ learners: 0, problems: 0, lessons: 0 }) } as unknown as LearnCatalogStore;
+    const prep = { trackReader: async () => ({ slugs: ["plan-sql-50"], track: (slug: string) => (slug === "plan-sql-50" ? plan : null) }) } as unknown as PrepService;
+    const view = await new LearnCatalog({ prep, store }).sheet(SITE, "sql-50", null);
+    expect(view).toMatchObject({ slug: "sql-50", group: "plan-sql", codeLang: null, live: true, stats: { modules: 2, problems: 3, minutes: 30 } });
+    expect(view.sections.map((s) => [s.title, s.done, s.total, s.subsections.length, s.subsections[0]!.title])).toEqual([["Queries", 1, 1, 1, "Queries"], ["Scripts", 0, 2, 1, "Scripts"]]);
+    expect(new Set(view.sections.map((s) => s.id)).size).toBe(2);
+  });
+
   it("serves a node's Hinglish where it has it", async () => {
     const view = await catalog(SHEET).service.sheet(SITE, "interview", null, { textLang: "hi-Latn" });
     expect(view).toMatchObject({ title: "Interview ki sheet", textLanguage: "hi-Latn", textLanguages: ["en", "hi-Latn"] });

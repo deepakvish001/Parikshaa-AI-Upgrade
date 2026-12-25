@@ -1,0 +1,584 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-library-label-catalogue-overlap",
+  "version": 1,
+  "title": "Labels on the library copies",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "maps",
+      "sets",
+      "design"
+    ],
+    "patterns": [
+      "object-keys",
+      "set-intersection",
+      "two-way-index"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own library story and tests; the classic placement design of a two way tag index with set operations.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Collections, iterators and errors",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. The second line holds `n` titles: copies `1` to `n`. Then `q` commands, one a line: `T i label`, `U i label`, `W i`, `C a b` or `S i j`, where `T` is tag, `U` untag, `W` withdraw, `C` compare and `S` shared. A label is a number, used as text.",
+  "output_format": "One line for every command: `yes` or `no` for `T` and `U`, a number for `W` and `S`, three numbers for `C`.",
+  "constraints": "- `1 ≤ n ≤ 20000`\n- `1 ≤ q ≤ 60000`\n- `1 ≤ label ≤ 100000`\n- titles are 1 to 8 small letters",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "label",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one command, so there is at least one line."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-walks-the-first-set.js"
+      },
+      "expect": "TLE",
+      "why": "Always walks the first set, so a huge label asked against a tiny one costs its whole size every time."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-copies-known-by-title.js"
+      },
+      "expect": "WA",
+      "why": "Uses the title as the key, so different copies with one title are counted as one."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-withdraw-one-way.js"
+      },
+      "expect": "WA",
+      "why": "Forgets the labels of a withdrawn copy but leaves the copy in the sets of those labels."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-either-adds-sizes.js"
+      },
+      "expect": "WA",
+      "why": "Adds the two sizes for \"at least one\", counting a copy with both labels twice."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 8\ngita gita atlas\nT 1 7\nT 2 7\nT 2 9\nT 1 7\nC 7 9\nS 1 2\nW 2\nC 7 9\n",
+          "expected": "yes\nyes\nyes\nno\n1 1 2\n1\n2\n0 1 1\n",
+          "explanation": "Copies 1 and 2 are both \"gita\" but are two copies. Copy 2 has both labels, copy 1 only label 7. After copy 2 is withdrawn only copy 1 is left."
+        },
+        {
+          "input": "2 5\natlas maths\nU 1 4\nT 2 4\nC 4 4\nC 5 4\nS 2 2\n",
+          "expected": "no\nyes\n1 0 1\n0 0 1\n1\n",
+          "explanation": "Copy 1 never had label 4. A label compared with itself has all its copies in both. Label 5 is carried by nobody."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\na\nC 1 2\n",
+          "note": "compare unused labels"
+        },
+        {
+          "input": "1 1\na\nW 1\n",
+          "note": "withdraw an untouched copy"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4\na\nT 1 100000\nT 1 100000\nU 1 100000\nU 1 100000\n",
+          "note": "largest label"
+        },
+        {
+          "input": "1 3\na\nT 1 1\nT 1 2\nS 1 1\n",
+          "note": "the same copy twice in shared"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 7\na a\nT 1 1\nT 1 2\nW 1\nW 1\nT 1 1\nC 1 2\nS 1 2\n",
+          "note": "tag again after withdraw"
+        },
+        {
+          "input": "2 6\nx x\nT 1 3\nT 2 3\nW 1\nC 3 4\nC 4 3\nS 1 2\n",
+          "note": "withdraw then count a label"
+        },
+        {
+          "input": "3 7\na b c\nT 1 1\nT 1 2\nT 2 2\nT 3 2\nC 1 2\nC 2 1\nS 2 3\n",
+          "note": "first label smaller than second"
+        },
+        {
+          "input": "1 5\na\nT 1 1\nT 1 2\nU 1 1\nC 1 2\nW 1\n",
+          "note": "untag one of two labels"
+        },
+        {
+          "input": "3 6\ngita gita gita\nT 1 5\nT 2 5\nT 3 5\nC 5 6\nS 1 3\nW 2\n",
+          "note": "a title shared by three copies"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\na b\nU 1 1\nS 1 2\nW 2\nC 9 9\n",
+          "note": "all answers zero or no"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          15,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          20,
+          "dense"
+        ],
+        [
+          4,
+          4,
+          25,
+          "draw"
+        ],
+        [
+          5,
+          3,
+          30,
+          "off"
+        ],
+        [
+          6,
+          5,
+          30,
+          "ask"
+        ],
+        [
+          7,
+          2,
+          30,
+          "same"
+        ],
+        [
+          8,
+          4,
+          40,
+          "dense"
+        ],
+        [
+          9,
+          6,
+          40,
+          "mix"
+        ],
+        [
+          10,
+          3,
+          40,
+          "draw"
+        ],
+        [
+          11,
+          5,
+          50,
+          "off"
+        ],
+        [
+          12,
+          8,
+          50,
+          "ask"
+        ],
+        [
+          13,
+          4,
+          50,
+          "same"
+        ],
+        [
+          14,
+          7,
+          60,
+          "mix"
+        ],
+        [
+          15,
+          2,
+          25,
+          "draw"
+        ],
+        [
+          16,
+          6,
+          60,
+          "dense"
+        ],
+        [
+          17,
+          10,
+          60,
+          "mix"
+        ],
+        [
+          18,
+          3,
+          60,
+          "ask"
+        ],
+        [
+          19,
+          5,
+          45,
+          "draw"
+        ],
+        [
+          20,
+          4,
+          35,
+          "same"
+        ],
+        [
+          21,
+          9,
+          70,
+          "off"
+        ],
+        [
+          22,
+          6,
+          70,
+          "wide"
+        ],
+        [
+          23,
+          1,
+          20,
+          "dense"
+        ],
+        [
+          24,
+          12,
+          80,
+          "mix"
+        ],
+        [
+          25,
+          5,
+          60,
+          "dense"
+        ],
+        [
+          26,
+          3,
+          50,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          60000,
+          "wide"
+        ],
+        [
+          32,
+          100,
+          60000,
+          "large"
+        ],
+        [
+          33,
+          50,
+          60000,
+          "dense"
+        ],
+        [
+          34,
+          1000,
+          60000,
+          "draw"
+        ],
+        [
+          35,
+          20000,
+          60000,
+          "same"
+        ],
+        [
+          36,
+          500,
+          60000,
+          "ask"
+        ],
+        [
+          37,
+          200,
+          60000,
+          "off"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          20000,
+          60000,
+          "biglabel"
+        ],
+        [
+          42,
+          20000,
+          60000,
+          "bigcopy"
+        ],
+        [
+          43,
+          19999,
+          60000,
+          "biglabel"
+        ],
+        [
+          44,
+          2,
+          60000,
+          "bigcopy"
+        ],
+        [
+          45,
+          20000,
+          59999,
+          "biglabel"
+        ],
+        [
+          46,
+          10,
+          30,
+          "biglabel"
+        ],
+        [
+          47,
+          2,
+          30,
+          "bigcopy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You need two directions: the copies of a label, and the labels of a copy.",
+    "Keep a `Map` from label to a `Set` of copies and a `Map` from copy to a `Set` of labels. Change both together.",
+    "To count an intersection, walk the **smaller** set and ask the other with `has`. The other two numbers follow from the sizes."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * p)",
+      "space": "O(p)",
+      "summary": "Keep one list of (copy, label) pairs and filter it for every question."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) to tag, O(size of the smaller set) to compare",
+      "space": "O(n + tags)",
+      "summary": "Two maps of sets point both ways, and an intersection walks only the smaller set."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you answer \"how many items have both tags\" fast, when items are objects?",
+    "back": "Keep Map from tag to a Set of items and from item to a Set of tags. Walk the smaller Set and ask the bigger with has; the rest follows from the sizes."
+  },
+  "related": [
+    "js-ward-bed-same-object-rounds",
+    "js-library-trolley-second-chance"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Library copies par labels",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Doosri line mein `n` titles: copies `1` se `n`. Phir `q` commands, ek line mein ek: `T i label`, `U i label`, `W i`, `C a b` ya `S i j`, jahan `T` tag, `U` untag, `W` withdraw, `C` compare aur `S` shared hai. Label ek number hai, text ki tarah use hota hai.",
+      "output_format": "Har command ke liye ek line: `T` aur `U` ke liye `yes` ya `no`, `W` aur `S` ke liye ek number, `C` ke liye teen numbers.",
+      "constraints": "- `1 ≤ n ≤ 20000`\n- `1 ≤ q ≤ 60000`\n- `1 ≤ label ≤ 100000`\n- titles are 1 to 8 small letters",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command hai, isliye kam se kam ek line hai."
+      },
+      "hints": [
+        "Do dishayein chahiye: ek label ki copies, aur ek copy ke labels.",
+        "Label se copies ke `Set` tak ek `Map` aur copy se labels ke `Set` tak ek `Map` rakho. Dono saath badlo.",
+        "Intersection ginne ke liye **chhote** set par chalo aur doosre se `has` poochho. Baaki do numbers sizes se nikalte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "(copy, label) pairs ki ek list rakho aur har sawaal ke liye use filter karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sets ke do maps dono dishaon mein jaate hain, aur intersection sirf chhote set par chalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Copies 1 aur 2 dono \"gita\" hain par do alag copies hain. Copy 2 par dono labels hain, copy 1 par sirf label 7. Copy 2 withdraw hone ke baad sirf copy 1 bachti hai."
+            },
+            {
+              "explanation": "Copy 1 par label 4 tha hi nahi. Label ko khud se compare karo to uski saari copies dono mein hain. Label 5 kisi par nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Items objects hon to \"dono tags kitne items par\" jaldi kaise batayein?",
+        "back": "Tag se items ke Set tak aur item se tags ke Set tak Map rakho. Chhote Set par chalo aur bade se has poochho; baaki sizes se."
+      }
+    }
+  }
+}

@@ -1,0 +1,459 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-hospital-stay-slip",
+  "version": 1,
+  "title": "The stay slip at the hospital",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "datetime"
+    ],
+    "patterns": [
+      "date-arithmetic",
+      "strptime-strftime"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of subtracting two date-times and counting calendar days.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "The standard library",
+      "position": 305
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines holds the admission date and time and then the leaving date and time: `dd/mm/yyyy HH:MM dd/mm/yyyy HH:MM`.",
+  "output_format": "One line for each stay: the string returned by `slip`.",
+  "constraints": "- `1 ≤ q ≤ 50`\n- `2000 ≤ yyyy ≤ 2099`\n- `00 ≤ HH ≤ 23`, `00 ≤ MM ≤ 59`, `01 ≤ mm ≤ 12`, `01 ≤ dd ≤ 31`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "stay",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one stay.",
+    "no_answer": "`INVALID` for a date that does not exist or a leaving moment before the admission."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nights-from-full-days.py"
+      },
+      "expect": "WA",
+      "why": "Takes the number of nights from the whole 24-hour days, but a date can change without a full day passing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sundays-by-weeks.py"
+      },
+      "expect": "WA",
+      "why": "Counts one Sunday for every full week, ignoring where in the week the stay begins."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-order-check.py"
+      },
+      "expect": "WA",
+      "why": "Never checks that the leaving moment comes after the admission."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n10/03/2026 22:00 11/03/2026 09:30\n29/02/2026 10:00 02/03/2026 10:00\n",
+          "expected": "2026-03-11 Wed 0d 11h 30m 1 0\nINVALID\n",
+          "explanation": "The first stay is under a day, yet the date changed once. 2026 has no 29 February, so the second is invalid."
+        },
+        {
+          "input": "1\n07/03/2026 08:00 15/03/2026 08:00\n",
+          "expected": "2026-03-15 Sun 8d 0h 0m 8 2\n",
+          "explanation": "8 March and 15 March are Sundays, and both are inside the stay."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n05/01/2026 10:00 05/01/2026 10:00\n",
+          "note": "leaving the same minute"
+        },
+        {
+          "input": "1\n31/12/2025 23:59 01/01/2026 00:00\n",
+          "note": "one minute across midnight"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n01/01/2000 00:00 31/12/2099 23:59\n",
+          "note": "the whole range of years"
+        },
+        {
+          "input": "2\n10/06/2040 12:00 10/06/2040 11:59\n10/06/2040 12:00 09/06/2040 12:00\n",
+          "note": "one minute before the admission"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n28/02/2028 09:00 01/03/2028 09:00\n28/02/2027 09:00 29/02/2027 09:00\n29/02/2000 00:00 29/02/2000 23:59\n",
+          "note": "leap days that exist and do not"
+        },
+        {
+          "input": "2\n08/03/2026 23:00 09/03/2026 01:00\n08/03/2026 01:00 08/03/2026 23:00\n",
+          "note": "starts on a Sunday"
+        },
+        {
+          "input": "2\n09/03/2026 10:00 15/03/2026 10:00\n09/03/2026 10:00 14/03/2026 10:00\n",
+          "note": "six nights, one Sunday at the end"
+        },
+        {
+          "input": "2\n31/04/2026 10:00 02/05/2026 10:00\n30/04/2026 10:00 01/05/2026 09:59\n",
+          "note": "month 04 has 30 days"
+        },
+        {
+          "input": "3\n31/11/2030 10:00 01/12/2030 10:00\n01/12/2030 10:00 02/12/2030 10:05\n03/12/2030 10:00 02/12/2030 10:00\n",
+          "note": "invalid does not stop the rest"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n30/02/2026 10:00 05/03/2026 10:00\n05/03/2026 10:00 04/03/2026 10:00\n05/03/2026 10:00 31/06/2026 10:00\n",
+          "note": "only invalid slips"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "short"
+        ],
+        [
+          2,
+          4,
+          "short"
+        ],
+        [
+          3,
+          5,
+          "week"
+        ],
+        [
+          4,
+          6,
+          "week"
+        ],
+        [
+          5,
+          4,
+          "midnight"
+        ],
+        [
+          6,
+          8,
+          "midnight"
+        ],
+        [
+          7,
+          5,
+          "back"
+        ],
+        [
+          8,
+          5,
+          "bad"
+        ],
+        [
+          9,
+          3,
+          "same"
+        ],
+        [
+          10,
+          8,
+          "mix"
+        ],
+        [
+          11,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          10,
+          "mix"
+        ],
+        [
+          13,
+          10,
+          "mix"
+        ],
+        [
+          14,
+          6,
+          "week"
+        ],
+        [
+          15,
+          7,
+          "midnight"
+        ],
+        [
+          16,
+          5,
+          "long"
+        ],
+        [
+          17,
+          12,
+          "mix"
+        ],
+        [
+          18,
+          9,
+          "week"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          "mix"
+        ],
+        [
+          32,
+          50,
+          "week"
+        ],
+        [
+          33,
+          50,
+          "midnight"
+        ],
+        [
+          34,
+          50,
+          "long"
+        ],
+        [
+          35,
+          50,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50,
+          "midnight"
+        ],
+        [
+          42,
+          50,
+          "week"
+        ],
+        [
+          43,
+          50,
+          "back"
+        ],
+        [
+          44,
+          50,
+          "long"
+        ],
+        [
+          45,
+          50,
+          "bad"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Turn both strings into real date-time values first; a wrong date then shows itself.",
+    "Subtracting two date-times gives whole days and leftover seconds; subtracting only their dates counts the nights.",
+    "Number every date in one long line (`toordinal()`); every 7th number is a Sunday."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * days)",
+      "space": "O(1)",
+      "summary": "Walk from the admission date to the leaving date one day at a time and count the nights and the Sundays."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Parse with strptime, subtract, and count the Sundays by dividing the day numbers by 7."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you count days between two date-times in Python?",
+    "back": "`end - start` gives a `timedelta` of full 24-hour days; `(end.date() - start.date()).days` counts date changes."
+  },
+  "related": [
+    "py-shop-receipt-exact-json",
+    "py-festival-stall-shares-fraction"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hospital ka stay slip",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein pehle admission ki date aur time, phir jaane ki date aur time: `dd/mm/yyyy HH:MM dd/mm/yyyy HH:MM`.",
+      "output_format": "Har stay ke liye ek line: `slip` ka return kiya string.",
+      "constraints": "- `1 ≤ q ≤ 50`\n- `2000 ≤ yyyy ≤ 2099`\n- `00 ≤ HH ≤ 23`, `00 ≤ MM ≤ 59`, `01 ≤ mm ≤ 12`, `01 ≤ dd ≤ 31`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek stay hamesha hoti hai.",
+        "no_answer": "Jo date hoti hi nahi ya jaane ka waqt admission se pehle ho to `INVALID`."
+      },
+      "hints": [
+        "Pehle dono strings ko asli date-time value banao; galat date khud pakdi jaayegi.",
+        "Do date-time ghatane par poore din aur bache seconds milte hain; sirf dates ghatane par nights milti hain.",
+        "Har date ko ek lambi line mein number do (`toordinal()`); har 7th number Sunday hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Admission date se jaane ki date tak ek ek din chalo aur nights aur Sundays gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "strptime se parse karo, ghatao, aur day numbers ko 7 se divide karke Sundays gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli stay ek din se kam hai, phir bhi date ek baar badli. 2026 mein 29 February nahi hai, isliye doosri invalid hai."
+            },
+            {
+              "explanation": "8 March aur 15 March Sunday hain, aur dono stay ke andar hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Python mein do date-time ke beech din kaise ginte ho?",
+        "back": "`end - start` ek `timedelta` deta hai jisme 24 ghante wale poore din hote hain; `(end.date() - start.date()).days` date badalne ko ginta hai."
+      }
+    }
+  }
+}

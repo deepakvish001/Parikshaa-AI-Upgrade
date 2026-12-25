@@ -1,0 +1,449 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-mess-counter-serve-status",
+  "version": 1,
+  "title": "Who gets a plate",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1050,
+  "tags": {
+    "topics": [
+      "shell",
+      "exit-status"
+    ],
+    "patterns": [
+      "exit-status",
+      "and-or",
+      "functions"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own mess counter story and tests; the classic idea of acting on the exit status of a command.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "Commands and pipes",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `r`, `p` and `q`. Then come `r` resident names, then `p` paid names, then `q` names in the queue, one name a line.",
+  "output_format": "For each student the line of `serve` and the line `code: C`, then `plates: P`.",
+  "constraints": "- `0 ≤ r, p ≤ 1000`\n- `0 ≤ q ≤ 400`\n- `a name has 1 to 30 characters: letters and single spaces between them`",
+  "constraints_structured": [
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 400
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With an empty queue print only `plates: 0`.",
+    "case": "Names must match exactly; capital and small letters differ."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-status-of-echo.sh"
+      },
+      "expect": "WA",
+      "why": "Without `return` the function ends with the status of `echo`, which is always 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-paid-is-enough.sh"
+      },
+      "expect": "WA",
+      "why": "Looks at the paid list first, so a student who has left but is still on it gets a plate."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-unquoted-name.sh"
+      },
+      "expect": "WA",
+      "why": "Without quotes only the first word of a name with spaces is checked."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 1 3\nAsha\nRavi\nAsha\nAsha\nRavi\nKabir\n",
+          "expected": "Asha: served\ncode: 0\nRavi: pay first\ncode: 1\nKabir: not a resident\ncode: 2\nplates: 1\n",
+          "explanation": "Asha lives here and has paid. Ravi lives here but has not paid. Kabir is not a resident."
+        },
+        {
+          "input": "1 2 2\nMeena\nImran\nMeena\nImran\nMeena\n",
+          "expected": "Imran: not a resident\ncode: 2\nMeena: served\ncode: 0\nplates: 1\n",
+          "explanation": "Imran is still on the paid list but has left, so he gets no plate."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 0\nAsha\nAsha\n",
+          "note": "empty queue"
+        },
+        {
+          "input": "0 0 1\nAsha\n",
+          "note": "nobody lives here"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 1\nAsha\nAsha\n",
+          "note": "the only resident has not paid"
+        },
+        {
+          "input": "1 1 2\nAsha\nAsha\nAsha\nAsha\n",
+          "note": "the same student twice"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\nAsha Rao\nAsha Rao\nAsha\n",
+          "note": "first word of a resident name is not a resident"
+        },
+        {
+          "input": "1 1 1\nRavi Das\nRavi Das\nRavi Sen\n",
+          "note": "first words match, full names differ"
+        },
+        {
+          "input": "1 1 2\nNeha\nNeha\nneha\nNEHA\n",
+          "note": "capital letters matter"
+        },
+        {
+          "input": "1 1 2\nKabir\nKabir\nKab\nKabirr\n",
+          "note": "a part of a name is not the name"
+        },
+        {
+          "input": "0 1 1\nDivya\nDivya\n",
+          "note": "paid but left"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 0 3\nAsha\nRavi\nRavi\nAsha\nSen\n",
+          "note": "nobody gets a plate"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          5,
+          "spaces"
+        ],
+        [
+          3,
+          2,
+          6,
+          "left"
+        ],
+        [
+          4,
+          5,
+          6,
+          "allpaid"
+        ],
+        [
+          5,
+          5,
+          6,
+          "nonepaid"
+        ],
+        [
+          6,
+          4,
+          7,
+          "part"
+        ],
+        [
+          7,
+          1,
+          3,
+          "mix"
+        ],
+        [
+          8,
+          6,
+          8,
+          "spaces"
+        ],
+        [
+          9,
+          0,
+          3,
+          "mix"
+        ],
+        [
+          10,
+          7,
+          7,
+          "left"
+        ],
+        [
+          11,
+          8,
+          9,
+          "mix"
+        ],
+        [
+          12,
+          3,
+          4,
+          "part"
+        ],
+        [
+          13,
+          9,
+          9,
+          "allpaid"
+        ],
+        [
+          14,
+          10,
+          10,
+          "spaces"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          900,
+          400,
+          "mix"
+        ],
+        [
+          22,
+          990,
+          400,
+          "spaces"
+        ],
+        [
+          23,
+          800,
+          400,
+          "allpaid"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          200,
+          "left"
+        ],
+        [
+          32,
+          40,
+          200,
+          "part"
+        ],
+        [
+          33,
+          40,
+          200,
+          "nonepaid"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Every command leaves a status behind: 0 means yes. You can act on it without looking at any output.",
+    "There are three results, so check one thing, leave early, and then check the other.",
+    "`resident \"$1\" || { echo ...; return 2; }`, then the same shape for `paid`, then the good case."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * (r + p))",
+      "space": "O(1)",
+      "summary": "Run both checks every time, save the two statuses, and pick the line with an `if` ladder over them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * (r + p))",
+      "space": "O(1)",
+      "summary": "Use `||` to leave the function at the first failed check, with its own line and status."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What is `$?` and how do `&&` and `||` use it?",
+    "back": "`$?` is the status of the last command, 0 for success. `a && b` runs `b` when `a` succeeds; `a || b` runs `b` when `a` fails."
+  },
+  "related": [
+    "sh-warden-notice-first-last",
+    "sh-mess-night-register-report"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Plate kise milegi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `r`, `p` aur `q` hain. Phir `r` resident naam, phir `p` paid naam, phir queue ke `q` naam, har line par ek naam.",
+      "output_format": "Har student ke liye `serve` wali line aur `code: C` wali line, phir `plates: P`.",
+      "constraints": "- `0 ≤ r, p ≤ 1000`\n- `0 ≤ q ≤ 400`\n- `a name has 1 to 30 characters: letters and single spaces between them`",
+      "statement_rules": {
+        "output_when_empty": "Queue khali ho to sirf `plates: 0` print karo.",
+        "case": "Naam bilkul match hona chahiye; capital aur small letters alag hain."
+      },
+      "hints": [
+        "Har command apne peeche ek status chhodta hai: 0 matlab haan. Koi output dekhe bina us par kaam kar sakte ho.",
+        "Teen results hain, to ek cheez check karo, jaldi bahar niklo, phir doosri check karo.",
+        "`resident \"$1\" || { echo ...; return 2; }`, phir `paid` ke liye wahi shakal, phir achha case."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har baar dono checks chalao, dono status save karo, aur unpar `if` ladder se line chuno."
+        },
+        {
+          "name": "optimal",
+          "summary": "`||` se pehle fail hue check par hi function se bahar niklo, uski apni line aur status ke saath."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Asha yahan rehti hai aur fees bhari hai. Ravi yahan rehta hai par fees nahi bhari. Kabir resident nahi hai."
+            },
+            {
+              "explanation": "Imran ab bhi paid list mein hai par hostel chhod chuka hai, isliye use plate nahi milti."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`$?` kya hai aur `&&` aur `||` use kaise use karte hain?",
+        "back": "`$?` aakhri command ka status hai, 0 matlab success. `a && b` tab `b` chalata hai jab `a` succeed ho; `a || b` `b` ko tab chalata hai jab `a` fail ho."
+      }
+    }
+  }
+}

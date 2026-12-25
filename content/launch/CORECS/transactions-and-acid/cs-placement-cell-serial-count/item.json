@@ -1,0 +1,90 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-placement-cell-serial-count",
+  "version": 1,
+  "title": "Counting the equivalent serial orders",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-dbms",
+  "topic": "transactions-and-acid",
+  "tags": {
+    "topics": [
+      "transactions-and-acid"
+    ],
+    "patterns": [
+      "conflict-serialisability",
+      "precedence-graph",
+      "counting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A placement cell database runs this schedule of four transactions. Here r1(A) means T1 reads A, w1(A) means T1 writes A, c1 means T1 commits and a1 means T1 aborts.\n\n`r4(Q) r1(Q) r1(P) w2(P) w3(Q)`\n\nTo how many serial schedules is it conflict equivalent?",
+  "options": [
+    "2",
+    "6",
+    "24",
+    "5"
+  ],
+  "correct": 3,
+  "explanation": "Conflicts need different transactions, the same item and at least one write.\n\n- Q: r4(Q) before w3(Q) gives T4 → T3; r1(Q) before w3(Q) gives T1 → T3. The two reads do not conflict.\n- P: r1(P) before w2(P) gives T1 → T2.\n\nCount the orders with 4 before 3, 1 before 3 and 1 before 2.\n\n- Start with T1: T2,T4,T3; T4,T2,T3; T4,T3,T2 (3 orders).\n- Start with T4: T1,T2,T3; T1,T3,T2 (2 orders).\n\nT2 and T3 cannot start. Total **5**.\n\n**2** appears if r4(Q) and r1(Q) are wrongly joined, **6** if T1 → T3 is forgotten, and **24** is 4!, every serial order.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "treated the two reads of Q as a conflict and added T4 → T1"
+    },
+    {
+      "option": 1,
+      "mistake": "missed the edge from T1 to T3 on Q"
+    },
+    {
+      "option": 2,
+      "mistake": "counted every order of four transactions without using the conflicts"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import re, json\nfrom itertools import permutations\ndef parse(s):\n    return [(o, int(t), x) for o, t, x in re.findall(r\"([rwca])(\\d)(?:\\((\\w)\\))?\", s)]\ndef serial_orders(ops):\n    ts = sorted({t for _, t, _ in ops})\n    out = []\n    for order in permutations(ts):\n        pos = {t: i for i, t in enumerate(order)}\n        ok = all(not (a[2] and a[2] == b[2] and a[1] != b[1] and \"w\" in (a[0], b[0]) and pos[a[1]] > pos[b[1]])\n                 for i, a in enumerate(ops) for b in ops[i+1:])\n        if ok: out.append(order)\n    return out\nprint(json.dumps({\"answer\": str(len(serial_orders(parse(\"r4(Q) r1(Q) r1(P) w2(P) w3(Q)\"))))}))\n",
+  "revision_card": {
+    "front": "How many serial orders is a schedule equivalent to?",
+    "back": "The number of topological orders of its precedence graph."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Equivalent serial orders ginna",
+      "stem": "Placement cell ka database chaar transactions ka yeh schedule chalata hai. Yahan r1(A) matlab T1 A ko read karta hai, w1(A) matlab T1 A ko write karta hai, c1 matlab T1 commit aur a1 matlab T1 abort.\n\n`r4(Q) r1(Q) r1(P) w2(P) w3(Q)`\n\nYeh kitne serial schedules ke conflict equivalent hai?",
+      "options": [
+        "2",
+        "6",
+        "24",
+        "5"
+      ],
+      "explanation": "Conflict ke liye alag transactions, same item aur kam se kam ek write chahiye.\n\n- Q: r4(Q), w3(Q) se pehle, to T4 → T3; r1(Q), w3(Q) se pehle, to T1 → T3. Do reads conflict nahi karte.\n- P: r1(P), w2(P) se pehle, to T1 → T2.\n\nWoh orders gino jinme 4, 3 se pehle; 1, 3 se pehle; aur 1, 2 se pehle.\n\n- T1 se shuru: T2,T4,T3; T4,T2,T3; T4,T3,T2 (3 orders).\n- T4 se shuru: T1,T2,T3; T1,T3,T2 (2 orders).\n\nT2 aur T3 se shuru nahi ho sakta. Kul **5**.\n\n**2** tab aata hai jab r4(Q) aur r1(Q) ko galti se jodo, **6** jab T1 → T3 bhool jao, aur **24** hai 4!, yaani har serial order.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "Q ke do reads ko conflict maankar T4 → T1 jod diya"
+        },
+        {
+          "option": 1,
+          "mistake": "Q par T1 se T3 wala edge chhod diya"
+        },
+        {
+          "option": 2,
+          "mistake": "conflicts dekhe bina chaar transactions ke saare order gin liye"
+        }
+      ],
+      "revision_card": {
+        "front": "Schedule kitne serial orders ke equivalent hai?",
+        "back": "Precedence graph ke topological orders ki ginti."
+      }
+    }
+  }
+}

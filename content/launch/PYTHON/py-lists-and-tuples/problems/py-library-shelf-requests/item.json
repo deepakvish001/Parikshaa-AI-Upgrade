@@ -1,0 +1,426 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-library-shelf-requests",
+  "version": 1,
+  "title": "Requests at the book shelf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 800,
+  "tags": {
+    "topics": [
+      "lists"
+    ],
+    "patterns": [
+      "list-methods"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; plain practice of the list methods that add and remove items.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Lists, tuples, dicts and sets",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. The second line holds the `n` books on the shelf (empty if `n` is `0`). Then `q` lines follow, one request each.",
+  "output_format": "After every request, the number of books on the shelf. At the end one line with the books from left to right, or `empty`.",
+  "constraints": "- `0 ≤ n ≤ 200`\n- `1 ≤ q ≤ 300`\n- `0 ≤ i ≤ 1000`\n- A title is 1 to 8 small letters; a `BOX` holds at most 5 books.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print `empty` as the last line when no book is left."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-box-appended.py"
+      },
+      "expect": "WA",
+      "why": "`append` puts the whole box in as one item instead of its books."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-box-makes-new-list.py"
+      },
+      "expect": "WA",
+      "why": "`shelf = shelf + ...` makes a new list, so the caller's shelf never gets the books."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-every-copy.py"
+      },
+      "expect": "WA",
+      "why": "Removes all copies of the title, not only the leftmost one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 3\ngita atlas\nADD poems\nPUT 1 code\nDROP gita\n",
+          "expected": "3\n4\n3\ncode atlas poems\n",
+          "explanation": "`poems` goes to the right end, `code` gets index 1, and then `gita` leaves from the left."
+        },
+        {
+          "input": "1 4\natlas\nTAKE\nTAKE\nBOX maths poems\nDROP gita\n",
+          "expected": "0\n0\n2\n2\nmaths poems\n",
+          "explanation": "The second `TAKE` finds an empty shelf. The box adds two books, and `gita` is not there to drop."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 1\n\nTAKE\n",
+          "note": "empty shelf, take"
+        },
+        {
+          "input": "0 1\n\nDROP atlas\n",
+          "note": "empty shelf, drop"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\ngita code\nPUT 1000 atlas\nPUT 0 maths\n",
+          "note": "insert far past the end"
+        },
+        {
+          "input": "1 3\ngita\nPUT 1 atlas\nTAKE\nTAKE\n",
+          "note": "insert at the exact end, then take"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\ngita\nBOX\n",
+          "note": "empty box"
+        },
+        {
+          "input": "4 2\natlas gita atlas atlas\nDROP atlas\nDROP atlas\n",
+          "note": "several copies, drop one"
+        },
+        {
+          "input": "0 2\n\nBOX code code gita code atlas\nDROP code\n",
+          "note": "box of five with repeats"
+        },
+        {
+          "input": "0 5\n\nTAKE\nDROP gita\nBOX\nPUT 5 gita\nTAKE\n",
+          "note": "all requests on an empty shelf"
+        },
+        {
+          "input": "3 2\ncode codes cod\nDROP cod\nDROP codes\n",
+          "note": "titles that share letters"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\ngita\nDROP gita\n",
+          "note": "ends empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          0,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          4,
+          10,
+          "mix"
+        ],
+        [
+          4,
+          5,
+          10,
+          "drain"
+        ],
+        [
+          5,
+          2,
+          12,
+          "drain"
+        ],
+        [
+          6,
+          5,
+          10,
+          "box"
+        ],
+        [
+          7,
+          0,
+          10,
+          "box"
+        ],
+        [
+          8,
+          6,
+          12,
+          "grow"
+        ],
+        [
+          9,
+          8,
+          15,
+          "one"
+        ],
+        [
+          10,
+          3,
+          15,
+          "one"
+        ],
+        [
+          11,
+          7,
+          20,
+          "mix"
+        ],
+        [
+          12,
+          6,
+          20,
+          "drain"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          300,
+          "mix"
+        ],
+        [
+          22,
+          200,
+          300,
+          "many"
+        ],
+        [
+          23,
+          150,
+          300,
+          "grow"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          200,
+          300,
+          "drain"
+        ],
+        [
+          32,
+          200,
+          300,
+          "box"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A list has a ready method for almost every request here.",
+    "Look at `append`, `insert`, `pop`, `remove` and `extend`.",
+    "`pop` and `remove` raise an error when there is nothing to take, so check first."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Build the new row by slicing and adding lists, then write it back into the same list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Each request is one list method, with a check before taking away."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Which list methods add and remove items?",
+    "back": "`append`, `insert`, `extend` add; `pop` removes by place, `remove` by value. They change the list itself."
+  },
+  "related": [
+    "py-festival-lantern-row-stretch",
+    "py-library-late-return-slips"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kitaab ki shelf par requests",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Doosri line mein shelf ki `n` kitaabein hain (`n` `0` ho to line khaali). Phir `q` lines, har ek mein ek request.",
+      "output_format": "Har request ke baad shelf par kitaabon ki ginti. Ant mein ek line mein left se right kitaabein, ya `empty`.",
+      "constraints": "- `0 ≤ n ≤ 200`\n- `1 ≤ q ≤ 300`\n- `0 ≤ i ≤ 1000`\n- Title mein 1 se 8 chhote letters hote hain; ek `BOX` mein zyada se zyada 5 kitaabein.",
+      "statement_rules": {
+        "output_when_empty": "Koi kitaab na bache to aakhri line mein `empty` print hota hai."
+      },
+      "hints": [
+        "Yahan lagbhag har request ke liye list mein ek ready method hai.",
+        "`append`, `insert`, `pop`, `remove` aur `extend` dekho.",
+        "Hatane ko kuch na ho to `pop` aur `remove` error dete hain, isliye pehle check karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Slicing aur list jodkar nayi row banao, phir use usi list mein wapas likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har request ek list method hai, hatane se pehle ek check ke saath."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`poems` right end par jaati hai, `code` ko index 1 milta hai, aur phir left se `gita` hatti hai."
+            },
+            {
+              "explanation": "Doosra `TAKE` khaali shelf paata hai. Box do kitaabein jodta hai, aur `gita` hai hi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kaunse list methods items jodte aur hatate hain?",
+        "back": "`append`, `insert`, `extend` jodte hain; `pop` jagah se hatata hai, `remove` value se. Ye usi list ko badalte hain."
+      }
+    }
+  }
+}

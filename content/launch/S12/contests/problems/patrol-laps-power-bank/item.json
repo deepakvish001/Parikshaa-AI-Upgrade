@@ -1,0 +1,822 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "patrol-laps-power-bank",
+  "version": 1,
+  "title": "Power bank on patrol",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "simulation",
+      "math"
+    ],
+    "patterns": [
+      "clamped-add-composition",
+      "skip-repeated-laps"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own ranger story with our own numbers and tests; composing capped additions over a repeated cycle is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has four integers `n`, `c`, `e` and `k`. The second line has the `n` integers `a_1, ..., a_n`.",
+  "output_format": "Print one integer, the charge after `k` laps.",
+  "constraints": "- `1 ≤ n ≤ 50000`\n- `1 ≤ c ≤ 10^9`, `0 ≤ e ≤ c`\n- `1 ≤ k ≤ 10^12`\n- `-10^9 ≤ a_i ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "e",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "k",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The answer is always a number from 0 to c; an empty power bank prints 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sum-then-cut.py"
+      },
+      "expect": "WA",
+      "why": "Adds the sum k times to the start and cuts only once at the end."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-capacity-as-ceiling.py"
+      },
+      "expect": "WA",
+      "why": "Jumps after the first lap but cuts into 0 to c, though a lap may never end that high or low."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-product-overflows.cpp"
+      },
+      "expect": "WA",
+      "why": "Multiplies k - 1 by the sum of a lap, which does not fit in 64 bits."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lap-until-still.py"
+      },
+      "expect": "TLE",
+      "why": "Walks lap after lap until the charge repeats, which can take a billion laps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 10 2 100\n8 -3 4 -6\n",
+          "expected": "4\n",
+          "explanation": "The first lap goes 10, 7, 10, 4, so it ends with 4. The next lap starts at 4 and goes 10, 7, 10, 4 again, so the charge stays 4."
+        },
+        {
+          "input": "2 20 5 3\n6 -2\n",
+          "expected": "17\n",
+          "explanation": "Each lap adds 6 and then takes 2, and the cap 20 is never reached. The charge goes 9, 13, 17."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 0 1\n0\n",
+          "note": "one stretch, one lap"
+        },
+        {
+          "input": "1 5 3 1\n9\n",
+          "note": "one stretch that overfills"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1 1 1000000000000\n-1 1 -1\n",
+          "note": "the smallest capacity"
+        },
+        {
+          "input": "1 1000000000 1000000000 1000000000\n-1\n",
+          "note": "start full and drain slowly"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 10 0 1000000000000\n9 -4\n",
+          "note": "the sum is positive but the lap ends below the capacity"
+        },
+        {
+          "input": "2 10 10 1000000000000\n-9 4\n",
+          "note": "the sum is negative but the lap ends above zero"
+        },
+        {
+          "input": "4 10 9 7\n5 -3 -4 2\n",
+          "note": "the sum is zero and the start is high"
+        },
+        {
+          "input": "3 1000000000 0 1000000000000\n1000000000 1000000000 -1\n",
+          "note": "the sum times the laps needs more than 64 bits"
+        },
+        {
+          "input": "3 100 90 2\n-100 30 -10\n",
+          "note": "only the first lap is different"
+        },
+        {
+          "input": "1 1000000000 0 1000000000000\n508000024\n",
+          "note": "one large gain, the product passes 64 bits"
+        },
+        {
+          "input": "1 1000000000 7 1000000000000\n600000000\n",
+          "note": "the same with a larger gain"
+        },
+        {
+          "input": "1 1000000000 1000000000 1000000000000\n-305000015\n",
+          "note": "one large drain, the product passes 64 bits"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1000000000 0 1000000000000\n1000000000 0\n",
+          "note": "a full power bank of the largest size"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "small"
+        ],
+        [
+          2,
+          2,
+          "small"
+        ],
+        [
+          3,
+          3,
+          "small"
+        ],
+        [
+          4,
+          4,
+          "small"
+        ],
+        [
+          5,
+          5,
+          "small"
+        ],
+        [
+          6,
+          6,
+          "small"
+        ],
+        [
+          7,
+          8,
+          "small"
+        ],
+        [
+          8,
+          10,
+          "small"
+        ],
+        [
+          9,
+          3,
+          "tiny"
+        ],
+        [
+          10,
+          5,
+          "tiny"
+        ],
+        [
+          11,
+          8,
+          "tiny"
+        ],
+        [
+          12,
+          12,
+          "tiny"
+        ],
+        [
+          13,
+          3,
+          "zero"
+        ],
+        [
+          14,
+          5,
+          "zero"
+        ],
+        [
+          15,
+          9,
+          "zero"
+        ],
+        [
+          16,
+          2,
+          "drift"
+        ],
+        [
+          17,
+          4,
+          "drift"
+        ],
+        [
+          18,
+          7,
+          "drift"
+        ],
+        [
+          19,
+          12,
+          "drift"
+        ],
+        [
+          20,
+          4,
+          "once"
+        ],
+        [
+          21,
+          9,
+          "once"
+        ],
+        [
+          22,
+          20,
+          "small"
+        ],
+        [
+          23,
+          25,
+          "tiny"
+        ],
+        [
+          24,
+          30,
+          "drift"
+        ],
+        [
+          25,
+          2,
+          "zero"
+        ],
+        [
+          26,
+          15,
+          "once"
+        ],
+        [
+          101,
+          4,
+          "small"
+        ],
+        [
+          102,
+          7,
+          "tiny"
+        ],
+        [
+          103,
+          13,
+          "drift"
+        ],
+        [
+          104,
+          17,
+          "zero"
+        ],
+        [
+          105,
+          9,
+          "once"
+        ],
+        [
+          106,
+          17,
+          "small"
+        ],
+        [
+          107,
+          5,
+          "tiny"
+        ],
+        [
+          108,
+          16,
+          "drift"
+        ],
+        [
+          109,
+          11,
+          "zero"
+        ],
+        [
+          110,
+          16,
+          "once"
+        ],
+        [
+          111,
+          10,
+          "small"
+        ],
+        [
+          112,
+          5,
+          "tiny"
+        ],
+        [
+          113,
+          10,
+          "drift"
+        ],
+        [
+          114,
+          3,
+          "zero"
+        ],
+        [
+          115,
+          15,
+          "once"
+        ],
+        [
+          116,
+          5,
+          "small"
+        ],
+        [
+          117,
+          3,
+          "tiny"
+        ],
+        [
+          118,
+          14,
+          "drift"
+        ],
+        [
+          119,
+          2,
+          "zero"
+        ],
+        [
+          120,
+          13,
+          "once"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          "random"
+        ],
+        [
+          32,
+          50000,
+          "walk"
+        ],
+        [
+          33,
+          50000,
+          "walk"
+        ],
+        [
+          34,
+          30000,
+          "random"
+        ],
+        [
+          35,
+          50000,
+          "cancel"
+        ],
+        [
+          36,
+          49999,
+          "random"
+        ],
+        [
+          37,
+          40000,
+          "walk"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40000,
+          "slowup"
+        ],
+        [
+          42,
+          40000,
+          "slowdown"
+        ],
+        [
+          43,
+          50000,
+          "dipup"
+        ],
+        [
+          44,
+          50000,
+          "dipdown"
+        ],
+        [
+          45,
+          50000,
+          "huge"
+        ],
+        [
+          46,
+          50000,
+          "huge"
+        ],
+        [
+          47,
+          50000,
+          "exact"
+        ],
+        [
+          48,
+          2,
+          "exact"
+        ],
+        [
+          49,
+          20000,
+          "slowup"
+        ],
+        [
+          50,
+          50000,
+          "cancel"
+        ],
+        [
+          201,
+          50000,
+          "walk"
+        ],
+        [
+          202,
+          30000,
+          "slowup"
+        ],
+        [
+          203,
+          30000,
+          "slowdown"
+        ],
+        [
+          204,
+          50000,
+          "cancel"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`k` is far too large to walk every lap. What can you say about two walkers who start the same lap with different charges?",
+    "One lap is a fixed rule from starting charge to ending charge. It adds the sum of all `a_i`, but never ends below some floor or above some ceiling.",
+    "The floor is the result of a lap started empty, the ceiling of a lap started full. After the first lap, add the sum `k − 1` times and keep the result between them, without overflow."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · k)",
+      "space": "O(n)",
+      "summary": "Walk the k laps one by one, cutting after each stretch, and stop early once a lap ends where it began."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Simulate three single laps: from e, from 0 and from c. Then jump over the other laps with one multiplication."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "patrol-laps-power-bank-run",
+      "kind": "dry-run",
+      "alt": "The first sample. One lap is walked three times side by side: from empty, from full and from the real start.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "a",
+          "v",
+          "low",
+          "high",
+          "first",
+          "total"
+        ],
+        "steps": {
+          "stretch": {
+            "caption": "A change of {v}: from empty {low}, from full {high}, from the real start {first}.",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the charge after all laps."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "change on each stretch",
+            "value": "a"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "low",
+              "high",
+              "first",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A value is changed and capped into [0, c] step by step, and the same steps repeat k times. How do you jump?",
+    "back": "One round is f(x) = clamp(x + s, f(0), f(c)) with s the sum of steps. After round 1, add (k-1)s and clamp between f(0) and f(c). Guard the product."
+  },
+  "related": [
+    "handshakes-big",
+    "retiring-room-nearest-wanted-number-queue",
+    "chessboard-squares-big",
+    "forest-guard-stretches-pieces-and-share"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Patrol par power bank",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me chaar integers `n`, `c`, `e` aur `k` hain. Doosri line me `n` integers `a_1, ..., a_n` hain.",
+      "output_format": "Ek integer print karo, `k` laps ke baad ka charge.",
+      "constraints": "- `1 ≤ n ≤ 50000`\n- `1 ≤ c ≤ 10^9`, `0 ≤ e ≤ c`\n- `1 ≤ k ≤ 10^12`\n- `-10^9 ≤ a_i ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Jawab hamesha 0 se c tak ka number hai; khaali power bank par 0 print hota hai."
+      },
+      "hints": [
+        "`k` itna bada hai ki har lap chalna namumkin hai. Ek hi lap alag charges se shuru karne wale do log ke baare me kya keh sakte ho?",
+        "Ek lap shuruaati charge se aakhri charge tak ka ek tay niyam hai. Wo saare `a_i` ka sum jodta hai, lekin ek floor se neeche ya ek ceiling se upar kabhi khatam nahi hota.",
+        "Floor khaali shuru hue lap ka result hai, ceiling bhare hue ka. Pehle lap ke baad sum `k − 1` baar jodo aur result unke beech rakho, bina overflow ke."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "k laps ek-ek karke chalo, har stretch ke baad charge kaato, aur lap wahin khatam ho jahan shuru hua to ruk jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teen single laps simulate karo: e se, 0 se aur c se. Phir baaki laps ek multiplication se paar karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla lap 10, 7, 10, 4 jaata hai, to 4 par khatam hota hai. Agla lap 4 se shuru hokar phir 10, 7, 10, 4 jaata hai, to charge 4 hi rehta hai."
+            },
+            {
+              "explanation": "Har lap 6 jodta hai aur phir 2 leta hai, aur cap 20 kabhi nahi aata. Charge 9, 13, 17 jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "patrol-laps-power-bank-run",
+          "alt": "Pehla sample. Ek hi lap teen tarah saath-saath chalta hai: khaali se, bhare se aur asli start se.",
+          "data": {
+            "steps": {
+              "stretch": {
+                "caption": "Badlaav {v}: khaali se {low}, bhare se {high}, asli start se {first}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: saare laps ke baad charge."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Value har step par badal kar [0, c] me cap hoti hai, aur wahi steps k baar chalte hain. Jump kaise?",
+        "back": "Ek round f(x) = clamp(x + s, f(0), f(c)) hai, s steps ka sum. Round 1 ke baad (k-1)s jodo aur f(0), f(c) ke beech clamp karo. Product ko overflow se bachao."
+      }
+    }
+  }
+}

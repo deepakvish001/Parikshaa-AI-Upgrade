@@ -20,6 +20,9 @@
 #   suffix - x = sum of the last k wagons
 #   rand   - random in 1..total (often -1 when the loads are big)
 #   near1  - x = total - 1 (an answer only if an inner wagon or block weighs 1)
+# vmode "lure" (xmode "lure"): the front starts with a heavy wagon that must stay, and x is the sum of
+#            several light wagons at the back, so taking the heavier end first goes wrong.
+
 import random
 import sys
 
@@ -42,6 +45,9 @@ elif vmode == "max":
     w = [V] * n
 elif vmode == "spiky":
     w = [rng.randint(V - 1000, V) if rng.random() < 0.01 else rng.randint(1, 9) for _ in range(n)]
+elif vmode == "lure":
+    k = max(1, n // 3)
+    w = [9] + [rng.randint(5, 9) for _ in range(n - k - 1)] + [rng.randint(1, 3) for _ in range(k)]
 else:
     raise SystemExit("unknown vmode " + vmode)
 
@@ -66,6 +72,8 @@ elif xmode == "rand":
     x = rng.randint(1, total)
 elif xmode == "near1":
     x = total - 1
+elif xmode == "lure":
+    x = sum(w[n - max(1, n // 3):])
 else:
     raise SystemExit("unknown xmode " + xmode)
 x = max(1, min(x, 10**15))

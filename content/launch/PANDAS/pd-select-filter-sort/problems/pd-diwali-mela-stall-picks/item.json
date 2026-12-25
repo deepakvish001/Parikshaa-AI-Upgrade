@@ -1,0 +1,384 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-diwali-mela-stall-picks",
+  "version": 1,
+  "title": "Picking stalls at the Diwali mela",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 800,
+  "tags": {
+    "topics": [
+      "pandas",
+      "boolean-mask",
+      "filtering"
+    ],
+    "patterns": [
+      "boolean-mask"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of filtering rows with combined conditions.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Tables",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of test cases. Each case starts with `n budget max_wait`, followed by `n` lines `code price wait coupon`.",
+  "output_format": "For each case one line: the codes of the good stalls with one space between them, or `NONE` if there is none.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n`, and the sum of `n` over all cases is at most `5000`\n- `0 ≤ budget, price ≤ 1000`\n- `0 ≤ max_wait, wait ≤ 120`\n- codes are different inside one case",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 5000"
+    },
+    {
+      "name": "budget",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "max_wait",
+      "type": "int",
+      "min": 0,
+      "max": 120
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "wait",
+      "type": "int",
+      "min": 0,
+      "max": 120
+    },
+    {
+      "name": "coupon",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "code",
+      "type": "string",
+      "min": 2,
+      "max": 6
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print `NONE` when no stall is good."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strict-limits.py"
+      },
+      "expect": "WA",
+      "why": "Uses `<` although a price or wait equal to the limit is still good."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bracket-in-wrong-place.py"
+      },
+      "expect": "WA",
+      "why": "Groups the coupon with the wait only, so a costly stall with a coupon is lost."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 100 15\ns1 80 10 0\ns2 150 5 0\ns3 300 40 1\n",
+          "expected": "s1 s3\n",
+          "explanation": "`s1` is cheap and quick. `s2` costs too much. `s3` is costly and slow but has a coupon."
+        },
+        {
+          "input": "2\n2 50 10\na 50 10 0\nb 20 30 0\n1 10 10\nc 90 5 0\n",
+          "expected": "a\nNONE\n",
+          "explanation": "In the first case `a` is exactly at both limits, so it is good, and `b` is too slow. In the second case `c` costs too much."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0 0\nx 1 0 0\n",
+          "note": "one stall, bad"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 0 0\na 0 0 0\nb 0 1 0\n2 1000 120\nc 1000 120 0\nd 1000 120 1\n",
+          "note": "all limits zero and all largest"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 10 100\np 500 1 1\nq 500 1 0\n",
+          "note": "only coupon saves a costly stall"
+        },
+        {
+          "input": "1\n3 100 10\na 100 11 0\nb 101 10 0\nc 100 10 0\n",
+          "note": "cheap but slow and quick but costly"
+        },
+        {
+          "input": "1\n3 0 0\na 9 9 1\nb 8 8 1\nc 7 7 1\n",
+          "note": "all coupons"
+        },
+        {
+          "input": "2\n1 1 1\na 2 2 0\n2 5 5\nb 6 1 0\nc 1 6 0\n",
+          "note": "nothing good in any case"
+        },
+        {
+          "input": "1\n4 100 100\nz 1 1 0\na 999 120 1\nm 2 2 0\nb 500 2 0\n",
+          "note": "order must stay as in the table"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          6,
+          "tight"
+        ],
+        [
+          3,
+          6,
+          6,
+          "nocoupon"
+        ],
+        [
+          4,
+          4,
+          8,
+          "costly"
+        ],
+        [
+          5,
+          6,
+          5,
+          "tight"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          6,
+          200,
+          25,
+          "mix"
+        ],
+        [
+          7,
+          200,
+          25,
+          "tight"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          5,
+          1000,
+          "big"
+        ],
+        [
+          9,
+          200,
+          25,
+          "costly"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "A comparison on a whole column gives one `True` or `False` for every row.",
+    "Join such columns with `&` (and) and `|` (or), not with the words `and` and `or`.",
+    "Put each comparison in brackets, then use the final mask inside `stalls[...]`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Look at the rows one by one and keep a row when the rule holds for it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Build one boolean mask with `&` and `|` over whole columns and index the table with it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you keep the rows that meet two conditions, or a third one?",
+    "back": "Make masks from columns, combine them with `&` and `|` with brackets, and index the frame: `df[(a & b) | c]`."
+  },
+  "related": [
+    "pd-post-beat-delivery-order",
+    "pd-mango-crates-for-the-truck"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Diwali mela mein stall chunna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t`, yaani test cases ki ginti. Har case `n budget max_wait` se shuru hota hai, phir `n` lines `code price wait coupon`.",
+      "output_format": "Har case ke liye ek line: theek stalls ke codes, beech mein ek space, ya koi na ho to `NONE`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n`, aur saare cases ke `n` ka jod zyada se zyada `5000` hai\n- `0 ≤ budget, price ≤ 1000`\n- `0 ≤ max_wait, wait ≤ 120`\n- ek case ke andar codes alag alag hote hain",
+      "statement_rules": {
+        "output_when_empty": "Koi stall theek na ho to `NONE` print hota hai."
+      },
+      "hints": [
+        "Poore column par comparison karo to har row ke liye ek `True` ya `False` milta hai.",
+        "Aise columns ko `&` (aur) aur `|` (ya) se jodo, `and` aur `or` words se nahi.",
+        "Har comparison ko bracket mein rakho, phir aakhri mask ko `stalls[...]` ke andar lagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Rows ko ek ek karke dekho aur jis par rule sahi ho use rakh lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poore columns par `&` aur `|` se ek boolean mask banao aur table ko usse index karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`s1` sasta aur jaldi wala hai. `s2` mehenga hai. `s3` mehenga aur slow hai par coupon hai."
+            },
+            {
+              "explanation": "Pehle case mein `a` dono limits par barabar hai, isliye theek hai, aur `b` slow hai. Doosre case mein `c` mehenga hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do conditions dono sahi hon, ya teesri, aisi rows kaise rakhte ho?",
+        "back": "Columns se masks banao, brackets ke saath `&` aur `|` se jodo, aur frame ko index karo: `df[(a & b) | c]`."
+      }
+    }
+  }
+}

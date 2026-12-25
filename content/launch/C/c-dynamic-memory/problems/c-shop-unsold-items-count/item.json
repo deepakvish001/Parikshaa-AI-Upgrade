@@ -1,0 +1,472 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-shop-unsold-items-count",
+  "version": 1,
+  "title": "The unsold shelf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "dynamic-memory"
+    ],
+    "patterns": [
+      "calloc",
+      "free"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of an array of counters that starts at zero.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Structs and memory",
+      "position": 102
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of days. Each of the next `t` lines holds `n`, `q` and then `q` item numbers.",
+  "output_format": "For every day one line with three numbers: unsold items, best item, blocks still held after your function.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `0 ≤ n ≤ 100000`\n- `0 ≤ q ≤ 10000`\n- every item number is between `1` and `n`, so `q = 0` when `n = 0`\n- the sums of `n` and of `q` over all days are at most `300000` and `20000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "sale",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no items the line is `0 0 0`; with no sales every item is unsold and the best is `0`.",
+    "ties": "The smallest item number among those sold most often."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-junk-counters.c"
+      },
+      "expect": "WA",
+      "why": "The counters come from take, so they do not start at zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-leaks-quiet-day.c"
+      },
+      "expect": "WA",
+      "why": "On a day with no sales it returns early and keeps the block."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-last-on-tie.c"
+      },
+      "expect": "WA",
+      "why": "On equal counts it keeps the larger item number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4 5 2 3 2 3 1\n3 0\n",
+          "expected": "1 2 0\n3 0 0\n",
+          "explanation": "Items 2 and 3 sold twice each, so the best is 2, and item 4 was never sold. On the second day nothing was sold."
+        },
+        {
+          "input": "2\n0 0\n1 2 1 1\n",
+          "expected": "0 0 0\n0 1 0\n",
+          "explanation": "A shop with no items has nothing unsold. In the second day the only item sold twice."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 0\n",
+          "note": "nothing at all"
+        },
+        {
+          "input": "1\n1 0\n",
+          "note": "one item unsold"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n100000 0\n",
+          "note": "largest n, no sales"
+        },
+        {
+          "input": "1\n100000 2 100000 1\n",
+          "note": "largest n, first and last sold"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 3 2 1\n",
+          "note": "all tie"
+        },
+        {
+          "input": "1\n5 4 5 5 1 5\n",
+          "note": "winner is the last item"
+        },
+        {
+          "input": "1\n4 4 4 3 2 1\n",
+          "note": "every item sold once"
+        },
+        {
+          "input": "3\n2 0\n2 0\n2 1 2\n",
+          "note": "quiet days"
+        },
+        {
+          "input": "1\n6 3 4 4 4\n",
+          "note": "only one item sells"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n0 0\n0 0\n0 0\n",
+          "note": "zeros"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          5,
+          6,
+          8,
+          "mix"
+        ],
+        [
+          4,
+          5,
+          3,
+          9,
+          "tie"
+        ],
+        [
+          5,
+          6,
+          4,
+          8,
+          "tie"
+        ],
+        [
+          6,
+          4,
+          5,
+          4,
+          "zero"
+        ],
+        [
+          7,
+          6,
+          6,
+          6,
+          "zero"
+        ],
+        [
+          8,
+          3,
+          5,
+          0,
+          "quiet"
+        ],
+        [
+          9,
+          6,
+          2,
+          7,
+          "mix"
+        ],
+        [
+          10,
+          7,
+          8,
+          8,
+          "mix"
+        ],
+        [
+          11,
+          5,
+          7,
+          7,
+          "tie"
+        ],
+        [
+          12,
+          8,
+          4,
+          10,
+          "mix"
+        ],
+        [
+          13,
+          6,
+          1,
+          5,
+          "mix"
+        ],
+        [
+          14,
+          9,
+          9,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3,
+          100000,
+          6000,
+          "big"
+        ],
+        [
+          22,
+          50,
+          5000,
+          400,
+          "mix"
+        ],
+        [
+          23,
+          20,
+          10000,
+          1000,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          3,
+          100000,
+          0,
+          "quiet"
+        ],
+        [
+          32,
+          2,
+          100000,
+          10000,
+          "big"
+        ],
+        [
+          33,
+          100,
+          3000,
+          200,
+          "zero"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What do you want to know about every item number?",
+    "One counter for every item, all starting at zero.",
+    "Get `n` zeroed integers, add one for each sale, walk once over the counters, then return the block."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * q)",
+      "space": "O(1)",
+      "summary": "For every item walk through all the sales and count it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "summary": "A zeroed block of counters, one pass over the sales and one over the items, then free the block."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What is the difference between `malloc` and `calloc`?",
+    "back": "`calloc(count, size)` sets every byte to 0; a `malloc` block holds whatever was there, so reading it before writing is an error."
+  },
+  "related": [
+    "c-mess-price-board-backwards",
+    "c-shop-counter-slots-ownership"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Na bikne wala saaman",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, dinon ki ginti. Agli `t` lines mein se har ek mein `n`, `q` aur phir `q` item numbers hain.",
+      "output_format": "Har din ke liye ek line mein teen numbers: na bike items, best item, tumhare function ke baad bache blocks.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `0 ≤ n ≤ 100000`\n- `0 ≤ q ≤ 10000`\n- har item number `1` aur `n` ke beech hai, isliye `n = 0` par `q = 0`\n- saare dinon mein `n` aur `q` ke jod zyada se zyada `300000` aur `20000` hain",
+      "statement_rules": {
+        "output_when_empty": "Koi item na ho to line `0 0 0` hai; koi sale na ho to saare items unsold hain aur best `0` hai.",
+        "ties": "Sabse zyada bikne walon mein sabse chhota item number."
+      },
+      "hints": [
+        "Har item number ke baare mein tum kya jaanna chahte ho?",
+        "Har item ke liye ek counter, sab zero se shuru.",
+        "`n` zero integers lo, har sale par ek jodo, counters par ek baar chalo, phir block wapas karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har item ke liye saari sales par chalo aur use gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Counters ka zero wala block, sales par ek pass aur items par ek pass, phir block free."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Items 2 aur 3 do-do baar bike, to best 2 hai, aur item 4 kabhi nahi bika. Doosre din kuch nahi bika."
+            },
+            {
+              "explanation": "Bina item wali dukaan mein kuch unsold nahi. Doosre din akela item do baar bika."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`malloc` aur `calloc` mein kya farak hai?",
+        "back": "`calloc(count, size)` har byte ko 0 karta hai; `malloc` ke block mein jo pada tha wahi rehta hai, to likhne se pehle padhna galti hai."
+      }
+    }
+  }
+}

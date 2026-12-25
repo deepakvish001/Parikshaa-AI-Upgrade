@@ -1,0 +1,743 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "dome-cables-night-picture-totals",
+  "version": 1,
+  "title": "Pictures over the changing cables",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "graphs",
+      "data-structures"
+    ],
+    "patterns": [
+      "offline-dynamic-connectivity",
+      "rollback-dsu",
+      "lazy-tags"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of telescope domes and the cables between them, with our own numbers and tests; offline connectivity with a DSU that can be undone is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. Each of the next `q` lines has three integers: the type and the two values.",
+  "output_format": "Print `n` numbers on one line: the totals of the domes `1, 2, …, n`.",
+  "constraints": "- `1 ≤ n ≤ 3 · 10^4`\n- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ u, v ≤ n`, `u ≠ v` for types 1 and 2\n- `1 ≤ w ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A dome that receives no picture has total 0.",
+    "ties": "A picture reaches each joined dome once, even when there are several paths to it."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-keeps-old-pictures.cpp"
+      },
+      "expect": "WA",
+      "why": "When a dome is detached it gets everything its old root has, also what the root gained before they were joined."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-removal-in-one-order.py"
+      },
+      "expect": "WA",
+      "why": "Matches a removed cable only when its two domes are named in the same order as when it was laid."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-open-cables-lost.cpp"
+      },
+      "expect": "WA",
+      "why": "Forgets the cables that are never removed, so they join nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-search-each-picture.py"
+      },
+      "expect": "TLE",
+      "why": "Searches the whole group for every picture, which is hundreds of millions of visits."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 6\n1 1 2\n3 1 5\n1 2 3\n3 3 7\n2 2 1\n3 1 2\n",
+          "expected": "14 12 7\n",
+          "explanation": "The first picture (5) reaches domes 1 and 2. The second (7) reaches all three. Then the cable 1-2 is removed, so the third (2) reaches only dome 1."
+        },
+        {
+          "input": "4 5\n3 2 10\n1 1 2\n2 1 2\n1 2 1\n3 2 4\n",
+          "expected": "4 14 0 0\n",
+          "explanation": "The first picture reaches only dome 2. The cable is laid, removed and laid again, so the second picture reaches domes 1 and 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n3 1 1000000\n",
+          "note": "one dome, one picture"
+        },
+        {
+          "input": "2 1\n1 2 1\n",
+          "note": "a cable and no picture"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\n3 1 1\n1 1 2\n3 2 2\n3 1 4\n",
+          "note": "picture before and after a cable"
+        },
+        {
+          "input": "3 4\n1 1 2\n1 3 2\n3 3 9\n2 2 3\n",
+          "note": "cable removed at the last event"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 6\n1 1 2\n1 2 3\n1 3 1\n2 2 1\n3 1 8\n3 2 3\n",
+          "note": "a triangle keeps the group when one side goes"
+        },
+        {
+          "input": "5 7\n1 1 2\n1 2 3\n1 3 4\n1 4 5\n3 1 10\n2 4 3\n3 5 1\n",
+          "note": "a chain is cut in the middle"
+        },
+        {
+          "input": "2 8\n1 1 2\n3 1 1\n2 2 1\n3 1 2\n1 2 1\n3 2 4\n2 1 2\n3 2 8\n",
+          "note": "the same cable many times"
+        },
+        {
+          "input": "4 7\n1 1 2\n1 3 4\n3 1 5\n3 3 6\n1 2 3\n3 4 100\n2 3 2\n",
+          "note": "two groups join late"
+        },
+        {
+          "input": "4 8\n1 1 2\n1 1 3\n3 1 1000\n1 1 4\n3 4 1\n2 1 4\n3 1 2\n3 4 7\n",
+          "note": "root had pictures before the child joined"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 9\n1 1 2\n1 1 3\n1 1 4\n1 1 5\n3 1 1000000\n3 2 1000000\n3 3 1000000\n3 4 1000000\n3 5 1000000\n",
+          "note": "every picture reaches every dome"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          12,
+          "random"
+        ],
+        [
+          2,
+          5,
+          16,
+          "grow"
+        ],
+        [
+          3,
+          3,
+          12,
+          "twins"
+        ],
+        [
+          4,
+          6,
+          18,
+          "random"
+        ],
+        [
+          5,
+          2,
+          10,
+          "twins"
+        ],
+        [
+          6,
+          7,
+          16,
+          "chaincut"
+        ],
+        [
+          7,
+          6,
+          12,
+          "star"
+        ],
+        [
+          8,
+          4,
+          12,
+          "random"
+        ],
+        [
+          9,
+          5,
+          16,
+          "grow"
+        ],
+        [
+          10,
+          3,
+          12,
+          "twins"
+        ],
+        [
+          11,
+          6,
+          18,
+          "random"
+        ],
+        [
+          12,
+          2,
+          10,
+          "twins"
+        ],
+        [
+          13,
+          7,
+          16,
+          "chaincut"
+        ],
+        [
+          14,
+          6,
+          12,
+          "star"
+        ],
+        [
+          15,
+          4,
+          12,
+          "random"
+        ],
+        [
+          16,
+          5,
+          16,
+          "grow"
+        ],
+        [
+          17,
+          3,
+          12,
+          "twins"
+        ],
+        [
+          18,
+          6,
+          18,
+          "random"
+        ],
+        [
+          19,
+          2,
+          10,
+          "twins"
+        ],
+        [
+          20,
+          7,
+          16,
+          "chaincut"
+        ],
+        [
+          21,
+          6,
+          12,
+          "star"
+        ],
+        [
+          22,
+          4,
+          12,
+          "random"
+        ],
+        [
+          23,
+          5,
+          16,
+          "grow"
+        ],
+        [
+          24,
+          3,
+          12,
+          "twins"
+        ],
+        [
+          25,
+          6,
+          18,
+          "random"
+        ],
+        [
+          26,
+          2,
+          10,
+          "twins"
+        ],
+        [
+          27,
+          7,
+          16,
+          "chaincut"
+        ],
+        [
+          28,
+          6,
+          12,
+          "star"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          30000,
+          50000,
+          "random"
+        ],
+        [
+          102,
+          30000,
+          50000,
+          "grow"
+        ],
+        [
+          103,
+          200,
+          50000,
+          "twins"
+        ],
+        [
+          104,
+          30000,
+          50000,
+          "twins"
+        ],
+        [
+          105,
+          30000,
+          50000,
+          "star"
+        ],
+        [
+          106,
+          50,
+          50000,
+          "random"
+        ],
+        [
+          107,
+          30000,
+          50000,
+          "chain"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          30000,
+          50000,
+          "chain"
+        ],
+        [
+          202,
+          30000,
+          50000,
+          "chaincut"
+        ],
+        [
+          203,
+          30000,
+          50000,
+          "star"
+        ],
+        [
+          204,
+          25000,
+          50000,
+          "chain"
+        ],
+        [
+          205,
+          30000,
+          50000,
+          "chain"
+        ],
+        [
+          206,
+          30000,
+          50000,
+          "chaincut"
+        ],
+        [
+          207,
+          30000,
+          50000,
+          "star"
+        ],
+        [
+          208,
+          25000,
+          50000,
+          "chain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Joining groups is easy, splitting them is hard. But all events are known before you start: for which span of time does each cable exist?",
+    "Put every cable's span on a tree over time and walk it, joining on the way down and undoing on the way back, without path compression.",
+    "Add a picture only to the root of the sender's group. When a child is detached on the way back, give it what its old root gained since they were joined."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · (n + q))",
+      "space": "O(n + q)",
+      "summary": "Keep the present cables and search the sender's group for every picture."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q log n)",
+      "space": "O(n + q log q)",
+      "summary": "Treat the events as time, join cables over their life spans with a union that can be undone, and keep the pictures as pending amounts on group roots."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "dome-cables-night-picture-tota-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Cables join domes over their time span, pictures go to roots, and undoing hands them down.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "lo",
+          "hi",
+          "a",
+          "b",
+          "x",
+          "y",
+          "tag",
+          "up",
+          "undo",
+          "kind"
+        ],
+        "steps": {
+          "join": {
+            "caption": "Dome {y} is hung under root {x}; we note that the root had {tag[x]}.",
+            "focus": {
+              "layer": "tag",
+              "at": "y"
+            }
+          },
+          "send": {
+            "caption": "A picture of size {b} is added to the root of dome {a}.",
+            "focus": {
+              "layer": "tag",
+              "at": "a"
+            }
+          },
+          "split": {
+            "caption": "Dome {y} is detached from {x} and takes what {x} gained since the join: now {tag[y]}.",
+            "focus": {
+              "layer": "tag",
+              "at": "y"
+            }
+          }
+        },
+        "end": {
+          "caption": "After all undos every dome stands alone and its tag is its total."
+        },
+        "view": [
+          {
+            "id": "tag",
+            "layer": "array",
+            "label": "pending picture totals (index 0 is not used)",
+            "value": "tag"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "lo",
+              "hi"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Cables are laid and removed, and each message must reach the group of that moment. All events are known in advance.",
+    "back": "Cable life spans on a tree over time, DSU with undo, pending totals on roots that are handed down when a union is undone."
+  },
+  "related": [
+    "when-towers-lose-control-room",
+    "fest-teams-from-rumours",
+    "students-switching-project-groups",
+    "two-corridor-runs-before-the-bell"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Badalte cables par tasveerein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Agli har `q` line me teen integers hain: type aur do values.",
+      "output_format": "Ek line me `n` numbers print karo: domes `1, 2, …, n` ke totals.",
+      "constraints": "- `1 ≤ n ≤ 3 · 10^4`\n- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ u, v ≤ n`, `u ≠ v` for types 1 and 2\n- `1 ≤ w ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Jis dome ko koi tasveer na mile uska total 0 hai.",
+        "ties": "Tasveer har jude dome tak ek hi baar pahunchti hai, chahe kai raaste hon."
+      },
+      "hints": [
+        "Groups ko jodna aasaan hai, todna mushkil. Par saare events pehle se pata hain: har cable time ke kis hisse me maujood hai?",
+        "Har cable ka time span time ke tree par rakho aur us par chalo, neeche jaate hue jodo aur lautte hue ulta karo, path compression ke bina.",
+        "Tasveer sirf sender ke group ke root me jodo. Lautte hue jab child alag ho, to use wo do jo jodne ke baad se purane root ne paaya."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Maujooda cables rakho aur har tasveer par sender ka group search karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Events ko time maano, cables ko unki life span par aise union se jodo jo ulta ho sake, aur tasveerein group ke root par pending rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli tasveer (5) domes 1 aur 2 tak pahunchti hai. Doosri (7) teenon tak. Phir cable 1-2 hat jaata hai, to teesri (2) sirf dome 1 tak pahunchti hai."
+            },
+            {
+              "explanation": "Pehli tasveer sirf dome 2 tak pahunchti hai. Cable bichhta, hat-ta aur phir bichhta hai, to doosri tasveer domes 1 aur 2 tak pahunchti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "dome-cables-night-picture-tota-run",
+          "alt": "Pehla sample. Cables apne time span me domes jodte hain, tasveerein roots me jaati hain, aur undo unhe neeche deta hai.",
+          "data": {
+            "steps": {
+              "join": {
+                "caption": "Dome {y} root {x} ke neeche jodi; yaad rakha ki root ke paas {tag[x]} tha."
+              },
+              "send": {
+                "caption": "Size {b} ki tasveer dome {a} ke root me judi."
+              },
+              "split": {
+                "caption": "Dome {y} {x} se alag hui aur jodne ke baad {x} ne jo paaya wo liya: ab {tag[y]}."
+              }
+            },
+            "end": {
+              "caption": "Saare undo ke baad har dome akeli hai aur uska tag uska total hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Cables bichhte aur hat-te hain, aur har message us pal ke group tak pahunchna hai. Saare events pehle se pata hain.",
+        "back": "Time ke tree par cable life spans, undo wala DSU, roots par pending totals jo union ulatne par neeche diye jaate hain."
+      }
+    }
+  }
+}

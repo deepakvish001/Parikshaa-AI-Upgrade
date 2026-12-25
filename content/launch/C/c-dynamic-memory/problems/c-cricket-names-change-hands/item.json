@@ -1,0 +1,479 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-cricket-names-change-hands",
+  "version": 1,
+  "title": "Bench and pitch side",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "dynamic-memory",
+      "strings"
+    ],
+    "patterns": [
+      "ownership-transfer",
+      "pointer-arrays"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of moving an owned pointer between two containers without copying.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Structs and memory",
+      "position": 109
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines: `1 name` (push on the bench), `2` (move bench to pitch side), `3` (move pitch side to bench), `4` (swap), `5` (drop the top of the pitch side) or `6` (report).",
+  "output_format": "`2` and `3` print `moved` (the same block arrived), `copied` (it did not) or `empty`. `5` prints nothing if it dropped a card, else `empty`. `6` prints the top name of the bench, the top name of the pitch side (`-` if empty) and the name blocks held. At the end print `held H` after freeing both.",
+  "constraints": "- `1 ≤ q ≤ 100000`\n- names have `1` to `10` lowercase letters",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Moving or dropping from an empty pile prints `empty`."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-copies-on-move.c"
+      },
+      "expect": "WA",
+      "why": "The name is copied into a new block instead of handing the block over."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-drop-leaks.c"
+      },
+      "expect": "WA",
+      "why": "Dropping a card forgets to free its block."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-swaps-only-pointers.c"
+      },
+      "expect": "WA",
+      "why": "Exchanges the lists but not their sizes."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-carries-cards-one-by-one.c"
+      },
+      "expect": "TLE",
+      "why": "Swapping walks over every card instead of swapping the two structs."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n1 ravi\n1 anu\n2\n6\n3\n6\n",
+          "expected": "moved\nravi anu 2\nmoved\nanu - 2\nheld 0\n",
+          "explanation": "`anu` goes to the pitch side and comes back. The same two blocks exist all the time."
+        },
+        {
+          "input": "6\n2\n1 dev\n4\n5\n5\n6\n",
+          "expected": "empty\nempty\n- - 0\nheld 0\n",
+          "explanation": "The first move finds an empty bench. After the swap `dev` is on the pitch side and is dropped; the next drop finds nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6\n",
+          "note": "only a report"
+        },
+        {
+          "input": "1\n5\n",
+          "note": "one drop of nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 abcdefghij\n2\n6\n",
+          "note": "longest name moved"
+        },
+        {
+          "input": "7\n1 a\n1 b\n1 c\n1 d\n1 e\n2\n6\n",
+          "note": "more than four cards"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 a\n4\n6\n3\n",
+          "note": "swap with one empty pile"
+        },
+        {
+          "input": "6\n1 a\n1 b\n2\n4\n4\n6\n",
+          "note": "swap twice"
+        },
+        {
+          "input": "5\n1 a\n1 b\n2\n4\n6\n",
+          "note": "equal sizes swapped"
+        },
+        {
+          "input": "2\n3\n6\n",
+          "note": "move from empty pitch side"
+        },
+        {
+          "input": "6\n1 a\n1 b\n2\n5\n2\n6\n",
+          "note": "drop then move"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 a\n4\n",
+          "note": "prints only the last line"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          12,
+          "mix"
+        ],
+        [
+          4,
+          15,
+          "mix"
+        ],
+        [
+          5,
+          20,
+          "mix"
+        ],
+        [
+          6,
+          25,
+          "mix"
+        ],
+        [
+          7,
+          30,
+          "mix"
+        ],
+        [
+          8,
+          40,
+          "mix"
+        ],
+        [
+          9,
+          10,
+          "moves"
+        ],
+        [
+          10,
+          20,
+          "moves"
+        ],
+        [
+          11,
+          30,
+          "moves"
+        ],
+        [
+          12,
+          40,
+          "moves"
+        ],
+        [
+          13,
+          50,
+          "mix"
+        ],
+        [
+          14,
+          60,
+          "mix"
+        ],
+        [
+          15,
+          14,
+          "moves"
+        ],
+        [
+          16,
+          16,
+          "swaps"
+        ],
+        [
+          17,
+          24,
+          "swaps"
+        ],
+        [
+          18,
+          9,
+          "mix"
+        ],
+        [
+          19,
+          50,
+          "moves"
+        ],
+        [
+          20,
+          7,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          80000,
+          "mix"
+        ],
+        [
+          32,
+          80000,
+          "moves"
+        ],
+        [
+          33,
+          70000,
+          "mix"
+        ],
+        [
+          34,
+          75000,
+          "moves"
+        ],
+        [
+          35,
+          60000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          "swaps"
+        ],
+        [
+          42,
+          100000,
+          "swaps"
+        ],
+        [
+          43,
+          99000,
+          "swaps"
+        ],
+        [
+          44,
+          100000,
+          "swaps"
+        ],
+        [
+          45,
+          98000,
+          "swaps"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Moving a card means moving a pointer, not the letters.",
+    "After the move the old pile must forget the pointer (lower its `n`), and must not free it.",
+    "A whole pile is a small struct: to swap two piles, swap the structs."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Swap the piles by carrying every card over one at a time through a third pile."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(n)",
+      "summary": "Move pointers, never text, and swap two piles by swapping their structs."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does it mean to move ownership of a heap string?",
+    "back": "The new owner gets the pointer and the old one forgets it; nothing is copied and nothing is freed."
+  },
+  "related": [
+    "c-library-shelf-owned-titles",
+    "c-library-issue-register-design"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bench aur pitch side",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q`. Phir `q` lines: `1 name` (bench par push), `2` (bench se pitch side), `3` (pitch side se bench), `4` (swap), `5` (pitch side ka upar wala hatao) ya `6` (report).",
+      "output_format": "`2` aur `3` `moved` (wahi block pahuncha), `copied` (nahi pahuncha) ya `empty` print karte hain. `5` card hataye to kuch nahi, warna `empty`. `6` bench ka upar wala naam, pitch side ka upar wala naam (khali ho to `-`) aur pakde name blocks print karta hai. Ant mein dono free karke `held H`.",
+      "constraints": "- `1 ≤ q ≤ 100000`\n- naam mein `1` se `10` lowercase letters",
+      "statement_rules": {
+        "output_when_empty": "Khali dher se move ya drop par `empty` print hota hai."
+      },
+      "hints": [
+        "Card move karna matlab pointer move karna, letters nahi.",
+        "Move ke baad purana dher pointer bhool jaaye (`n` ghatao), aur use free na kare.",
+        "Poora dher ek chhota struct hai: do dher swap karne hain to structs swap karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dheron ko swap karne ke liye har card ko ek ek karke teesre dher se le jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Text nahi, pointers move karo, aur do dher unke structs swap karke badlo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`anu` pitch side jaata hai aur wapas aata hai. Poore time wahi do blocks rehte hain."
+            },
+            {
+              "explanation": "Pehla move khali bench paata hai. Swap ke baad `dev` pitch side par hai aur hata diya jaata hai; agle drop ko kuch nahi milta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Heap string ki ownership move karne ka kya matlab hai?",
+        "back": "Naye maalik ko pointer milta hai aur purana use bhool jaata hai; kuch copy nahi hota, kuch free nahi hota."
+      }
+    }
+  }
+}

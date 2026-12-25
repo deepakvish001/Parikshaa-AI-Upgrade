@@ -29,8 +29,9 @@ export interface LearnState {
    * The page's own name, for the tab's title and the last crumb, in place of
    * its screen's (a course's page names its course); null gives the screen's
    * back. Kept for this address only. Left out, pages go by their screen's.
+   * `under`: the screen it belongs to, where that is not its own screen's (a practice contest is under Contests).
    */
-  readonly setTitle?: (title: string | null) => void;
+  readonly setTitle?: (title: string | null, under?: string) => void;
 }
 
 /**

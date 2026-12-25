@@ -6,6 +6,7 @@
 #   random   - every height uniform in 0..maxv (with a small maxv, many flat steps)
 #   one      - 1 long mountain: climbs for about 3/4 of the road, then drops to the end
 #   onelate  - 1 climb of n - 2 readings, then 2 drops: the peak is next to the end
+#   onefirst - 1 climb step, then a drop to the end: the peak is the second reading
 #   many     - mountains of random sizes back to back; each valley is shared by 2 mountains
 #   flattop  - mountains whose top is 2 equal readings, so they do not count; a few real ones
 #   rise     - the road only climbs (answer 0)
@@ -45,6 +46,8 @@ if mode == "one" or mode == "onelate":
     p = (3 * n) // 4 if mode == "one" else n - 3
     h = list(range(0, p + 1))  # 0..p, strictly up
     h += list(range(p - 1, p - 1 - (n - p - 1), -1))
+elif mode == "onefirst" and n >= 3:
+    h = [n - 2, n - 1] + list(range(n - 2, 0, -1))
 elif mode == "many":
     h = [rng.randint(0, 5)]
     while len(h) < n:

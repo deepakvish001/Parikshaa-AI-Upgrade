@@ -1,0 +1,535 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-kite-club-super-calls",
+  "version": 1,
+  "title": "The kite club family tree",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "prototypes",
+      "object-create"
+    ],
+    "patterns": [
+      "prototype-chain",
+      "super-call",
+      "this-keyword"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic design of a class hierarchy with Object.create and calls to the parent's method, without the class keyword.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Prototypes and classes",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each next line is one command. `P` is `Kite` or an earlier type.\n- `type T P r v` : new type `T` below `P`, with flying rule `r` (`none` means no rule of its own)\n- `rule T r v` : set or replace the flying rule of `T`\n- `sign T w` : `T`'s title becomes the parent's title, a dot, then `w`\n- `drop T m` : delete `T`'s own method `m` (`fly` or `title`), if any\n- `make x T len tag` : new kite `x`\n- `grow x d` : the kite's length grows by `d`\n- `fly x n` : print the flight of `x` for wind `n`\n- `title x` : print the title of `x`\n\nBase flight is `len + n`, base title is `tag`. Rules: `add v` adds `v` to the parent's flight; `mul v` multiplies it by `v`; `pre v` asks the parent with wind `n + v`; `set v` ignores the parent and gives `len * v + n`. Every flight value is taken modulo 1000003.",
+  "output_format": "One line for every `fly` and `title`.",
+  "constraints": "- `1 ≤ q ≤ 2000`, at most 50 types\n- `1 ≤ len ≤ 1000`, `0 ≤ v, n, d ≤ 1000`\n- tags and words are 1 to 5 lowercase letters\n- there is at least one `fly` or `title`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "len",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one printing command."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-two-steps-above-the-kite.js"
+      },
+      "expect": "RE",
+      "why": "It starts from the kite, not from home, so a parent method calls itself for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-parent-as-this.js"
+      },
+      "expect": "WA",
+      "why": "It calls the parent's method on the parent, so this.len and this.tag are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-methods-copied-down.js"
+      },
+      "expect": "WA",
+      "why": "Copying the parent's properties means later changes to the parent are not seen."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-fields-on-the-type.js"
+      },
+      "expect": "WA",
+      "why": "All kites of one type share the fields written on the type."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\ntype Box Kite add 5\nmake red Box 10 red\nfly red 2\nsign Box pro\ntitle red\n",
+          "expected": "17\nred.pro\n",
+          "explanation": "The base gives 10 + 2 = 12 and `Box` adds 5. The sign added later is seen by the old kite."
+        },
+        {
+          "input": "10\ntype A Kite add 1\ntype B A mul 3\nmake k B 4 sky\nfly k 2\nrule A add 10\nfly k 2\ndrop B fly\nfly k 2\ngrow k 5\nfly k 0\n",
+          "expected": "21\n48\n16\n19\n",
+          "explanation": "`B` asks `A`, which asks the base. After `drop`, the kite finds `A`'s method on the chain."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nmake a Kite 1 a\nfly a 0\n",
+          "note": "only the base type"
+        },
+        {
+          "input": "2\nmake a Kite 7 sun\ntitle a\n",
+          "note": "base title"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\ntype A Kite mul 1000\ntype B A mul 1000\nmake k B 1000 abcde\nfly k 1000\n",
+          "note": "largest numbers and a multiplication"
+        },
+        {
+          "input": "4\ntype A Kite mul 0\nmake k A 1 a\nfly k 0\nfly k 1000\n",
+          "note": "zeros and set"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\ntype A Kite add 1\nmake x A 3 x\nmake y A 9 y\ngrow x 4\nfly x 0\nfly y 0\n",
+          "note": "two kites of one type keep their own length"
+        },
+        {
+          "input": "10\ntype A Kite add 1\ntype B A pre 2\ntype C B mul 2\nsign A aa\nsign B bb\nsign C cc\nmake k C 5 t\nfly k 1\ntitle k\nfly k 0\n",
+          "note": "three levels of super and titles"
+        },
+        {
+          "input": "7\ntype A Kite add 4\ntype B A none 0\ntype C B add 1\nmake k C 2 q\nfly k 0\ndrop A fly\nfly k 0\n",
+          "note": "a middle type with no method"
+        },
+        {
+          "input": "8\ntype A Kite none 0\ntype B A add 1\nmake k B 2 q\nfly k 3\nrule A mul 5\nfly k 3\nsign A up\ntitle k\n",
+          "note": "method added to a parent after the child and kite"
+        },
+        {
+          "input": "8\ntype A Kite add 2\ntype B A mul 3\ntype C A set 7\nmake x B 4 x\nmake y C 4 y\nfly x 1\nfly y 1\nfly x 1\n",
+          "note": "siblings do not affect each other"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\ntype A Kite none 0\nsign A one\nmake k A 1 z\ntitle k\ndrop A title\ntitle k\ndrop A title\n",
+          "note": "title through dropped signs"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          10,
+          "mix"
+        ],
+        [
+          4,
+          12,
+          "change"
+        ],
+        [
+          5,
+          14,
+          "change"
+        ],
+        [
+          6,
+          16,
+          "change"
+        ],
+        [
+          7,
+          9,
+          "deep"
+        ],
+        [
+          8,
+          12,
+          "deep"
+        ],
+        [
+          9,
+          15,
+          "deep"
+        ],
+        [
+          10,
+          20,
+          "mix"
+        ],
+        [
+          11,
+          25,
+          "change"
+        ],
+        [
+          12,
+          30,
+          "deep"
+        ],
+        [
+          13,
+          30,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          "change"
+        ],
+        [
+          15,
+          40,
+          "deep"
+        ],
+        [
+          16,
+          7,
+          "mix"
+        ],
+        [
+          17,
+          11,
+          "change"
+        ],
+        [
+          18,
+          18,
+          "deep"
+        ],
+        [
+          19,
+          22,
+          "mix"
+        ],
+        [
+          20,
+          35,
+          "change"
+        ],
+        [
+          21,
+          45,
+          "mix"
+        ],
+        [
+          22,
+          14,
+          "deep"
+        ],
+        [
+          23,
+          26,
+          "change"
+        ],
+        [
+          24,
+          48,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "mix"
+        ],
+        [
+          32,
+          2000,
+          "change"
+        ],
+        [
+          33,
+          2000,
+          "deep"
+        ],
+        [
+          34,
+          1999,
+          "mix"
+        ],
+        [
+          35,
+          1500,
+          "change"
+        ],
+        [
+          36,
+          2000,
+          "deep"
+        ],
+        [
+          37,
+          1000,
+          "mix"
+        ],
+        [
+          38,
+          2000,
+          "change"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          2000,
+          "deep"
+        ],
+        [
+          42,
+          2000,
+          "deep"
+        ],
+        [
+          43,
+          2000,
+          "change"
+        ],
+        [
+          44,
+          2000,
+          "change"
+        ],
+        [
+          45,
+          2000,
+          "mix"
+        ],
+        [
+          46,
+          800,
+          "deep"
+        ],
+        [
+          47,
+          400,
+          "change"
+        ],
+        [
+          48,
+          200,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`Object.create(p)` links a new object to `p`; `Object.assign` puts own properties on it.",
+    "\"Above `home`\" means start the search at `Object.getPrototypeOf(home)`, not at `self`.",
+    "Find the method there, then `apply` it to `self` with the arguments."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * d)",
+      "space": "O(q)",
+      "summary": "Keep the types as records with a parent name and search up by hand for every call, `d` being the depth."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * d)",
+      "space": "O(q)",
+      "summary": "Let the prototype chain be the family tree, and start a parent call one step above the method's own type."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you call the parent's method without `class`?",
+    "back": "`Object.getPrototypeOf(home)[name].apply(self, args)`, where `home` is the object that holds the running method."
+  },
+  "related": [
+    "js-orchestra-family-check",
+    "js-courier-bound-delivery"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kite club ka family tree",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Har agli line ek command hai. `P` `Kite` ya pehle bani type hai.\n- `type T P r v` : `P` ke neeche nayi type `T`, udne ke rule `r` ke saath (`none` matlab apna rule nahi)\n- `rule T r v` : `T` ka udne ka rule lagao ya badlo\n- `sign T w` : `T` ka title parent ka title, ek dot, phir `w` ho jaata hai\n- `drop T m` : `T` ka apna method `m` (`fly` ya `title`) delete karo, agar ho\n- `make x T len tag` : nayi kite `x`\n- `grow x d` : kite ki length `d` se badhti hai\n- `fly x n` : hawa `n` par `x` ki udaan print karo\n- `title x` : `x` ka title print karo\n\nBase udaan `len + n` hai, base title `tag`. Rules: `add v` parent ki udaan mein `v` jodta hai; `mul v` use `v` se guna karta hai; `pre v` parent se hawa `n + v` par poochta hai; `set v` parent ko ignore karke `len * v + n` deta hai. Har udaan value modulo 1000003 li jaati hai.",
+      "output_format": "Har `fly` aur `title` ke liye ek line.",
+      "constraints": "- `1 ≤ q ≤ 2000`, zyada se zyada 50 types\n- `1 ≤ len ≤ 1000`, `0 ≤ v, n, d ≤ 1000`\n- tags aur words 1 se 5 lowercase letters ke hain\n- kam se kam ek `fly` ya `title` hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek printing command hamesha hoti hai."
+      },
+      "hints": [
+        "`Object.create(p)` naye object ko `p` se jodta hai; `Object.assign` uspar apni properties daalta hai.",
+        "\"`home` ke upar\" matlab search `Object.getPrototypeOf(home)` se shuru karo, `self` se nahi.",
+        "Wahan method dhoondo, phir use `self` par arguments ke saath `apply` karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Types ko parent naam wale records mein rakho aur har call par haath se upar dhoondo, `d` depth hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Prototype chain ko hi family tree banao, aur parent call method ki apni type se ek kadam upar se shuru karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Base 10 + 2 = 12 deta hai aur `Box` 5 jodta hai. Baad mein juda sign purani kite ko bhi dikhta hai."
+            },
+            {
+              "explanation": "`B` `A` se poochta hai, jo base se. `drop` ke baad kite ko chain mein `A` ka method milta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`class` ke bina parent ka method kaise call karte ho?",
+        "back": "`Object.getPrototypeOf(home)[name].apply(self, args)`, jahan `home` wo object hai jisme chal raha method rakha hai."
+      }
+    }
+  }
+}

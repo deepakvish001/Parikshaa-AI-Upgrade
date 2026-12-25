@@ -1,3 +1,4 @@
+# Args: seed, n, shape, top saving. Shapes for anti tests: random, deep, star, path, binary, chain, full, peaks, twohubs, caterpillar
 import random
 import sys
 
@@ -25,6 +26,31 @@ def parents(n, kind="random"):
 
 
 n, kind, hi = A[1], A[2], A[3]
+if kind in ("chain", "full", "peaks"):
+    # island 1 is one end of a long line, so a plain recursion goes n calls deep
+    print(n)
+    for i in range(1, n):
+        if kind == "full":
+            s = hi
+        elif kind == "peaks":
+            s = hi - 1 if i % 3 != 2 else hi
+        else:
+            s = rng.randint(1, hi)
+        print(i, i + 1, s)
+    sys.exit()
+if kind in ("twohubs", "caterpillar"):
+    print(n)
+    if kind == "twohubs":
+        edges = [(1, 2, hi)] + [(1 + i % 2, i, rng.randint(1, hi * 2 // 3)) for i in range(3, n + 1)]
+    else:
+        half = n // 2
+        edges = [(i, i + 1, rng.randint(hi // 2, hi)) for i in range(1, half)]
+        edges += [(i - half, i, rng.randint(hi // 3, hi * 3 // 4)) for i in range(half + 1, n + 1)]
+    label = perm(n)
+    rng.shuffle(edges)
+    for u, v, s in edges:
+        print(label[u - 1], label[v - 1], s)
+    sys.exit()
 print(n)
 if n > 1:
     label = perm(n)

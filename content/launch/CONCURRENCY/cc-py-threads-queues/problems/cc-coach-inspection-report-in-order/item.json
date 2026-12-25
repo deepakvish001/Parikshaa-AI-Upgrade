@@ -1,0 +1,507 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-coach-inspection-report-in-order",
+  "version": 1,
+  "title": "The coach inspection report",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "threading"
+    ],
+    "patterns": [
+      "thread-pool",
+      "executor-map",
+      "ordered-results"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of running tasks in a pool and keeping the input order.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Python",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `k`. Then `n` lines follow, each with the coach `number`, its `wear` and the `minutes` it needs. A check raises when `wear` is more than 900; otherwise it gives the number and `ok` (wear up to 500) or `repair`.",
+  "output_format": "`n` lines, one for each coach, in the order of the input.",
+  "constraints": "- `1 ≤ n ≤ 400`\n- `1 ≤ k ≤ 8`\n- `1 ≤ number ≤ 999`\n- `0 ≤ wear ≤ 1000`\n- `1 ≤ minutes ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": 1,
+      "max": 999
+    },
+    {
+      "name": "wear",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "minutes",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one coach."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-order-of-finishing.py"
+      },
+      "expect": "WA",
+      "why": "Uses as_completed, so the lines come out in the order the checks end."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keyed-by-number.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the futures in a dict by coach number, so a number that stands twice gets only one line."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-at-first-jam.py"
+      },
+      "expect": "WA",
+      "why": "Catches the error around the whole loop, so one jammed door ends the report."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2\n11 100 1\n12 700 2\n13 200 3\n",
+          "expected": "11 ok\n12 repair\n13 ok\n",
+          "explanation": "Coaches 11 and 12 are checked together; 13 starts when one of them ends. The lines follow the input."
+        },
+        {
+          "input": "3 3\n5 950 9\n6 500 1\n5 501 2\n",
+          "expected": "jammed 5\n6 ok\n5 repair\n",
+          "explanation": "The first coach ends last and is jammed, yet its line stays first. Number 5 stands twice and gets two lines."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n7 0 1\n",
+          "note": "one coach, one inspector"
+        },
+        {
+          "input": "1 8\n7 1000 100\n",
+          "note": "one jammed coach"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n1 500 4\n2 501 3\n3 900 2\n4 901 1\n",
+          "note": "the wear limits"
+        },
+        {
+          "input": "2 8\n999 0 100\n1 1000 1\n",
+          "note": "more inspectors than coaches"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n1 10 9\n2 20 8\n3 30 2\n4 40 1\n",
+          "note": "the last finishes first"
+        },
+        {
+          "input": "3 2\n1 901 3\n2 999 1\n3 1000 2\n",
+          "note": "every coach jammed"
+        },
+        {
+          "input": "3 2\n4 0 3\n4 600 1\n4 950 2\n",
+          "note": "the same coach three times"
+        },
+        {
+          "input": "3 1\n3 10 9\n2 910 5\n1 800 1\n",
+          "note": "one inspector"
+        },
+        {
+          "input": "5 3\n1 0 5\n2 0 4\n3 990 1\n4 0 3\n5 0 2\n",
+          "note": "a jam in the middle"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n8 0 1\n8 0 1\n8 0 1\n",
+          "note": "all lines alike"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          1,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          4,
+          2,
+          "reverse"
+        ],
+        [
+          4,
+          5,
+          3,
+          "jam"
+        ],
+        [
+          5,
+          5,
+          2,
+          "repeat"
+        ],
+        [
+          6,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          7,
+          6,
+          2,
+          "edge"
+        ],
+        [
+          8,
+          7,
+          3,
+          "reverse"
+        ],
+        [
+          9,
+          8,
+          8,
+          "mix"
+        ],
+        [
+          10,
+          8,
+          3,
+          "repeat"
+        ],
+        [
+          11,
+          9,
+          4,
+          "jam"
+        ],
+        [
+          12,
+          10,
+          2,
+          "mix"
+        ],
+        [
+          13,
+          10,
+          5,
+          "edge"
+        ],
+        [
+          14,
+          6,
+          1,
+          "mix"
+        ],
+        [
+          15,
+          7,
+          7,
+          "jam"
+        ],
+        [
+          16,
+          9,
+          3,
+          "repeat"
+        ],
+        [
+          17,
+          10,
+          4,
+          "reverse"
+        ],
+        [
+          18,
+          5,
+          4,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          400,
+          8,
+          "mix"
+        ],
+        [
+          22,
+          400,
+          3,
+          "jam"
+        ],
+        [
+          23,
+          400,
+          5,
+          "reverse"
+        ],
+        [
+          24,
+          400,
+          8,
+          "repeat"
+        ],
+        [
+          25,
+          400,
+          1,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          400,
+          2,
+          "reverse"
+        ],
+        [
+          32,
+          400,
+          8,
+          "edge"
+        ],
+        [
+          33,
+          300,
+          4,
+          "repeat"
+        ],
+        [
+          34,
+          300,
+          6,
+          "jam"
+        ],
+        [
+          35,
+          400,
+          7,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A pool runs many calls at once, but which one finishes first is not your choice.",
+    "Do not collect results as they finish. Keep them by position: `pool.map`, or a list of futures in input order.",
+    "Wrap `check` in a small function that catches `ValueError` and returns the `jammed` text, and give that function to `pool.map`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Without a pool, walk the coaches one by one and write the line of each from its wear."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "`pool.map` runs up to `k` checks together and hands the results back in input order; the wrapper turns an error into a line."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you run calls in a `ThreadPoolExecutor` and still get the results in input order?",
+    "back": "Use `pool.map`, or keep the futures in a list in input order and call `result()` on each; `as_completed` gives finishing order."
+  },
+  "related": [
+    "cc-stadium-gate-one-time-opening",
+    "cc-two-umpires-own-scorebooks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Coach inspection ki report",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `k` hain. Phir `n` lines, har ek mein coach ka `number`, uska `wear` aur kitne `minutes` lagenge. `wear` 900 se zyada ho to check raise karta hai; warna number aur `ok` (wear 500 tak) ya `repair` deta hai.",
+      "output_format": "`n` lines, har coach ke liye ek, input ke order mein.",
+      "constraints": "- `1 ≤ n ≤ 400`\n- `1 ≤ k ≤ 8`\n- `1 ≤ number ≤ 999`\n- `0 ≤ wear ≤ 1000`\n- `1 ≤ minutes ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek coach hamesha hota hai."
+      },
+      "hints": [
+        "Pool kai calls ek saath chalata hai, par kaun pehle khatam hoga ye tumhare haath mein nahi.",
+        "Results khatam hone ke order mein mat jodo. Jagah ke hisaab se rakho: `pool.map`, ya input order mein futures ki list.",
+        "`check` ko ek chhote function mein lapeto jo `ValueError` pakad kar `jammed` text de, aur wahi function `pool.map` ko do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pool ke bina coaches ko ek ek karke dekho aur har ek ki line uske wear se likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "`pool.map` `k` tak checks ek saath chalata hai aur results input order mein deta hai; wrapper error ko line bana deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Coach 11 aur 12 saath check hote hain; ek khatam hone par 13 shuru hota hai. Lines input ke order mein hain."
+            },
+            {
+              "explanation": "Pehla coach sabse baad mein khatam hota hai aur jam hai, phir bhi uski line pehle hai. Number 5 do baar hai aur do lines paata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`ThreadPoolExecutor` mein calls chala kar results input order mein kaise lete ho?",
+        "back": "`pool.map` use karo, ya futures input order ki list mein rakh kar har ek par `result()`; `as_completed` khatam hone ka order deta hai."
+      }
+    }
+  }
+}

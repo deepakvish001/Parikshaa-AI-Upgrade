@@ -10,6 +10,8 @@
 #   even  - every number even (k = 0 makes every stretch count)
 #   odd   - every number odd, both signs
 #   runs  - runs of 1..15 numbers of one parity, the parity of a run odd with chance p%
+#   fewodd - exactly p odd numbers (p is a count here) at random places, the rest even: long even
+#            stretches on both sides of every odd house, each of which multiplies the count
 # k: a number, or "all" (the number of odd houses), "over" (one more, capped at n), "half",
 # "rand" (uniform in 0..number of odd houses), "few" (uniform in 0..5)
 import random
@@ -44,6 +46,10 @@ elif mode == "runs":
         o = rng.random() * 100 < p
         a += [num(o, -99, 99) for _ in range(rng.randint(1, 15))]
     a = a[:n]
+elif mode == "fewodd":
+    a = [num(False, -99, 99) for _ in range(n)]
+    for pos in rng.sample(range(n), p):
+        a[pos] = num(True, -99, 99)
 else:
     raise SystemExit("unknown mode " + mode)
 

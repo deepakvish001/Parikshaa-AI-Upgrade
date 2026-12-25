@@ -222,6 +222,8 @@ export const DB = {
   pinFull: "{n} pinned: that is the most.",
   pinCourse: "Course",
   pinSheet: "Sheet",
+  pinPlan: "Study plan",
+  pinPlans: "Study plans ({n})",
   pinProgress: "{done} of {total} done",
   pinFirst: "Pin the courses you are on, to open them from here.",
   promoOpen: "Open",

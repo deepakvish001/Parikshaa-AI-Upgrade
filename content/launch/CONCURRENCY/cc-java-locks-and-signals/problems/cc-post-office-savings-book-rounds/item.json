@@ -1,0 +1,449 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-post-office-savings-book-rounds",
+  "version": 1,
+  "title": "The savings book at two windows",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "synchronized"
+    ],
+    "patterns": [
+      "synchronized",
+      "monitor-lock",
+      "check-then-act"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of guarding several related values with one monitor.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Java",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. The second line holds the `n` starting balances. Each of the next `q` lines holds one round, two requests with ` | ` between them. A request is `D a x` (deposit), `T from to x` (transfer, `from` and `to` differ) or `A` (audit).",
+  "output_format": "For every round, one line with the two answers: `ok` for a deposit, `yes` or `no` for a transfer, the sum for an audit. After all rounds, one line `book:` followed by the `n` balances.",
+  "constraints": "- `2 ≤ n ≤ 8`\n- `1 ≤ q ≤ 40`\n- `0 ≤ balance ≤ 1000000000`\n- `1 ≤ x ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 8
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one round.",
+    "ties": "The first request of a round is done before the second."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-audit-without-lock.java"
+      },
+      "expect": "WA",
+      "why": "The audit reads the accounts without the lock and can see a transfer half done."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-check-before-lock.java"
+      },
+      "expect": "WA",
+      "why": "The balance is checked before the lock is taken, so two transfers can both spend the same money."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-lock-per-account.java"
+      },
+      "expect": "WA",
+      "why": "Each account has its own lock and a transfer takes only the sender's, so the receiver can be changed by two clerks at once."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2\n100 40 0\nD 1 50 | D 2 10\nT 1 3 70 | D 2 5\n",
+          "expected": "ok ok\nyes ok\nbook: 80 55 70\n",
+          "explanation": "The first round adds 50 and 10. In the second, account 1 holds 150, so 70 moves to account 3, and account 2 gets 5."
+        },
+        {
+          "input": "2 2\n100 0\nT 1 2 60 | T 1 2 60\nT 2 1 10 | A\n",
+          "expected": "yes no\nyes 100\nbook: 50 50\n",
+          "explanation": "Only one of the two transfers of 60 can be paid from 100. The audit comes after the transfer of 10 and finds all 100."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n0 0\nA | A\n",
+          "note": "one round, two audits"
+        },
+        {
+          "input": "2 1\n0 0\nD 1 1 | D 1 1\n",
+          "note": "one round, smallest deposit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1000000000 1000000000\nD 1 1000000000 | D 1 1000000000\nA | T 1 2 1000000000\n",
+          "note": "largest balances and amounts"
+        },
+        {
+          "input": "2 2\n7 0\nT 1 2 7 | T 1 2 7\nT 2 1 7 | T 2 1 1\n",
+          "note": "transfer of exactly the whole balance, twice"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n50 60 70\nT 1 2 50 | A\nT 3 1 70 | A\n",
+          "note": "audit while a transfer is half done"
+        },
+        {
+          "input": "3 2\n50 60 70\nA | T 1 3 50\nA | T 2 1 60\n",
+          "note": "transfer while an audit is half done"
+        },
+        {
+          "input": "3 2\n100 0 0\nD 2 5 | T 1 2 10\nT 1 3 10 | D 3 7\n",
+          "note": "deposit and transfer meet on the receiver"
+        },
+        {
+          "input": "3 1\n10 20 0\nT 1 3 10 | T 2 3 20\n",
+          "note": "two senders, one receiver"
+        },
+        {
+          "input": "2 2\n0 0\nD 1 30 | T 1 2 30\nT 2 1 40 | D 2 40\n",
+          "note": "money arrives just before it is spent"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n0 0\nT 1 2 1 | T 2 1 1\nT 1 2 5 | A\nA | T 2 1 9\n",
+          "note": "every transfer refused"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          5,
+          "same"
+        ],
+        [
+          3,
+          2,
+          6,
+          "same"
+        ],
+        [
+          4,
+          4,
+          6,
+          "audit"
+        ],
+        [
+          5,
+          3,
+          6,
+          "poor"
+        ],
+        [
+          6,
+          2,
+          8,
+          "poor"
+        ],
+        [
+          7,
+          5,
+          8,
+          "mix"
+        ],
+        [
+          8,
+          8,
+          10,
+          "mix"
+        ],
+        [
+          9,
+          2,
+          5,
+          "audit"
+        ],
+        [
+          10,
+          3,
+          8,
+          "same"
+        ],
+        [
+          11,
+          4,
+          10,
+          "poor"
+        ],
+        [
+          12,
+          6,
+          10,
+          "audit"
+        ],
+        [
+          13,
+          3,
+          10,
+          "big"
+        ],
+        [
+          14,
+          2,
+          10,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          8,
+          40,
+          "mix"
+        ],
+        [
+          22,
+          8,
+          40,
+          "same"
+        ],
+        [
+          23,
+          7,
+          40,
+          "audit"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2,
+          40,
+          "same"
+        ],
+        [
+          32,
+          8,
+          40,
+          "audit"
+        ],
+        [
+          33,
+          2,
+          40,
+          "poor"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What can the second clerk see or change if it enters while the first one has read a balance but not yet written it?",
+    "One lock must guard the whole book: all three methods have to use the same one.",
+    "Make all three methods `synchronized`, and keep the balance check of a transfer inside the same method as the two writes."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) a request",
+      "space": "O(1)",
+      "summary": "Let only one window work at a time for the whole day, by hand; it is safe but it is not something the class itself promises."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) a request",
+      "space": "O(1)",
+      "summary": "All three methods are synchronized on the same object, so a request reads, decides and writes while no other request can enter."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When must several methods share one lock?",
+    "back": "When they touch the same related data. A lock guards data only if every read and write of that data takes it, and the check and the change stay in one locked block."
+  },
+  "related": [
+    "java-tatkal-seats-two-windows",
+    "java-parcel-tally-two-sorters"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do window, ek savings book",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Doosri line mein `n` starting balances hain. Agli `q` lines mein har ek ek round hai: do requests, beech mein ` | `. Request `D a x` (deposit), `T from to x` (transfer, `from` aur `to` alag) ya `A` (audit) hoti hai.",
+      "output_format": "Har round ke liye ek line mein do answers: deposit ke liye `ok`, transfer ke liye `yes` ya `no`, audit ke liye sum. Saare rounds ke baad ek line `book:` aur uske baad `n` balances.",
+      "constraints": "- `2 ≤ n ≤ 8`\n- `1 ≤ q ≤ 40`\n- `0 ≤ balance ≤ 1000000000`\n- `1 ≤ x ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek round hamesha hota hai.",
+        "ties": "Round ki pehli request doosri se pehle hoti hai."
+      },
+      "hints": [
+        "Agar doosra clerk tab ghuse jab pehle ne balance padh liya par likha nahi, to wo kya dekh ya badal sakta hai?",
+        "Poori book ko ek hi lock bachaye: teeno methods ko wahi lock lena hoga.",
+        "Teeno methods `synchronized` karo, aur transfer ka balance check do writes wale method ke andar hi rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poore din ek waqt par sirf ek hi window ko haath se chalne do; ye safe hai par class khud ye vaada nahi karti."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teeno methods ek hi object par synchronized hain, isliye ek request padhti, faisla karti aur likhti hai jab koi aur andar nahi aa sakta."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle round mein 50 aur 10 judte hain. Doosre mein account 1 mein 150 hai, to 70 account 3 mein jaata hai, aur account 2 ko 5 milta hai."
+            },
+            {
+              "explanation": "100 mein se 60 ke do transfers mein se ek hi ho sakta hai. Audit 10 wale transfer ke baad hota hai aur poore 100 paata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kai methods ko ek hi lock kab share karna zaroori hai?",
+        "back": "Jab wo ek hi juda hua data chhoote hain. Lock data ko tabhi bachata hai jab har read aur write wahi lock le, aur check aur change ek hi locked block mein rahein."
+      }
+    }
+  }
+}

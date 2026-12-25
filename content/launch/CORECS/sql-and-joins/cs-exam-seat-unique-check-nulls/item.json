@@ -1,0 +1,90 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-exam-seat-unique-check-nulls",
+  "version": 1,
+  "title": "Which inserts pass UNIQUE and CHECK",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "sql-concept",
+  "topic": "sql-and-joins",
+  "tags": {
+    "topics": [
+      "sql-and-joins"
+    ],
+    "patterns": [
+      "constraints",
+      "unique",
+      "check"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "This table is created in PostgreSQL:\n\n```sql\nCREATE TABLE seat (\n  roll  INTEGER PRIMARY KEY,\n  email TEXT UNIQUE,\n  age   INTEGER CHECK (age >= 17)\n);\n```\n\nSix single-row INSERTs run one by one, each on its own:\n\n| roll | email | age |\n|---|---|---|\n| 1 | a@x.in | 18 |\n| 2 | NULL | 19 |\n| 3 | NULL | NULL |\n| 4 | a@x.in | 20 |\n| 5 | b@x.in | 16 |\n| 6 | c@x.in | NULL |\n\nHow many rows does `seat` hold at the end?",
+  "options": [
+    "2",
+    "4",
+    "3",
+    "5"
+  ],
+  "correct": 1,
+  "explanation": "Two rules decide it.\n\n1. **UNIQUE** ignores NULLs by default in PostgreSQL: two NULLs are not equal, so rows 2 and 3 can both have no email.\n2. **CHECK** rejects a row only when its condition is **false**. For a NULL age, `NULL >= 17` is unknown, so the row passes.\n\nRows 1, 2, 3 and 6 are accepted. Row 4 repeats `a@x.in` and row 5 has age 16. The table holds **4** rows.\n\n\"2\" would need CHECK to treat unknown as false; add `NOT NULL` for that. \"3\" is closer to SQL Server, whose UNIQUE constraint allows only one NULL. \"5\" accepts a repeated email, which UNIQUE never does for non-NULL values.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought a NULL age fails the CHECK"
+    },
+    {
+      "option": 2,
+      "mistake": "thought a second NULL email breaks UNIQUE"
+    },
+    {
+      "option": 3,
+      "mistake": "thought only the CHECK rejects a row and the repeated email is accepted"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json, sqlite3\ndb = sqlite3.connect(':memory:', isolation_level=None)\ndb.execute('CREATE TABLE seat(roll INTEGER PRIMARY KEY, email TEXT UNIQUE, age INTEGER CHECK (age >= 17))')\nfor row in [(1,'a@x.in',18),(2,None,19),(3,None,None),(4,'a@x.in',20),(5,'b@x.in',16),(6,'c@x.in',None)]:\n    try:\n        db.execute('INSERT INTO seat VALUES (?,?,?)', row)\n    except sqlite3.IntegrityError:\n        pass\nprint(json.dumps({\"answer\": str(db.execute('SELECT COUNT(*) FROM seat').fetchone()[0])}))\n",
+  "revision_card": {
+    "front": "Does a NULL value fail CHECK (x >= 17)?",
+    "back": "No. CHECK rejects only a false result; unknown passes."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "UNIQUE aur CHECK se kaun se insert bachte",
+      "stem": "PostgreSQL me ye table banti hai:\n\n```sql\nCREATE TABLE seat (\n  roll  INTEGER PRIMARY KEY,\n  email TEXT UNIQUE,\n  age   INTEGER CHECK (age >= 17)\n);\n```\n\nChhe single-row INSERT ek-ek karke alag-alag chalte hain:\n\n| roll | email | age |\n|---|---|---|\n| 1 | a@x.in | 18 |\n| 2 | NULL | 19 |\n| 3 | NULL | NULL |\n| 4 | a@x.in | 20 |\n| 5 | b@x.in | 16 |\n| 6 | c@x.in | NULL |\n\nAakhir me `seat` me kitni rows hain?",
+      "options": [
+        "2",
+        "4",
+        "3",
+        "5"
+      ],
+      "explanation": "Do niyam faisla karte hain.\n\n1. PostgreSQL me **UNIQUE** default se NULL ko takraata nahi: do NULL barabar nahi hote, isliye row 2 aur 3 dono bina email reh sakti hain.\n2. **CHECK** row tabhi rokta hai jab condition **false** ho. NULL age par `NULL >= 17` unknown hai, to row pass ho jaati hai.\n\nRow 1, 2, 3 aur 6 ghus jaati hain. Row 4 `a@x.in` dohraati hai aur row 5 ki age 16 hai. Table me **4** rows hain.\n\n\"2\" tab hota jab CHECK unknown ko false maanta; uske liye `NOT NULL` lagao. \"3\" SQL Server jaisa hai, jiska UNIQUE constraint ek hi NULL maanta hai. \"5\" dohraya email maan leta hai, jo UNIQUE non-NULL value par kabhi nahi karta.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki NULL age CHECK me fail hoti hai"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki doosra NULL email UNIQUE todta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki sirf CHECK row rokta hai aur dohraya email chal jaata hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Kya NULL value CHECK (x >= 17) me fail hoti hai?",
+        "back": "Nahi. CHECK sirf false par rokta hai; unknown pass hota hai."
+      }
+    }
+  }
+}

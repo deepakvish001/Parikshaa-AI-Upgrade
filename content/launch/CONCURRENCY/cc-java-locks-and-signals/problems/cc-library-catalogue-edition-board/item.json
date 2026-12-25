@@ -1,0 +1,592 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-library-catalogue-edition-board",
+  "version": 1,
+  "title": "A new edition while readers look",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "java-memory-model"
+    ],
+    "patterns": [
+      "safe-publication",
+      "immutable-object",
+      "final-fields",
+      "volatile"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of safe publication of an immutable object.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Java",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of `publish` calls. Each of the next `q` lines holds: `number m c1 ... cm k act`, where `m` is the number of shelves and `c1 ... cm` are the copies. `act` says what happens while shelf `k` (counted from 1) is being read: `0` nothing (then `k` is `0`), `1` a reader looks at the board, `2` a rival publishes and then a reader looks. After `act = 2` the same line continues with the rival: `number2 m2 d1 ... dm2`.",
+  "output_format": "An edition is written as four numbers `number shelves total sum`, where `total` is `total()` and `sum` adds up `copies(i)` over all shelves; a missing edition is `none`. For each line of input print, in this order: with `act = 2` a line `rival true` or `rival false`; with `act = 1` or `2` a line `peek` followed by the edition the reader saw; then `true` or `false` for your call, followed by the edition on the board. At the end print `kept` and, one per line, every edition a reader or the program got, in the order they were got.",
+  "constraints": "- `1 ≤ q ≤ 40`\n- `1 ≤ number ≤ 1000`\n- `1 ≤ m ≤ 60`\n- `0 ≤ copies ≤ 10^9`\n- `1 ≤ k ≤ m` when `act` is `1` or `2`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Before any edition is on the board it is written as none.",
+    "ties": "An edition with the same number as the one on the board does not replace it."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-board-first-fill-later.java"
+      },
+      "expect": "WA",
+      "why": "Puts the edition on the board and fills it afterwards, so a reader sees a half built one."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-checks-number-before-building.java"
+      },
+      "expect": "WA",
+      "why": "Compares the numbers before the build and stores afterwards, so a newer edition published meanwhile is thrown away."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-reuses-the-old-array.java"
+      },
+      "expect": "WA",
+      "why": "Writes the new counts into the array of the edition on the board when the sizes match, so editions that were handed out change."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-locks-while-building.java"
+      },
+      "expect": "WA",
+      "why": "Holds the lock during the whole build, so readers and rivals must wait for it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 2 5 1 0 0\n1 3 4 4 4 0 0\n",
+          "expected": "true 2 2 6 6\nfalse 2 2 6 6\nkept\n2 2 6 6\n2 2 6 6\n",
+          "explanation": "Edition 2 goes on the empty board. Edition 1 is older, so it is refused. Both kept editions read the same as before."
+        },
+        {
+          "input": "2\n1 2 3 3 1 1\n2 2 7 1 2 2 5 1 9\n",
+          "expected": "peek none\ntrue 1 2 6 6\nrival true\npeek 5 1 9 9\nfalse 5 1 9 9\nkept\nnone\n1 2 6 6\n5 1 9 9\n5 1 9 9\n",
+          "explanation": "The first reader looks while edition 1 is half built and sees nothing. While edition 2 is built, the rival 5 goes on the board, so edition 2 is refused at the end."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0 0 0\n",
+          "note": "one shelf, nothing happens"
+        },
+        {
+          "input": "1\n1 1 4 1 1\n",
+          "note": "one shelf, a reader during it"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7 1 3 1 2 7 1 8\n",
+          "note": "rival with the same number"
+        },
+        {
+          "input": "1\n1000 3 1000000000 1000000000 1000000000 3 1\n",
+          "note": "largest counts"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n5 2 1 1 0 0\n5 2 9 9 1 1\n",
+          "note": "equal number later"
+        },
+        {
+          "input": "2\n4 2 1 2 0 0\n9 2 3 4 2 2 3 2 5 5\n",
+          "note": "older rival"
+        },
+        {
+          "input": "2\n4 2 1 2 0 0\n5 2 3 4 1 2 6 2 7 7\n",
+          "note": "newer rival with same size"
+        },
+        {
+          "input": "2\n1 3 1 2 3 0 0\n2 3 9 9 9 1 1\n",
+          "note": "reader at the first shelf of a same sized edition"
+        },
+        {
+          "input": "2\n1 3 1 2 3 3 1\n2 3 9 9 9 3 1\n",
+          "note": "reader at the last shelf"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1000 1 2 1 1\n999 1 3 1 1\n1 1 4 1 2 1000 1 5\n",
+          "note": "every edition after the first is refused"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          3,
+          "plain"
+        ],
+        [
+          2,
+          3,
+          3,
+          "look"
+        ],
+        [
+          3,
+          4,
+          3,
+          "rival"
+        ],
+        [
+          4,
+          4,
+          3,
+          "stale"
+        ],
+        [
+          5,
+          4,
+          3,
+          "ties"
+        ],
+        [
+          6,
+          4,
+          3,
+          "down"
+        ],
+        [
+          7,
+          5,
+          3,
+          "same"
+        ],
+        [
+          8,
+          5,
+          4,
+          "edge"
+        ],
+        [
+          9,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          10,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          11,
+          6,
+          4,
+          "look"
+        ],
+        [
+          12,
+          6,
+          4,
+          "rival"
+        ],
+        [
+          13,
+          6,
+          4,
+          "stale"
+        ],
+        [
+          14,
+          7,
+          4,
+          "same"
+        ],
+        [
+          15,
+          7,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          17,
+          8,
+          2,
+          "ties"
+        ],
+        [
+          18,
+          4,
+          1,
+          "same"
+        ],
+        [
+          19,
+          5,
+          1,
+          "rival"
+        ],
+        [
+          20,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          21,
+          8,
+          5,
+          "look"
+        ],
+        [
+          22,
+          8,
+          5,
+          "rival"
+        ],
+        [
+          23,
+          2,
+          6,
+          "stale"
+        ],
+        [
+          24,
+          7,
+          6,
+          "mix"
+        ],
+        [
+          25,
+          6,
+          6,
+          "edge"
+        ],
+        [
+          26,
+          8,
+          6,
+          "down"
+        ],
+        [
+          27,
+          7,
+          3,
+          "mix"
+        ],
+        [
+          28,
+          8,
+          8,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40,
+          60,
+          "mix"
+        ],
+        [
+          42,
+          40,
+          60,
+          "big"
+        ],
+        [
+          43,
+          40,
+          60,
+          "bigrival"
+        ],
+        [
+          44,
+          30,
+          60,
+          "look"
+        ],
+        [
+          45,
+          40,
+          50,
+          "same"
+        ],
+        [
+          46,
+          40,
+          60,
+          "stale"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          40,
+          60,
+          "bigrival"
+        ],
+        [
+          52,
+          40,
+          60,
+          "stale"
+        ],
+        [
+          53,
+          40,
+          60,
+          "same"
+        ],
+        [
+          54,
+          40,
+          60,
+          "look"
+        ],
+        [
+          55,
+          40,
+          60,
+          "ties"
+        ],
+        [
+          56,
+          40,
+          60,
+          "rival"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What can another thread see if you put the edition on the board first and fill it afterwards?",
+    "Build everything in local variables, make an object with only `final` fields, and then store one reference in a `volatile` field.",
+    "Keep the lock only around \"compare the numbers and store\", never around the calls of `copiesOf`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total shelves)",
+      "space": "O(total shelves)",
+      "summary": "Make every method synchronized and build inside the lock; readers then wait for the whole build, which is not allowed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total shelves)",
+      "space": "O(total shelves)",
+      "summary": "Build a private array, wrap it in an immutable object, then compare and store its reference under a short lock; readers read one volatile field."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you hand a new object to other threads so that nobody sees it half built?",
+    "back": "Build it privately, make its fields final, and publish one reference through a volatile field (or a lock); never change it afterwards."
+  },
+  "related": [
+    "java-speed-guns-one-board",
+    "java-library-stamp-ring-turns"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Readers dekh rahe hain, naya edition aa raha hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, `publish` calls ki ginti. Agli `q` lines mein se har ek mein: `number m c1 ... cm k act`, jahan `m` shelves ki ginti hai aur `c1 ... cm` copies. `act` batata hai ki shelf `k` (1 se ginti) padhte waqt kya hota hai: `0` kuch nahi (tab `k` `0` hai), `1` ek reader board dekhta hai, `2` ek rival publish karta hai aur phir reader dekhta hai. `act = 2` ke baad usi line mein rival aata hai: `number2 m2 d1 ... dm2`.",
+      "output_format": "Edition chaar numbers mein likha jaata hai: `number shelves total sum`, jahan `total` `total()` hai aur `sum` saare shelves ke `copies(i)` ka jod; edition na ho to `none`. Input ki har line ke liye isi order mein print karo: `act = 2` par ek line `rival true` ya `rival false`; `act = 1` ya `2` par ek line `peek` aur reader ko dikha edition; phir aapki call ka `true` ya `false` aur board wala edition. Ant mein `kept` print karo aur har line mein ek, wo saare editions jo reader ya program ko mile, usi order mein.",
+      "constraints": "- `1 ≤ q ≤ 40`\n- `1 ≤ number ≤ 1000`\n- `1 ≤ m ≤ 60`\n- `0 ≤ copies ≤ 10^9`\n- `1 ≤ k ≤ m` when `act` is `1` or `2`",
+      "statement_rules": {
+        "output_when_empty": "Board par koi edition aane se pehle none likha jaata hai.",
+        "ties": "Board wale number ke barabar number wala edition use replace nahi karta."
+      },
+      "hints": [
+        "Agar edition ko pehle board par rakho aur baad mein bharo, to doosre thread ko kya dikhega?",
+        "Sab kuch local variables mein banao, sirf `final` fields wala object banao, aur phir ek reference `volatile` field mein rakho.",
+        "Lock sirf \"number compare karo aur store karo\" par rakho, `copiesOf` ki calls par kabhi nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har method synchronized kar do aur lock ke andar banao; tab readers poore build ka wait karte hain, jo mana hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Private array banao, use immutable object mein lapeto, phir chhote lock ke andar compare karke reference store karo; readers ek volatile field padhte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Edition 2 khaali board par lagta hai. Edition 1 purana hai, isliye mana. Dono rakhe hue edition pehle jaise hi padhe jaate hain."
+            },
+            {
+              "explanation": "Pehla reader edition 1 adhoora hote waqt dekhta hai aur kuch nahi paata. Edition 2 bante waqt rival 5 board par lag jaata hai, isliye ant mein edition 2 mana ho jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Naya object doosre threads ko kaise dete ho ki koi use adhoora na dekhe?",
+        "back": "Use chhup kar banao, fields final rakho, aur ek reference volatile field (ya lock) se publish karo; baad mein use kabhi mat badlo."
+      }
+    }
+  }
+}

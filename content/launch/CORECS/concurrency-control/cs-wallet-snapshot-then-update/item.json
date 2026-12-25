@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-wallet-snapshot-then-update",
+  "version": 1,
+  "title": "Updating a row that changed after the snapshot",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-dbms",
+  "topic": "concurrency-control",
+  "tags": {
+    "topics": [
+      "concurrency-control"
+    ],
+    "patterns": [
+      "snapshot-isolation",
+      "mvcc"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "In **PostgreSQL**, T1 runs at REPEATABLE READ. Its first statement reads a wallet balance of 500. T2 then adds 100 to that wallet and commits. Next, T1 reads the balance again and after that runs `UPDATE wallet SET bal = bal - 50` on the same row. What does T1 get?",
+  "options": [
+    "It reads 500, then the UPDATE succeeds and leaves 550",
+    "It reads 600, then the UPDATE fails with a serialization error",
+    "It reads 600, then the UPDATE succeeds and leaves 550",
+    "It reads 500, then the UPDATE fails with a serialization error"
+  ],
+  "correct": 3,
+  "explanation": "At REPEATABLE READ, PostgreSQL gives the whole transaction one **snapshot**, taken at its first statement. The second read therefore still shows **500**, although T2 has committed.\n\nThe UPDATE is different. It must change the newest version of the row, and that version was committed by another transaction after T1's snapshot. PostgreSQL will not build on it or overwrite it: T1 gets \"could not serialize access due to concurrent update\" and has to be retried. This is the first-updater-wins rule.\n\nLeaving 550 is what InnoDB would do. The second read cannot show 600, because the snapshot does not move. Reading 600 and then updating to 550 happens at READ COMMITTED.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "that is how InnoDB treats the update, not PostgreSQL"
+    },
+    {
+      "option": 1,
+      "mistake": "refreshed the snapshot for the second read, yet kept the update conflict"
+    },
+    {
+      "option": 2,
+      "mistake": "applied READ COMMITTED behaviour"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "PostgreSQL REPEATABLE READ: you update a row another transaction committed after your snapshot?",
+    "back": "Serialization error; retry the transaction."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Snapshot ke baad badli row ko update karna",
+      "stem": "**PostgreSQL** me T1 REPEATABLE READ par chalta hai. Uska pehla statement wallet balance 500 padhta hai. Phir T2 usi wallet me 100 jodkar commit karta hai. Iske baad T1 balance dobara padhta hai aur phir usi row par `UPDATE wallet SET bal = bal - 50` chalata hai. T1 ko kya milta hai?",
+      "options": [
+        "It reads 500, then the UPDATE succeeds and leaves 550",
+        "It reads 600, then the UPDATE fails with a serialization error",
+        "It reads 600, then the UPDATE succeeds and leaves 550",
+        "It reads 500, then the UPDATE fails with a serialization error"
+      ],
+      "explanation": "REPEATABLE READ par PostgreSQL poore transaction ko ek hi **snapshot** deta hai, jo pehle statement par banta hai. Isliye T2 ke commit ke baad bhi doosra read **500** hi dikhata hai.\n\nUPDATE alag hai. Use row ka sabse naya version badalna padta hai, aur woh version T1 ke snapshot ke baad kisi aur ne commit kiya hai. PostgreSQL na uske upar banata hai na use overwrite karta hai: T1 ko \"could not serialize access due to concurrent update\" milta hai aur use retry karna padta hai. Yahi first-updater-wins rule hai.\n\n550 wala kaam InnoDB karta. Doosra read 600 nahi dikha sakta, kyunki snapshot badalta nahi. 600 padhkar 550 tak update READ COMMITTED par hota hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "update ke saath aisa InnoDB karta hai, PostgreSQL nahi"
+        },
+        {
+          "option": 1,
+          "mistake": "doosre read ke liye snapshot naya maan liya, par update conflict rakha"
+        },
+        {
+          "option": 2,
+          "mistake": "READ COMMITTED wala behaviour laga diya"
+        }
+      ],
+      "revision_card": {
+        "front": "PostgreSQL REPEATABLE READ: snapshot ke baad kisi aur ki committed row update karo to?",
+        "back": "Serialization error; transaction retry karo."
+      }
+    }
+  }
+}

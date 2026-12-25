@@ -1,0 +1,190 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-courier-overloaded-trips",
+  "version": 1,
+  "title": "Overloaded trips: match the load to that day's vehicle",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "joins"
+    ],
+    "patterns": [
+      "composite-key-join"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own delivery company story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Joins",
+      "position": 7
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A delivery company wants to know which loads were too heavy for the vehicle that carried them. Riders get a vehicle **for one day at a time**, so the same rider may ride a different vehicle tomorrow.\n\n**Tables**\n\n`riders`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `rider_id` | INTEGER, primary key | |\n| `rider_name` | TEXT, not null | Two riders may share a name |\n\n`vehicles`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `vehicle_id` | INTEGER, primary key | |\n| `plate` | TEXT, not null | Number plate |\n| `max_kg` | INTEGER, not null | Heaviest load allowed, in kg |\n\n`roster`: who had which vehicle. Primary key (`rider_id`, `work_date`).\n\n| Column | Type | Meaning |\n|---|---|---|\n| `rider_id` | INTEGER, not null | |\n| `work_date` | TEXT, not null | ISO date |\n| `vehicle_id` | INTEGER | **NULL** if the rider walked that day |\n\n`loads`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `load_id` | INTEGER, primary key | One trip's load |\n| `rider_id` | INTEGER, not null | |\n| `work_date` | TEXT, not null | ISO date of the trip |\n| `weight_kg` | INTEGER, not null | |\n\n**Task:** list every load that is **strictly heavier** than the `max_kg` of the vehicle its rider had **on that same date**. Each load is checked on its own; do not add the loads of a day. Return `load_id`, `rider_name`, `plate` and `excess_kg` (`weight_kg - max_kg`). A load with no roster row for that rider and date, or with a NULL `vehicle_id` there, is not listed. Sort by `excess_kg` descending, then `load_id` ascending.",
+  "schema_sql": "CREATE TABLE riders (\n  rider_id INTEGER PRIMARY KEY,\n  rider_name TEXT NOT NULL\n);\nCREATE TABLE vehicles (\n  vehicle_id INTEGER PRIMARY KEY,\n  plate TEXT NOT NULL,\n  max_kg INTEGER NOT NULL\n);\nCREATE TABLE roster (\n  rider_id INTEGER NOT NULL REFERENCES riders(rider_id),\n  work_date TEXT NOT NULL,\n  vehicle_id INTEGER REFERENCES vehicles(vehicle_id),\n  PRIMARY KEY (rider_id, work_date)\n);\nCREATE TABLE loads (\n  load_id INTEGER PRIMARY KEY,\n  rider_id INTEGER NOT NULL REFERENCES riders(rider_id),\n  work_date TEXT NOT NULL,\n  weight_kg INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO riders VALUES (1, 'Asha'), (2, 'Bilal'), (3, 'Chitra');\nINSERT INTO vehicles VALUES (10, 'MH12-AA10', 20), (11, 'MH12-BB11', 60);\nINSERT INTO roster VALUES (1, '2026-03-02', 10), (2, '2026-03-03', 11), (3, '2026-03-04', 10);\nINSERT INTO loads VALUES (1, 1, '2026-03-02', 30), (2, 2, '2026-03-03', 45), (3, 3, '2026-03-04', 40);",
+      "expected": "3\tChitra\tMH12-AA10\t20\n1\tAsha\tMH12-AA10\t10\n",
+      "explanation": "Load 1 is 10 kg over the 20 kg limit and load 3 is 20 kg over. Load 2 fits in Bilal's 60 kg vehicle."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "walked-that-day",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO riders VALUES (1, 'Deepak'), (2, 'Ela');\nINSERT INTO vehicles VALUES (1, 'KA01-1', 20);\nINSERT INTO roster VALUES (1, '2026-04-01', NULL), (2, '2026-04-01', 1);\nINSERT INTO loads VALUES (1, 1, '2026-04-01', 90), (2, 2, '2026-04-01', 25);"
+    },
+    {
+      "id": "same-excess",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO riders VALUES (1, 'Faiz'), (2, 'Geeta'), (3, 'Hari');\nINSERT INTO vehicles VALUES (1, 'GJ05-1', 20), (2, 'GJ05-2', 35);\nINSERT INTO roster VALUES (1, '2026-05-10', 1), (2, '2026-05-10', 2), (3, '2026-05-10', 1);\nINSERT INTO loads VALUES (8, 1, '2026-05-10', 25), (3, 2, '2026-05-10', 40), (5, 3, '2026-05-10', 25), (1, 3, '2026-05-10', 24);"
+    },
+    {
+      "id": "same-name-repeat-trips",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO riders VALUES (1, 'Irfan'), (2, 'Irfan');\nINSERT INTO vehicles VALUES (1, 'TN09-1', 20), (2, 'TN09-2', 120);\nINSERT INTO roster VALUES (1, '2026-06-05', 1), (2, '2026-06-05', 2);\nINSERT INTO loads VALUES (1, 1, '2026-06-05', 50), (2, 1, '2026-06-05', 50), (3, 2, '2026-06-05', 50), (4, 1, '2026-06-05', 15);"
+    },
+    {
+      "id": "all-within-limit",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO riders VALUES (1, 'Jaya');\nINSERT INTO vehicles VALUES (1, 'RJ14-1', 60);\nINSERT INTO roster VALUES (1, '2026-07-01', 1);\nINSERT INTO loads VALUES (1, 1, '2026-07-01', 15), (2, 1, '2026-07-01', 30), (3, 1, '2026-07-01', 30);"
+    },
+    {
+      "id": "exactly-at-limit",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO riders VALUES (1, 'Kiran');\nINSERT INTO vehicles VALUES (1, 'UP32-1', 35);\nINSERT INTO roster VALUES (1, '2028-02-29', 1);\nINSERT INTO loads VALUES (1, 1, '2028-02-29', 35), (2, 1, '2028-02-29', 36), (3, 1, '2028-02-29', 0);"
+    },
+    {
+      "id": "vehicle-changes-and-gaps",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO riders VALUES (1, 'Lata'), (2, 'Manoj'), (3, 'Nobody');\nINSERT INTO vehicles VALUES (1, 'DL01-1', 20), (2, 'DL01-2', 120), (3, 'DL01-3', 1);\nINSERT INTO roster VALUES (1, '2026-01-31', 1), (1, '2026-02-01', 2), (2, '2026-02-01', 1), (3, '2026-02-01', 3);\nINSERT INTO loads VALUES (1, 1, '2026-01-31', 50), (2, 1, '2026-02-01', 50), (3, 2, '2026-02-01', 21), (4, 2, '2026-01-31', 99);"
+    },
+    {
+      "id": "big-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 40 20"
+      }
+    },
+    {
+      "id": "big-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "71 120 28"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-row-value.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-rider-only.sql"
+      },
+      "why": "Matching on the rider alone pairs a load with the vehicle of every day that rider worked."
+    },
+    {
+      "src": {
+        "$file": "wrong-date-only.sql"
+      },
+      "why": "Matching on the date alone pairs a load with every rider's vehicle of that day."
+    },
+    {
+      "src": {
+        "$file": "wrong-at-limit.sql"
+      },
+      "why": "A load exactly equal to max_kg is allowed, and >= reports it."
+    }
+  ],
+  "starter": "-- load_id, rider_name, plate, excess_kg; biggest excess first.\nSELECT load_id, '' AS rider_name, '' AS plate, 0 AS excess_kg\nFROM loads;",
+  "hints": [
+    "A load has no vehicle column. Which table says what a rider drove, and what identifies one of its rows?",
+    "Join `roster` on both `rider_id` and `work_date`, then join `vehicles` to get `max_kg`.",
+    "Keep `weight_kg > max_kg`, join `riders` for the name, and order by `excess_kg DESC, load_id`."
+  ],
+  "approaches": [
+    {
+      "name": "Two-column join",
+      "summary": "Join the roster on rider and date together, then compare the load with that vehicle's limit."
+    },
+    {
+      "name": "Row value comparison",
+      "summary": "Write the same two-column match as one tuple comparison and keep the limit test in ON."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Overloaded trips: load ko usi din ki gaadi se milao",
+      "stem": "Ek delivery company jaanna chahti hai ki kaunse loads us gaadi ke liye zyada bhaari the jis par woh gaye. Riders ko gaadi **ek din ke liye** milti hai, to wahi rider kal doosri gaadi chala sakta hai.\n\n**Tables**\n\n`riders`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `rider_id` | INTEGER, primary key | |\n| `rider_name` | TEXT, not null | Do riders ka naam same ho sakta hai |\n\n`vehicles`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `vehicle_id` | INTEGER, primary key | |\n| `plate` | TEXT, not null | Number plate |\n| `max_kg` | INTEGER, not null | Sabse bhaari allowed load, kg mein |\n\n`roster`: kiske paas kaunsi gaadi thi. Primary key (`rider_id`, `work_date`).\n\n| Column | Type | Matlab |\n|---|---|---|\n| `rider_id` | INTEGER, not null | |\n| `work_date` | TEXT, not null | ISO date |\n| `vehicle_id` | INTEGER | **NULL** agar rider us din paidal tha |\n\n`loads`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `load_id` | INTEGER, primary key | Ek trip ka load |\n| `rider_id` | INTEGER, not null | |\n| `work_date` | TEXT, not null | Trip ki ISO date |\n| `weight_kg` | INTEGER, not null | |\n\n**Task:** har woh load list karo jo us gaadi ke `max_kg` se **strictly bhaari** hai jo uske rider ke paas **usi date par** thi. Har load alag check hota hai; ek din ke loads ko add mat karo. `load_id`, `rider_name`, `plate` aur `excess_kg` (`weight_kg - max_kg`) return karo. Jis load ke rider aur date ki roster row nahi hai, ya wahan `vehicle_id` NULL hai, woh list nahi hota. `excess_kg` descending, phir `load_id` ascending mein sort karo.",
+      "hints": [
+        "Load mein gaadi ka column nahi hai. Kaunsi table batati hai rider ne kya chalaya, aur uski ek row kisse pehchani jaati hai?",
+        "`roster` ko `rider_id` aur `work_date` dono par join karo, phir `max_kg` ke liye `vehicles` join karo.",
+        "`weight_kg > max_kg` rakho, naam ke liye `riders` join karo, aur `excess_kg DESC, load_id` se order karo."
+      ],
+      "approaches": [
+        {
+          "name": "Two-column join",
+          "summary": "Roster ko rider aur date dono par join karo, phir load ko us gaadi ki limit se compare karo."
+        },
+        {
+          "name": "Row value comparison",
+          "summary": "Wahi do column wala match ek tuple comparison se likho aur limit ka test ON mein rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,218 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-cricket-eighty-percent-batters",
+  "version": 1,
+  "title": "The batters who make up 80% of the runs",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "aggregation"
+    ],
+    "patterns": [
+      "pareto",
+      "running-total"
+    ],
+    "extra": [
+      "ties",
+      "frames"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 305
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A cricket coach asks: **which few batters make up 80% of our runs?** She wants the answer for every team.\n\n**Tables**\n\n`innings`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `innings_id` | INTEGER, primary key | |\n| `team` | TEXT, not null | Team |\n| `player` | TEXT, not null | Player name, unique within a team |\n| `runs` | INTEGER | Runs scored; **NULL if the player did not bat** |\n\nA player's runs are the sum of their non-NULL `runs` for that team.\n\n**The rule:** line a team's players up from most runs to fewest and take them one by one until the runs taken are **at least 80%** of the team total. Then also take everyone who has the **same total as the last player taken**. A team whose total is 0 lists nobody.\n\n**Task:** return `team`, `player`, `runs` and `cum_pct`: the percent of the team total scored by all players of that team with this many runs or more, rounded to 1 decimal. Sort by `team`, then `runs` from highest to lowest, then `player`.",
+  "schema_sql": "CREATE TABLE innings (\n  innings_id INTEGER PRIMARY KEY,\n  team TEXT NOT NULL,\n  player TEXT NOT NULL,\n  runs INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO innings VALUES (1, 'Falcons', 'Irfan', 30), (2, 'Falcons', 'Asha', 50), (3, 'Falcons', 'Dev', 5), (4, 'Falcons', 'Mira', 15);",
+      "explanation": "Falcons made 100 runs, so the target is 80. Asha (50) is not enough; with Irfan the sum is exactly 80, so two players are listed."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO innings VALUES (1, 'Titans', 'Neel', 80), (2, 'Titans', 'Ria', 150), (3, 'Titans', 'Sam', 50), (4, 'Titans', 'Tara', 90), (5, 'Titans', 'Uma', 30);",
+      "explanation": "Titans made 400 runs; the target is 320. Ria, Tara and Neel add up to 320."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "did-not-bat",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO innings VALUES (1, 'Falcons', 'Asha', 60), (2, 'Falcons', 'Dev', NULL), (3, 'Falcons', 'Irfan', 25), (4, 'Falcons', 'Mira', NULL), (5, 'Titans', 'Neel', NULL), (6, 'Titans', 'Ria', NULL);"
+    },
+    {
+      "id": "level-at-the-line",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO innings VALUES (1, 'Falcons', 'Zoya', 40), (2, 'Falcons', 'Asha', 20), (3, 'Falcons', 'Dev', 20), (4, 'Falcons', 'Irfan', 20), (5, 'Titans', 'Neel', 25), (6, 'Titans', 'Ria', 25), (7, 'Titans', 'Sam', 25), (8, 'Titans', 'Tara', 25);"
+    },
+    {
+      "id": "many-innings",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO innings VALUES (1, 'Falcons', 'Asha', 20), (2, 'Falcons', 'Asha', 20), (3, 'Falcons', 'Asha', 20), (4, 'Falcons', 'Dev', 45), (5, 'Falcons', 'Irfan', 10), (6, 'Falcons', 'Irfan', 10), (7, 'Falcons', 'Mira', 4), (8, 'Falcons', 'Mira', 3);"
+    },
+    {
+      "id": "one-batter",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO innings VALUES (1, 'Falcons', 'Asha', 7), (2, 'Titans', 'Neel', 90), (3, 'Titans', 'Ria', 10);"
+    },
+    {
+      "id": "ducks",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO innings VALUES (1, 'Falcons', 'Asha', 0), (2, 'Falcons', 'Dev', 0), (3, 'Titans', 'Neel', 12), (4, 'Titans', 'Ria', 0), (5, 'Titans', 'Sam', 3);"
+    },
+    {
+      "id": "same-name-two-teams",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO innings VALUES (1, 'Falcons', 'Asha', 100), (2, 'Falcons', 'Dev', 50), (3, 'Falcons', 'Irfan', 49), (4, 'Titans', 'Asha', 10), (5, 'Titans', 'Dev', 10), (6, 'Titans', 'Irfan', 60), (7, 'Titans', 'Mira', 20);"
+    },
+    {
+      "id": "just-short",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO innings VALUES (1, 'Falcons', 'Asha', 79), (2, 'Falcons', 'Dev', 11), (3, 'Falcons', 'Irfan', 10), (4, 'Titans', 'Neel', 81), (5, 'Titans', 'Ria', 19), (6, 'Royals', 'Om', 799), (7, 'Royals', 'Pia', 1), (8, 'Royals', 'Qad', 200);"
+    },
+    {
+      "id": "many-small",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "2 8 11 5"
+      }
+    },
+    {
+      "id": "many-large",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 25 30 8"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-subqueries.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-at-most-eighty.sql"
+      },
+      "why": "Keeps only running totals up to 80%, so the player who crosses the line is dropped."
+    },
+    {
+      "src": {
+        "$file": "wrong-splits-ties.sql"
+      },
+      "why": "Orders by player and uses a ROWS frame, so only some of the players level at the line are listed."
+    },
+    {
+      "src": {
+        "$file": "wrong-one-team-for-all.sql"
+      },
+      "why": "Forgets PARTITION BY team and takes 80% of all teams together."
+    },
+    {
+      "src": {
+        "$file": "wrong-per-innings.sql"
+      },
+      "why": "Ranks single innings instead of each player's total."
+    }
+  ],
+  "starter": "-- team, player, runs, cum_pct\nSELECT team, player, SUM(runs) AS runs, 0 AS cum_pct\nFROM innings\nGROUP BY team, player\nORDER BY team, runs DESC, player;",
+  "hints": [
+    "First one total per player. Then walk each team's list from the top: when do you stop?",
+    "A player belongs if the runs scored by players above his level are still under 80% of the team.",
+    "`SUM(runs) OVER (PARTITION BY team ORDER BY runs DESC)` includes all tied players; subtract their sum to get what is above them."
+  ],
+  "approaches": [
+    {
+      "name": "Running total with peers",
+      "summary": "Window running total over players sorted by runs, keeping levels that start below 80%."
+    },
+    {
+      "name": "Subquery totals",
+      "summary": "For each player, sum the runs above him and test that against 80%."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How do you find the smallest top set reaching 80%, keeping ties?",
+    "back": "Running total by value (RANGE frame); keep rows where running minus the peer sum is below 80% of the total."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "80% runs banane wale batters",
+      "stem": "Cricket coach poochti hai: **kaun se thode batters hamare 80% runs banate hain?** Har team ka jawab chahiye.\n\n**Tables**\n\n`innings`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `innings_id` | INTEGER, primary key | |\n| `team` | TEXT, not null | Team |\n| `player` | TEXT, not null | Player ka naam, team ke andar unique |\n| `runs` | INTEGER | Banaye gaye runs; **NULL matlab player ne bat nahi kiya** |\n\nPlayer ke runs us team ke liye uske non-NULL `runs` ka sum hai.\n\n**Rule:** team ke players ko sabse zyada se sabse kam runs tak line me lagao aur ek-ek karke lete jao jab tak liye gaye runs team total ke **kam se kam 80%** na ho jaayein. Phir un sabko bhi lo jinka total **aakhri liye gaye player ke barabar** hai. Jis team ka total 0 hai, uska koi player list nahi hota.\n\n**Task:** `team`, `player`, `runs` aur `cum_pct` do: team total ka wo percent jo us team ke itne ya zyada runs wale saare players ne banaya, 1 decimal tak round. Sort: `team`, phir `runs` zyada se kam, phir `player`.",
+      "hints": [
+        "Pehle har player ka ek total. Phir har team ki list upar se chalo: kab rukna hai?",
+        "Player tab andar hai jab uske level se upar wale players ke runs team ke 80% se abhi kam hain.",
+        "`SUM(runs) OVER (PARTITION BY team ORDER BY runs DESC)` saare tied players ko shaamil karta hai; unka sum ghatao to unse upar wala hissa milta hai."
+      ],
+      "approaches": [
+        {
+          "name": "Running total with peers",
+          "summary": "Runs se sorted players par window running total, aur wo levels rakho jo 80% se neeche shuru hote hain."
+        },
+        {
+          "name": "Subquery totals",
+          "summary": "Har player ke liye upar wale runs jodo aur 80% se test karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Ties rakhte hue 80% tak ka sabse chhota top set kaise nikalte hain?",
+        "back": "Value se running total (RANGE frame); wo rows rakho jahan running minus peer sum total ke 80% se kam ho."
+      }
+    }
+  }
+}

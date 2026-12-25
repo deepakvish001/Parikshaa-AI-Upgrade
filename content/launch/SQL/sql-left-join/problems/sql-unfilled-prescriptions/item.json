@@ -1,0 +1,194 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-unfilled-prescriptions",
+  "version": 1,
+  "title": "Prescriptions the pharmacy never gave out",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "joins",
+      "grouping"
+    ],
+    "patterns": [
+      "left-join-chain",
+      "anti-join",
+      "fan-out"
+    ],
+    "extra": [
+      "distinct-count"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "originality": "Written for Parikshaa: our own hospital story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Joins",
+      "position": 107
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The medical superintendent wants to know, for **every doctor**, how many prescriptions they wrote and how many of those the hospital pharmacy never handed out.\n\n**Tables**\n\n`doctors`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `doctor_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Names can repeat |\n\n`prescriptions`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `rx_id` | INTEGER, primary key | One medicine written once |\n| `doctor_id` | INTEGER, not null | Who wrote it |\n| `medicine` | TEXT, not null | |\n\n`dispensings`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `dispense_id` | INTEGER, primary key | One hand-over at the pharmacy |\n| `rx_id` | INTEGER, not null | The prescription. A prescription can be handed out in several parts |\n| `given_on` | TEXT, not null | ISO date |\n| `returned` | INTEGER, not null | 1 if the patient brought this pack back, else 0 |\n\n**Task:** return `doctor_id`, `name`, `written` (number of prescriptions of the doctor) and `not_given` (prescriptions with no dispensing row that has `returned = 0`). A prescription handed out in parts is still 1 prescription. A doctor with no prescription shows 0 and 0. Sort by `not_given` descending, then `doctor_id` ascending. With no doctors, return no rows.",
+  "schema_sql": "CREATE TABLE doctors (\n  doctor_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL\n);\nCREATE TABLE prescriptions (\n  rx_id INTEGER PRIMARY KEY,\n  doctor_id INTEGER NOT NULL REFERENCES doctors(doctor_id),\n  medicine TEXT NOT NULL\n);\nCREATE TABLE dispensings (\n  dispense_id INTEGER PRIMARY KEY,\n  rx_id INTEGER NOT NULL REFERENCES prescriptions(rx_id),\n  given_on TEXT NOT NULL,\n  returned INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO doctors VALUES (1, 'Dr. Rao'), (2, 'Dr. Sen'), (3, 'Dr. Usha');\nINSERT INTO prescriptions VALUES (11, 1, 'ORS'), (12, 1, 'Insulin'), (13, 1, 'Cetirizine'), (21, 2, 'Amoxicillin');\nINSERT INTO dispensings VALUES (1, 11, '2026-12-20', 0), (2, 21, '2026-12-21', 0);",
+      "expected": "1\tDr. Rao\t3\t2\n2\tDr. Sen\t1\t0\n3\tDr. Usha\t0\t0\n",
+      "explanation": "Dr. Rao wrote 3 prescriptions and only ORS was given, so 2 were not given. Dr. Sen's one was given. Dr. Usha wrote none and shows 0 and 0."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO doctors VALUES (8, 'Dr. Verma');\nINSERT INTO prescriptions VALUES (31, 8, 'ORS'), (32, 8, 'Insulin');\nINSERT INTO dispensings VALUES (4, 31, '2026-12-22', 0), (5, 32, '2026-12-23', 0);",
+      "expected": "8\tDr. Verma\t2\t0\n",
+      "explanation": "Both prescriptions of Dr. Verma were given, so not_given is 0."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "nothing-dispensed",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO doctors VALUES (1, 'Dr. Tiwari'), (2, 'Dr. Verma');\nINSERT INTO prescriptions VALUES (1, 1, 'ORS'), (2, 1, 'ORS'), (3, 2, 'Insulin');"
+    },
+    {
+      "id": "equal-misses",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO doctors VALUES (7, 'Dr. Rao'), (2, 'Dr. Sen'), (5, 'Dr. Usha');\nINSERT INTO prescriptions VALUES (1, 7, 'ORS'), (2, 2, 'ORS'), (3, 5, 'ORS'), (4, 5, 'Insulin');\nINSERT INTO dispensings VALUES (1, 3, '2026-11-01', 0);"
+    },
+    {
+      "id": "part-fills",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO doctors VALUES (1, 'Dr. Sen'), (2, 'Dr. Sen');\nINSERT INTO prescriptions VALUES (1, 1, 'Insulin'), (2, 1, 'Insulin'), (3, 2, 'ORS');\nINSERT INTO dispensings VALUES (1, 1, '2026-10-01', 0), (2, 1, '2026-10-08', 0), (3, 1, '2026-10-15', 0), (4, 3, '2026-10-01', 0), (5, 3, '2026-10-02', 0);"
+    },
+    {
+      "id": "new-doctors",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO doctors VALUES (4, 'Dr. Verma'), (9, 'Dr. Rao');"
+    },
+    {
+      "id": "returned-packs",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO doctors VALUES (1, 'Dr. Usha'), (2, 'Dr. Rao');\nINSERT INTO prescriptions VALUES (1, 1, 'ORS'), (2, 1, 'Insulin'), (3, 2, 'ORS');\nINSERT INTO dispensings VALUES (1, 1, '2026-09-01', 1), (2, 2, '2026-09-02', 1), (3, 2, '2026-09-03', 0), (4, 3, '2026-09-04', 1), (5, 3, '2026-09-05', 1);"
+    },
+    {
+      "id": "big-pharmacy",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "13 30 300 400"
+      }
+    },
+    {
+      "id": "bigger-pharmacy",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "29 80 1200 1600"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-per-prescription.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-no-distinct.sql"
+      },
+      "why": "A prescription given in parts makes several rows, so written is too high."
+    },
+    {
+      "src": {
+        "$file": "wrong-returned-ignored.sql"
+      },
+      "why": "A returned pack counts as given."
+    },
+    {
+      "src": {
+        "$file": "wrong-returned-in-where.sql"
+      },
+      "why": "A prescription whose every pack came back has rows, none pass the WHERE, and it is lost from both counts."
+    }
+  ],
+  "starter": "-- doctor_id, name, written, not_given for every doctor.\n-- Sorted by not_given (most first), then doctor_id.\nSELECT doctor_id, name, 0 AS written, 0 AS not_given\nFROM doctors\nORDER BY doctor_id;",
+  "hints": [
+    "Follow the chain from doctor to prescription to dispensing. How many rows can one prescription become?",
+    "Use two LEFT JOINs with `returned = 0` in `ON`. A prescription that was never given has NULL in the dispensing columns.",
+    "`written` is `COUNT(DISTINCT p.rx_id)`; `not_given` is `COUNT(DISTINCT CASE WHEN g.dispense_id IS NULL THEN p.rx_id END)`."
+  ],
+  "approaches": [
+    {
+      "name": "Chain with DISTINCT counts",
+      "summary": "Join doctors to prescriptions to kept packs and count distinct prescription ids."
+    },
+    {
+      "name": "One row per prescription first",
+      "summary": "Mark each prescription with NOT EXISTS, then LEFT JOIN doctors to that list."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo prescriptions jo pharmacy ne kabhi diye hi nahi",
+      "stem": "Medical superintendent **har doctor** ke liye jaanna chahte hain ki usne kitne prescriptions likhe aur unme se kitne hospital pharmacy ne kabhi diye hi nahi.\n\n**Tables**\n\n`doctors`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `doctor_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Naam repeat ho sakte hain |\n\n`prescriptions`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `rx_id` | INTEGER, primary key | Ek dawa, ek baar likhi gayi |\n| `doctor_id` | INTEGER, not null | Kisne likha |\n| `medicine` | TEXT, not null | |\n\n`dispensings`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `dispense_id` | INTEGER, primary key | Pharmacy par ek baar dena |\n| `rx_id` | INTEGER, not null | Prescription. Ek prescription kai parts mein diya ja sakta hai |\n| `given_on` | TEXT, not null | ISO date |\n| `returned` | INTEGER, not null | 1 agar patient ye pack wapas le aaya, warna 0 |\n\n**Kaam:** `doctor_id`, `name`, `written` (doctor ke prescriptions ki ginti) aur `not_given` (wo prescriptions jinki `returned = 0` wali koi dispensing row nahi) return karo. Parts mein diya gaya prescription phir bhi 1 prescription hai. Bina prescription wale doctor mein 0 aur 0 aaye. Pehle `not_given` descending, phir `doctor_id` ascending sort karo. Koi doctor na ho to koi row mat do.",
+      "hints": [
+        "Doctor se prescription se dispensing tak chain follow karo. Ek prescription kitni rows ban sakta hai?",
+        "Do LEFT JOINs lagao aur `returned = 0` ko `ON` mein rakho. Jo prescription kabhi nahi diya gaya, uske dispensing columns NULL hote hain.",
+        "`written` hai `COUNT(DISTINCT p.rx_id)`; `not_given` hai `COUNT(DISTINCT CASE WHEN g.dispense_id IS NULL THEN p.rx_id END)`."
+      ],
+      "approaches": [
+        {
+          "name": "Chain with DISTINCT counts",
+          "summary": "Doctors ko prescriptions aur phir rakhe gaye packs se jodo, aur distinct prescription ids count karo."
+        },
+        {
+          "name": "One row per prescription first",
+          "summary": "Pehle har prescription ko NOT EXISTS se mark karo, phir doctors ko us list se LEFT JOIN karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

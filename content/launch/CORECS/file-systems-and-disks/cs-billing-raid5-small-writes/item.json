@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-billing-raid5-small-writes",
+  "version": 1,
+  "title": "Random write rate of a RAID 5 array",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-os",
+  "topic": "file-systems-and-disks",
+  "tags": {
+    "topics": [
+      "file-systems-and-disks"
+    ],
+    "patterns": [
+      "raid-levels",
+      "write-penalty"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A billing server has 8 disks in one RAID 5 array. Each disk can do 150 random I/O operations per second. The load is only small random writes, each smaller than a stripe unit, with no write cache and nothing cached. Using the usual read-modify-write method, about how many such writes per second can the array complete at most?",
+  "options": [
+    "300",
+    "1200",
+    "600",
+    "200"
+  ],
+  "correct": 0,
+  "explanation": "To change one block in RAID 5, the parity of that stripe must change too. Read-modify-write does **four** I/Os: read old data, read old parity, write new data, write new parity. New parity = old parity XOR old data XOR new data.\n\nThe disks give 8 × 150 = 1200 I/Os per second in all, so the writes are 1200 ÷ 4 = **300** per second.\n\n1200 ignores parity. 600 is the two-write cost of RAID 1 or RAID 10. 200 is the six-I/O cost of RAID 6, which has two parity blocks to read and write.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "ignored parity and counted one disk I/O per write"
+    },
+    {
+      "option": 2,
+      "mistake": "used two I/Os per write, which fits mirroring"
+    },
+    {
+      "option": 3,
+      "mistake": "used six I/Os per write, which is RAID 6"
+    }
+  ],
+  "time_target_sec": 75,
+  "solver": "import json\nios = [\"read data\", \"read parity\", \"write data\", \"write parity\"]\nbudget, done = 8 * 150, 0\nwhile budget >= len(ios):\n    budget -= len(ios)\n    done += 1\nassert done not in (1200, 600, 200)\nprint(json.dumps({\"answer\": str(done)}))\n",
+  "revision_card": {
+    "front": "Disk I/Os for one small RAID 5 write?",
+    "back": "Four: read data and parity, write data and parity."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "RAID 5 array ka random write rate",
+      "stem": "Ek billing server me 8 disks ka ek RAID 5 array hai. Har disk 150 random I/O operations per second kar sakti hai. Load me sirf chhote random writes hain, har ek stripe unit se chhota, koi write cache nahi aur kuch cached nahi. Aam read-modify-write tareeke se array zyada se zyada lagbhag kitne aise writes per second poore kar sakta hai?",
+      "options": [
+        "300",
+        "1200",
+        "600",
+        "200"
+      ],
+      "explanation": "RAID 5 me ek block badalne par us stripe ki parity bhi badalni padti hai. Read-modify-write me **chaar** I/O lagte hain: purana data padho, purani parity padho, naya data likho, nayi parity likho. Nayi parity = purani parity XOR purana data XOR naya data.\n\nSab disks milkar 8 × 150 = 1200 I/O per second deti hain, isliye writes 1200 ÷ 4 = **300** per second.\n\n1200 parity ko bhool jaata hai. 600 RAID 1 ya RAID 10 ki do-write wali cost hai. 200 RAID 6 ki chhe-I/O wali cost hai, jisme do parity blocks padhne aur likhne padte hain.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "parity bhool kar har write ko ek disk I/O maana"
+        },
+        {
+          "option": 2,
+          "mistake": "har write par do I/O maane, jo mirroring par baithta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "har write par chhe I/O maane, jo RAID 6 hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Ek chhote RAID 5 write me kitne disk I/O?",
+        "back": "Chaar: data aur parity padho, data aur parity likho."
+      }
+    }
+  }
+}

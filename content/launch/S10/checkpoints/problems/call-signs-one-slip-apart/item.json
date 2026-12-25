@@ -1,0 +1,661 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "call-signs-one-slip-apart",
+  "version": 1,
+  "title": "Call signs that sound one slip apart",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "strings",
+      "hashing"
+    ],
+    "patterns": [
+      "hashing",
+      "wildcard-keys",
+      "counting-pairs"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a control tower checking the call signs on one frequency, with our own numbers and tests; counting strings one edit apart is a classic idea, here with three kinds of slip and repeated strings.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. Each of the next `n` lines has one call sign.",
+  "output_format": "Print one integer: the number of risky pairs.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ length of s_k ≤ 8`\n- `s_k` uses only `A-Z` and `0-9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no risky pair, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-signs-counted.py"
+      },
+      "expect": "WA",
+      "why": "Counts every pair inside a star group, so flights with the very same call sign are counted again and again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-dropped-position.py"
+      },
+      "expect": "WA",
+      "why": "Looks up the shortened string once per position, so dropping either of two equal neighbours counts the pair twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-swaps-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Treats a swap of two neighbours as two changed characters and never counts it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-total-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the answer in a 32-bit integer, and it overflows when many flights are close to each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-pair.py"
+      },
+      "expect": "TLE",
+      "why": "Compares every pair of flights, about 5 billion checks."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nAI12\nAI21\nAI1\nAI13\nAI12\n",
+          "expected": "8\n",
+          "explanation": "Each of the two `AI12` flights pairs with `AI21` (swap), `AI1` (drop) and `AI13` (change): 6 pairs. `AI1` also pairs with `AI13` (drop), and `AI1` with `AI21` (drop the 2). That makes 8."
+        },
+        {
+          "input": "3\nAA\nA\nAA\n",
+          "expected": "2\n",
+          "explanation": "Dropping one `A` from `AA` gives `A`, once for each `AA` flight. The two `AA` flights are not a risky pair."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nA\n",
+          "note": "one flight"
+        },
+        {
+          "input": "2\nAB1\nCD2\n",
+          "note": "two flights, nothing in common"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nXY7\nXY7\n",
+          "note": "two identical call signs"
+        },
+        {
+          "input": "2\nABCDEFG1\nABCDEFG2\n",
+          "note": "length 8 with one change at the last place"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nABCDEF12\nABCDEF21\nBACDEF12\n",
+          "note": "a swap at the far end"
+        },
+        {
+          "input": "4\nAAAA\nAAA\nAA\nAAAAA\n",
+          "note": "runs of equal characters"
+        },
+        {
+          "input": "4\nAB\nCD\nABAB\nBABA\n",
+          "note": "same length, two changes that are not a swap"
+        },
+        {
+          "input": "5\nA\nB\nC\nA\n9\n",
+          "note": "one character signs all differ by one change"
+        },
+        {
+          "input": "6\n10\n01\n1A\nA1\n0\n1\n",
+          "note": "digits and letters side by side"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nA\nB\nC\nD\nE\nF\n",
+          "note": "every pair is risky"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "two"
+        ],
+        [
+          2,
+          6,
+          "two"
+        ],
+        [
+          3,
+          8,
+          "two"
+        ],
+        [
+          4,
+          10,
+          "two"
+        ],
+        [
+          5,
+          12,
+          "two"
+        ],
+        [
+          6,
+          20,
+          "two"
+        ],
+        [
+          7,
+          40,
+          "two"
+        ],
+        [
+          8,
+          5,
+          "three"
+        ],
+        [
+          9,
+          10,
+          "three"
+        ],
+        [
+          10,
+          15,
+          "three"
+        ],
+        [
+          11,
+          25,
+          "three"
+        ],
+        [
+          12,
+          40,
+          "three"
+        ],
+        [
+          13,
+          4,
+          "same"
+        ],
+        [
+          14,
+          10,
+          "same"
+        ],
+        [
+          15,
+          30,
+          "same"
+        ],
+        [
+          16,
+          6,
+          "long"
+        ],
+        [
+          17,
+          30,
+          "long"
+        ],
+        [
+          18,
+          50,
+          "long"
+        ],
+        [
+          19,
+          10,
+          "halves"
+        ],
+        [
+          20,
+          25,
+          "near"
+        ],
+        [
+          21,
+          40,
+          "near"
+        ],
+        [
+          22,
+          60,
+          "near"
+        ],
+        [
+          23,
+          8,
+          "mix"
+        ],
+        [
+          24,
+          50,
+          "mix"
+        ],
+        [
+          25,
+          30,
+          "two"
+        ],
+        [
+          26,
+          30,
+          "three"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          "wide"
+        ],
+        [
+          42,
+          100000,
+          "near"
+        ],
+        [
+          43,
+          100000,
+          "mix"
+        ],
+        [
+          44,
+          100000,
+          "long"
+        ],
+        [
+          45,
+          100000,
+          "three"
+        ],
+        [
+          46,
+          50000,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          100000,
+          "halves"
+        ],
+        [
+          52,
+          100000,
+          "same"
+        ],
+        [
+          53,
+          100000,
+          "two"
+        ],
+        [
+          54,
+          100000,
+          "wide"
+        ],
+        [
+          55,
+          100000,
+          "near"
+        ],
+        [
+          56,
+          99999,
+          "halves"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Comparing all pairs is far too slow. Look from one call sign: which strings are one slip away from it?",
+    "A swapped or shortened string can be looked up directly. For a changed character, replace one position by a star and group equal patterns.",
+    "For each position, count pairs inside a star group and take away the pairs with the same call sign. Count each swap from the smaller side, and each distinct shortened string once."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n² · L)",
+      "space": "O(n)",
+      "summary": "Look at every pair of flights and check by hand whether one slip links the two call signs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · L · log n)",
+      "space": "O(n · L)",
+      "summary": "Count the three kinds of slip apart: star patterns for a changed character, a direct lookup for a swap and for a dropped character."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "call-signs-one-slip-apart-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Changed characters are counted first, then each call sign adds its swaps and dropped characters.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "signs",
+          "count",
+          "total",
+          "found",
+          "s",
+          "c"
+        ],
+        "steps": {
+          "sign": {
+            "caption": "Call sign {s} finds {found} flights by a swap or a dropped character. The total is now {total}.",
+            "focus": {
+              "layer": "count",
+              "at": "s"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}, the number of risky pairs."
+        },
+        "view": [
+          {
+            "id": "signs",
+            "layer": "array",
+            "label": "call signs on the frequency",
+            "value": "signs"
+          },
+          {
+            "id": "count",
+            "layer": "map",
+            "label": "flights with each call sign",
+            "value": "count"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "s",
+              "found",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you count pairs of short strings that differ by one change, swap or drop?",
+    "back": "Change: group by the string with one position starred, minus equal strings. Swap: look up the swapped string, from the smaller side. Drop: look up each distinct shortened string."
+  },
+  "related": [
+    "banner-block-with-one-wrong-letter",
+    "bells-that-start-at-different-times",
+    "bazaar-lane-walks-common-reading",
+    "clock-dial-ribbons-without-crossing"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek galti door wale call signs",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Agli `n` lines me se har ek me ek call sign hai.",
+      "output_format": "Ek integer print karo: risky pairs ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ length of s_k ≤ 8`\n- `s_k` uses only `A-Z` and `0-9`",
+      "statement_rules": {
+        "output_when_empty": "Koi risky pair na ho to 0 print karo."
+      },
+      "hints": [
+        "Saare pairs compare karna bahut slow hai. Ek call sign se dekho: kaunsi strings usse ek galti door hain?",
+        "Swap ya chhoti ki hui string ko seedha dhoonda ja sakta hai. Badle hue character ke liye ek position par star rakho aur same patterns ka group banao.",
+        "Har position ke liye star group ke andar pairs gino aur same call sign wale pairs ghata do. Har swap ko chhoti side se ek baar, aur har alag chhoti string ko ek hi baar gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Flights ke har pair ko dekho aur khud check karo ki ek galti dono call signs ko jodti hai ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teeno galtiyan alag gino: badle character ke liye star patterns, swap aur gire hue character ke liye seedha lookup."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono `AI12` flights `AI21` (swap), `AI1` (drop) aur `AI13` (badlav) ke saath pair banati hain: 6 pairs. `AI1`, `AI13` ke saath bhi pair banata hai (drop), aur `AI1`, `AI21` ke saath (2 girao). Total 8."
+            },
+            {
+              "explanation": "`AA` se ek `A` girane par `A` milta hai, har `AA` flight ke liye ek baar. Do `AA` flights risky pair nahi hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "call-signs-one-slip-apart-run",
+          "alt": "Pehla sample. Pehle badle hue characters gine jaate hain, phir har call sign apne swaps aur gire characters jodta hai.",
+          "data": {
+            "steps": {
+              "sign": {
+                "caption": "Call sign {s} ko swap ya gire character se {found} flights milti hain. Total ab {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}, yaani risky pairs ki ginti."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Chhoti strings ke wo pairs kaise gino jo ek badlav, swap ya drop door hain?",
+        "back": "Badlav: ek position par star wali string se group karo, barabar strings ghatao. Swap: swapped string dhoondo, chhoti side se. Drop: har alag chhoti string dhoondo."
+      }
+    }
+  }
+}

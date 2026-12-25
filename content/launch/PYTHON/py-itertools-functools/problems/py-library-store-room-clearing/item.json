@@ -1,0 +1,588 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-library-store-room-clearing",
+  "version": 1,
+  "title": "Emptying the library store room",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "functools"
+    ],
+    "patterns": [
+      "lru-cache",
+      "partial",
+      "memoization"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of memoized recursion on a number that shrinks by division, with four prices and both rounding directions.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "The standard library",
+      "position": 108
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. The next two lines hold the price lists of branch `1` and branch `2`: `one add half third`. Then `q` lines follow, each with a branch `b` and a count `n`.",
+  "output_format": "For each question one line with the smallest price.",
+  "constraints": "- `1 ≤ q ≤ 100`\n- `1 ≤ one, add, half, third ≤ 10^6`\n- `1 ≤ b ≤ 2`\n- `0 ≤ n ≤ 10^12`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "one",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "add",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "half",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "third",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "name": "n",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one question; for `n = 0` the price is `0`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-adds.py"
+      },
+      "expect": "WA",
+      "why": "Only removes books to reach a count a van accepts, and never takes one in."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shared-cache.py"
+      },
+      "expect": "WA",
+      "why": "The cache is keyed by the count alone and shared by both branches, so one branch gets the other's prices."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-greedy-van.py"
+      },
+      "expect": "WA",
+      "why": "Uses the big van whenever the count divides by three, without comparing prices."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-cache.py"
+      },
+      "expect": "TLE",
+      "why": "Without the cache the same counts are worked out again and again along different paths."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n10 10 12 15\n1 1 50 50\n1 0\n1 6\n2 3\n",
+          "expected": "0\n35\n3\n",
+          "explanation": "For 6 books in branch 1, the big van leaves 2 (15), then two books are given away (20): 35. In branch 2 giving away 3 books one by one costs 3."
+        },
+        {
+          "input": "2\n5 1 3 100\n4 4 4 4\n1 7\n2 9\n",
+          "expected": "15\n12\n",
+          "explanation": "Branch 1: take in one book (1), halve 8 to 4 (3), halve to 2 (3), halve to 1 (3), give it away (5): 15. Branch 2: big van to 3, big van to 1, give it away: 12."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1\n2 2 2 2\n1 0\n",
+          "note": "nothing in the room"
+        },
+        {
+          "input": "1\n7 1 1 1\n9 1 1 1\n2 1\n",
+          "note": "one book"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1 1 1\n1000000 1000000 1000000 1000000\n1 1000000000000\n2 1000000000000\n",
+          "note": "the largest count with the cheapest prices"
+        },
+        {
+          "input": "2\n1 1 1000000 1000000\n1 1000000 1000000 1000000\n1 100000\n2 100000\n",
+          "note": "vans are useless"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n10 10 1 100\n10 10 100 1\n1 6\n2 6\n1 6\n2 6\n",
+          "note": "the same count in both branches"
+        },
+        {
+          "input": "4\n50 50 50 50\n1 1 1 1\n2 36\n1 36\n2 35\n1 35\n",
+          "note": "the branches in the other order"
+        },
+        {
+          "input": "3\n100 1 1 1\n100 100 1 1\n1 5\n2 5\n1 23\n",
+          "note": "adding is the cheap way"
+        },
+        {
+          "input": "2\n1 1 1 100\n1 1 1 100\n1 9\n2 27\n",
+          "note": "the big van is dear"
+        },
+        {
+          "input": "5\n3 4 5 6\n6 5 4 3\n1 1000000000000\n2 1000000000000\n1 1000000000000\n2 999999999999\n1 999999999999\n",
+          "note": "the same question again"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n5 5 5 5\n9 9 9 9\n1 0\n2 0\n1 0\n",
+          "note": "all answers are zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          8,
+          20,
+          "mix"
+        ],
+        [
+          4,
+          8,
+          30,
+          "cheapadd"
+        ],
+        [
+          5,
+          10,
+          40,
+          "cheapadd"
+        ],
+        [
+          6,
+          10,
+          50,
+          "dearvan"
+        ],
+        [
+          7,
+          10,
+          60,
+          "dearvan"
+        ],
+        [
+          8,
+          12,
+          30,
+          "equal"
+        ],
+        [
+          9,
+          12,
+          80,
+          "shared"
+        ],
+        [
+          10,
+          15,
+          100,
+          "shared"
+        ],
+        [
+          11,
+          10,
+          70,
+          "dearthird"
+        ],
+        [
+          12,
+          10,
+          90,
+          "dearthird"
+        ],
+        [
+          13,
+          8,
+          120,
+          "bigprice"
+        ],
+        [
+          14,
+          20,
+          25,
+          "mix"
+        ],
+        [
+          15,
+          20,
+          150,
+          "mix"
+        ],
+        [
+          16,
+          10,
+          200,
+          "cheapadd"
+        ],
+        [
+          17,
+          10,
+          35,
+          "equal"
+        ],
+        [
+          18,
+          15,
+          45,
+          "shared"
+        ],
+        [
+          19,
+          10,
+          100,
+          "mix"
+        ],
+        [
+          20,
+          10,
+          27,
+          "dearvan"
+        ],
+        [
+          21,
+          6,
+          243,
+          "mix"
+        ],
+        [
+          22,
+          6,
+          256,
+          "shared"
+        ],
+        [
+          23,
+          9,
+          81,
+          "cheapadd"
+        ],
+        [
+          24,
+          12,
+          64,
+          "mix"
+        ],
+        [
+          25,
+          9,
+          500,
+          "dearvan"
+        ],
+        [
+          26,
+          15,
+          300,
+          "shared"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100,
+          1000000000000,
+          "mix"
+        ],
+        [
+          42,
+          100,
+          1000000000000,
+          "shared"
+        ],
+        [
+          43,
+          100,
+          1000000000000,
+          "maxn"
+        ],
+        [
+          44,
+          100,
+          1000000000,
+          "mix"
+        ],
+        [
+          45,
+          100,
+          1000000000000,
+          "dearvan"
+        ],
+        [
+          46,
+          100,
+          999999999999,
+          "equal"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          100,
+          1000000000000,
+          "bigprice"
+        ],
+        [
+          52,
+          100,
+          1000000000000,
+          "cheapadd"
+        ],
+        [
+          53,
+          100,
+          1000000000000,
+          "maxn"
+        ],
+        [
+          54,
+          100,
+          1000000000000,
+          "dearthird"
+        ],
+        [
+          55,
+          100,
+          1000000000000,
+          "shared"
+        ],
+        [
+          56,
+          1,
+          1000000000000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The vans are what shrink the count quickly. Before using a van, you only need to reach a count it accepts.",
+    "For each van there are just two useful counts to reach: the next one below and the next one above. Or give away all books one by one.",
+    "Write `cost(prices, n)` with `lru_cache`, then let `make_teller` return `partial(cost, prices)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Run Dijkstra over the counts from 0 to a little above 3n, with the four steps as edges."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * log^2 n)",
+      "space": "O(q * log^2 n)",
+      "summary": "Memoized recursion that only tries the rounded-down and rounded-up counts for each van, one cache keyed by the price list and the count."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you give one cached recursive function different fixed settings?",
+    "back": "Pass the settings as a tuple argument, so they are part of the lru_cache key, and fix them with partial."
+  },
+  "related": [
+    "py-post-office-counter-order",
+    "py-railway-first-steep-climbs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Library ka store room khaali karna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli do lines mein branch `1` aur branch `2` ki price lists hain: `one add half third`. Phir `q` lines hain, har ek mein branch `b` aur ginti `n`.",
+      "output_format": "Har sawaal ke liye ek line mein sabse kam price.",
+      "constraints": "- `1 ≤ q ≤ 100`\n- `1 ≤ one, add, half, third ≤ 10^6`\n- `1 ≤ b ≤ 2`\n- `0 ≤ n ≤ 10^12`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sawaal hamesha hota hai; `n = 0` ka price `0` hai."
+      },
+      "hints": [
+        "Ginti ko tezi se vans hi ghataati hain. Van use karne se pehle bas us ginti tak pahunchna hai jo van leti hai.",
+        "Har van ke liye sirf do kaam ki ginti hain: neeche wali aur upar wali. Ya saari kitaabein ek ek karke de do.",
+        "`lru_cache` ke saath `cost(prices, n)` likho, phir `make_teller` se `partial(cost, prices)` return karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "0 se 3n ke thoda upar tak ki gintiyon par Dijkstra chalao, chaar steps ko edges maan kar."
+        },
+        {
+          "name": "optimal",
+          "summary": "Memoized recursion jo har van ke liye sirf neeche aur upar wali ginti try karti hai, cache ki key price list aur ginti."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Branch 1 mein 6 kitaabon ke liye badi van 2 chhodti hai (15), phir do kitaabein de do (20): 35. Branch 2 mein 3 kitaabein ek ek karke dene ka price 3 hai."
+            },
+            {
+              "explanation": "Branch 1: ek kitaab lo (1), 8 ko aadha karke 4 (3), phir 2 (3), phir 1 (3), use de do (5): 15. Branch 2: badi van se 3, phir badi van se 1, use de do: 12."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek cached recursive function ko alag alag fixed settings kaise dete ho?",
+        "back": "Settings ko tuple argument banao, taaki wo lru_cache ki key ka hissa hon, aur partial se fix karo."
+      }
+    }
+  }
+}

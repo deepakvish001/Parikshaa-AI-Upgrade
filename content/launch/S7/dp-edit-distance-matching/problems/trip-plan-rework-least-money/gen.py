@@ -9,7 +9,29 @@ def arr(n, lo, hi):
     return [rng.randint(lo, hi) for _ in range(n)]
 
 
+# Args: seed kind hi. Extra kinds aimed at near-miss solutions: cheap, shift, onewant, onehave, near.
 kind, hi = A[1], A[2]
+
+if kind in ("cheap", "shift", "onewant", "onehave", "near"):
+    n = m = hi
+    if kind == "cheap":
+        f, a, b = 1, arr(n, 1, 10**6), arr(m, 1, 10**6)
+    elif kind == "shift":
+        f, a = 3, arr(n, 1, 10**6)
+        b = a[1:] + arr(1, 1, 10**6)
+    elif kind == "onewant":
+        m, f = 1, 10**6
+        a, b = arr(n, 1, 10**6), arr(m, 1, 10**6)
+    elif kind == "onehave":
+        n, f = 1, 10**6
+        a, b = arr(n, 1, 10**6), arr(m, 1, 10**6)
+    else:
+        f, a, b = 7, arr(n, 1, 30), arr(m, 1, 30)
+    print(n, m, f)
+    print(*a)
+    print(*b)
+    sys.exit()
+
 n = hi if kind == "big" else rng.randint(1, hi)
 m = hi if kind == "big" else rng.randint(1, hi)
 top = 20 if kind == "small" else 10**6

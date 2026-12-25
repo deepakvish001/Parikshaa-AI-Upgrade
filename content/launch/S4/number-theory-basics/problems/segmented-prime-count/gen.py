@@ -5,6 +5,8 @@
 #   primeend - like rand, but R is moved down to the nearest prime, so R itself must be counted
 #   low      - every window starts at L = lo (use lo = 1 or a small lo, so small primes sit inside)
 #   square   - every window is short and contains p * p for a large prime p <= sqrt(hi)
+#   grow     - the first window is near 1, all later ones have len numbers near hi (the base
+#              primes must cover the largest R, not the first one)
 import random
 import sys
 from math import isqrt
@@ -40,8 +42,12 @@ def is_prime(x):
 
 
 out = []
-for _ in range(t):
-    if mode == "fixed":
+for i in range(t):
+    if mode == "grow":
+        size = rng.randint(1, 100) if i == 0 else min(ln, hi - lo + 1)
+        L = rng.randint(1, 100) if i == 0 else rng.randint(max(lo, hi - 10 * ln), hi - size + 1)
+        R = L + size - 1
+    elif mode == "fixed":
         size = min(ln, hi - lo + 1)
         L = rng.randint(lo, hi - size + 1)
         R = L + size - 1

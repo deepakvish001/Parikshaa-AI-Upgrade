@@ -1,0 +1,196 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-theatre-slot-requests",
+  "version": 1,
+  "title": "Which theatre slot requests can be accepted?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "subqueries"
+    ],
+    "patterns": [
+      "not-exists",
+      "interval-overlap"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "originality": "Written for Parikshaa: our own hospital story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Subqueries and set operations",
+      "position": 104
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Surgeons have asked for new operation theatre slots. The coordinator wants to know which requests fit into the current booking chart without a clash.\n\n**Tables**\n\n`bookings`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `booking_id` | INTEGER, primary key |  |\n| `theatre` | TEXT, not null | Such as `'OT-1'` |\n| `op_date` | TEXT, not null | ISO date |\n| `starts` | TEXT, not null | `'HH:MM'`, 24 hour clock |\n| `ends` | TEXT, not null | `'HH:MM'`, later than `starts`, same day |\n| `status` | TEXT | `'confirmed'`, `'cancelled'`, or **NULL: not yet confirmed, but the slot is held** |\n\n`requests`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `request_id` | INTEGER, primary key |  |\n| `theatre` | TEXT, not null | Such as `'OT-1'` |\n| `op_date` | TEXT, not null | ISO date |\n| `starts` | TEXT, not null | `'HH:MM'`, 24 hour clock |\n| `ends` | TEXT, not null | `'HH:MM'`, later than `starts`, same day |\n\n**Task:** a booking **blocks** a request when it has the same `theatre` and `op_date`, it is not cancelled, and the two time ranges share at least 1 minute. Ending at `10:00` and starting at `10:00` is **not** a clash. Return `request_id`, `theatre`, `op_date`, `starts`, `ends` for every request that no booking blocks. Requests are not compared with each other. Sort by `op_date`, then `theatre`, then `starts`, then `request_id`, all ascending.",
+  "schema_sql": "CREATE TABLE bookings (\n  booking_id INTEGER PRIMARY KEY,\n  theatre TEXT NOT NULL,\n  op_date TEXT NOT NULL,\n  starts TEXT NOT NULL,\n  ends TEXT NOT NULL,\n  status TEXT\n);\nCREATE TABLE requests (\n  request_id INTEGER PRIMARY KEY,\n  theatre TEXT NOT NULL,\n  op_date TEXT NOT NULL,\n  starts TEXT NOT NULL,\n  ends TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO bookings VALUES (1, 'OT-1', '2026-12-28', '09:00', '11:00', 'confirmed'), (2, 'OT-2', '2026-12-28', '10:00', '12:00', 'cancelled');\nINSERT INTO requests VALUES (1, 'OT-1', '2026-12-28', '10:00', '10:30'), (2, 'OT-1', '2026-12-28', '13:00', '14:00'), (3, 'OT-2', '2026-12-28', '10:30', '11:30');",
+      "expected": "2\tOT-1\t2026-12-28\t13:00\t14:00\n3\tOT-2\t2026-12-28\t10:30\t11:30\n",
+      "explanation": "Request 1 falls inside booking 1, so it is refused. Request 2 is after it. Request 3 only meets a cancelled booking."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "status-not-set",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO bookings VALUES (1, 'OT-1', '2026-12-28', '09:00', '11:00', NULL), (2, 'OT-2', '2026-12-28', '09:00', '11:00', NULL);\nINSERT INTO requests VALUES (1, 'OT-1', '2026-12-28', '09:30', '10:00'), (2, 'OT-2', '2026-12-28', '12:00', '13:00'), (3, 'OT-3', '2026-12-28', '09:30', '10:00');"
+    },
+    {
+      "id": "same-start-time",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO requests VALUES (7, 'OT-2', '2026-12-28', '09:00', '10:00'), (3, 'OT-2', '2026-12-28', '09:00', '11:00'), (5, 'OT-1', '2026-12-28', '09:00', '10:00'), (1, 'OT-1', '2026-12-29', '08:00', '09:00');"
+    },
+    {
+      "id": "many-bookings-one-request",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO bookings VALUES (1, 'OT-1', '2026-12-28', '09:00', '10:00', 'confirmed'), (2, 'OT-1', '2026-12-28', '09:00', '10:00', 'confirmed'), (3, 'OT-1', '2026-12-28', '11:00', '12:00', 'confirmed');\nINSERT INTO requests VALUES (1, 'OT-1', '2026-12-28', '09:30', '11:30'), (2, 'OT-1', '2026-12-28', '12:30', '13:00');"
+    },
+    {
+      "id": "every-slot-taken",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO bookings VALUES (1, 'OT-1', '2026-12-28', '08:00', '18:00', 'confirmed');\nINSERT INTO requests VALUES (1, 'OT-1', '2026-12-28', '08:00', '09:00'), (2, 'OT-1', '2026-12-28', '17:00', '18:00');"
+    },
+    {
+      "id": "back-to-back",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO bookings VALUES (1, 'OT-1', '2026-12-28', '10:00', '11:00', 'confirmed');\nINSERT INTO requests VALUES (1, 'OT-1', '2026-12-28', '09:00', '10:00'), (2, 'OT-1', '2026-12-28', '11:00', '12:00'), (3, 'OT-1', '2026-12-28', '09:00', '10:01'), (4, 'OT-1', '2026-12-28', '10:59', '12:00');"
+    },
+    {
+      "id": "request-wraps-booking",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO bookings VALUES (1, 'OT-1', '2026-12-28', '10:00', '10:30', 'confirmed');\nINSERT INTO requests VALUES (1, 'OT-1', '2026-12-28', '09:00', '12:00'), (2, 'OT-1', '2026-12-28', '09:30', '10:15'), (3, 'OT-1', '2026-12-28', '10:00', '10:30');"
+    },
+    {
+      "id": "other-day-other-theatre",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO bookings VALUES (1, 'OT-1', '2026-12-31', '09:00', '11:00', 'confirmed'), (2, 'OT-2', '2027-01-01', '09:00', '11:00', 'confirmed');\nINSERT INTO requests VALUES (1, 'OT-1', '2027-01-01', '09:00', '11:00'), (2, 'OT-2', '2026-12-31', '09:00', '11:00'), (3, 'OT-1', '2026-12-31', '10:00', '10:30');"
+    },
+    {
+      "id": "busy-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 500 250"
+      }
+    },
+    {
+      "id": "busy-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "91 1500 500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-anti-join.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-touching-is-clash.sql"
+      },
+      "why": "With <= and >= a request that starts when a booking ends is refused."
+    },
+    {
+      "src": {
+        "$file": "wrong-start-inside-only.sql"
+      },
+      "why": "It only checks whether the request starts inside a booking, so a request that runs into a later booking is accepted."
+    },
+    {
+      "src": {
+        "$file": "wrong-null-status-ignored.sql"
+      },
+      "why": "status <> 'cancelled' is unknown for NULL, so held slots are treated as free."
+    }
+  ],
+  "starter": "-- request_id, theatre, op_date, starts, ends of requests with no clash.\n-- Sorted by op_date, theatre, starts, request_id.\nSELECT request_id, theatre, op_date, starts, ends\nFROM requests;",
+  "hints": [
+    "Ask one question for each request: does any booking block it? Keep the request when the answer is no.",
+    "Use `NOT EXISTS`. Two ranges overlap when each one starts before the other one ends.",
+    "Test `b.starts < r.ends AND b.ends > r.starts`, and `b.status IS NOT 'cancelled'` so that NULL still blocks."
+  ],
+  "approaches": [
+    {
+      "name": "NOT EXISTS",
+      "summary": "For each request, look for a blocking booking and keep the request only if none is found."
+    },
+    {
+      "name": "LEFT JOIN anti join",
+      "summary": "Join requests to blocking bookings and keep the rows where nothing joined."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunsi theatre slot requests accept ho sakti hain?",
+      "stem": "Surgeons ne naye operation theatre slots maange hain. Coordinator ko jaanna hai ki kaunsi requests abhi ke bookings chart mein bina takraav ke aa sakti hain.\n\n**Tables**\n\n`bookings`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `booking_id` | INTEGER, primary key |  |\n| `theatre` | TEXT, not null | Jaise `'OT-1'` |\n| `op_date` | TEXT, not null | ISO date |\n| `starts` | TEXT, not null | `'HH:MM'`, 24 ghante wali ghadi |\n| `ends` | TEXT, not null | `'HH:MM'`, `starts` ke baad, usi din |\n| `status` | TEXT | `'confirmed'`, `'cancelled'`, ya **NULL: abhi confirm nahi, par slot roka hua hai** |\n\n`requests`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `request_id` | INTEGER, primary key |  |\n| `theatre` | TEXT, not null | Jaise `'OT-1'` |\n| `op_date` | TEXT, not null | ISO date |\n| `starts` | TEXT, not null | `'HH:MM'`, 24 ghante wali ghadi |\n| `ends` | TEXT, not null | `'HH:MM'`, `starts` ke baad, usi din |\n\n**Task:** ek booking kisi request ko **block** karti hai jab uska `theatre` aur `op_date` same ho, wo cancelled na ho, aur dono time ranges kam se kam 1 minute share karein. `10:00` par khatam hona aur `10:00` par shuru hona takraav **nahi** hai. Har request jise koi booking block nahi karti, uske liye `request_id`, `theatre`, `op_date`, `starts`, `ends` return karo. Requests ko aapas mein compare nahi karna. `op_date`, phir `theatre`, phir `starts`, phir `request_id`, sab ascending sort karo.",
+      "hints": [
+        "Har request ke liye ek sawaal pucho: kya koi booking use block karti hai? Jawab na ho to request rakho.",
+        "`NOT EXISTS` use karo. Do ranges tab overlap karti hain jab har ek doosri ke khatam hone se pehle shuru ho.",
+        "`b.starts < r.ends AND b.ends > r.starts` check karo, aur `b.status IS NOT 'cancelled'` taaki NULL bhi block kare."
+      ],
+      "approaches": [
+        {
+          "name": "NOT EXISTS",
+          "summary": "Har request ke liye blocking booking dhoondo, aur na mile tabhi request rakho."
+        },
+        {
+          "name": "LEFT JOIN anti join",
+          "summary": "Requests ko blocking bookings se join karo aur wo rows rakho jahan kuch join nahi hua."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,416 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-fee-counter-typed-amount",
+  "version": 1,
+  "title": "Amounts typed at the fee counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "values-and-types",
+      "numbers",
+      "coercion"
+    ],
+    "patterns": [
+      "number-conversion",
+      "parse-int"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic contrast between Number, unary plus and parseInt.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Values and strings in depth",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines holds one typed text as a JSON string, so spaces at the ends are kept.",
+  "output_format": "For each text, the returned string on its own line.",
+  "constraints": "- `1 ≤ q ≤ 3000`\n- a text has at most `8` characters from: digits, space, `.`, `+`, `-`, `e`, `x`, `r`, `s`\n- if the whole text is a number, its size is at most `1000000000`\n- a text never has two spaces in a row",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty text is possible and gives `blank`."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-no-blank-check.js"
+      },
+      "expect": "WA",
+      "why": "Forgets that Number of an empty or blank text is 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-parseint-first.js"
+      },
+      "expect": "WA",
+      "why": "Uses parseInt for the whole test, so 1e3 and 0x1e are read by their first digits."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-integer-only-by-number.js"
+      },
+      "expect": "WA",
+      "why": "Rejects every text that Number cannot read in full and never looks at its start."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n\"250\"\n\"12rs\"\n\" \"\n\"rs 40\"\n",
+          "expected": "ok 250\ncheck 12\nblank\nreject\n",
+          "explanation": "`\"250\"` is a whole number; `\"12rs\"` only starts with one; `\"rs 40\"` does not start with a number."
+        },
+        {
+          "input": "3\n\"1e3\"\n\"12.5\"\n\"-4\"\n",
+          "expected": "ok 1000\ncheck 12\nreject\n",
+          "explanation": "`+\"1e3\"` is `1000`; `12.5` is not whole but `parseInt` reads `12`; `-4` is negative both ways."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n\"\"\n",
+          "note": "empty text"
+        },
+        {
+          "input": "1\n\"0\"\n",
+          "note": "single zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n\"99999999\"\n\"1e9\"\n",
+          "note": "largest allowed values"
+        },
+        {
+          "input": "2\n\" \"\n\"\"\n",
+          "note": "only spaces of full length"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n\"0x1e\"\n\"0x\"\n",
+          "note": "hex is read by Number only"
+        },
+        {
+          "input": "4\n\"+7\"\n\"-0\"\n\"- 5\"\n\"+-1\"\n",
+          "note": "signs"
+        },
+        {
+          "input": "4\n\"5.\"\n\".5\"\n\".\"\n\"7.00\"\n",
+          "note": "points"
+        },
+        {
+          "input": "3\n\" 42 \"\n\"4 2\"\n\" 9rs\"\n",
+          "note": "spaces inside and outside"
+        },
+        {
+          "input": "4\n\"1e\"\n\"e5\"\n\"5e-1\"\n\"-1e3\"\n",
+          "note": "broken exponent"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n\"rs\"\n\"x10\"\n\"-12\"\n",
+          "note": "every answer is reject"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          10,
+          "plain"
+        ],
+        [
+          4,
+          10,
+          "tail"
+        ],
+        [
+          5,
+          10,
+          "tail"
+        ],
+        [
+          6,
+          10,
+          "sci"
+        ],
+        [
+          7,
+          10,
+          "sci"
+        ],
+        [
+          8,
+          10,
+          "hex"
+        ],
+        [
+          9,
+          10,
+          "frac"
+        ],
+        [
+          10,
+          10,
+          "frac"
+        ],
+        [
+          11,
+          10,
+          "blank"
+        ],
+        [
+          12,
+          10,
+          "sign"
+        ],
+        [
+          13,
+          12,
+          "junk"
+        ],
+        [
+          14,
+          12,
+          "junk"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3000,
+          "mix"
+        ],
+        [
+          22,
+          3000,
+          "junk"
+        ],
+        [
+          23,
+          3000,
+          "tail"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          3000,
+          "sci"
+        ],
+        [
+          32,
+          3000,
+          "hex"
+        ],
+        [
+          33,
+          3000,
+          "blank"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What number does JavaScript make of an empty string? Rule 1 exists because of it.",
+    "`Number` needs the whole text to be a number; `parseInt` reads only the start.",
+    "Trim and test for empty first, then use `Number.isInteger(+text) && +text >= 0`, then `parseInt`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * L)",
+      "space": "O(1)",
+      "summary": "Read the characters one by one and rebuild the number rules yourself; signs, points and `e` make it long."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * L)",
+      "space": "O(1)",
+      "summary": "Check blank first, then `Number` for the whole text, then `parseInt` for its start."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do `Number(\"12rs\")`, `parseInt(\"12rs\", 10)` and `+\"\"` differ?",
+    "back": "`Number` gives `NaN` (the whole text must be a number), `parseInt` gives `12` (it reads the start), and `+\"\"` is `0`."
+  },
+  "related": [
+    "js-tuck-shop-plus-slip",
+    "js-warden-register-truthy-ticks",
+    "js-mess-gate-loose-or-strict"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fee counter par typed amount",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein ek ek typed text JSON string ki tarah hai, taaki ends ke spaces bane rahein.",
+      "output_format": "Har text ke liye returned string apni line mein.",
+      "constraints": "- `1 ≤ q ≤ 3000`\n- text mein zyada se zyada `8` characters hain: digits, space, `.`, `+`, `-`, `e`, `x`, `r`, `s`\n- agar poora text number hai, to uska size zyada se zyada `1000000000` hai\n- text mein do spaces lagataar kabhi nahi aate",
+      "statement_rules": {
+        "output_when_empty": "Khaali text aa sakta hai aur uska jawab `blank` hai."
+      },
+      "hints": [
+        "Khaali string se JavaScript kaunsa number banata hai? Rule 1 isi wajah se hai.",
+        "`Number` ko poora text number chahiye; `parseInt` sirf shuruaat padhta hai.",
+        "Pehle trim karke khaali check karo, phir `Number.isInteger(+text) && +text >= 0`, phir `parseInt`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Characters ek ek karke padho aur number ke rules khud banao; sign, point aur `e` se ye lamba ho jaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle blank check, phir poore text par `Number`, phir shuruaat ke liye `parseInt`."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`\"250\"` poora number hai; `\"12rs\"` sirf shuru mein number hai; `\"rs 40\"` number se shuru hi nahi hota."
+            },
+            {
+              "explanation": "`+\"1e3\"` `1000` hai; `12.5` poora nahi par `parseInt` `12` padhta hai; `-4` dono tareeqon se negative hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`Number(\"12rs\")`, `parseInt(\"12rs\", 10)` aur `+\"\"` mein kya farak hai?",
+        "back": "`Number` `NaN` deta hai (poora text number hona chahiye), `parseInt` `12` deta hai (shuruaat padhta hai), aur `+\"\"` `0` hai."
+      }
+    }
+  }
+}

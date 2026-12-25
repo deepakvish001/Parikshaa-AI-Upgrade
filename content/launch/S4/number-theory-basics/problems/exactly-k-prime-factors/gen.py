@@ -8,6 +8,7 @@
 #   at     - n is itself a number with exactly k distinct primes (catches counting x < n)
 #   large  - n in 9 * 10^5..10^6 and n has a prime factor above 1000 (k = omega(n))
 #   seven  - k = 7 or 6 with n around the 8 numbers below 10^6 that have 7 distinct primes
+#   primepow - n at or next to a prime power p^e (e >= 2), k = 1 or 2 (repeated primes count once)
 import random
 import sys
 
@@ -61,6 +62,12 @@ def one():
     if mode == "seven":
         n = rng.choice(SEVEN) + rng.choice([-1, 0, 0, 1])
         return n, rng.choice([6, 7, 7])
+    if mode == "primepow":
+        b = rng.choice([2, 3, 5, 7, 11, 13, 31, 97, 997])
+        e = 2
+        while b ** (e + 1) <= M and rng.random() < 0.7:
+            e += 1
+        return max(1, min(M, b ** e + rng.choice([-1, 0, 0, 1]))), rng.choice([1, 1, 2])
     raise SystemExit("unknown mode " + mode)
 
 

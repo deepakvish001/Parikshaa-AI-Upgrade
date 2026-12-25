@@ -10,6 +10,8 @@
 #   sorted   - rand, printed in increasing order
 #   rev      - rand, printed in decreasing order
 #   ends     - 0 and V, plus n - 2 random positions near the middle (the answer is large for c = 2, 3)
+#   pigeon   - only c - 1 different marks, so 2 cows must share one: the answer is 0 (catches lo = 1)
+#   skew     - almost all stalls packed near 0, a few spread up to V: range // (c - 1) is far above the answer
 import random
 import sys
 
@@ -36,6 +38,12 @@ elif vmode == "cluster":
     x = [min(V, max(0, rng.choice(centres) + rng.randint(-50, 50))) for _ in range(n)]
 elif vmode == "ends":
     x = [0, V] + [rng.randint(V // 2 - V // 100, V // 2 + V // 100) for _ in range(n - 2)]
+elif vmode == "pigeon":
+    marks = rng.sample(range(V + 1), c - 1)
+    x = marks + [rng.choice(marks) for _ in range(n - c + 1)]
+elif vmode == "skew":
+    far = max(1, c // 2)
+    x = [rng.randint(0, V // 1000) for _ in range(n - far)] + [rng.randint(0, V) for _ in range(far)]
 else:
     raise SystemExit("unknown vmode " + vmode)
 

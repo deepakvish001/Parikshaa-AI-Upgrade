@@ -1,0 +1,575 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-festival-drums-take-turns",
+  "version": 1,
+  "title": "Two drums take turns",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1560,
+  "tags": {
+    "topics": [
+      "threads",
+      "concurrency"
+    ],
+    "patterns": [
+      "wait-notify",
+      "turn-taking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of two threads printing in turn, with bundle sizes and unequal totals.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Threads",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of performances. Each of the next `q` lines holds `a b x y`.",
+  "output_format": "For every performance one line: `D` for each dhol beat and `T` for each tasha beat, in the order they were played.",
+  "constraints": "- `1 ≤ q ≤ 20`\n- `1 ≤ a, b ≤ 100`\n- `0 ≤ x, y`, `x + y ≥ 1`\n- the sum of `x + y` over all performances is at most `6000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 6000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 6000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every performance has at least one beat."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-waiting.java"
+      },
+      "expect": "WA",
+      "why": "Runs the beat at once without waiting for a turn, so the tasha, which starts first, plays first."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-beat-each.java"
+      },
+      "expect": "WA",
+      "why": "Passes the turn after every single beat and ignores the bundle sizes."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-hands-to-finished-side.java"
+      },
+      "expect": "WA",
+      "why": "Passes the turn to the other side even when it has no beats left, so the rest wait for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-timed-naps.java"
+      },
+      "expect": "TLE",
+      "why": "Never calls notifyAll and lets the waiter wake by a one millisecond timeout, so every change of turn costs a millisecond."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 1 3 3\n",
+          "expected": "DTDTDT\n",
+          "explanation": "Each turn is one beat, and the dhol starts."
+        },
+        {
+          "input": "1\n3 2 4 7\n",
+          "expected": "DDDTTDTTTTT\n",
+          "explanation": "The dhol plays 3, the tasha 2, then the dhol has only 1 left. After that only the tasha has beats."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0\n",
+          "note": "one dhol beat"
+        },
+        {
+          "input": "1\n1 1 0 1\n",
+          "note": "one tasha beat, dhol has none"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n100 100 5 7\n",
+          "note": "largest bundles, smaller totals"
+        },
+        {
+          "input": "20\n1 1 1 1\n2 1 2 2\n1 2 2 2\n3 3 3 3\n1 1 0 2\n1 1 2 0\n4 1 4 4\n1 4 4 4\n5 5 1 9\n5 5 9 1\n2 2 6 1\n2 2 1 6\n100 1 3 3\n1 100 3 3\n2 3 0 5\n3 2 5 0\n1 1 5 5\n7 7 7 7\n7 7 8 8\n2 2 4 4\n",
+          "note": "twenty short performances"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 5 9 3\n",
+          "note": "tasha runs out in the middle of its turn"
+        },
+        {
+          "input": "1\n5 2 3 9\n",
+          "note": "dhol runs out in the middle of its turn"
+        },
+        {
+          "input": "1\n2 3 6 9\n",
+          "note": "both end exactly on a full turn"
+        },
+        {
+          "input": "1\n1 1 12 2\n",
+          "note": "dhol much longer"
+        },
+        {
+          "input": "1\n1 1 2 12\n",
+          "note": "tasha much longer"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3 3 0 8\n3 3 8 0\n",
+          "note": "only one letter"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          12,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          16,
+          "mix"
+        ],
+        [
+          5,
+          1,
+          9,
+          "single"
+        ],
+        [
+          6,
+          2,
+          10,
+          "single"
+        ],
+        [
+          7,
+          2,
+          12,
+          "nodhol"
+        ],
+        [
+          8,
+          2,
+          12,
+          "notasha"
+        ],
+        [
+          9,
+          4,
+          20,
+          "lopsided"
+        ],
+        [
+          10,
+          5,
+          20,
+          "mix"
+        ],
+        [
+          11,
+          1,
+          2,
+          "mix"
+        ],
+        [
+          12,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          4,
+          30,
+          "lopsided"
+        ],
+        [
+          14,
+          1,
+          15,
+          "big"
+        ],
+        [
+          15,
+          2,
+          14,
+          "mix"
+        ],
+        [
+          16,
+          6,
+          36,
+          "mix"
+        ],
+        [
+          17,
+          3,
+          21,
+          "single"
+        ],
+        [
+          18,
+          5,
+          35,
+          "mix"
+        ],
+        [
+          19,
+          2,
+          7,
+          "mix"
+        ],
+        [
+          20,
+          1,
+          11,
+          "mix"
+        ],
+        [
+          21,
+          8,
+          40,
+          "mix"
+        ],
+        [
+          22,
+          2,
+          18,
+          "lopsided"
+        ],
+        [
+          23,
+          3,
+          24,
+          "mix"
+        ],
+        [
+          24,
+          4,
+          32,
+          "single"
+        ],
+        [
+          25,
+          2,
+          9,
+          "nodhol"
+        ],
+        [
+          26,
+          5,
+          45,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          6000,
+          "mix"
+        ],
+        [
+          32,
+          10,
+          6000,
+          "mix"
+        ],
+        [
+          33,
+          20,
+          6000,
+          "big"
+        ],
+        [
+          34,
+          5,
+          6000,
+          "lopsided"
+        ],
+        [
+          35,
+          2,
+          6000,
+          "big"
+        ],
+        [
+          36,
+          4,
+          6000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1,
+          6000,
+          "single"
+        ],
+        [
+          42,
+          2,
+          6000,
+          "single"
+        ],
+        [
+          43,
+          3,
+          6000,
+          "single"
+        ],
+        [
+          44,
+          4,
+          6000,
+          "single"
+        ],
+        [
+          45,
+          5,
+          6000,
+          "single"
+        ],
+        [
+          46,
+          1,
+          5999,
+          "single"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep in the object whose turn it is, and let the other thread sleep, not spin.",
+    "Use `synchronized`, a `while` loop around `wait()`, and `notifyAll()` after every beat.",
+    "Hand the turn over only if the other side still has beats: count what is left on both sides."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(x + y)",
+      "space": "O(1)",
+      "summary": "Without threads, a plain loop writes up to a letters D, then up to b letters T, until both counts are used up."
+    },
+    {
+      "name": "optimal",
+      "time": "O(x + y)",
+      "space": "O(1)",
+      "summary": "Shared turn and counts guarded by one monitor; a thread waits until the turn is its own and wakes the other after each beat."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do two threads take turns without busy waiting?",
+    "back": "Keep the turn in a shared object; each thread does `while (not mine) wait();`, works, changes the turn and calls `notifyAll()`."
+  },
+  "related": [
+    "java-library-stamp-ring-turns",
+    "java-farm-sheds-gather-sacks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do dhol baari baari",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, performances ki ginti. Agli `q` lines mein har ek mein `a b x y` hain.",
+      "output_format": "Har performance ke liye ek line: dhol beat ke liye `D` aur tasha beat ke liye `T`, usi order mein jisme baji.",
+      "constraints": "- `1 ≤ q ≤ 20`\n- `1 ≤ a, b ≤ 100`\n- `0 ≤ x, y`, `x + y ≥ 1`\n- the sum of `x + y` over all performances is at most `6000`",
+      "statement_rules": {
+        "output_when_empty": "Har performance mein kam se kam ek beat hai."
+      },
+      "hints": [
+        "Object mein rakho ki kiski baari hai, aur doosre thread ko sone do, ghoomne mat do.",
+        "`synchronized`, `wait()` ke chaaron taraf `while` loop, aur har beat ke baad `notifyAll()` use karo.",
+        "Baari tabhi do jab doosri side ke paas beats bachi hon: dono ki bachi beats gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bina thread ke ek seedha loop a tak D likhta hai, phir b tak T, jab tak dono ginti khatam na ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Baari aur ginti ek monitor ke andar; thread apni baari tak wait karta hai aur har beat ke baad doosre ko jagata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har baari ek beat ki hai, aur dhol shuru karta hai."
+            },
+            {
+              "explanation": "Dhol 3 bajata hai, tasha 2, phir dhol ke paas bas 1 bachi hai. Uske baad sirf tasha ke paas beats hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do threads busy waiting ke bina baari baari kaise chalte hain?",
+        "back": "Baari shared object mein rakho; har thread `while (meri nahi) wait();` kare, kaam kare, baari badle aur `notifyAll()` call kare."
+      }
+    }
+  }
+}

@@ -1,0 +1,501 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-library-shift-closing-slip",
+  "version": 1,
+  "title": "The closing slip of a shift",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "shell-scripting",
+      "error-handling"
+    ],
+    "patterns": [
+      "trap",
+      "set-e",
+      "exit-status"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of an exit trap that reports however a script ends.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "Scripts",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of shifts. A shift starts with `b m`. Then come `b` lines `CODE copies` and `m` action lines.",
+  "output_format": "For every shift two lines: the closing slip, then `exit=` and the status.",
+  "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ b ≤ 20`, `0 ≤ copies ≤ 100`\n- `0 ≤ m`, and the sum of `m` is at most `3000`\n- a code is `1` to `4` letters or digits; `0 ≤ K ≤ 9`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 3000
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 0,
+      "max": 9
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A shift with no actions still prints its slip, with `last=none`, and `exit=0`."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-slip-after-the-loop.sh"
+      },
+      "expect": "WA",
+      "why": "The slip is printed after the loop, so a shift that stops early prints nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-no-set-e.sh"
+      },
+      "expect": "WA",
+      "why": "Without `set -e` a failed take is ignored, counted as done and the shift goes on."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-counts-with-plus-plus.sh"
+      },
+      "expect": "WA",
+      "why": "`((missed++))` has status 1 when `missed` is 0, so `set -e` ends the shift at the first missed try."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n1 3\nm1 2\ntake m1\ntake m1\ngive m1\n",
+          "expected": "shift 1: done=3 missed=0 last=m1\nexit=0\n",
+          "explanation": "All three actions work, so the shift reaches its end with status 0."
+        },
+        {
+          "input": "2\n1 4\np 1\ntake p\ntry p\ntake p\ngive p\n1 1\nq 5\nclose 7\n",
+          "expected": "shift 1: done=1 missed=1 last=p\nexit=3\nshift 2: done=0 missed=0 last=none\nexit=7\n",
+          "explanation": "In shift 1 the only copy goes out, `try p` is missed, and the next `take p` fails with status 3, so `give p` never happens. Shift 2 closes at once."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0\na 0\n",
+          "note": "a shift with no actions"
+        },
+        {
+          "input": "1\n1 1\na 0\ntry a\n",
+          "note": "one missed try"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3\na 1\ntake a\nclose 0\ntake a\n",
+          "note": "close with 0 stops the rest"
+        },
+        {
+          "input": "1\n1 1\na 100\nclose 9\n",
+          "note": "close with 9"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3\na 0\ntake a\ngive a\ngive a\n",
+          "note": "first action fails"
+        },
+        {
+          "input": "1\n1 2\na 1\ngive b\ntake a\n",
+          "note": "unknown code in give"
+        },
+        {
+          "input": "1\n1 3\na 1\ntry zz\ntry a\ntry a\n",
+          "note": "unknown code in try goes on"
+        },
+        {
+          "input": "1\n1 3\na 0\ngive a\ntake a\ntake a\n",
+          "note": "give then take an empty shelf"
+        },
+        {
+          "input": "3\n1 1\na 1\ntake a\n1 1\na 1\ntake a\n1 1\na 0\ntake a\n",
+          "note": "each shift has a fresh shelf"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 0\nx 1\n1 0\nx 1\n1 0\nx 1\n",
+          "note": "every shift has an empty slip"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          12,
+          "rich"
+        ],
+        [
+          4,
+          2,
+          10,
+          "tries"
+        ],
+        [
+          5,
+          1,
+          6,
+          "late"
+        ],
+        [
+          6,
+          3,
+          12,
+          "closing"
+        ],
+        [
+          7,
+          2,
+          8,
+          "safe"
+        ],
+        [
+          8,
+          2,
+          6,
+          "empty"
+        ],
+        [
+          9,
+          4,
+          30,
+          "mix"
+        ],
+        [
+          10,
+          1,
+          4,
+          "mix"
+        ],
+        [
+          11,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          12,
+          3,
+          12,
+          "rich"
+        ],
+        [
+          13,
+          2,
+          10,
+          "tries"
+        ],
+        [
+          14,
+          1,
+          6,
+          "late"
+        ],
+        [
+          15,
+          3,
+          12,
+          "closing"
+        ],
+        [
+          16,
+          2,
+          8,
+          "safe"
+        ],
+        [
+          17,
+          2,
+          6,
+          "empty"
+        ],
+        [
+          18,
+          4,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          40,
+          3000,
+          "mix"
+        ],
+        [
+          102,
+          40,
+          3000,
+          "rich"
+        ],
+        [
+          103,
+          20,
+          3000,
+          "closing"
+        ],
+        [
+          104,
+          40,
+          3000,
+          "safe"
+        ],
+        [
+          105,
+          10,
+          3000,
+          "tries"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          1,
+          3000,
+          "safe"
+        ],
+        [
+          202,
+          1,
+          3000,
+          "late"
+        ],
+        [
+          203,
+          40,
+          3000,
+          "late"
+        ],
+        [
+          204,
+          5,
+          3000,
+          "tries"
+        ],
+        [
+          205,
+          40,
+          3000,
+          "empty"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A script can be told to stop at the first failing command, and to run something when it exits.",
+    "Use `set -e` and `trap ... EXIT` inside `run_shift`; the function already runs in a subshell.",
+    "A failing command before `||` does not stop the script. Keep the counters in plain variables, not `local`, so the trap can still read them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total m)",
+      "space": "O(total m)",
+      "summary": "Check the status after every `apply` by hand and print the slip before each `exit`; one forgotten place loses the slip."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total m)",
+      "space": "O(total m)",
+      "summary": "`set -e` ends the shift at a failing action and one `EXIT` trap prints the slip for every way out."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you stop a script at the first failure and still print a report?",
+    "back": "`set -e` stops it, `trap '...' EXIT` runs however it ends; a command tested by `if` or `||` does not stop it."
+  },
+  "related": [
+    "sh-library-scan-path-catalog-card",
+    "sh-library-overdue-notice-printer",
+    "sh-library-shelf-box-archive"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shift ki closing slip",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, shifts ki ginti. Har shift `b m` se shuru hoti hai. Phir `b` lines `CODE copies` aur `m` action lines aati hain.",
+      "output_format": "Har shift ke liye do lines: closing slip, phir `exit=` aur status.",
+      "constraints": "- `1 ≤ t ≤ 40`\n- `1 ≤ b ≤ 20`, `0 ≤ copies ≤ 100`\n- `0 ≤ m`, aur saare `m` ka jod zyada se zyada `3000`\n- code `1` se `4` letters ya digits ka hai; `0 ≤ K ≤ 9`",
+      "statement_rules": {
+        "output_when_empty": "Bina action wali shift bhi apni slip `last=none` ke saath aur `exit=0` print karti hai."
+      },
+      "hints": [
+        "Script ko kaha ja sakta hai ki pehli fail command par ruk jaaye, aur exit hote waqt kuch chalaaye.",
+        "`run_shift` ke andar `set -e` aur `trap ... EXIT` lagao; function pehle se subshell mein chalta hai.",
+        "`||` se pehle wali fail command script nahi rokti. Counters saade variables mein rakho, `local` mein nahi, taaki trap unhe padh sake."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har `apply` ke baad status haath se check karo aur har `exit` se pehle slip print karo; ek jagah bhooli to slip gayab."
+        },
+        {
+          "name": "optimal",
+          "summary": "`set -e` fail action par shift khatam karta hai aur ek `EXIT` trap har raaste ke liye slip print karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teeno actions chal jaate hain, isliye shift status 0 ke saath ant tak pahunchti hai."
+            },
+            {
+              "explanation": "Shift 1 mein ekmatra copy chali jaati hai, `try p` miss hota hai, aur agla `take p` status 3 se fail, isliye `give p` kabhi nahi hota. Shift 2 turant band."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Script ko pehli failure par rokna aur phir bhi report print karna, kaise?",
+        "back": "`set -e` rokta hai, `trap '...' EXIT` har haal mein chalta hai; `if` ya `||` se check ki gayi command script nahi rokti."
+      }
+    }
+  }
+}

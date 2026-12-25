@@ -1,0 +1,538 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-hospital-queue-two-indexes",
+  "version": 1,
+  "title": "The casualty ward queue",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "associative-containers",
+      "set",
+      "map"
+    ],
+    "patterns": [
+      "own-comparator",
+      "two-indexes",
+      "design"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of an ordered set kept in step with a map by id.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "The STL in depth",
+      "position": 111
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one of: `1 id severity`, `2`, `3 id severity`, `4 id`, `5`. They call `arrive`, `call`, `change`, `leave` and `last`.",
+  "output_format": "One line for every request: `yes` or `no` for kinds `1`, `3` and `4`, and a number for kinds `2` and `5`.",
+  "constraints": "- `1 ≤ q ≤ 80000`\n- `1 ≤ id ≤ 1000000000`\n- `1 ≤ severity ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "severity",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one request, so there is at least one line.",
+    "ties": "Equal severity is decided by the earlier arrival."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-severity-only-order.cpp"
+      },
+      "expect": "WA",
+      "why": "A comparator that looks at severity alone makes a set treat two equally severe patients as one."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-change-goes-to-the-back.cpp"
+      },
+      "expect": "WA",
+      "why": "A patient whose severity changes is given a new arrival number."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-map-only-change.cpp"
+      },
+      "expect": "WA",
+      "why": "The new severity is written into the map but the set still holds the old record."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-id-breaks-ties.cpp"
+      },
+      "expect": "WA",
+      "why": "Equal severity is ordered by id instead of by arrival."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-map-and-scan.cpp"
+      },
+      "expect": "TLE",
+      "why": "Without the sorted set, every call reads all the waiting patients."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\n1 8 2\n1 3 5\n1 6 5\n5\n2\n3 8 5\n2\n",
+          "expected": "yes\nyes\nyes\n8\n3\nyes\n8\n",
+          "explanation": "Patient `8` would be last. `3` came before `6` and both have severity `5`, so `3` is called. Then `8` rises to `5`; it arrived before `6`, so it is called next."
+        },
+        {
+          "input": "5\n1 4 9\n1 4 1\n4 4\n4 4\n2\n",
+          "expected": "yes\nno\nyes\nno\n-1\n",
+          "explanation": "The second arrival of a waiting id is refused. After the patient leaves, nobody waits."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2\n5\n",
+          "note": "nobody waits"
+        },
+        {
+          "input": "4\n1 1 1\n5\n2\n5\n",
+          "note": "one patient is first and last"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 1000000000 100\n1 999999999 1\n2\n5\n",
+          "note": "largest id and severity"
+        },
+        {
+          "input": "7\n1 9 50\n1 5 50\n1 7 50\n5\n2\n2\n2\n",
+          "note": "all the same severity"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1 1 4\n1 2 4\n3 1 4\n2\n2\n",
+          "note": "change to the same severity keeps the place"
+        },
+        {
+          "input": "8\n1 1 9\n1 2 3\n1 3 3\n3 1 3\n5\n2\n2\n2\n",
+          "note": "lowered severity still keeps the old time"
+        },
+        {
+          "input": "4\n3 5 5\n4 5\n2\n5\n",
+          "note": "change and leave on a missing id"
+        },
+        {
+          "input": "7\n1 1 5\n1 2 5\n2\n1 1 5\n2\n2\n2\n",
+          "note": "an id comes again with a new time"
+        },
+        {
+          "input": "8\n1 1 2\n1 2 8\n3 1 9\n4 1\n2\n2\n5\n1 1 2\n",
+          "note": "changed then left"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n4 1\n3 1 1\n2\n5\n",
+          "note": "every answer is a refusal"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          15,
+          "mix"
+        ],
+        [
+          4,
+          18,
+          "mix"
+        ],
+        [
+          5,
+          20,
+          "mix"
+        ],
+        [
+          6,
+          25,
+          "mix"
+        ],
+        [
+          7,
+          30,
+          "mix"
+        ],
+        [
+          8,
+          35,
+          "mix"
+        ],
+        [
+          9,
+          40,
+          "mix"
+        ],
+        [
+          10,
+          45,
+          "mix"
+        ],
+        [
+          11,
+          50,
+          "mix"
+        ],
+        [
+          12,
+          60,
+          "mix"
+        ],
+        [
+          13,
+          15,
+          "same"
+        ],
+        [
+          14,
+          25,
+          "same"
+        ],
+        [
+          15,
+          35,
+          "same"
+        ],
+        [
+          16,
+          50,
+          "same"
+        ],
+        [
+          17,
+          15,
+          "two"
+        ],
+        [
+          18,
+          25,
+          "two"
+        ],
+        [
+          19,
+          35,
+          "two"
+        ],
+        [
+          20,
+          50,
+          "two"
+        ],
+        [
+          21,
+          70,
+          "mix"
+        ],
+        [
+          22,
+          70,
+          "same"
+        ],
+        [
+          23,
+          70,
+          "two"
+        ],
+        [
+          24,
+          80,
+          "mix"
+        ],
+        [
+          25,
+          80,
+          "same"
+        ],
+        [
+          26,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          "big"
+        ],
+        [
+          32,
+          30000,
+          "big"
+        ],
+        [
+          33,
+          30000,
+          "mix"
+        ],
+        [
+          34,
+          30000,
+          "same"
+        ],
+        [
+          35,
+          30000,
+          "two"
+        ],
+        [
+          36,
+          25000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          80000,
+          "anti"
+        ],
+        [
+          42,
+          80000,
+          "anti"
+        ],
+        [
+          43,
+          79999,
+          "anti"
+        ],
+        [
+          44,
+          76000,
+          "anti"
+        ],
+        [
+          45,
+          78000,
+          "anti"
+        ],
+        [
+          46,
+          74000,
+          "anti"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You need the best and the worst patient at any moment, and also need to find one by `id`.",
+    "Keep a `set` ordered by your own comparator, and a `map` from `id` to the same record.",
+    "A record inside a `set` must not change: erase it, change it, insert it again, and update the map."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Keep only the patients by id and read all of them to pick who is called next or last."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "A set sorted by severity and arrival gives both ends at once, and a map by id finds the record to remove from it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you change a value that decides an element's place in a `set`?",
+    "back": "Erase the element, change the copy, insert it again. A `map` by id gives you the exact old value to erase."
+  },
+  "related": [
+    "cpp-cricket-table-own-comparator",
+    "cpp-shop-price-board-design",
+    "cpp-festival-stall-multiset-one"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Casualty ward ki queue",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek in mein se ek hai: `1 id severity`, `2`, `3 id severity`, `4 id`, `5`. Ye `arrive`, `call`, `change`, `leave` aur `last` call karti hain.",
+      "output_format": "Har request ke liye ek line: kind `1`, `3`, `4` ke liye `yes` ya `no`, aur kind `2`, `5` ke liye number.",
+      "constraints": "- `1 ≤ q ≤ 80000`\n- `1 ≤ id ≤ 1000000000`\n- `1 ≤ severity ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hai, isliye kam se kam ek line hogi.",
+        "ties": "Barabar severity mein pehle aane wala aage."
+      },
+      "hints": [
+        "Har waqt sabse aage aur sabse peechhe wala patient chahiye, aur `id` se bhi dhoondhna hai.",
+        "Apne comparator wala `set` rakho, aur `id` se usi record tak ek `map`.",
+        "`set` ke andar ka record badalna nahi: erase karo, badlo, phir insert karo, aur map bhi update karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sirf id se patients rakho aur agla ya aakhri chunne ke liye sabko padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Severity aur arrival se sorted set dono sire turant deta hai, aur id wala map us record ko dhoondhta hai jise hatana hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Patient `8` sabse aakhir mein hota. `3` `6` se pehle aaya aur dono ki severity `5` hai, isliye `3` bulaya jaata hai. Phir `8` ki severity `5` hoti hai; wo `6` se pehle aaya tha, isliye agla wahi."
+            },
+            {
+              "explanation": "Intezaar wali id ka doosra arrival mana hota hai. Patient ke jaane ke baad koi nahi bachta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`set` mein element ki jagah tay karne wali value kaise badalte ho?",
+        "back": "Element erase karo, copy badlo, phir insert karo. Id wala `map` erase ke liye sahi purani value deta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-one-lost-packet-three-files",
+  "version": 1,
+  "title": "One lost packet and three files",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-cn",
+  "topic": "dns-and-http",
+  "tags": {
+    "topics": [
+      "dns-and-http"
+    ],
+    "patterns": [
+      "head-of-line-blocking",
+      "http3-quic"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A server sends files X, Y and Z, each on its own stream of one connection, in six packets in this order:\n\nX1, Y1, Z1, X2, Y2, Z2\n\nEach file has just these two parts. Only the packet with Y1 is lost; the rest arrive. Headers were delivered earlier and header compression causes no waiting.\n\nBefore Y1 is sent again, which files can the browser receive completely over HTTP/2 (on TCP), and over HTTP/3 (on QUIC)?",
+  "options": [
+    "HTTP/2: X and Z. HTTP/3: X and Z",
+    "HTTP/2: none. HTTP/3: none",
+    "HTTP/2: none. HTTP/3: X and Z",
+    "HTTP/2: X. HTTP/3: X and Z"
+  ],
+  "correct": 2,
+  "explanation": "**HTTP/2.** TCP sees one ordered stream of bytes and knows nothing about HTTP/2 streams. It gives the browser bytes only up to the first gap. X1 comes before the lost Y1, so only X1 is delivered. Z1, X2, Y2 and Z2 wait in the buffer. No file is complete.\n\n**HTTP/3.** QUIC orders bytes separately inside each stream. The gap is in Y's stream, so only Y waits. X (X1, X2) and Z (Z1, Z2) are complete.\n\n\"HTTP/2: X and Z. HTTP/3: X and Z\" forgets that multiplexing removes waiting only at the HTTP level. \"HTTP/2: none. HTTP/3: none\" treats QUIC like TCP. \"HTTP/2: X. HTTP/3: X and Z\" misses that X2 was sent after the gap, so TCP holds it too.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought HTTP/2 streams also remove TCP's in-order wait"
+    },
+    {
+      "option": 1,
+      "mistake": "thought QUIC holds all streams back like TCP"
+    },
+    {
+      "option": 3,
+      "mistake": "thought X2 is free because X itself lost nothing"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\norder = [\"X1\", \"Y1\", \"Z1\", \"X2\", \"Y2\", \"Z2\"]\ngot = [p for p in order if p != \"Y1\"]\ntcp = set(order[: order.index(\"Y1\")])\nquic = set()\nfor f in \"XYZ\":\n    for part in (f + \"1\", f + \"2\"):\n        if part not in got:\n            break\n        quic.add(part)\ndef done(s):\n    files = [f for f in \"XYZ\" if {f + \"1\", f + \"2\"} <= s]\n    return \" and \".join(files) or \"none\"\nprint(json.dumps({\"answer\": f\"HTTP/2: {done(tcp)}. HTTP/3: {done(quic)}\"}))\n",
+  "revision_card": {
+    "front": "One lost packet: HTTP/2 versus HTTP/3?",
+    "back": "TCP stalls every stream after the gap; QUIC stalls only the stream that lost data."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek khoya packet aur teen files",
+      "stem": "Server files X, Y aur Z ko ek connection ki alag-alag stream par, chhah packets me is order me bhejta hai:\n\nX1, Y1, Z1, X2, Y2, Z2\n\nHar file ke bas yahi do hisse hain. Sirf Y1 wala packet kho jaata hai; baaki pahunch jaate hain. Headers pehle hi mil chuke the aur header compression se koi intezaar nahi hota.\n\nY1 dobara bheje jaane se pehle browser HTTP/2 (TCP par) aur HTTP/3 (QUIC par) me kaunsi files poori le sakta hai?",
+      "options": [
+        "HTTP/2: X aur Z. HTTP/3: X aur Z",
+        "HTTP/2: koi nahi. HTTP/3: koi nahi",
+        "HTTP/2: koi nahi. HTTP/3: X aur Z",
+        "HTTP/2: X. HTTP/3: X aur Z"
+      ],
+      "explanation": "**HTTP/2.** TCP ko bas ek ordered byte stream dikhti hai, HTTP/2 streams ka use kuch pata nahi. Woh browser ko pehle gap tak ke hi bytes deta hai. X1 khoye hue Y1 se pehle hai, isliye sirf X1 milta hai. Z1, X2, Y2 aur Z2 buffer me rukte hain. Koi file poori nahi.\n\n**HTTP/3.** QUIC har stream ke andar bytes ka order alag rakhta hai. Gap Y ki stream me hai, isliye sirf Y rukti hai. X (X1, X2) aur Z (Z1, Z2) poori ho jaati hain.\n\n\"HTTP/2: X aur Z. HTTP/3: X aur Z\" bhool jaata hai ki multiplexing sirf HTTP level ka intezaar hataati hai. \"HTTP/2: koi nahi. HTTP/3: koi nahi\" QUIC ko TCP jaisa maanta hai. \"HTTP/2: X. HTTP/3: X aur Z\" yeh chhod deta hai ki X2 gap ke baad bheja gaya tha, isliye TCP use bhi rokta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki HTTP/2 streams TCP ka in-order intezaar bhi hata dete hain"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki QUIC bhi TCP ki tarah saari streams rokta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki X ka kuch nahi khoya to X2 bhi mil jaayega"
+        }
+      ],
+      "revision_card": {
+        "front": "Ek packet khoya: HTTP/2 aur HTTP/3 me farak?",
+        "back": "TCP gap ke baad sab streams rokta hai; QUIC sirf us stream ko jiska data khoya."
+      }
+    }
+  }
+}

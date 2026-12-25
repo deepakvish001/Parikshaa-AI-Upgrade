@@ -1,0 +1,756 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "two-trains-first-meeting-on-tree",
+  "version": 1,
+  "title": "Do the two trains ever meet?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "trees",
+      "graphs",
+      "implementation"
+    ],
+    "patterns": [
+      "lowest-common-ancestor",
+      "heavy-light-decomposition",
+      "path-intersection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of two trains on a branching line, with our own numbers and tests; intersecting two tree paths with lowest common ancestors is a classic idea, here with the trains' timing.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Contest craft",
+      "position": 404
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. Each of the next `n - 1` lines has a track `u v`. Each of the next `q` lines has four stations `a b c d`.",
+  "output_format": "Print `q` lines, one integer each.",
+  "constraints": "- `1 ≤ n ≤ 30000`, `1 ≤ q ≤ 15000`\n- `1 ≤ u, v, a, b, c, d ≤ n`\n- the tracks form a tree",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 15000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the trains never meet, the line for that question is -1.",
+    "ties": "Only the first meeting counts. A train with a = b is on the line at minute 0 only."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-routes-cross-so-they-meet.py"
+      },
+      "expect": "WA",
+      "why": "Answers with a meeting whenever the two routes share a station, without looking at the times."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-head-on-without-overlap.py"
+      },
+      "expect": "WA",
+      "why": "For opposite directions it does not check that the two trains are on the shared part at overlapping times."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-at-stations.cpp"
+      },
+      "expect": "WA",
+      "why": "Only counts meetings at stations, so trains that pass each other in the middle of a track are missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-same-way-always-meets.cpp"
+      },
+      "expect": "WA",
+      "why": "Says that two trains running the same way meet at the first shared station, whatever their arrival times there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-both-routes.py"
+      },
+      "expect": "TLE",
+      "why": "Walks both routes for every question, which is hundreds of millions of steps on a long line."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 4\n1 2\n2 3\n3 4\n2 5\n1 4 4 1\n1 4 5 4\n1 2 3 4\n3 3 3 1\n",
+          "expected": "3\n2\n-1\n0\n",
+          "explanation": "In question 1 the trains are head on over 3 tracks and pass at minute 1.5. In question 2 both reach station 2 at minute 1. In question 3 the routes share nothing. In question 4 both start at station 3."
+        },
+        {
+          "input": "6 2\n1 2\n2 3\n3 4\n4 5\n5 6\n1 6 2 6\n1 2 6 1\n",
+          "expected": "-1\n-1\n",
+          "explanation": "In the first question train B is always one station ahead. In the second, train A has left the line before B comes near."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1 1 1 1\n",
+          "note": "one station"
+        },
+        {
+          "input": "2 2\n1 2\n1 2 2 1\n1 1 2 2\n",
+          "note": "two stations, head on"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 2\n2 3\n2 2 1 3\n1 1 1 3\n3 3 1 3\n",
+          "note": "a train that does not move is found on the other route"
+        },
+        {
+          "input": "5 2\n1 2\n1 3\n1 4\n1 5\n2 3 4 5\n2 3 4 1\n",
+          "note": "one shared station only"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 2\n1 2\n2 3\n3 4\n4 5\n5 6\n6 7\n1 3 7 2\n1 7 3 2\n",
+          "note": "head on but at different times"
+        },
+        {
+          "input": "6 2\n1 2\n3 2\n2 4\n4 5\n6 4\n1 5 3 6\n1 6 3 5\n",
+          "note": "same way, entering together from two branches"
+        },
+        {
+          "input": "5 2\n1 2\n2 3\n3 4\n4 5\n1 2 3 1\n1 3 5 3\n",
+          "note": "head on meeting exactly at the end of the shared part"
+        },
+        {
+          "input": "6 2\n1 2\n2 3\n3 4\n3 5\n5 6\n1 4 6 5\n1 4 6 2\n",
+          "note": "routes touch at a branch point at different minutes"
+        },
+        {
+          "input": "4 3\n1 2\n1 3\n1 4\n1 2 1 3\n2 3 2 4\n2 3 4 2\n",
+          "note": "same start, different ways"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n1 2\n2 3\n3 4\n1 2 3 4\n2 1 3 4\n1 2 4 3\n",
+          "note": "nobody meets"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          8,
+          "random",
+          "any"
+        ],
+        [
+          2,
+          3,
+          12,
+          "path",
+          "any"
+        ],
+        [
+          3,
+          4,
+          15,
+          "star",
+          "any"
+        ],
+        [
+          4,
+          5,
+          20,
+          "random",
+          "swap"
+        ],
+        [
+          5,
+          6,
+          20,
+          "path",
+          "swap"
+        ],
+        [
+          6,
+          7,
+          25,
+          "binary",
+          "any"
+        ],
+        [
+          7,
+          8,
+          25,
+          "deep",
+          "any"
+        ],
+        [
+          8,
+          6,
+          20,
+          "random",
+          "edge"
+        ],
+        [
+          9,
+          7,
+          25,
+          "path",
+          "any"
+        ],
+        [
+          10,
+          9,
+          30,
+          "random",
+          "any"
+        ],
+        [
+          11,
+          10,
+          30,
+          "deep",
+          "swap"
+        ],
+        [
+          12,
+          8,
+          30,
+          "binary",
+          "long"
+        ],
+        [
+          13,
+          5,
+          20,
+          "path",
+          "edge"
+        ],
+        [
+          14,
+          12,
+          30,
+          "random",
+          "long"
+        ],
+        [
+          15,
+          9,
+          30,
+          "path",
+          "long"
+        ],
+        [
+          16,
+          4,
+          20,
+          "path",
+          "any"
+        ],
+        [
+          17,
+          7,
+          20,
+          "star",
+          "swap"
+        ],
+        [
+          18,
+          10,
+          30,
+          "deep",
+          "edge"
+        ],
+        [
+          19,
+          11,
+          30,
+          "random",
+          "swap"
+        ],
+        [
+          20,
+          13,
+          40,
+          "binary",
+          "swap"
+        ],
+        [
+          21,
+          6,
+          30,
+          "path",
+          "long"
+        ],
+        [
+          22,
+          3,
+          15,
+          "path",
+          "swap"
+        ],
+        [
+          23,
+          8,
+          30,
+          "deep",
+          "long"
+        ],
+        [
+          24,
+          12,
+          40,
+          "path",
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          15000,
+          "random",
+          "any"
+        ],
+        [
+          42,
+          30000,
+          15000,
+          "path",
+          "any"
+        ],
+        [
+          43,
+          30000,
+          15000,
+          "deep",
+          "swap"
+        ],
+        [
+          44,
+          30000,
+          15000,
+          "binary",
+          "long"
+        ],
+        [
+          45,
+          30000,
+          15000,
+          "star",
+          "any"
+        ],
+        [
+          46,
+          30000,
+          15000,
+          "path",
+          "long"
+        ],
+        [
+          47,
+          30000,
+          15000,
+          "random",
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          30000,
+          15000,
+          "path",
+          "long"
+        ],
+        [
+          52,
+          30000,
+          15000,
+          "path",
+          "swap"
+        ],
+        [
+          53,
+          30000,
+          15000,
+          "path",
+          "long"
+        ],
+        [
+          54,
+          30000,
+          15000,
+          "deep",
+          "long"
+        ],
+        [
+          55,
+          30000,
+          15000,
+          "binary",
+          "any"
+        ],
+        [
+          56,
+          30000,
+          15000,
+          "deep",
+          "any"
+        ],
+        [
+          57,
+          30000,
+          15000,
+          "path",
+          "edge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A meeting can only happen on stations that both routes use. What does that shared part of a tree look like?",
+    "It is one path. Its ends are the stations on route a–b closest to c and to d. Then only the arrival times at the two ends matter.",
+    "If both cross it in the same direction, they meet only when they enter together. In opposite directions, check that their times on it overlap; the meeting is at (p + q) / 2."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per question",
+      "space": "O(n)",
+      "summary": "Write down both routes and compare the two trains' positions at every half minute."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q log n)",
+      "space": "O(n)",
+      "summary": "Find the two ends of the shared path with lowest common ancestors, then compare the times at which the trains reach them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "two-trains-first-meeting-on-tr-run",
+      "kind": "dry-run",
+      "alt": "The first sample. A head-on pair meets in the middle of a track, another pair meets at a station, and two miss each other.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "x",
+          "y",
+          "p",
+          "q",
+          "r",
+          "answer",
+          "answers"
+        ],
+        "steps": {
+          "way": {
+            "caption": "Shared part from {x} to {y}. A reaches {x} at minute {p} and {y} at {r}; B reaches {x} at {q}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'p'"
+            }
+          },
+          "save": {
+            "caption": "Twice the meeting minute of this question: {answer}.",
+            "focus": {
+              "layer": "answers",
+              "at": "len(answers) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "The answers are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "answers to the questions so far",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "y",
+              "p",
+              "q",
+              "answer"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Two walkers go along two tree paths at the same speed. When do they first meet?",
+    "back": "Shared path ends x, y = projections of c and d on a–b (deepest of three LCAs). Same direction: meet iff equal times at x. Opposite: 0 ≤ p - q ≤ 2L, twice the time is p + q."
+  },
+  "related": [
+    "shared-trench-from-any-substation",
+    "longest-test-route-one-old-cable",
+    "equal-sum-one-swap"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya dono trains kabhi milengi?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Agli `n - 1` lines me har ek me track `u v`. Agli `q` lines me har ek me chaar stations `a b c d`.",
+      "output_format": "`q` lines print karo, har ek me ek integer.",
+      "constraints": "- `1 ≤ n ≤ 30000`, `1 ≤ q ≤ 15000`\n- `1 ≤ u, v, a, b, c, d ≤ n`\n- tracks ek tree banate hain",
+      "statement_rules": {
+        "output_when_empty": "Agar trains kabhi nahi milti, to us sawaal ki line -1 hai.",
+        "ties": "Sirf pehli mulaqat ginti hai. a = b wali train sirf minute 0 par line par hoti hai."
+      },
+      "hints": [
+        "Mulaqat sirf un stations par ho sakti hai jo dono raaston me hain. Tree me wo saanjha hissa kaisa dikhta hai?",
+        "Wo ek path hai. Uske sire raaste a–b ke wo stations hain jo c aur d ke sabse paas hain. Phir sirf dono siron par pahunchne ke time maayne rakhte hain.",
+        "Dono ek hi disha me chalein to tabhi milengi jab saath ghusein. Ulti disha me check karo ki uspar unke time overlap karte hain; mulaqat (p + q) / 2 par hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono raaste likh lo aur har aadhe minute par dono trains ki jagah milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Lowest common ancestor se saanjhe path ke do sire nikalo, phir un par trains ke pahunchne ke time milao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sawaal 1 me trains 3 tracks par aamne-saamne hain aur minute 1.5 par paar hoti hain. Sawaal 2 me dono minute 1 par station 2 pahunchti hain. Sawaal 3 me raaste saanjhe nahi. Sawaal 4 me dono station 3 se shuru hain."
+            },
+            {
+              "explanation": "Pehle sawaal me train B hamesha ek station aage hai. Doosre me B ke paas aane se pehle A line se hat chuki hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "two-trains-first-meeting-on-tr-run",
+          "alt": "Pehla sample. Ek aamne-saamne jodi track ke beech milti hai, ek station par, aur do chook jaati hain.",
+          "data": {
+            "steps": {
+              "way": {
+                "caption": "Saanjha hissa {x} se {y}. A, {x} par minute {p} aur {y} par {r} ko; B, {x} par {q} ko."
+              },
+              "save": {
+                "caption": "Is sawaal ki mulaqat ke minute ka double: {answer}."
+              }
+            },
+            "end": {
+              "caption": "Jawab {join($out)} hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Do log do tree paths par ek hi speed se chalte hain. Pehli baar kab milenge?",
+        "back": "Saanjhe path ke sire x, y = c aur d ka a–b par projection (teen LCA me sabse gehra). Same disha: x par time barabar ho. Ulti: 0 ≤ p - q ≤ 2L, double time p + q."
+      }
+    }
+  }
+}

@@ -1,0 +1,189 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-school-consistent-students",
+  "version": 1,
+  "title": "School results: who is consistent?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "grouping"
+    ],
+    "patterns": [
+      "having-min-count"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Counting and grouping",
+      "position": 108
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A class teacher wants to praise **consistent** students: those who did well every time they wrote a test, not just on average.\n\n**Table** `results` (one row per student per test)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `result_id` | INTEGER, primary key | |\n| `roll_no` | INTEGER, not null | Identifies the student |\n| `student` | TEXT, not null | Name; two students may share a name |\n| `test_name` | TEXT, not null | |\n| `marks` | INTEGER | 0 to 100; **NULL if the student was absent** |\n\nA student is consistent if they **wrote at least 3 tests** and their **lowest** written mark is **60 or more**. An absent test is not written: it does not count, and it is not a zero.\n\n**Task:** return `roll_no`, `student`, `tests_written` and `lowest_mark` for every consistent student. Sort by `lowest_mark` (highest first), then `roll_no` (smallest first). If nobody qualifies, return no rows.",
+  "schema_sql": "CREATE TABLE results (\n  result_id INTEGER PRIMARY KEY,\n  roll_no INTEGER NOT NULL,\n  student TEXT NOT NULL,\n  test_name TEXT NOT NULL,\n  marks INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO results VALUES (1,1,'Aman','Unit 1',72),(2,1,'Aman','Unit 2',65),(3,1,'Aman','Mid',80),(4,2,'Bharti','Unit 1',95),(5,2,'Bharti','Unit 2',42),(6,2,'Bharti','Mid',90),(7,3,'Chirag','Unit 1',88),(8,3,'Chirag','Unit 2',91);",
+      "expected": "1\tAman\t3\t65\n",
+      "explanation": "Aman wrote 3 tests and never went below 65. Bharti has a 42, however good the others are. Chirag wrote only 2 tests."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "absent",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO results VALUES (1,4,'Divya','Unit 1',70),(2,4,'Divya','Unit 2',NULL),(3,4,'Divya','Mid',75),(4,5,'Eshan','Unit 1',61),(5,5,'Eshan','Unit 2',66),(6,5,'Eshan','Mid',NULL),(7,5,'Eshan','Final',90),(8,6,'Farah','Unit 1',NULL),(9,6,'Farah','Unit 2',NULL),(10,6,'Farah','Mid',NULL);"
+    },
+    {
+      "id": "equal-lowest",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO results VALUES (1,9,'Gopal','Unit 1',70),(2,9,'Gopal','Unit 2',71),(3,9,'Gopal','Mid',72),(4,7,'Hina','Unit 1',99),(5,7,'Hina','Unit 2',70),(6,7,'Hina','Mid',98),(7,8,'Irfan','Unit 1',85),(8,8,'Irfan','Unit 2',86),(9,8,'Irfan','Mid',87);"
+    },
+    {
+      "id": "namesakes",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO results VALUES (1,11,'Neha','Unit 1',80),(2,11,'Neha','Unit 2',82),(3,12,'Neha','Unit 1',77),(4,12,'Neha','Mid',79),(5,13,'Ravi','Unit 1',68),(6,13,'Ravi','Unit 2',69),(7,13,'Ravi','Mid',70),(8,14,'Ravi','Unit 1',91),(9,14,'Ravi','Unit 2',92),(10,14,'Ravi','Mid',93);"
+    },
+    {
+      "id": "nobody",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO results VALUES (1,15,'Sana','Unit 1',59),(2,15,'Sana','Unit 2',90),(3,15,'Sana','Mid',90),(4,16,'Tarun','Unit 1',90),(5,16,'Tarun','Unit 2',90);"
+    },
+    {
+      "id": "exact-limits",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO results VALUES (1,17,'Uma','Unit 1',60),(2,17,'Uma','Unit 2',60),(3,17,'Uma','Mid',60),(4,18,'Vivek','Unit 1',60),(5,18,'Vivek','Unit 2',59),(6,18,'Vivek','Mid',100),(7,19,'Wasim','Unit 1',100),(8,19,'Wasim','Unit 2',0),(9,19,'Wasim','Mid',100),(10,19,'Wasim','Final',100);"
+    },
+    {
+      "id": "one-student",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO results VALUES (1,20,'Yamini','Unit 1',64),(2,20,'Yamini','Unit 2',77),(3,20,'Yamini','Mid',88),(4,20,'Yamini','Final',99),(5,20,'Yamini','Viva',63);"
+    },
+    {
+      "id": "big-class",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 150"
+      }
+    },
+    {
+      "id": "big-school",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-case.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-where-filter.sql"
+      },
+      "why": "WHERE throws away the low marks before grouping, so a student with one bad test and three good ones gets through."
+    },
+    {
+      "src": {
+        "$file": "wrong-count-star.sql"
+      },
+      "why": "COUNT(*) counts absent rows as written tests."
+    },
+    {
+      "src": {
+        "$file": "wrong-group-by-name.sql"
+      },
+      "why": "Grouping by name merges two different students who share a name."
+    }
+  ],
+  "starter": "-- roll_no, student, tests_written, lowest_mark\n-- Highest lowest_mark first, then roll_no.\nSELECT roll_no, student, 1 AS tests_written, marks AS lowest_mark\nFROM results;",
+  "hints": [
+    "One row per student means grouping. Which column really identifies a student?",
+    "Both rules are about a whole group, so they belong in `HAVING`, not `WHERE`.",
+    "Group by `roll_no` and `student`, then keep groups where `COUNT(marks)` is at least 3 and `MIN(marks)` is at least 60."
+  ],
+  "approaches": [
+    {
+      "name": "HAVING with COUNT and MIN",
+      "summary": "Group per roll number and test both rules on the group."
+    },
+    {
+      "name": "Count the bad marks",
+      "summary": "Drop absent rows, then require zero marks below 60 using SUM over a CASE."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "School results: kaun lagataar achha hai?",
+      "stem": "Class teacher **lagataar achhe** students ki taarif karna chahti hain: jinhone har likhe hue test me achha kiya, sirf average me nahi.\n\n**Table** `results` (har student ke har test ki ek row)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `result_id` | INTEGER, primary key | |\n| `roll_no` | INTEGER, not null | Student ki pehchaan |\n| `student` | TEXT, not null | Naam; do students ka naam same ho sakta hai |\n| `test_name` | TEXT, not null | |\n| `marks` | INTEGER | 0 se 100; **student absent tha to NULL** |\n\nStudent consistent tab hai jab usne **kam se kam 3 test likhe** hon aur uska **sabse kam** likha hua mark **60 ya zyada** ho. Absent wala test likha hua nahi hai: wo ginti me nahi aata, aur zero bhi nahi hai.\n\n**Kaam:** har consistent student ka `roll_no`, `student`, `tests_written` aur `lowest_mark` lautao. `lowest_mark` se (bada pehle), phir `roll_no` se (chhota pehle) sort karo. Koi qualify na kare to koi row nahi.",
+      "hints": [
+        "Har student ki ek row matlab grouping. Student ko asal me kaun sa column pehchanta hai?",
+        "Dono rules poore group ke baare me hain, isliye wo `HAVING` me aayenge, `WHERE` me nahi.",
+        "`roll_no` aur `student` se group karo, phir wo groups rakho jinme `COUNT(marks)` kam se kam 3 ho aur `MIN(marks)` kam se kam 60."
+      ],
+      "approaches": [
+        {
+          "name": "HAVING with COUNT and MIN",
+          "summary": "Har roll number ka group banao aur dono rules group par lagao."
+        },
+        {
+          "name": "Count the bad marks",
+          "summary": "Absent rows hatao, phir CASE par SUM se 60 se kam wale marks ki ginti zero maango."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

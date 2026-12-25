@@ -1,0 +1,515 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-hospital-bed-state-table",
+  "version": 1,
+  "title": "The hospital bed register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "enums",
+      "state-machine"
+    ],
+    "patterns": [
+      "constant-specific-methods",
+      "enum-fields",
+      "running-total"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a state machine written as an enum.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Value objects and errors",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Each of the next `q` lines is `e bed c` (event `c` on a bed), `h bed k` (`k` hours pass for that bed), `s bed` (show the bed) or `t` (summary).",
+  "output_format": "For every `s` print the state and the bill of the bed. For every `t` print the total bill and the number of occupied beds.",
+  "constraints": "- `1 ≤ n ≤ 60000`\n- `1 ≤ q ≤ 60000`\n- `1 ≤ bed ≤ n`, `1 ≤ k ≤ 100000`\n- `c` is one of `b`, `a`, `x`, `d`, `c`\n- There is at least one `s` or `t`.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one line to print."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-bill.java"
+      },
+      "expect": "WA",
+      "why": "The charge times the hours is added up in int variables, which overflow."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-cancel-after-arrival.java"
+      },
+      "expect": "WA",
+      "why": "Lets a patient who has arrived be cancelled, so the bed becomes free without cleaning."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-recount-every-summary.java"
+      },
+      "expect": "TLE",
+      "why": "Walks all beds for every summary."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 6\ne 1 b\nh 1 2\ne 1 d\ne 1 a\nh 1 1\ns 1\n",
+          "expected": "OCCUPIED 180\n",
+          "explanation": "The booked bed costs 60 for two hours. `d` is not allowed while booked. After `a` one hour costs 120."
+        },
+        {
+          "input": "3 6\ne 2 a\nh 2 3\nh 3 5\nt\ne 2 d\nt\n",
+          "expected": "360 1\n360 0\n",
+          "explanation": "Bed 2 pays 360, the free bed 3 pays nothing. After the discharge no bed is occupied."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nt\n",
+          "note": "one summary"
+        },
+        {
+          "input": "1 1\ns 1\n",
+          "note": "one bed shown"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "60000 3\ne 60000 a\nh 60000 100000\ns 60000\n",
+          "note": "the last bed"
+        },
+        {
+          "input": "1 4\ne 1 a\nh 1 100000\nh 1 100000\nt\n",
+          "note": "a bill past int"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 9\ne 1 b\ne 1 a\nh 1 1\ne 1 d\nh 1 4\ns 1\ne 1 c\nh 1 9\ns 1\n",
+          "note": "a full round with cleaning charge"
+        },
+        {
+          "input": "1 9\ne 1 x\ne 1 d\ne 1 c\ns 1\ne 1 b\ne 1 b\ne 1 c\ne 1 d\ns 1\n",
+          "note": "refused events in each state"
+        },
+        {
+          "input": "2 6\ne 1 b\ne 1 x\ns 1\ne 2 a\ne 2 x\ns 2\n",
+          "note": "cancel only before arrival"
+        },
+        {
+          "input": "1 4\ne 1 a\ne 1 a\nt\ns 1\n",
+          "note": "arriving twice counts once"
+        },
+        {
+          "input": "1 5\ne 1 a\ne 1 d\ne 1 b\ne 1 a\ns 1\n",
+          "note": "booking while cleaning is refused"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\nh 1 100000\nh 2 100000\nt\ns 3\n",
+          "note": "everything stays zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          10,
+          "one"
+        ],
+        [
+          2,
+          1,
+          20,
+          "one"
+        ],
+        [
+          3,
+          2,
+          15,
+          "mix"
+        ],
+        [
+          4,
+          2,
+          25,
+          "mix"
+        ],
+        [
+          5,
+          3,
+          30,
+          "mix"
+        ],
+        [
+          6,
+          3,
+          40,
+          "mix"
+        ],
+        [
+          7,
+          4,
+          30,
+          "mix"
+        ],
+        [
+          8,
+          1,
+          40,
+          "one"
+        ],
+        [
+          9,
+          5,
+          50,
+          "mix"
+        ],
+        [
+          10,
+          2,
+          40,
+          "one"
+        ],
+        [
+          11,
+          6,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          3,
+          25,
+          "mix"
+        ],
+        [
+          13,
+          2,
+          60,
+          "mix"
+        ],
+        [
+          14,
+          4,
+          60,
+          "mix"
+        ],
+        [
+          15,
+          1,
+          30,
+          "huge"
+        ],
+        [
+          16,
+          1,
+          50,
+          "huge"
+        ],
+        [
+          17,
+          5,
+          20,
+          "mix"
+        ],
+        [
+          18,
+          8,
+          60,
+          "mix"
+        ],
+        [
+          19,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          20,
+          3,
+          50,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100,
+          40000,
+          "mix",
+          "nobrute"
+        ],
+        [
+          32,
+          60000,
+          40000,
+          "mix",
+          "nobrute"
+        ],
+        [
+          33,
+          1000,
+          30000,
+          "huge",
+          "nobrute"
+        ],
+        [
+          34,
+          10,
+          50000,
+          "mix",
+          "nobrute"
+        ],
+        [
+          35,
+          5,
+          40000,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          60000,
+          60000,
+          "poll",
+          "nobrute"
+        ],
+        [
+          42,
+          60000,
+          60000,
+          "poll",
+          "nobrute"
+        ],
+        [
+          43,
+          60000,
+          59000,
+          "poll",
+          "nobrute"
+        ],
+        [
+          44,
+          60000,
+          58000,
+          "poll",
+          "nobrute"
+        ],
+        [
+          45,
+          1,
+          50000,
+          "huge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each state itself can know its charge and what every event does to it.",
+    "Give the enum a field for the charge, and let each constant override `next`.",
+    "In `Ward`, keep the total bill and the occupied count up to date at every change, so that `t` adds nothing up."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Change one bed at a time and, for each summary, walk all beds to add the bills and count the occupied ones."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "summary": "Each constant answers the event itself, and two running numbers answer the summary at once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How can each enum constant carry its own data and behaviour?",
+    "back": "A field set by the enum's constructor holds the data; an abstract method that every constant overrides holds the behaviour."
+  },
+  "related": [
+    "java-two-barn-crop-ledger",
+    "java-pharmacy-order-record-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hospital ka bed register",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Agli `q` lines mein se har ek `e bed c` (bed par event `c`), `h bed k` (us bed ke liye `k` ghante), `s bed` (bed dikhao) ya `t` (summary) hai.",
+      "output_format": "Har `s` ke liye bed ki state aur bill print karo. Har `t` ke liye total bill aur occupied beds ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 60000`\n- `1 ≤ q ≤ 60000`\n- `1 ≤ bed ≤ n`, `1 ≤ k ≤ 100000`\n- `c` `b`, `a`, `x`, `d`, `c` mein se ek hai\n- Kam se kam ek `s` ya `t` hai.",
+      "statement_rules": {
+        "output_when_empty": "Print karne ko kam se kam ek line hai."
+      },
+      "hints": [
+        "Har state khud jaan sakti hai ki uska charge kya hai aur har event uske saath kya karta hai.",
+        "Enum ko charge ka field do, aur har constant `next` override kare.",
+        "`Ward` mein har badlav par total bill aur occupied count update karo, taaki `t` ko kuch jodna na pade."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek baar mein ek bed badlo aur har summary ke liye sab beds par chal kar bill jodo aur occupied gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har constant event ka jawab khud deta hai, aur do running numbers summary turant bata dete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Booked bed do ghante ke 60 leta hai. Booked mein `d` allowed nahi. `a` ke baad ek ghanta 120 ka."
+            },
+            {
+              "explanation": "Bed 2 ka 360, free bed 3 ka kuch nahi. Discharge ke baad koi bed occupied nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har enum constant apna data aur behaviour kaise rakhta hai?",
+        "back": "Data constructor se set hone wale field mein; behaviour abstract method mein jise har constant override karta hai."
+      }
+    }
+  }
+}

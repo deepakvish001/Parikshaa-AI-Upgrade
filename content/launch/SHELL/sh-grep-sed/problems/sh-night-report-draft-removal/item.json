@@ -1,0 +1,459 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-night-report-draft-removal",
+  "version": 1,
+  "title": "Cleaning the night report",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "sed"
+    ],
+    "patterns": [
+      "line-ranges",
+      "deleting-lines"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of deleting line ranges by number and by pattern.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "grep, sed and awk",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `a` and `b`. The report follows. The program around your function reads the first line and passes the two numbers to it.",
+  "output_format": "The surviving lines. If none survives, print nothing.",
+  "constraints": "- `1 ≤ a ≤ b ≤ 100000`\n- `1 ≤ lines of the report ≤ 4000`\n- Each line has 1 to 80 printable characters, with no space at its start or end.",
+  "constraints_structured": [
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When every line is removed, print nothing."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-two-seds-in-a-pipe.sh"
+      },
+      "expect": "WA",
+      "why": "The second sed counts the lines again after the draft blocks are gone, so a to b means other lines."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-no-anchors.sh"
+      },
+      "expect": "WA",
+      "why": "A line that only mentions the marker words starts or ends a block."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-only-the-markers.sh"
+      },
+      "expect": "WA",
+      "why": "Deleting the two marker lines leaves the draft text between them in the report."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1 1\nNIGHT REPORT\nbed 3 stable\nBEGIN DRAFT\nmaybe fever\nEND DRAFT\nbed 4 asleep\n",
+          "expected": "bed 3 stable\nbed 4 asleep\n",
+          "explanation": "Line 1 goes because of the numbers. Lines 3 to 5 are one draft block."
+        },
+        {
+          "input": "5 6\nBEGIN DRAFT\nold note\nEND DRAFT\npulse 80\npulse 82\nwater given\ndose given\n",
+          "expected": "pulse 80\ndose given\n",
+          "explanation": "Lines 1 to 3 are a block. Lines 5 and 6 are counted in the report as it came in."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nhello\n",
+          "note": "one line, removed"
+        },
+        {
+          "input": "2 2\nhello\n",
+          "note": "one line, kept"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "100000 100000\nfirst\nsecond\n",
+          "note": "largest a and b"
+        },
+        {
+          "input": "1 100000\none\ntwo\nthree\n",
+          "note": "the whole range"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9 9\nkeep\nBEGIN DRAFT\ngone\ngone too\n",
+          "note": "block with no end"
+        },
+        {
+          "input": "5 5\nEND DRAFT\nkeep\nEND DRAFT\n",
+          "note": "end without a begin stays"
+        },
+        {
+          "input": "9 9\nplease BEGIN DRAFT now\nkeep me\nBEGIN DRAFT\nsay END DRAFT here\nhidden\nEND DRAFT\nshown\n",
+          "note": "marker words inside a sentence"
+        },
+        {
+          "input": "8 8\nBEGIN DRAFT\nx\nEND DRAFT\na\nBEGIN DRAFT\ny\nEND DRAFT\nb\nc\n",
+          "note": "two blocks and numbers after them"
+        },
+        {
+          "input": "2 2\nk\nBEGIN DRAFT\nsecret\nEND DRAFT\nm\n",
+          "note": "number range cuts the begin of a block"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\nBEGIN DRAFT\nq\nEND DRAFT\n",
+          "note": "everything removed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          129,
+          "mix",
+          1
+        ],
+        [
+          130,
+          "mix",
+          2
+        ],
+        [
+          131,
+          "mix",
+          3
+        ],
+        [
+          132,
+          "mix",
+          4
+        ],
+        [
+          133,
+          "mix",
+          5
+        ],
+        [
+          134,
+          "mix",
+          6
+        ],
+        [
+          135,
+          "mix",
+          7
+        ],
+        [
+          136,
+          "mix",
+          8
+        ],
+        [
+          137,
+          "marks",
+          4
+        ],
+        [
+          138,
+          "marks",
+          6
+        ],
+        [
+          139,
+          "marks",
+          8
+        ],
+        [
+          140,
+          "marks",
+          10
+        ],
+        [
+          141,
+          "late",
+          6
+        ],
+        [
+          142,
+          "late",
+          8
+        ],
+        [
+          143,
+          "late",
+          10
+        ],
+        [
+          144,
+          "late",
+          12
+        ],
+        [
+          145,
+          "plain",
+          3
+        ],
+        [
+          146,
+          "plain",
+          7
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          147,
+          "mix",
+          1500
+        ],
+        [
+          148,
+          "mix",
+          2500
+        ],
+        [
+          149,
+          "marks",
+          2000
+        ],
+        [
+          150,
+          "late",
+          2000
+        ],
+        [
+          151,
+          "plain",
+          3000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          152,
+          "late",
+          4000
+        ],
+        [
+          153,
+          "late",
+          3000
+        ],
+        [
+          154,
+          "marks",
+          4000
+        ],
+        [
+          155,
+          "mix",
+          4000
+        ],
+        [
+          156,
+          "plain",
+          4000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`sed` has a command that drops a line, and it can be given a range of lines.",
+    "A range can be two numbers, like `2,5d`, or two patterns, like `/x/,/y/d`.",
+    "Give both ranges to one `sed` with two `-e` parts, so that the numbers still count the lines as they came in."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total length)",
+      "space": "O(1)",
+      "summary": "Read the report in a loop with a line counter and an inside-draft flag, and print a line only when both allow it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length)",
+      "space": "O(1)",
+      "summary": "One `sed` with a numeric range and an anchored pattern range deletes both kinds; line numbers always mean input lines."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does `sed` delete a range of lines?",
+    "back": "`sed '3,5d'` by number, `sed '/^x$/,/^y$/d'` by pattern. In one `sed`, numbers always count input lines."
+  },
+  "related": [
+    "sh-discharge-register-name-date-swap",
+    "sh-pharmacy-slip-tidy-up"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Night report ki safai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `a` aur `b` hain. Uske baad report hai. Function ke aas paas ka program pehli line padhkar dono numbers use deta hai.",
+      "output_format": "Bachi hui lines. Agar koi na bache to kuch print mat karo.",
+      "constraints": "- `1 ≤ a ≤ b ≤ 100000`\n- `1 ≤ lines of the report ≤ 4000`\n- Har line mein 1 se 80 printable characters hain, shuru ya end mein space nahi.",
+      "statement_rules": {
+        "output_when_empty": "Jab har line hat jaaye to kuch print mat karo."
+      },
+      "hints": [
+        "`sed` ke paas line hatane ka command hai, aur use lines ki range di ja sakti hai.",
+        "Range do numbers ho sakti hai, jaise `2,5d`, ya do patterns, jaise `/x/,/y/d`.",
+        "Dono ranges ek hi `sed` ko do `-e` se do, taaki numbers lines ko waise hi ginein jaise wo aayi thin."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Report ko loop mein line counter aur inside-draft flag ke saath padho, aur dono allow karein tabhi line print karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek `sed` mein numeric range aur anchored pattern range dono tarah ki lines hatati hain; line numbers hamesha input ki lines hote hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Line 1 numbers ki wajah se jaati hai. Lines 3 se 5 ek draft block hain."
+            },
+            {
+              "explanation": "Lines 1 se 3 block hain. Lines 5 aur 6 report ko jaisi aayi thi waisi ginkar milti hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`sed` lines ki range kaise hatata hai?",
+        "back": "Number se `sed '3,5d'`, pattern se `sed '/^x$/,/^y$/d'`. Ek hi `sed` mein numbers hamesha input ki lines ginte hain."
+      }
+    }
+  }
+}

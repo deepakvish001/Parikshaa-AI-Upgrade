@@ -7,6 +7,7 @@
 #   steps    terraces of equal heights going up and down: many flat layers and ties
 #   spikes   mostly zeros with a few tall pillars: wide pools
 #   lowleft  a short left wall, a tall right wall, a deep pool between: the left wall decides
+#   highleft the mirror of lowleft: a tall left wall that no later pillar reaches, so the right wall decides
 import random
 import sys
 
@@ -43,6 +44,11 @@ def row(n):
         h = [rng.randint(0, max(0, maxh // 20)) for _ in range(n)]
         h[0] = maxh // 2
         h[-1] = maxh
+        return h
+    if mode == "highleft":
+        h = [rng.randint(0, max(0, maxh // 20)) for _ in range(n)]
+        h[-1] = maxh // 2
+        h[0] = maxh
         return h
     return [rng.randint(0, maxh) for _ in range(n)]
 

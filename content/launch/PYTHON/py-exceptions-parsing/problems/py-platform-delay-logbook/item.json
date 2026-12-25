@@ -1,0 +1,456 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-platform-delay-logbook",
+  "version": 1,
+  "title": "The platform delay logbook",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "exceptions",
+      "parsing"
+    ],
+    "patterns": [
+      "log-parsing",
+      "grouping"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own railway story and tests; the classic idea of summarising a log file that has broken lines.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Decorators, contexts and errors",
+      "position": 109
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. The next `n` lines are the log lines; a line can be empty or broken in any way.",
+  "output_format": "The strings of the report, one on each line.",
+  "constraints": "- `1 ≤ n ≤ 3000`\n- `a line has at most 40 characters`\n- `0 ≤ delay ≤ 1000000 in a good line`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When there is no good line, the report has `good 0 bad B` and the reason lines only.",
+    "ties": "Two good lines with the same time are both fine."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-minutes-not-checked.py"
+      },
+      "expect": "WA",
+      "why": "Only the shape of the time is checked, so times like 24:00 or 10:75 are counted as good."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-signed-delay.py"
+      },
+      "expect": "WA",
+      "why": "Uses int to test the delay, so -3 or +4 are accepted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-time-refused.py"
+      },
+      "expect": "WA",
+      "why": "Uses <= for the order check, so two movements in the same minute become an error."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n09:15 12951 ARR 7\n09:15 12002 DEP 0\n09:10 12951 DEP 3\n09:40 12951 DEP 12\n10:00 12002 ARR late\n",
+          "expected": "good 3 bad 2\ndelay 1\norder 1\n12002 1 0 0\n12951 2 19 12\n",
+          "explanation": "Line 3 goes back in time and line 5 has a word for its delay. Train 12951 has two good lines with delays 7 and 12."
+        },
+        {
+          "input": "3\n25:00 12951 ARR 1\n12:00 999 ARR 1\nhello\n",
+          "expected": "good 0 bad 3\nwords 1\ntime 1\ntrain 1\n",
+          "explanation": "Each line fails at a different check, and no train gets a line of its own."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n00:00 00000 ARR 0\n",
+          "note": "one good line"
+        },
+        {
+          "input": "1\nnothing\n",
+          "note": "one broken line"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n23:59 12345 DEP 1000000\n24:00 12345 DEP 1\n23:60 12345 DEP 1\n23:59 12345 ARR 1\n",
+          "note": "last minute of the day and just past the limits"
+        },
+        {
+          "input": "3\n10:00 11111 ARR 5\n10:00 22222 ARR 5\n10:00 11111 DEP 9\n",
+          "note": "equal times"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n10:00 11111 ARR -3\n10:00 11111 ARR +4\n10:00 11111 ARR 2.5\n10:00 11111 ARR 007\n",
+          "note": "signs and decimals in the delay"
+        },
+        {
+          "input": "3\n10:00 11111 ARR 1\n23:00 11111 ARR x\n10:30 11111 ARR 2\n",
+          "note": "a bad line does not move the clock"
+        },
+        {
+          "input": "4\n10:00 11111 ARR 1\n09:00 11111 ARR 1\n09:30 11111 ARR 1\n10:00 11111 ARR 1\n",
+          "note": "a refused order line does not move the clock back"
+        },
+        {
+          "input": "4\n24:00 1 ARR x\n10:00 1 STOP x\n10:00 11111 STOP x\n10:00 11111 ARR x y\n",
+          "note": "two faults in one line"
+        },
+        {
+          "input": "4\n01:00 90000 ARR 1\n02:00 00009 ARR 2\n03:00 10000 DEP 3\n04:00 00009 DEP 1\n",
+          "note": "leading zeros and sorting of trains"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nx\n2x:00 11111 ARR 1\n10:00 abcde ARR 1\n10:00 11111 GO 1\n10:00 11111 ARR x\n10:00 11111 ARR 1\n",
+          "note": "every reason once"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          8,
+          "mix"
+        ],
+        [
+          4,
+          8,
+          "order"
+        ],
+        [
+          5,
+          8,
+          "good"
+        ],
+        [
+          6,
+          9,
+          "same"
+        ],
+        [
+          7,
+          10,
+          "mix"
+        ],
+        [
+          8,
+          10,
+          "order"
+        ],
+        [
+          9,
+          12,
+          "mix"
+        ],
+        [
+          10,
+          12,
+          "many"
+        ],
+        [
+          11,
+          5,
+          "big"
+        ],
+        [
+          12,
+          9,
+          "mix"
+        ],
+        [
+          13,
+          11,
+          "order"
+        ],
+        [
+          14,
+          7,
+          "mix"
+        ],
+        [
+          15,
+          12,
+          "mix"
+        ],
+        [
+          16,
+          10,
+          "good"
+        ],
+        [
+          17,
+          12,
+          "order"
+        ],
+        [
+          18,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3000,
+          "mix"
+        ],
+        [
+          22,
+          3000,
+          "good"
+        ],
+        [
+          23,
+          3000,
+          "order"
+        ],
+        [
+          24,
+          3000,
+          "many"
+        ],
+        [
+          25,
+          2999,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          3000,
+          "big"
+        ],
+        [
+          32,
+          3000,
+          "same"
+        ],
+        [
+          33,
+          3000,
+          "many"
+        ],
+        [
+          34,
+          3000,
+          "mix"
+        ],
+        [
+          35,
+          3000,
+          "order"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Turn one line into its parts, or into a reason; then count.",
+    "A function that raises `ValueError(\"time\")` and so on keeps the checks in order.",
+    "Remember the time of the last good line, and keep a small list per train in a dict."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * t)",
+      "space": "O(n)",
+      "summary": "Keep all good lines in a list and go through the whole list again for every train."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Parse each line in one pass, count reasons in a dict and keep count, total and worst per train in another."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you summarise a log with broken lines?",
+    "back": "Parse each line into values or a named error, then count errors and update totals only for good lines."
+  },
+  "related": [
+    "py-fair-stall-register",
+    "py-festival-godown-importer"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Platform delay ki logbook",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Agli `n` lines log lines hain; line khaali ya kisi bhi tarah tooti ho sakti hai.",
+      "output_format": "Report ki strings, har ek alag line par.",
+      "constraints": "- `1 ≤ n ≤ 3000`\n- `a line has at most 40 characters`\n- `0 ≤ delay ≤ 1000000 in a good line`",
+      "statement_rules": {
+        "output_when_empty": "Koi good line na ho to report mein sirf `good 0 bad B` aur reason lines hoti hain.",
+        "ties": "Same time wali do good lines dono theek hain."
+      },
+      "hints": [
+        "Ek line ko uske hisson mein ya ek reason mein badlo; phir gino.",
+        "`ValueError(\"time\")` jaisa raise karne wala function checks ko order mein rakhta hai.",
+        "Aakhri good line ka time yaad rakho, aur dict mein har train ki chhoti list rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saari good lines list mein rakho aur har train ke liye poori list dobara dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har line ek hi pass mein parse karo, reasons dict mein gino aur doosre dict mein har train ka count, total aur worst rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Line 3 time mein peechhe jaati hai aur line 5 mein delay ki jagah word hai. Train 12951 ki do good lines hain, delays 7 aur 12."
+            },
+            {
+              "explanation": "Har line alag check par fail hoti hai, aur kisi train ki line nahi banti."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Tooti lines wale log ka summary kaise banate ho?",
+        "back": "Har line ko values ya naam wale error mein badlo, phir errors gino aur totals sirf good lines se badlo."
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-helpdesk-split-lost-dependency",
+  "version": 1,
+  "title": "The rule the helpdesk split lost",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-dbms",
+  "topic": "normalization",
+  "tags": {
+    "topics": [
+      "normalization"
+    ],
+    "patterns": [
+      "dependency-preservation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A helpdesk relation `Case(ticket, agent, priority, desk, floor)` has `ticket → agent`, `ticket → priority`, `agent → desk` and `desk → floor`. It is split into `(ticket, agent, priority)`, `(agent, desk)` and `(agent, floor)`. Which dependency is **not preserved**?",
+  "options": [
+    "agent → desk",
+    "ticket → priority",
+    "desk → floor",
+    "ticket → agent"
+  ],
+  "correct": 2,
+  "explanation": "A dependency is preserved if it can be checked from the dependencies that hold inside the parts.\n\n- `ticket → agent` and `ticket → priority` sit inside `(ticket, agent, priority)`.\n- `agent → desk` sits inside `(agent, desk)`.\n- `(agent, floor)` keeps `agent → floor`, which follows from `agent → desk → floor`.\n- `desk → floor`: no part has both `desk` and `floor`. From `desk` alone, `(agent, desk)` gives nothing more, because `desk → agent` does not hold. So `floor` is never reached.\n\nThe split is still lossless, but two agents at one desk could now be given different floors. Using `(desk, floor)` instead fixes it.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "did not see that (agent, desk) holds it directly"
+    },
+    {
+      "option": 1,
+      "mistake": "thought splitting ticket data from desk data hurts it"
+    },
+    {
+      "option": 3,
+      "mistake": "thought a column used in three tables loses its dependency"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nfrom itertools import combinations\ndef clo(x, F):\n    x = set(x)\n    while True:\n        n = set(x)\n        for l, r in F:\n            if set(l) <= n: n |= set(r)\n        if n == x: return x\n        x = n\ndef subs(a):\n    a = sorted(a)\n    return [set(c) for k in range(len(a) + 1) for c in combinations(a, k)]\ndef lossless(R, F, D):\n    t = [{a: (a if a in d else a + str(i)) for a in R} for i, d in enumerate(D)]\n    again = True\n    while again:\n        again = False\n        for l, r in F:\n            for x in t:\n                for y in t:\n                    if all(x[a] == y[a] for a in l):\n                        for a in r:\n                            if x[a] != y[a]:\n                                old, new = sorted([x[a], y[a]], key=lambda v: (len(v), v), reverse=True)\n                                for z in t:\n                                    if z[a] == old: z[a] = new\n                                again = True\n    return any(all(z[a] == a for a in R) for z in t)\ndef keeps(F, D, l, r):\n    z = set(l)\n    while True:\n        n = set(z)\n        for d in D: n |= clo(n & set(d), F) & set(d)\n        if n == z: return set(r) <= z\n        z = n\nF = [([\"t\"], [\"a\"]), ([\"t\"], [\"p\"]), ([\"a\"], [\"d\"]), ([\"d\"], [\"f\"])]\nD = [\"tap\", \"ad\", \"af\"]\nnames = {\"desk → floor\": (\"d\", \"f\"), \"agent → desk\": (\"a\", \"d\"), \"ticket → priority\": (\"t\", \"p\"), \"ticket → agent\": (\"t\", \"a\")}\nlost = [n for n, (l, r) in names.items() if not keeps(F, D, l, r)]\nassert len(lost) == 1\nprint(json.dumps({\"answer\": lost[0]}))\n",
+  "revision_card": {
+    "front": "How can a lossless split still be unsafe?",
+    "back": "A dependency may span two tables and go unchecked: not preserved."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Helpdesk split me khoya niyam",
+      "stem": "Helpdesk relation `Case(ticket, agent, priority, desk, floor)` me `ticket → agent`, `ticket → priority`, `agent → desk` aur `desk → floor` hain. Ise `(ticket, agent, priority)`, `(agent, desk)` aur `(agent, floor)` me toda gaya. Kaunsi dependency **preserve nahi** hui?",
+      "options": [
+        "agent → desk",
+        "ticket → priority",
+        "desk → floor",
+        "ticket → agent"
+      ],
+      "explanation": "Dependency tab preserved hai jab hisson ke andar lagne wali dependencies se use jaancha ja sake.\n\n- `ticket → agent` aur `ticket → priority` `(ticket, agent, priority)` ke andar hain.\n- `agent → desk` `(agent, desk)` ke andar hai.\n- `(agent, floor)` me `agent → floor` rehti hai, jo `agent → desk → floor` se aati hai.\n- `desk → floor`: kisi hisse me `desk` aur `floor` saath nahi. Akele `desk` se `(agent, desk)` kuch aur nahi deta, kyunki `desk → agent` sach nahi. `floor` tak pahunchte hi nahi.\n\nSplit phir bhi lossless hai, par ab ek desk ke do agents ko alag floor diya ja sakta hai. `(desk, floor)` rakhne se theek ho jaata.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "yeh nahi dekha ki (agent, desk) ise seedha rakhta hai"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ticket aur desk ka data alag hone se yeh tooti"
+        },
+        {
+          "option": 3,
+          "mistake": "socha teen tables me aane wala column apni dependency kho deta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Lossless split phir bhi asurakshit kaise?",
+        "back": "Koi dependency do tables me bant kar bina jaanch reh sakti hai: preserve nahi hui."
+      }
+    }
+  }
+}

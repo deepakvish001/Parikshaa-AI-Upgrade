@@ -1,0 +1,796 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "speed-boards-after-caps",
+  "version": 1,
+  "title": "How many speed boards on this drive",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2360,
+  "tags": {
+    "topics": [
+      "segment-tree",
+      "data-structures"
+    ],
+    "patterns": [
+      "segment-tree-beats",
+      "order-preserving-tag",
+      "mergeable-blocks"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of speed limits and boards on an expressway, with our own numbers and tests; range chmin with range add on a segment tree is a classic idea, and here it has to carry the number of equal runs.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Data structures together",
+      "position": 204
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `k`, `g` and `q`. The second line has `k` integers `b_1, ..., b_k`: every part of section `j` starts with the limit `b_j`. Each of the next `q` lines has one step: `1 l r x`, `2 l r v` or `3 l r`. There is at least one step of type 3.",
+  "output_format": "For each step of type 3, print the number of boards on its own line.",
+  "constraints": "- `1 ≤ k ≤ 5000`, `1 ≤ g`\n- `n = k · g ≤ 4·10^5`\n- `1 ≤ q ≤ 2.5·10^4`\n- `1 ≤ b_j, v ≤ 10^6`\n- `1 ≤ x ≤ 10^11`\n- `1 ≤ l ≤ r ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 400000,
+      "note": "k times g"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "how many sections"
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 1,
+      "max": 400000,
+      "note": "parts in one section"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 25000
+    },
+    {
+      "name": "b_j",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "the first limit of every part in one section"
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "how much limits go up"
+    },
+    {
+      "name": "x",
+      "type": "int64",
+      "min": 1,
+      "max": 100000000000,
+      "note": "the cap in the rain"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one step of type 3, so the output is never empty."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-cap-equal-to-second.cpp"
+      },
+      "expect": "WA",
+      "why": "Stops when the cap equals the second largest limit. Two groups become equal there, and the boards between them should vanish."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-ends-move-with-the-top.cpp"
+      },
+      "expect": "WA",
+      "why": "Lowers the end limits of a block by the drop of the largest one, even when an end does not have the largest limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-middle-border-missed.java"
+      },
+      "expect": "WA",
+      "why": "Remembers the last limit only from the first block of the question, so at later borders it compares with an old limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-goes-down-to-equal-blocks.py"
+      },
+      "expect": "TLE",
+      "why": "Stops only at blocks where all limits are equal, never at a larger block with a clear second largest limit. A line of alternating limits with the cap sinking slowly then costs a full walk each time."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-walks-the-whole-range.cpp"
+      },
+      "expect": "TLE",
+      "why": "Changes and compares the parts one by one, which is about 10 billion steps on long ranges."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 1 6\n60 80 60 40\n1 1 4 70\n3 1 4\n1 1 3 50\n3 1 4\n2 1 1 5\n3 1 3\n",
+          "expected": "4\n2\n2\n",
+          "explanation": "The first cap gives 60 70 60 40, which needs 4 boards. The second gives 50 50 50 40, so 2 boards. After the raise the limits are 55 50 50 40, and parts 1 to 3 need 2 boards."
+        },
+        {
+          "input": "2 2 4\n30 50\n3 2 2\n3 1 4\n2 1 2 20\n3 1 4\n",
+          "expected": "1\n2\n1\n",
+          "explanation": "Two sections of 2 parts give the limits 30 30 50 50. A drive over one part always shows 1 board, and the whole road shows 2. The raise makes all four limits 50, so the last driver sees 1 board."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n7\n3 1 1\n",
+          "note": "one part"
+        },
+        {
+          "input": "2 1 3\n5 9\n3 1 2\n1 1 2 5\n3 1 2\n",
+          "note": "two different limits become equal"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 5\n1000000 999999\n1 1 2 100000000000\n3 1 2\n2 1 1 1000000\n1 1 2 1000000\n3 1 2\n",
+          "note": "the largest numbers"
+        },
+        {
+          "input": "5 1 4\n3 3 3 3 3\n2 5 5 1\n3 1 5\n1 1 5 3\n3 1 5\n",
+          "note": "five parts: the tree has unused leaves"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1 3\n4 9 4 9\n3 1 4\n1 1 4 4\n3 1 4\n",
+          "note": "the cap equals the second largest limit"
+        },
+        {
+          "input": "4 1 4\n2 9 5 9\n1 1 4 6\n3 1 4\n3 2 3\n3 3 4\n",
+          "note": "a cap above the second largest changes no board"
+        },
+        {
+          "input": "4 1 4\n8 8 3 3\n1 1 2 3\n3 1 4\n2 2 3 4\n3 1 4\n",
+          "note": "a cap on half a block joins it with its neighbour"
+        },
+        {
+          "input": "4 1 6\n1 2 3 4\n1 1 4 2\n3 1 4\n2 1 1 1\n3 1 4\n2 2 4 7\n3 1 2\n",
+          "note": "the same limits again after a cap and a raise"
+        },
+        {
+          "input": "8 1 6\n5 1 5 1 5 1 5 1\n1 1 8 4\n2 1 8 3\n1 1 8 5\n3 1 8\n3 3 6\n3 5 5\n",
+          "note": "a cap waits above a raise"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 1 1\n1 2 1 2 1 2\n3 1 6\n",
+          "note": "every part needs its own board"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          12,
+          5,
+          "any"
+        ],
+        [
+          2,
+          4,
+          20,
+          4,
+          "any"
+        ],
+        [
+          3,
+          7,
+          20,
+          6,
+          "any"
+        ],
+        [
+          4,
+          8,
+          30,
+          4,
+          "any"
+        ],
+        [
+          5,
+          8,
+          40,
+          9,
+          "any"
+        ],
+        [
+          6,
+          11,
+          40,
+          6,
+          "any"
+        ],
+        [
+          7,
+          16,
+          50,
+          5,
+          "any"
+        ],
+        [
+          8,
+          16,
+          70,
+          12,
+          "any"
+        ],
+        [
+          9,
+          8,
+          30,
+          12,
+          "refill"
+        ],
+        [
+          10,
+          13,
+          40,
+          9,
+          "refill"
+        ],
+        [
+          11,
+          16,
+          60,
+          20,
+          "refill"
+        ],
+        [
+          12,
+          32,
+          80,
+          15,
+          "refill"
+        ],
+        [
+          13,
+          8,
+          30,
+          20,
+          "stairs"
+        ],
+        [
+          14,
+          16,
+          50,
+          30,
+          "stairs"
+        ],
+        [
+          15,
+          9,
+          30,
+          12,
+          "comb"
+        ],
+        [
+          16,
+          16,
+          40,
+          24,
+          "comb"
+        ],
+        [
+          17,
+          8,
+          25,
+          5,
+          "equal"
+        ],
+        [
+          18,
+          16,
+          50,
+          6,
+          "equal"
+        ],
+        [
+          19,
+          10,
+          30,
+          6,
+          "runs"
+        ],
+        [
+          20,
+          25,
+          60,
+          8,
+          "runs"
+        ],
+        [
+          21,
+          32,
+          80,
+          10,
+          "runs"
+        ],
+        [
+          22,
+          16,
+          40,
+          10,
+          "wide"
+        ],
+        [
+          23,
+          30,
+          70,
+          8,
+          "wide"
+        ],
+        [
+          24,
+          1,
+          10,
+          5,
+          "any"
+        ],
+        [
+          25,
+          2,
+          25,
+          5,
+          "any"
+        ],
+        [
+          26,
+          32,
+          80,
+          1000000,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          400000,
+          25000,
+          1000000,
+          "any"
+        ],
+        [
+          32,
+          131040,
+          25000,
+          30,
+          "any"
+        ],
+        [
+          33,
+          400000,
+          25000,
+          1000000,
+          "runs"
+        ],
+        [
+          34,
+          399920,
+          25000,
+          1000000,
+          "refill"
+        ],
+        [
+          35,
+          400000,
+          25000,
+          1000000,
+          "equal"
+        ],
+        [
+          36,
+          100000,
+          25000,
+          1000,
+          "runs"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          400000,
+          25000,
+          1000000,
+          "comb"
+        ],
+        [
+          42,
+          400000,
+          25000,
+          1000000,
+          "stairs"
+        ],
+        [
+          43,
+          400000,
+          25000,
+          1000000,
+          "refill"
+        ],
+        [
+          44,
+          400000,
+          25000,
+          1000000,
+          "wide"
+        ],
+        [
+          45,
+          131120,
+          25000,
+          300,
+          "refill"
+        ],
+        [
+          46,
+          400000,
+          25000,
+          100,
+          "comb"
+        ],
+        [
+          47,
+          1,
+          25000,
+          1000000,
+          "any"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A raise of a whole block moves all its limits together, so the boards inside it stay where they are. When does a cap on a whole block also leave them where they are?",
+    "A cap that is still above the second largest limit of the block lowers only the largest ones, all to the same value, and they stay the largest. Equal neighbours stay equal and different neighbours stay different.",
+    "Keep for each block the largest limit, the second largest, the leftmost and the rightmost limit, and the number of places inside where neighbours differ. If the cap is not above the second largest, go down to the children."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "Keep the limits in an array, change every part of the range one by one, and walk from l to r to count the changes."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q log n) log n) amortized",
+      "space": "O(n)",
+      "summary": "A segment tree keeps the largest and second largest limit, both end limits and the number of changes inside each block. A cap between the two largest limits keeps every equality, so it is a tag; other caps go down and merge groups."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "speed-boards-after-caps-run",
+      "kind": "dry-run",
+      "alt": "The first sample, step by step. The cap 70 lies between 60 and 80, so the number of changes stays 3. The cap 50 does not lie above the second largest limit, so groups merge.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "step",
+          "top",
+          "second",
+          "first",
+          "last",
+          "changes",
+          "out"
+        ],
+        "steps": {
+          "step": {
+            "caption": "Before step {step}: the largest limit is {top[1]}, the second largest is {second[1]}, and the limit changes {changes[1]} times on the whole road.",
+            "focus": {
+              "layer": "second",
+              "at": "1"
+            }
+          }
+        },
+        "end": {
+          "caption": "The answers are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "top",
+            "layer": "array",
+            "label": "largest limit of each block (index 1 is the whole road)",
+            "value": "top"
+          },
+          {
+            "id": "second",
+            "layer": "array",
+            "label": "second largest limit, -1 if there is none",
+            "value": "second"
+          },
+          {
+            "id": "first",
+            "layer": "array",
+            "label": "leftmost limit of each block",
+            "value": "first"
+          },
+          {
+            "id": "changes",
+            "layer": "array",
+            "label": "places inside each block where neighbours differ",
+            "value": "changes"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "step"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Range cap (chmin) with range add. Which facts about a block survive a cap that lies above its second largest value?",
+    "back": "The whole order. Equal stays equal, smaller stays smaller. So any count that depends only on comparisons (runs of equal values, rises, peaks) needs no change: move only the largest value and the ends that equal it."
+  },
+  "related": [
+    "capped-road-car-totals",
+    "junction-jam-record-wipes",
+    "one-barrier-minutes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Is raste par kitne speed board",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `k`, `g` aur `q` hain. Doosri line me `k` integers `b_1, ..., b_k` hain: section `j` ka har part `b_j` limit se shuru hota hai. Agli `q` lines me se har ek me ek step hai: `1 l r x`, `2 l r v` ya `3 l r`. Type 3 ka kam se kam ek step hota hai.",
+      "output_format": "Type 3 ke har step ke liye boards ki ginti alag line me print karo.",
+      "constraints": "- `1 ≤ k ≤ 5000`, `1 ≤ g`\n- `n = k · g ≤ 4·10^5`\n- `1 ≤ q ≤ 2.5·10^4`\n- `1 ≤ b_j, v ≤ 10^6`\n- `1 ≤ x ≤ 10^11`\n- `1 ≤ l ≤ r ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Type 3 ka kam se kam ek step hamesha hota hai, isliye output kabhi khaali nahi hota."
+      },
+      "hints": [
+        "Poore block ki badhat uski saari limits ko saath le jaati hai, to andar ke boards wahin rehte hain. Poore block par cap kab unhe wahin rehne deta hai?",
+        "Jo cap block ki doosri sabse badi limit se upar hai, wo sirf sabse badi limits ko girata hai, sabko ek hi value par, aur wo sabse badi hi rehti hain. Barabar padosi barabar rehte hain aur alag padosi alag.",
+        "Har block ke liye sabse badi limit, doosri sabse badi, sabse left aur sabse right limit, aur andar kitni jagah padosi alag hain, ye rakho. Agar cap doosri sabse badi se upar nahi hai, to children me jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Limits ko array me rakho, range ke har part ko ek ek karke badlo, aur boards ginne ke liye l se r tak chalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Segment tree har block ki sabse badi aur doosri sabse badi limit, dono siron ki limit aur andar ke badlavon ki ginti rakhta hai. In dono ke beech ka cap har barabari ko bachata hai, to wo ek tag hai; baaki caps neeche jaakar groups ko milate hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla cap 60 70 60 40 deta hai, jise 4 boards chahiye. Doosra 50 50 50 40 deta hai, to 2 boards. Badhat ke baad limits 55 50 50 40 hain, aur part 1 se 3 ko 2 boards chahiye."
+            },
+            {
+              "explanation": "2 parts wale do sections se limits 30 30 50 50 banti hain. Ek part ke raste par hamesha 1 board dikhta hai, aur poori road par 2. Badhat ke baad chaaron limits 50 hain, to aakhri driver ko 1 board dikhta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "speed-boards-after-caps-run",
+          "alt": "Pehla sample, ek ek step. Cap 70, 60 aur 80 ke beech hai, to badlavon ki ginti 3 rehti hai. Cap 50 doosri sabse badi limit se upar nahi hai, to groups mil jaate hain.",
+          "data": {
+            "steps": {
+              "step": {
+                "caption": "Step {step} se pehle: sabse badi limit {top[1]} hai, doosri sabse badi {second[1]}, aur poori road par limit {changes[1]} baar badalti hai."
+              }
+            },
+            "end": {
+              "caption": "Jawab {join($out)} hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Range cap (chmin) aur range add. Jo cap block ki doosri sabse badi value se upar hai, uske baad block ki kaunsi baatein bachti hain?",
+        "back": "Poora order. Barabar barabar rehta hai, chhota chhota rehta hai. To jo ginti sirf comparisons par tiki hai (barabar values ke runs, chadhaav, peaks) wo nahi badalti: sirf sabse badi value aur uske barabar wale sire badlo."
+      }
+    }
+  }
+}

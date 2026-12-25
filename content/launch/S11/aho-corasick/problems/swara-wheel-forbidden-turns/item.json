@@ -1,0 +1,741 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "swara-wheel-forbidden-turns",
+  "version": 1,
+  "title": "The wheel of swaras",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "strings",
+      "matrix",
+      "number-theory",
+      "combinatorics"
+    ],
+    "patterns": [
+      "aho-corasick",
+      "closed-walks",
+      "matrix-power",
+      "burnside"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a music teacher's turning wheel of notes, with our own numbers and tests; counting cyclic words that avoid patterns with Burnside's lemma is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings III",
+      "position": 108
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. Each of the next `m` lines has one forbidden phrase.",
+  "output_format": "Print one integer: the number of different good wheels modulo 1000000007.",
+  "constraints": "- `1 ≤ n ≤ 10^9`\n- `1 ≤ m ≤ 15`\n- phrases use the letters `S R G M P D N` and are not empty\n- the lengths of all phrases add up to at most `15`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 15
+    },
+    {
+      "name": "phrases",
+      "type": "string",
+      "min": 1,
+      "max": 15,
+      "note": "letters SRGMPDN, total length at most 15"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no wheel is good, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-step-at-a-time.py"
+      },
+      "expect": "TLE",
+      "why": "Raises the matrix by multiplying one step at a time, which takes n multiplications."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divide-the-strings-by-n.py"
+      },
+      "expect": "WA",
+      "why": "Divides the number of good strings by n, but a wheel with a repeating pattern has fewer than n different turns."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-straight-strings-only.py"
+      },
+      "expect": "WA",
+      "why": "Counts strings with no phrase inside one turn, and misses phrases that run over the joint of the wheel."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-back-to-the-start-state-only.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the walks that leave the empty state and return to it, not those that start in the middle of a phrase."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sum-overflows.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds 16 products of numbers near 10^9 before the modulo, which passes the 64-bit range."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 6\nR\nG\nM\nP\nD\nNN\n",
+          "expected": "5\n",
+          "explanation": "Only `S` and `N` can be used, with no two `N` next to each other on the wheel. The wheels are `SSSSSS`, `NSSSSS`, `NSNSSS`, `NSSNSS` and `NSNSNS`."
+        },
+        {
+          "input": "1 2\nSS\nRGR\n",
+          "expected": "6\n",
+          "explanation": "A wheel with one swara sings it again and again. So `S` alone sings `SS` and is not good. The other six swaras are fine."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nS\n",
+          "note": "one swara on the wheel, one forbidden"
+        },
+        {
+          "input": "1 7\nS\nR\nG\nM\nP\nD\nN\n",
+          "note": "every swara forbidden"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000000000 1\nN\n",
+          "note": "the largest wheel with a single forbidden swara"
+        },
+        {
+          "input": "2 1\nSSSSSSSSSSSSSSS\n",
+          "note": "the longest phrase allowed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 6\nR\nG\nM\nP\nD\nSNNS\n",
+          "note": "the phrase appears only over the joint"
+        },
+        {
+          "input": "2 6\nR\nG\nM\nP\nD\nSNSNSNSNSN\n",
+          "note": "a phrase that goes round the wheel several times"
+        },
+        {
+          "input": "7 2\nSR\nRS\n",
+          "note": "a prime number of swaras"
+        },
+        {
+          "input": "9 5\nM\nP\nD\nN\nSS\n",
+          "note": "a square number of swaras with a wheel of period three"
+        },
+        {
+          "input": "6 3\nSRG\nRG\nGS\n",
+          "note": "one phrase is a suffix of another"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 6\nR\nG\nM\nP\nD\nSS\n",
+          "note": "no wheel is good although each swara alone is allowed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          4,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          "mix"
+        ],
+        [
+          5,
+          5,
+          "mix"
+        ],
+        [
+          6,
+          5,
+          "mix"
+        ],
+        [
+          7,
+          6,
+          "mix"
+        ],
+        [
+          8,
+          6,
+          "mix"
+        ],
+        [
+          9,
+          4,
+          "pairs"
+        ],
+        [
+          10,
+          5,
+          "pairs"
+        ],
+        [
+          11,
+          4,
+          "two"
+        ],
+        [
+          12,
+          6,
+          "two"
+        ],
+        [
+          13,
+          8,
+          "two"
+        ],
+        [
+          14,
+          9,
+          "two"
+        ],
+        [
+          15,
+          10,
+          "two"
+        ],
+        [
+          16,
+          12,
+          "two"
+        ],
+        [
+          17,
+          12,
+          "two"
+        ],
+        [
+          18,
+          11,
+          "two"
+        ],
+        [
+          19,
+          2,
+          "wrap"
+        ],
+        [
+          20,
+          3,
+          "wrap"
+        ],
+        [
+          21,
+          4,
+          "wrap"
+        ],
+        [
+          22,
+          6,
+          "wrap"
+        ],
+        [
+          23,
+          9,
+          "wrap"
+        ],
+        [
+          24,
+          4,
+          "deep"
+        ],
+        [
+          25,
+          6,
+          "deep"
+        ],
+        [
+          26,
+          8,
+          "deep"
+        ],
+        [
+          27,
+          3,
+          "long"
+        ],
+        [
+          28,
+          5,
+          "long"
+        ],
+        [
+          29,
+          4,
+          "one"
+        ],
+        [
+          30,
+          1,
+          "none"
+        ],
+        [
+          31,
+          6,
+          "split"
+        ],
+        [
+          32,
+          10,
+          "two"
+        ],
+        [
+          33,
+          12,
+          "wrap"
+        ],
+        [
+          34,
+          5,
+          "other"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1000000,
+          "mix"
+        ],
+        [
+          42,
+          982451653,
+          "two"
+        ],
+        [
+          43,
+          123456789,
+          "pairs"
+        ],
+        [
+          44,
+          600000000,
+          "deep"
+        ],
+        [
+          45,
+          999999999,
+          "mix"
+        ],
+        [
+          46,
+          1024,
+          "wrap"
+        ],
+        [
+          47,
+          30030,
+          "long"
+        ],
+        [
+          48,
+          536870912,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          999999937,
+          "one"
+        ],
+        [
+          52,
+          999999937,
+          "other"
+        ],
+        [
+          53,
+          735134400,
+          "one"
+        ],
+        [
+          54,
+          735134400,
+          "other"
+        ],
+        [
+          55,
+          735134400,
+          "pairs"
+        ],
+        [
+          56,
+          1000000000,
+          "split"
+        ],
+        [
+          57,
+          998244353,
+          "long"
+        ],
+        [
+          58,
+          897612484,
+          "mix"
+        ],
+        [
+          59,
+          223092870,
+          "one"
+        ],
+        [
+          60,
+          1000000000,
+          "none"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Forget turning first. How do you count the strings of length `n` that stay clean when repeated for ever?",
+    "On the phrase automaton, such a string is exactly a walk of n steps that comes back to the state it started from. For turning, average the number of wheels unchanged by each rotation.",
+    "A rotation by r leaves a wheel unchanged when it repeats with period d = gcd(r, n). So the answer is the sum over divisors d of phi(n/d) · trace(A^d), divided by n."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(7^n · n)",
+      "space": "O(7^n)",
+      "summary": "Write every string of n swaras, keep those that stay clean when repeated, and store one standard rotation of each."
+    },
+    {
+      "name": "optimal",
+      "time": "O(√n + D · S³ · log n), D divisors of n and S ≤ 16 states",
+      "space": "O(D · S²)",
+      "summary": "Count clean repeated strings of each divisor length as the trace of a matrix power, then combine them with Burnside's lemma."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "swara-wheel-forbidden-turns-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The four divisors of 6 are handled one by one, and the weighted counts add up to 30.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "n",
+          "divisors",
+          "at",
+          "d",
+          "phi",
+          "closed",
+          "total"
+        ],
+        "steps": {
+          "divisor": {
+            "caption": "Period {d}: {closed} good strings repeat every {d}, used by {phi} rotations. Sum is now {total}.",
+            "focus": {
+              "layer": "divisors",
+              "at": "at"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the sum 30 divided by 6 rotations."
+        },
+        "view": [
+          {
+            "id": "divisors",
+            "layer": "array",
+            "label": "the divisors of n",
+            "value": "divisors"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "d",
+              "phi",
+              "closed",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count rotationally distinct words of length n avoiding patterns, with n up to 10^9.",
+    "back": "Good strings of period d = trace(A^d) on the safe automaton states. Burnside: (1/n) Σ_{d|n} φ(n/d) trace(A^d)."
+  },
+  "related": [
+    "bus-crews-driver-two-conductors",
+    "village-name-one-smudged-letter"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Swaron ka pahiya",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Agli `m` lines me ek-ek forbidden phrase hai.",
+      "output_format": "Ek integer print karo: alag-alag acche pahiyon ki ginti modulo 1000000007.",
+      "constraints": "- `1 ≤ n ≤ 10^9`\n- `1 ≤ m ≤ 15`\n- phrases me `S R G M P D N` letters hain aur wo khaali nahi\n- saare phrases ki length ka jod zyada se zyada `15`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi pahiya accha nahi, to 0 print karo."
+      },
+      "hints": [
+        "Pehle ghumana bhool jao. Length `n` ki wo strings kaise ginoge jo hamesha dohrane par bhi saaf rahein?",
+        "Phrase automaton par aisi string theek n steps ki wo walk hai jo usi state par lautti hai jahan se chali thi. Ghumane ke liye, har rotation se unchanged pahiyon ka average lo.",
+        "r se rotation pahiye ko tab unchanged chhodta hai jab wo d = gcd(r, n) period se repeat ho. To jawab divisors d par phi(n/d) · trace(A^d) ka jod hai, n se divide kiya."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "n swaron ki har string likho, jo dohrane par saaf rahein unhe rakho, aur har ek ka ek standard rotation store karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har divisor length ki saaf repeating strings ko matrix power ke trace se gino, phir Burnside's lemma se jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sirf `S` aur `N` use ho sakte hain, aur pahiye par do `N` paas-paas nahi. Pahiye hain `SSSSSS`, `NSSSSS`, `NSNSSS`, `NSSNSS` aur `NSNSNS`."
+            },
+            {
+              "explanation": "Ek swar wala pahiya usi ko baar-baar gaata hai. To akela `S`, `SS` gaata hai aur accha nahi. Baaki chhe swar theek hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "swara-wheel-forbidden-turns-run",
+          "alt": "Pehla sample. 6 ke chaar divisors ek-ek karke aate hain, aur weighted counts milkar 30 bante hain.",
+          "data": {
+            "steps": {
+              "divisor": {
+                "caption": "Period {d}: {closed} acchi strings har {d} par repeat hoti hain, aur {phi} rotations inhe use karte hain. Jod ab {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: jod 30 ko 6 rotations se divide kiya."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n 10^9 tak ho, rotation me alag aur patterns se bachne wale words kaise ginoge?",
+        "back": "Period d ki acchi strings = safe states par trace(A^d). Burnside: (1/n) Σ_{d|n} φ(n/d) trace(A^d)."
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 {
   "schema": "parikshaa.content/dsa-problem@1",
   "slug": "distinct-arrangements-with-repeats",
-  "version": 2,
+  "version": 3,
   "title": "Distinct arrangements with repeats",
   "tier": "public",
   "text_language": "en",
@@ -44,7 +44,7 @@
   },
   "input_format": "One line with a word `s` of lowercase English letters: the letters on Meena's tiles.",
   "output_format": "Print every distinct word that uses all the tiles, one per line, in dictionary order. Then print one line with the number of distinct words.",
-  "constraints": "- `1 ≤ |s| ≤ 9`\n- `s` has only the letters `a` to `z`.\n- `s` has at most 70000 distinct arrangements, so the output stays under 700 KB.\n- The recursion is at most `|s| + 1 ≤ 10` calls deep.",
+  "constraints": "- `1 \u2264 |s| \u2264 9`\n- `s` has only the letters `a` to `z`.\n- `s` has at most 70000 distinct arrangements, so the output stays under 700 KB.\n- The recursion is at most `|s| + 1 \u2264 10` calls deep.",
   "constraints_structured": [
     {
       "name": "|s|",
@@ -167,6 +167,33 @@
       },
       "expect": "WA",
       "why": "Prints the right words but writes n! as the count, which counts orders of the tiles, not distinct words, when a letter repeats."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-list-lookup.py"
+      },
+      "expect": "TLE",
+      "why": "Tries all n! orders and looks each word up in the output list: correct, but the list walk makes it far too slow for 9 tiles with many different words."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-count-one-group.py"
+      },
+      "expect": "WA",
+      "why": "Counts n! divided by the factorial of the biggest group of equal letters only, so words with two or more repeated letters get a count that is too big."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-global-last.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps one shared 'last letter tried' for all seats; deeper calls overwrite it, so the same letter is tried twice in a seat."
     }
   ],
   "generators": [
@@ -203,7 +230,7 @@
         {
           "input": "toot\n",
           "expected": "oott\notot\notto\ntoot\ntoto\nttoo\n6\n",
-          "explanation": "Two o tiles and two t tiles: 4! / (2! · 2!) = 6 different words. The input is not sorted, but the words still come out in dictionary order, starting with oott."
+          "explanation": "Two o tiles and two t tiles: 4! / (2! \u00b7 2!) = 6 different words. The input is not sorted, but the words still come out in dictionary order, starting with oott."
         }
       ]
     },
@@ -458,6 +485,36 @@
           9,
           7,
           "desc"
+        ],
+        [
+          401,
+          8,
+          3,
+          "groups"
+        ],
+        [
+          402,
+          9,
+          3,
+          "groups"
+        ],
+        [
+          403,
+          8,
+          7,
+          "many"
+        ],
+        [
+          404,
+          8,
+          3,
+          "split"
+        ],
+        [
+          405,
+          7,
+          3,
+          "split"
         ]
       ]
     },
@@ -491,21 +548,21 @@
   },
   "hints": [
     "Sort the tiles. Draw the tree for a a b where each level fills the next seat with an unused tile. Which two branches spell the same words?",
-    "Use used[i] to know which tiles are free. Two equal tiles must always go into the word in the same order: the left copy first. So skip a[i] when a[i] == a[i − 1] and the left copy a[i − 1] is still free.",
-    "The full check in the loop: if used[i], continue; if i > 0 and a[i] == a[i − 1] and not used[i − 1], continue. Then mark, push, recurse, pop, unmark. Sorted tiles and a loop from i = 0 give dictionary order by themselves. The count is the number of lines (it equals n! / (c1! · c2! · …))."
+    "Use used[i] to know which tiles are free. Two equal tiles must always go into the word in the same order: the left copy first. So skip a[i] when a[i] == a[i \u2212 1] and the left copy a[i \u2212 1] is still free.",
+    "The full check in the loop: if used[i], continue; if i > 0 and a[i] == a[i \u2212 1] and not used[i \u2212 1], continue. Then mark, push, recurse, pop, unmark. Sorted tiles and a loop from i = 0 give dictionary order by themselves. The count is the number of lines (it equals n! / (c1! \u00b7 c2! \u00b7 \u2026))."
   ],
   "approaches": [
     {
       "name": "brute",
-      "time": "O(n! · n log(n!))",
-      "space": "O(n! · n)",
+      "time": "O(n! \u00b7 n log(n!))",
+      "space": "O(n! \u00b7 n)",
       "summary": "Make all n! orders of the tiles (itertools.permutations), put the words into a set so repeats collapse, sort the set and print it. Correct, but it builds every order, even the ones that repeat a word."
     },
     {
       "name": "optimal",
-      "time": "O(n² · W), W = the number of distinct words",
+      "time": "O(n\u00b2 \u00b7 W), W = the number of distinct words",
       "space": "O(n) stack plus the output",
-      "summary": "Sort the tiles. build(used, cur): if cur is full, save it. Else for each i: skip if used[i]; skip if a[i] == a[i − 1] and a[i − 1] is not used; else mark, push, recurse, pop, unmark. Each distinct word is made once, already in dictionary order."
+      "summary": "Sort the tiles. build(used, cur): if cur is full, save it. Else for each i: skip if used[i]; skip if a[i] == a[i \u2212 1] and a[i \u2212 1] is not used; else mark, push, recurse, pop, unmark. Each distinct word is made once, already in dictionary order."
     }
   ],
   "editorial": {
@@ -604,8 +661,8 @@
     }
   ],
   "revision_card": {
-    "front": "Print every DISTINCT arrangement of a word with repeated letters, in dictionary order, n ≤ 9. What is the skip rule, and why does it need used[i − 1]?",
-    "back": "Sort. build: full → save. for i: if used[i] continue; if i > 0 and a[i] == a[i−1] and !used[i−1] continue; mark, push, recurse, pop, unmark. Equal tiles always enter left copy first, so each word is made once. Count = n! / (c1!·c2!·…). Traps: no skip (repeats), skip without !used[i−1] (loses words), swap method (not sorted), count n!."
+    "front": "Print every DISTINCT arrangement of a word with repeated letters, in dictionary order, n \u2264 9. What is the skip rule, and why does it need used[i \u2212 1]?",
+    "back": "Sort. build: full \u2192 save. for i: if used[i] continue; if i > 0 and a[i] == a[i\u22121] and !used[i\u22121] continue; mark, push, recurse, pop, unmark. Equal tiles always enter left copy first, so each word is made once. Count = n! / (c1!\u00b7c2!\u00b7\u2026). Traps: no skip (repeats), skip without !used[i\u22121] (loses words), swap method (not sorted), count n!."
   },
   "related": [
     "seating-orders-all",
@@ -620,15 +677,15 @@
       },
       "input_format": "Ek line me lowercase English letters ka ek word `s`: Meena ki tiles par likhe letters.",
       "output_format": "Saari tiles use karne waala har alag word print karo, har line par ek, dictionary order me. Phir ek line me alag words ki ginti print karo.",
-      "constraints": "- `1 ≤ |s| ≤ 9`\n- `s` me sirf `a` se `z` tak ke letters hain.\n- `s` ki zyada se zyada 70000 alag arrangements hain, to output 700 KB se neeche rehta hai.\n- Recursion zyada se zyada `|s| + 1 ≤ 10` calls gehri hai.",
+      "constraints": "- `1 \u2264 |s| \u2264 9`\n- `s` me sirf `a` se `z` tak ke letters hain.\n- `s` ki zyada se zyada 70000 alag arrangements hain, to output 700 KB se neeche rehta hai.\n- Recursion zyada se zyada `|s| + 1 \u2264 10` calls gehri hai.",
       "statement_rules": {
         "output_when_empty": "Word kabhi khaali nahi hota: ek tile bhi ek word deti hai, to sabse chhota output wo word aur ginti 1 hai.",
         "multiple_answers": "Tiles ke do order jo same word banate hain, ek hi arrangement hain: use ek baar print karo. Har alag word print karo, dictionary order me."
       },
       "hints": [
         "Tiles sort karo. a a b ka tree banao jahan har level agli seat ko ek unused tile se bharta hai. Kaunsi do branches same words banati hain?",
-        "Kaunsi tiles free hain, ye jaanne ke liye used[i] lo. Do barabar tiles word me hamesha ek hi kram me jaani chahiye: pehle left copy. To a[i] skip karo jab a[i] == a[i − 1] aur left copy a[i − 1] abhi free hai.",
-        "Loop me poora check: agar used[i], to continue; agar i > 0 aur a[i] == a[i − 1] aur used[i − 1] nahi, to continue. Phir mark, push, recurse, pop, unmark. Sorted tiles aur i = 0 se loop apne aap dictionary order dete hain. Ginti lines ki ginti hai (ye n! / (c1! · c2! · …) ke barabar hai)."
+        "Kaunsi tiles free hain, ye jaanne ke liye used[i] lo. Do barabar tiles word me hamesha ek hi kram me jaani chahiye: pehle left copy. To a[i] skip karo jab a[i] == a[i \u2212 1] aur left copy a[i \u2212 1] abhi free hai.",
+        "Loop me poora check: agar used[i], to continue; agar i > 0 aur a[i] == a[i \u2212 1] aur used[i \u2212 1] nahi, to continue. Phir mark, push, recurse, pop, unmark. Sorted tiles aur i = 0 se loop apne aap dictionary order dete hain. Ginti lines ki ginti hai (ye n! / (c1! \u00b7 c2! \u00b7 \u2026) ke barabar hai)."
       ],
       "approaches": [
         {
@@ -637,7 +694,7 @@
         },
         {
           "name": "optimal",
-          "summary": "Tiles sort karo. build(used, cur): agar cur bhar gaya, save karo. Warna har i ke liye: skip agar used[i]; skip agar a[i] == a[i − 1] aur a[i − 1] used nahi; warna mark, push, recurse, pop, unmark. Har alag word ek hi baar banta hai, pehle se dictionary order me."
+          "summary": "Tiles sort karo. build(used, cur): agar cur bhar gaya, save karo. Warna har i ke liye: skip agar used[i]; skip agar a[i] == a[i \u2212 1] aur a[i \u2212 1] used nahi; warna mark, push, recurse, pop, unmark. Har alag word ek hi baar banta hai, pehle se dictionary order me."
         }
       ],
       "editorial": {
@@ -651,7 +708,7 @@
               "explanation": "Sort karne par tiles a a b hain. Dono a tiles ek jaisi dikhti hain, to tiles ke 3! = 6 order sirf 3 alag words dete hain: aab, aba aur baa, dictionary order me."
             },
             {
-              "explanation": "Do o tiles aur do t tiles: 4! / (2! · 2!) = 6 alag words. Input sorted nahi hai, phir bhi words dictionary order me aate hain, oott se shuru."
+              "explanation": "Do o tiles aur do t tiles: 4! / (2! \u00b7 2!) = 6 alag words. Input sorted nahi hai, phir bhi words dictionary order me aate hain, oott se shuru."
             }
           ]
         }
@@ -686,8 +743,8 @@
         }
       ],
       "revision_card": {
-        "front": "Repeat letters waale word ki har ALAG arrangement dictionary order me print karo, n ≤ 9. Skip ka niyam kya hai, aur use used[i − 1] kyun chahiye?",
-        "back": "Sort. build: bhar gaya → save. for i: agar used[i] to continue; agar i > 0 aur a[i] == a[i−1] aur !used[i−1] to continue; mark, push, recurse, pop, unmark. Barabar tiles hamesha left copy pehle aati hain, to har word ek baar banta hai. Ginti = n! / (c1!·c2!·…). Jaal: skip nahi (repeats), !used[i−1] ke bina skip (words kho jaate hain), swap method (sorted nahi), ginti n!."
+        "front": "Repeat letters waale word ki har ALAG arrangement dictionary order me print karo, n \u2264 9. Skip ka niyam kya hai, aur use used[i \u2212 1] kyun chahiye?",
+        "back": "Sort. build: bhar gaya \u2192 save. for i: agar used[i] to continue; agar i > 0 aur a[i] == a[i\u22121] aur !used[i\u22121] to continue; mark, push, recurse, pop, unmark. Barabar tiles hamesha left copy pehle aati hain, to har word ek baar banta hai. Ginti = n! / (c1!\u00b7c2!\u00b7\u2026). Jaal: skip nahi (repeats), !used[i\u22121] ke bina skip (words kho jaate hain), swap method (sorted nahi), ginti n!."
       }
     }
   }

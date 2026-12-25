@@ -1,0 +1,207 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-bank-day-end-balance-lines",
+  "version": 1,
+  "title": "The closing balance beside every entry",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "window-functions"
+    ],
+    "patterns": [
+      "running-total",
+      "window-frame",
+      "range-peers"
+    ],
+    "extra": [
+      "ties",
+      "case",
+      "dates"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 202
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A bank prints a new kind of statement: beside **every** entry it shows the account's balance **at the end of that entry's day**.\n\n**Table** `entries`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `txn_id` | INTEGER, primary key | |\n| `account_no` | TEXT, not null | |\n| `txn_date` | TEXT, not null | ISO date |\n| `kind` | TEXT, not null | `'credit'` adds money, `'debit'` takes money out |\n| `amount` | INTEGER, not null | Rupees, never negative |\n| `remark` | TEXT | May be NULL |\n\nEvery account starts at 0 before its first entry, and may go below 0.\n\n**Task:** for every entry return `account_no`, `txn_id`, `txn_date`, `change` (`amount` for a credit, minus `amount` for a debit) and `closing_balance` (the sum of the changes of this account on all dates up to and including `txn_date`). All entries of one account on one date show the same `closing_balance`. Sort by `account_no`, then `txn_date`, then `txn_id`.",
+  "schema_sql": "CREATE TABLE entries (\n  txn_id INTEGER PRIMARY KEY,\n  account_no TEXT NOT NULL,\n  txn_date TEXT NOT NULL,\n  kind TEXT NOT NULL,\n  amount INTEGER NOT NULL,\n  remark TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO entries VALUES (1, 'SB-101', '2026-12-01', 'credit', 5000, 'salary'), (2, 'SB-101', '2026-12-03', 'debit', 1700, 'rent share'), (3, 'SB-101', '2026-12-03', 'debit', 0, 'fee waived'), (4, 'SB-101', '2026-12-07', 'debit', 4000, NULL);",
+      "explanation": "The account ends 1 December with 5000. Both entries of 3 December show 3300, the balance when that day closed. On 7 December it falls to -700."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO entries VALUES (4, 'SB-300', '2026-12-05', 'credit', 250, NULL), (9, 'SB-300', '2026-12-02', 'debit', 150, NULL);",
+      "explanation": "The debit of 2 December comes first by date and leaves -150. The credit of 5 December brings the balance to 100."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-remarks",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO entries VALUES (1, 'SB-1', '2026-12-10', 'credit', 100, NULL), (2, 'SB-1', '2026-12-10', 'credit', 100, NULL), (3, 'SB-1', '2026-12-11', 'debit', 50, NULL), (4, 'SB-2', '2026-12-10', 'debit', 70, NULL);"
+    },
+    {
+      "id": "one-busy-day",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO entries VALUES (5, 'SB-7', '2026-12-12', 'credit', 1000, NULL), (2, 'SB-7', '2026-12-12', 'debit', 400, NULL), (8, 'SB-7', '2026-12-12', 'debit', 100, NULL), (1, 'SB-7', '2026-12-12', 'credit', 50, NULL), (3, 'SB-7', '2026-12-13', 'debit', 10, NULL), (4, 'SB-8', '2026-12-12', 'credit', 5, NULL);"
+    },
+    {
+      "id": "same-amount-twice",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO entries VALUES (1, 'SB-9', '2026-12-14', 'debit', 500, 'atm'), (2, 'SB-9', '2026-12-14', 'debit', 500, 'atm'), (3, 'SB-9', '2026-12-15', 'credit', 500, 'atm'), (4, 'SB-9', '2026-12-15', 'credit', 500, 'atm');"
+    },
+    {
+      "id": "single-entry",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO entries VALUES (1, 'SB-4', '2026-12-20', 'debit', 1, NULL);"
+    },
+    {
+      "id": "zero-and-year-end",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO entries VALUES (1, 'SB-6', '2027-01-01', 'debit', 300, NULL), (2, 'SB-6', '2026-12-31', 'credit', 300, NULL), (3, 'SB-6', '2027-01-01', 'credit', 0, 'fee waived'), (4, 'SB-6', '2028-02-29', 'credit', 20, NULL), (5, 'SB-6', '2028-02-29', 'debit', 20, NULL), (6, 'SB-60', '2026-12-31', 'debit', 999, NULL);"
+    },
+    {
+      "id": "backdated-ids",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO entries VALUES (1, 'SB-2', '2026-12-09', 'credit', 10, NULL), (2, 'SB-1', '2026-12-08', 'credit', 70, NULL), (3, 'SB-2', '2026-12-05', 'credit', 40, NULL), (4, 'SB-1', '2026-12-02', 'debit', 30, NULL), (5, 'SB-2', '2026-12-09', 'debit', 60, NULL), (6, 'SB-1', '2026-12-08', 'debit', 5, NULL);"
+    },
+    {
+      "id": "branch-quarter",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 60 2000"
+      }
+    },
+    {
+      "id": "few-heavy-accounts",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "29 6 2500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-daily-totals.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-rows-frame.sql"
+      },
+      "why": "Gives the balance just after each entry, not the balance at the end of the day."
+    },
+    {
+      "src": {
+        "$file": "wrong-monthly-reset.sql"
+      },
+      "why": "Starts the balance again every month, but a balance is carried forward."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-partition.sql"
+      },
+      "why": "Mixes the money of all accounts into one balance."
+    }
+  ],
+  "starter": "-- account_no, txn_id, txn_date, change, closing_balance\n-- Sorted by account_no, txn_date, txn_id.\nSELECT account_no, txn_id, txn_date, amount AS change, 0 AS closing_balance\nFROM entries;",
+  "hints": [
+    "Turn each entry into a signed number first: credit is plus, debit is minus.",
+    "The balance of a date includes every entry of that date, even the ones printed below the current line.",
+    "`SUM(signed) OVER (PARTITION BY account_no ORDER BY txn_date)`: keep `txn_id` out of this `ORDER BY`, so that one date stays one group of peers."
+  ],
+  "approaches": [
+    {
+      "name": "Window SUM over date peers",
+      "summary": "Order the window by date alone with a RANGE frame, so every entry of a day sees the whole day."
+    },
+    {
+      "name": "Daily totals, then join back",
+      "summary": "Sum each day, keep a running sum of the days, and join it to the entries."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "Every row of a date should show the total at the end of that date. Which frame?",
+    "back": "ORDER BY the date only; the RANGE frame up to CURRENT ROW includes all rows of that date. Adding a unique id would break it."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Har entry ke saath din ka closing balance",
+      "stem": "Ek bank naye tarah ka statement print karta hai: **har** entry ke saath account ka wo balance dikhta hai jo **us entry ke din ke ant me** tha.\n\n**Table** `entries`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `txn_id` | INTEGER, primary key | |\n| `account_no` | TEXT, not null | |\n| `txn_date` | TEXT, not null | ISO date |\n| `kind` | TEXT, not null | `'credit'` paisa jodta hai, `'debit'` nikalta hai |\n| `amount` | INTEGER, not null | Rupees, kabhi negative nahi |\n| `remark` | TEXT | NULL ho sakta hai |\n\nHar account pehli entry se pehle 0 par hota hai, aur 0 se neeche ja sakta hai.\n\n**Task:** har entry ke liye `account_no`, `txn_id`, `txn_date`, `change` (credit par `amount`, debit par minus `amount`) aur `closing_balance` (is account ke `txn_date` tak ki, us din samet, saari dates ke change ka sum) return karo. Ek account ki ek date ki saari entries same `closing_balance` dikhati hain. Sort: `account_no`, phir `txn_date`, phir `txn_id`.",
+      "hints": [
+        "Pehle har entry ko signed number banao: credit plus, debit minus.",
+        "Ek date ke balance me us date ki har entry aati hai, wo bhi jo current line ke neeche print hoti hai.",
+        "`SUM(signed) OVER (PARTITION BY account_no ORDER BY txn_date)`: is `ORDER BY` me `txn_id` mat daalo, taaki ek date ke rows peers rahein."
+      ],
+      "approaches": [
+        {
+          "name": "Window SUM over date peers",
+          "summary": "Window ko sirf date se order karo, RANGE frame ke saath, taaki din ki har entry poora din dekhe."
+        },
+        {
+          "name": "Daily totals, then join back",
+          "summary": "Har din ka sum lo, dino ka running sum banao, aur entries se join karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Ek date ki har row ko us date ke ant ka total dikhana hai. Kaunsa frame?",
+        "back": "Sirf date par ORDER BY; CURRENT ROW tak RANGE frame us date ki saari rows leta hai. Unique id jodne se ye toot jaata hai."
+      }
+    }
+  }
+}

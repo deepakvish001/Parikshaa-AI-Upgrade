@@ -1,0 +1,462 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-canteen-counter-report",
+  "version": 1,
+  "title": "Counter report of the canteen",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "awk",
+      "shell"
+    ],
+    "patterns": [
+      "group-by",
+      "printf-report"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own canteen story and tests; the classic idea of a report by group, with refunds as negative amounts.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "grep, sed and awk",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` bill lines follow. The program around your function puts the bills into a file.",
+  "output_format": "One line for each counter and then the `ALL` line.",
+  "constraints": "- `0 ≤ q ≤ 4000`\n- `-1000 ≤ amount ≤ 1000`\n- counter and item names are lowercase letters",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 4000
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no bills, print only `ALL bills=0 net=0`.",
+    "ties": "The earlier bill is the top one."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-top-starts-at-zero.sh"
+      },
+      "expect": "WA",
+      "why": "The top bill starts from an empty value that counts as 0, so a counter with only refunds or zeros gets no item."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-tie-takes-later.sh"
+      },
+      "expect": "WA",
+      "why": "Replaces the top bill on an equal amount too, so the later bill wins a tie."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-print-of-empty-sum.sh"
+      },
+      "expect": "WA",
+      "why": "Printing an unset variable with print gives an empty text, not 0, when there are no bills."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\ntea chai 10\nsnack puff 25\ntea coffee 20\ntea lassi -5\n",
+          "expected": "tea bills=3 net=25 top=coffee:20\nsnack bills=1 net=25 top=puff:25\nALL bills=4 net=50\n",
+          "explanation": "Tea has three bills: 10 + 20 - 5 = 25, and coffee is the largest. Snack has one bill of 25."
+        },
+        {
+          "input": "3\njuice lassi 30\njuice chai 30\njuice puff 5\n",
+          "expected": "juice bills=3 net=65 top=lassi:30\nALL bills=3 net=65\n",
+          "explanation": "Lassi and chai both cost 30. The earlier one, lassi, is the top bill."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\n",
+          "note": "no bills"
+        },
+        {
+          "input": "1\ntea chai 8\n",
+          "note": "one bill"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\ntea thali 1000\ntea thali 1000\n",
+          "note": "largest amounts"
+        },
+        {
+          "input": "3\ntea chai -1000\ntea puff -1000\njuice lassi -999\n",
+          "note": "smallest amounts"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\ntea chai -5\ntea puff -2\ntea lassi -9\n",
+          "note": "a counter with only refunds"
+        },
+        {
+          "input": "2\ntea water 0\ntea chai 0\n",
+          "note": "only zero bills"
+        },
+        {
+          "input": "2\ntea chai 40\ntea chai -40\n",
+          "note": "net comes to zero"
+        },
+        {
+          "input": "5\nzebra chai 1\nmango chai 2\napple chai 3\nzebra puff 4\nkiwi chai 5\n",
+          "note": "counters not in alphabetical order"
+        },
+        {
+          "input": "3\nsnack puff -10\nsnack maggi 0\nsnack samosa -1\n",
+          "note": "top comes after a refund"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\nj a 1\ni b 2\nh c 3\ng d 4\nf e 5\ne f 6\nd g 7\nc h 8\nb i 9\na j 10\n",
+          "note": "every bill from a new counter"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          100,
+          1,
+          "mix"
+        ],
+        [
+          101,
+          3,
+          "refunds"
+        ],
+        [
+          102,
+          5,
+          "ties"
+        ],
+        [
+          103,
+          8,
+          "zeros"
+        ],
+        [
+          104,
+          12,
+          "mix"
+        ],
+        [
+          105,
+          1,
+          "mix"
+        ],
+        [
+          106,
+          3,
+          "refunds"
+        ],
+        [
+          107,
+          5,
+          "ties"
+        ],
+        [
+          108,
+          8,
+          "zeros"
+        ],
+        [
+          109,
+          12,
+          "mix"
+        ],
+        [
+          110,
+          1,
+          "mix"
+        ],
+        [
+          111,
+          3,
+          "refunds"
+        ],
+        [
+          112,
+          5,
+          "ties"
+        ],
+        [
+          113,
+          8,
+          "zeros"
+        ],
+        [
+          114,
+          12,
+          "mix"
+        ],
+        [
+          115,
+          1,
+          "mix"
+        ],
+        [
+          116,
+          3,
+          "refunds"
+        ],
+        [
+          117,
+          5,
+          "ties"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          500,
+          1500,
+          "mix"
+        ],
+        [
+          501,
+          2500,
+          "refunds"
+        ],
+        [
+          502,
+          4000,
+          "ties"
+        ],
+        [
+          503,
+          3000,
+          "zeros"
+        ],
+        [
+          504,
+          4000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          900,
+          1500,
+          "refunds"
+        ],
+        [
+          901,
+          2500,
+          "ties"
+        ],
+        [
+          902,
+          4000,
+          "zeros"
+        ],
+        [
+          903,
+          3000,
+          "mix"
+        ],
+        [
+          904,
+          4000,
+          "ties"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep one array entry per counter for each thing you report.",
+    "The first bill of a counter must become its top bill, whatever its amount is.",
+    "When a counter is new, add it to a numbered list and set its top; later replace the top only for a strictly larger amount."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * c)",
+      "space": "O(q)",
+      "summary": "First find the counter names, then read the whole file once for every counter."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(c)",
+      "summary": "One pass keeps count, sum and top bill per counter, plus the order in which counters appeared."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you make a report by group in POSIX awk with a fixed line order?",
+    "back": "Keep arrays keyed by the group and a numbered list of groups as they first appear. Set the maximum from the first row, not from 0."
+  },
+  "related": [
+    "sh-mess-bills-from-price-list",
+    "sh-hostel-wise-meal-report"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Canteen counter ki report",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` bill lines hain. Aapke function ke bahar ka program bills ko ek file mein daalta hai.",
+      "output_format": "Har counter ki ek line aur phir `ALL` line.",
+      "constraints": "- `0 ≤ q ≤ 4000`\n- `-1000 ≤ amount ≤ 1000`\n- counter aur item ke naam lowercase letters hain",
+      "statement_rules": {
+        "output_when_empty": "Koi bill na ho to sirf `ALL bills=0 net=0` print karo.",
+        "ties": "Pehle wala bill top hota hai."
+      },
+      "hints": [
+        "Report ki har cheez ke liye har counter ki ek array entry rakho.",
+        "Counter ka pehla bill hi uska top bill banna chahiye, amount kuch bhi ho.",
+        "Naya counter aaye to use numbered list mein jodo aur top set karo; baad mein top sirf bade amount par badlo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle counters ke naam nikalo, phir har counter ke liye poori file dobara padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek hi pass mein har counter ka count, sum aur top bill, aur counters ke aane ka order rakha jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Tea ke teen bills hain: 10 + 20 - 5 = 25, aur coffee sabse bada hai. Snack ka ek bill 25 ka hai."
+            },
+            {
+              "explanation": "Lassi aur chai dono 30 ke hain. Pehle wala, lassi, top bill hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "POSIX awk mein fixed line order wali group report kaise banate hain?",
+        "back": "Group ke naam par arrays rakho aur pehli baar aane ke order mein groups ki numbered list. Maximum pehli row se set karo, 0 se nahi."
+      }
+    }
+  }
+}

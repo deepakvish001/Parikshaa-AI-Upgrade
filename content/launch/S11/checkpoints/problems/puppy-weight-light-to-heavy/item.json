@@ -1,0 +1,860 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "puppy-weight-light-to-heavy",
+  "version": 1,
+  "title": "Stretches from lightest to heaviest",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "data-structures",
+      "offline-queries"
+    ],
+    "patterns": [
+      "monotonic-stack",
+      "segment-tree-history-sum",
+      "offline-sweep"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a puppy's weight chart at a veterinary clinic, with our own numbers and tests; monotonic stacks with a segment tree that sums over time are classic tools, the counted pair and the queries are ours.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. The second line has `n` integers `w_1 ... w_n`. Each of the next `q` lines has two integers `l` and `r`.",
+  "output_format": "Print `q` lines, the answer to each question.",
+  "constraints": "- `1 ≤ n, q ≤ 3 · 10^4`\n- `1 ≤ w_i ≤ 10^5`\n- `1 ≤ l ≤ r ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "days"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "questions"
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "weight of a day"
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "first day of a question"
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "last day, at least l"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every question has at least one day, so its answer is at least 1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strictly-heavier-only.py"
+      },
+      "expect": "WA",
+      "why": "Stops at an equal weight as if it were heavier, so stretches with a repeated top weight are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-equal-days-leave-the-stack.cpp"
+      },
+      "expect": "WA",
+      "why": "Removes an equal weight from the stack of first days, although an equal day is not lighter."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-only-the-ends.py"
+      },
+      "expect": "WA",
+      "why": "Answers with the histories after the whole sweep, so stretches that end after day r are counted too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-for-every-question.py"
+      },
+      "expect": "TLE",
+      "why": "Walks through every first day of every question, which is quadratic for each question."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 3\n2 1 3 2 4\n1 5\n1 3\n4 4\n",
+          "expected": "8\n4\n1\n",
+          "explanation": "In days 1 to 5 there are 5 single days and the stretches (2,3), (2,5) and (4,5). Days 1 to 3 hold 3 single days and (2,3)."
+        },
+        {
+          "input": "3 2\n5 5 5\n1 3\n2 3\n",
+          "expected": "6\n3\n",
+          "explanation": "With equal weights every pair is a clean stretch: 6 pairs in three days and 3 pairs in two days."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n7\n1 1\n",
+          "note": "one day"
+        },
+        {
+          "input": "2 3\n9 3\n1 2\n1 1\n2 2\n",
+          "note": "two days going down"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2\n99996 99997 99998 99999 100000\n1 5\n2 4\n",
+          "note": "rising weights, the largest value"
+        },
+        {
+          "input": "5 2\n5 4 3 2 1\n1 5\n3 5\n",
+          "note": "falling weights"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 3\n1 4 1 4 1 4\n1 6\n2 5\n3 3\n",
+          "note": "the lightest day repeats"
+        },
+        {
+          "input": "5 3\n2 6 4 6 3\n1 5\n1 4\n3 5\n",
+          "note": "the heaviest day repeats in the middle"
+        },
+        {
+          "input": "6 3\n1 2 9 3 4 5\n1 6\n4 6\n2 4\n",
+          "note": "a heavy day blocks older starts"
+        },
+        {
+          "input": "6 3\n5 6 7 1 2 3\n1 6\n1 4\n3 6\n",
+          "note": "a light day removes older starts"
+        },
+        {
+          "input": "4 10\n3 1 2 3\n1 1\n1 2\n1 3\n1 4\n2 2\n2 3\n2 4\n3 3\n3 4\n4 4\n",
+          "note": "every question for four days"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12 3\n8 8 8 8 8 8 8 8 8 8 8 8\n1 12\n2 11\n6 6\n",
+          "note": "all equal: every pair counts"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          100,
+          "random",
+          8,
+          12,
+          5
+        ],
+        [
+          101,
+          "random",
+          12,
+          12,
+          100
+        ],
+        [
+          102,
+          "up",
+          9,
+          10,
+          4
+        ],
+        [
+          103,
+          "down",
+          9,
+          10,
+          4
+        ],
+        [
+          104,
+          "same",
+          9,
+          10,
+          3
+        ],
+        [
+          105,
+          "two",
+          12,
+          12,
+          2
+        ],
+        [
+          106,
+          "saw",
+          12,
+          12,
+          5
+        ],
+        [
+          107,
+          "valley",
+          11,
+          12,
+          9
+        ],
+        [
+          108,
+          "drift",
+          12,
+          12,
+          8
+        ],
+        [
+          109,
+          "comb",
+          12,
+          12,
+          9
+        ],
+        [
+          110,
+          "random",
+          14,
+          14,
+          3
+        ],
+        [
+          111,
+          "two",
+          10,
+          10,
+          5
+        ],
+        [
+          112,
+          "random",
+          8,
+          12,
+          5
+        ],
+        [
+          113,
+          "random",
+          12,
+          12,
+          100
+        ],
+        [
+          114,
+          "up",
+          9,
+          10,
+          4
+        ],
+        [
+          115,
+          "down",
+          9,
+          10,
+          4
+        ],
+        [
+          116,
+          "same",
+          9,
+          10,
+          3
+        ],
+        [
+          117,
+          "two",
+          12,
+          12,
+          2
+        ],
+        [
+          118,
+          "saw",
+          12,
+          12,
+          5
+        ],
+        [
+          119,
+          "valley",
+          11,
+          12,
+          9
+        ],
+        [
+          120,
+          "drift",
+          12,
+          12,
+          8
+        ],
+        [
+          121,
+          "comb",
+          12,
+          12,
+          9
+        ],
+        [
+          122,
+          "random",
+          14,
+          14,
+          3
+        ],
+        [
+          123,
+          "two",
+          10,
+          10,
+          5
+        ],
+        [
+          124,
+          "random",
+          8,
+          12,
+          5
+        ],
+        [
+          125,
+          "random",
+          12,
+          12,
+          100
+        ],
+        [
+          126,
+          "up",
+          9,
+          10,
+          4
+        ],
+        [
+          127,
+          "down",
+          9,
+          10,
+          4
+        ],
+        [
+          128,
+          "same",
+          9,
+          10,
+          3
+        ],
+        [
+          129,
+          "two",
+          12,
+          12,
+          2
+        ],
+        [
+          130,
+          "saw",
+          12,
+          12,
+          5
+        ],
+        [
+          131,
+          "valley",
+          11,
+          12,
+          9
+        ],
+        [
+          132,
+          "drift",
+          12,
+          12,
+          8
+        ],
+        [
+          133,
+          "comb",
+          12,
+          12,
+          9
+        ],
+        [
+          134,
+          "random",
+          14,
+          14,
+          3
+        ],
+        [
+          135,
+          "two",
+          10,
+          10,
+          5
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          200,
+          "random",
+          30000,
+          30000,
+          100000
+        ],
+        [
+          201,
+          "two",
+          30000,
+          30000,
+          2
+        ],
+        [
+          202,
+          "drift",
+          30000,
+          30000,
+          100000
+        ],
+        [
+          203,
+          "saw",
+          30000,
+          30000,
+          100000
+        ],
+        [
+          204,
+          "random",
+          30000,
+          30000,
+          100000
+        ],
+        [
+          205,
+          "two",
+          30000,
+          30000,
+          2
+        ],
+        [
+          206,
+          "drift",
+          30000,
+          30000,
+          100000
+        ],
+        [
+          207,
+          "saw",
+          30000,
+          30000,
+          100000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          300,
+          "up",
+          30000,
+          30000,
+          100000
+        ],
+        [
+          301,
+          "same",
+          30000,
+          30000,
+          100000
+        ],
+        [
+          302,
+          "down",
+          30000,
+          30000,
+          100000
+        ],
+        [
+          303,
+          "comb",
+          30000,
+          30000,
+          100000
+        ],
+        [
+          304,
+          "valley",
+          30000,
+          30000,
+          100000
+        ],
+        [
+          305,
+          "drift",
+          30000,
+          30000,
+          50
+        ],
+        [
+          306,
+          "up",
+          30000,
+          30000,
+          10
+        ],
+        [
+          307,
+          "same",
+          29999,
+          30000,
+          1
+        ],
+        [
+          308,
+          "up",
+          30000,
+          30000,
+          100000
+        ],
+        [
+          309,
+          "same",
+          30000,
+          30000,
+          100000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix the last day `j`. Which first days `i` work? One condition is about the heavier day before `j`, the other about the lighter days after `i`.",
+    "Keep the days that are still a smallest-so-far start in a stack. For the end `j`, count the stack days that come after the last strictly heavier day.",
+    "Sweep `j` from left to right. In a segment tree over starts, keep who is in the stack, and add 1 to the history of every such start in the range of `j`. A question is a sum of histories at time `r`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n^2)",
+      "space": "O(n)",
+      "summary": "For every question, take every first day and move right while no day is lighter, counting each new heaviest or equal day."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n + q)",
+      "summary": "Sweep the last day, keep possible first days in a stack, and let a segment tree add up how often each was counted."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "puppy-weight-light-to-heavy-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For each last day the stack of possible first days changes, and those after the last heavier day are counted. The answers are 8, 4 and 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "j",
+          "start",
+          "low",
+          "w"
+        ],
+        "steps": {
+          "day": {
+            "caption": "Last day {j}: of the possible first days, only those from place {start} on are counted now.",
+            "focus": {
+              "layer": "w",
+              "at": "j"
+            }
+          }
+        },
+        "end": {
+          "caption": "The answers to the three questions are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "w",
+            "layer": "array",
+            "label": "weight of each day",
+            "value": "w"
+          },
+          {
+            "id": "low",
+            "layer": "stack",
+            "label": "possible first days",
+            "value": "low"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "j",
+              "start"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count, inside l..r, the pairs where the left end is a minimum and the right end a maximum of the stretch.",
+    "back": "Sweep the right end. Min-stack = live starts; only those after the previous strictly greater value count. A segment tree adds live starts into a history sum; query the history of [l, r] at time r."
+  },
+  "related": [
+    "amnesty-letters-per-student-count",
+    "bobbin-guide-thread-pairs-in-stretch",
+    "fine-ceiling-to-collect-target-amount",
+    "border-echo-motif-after-plain-gap"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse halke se sabse bhaari tak ke hisse",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Doosri line me `n` integers `w_1 ... w_n` hain. Agli `q` lines me se har ek me do integers `l` aur `r` hain.",
+      "output_format": "`q` lines print karo, har sawaal ka jawab.",
+      "constraints": "- `1 ≤ n, q ≤ 3 · 10^4`\n- `1 ≤ w_i ≤ 10^5`\n- `1 ≤ l ≤ r ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Har sawaal me kam se kam ek din hai, to jawab kam se kam 1 hai."
+      },
+      "hints": [
+        "Aakhri din `j` fix karo. Kaunse pehle din `i` chalte hain? Ek shart `j` se pehle wale bhaari din ki hai, doosri `i` ke baad wale halke dinon ki.",
+        "Jo din abhi bhi ab-tak-sabse-halki shuruaat hain unhe stack me rakho. End `j` ke liye stack ke wo din gino jo aakhri strictly bhaari din ke baad aate hain.",
+        "`j` ko baayein se daayein le jao. Starts par segment tree me rakho ki kaun stack me hai, aur `j` ki range wale har aise start ki history me 1 jodo. Sawaal time `r` par histories ka jod hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal me har pehla din lo aur daayein chalo jab tak koi din halka na aaye, har naye ya barabar sabse bhaari din ko gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aakhri din ko sweep karo, possible pehle din stack me rakho, aur segment tree jodta rahe ki har ek kitni baar gina gaya."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 1 se 5 me 5 akele din aur stretches (2,3), (2,5), (4,5) hain. Din 1 se 3 me 3 akele din aur (2,3) hain."
+            },
+            {
+              "explanation": "Barabar wazan me har pair clean stretch hai: teen din me 6 pairs aur do din me 3."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "puppy-weight-light-to-heavy-run",
+          "alt": "Pehla sample. Har aakhri din par possible pehle dinon ka stack badalta hai, aur aakhri bhaari din ke baad wale gine jaate hain. Jawab 8, 4 aur 1 hain.",
+          "data": {
+            "steps": {
+              "day": {
+                "caption": "Aakhri din {j}: possible pehle dinon me se ab sirf jagah {start} se aage wale gine jaate hain."
+              }
+            },
+            "end": {
+              "caption": "Teeno sawaalon ke jawab {join($out)} hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "l..r ke andar wo pairs gino jahan baayan sira stretch ka minimum aur daayan sira maximum ho.",
+        "back": "Daayan sira sweep karo. Min-stack = zinda starts; sirf pichhle strictly bade ke baad wale ginte hain. Segment tree zinda starts ko history sum me jodta hai; time r par [l, r] ki history poochho."
+      }
+    }
+  }
+}

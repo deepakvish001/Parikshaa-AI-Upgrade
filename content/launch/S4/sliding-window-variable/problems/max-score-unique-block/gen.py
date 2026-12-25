@@ -12,6 +12,13 @@
 #   same     - every round scores 10^9
 #   trap     - a long block of small different values, a cut, then a few large different values: the
 #              longest block with no repeat is not the block with the largest total
+#   jumpback - values "a b b a" style: a left end moved to (last place of x) + 1 without max() goes
+#              backwards over an older repeat and counts a block with a repeat
+#   reset    - large different values with repeats of an old value: throwing the whole window away
+#              at a repeat (instead of dropping only up to the old copy) loses the best block
+#   cycle    - a shuffle of 1..n//2 played again and again: a repeat on every step with a long
+#              window, so rebuilding the window from the old copy is about n^2 / 4 steps
+
 import random
 import sys
 
@@ -42,6 +49,29 @@ elif vmode == "trap":
     rng.shuffle(a)
     tail = rng.sample(range(V - 10**6, V + 1), big)
     p = (a + [a[-1], a[-1]] + tail)[:n]
+elif vmode == "jumpback":
+    p = []
+    base_v = V - n - 10
+    i = 0
+    while len(p) < n:
+        a, b = base_v + i, base_v + i + 1
+        p += [a, b, b, a]
+        i += 2
+    p = p[:n]
+elif vmode == "reset":
+    p = []
+    nxt = V // 2
+    while len(p) < n:
+        old = rng.randint(1, 1000)
+        run = [nxt + j for j in range(rng.randint(3, 40))]
+        nxt += len(run)
+        p += [old] + run + [old] + [nxt, nxt + 1]
+        nxt += 2
+    p = p[:n]
+elif vmode == "cycle":
+    a = list(range(1, max(2, n // 2) + 1))
+    rng.shuffle(a)
+    p = (a * 3)[:n]
 else:
     raise SystemExit("unknown vmode " + vmode)
 

@@ -1,0 +1,744 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "trip-log-habits-with-gap",
+  "version": 1,
+  "title": "Habits in the trip log",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "strings",
+      "suffix-array",
+      "data-structures"
+    ],
+    "patterns": [
+      "suffix-array",
+      "lcp-intervals",
+      "occurrence-span",
+      "prefix-sums-over-thresholds"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a brick kiln clerk's trip log with our own numbers and tests; counting substrings through the intervals of the LCP array is a classic idea, here with a free gap asked many times.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. The second line has the string `log`. The third line has `q` integers, the values of `g`.",
+  "output_format": "Print `q` lines, the count for each `g` in order.",
+  "constraints": "- `1 ≤ n, q ≤ 50000`\n- `log` has `n` lowercase English letters\n- `0 ≤ g ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "log",
+      "type": "string",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 0,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no run is a habit for some g, print 0 on its line."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lengths-counted-twice.py"
+      },
+      "expect": "WA",
+      "why": "Takes the parent of a group to be the next entry on the stack, even when the current common length is deeper, so some runs are counted twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-needs-one-more.py"
+      },
+      "expect": "WA",
+      "why": "Asks for more than g trips between the two places instead of at least g."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-length.py"
+      },
+      "expect": "WA",
+      "why": "Compares only the distance between the two starts with g, so runs that overlap are counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-run-by-hand.py"
+      },
+      "expect": "TLE",
+      "why": "Stores every run of every length, which is about a billion starts and far more characters at n = 50000."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 3\nabcab\n0 2 3\n",
+          "expected": "3\n2\n0\n",
+          "explanation": "The runs that appear twice are a, b and ab. There are 2 trips between the two a, 2 between the two b, and 1 between the two ab. So the counts are 3, 2 and 0."
+        },
+        {
+          "input": "4 2\naaaa\n0 1\n",
+          "expected": "2\n1\n",
+          "explanation": "a has 2 trips between its first and last place. aa fits at starts 1 and 3 with nothing between. aaa would overlap itself. So 2 for g = 0 and 1 for g = 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\na\n0\n",
+          "note": "one letter"
+        },
+        {
+          "input": "2 2\nab\n0 2\n",
+          "note": "two different letters"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\naa\n0 1 2\n",
+          "note": "two equal letters touching"
+        },
+        {
+          "input": "6 2\nabbbba\n4 6\n",
+          "note": "largest gap asked"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9 4\nabxxabxab\n0 2 3 6\n",
+          "note": "three copies where only the outer pair is far enough"
+        },
+        {
+          "input": "5 3\nababa\n0 1 2\n",
+          "note": "overlap only"
+        },
+        {
+          "input": "9 4\naabaabaab\n0 1 3 4\n",
+          "note": "the group under a deeper group"
+        },
+        {
+          "input": "10 4\nxyzqqqqxyz\n3 4 5 7\n",
+          "note": "same run far apart at both ends"
+        },
+        {
+          "input": "12 5\nabcabcabcabc\n0 1 3 6 9\n",
+          "note": "periodic text"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 3\nabcdefgh\n0 1 8\n",
+          "note": "every letter different, nothing repeats"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          4,
+          "same"
+        ],
+        [
+          2,
+          6,
+          5,
+          "two"
+        ],
+        [
+          3,
+          8,
+          5,
+          "two"
+        ],
+        [
+          4,
+          10,
+          6,
+          "period"
+        ],
+        [
+          5,
+          12,
+          6,
+          "twice"
+        ],
+        [
+          6,
+          14,
+          6,
+          "fib"
+        ],
+        [
+          7,
+          16,
+          8,
+          "ends"
+        ],
+        [
+          8,
+          18,
+          8,
+          "blocks"
+        ],
+        [
+          9,
+          20,
+          8,
+          "two"
+        ],
+        [
+          10,
+          9,
+          5,
+          "many"
+        ],
+        [
+          11,
+          25,
+          10,
+          "two"
+        ],
+        [
+          12,
+          30,
+          10,
+          "blocks"
+        ],
+        [
+          13,
+          15,
+          8,
+          "same"
+        ],
+        [
+          14,
+          22,
+          8,
+          "period"
+        ],
+        [
+          15,
+          17,
+          8,
+          "twice"
+        ],
+        [
+          16,
+          28,
+          10,
+          "fib"
+        ],
+        [
+          17,
+          13,
+          6,
+          "two"
+        ],
+        [
+          18,
+          19,
+          8,
+          "ends"
+        ],
+        [
+          19,
+          24,
+          8,
+          "blocks"
+        ],
+        [
+          20,
+          11,
+          6,
+          "period"
+        ],
+        [
+          21,
+          7,
+          4,
+          "two"
+        ],
+        [
+          22,
+          33,
+          10,
+          "two"
+        ],
+        [
+          23,
+          40,
+          10,
+          "fib"
+        ],
+        [
+          24,
+          26,
+          10,
+          "twice"
+        ],
+        [
+          25,
+          21,
+          10,
+          "blocks"
+        ],
+        [
+          26,
+          5,
+          3,
+          "two"
+        ],
+        [
+          27,
+          3,
+          3,
+          "same"
+        ],
+        [
+          28,
+          36,
+          10,
+          "ends"
+        ],
+        [
+          29,
+          27,
+          10,
+          "period"
+        ],
+        [
+          30,
+          32,
+          10,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          50000,
+          "two"
+        ],
+        [
+          42,
+          50000,
+          50000,
+          "many"
+        ],
+        [
+          43,
+          50000,
+          50000,
+          "blocks"
+        ],
+        [
+          44,
+          49999,
+          100,
+          "two"
+        ],
+        [
+          45,
+          100,
+          50000,
+          "two"
+        ],
+        [
+          46,
+          30000,
+          30000,
+          "ends"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          50000,
+          50000,
+          "same"
+        ],
+        [
+          52,
+          50000,
+          50000,
+          "period"
+        ],
+        [
+          53,
+          50000,
+          50000,
+          "twice"
+        ],
+        [
+          54,
+          50000,
+          50000,
+          "fib"
+        ],
+        [
+          55,
+          50000,
+          50000,
+          "ends"
+        ],
+        [
+          56,
+          50000,
+          2,
+          "same"
+        ],
+        [
+          57,
+          40000,
+          40000,
+          "period"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one fixed run, only two of its places matter. Which two?",
+    "A run of length L is a habit for g exactly when its last start minus its first start is at least L + g. Runs that share the same set of places can be handled together.",
+    "Sort the suffixes and walk the intervals of the LCP array: each gives a range of lengths and one spread d. Add the effect of that range to all g at once, then answer every question from a table."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3)",
+      "space": "O(n^2)",
+      "summary": "For every length, note the first and last start of every run, then test every run against every g asked."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log² n + q)",
+      "space": "O(n)",
+      "summary": "Each LCP interval holds the runs with lengths lo+1..hi that share the same places. With spread d they count for g when length ≤ d − g; two entries in an array and two backward sums answer all g."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "trip-log-habits-with-gap-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Two groups of runs are added to the array, then every question is read from the table.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "spread",
+          "above",
+          "depth",
+          "g",
+          "total",
+          "ramp"
+        ],
+        "steps": {
+          "group": {
+            "caption": "Runs of length {above+1} to {depth} appear with first and last starts {spread} apart.",
+            "focus": {
+              "layer": "ramp",
+              "at": "spread - above"
+            }
+          },
+          "ask": {
+            "caption": "For g = {g} the table gives the count.",
+            "focus": {
+              "layer": "total",
+              "at": "g"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: one count for every g."
+        },
+        "view": [
+          {
+            "id": "ramp",
+            "layer": "array",
+            "label": "ramp entries, index is a length of free room",
+            "value": "ramp"
+          },
+          {
+            "id": "total",
+            "layer": "array",
+            "label": "number of habits for each g",
+            "value": "total"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "spread",
+              "depth",
+              "g"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count different substrings with two non-overlapping occurrences at least g apart, for many g.",
+    "back": "An LCP interval gives lengths lo+1..hi with one spread d (last start minus first). Length L counts when L + g ≤ d. Add all intervals into one array, then suffix sums answer every g."
+  },
+  "related": [
+    "laddoo-for-children",
+    "unique-jersey-increments",
+    "strongest-triangle-frame",
+    "duplicate-segments-count"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Trip log me aadatein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Doosri line me string `log` hai. Teesri line me `q` integers hain, `g` ke maan.",
+      "output_format": "`q` lines print karo, har `g` ki ginti usi kram me.",
+      "constraints": "- `1 ≤ n, q ≤ 50000`\n- `log` me `n` chhote English letters hain\n- `0 ≤ g ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Kisi g ke liye koi run aadat na ho to uski line me 0 print karo."
+      },
+      "hints": [
+        "Ek tay run ke liye uski sirf do jagahein maayne rakhti hain. Kaunsi do?",
+        "Length L ka run g ke liye aadat tabhi hai jab uska aakhri start minus pehla start kam se kam L + g ho. Jin runs ki jagahein same hain unhe saath sambhala ja sakta hai.",
+        "Suffixes sort karo aur LCP array ke intervals par chalo: har ek lengths ki ek range aur ek spread d deta hai. Us range ka asar saare g par ek saath jodo, phir har sawaal table se do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har length ke liye har run ka pehla aur aakhri start likho, phir har run ko poochhe gaye har g par jaancho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har LCP interval me lo+1..hi length ke wo runs hote hain jinki jagahein same hain. Spread d ho to wo g ke liye tab gine jaate hain jab length ≤ d − g; array me do entry aur do ulte sums saare g ke jawab de dete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do baar aane wale runs a, b aur ab hain. Dono a ke beech 2 trips, dono b ke beech 2, aur dono ab ke beech 1 trip hai. Isliye ginti 3, 2 aur 0 hai."
+            },
+            {
+              "explanation": "a ki pehli aur aakhri jagah ke beech 2 trips hain. aa start 1 aur 3 par aata hai, beech me kuch nahi. aaa khud se overlap karega. Isliye g = 0 par 2 aur g = 1 par 1."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "trip-log-habits-with-gap-run",
+          "alt": "Pehla sample. Runs ke do group array me jude, phir har sawaal table se padha gaya.",
+          "data": {
+            "steps": {
+              "group": {
+                "caption": "Length {above+1} se {depth} wale runs ke pehle aur aakhri start me {spread} ka fark hai."
+              },
+              "ask": {
+                "caption": "g = {g} ke liye ginti table se milti hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har g ki ek ginti."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Aise alag substrings gino jinke do bina overlap occurrences me kam se kam g ka gap ho, kai g ke liye.",
+        "back": "LCP interval lo+1..hi lengths aur ek spread d (aakhri start minus pehla) deta hai. Length L tab gino jab L + g ≤ d. Saare intervals ek array me jodo, suffix sums har g ka jawab de denge."
+      }
+    }
+  }
+}

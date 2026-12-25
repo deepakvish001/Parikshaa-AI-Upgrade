@@ -9,6 +9,9 @@
 #   equal - every s is vmax
 #   spike - s random in 1..9, with a few pieces of vmax here and there
 #   tail  - s random in 1..vmax, but the last 5 pieces are 1 (a sweet-poor tail at the end)
+#   exact - k + 1 parts of equal length, each summing to exactly vmax (needs k >= 0 and (k + 1) dividing n):
+#           the answer equals the average, so "> x" for ">= x" or hi = average - 1 fails
+#   lump  - s random in 1..9 and 1 piece of vmax in the middle: the answer is far below the average
 import random
 import sys
 
@@ -28,6 +31,19 @@ elif mode == "spike":
     s = [rng.randint(1, 9) for _ in range(n)]
     for _ in range(max(1, n // 50)):
         s[rng.randrange(n)] = vmax
+elif mode == "exact":
+    size = n // (kg + 1)
+    s = []
+    for _ in range(kg + 1):
+        w = [rng.randint(50, 150) for _ in range(size)]
+        sw = sum(w)
+        part = [vmax * x // sw for x in w]
+        part[0] += vmax - sum(part)
+        s += part
+    n = len(s)
+elif mode == "lump":
+    s = [rng.randint(1, 9) for _ in range(n)]
+    s[n // 2] = vmax
 elif mode == "tail":
     s = [rng.randint(1, vmax) for _ in range(n)]
     for i in range(max(0, n - 5), n):

@@ -1,4 +1,4 @@
-import type { CatalogIndex, CourseCard, LearnConfig, SheetCard } from "@parikshaa/core/browser";
+import { isPlanGroup, type CatalogIndex, type CourseCard, type LearnConfig, type SheetCard } from "@parikshaa/core/browser";
 import { screenOn } from "./dash.ts";
 import type { FlagStore } from "./flag.ts";
 
@@ -13,6 +13,9 @@ import type { FlagStore } from "./flag.ts";
 export const MAX_PINS = 6;
 
 export type PinCard = CourseCard | SheetCard;
+
+/** Whether a card is a study plan: a sheet of one of Study plans' sections. */
+export const isPlan = (card: PinCard): boolean => card.kind === "sheet" && isPlanGroup(card.group);
 
 /** Where this device keeps a site's pins. */
 export const pinsKey = (site: string): string => `parikshaa.learn.${site}.pins`;
@@ -44,10 +47,10 @@ export function writePins(store: FlagStore | null, site: string, pins: readonly 
   }
 }
 
-/** The cards a learner may pin: live, pinnable, and their screen on (Courses for a course, the sheet for a sheet). */
+/** The cards a learner may pin: live, pinnable, and their screen on (Courses for a course, the sheet for a sheet, Study plans for a study plan). */
 export function pinnable(catalog: Pick<CatalogIndex, "courses" | "sheets">, config: LearnConfig): readonly PinCard[] {
   const courses = screenOn(config, "courses") ? catalog.courses : [];
-  const sheets = screenOn(config, "sheet") ? catalog.sheets : [];
+  const sheets = catalog.sheets.filter((card) => screenOn(config, isPlan(card) ? "study-plans" : "sheet"));
   return [...courses, ...sheets].filter((card) => card.live && card.pinnable);
 }
 

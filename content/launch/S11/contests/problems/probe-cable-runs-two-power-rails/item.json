@@ -1,0 +1,766 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "probe-cable-runs-two-power-rails",
+  "version": 1,
+  "title": "Which runs of the cable log can fly?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2450,
+  "tags": {
+    "topics": [
+      "graphs",
+      "divide-and-conquer"
+    ],
+    "patterns": [
+      "rollback-dsu",
+      "parity-dsu",
+      "divide-and-conquer-on-monotone-boundary"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a deep-space probe's cable log, with our own tests; undoable union-find and divide and conquer over a monotone boundary are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `m`. Line `i` of the next `m` lines has `u_i` and `v_i`.",
+  "output_format": "Print one integer: the number of runs that can fly.",
+  "constraints": "- `2 ≤ n ≤ 4·10^4`\n- `1 ≤ m ≤ 4·10^4`\n- `1 ≤ u_i, v_i ≤ n`, `u_i ≠ v_i`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 40000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "edges",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "m pairs u v"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no run can fly, print 0.",
+    "ties": "Runs are told apart by their ends l and r, not by their cables."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-two-rails.py"
+      },
+      "expect": "WA",
+      "why": "Counts every run that connects all modules and never checks the two power rails."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignores-rails-of-the-roots.py"
+      },
+      "expect": "WA",
+      "why": "Gives the joined root the opposite rail without looking at the rails of the two cable ends inside their groups."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-every-loop-is-bad.cpp"
+      },
+      "expect": "WA",
+      "why": "Treats any loop as breaking the two rails, although loops of even length are fine."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-odd-loop-never-undone.py"
+      },
+      "expect": "WA",
+      "why": "Rolls back the unions but forgets to roll back the mark of an odd loop."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-restart-from-every-start.py"
+      },
+      "expect": "TLE",
+      "why": "Builds a new union-find for every start and extends the run cable by cable, about 8·10^8 steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 4\n1 2\n1 2\n2 3\n1 3\n",
+          "expected": "3\n",
+          "explanation": "The runs (1,3), (2,3) and (3,4) can fly. Run (1,4) holds a loop of three cables, and runs like (1,2) never reach module 3."
+        },
+        {
+          "input": "4 4\n1 2\n2 3\n3 4\n4 1\n",
+          "expected": "3\n",
+          "explanation": "A loop of four cables is fine. Runs (1,3), (2,4) and (1,4) connect all modules and allow two rails."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1 2\n",
+          "note": "one cable, two modules"
+        },
+        {
+          "input": "3 1\n1 3\n",
+          "note": "one cable, three modules"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 6\n1 2\n2 1\n1 2\n1 2\n2 1\n1 2\n",
+          "note": "the same cable many times"
+        },
+        {
+          "input": "3 3\n1 2\n2 3\n3 1\n",
+          "note": "only a triangle"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 7\n1 2\n2 3\n3 4\n1 3\n1 2\n2 3\n3 4\n",
+          "note": "odd loop in the middle"
+        },
+        {
+          "input": "6 7\n1 2\n3 4\n5 6\n2 3\n4 5\n6 2\n1 4\n",
+          "note": "parity depends on the depth inside a group"
+        },
+        {
+          "input": "5 5\n1 2\n3 4\n1 2\n3 4\n2 1\n",
+          "note": "never connected"
+        },
+        {
+          "input": "3 7\n1 2\n2 3\n1 3\n1 2\n1 3\n2 3\n1 2\n",
+          "note": "two odd loops side by side"
+        },
+        {
+          "input": "6 8\n1 2\n2 3\n3 4\n4 5\n5 6\n6 1\n1 3\n3 4\n",
+          "note": "even loop then odd chord"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n1 2\n1 2\n1 2\n",
+          "note": "no run can fly"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          6,
+          "two"
+        ],
+        [
+          2,
+          3,
+          8,
+          "random"
+        ],
+        [
+          3,
+          4,
+          10,
+          "random"
+        ],
+        [
+          4,
+          5,
+          14,
+          "random"
+        ],
+        [
+          5,
+          4,
+          20,
+          "bip"
+        ],
+        [
+          6,
+          6,
+          25,
+          "bip"
+        ],
+        [
+          7,
+          8,
+          30,
+          "bip"
+        ],
+        [
+          8,
+          6,
+          20,
+          "mostly"
+        ],
+        [
+          9,
+          8,
+          30,
+          "mostly"
+        ],
+        [
+          10,
+          5,
+          18,
+          "treerep"
+        ],
+        [
+          11,
+          7,
+          24,
+          "treerep"
+        ],
+        [
+          12,
+          6,
+          22,
+          "treerand"
+        ],
+        [
+          13,
+          5,
+          16,
+          "star"
+        ],
+        [
+          14,
+          6,
+          20,
+          "path"
+        ],
+        [
+          15,
+          6,
+          20,
+          "ring"
+        ],
+        [
+          16,
+          7,
+          22,
+          "ring"
+        ],
+        [
+          17,
+          6,
+          24,
+          "tri"
+        ],
+        [
+          18,
+          8,
+          30,
+          "tri"
+        ],
+        [
+          19,
+          6,
+          20,
+          "lateodd"
+        ],
+        [
+          20,
+          5,
+          12,
+          "miss"
+        ],
+        [
+          21,
+          6,
+          15,
+          "lastjoin"
+        ],
+        [
+          22,
+          6,
+          15,
+          "firstjoin"
+        ],
+        [
+          23,
+          10,
+          30,
+          "random"
+        ],
+        [
+          24,
+          3,
+          30,
+          "bip"
+        ],
+        [
+          25,
+          4,
+          30,
+          "random"
+        ],
+        [
+          26,
+          12,
+          30,
+          "bip"
+        ],
+        [
+          27,
+          9,
+          27,
+          "treerand"
+        ],
+        [
+          28,
+          2,
+          30,
+          "two"
+        ],
+        [
+          29,
+          7,
+          7,
+          "random"
+        ],
+        [
+          30,
+          9,
+          40,
+          "mostly"
+        ],
+        [
+          31,
+          5,
+          25,
+          "treerep"
+        ],
+        [
+          8100,
+          5,
+          25,
+          "treerep"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100,
+          40000,
+          "mostly"
+        ],
+        [
+          42,
+          2000,
+          40000,
+          "bip"
+        ],
+        [
+          43,
+          20000,
+          40000,
+          "random"
+        ],
+        [
+          44,
+          1000,
+          40000,
+          "treerand"
+        ],
+        [
+          45,
+          10,
+          40000,
+          "bip"
+        ],
+        [
+          47,
+          5000,
+          40000,
+          "tri"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          2,
+          40000,
+          "two"
+        ],
+        [
+          52,
+          20000,
+          40000,
+          "treerep"
+        ],
+        [
+          53,
+          2000,
+          40000,
+          "star"
+        ],
+        [
+          54,
+          40000,
+          40000,
+          "path"
+        ],
+        [
+          55,
+          1001,
+          40000,
+          "lateodd"
+        ],
+        [
+          56,
+          40000,
+          40000,
+          "lastjoin"
+        ],
+        [
+          57,
+          40000,
+          40000,
+          "miss"
+        ],
+        [
+          58,
+          200,
+          40000,
+          "ring"
+        ],
+        [
+          59,
+          40000,
+          40000,
+          "firstjoin"
+        ],
+        [
+          60,
+          3,
+          40000,
+          "bip"
+        ],
+        [
+          61,
+          40000,
+          40000,
+          "treerep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What happens to each rule when you make a run longer?",
+    "Rule 1 stays true once true, and rule 2 stays false once false. So for each l the good r form one range, and both of its ends only move right as l grows.",
+    "Find each boundary with divide and conquer over l, keeping a union-find with parity that can undo its last unions."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m^2 · (n + m))",
+      "space": "O(n + m)",
+      "summary": "For every run, build its graph and search it, giving rails along the way."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m log m log n)",
+      "space": "O(n + m)",
+      "summary": "For each l find the first r that connects everything and the first r that breaks the two rails, both by divide and conquer with a union-find that can undo."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "probe-cable-runs-two-power-rai-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The first pass finds for each start the first cable that connects all modules, the second the first cable that breaks the rails.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "want_odd",
+          "mid",
+          "end",
+          "found"
+        ],
+        "steps": {
+          "found": {
+            "caption": "Looking for odd loop = {want_odd}: the run from cable {mid + 1} first gets there at index {end}.",
+            "focus": {
+              "layer": "found",
+              "at": "mid"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: three runs can fly."
+        },
+        "view": [
+          {
+            "id": "found",
+            "layer": "array",
+            "label": "first cable index that ends each start (4 means never)",
+            "value": "found"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "want_odd",
+              "mid",
+              "end"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count segments of an edge list where the graph is connected and bipartite. What is the shape of the answer, and how do you compute it?",
+    "back": "Connected is monotone up, bipartite is monotone down, so each l has a range of r whose ends only move right. Find each end by divide and conquer with a parity union-find that rolls back (no path compression)."
+  },
+  "related": [
+    "when-towers-lose-control-room",
+    "cricket-circle-merge-gap-cost",
+    "fest-teams-from-rumours",
+    "wedding-table-exact-ribbons"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cable log ke kaunse hisse ud sakte hain?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `m` hain. Agli `m` lines me se line `i` me `u_i` aur `v_i` hain.",
+      "output_format": "Ek integer print karo: udne layak runs ki ginti.",
+      "constraints": "- `2 ≤ n ≤ 4·10^4`\n- `1 ≤ m ≤ 4·10^4`\n- `1 ≤ u_i, v_i ≤ n`, `u_i ≠ v_i`",
+      "statement_rules": {
+        "output_when_empty": "Koi run udne layak na ho to 0 print karo.",
+        "ties": "Runs unke siron l aur r se alag maane jaate hain, cables se nahi."
+      },
+      "hints": [
+        "Run ko lamba karne par har niyam ka kya hota hai?",
+        "Niyam 1 ek baar sach ho to sach rehta hai, aur niyam 2 ek baar jhootha ho to jhootha. To har l ke liye achche r ek range banate hain, jiske dono sire l badhne par sirf daayein jaate hain.",
+        "Har boundary ko l par divide and conquer se nikaalo, parity wale union-find ke saath jo apne aakhri unions undo kar sake."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har run ka graph banao aur search karo, saath me rails dete jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har l ke liye pehla r nikaalo jo sab jode aur pehla r jo do rails tod de, dono divide and conquer aur undo wale union-find se."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Runs (1,3), (2,3) aur (3,4) ud sakte hain. Run (1,4) me teen cables ka loop hai, aur (1,2) jaise runs module 3 tak nahi pahunchte."
+            },
+            {
+              "explanation": "Chaar cables ka loop theek hai. Runs (1,3), (2,4) aur (1,4) saare modules jodte hain aur do rails ho jaate hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "probe-cable-runs-two-power-rai-run",
+          "alt": "Pehla sample. Pehla pass har start ke liye sab jodne wala pehla cable dhoondhta hai, doosra rails todne wala pehla cable.",
+          "data": {
+            "steps": {
+              "found": {
+                "caption": "Odd loop dhoondh rahe = {want_odd}: cable {mid + 1} se shuru run pehli baar index {end} par wahan pahunchta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: teen runs ud sakte hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Edge list ke aise segments gino jinme graph connected aur bipartite ho. Jawab ki shakal kya hai, aur kaise nikaaloge?",
+        "back": "Connected upar ki taraf monotone hai, bipartite neeche ki taraf, to har l ke liye r ka range hai jiske sire sirf daayein jaate hain. Har sira divide and conquer aur rollback wale parity union-find se (path compression nahi)."
+      }
+    }
+  }
+}

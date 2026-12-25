@@ -19,6 +19,7 @@
 #   full    - every query is 1 n
 #   late    - r in the last tenth of the days, l anywhere up to r (the most work for a slow walk)
 #   single  - l = r
+#   edgel   - l is 1, 2 or r itself (catches p2[l] instead of p2[l - 1])
 #   short   - r - l < 5
 #   first   - l = 1
 #   tail    - l and r both in the second half
@@ -62,6 +63,9 @@ def query():
     if qmode == "late":
         r = rng.randint(max(1, n - n // 10), n)
         return rng.randint(1, r), r
+    if qmode == "edgel":
+        r = rng.randint(2, n) if n > 1 else 1
+        return min(r, rng.choice([1, 2, r])), r
     if qmode == "single":
         x = rng.randint(1, n)
         return x, x

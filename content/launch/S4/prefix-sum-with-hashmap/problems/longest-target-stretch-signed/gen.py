@@ -11,6 +11,8 @@
 #   repeat - a random walk pulled back towards 0, so totals repeat often and first and last
 #            visits of a total are far apart
 #   alt    - x, -x, y, -y, ... (useful with k = 0)
+#   wrap   - like prefix, but the block of len days adds up to k + 2^32, so a 32-bit total takes
+#            it for k; a short block at the end adds up to exactly k
 import random
 import sys
 
@@ -47,6 +49,11 @@ elif mode in ("plant", "prefix"):
     a = [rng.randint(-maxv, maxv) for _ in range(n)]
     s = 0 if mode == "prefix" else rng.randint(0, n - m)
     a[s:s + m] = block_with_sum(m, k)
+elif mode == "wrap":
+    m = min(plen, n - 100)
+    a = [rng.randint(-maxv, maxv) for _ in range(n)]
+    a[:m] = block_with_sum(m, k + 2**32)
+    a[-100:] = block_with_sum(100, k)
 elif mode == "repeat":
     a = []
     pre = 0

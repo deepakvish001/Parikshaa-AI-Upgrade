@@ -1,0 +1,53 @@
+import sys
+import heapq
+
+
+def tanker_cost(lo, hi, g):
+    # Return the smallest total diesel, or -1 if the loads cannot add up to 0.
+    if sum(lo) > 0 or sum(hi) < 0:
+        return -1
+    huge = 10**12
+    left = [(0, huge)]  # (-point, weight), a max-heap
+    right = [(0, huge)]  # (point, weight), a min-heap
+    add_left = add_right = best = 0
+    n = len(lo)
+    for i in range(n):
+        add_left += lo[i]
+        add_right += hi[i]
+        if i == n - 1:
+            break
+        for side in (1, -1):
+            road = g[i]
+            if side == 1:  # g * max(0, x)
+                heapq.heappush(left, (add_left, road))
+                while road:
+                    key, w = heapq.heappop(left)
+                    x = add_left - key
+                    take = min(w, road)
+                    best += take * x  # viz: move
+                    road -= take
+                    heapq.heappush(right, (x - add_right, take))
+                    if w > take:
+                        heapq.heappush(left, (key, w - take))
+            else:  # g * max(0, -x)
+                heapq.heappush(right, (-add_right, road))
+                while road:
+                    key, w = heapq.heappop(right)
+                    x = key + add_right
+                    take = min(w, road)
+                    best -= take * x  # viz: back
+                    road -= take
+                    heapq.heappush(left, (add_left - x, take))
+                    if w > take:
+                        heapq.heappush(right, (key, w - take))
+
+    return best
+
+
+def main():
+    data = list(map(int, sys.stdin.read().split()))
+    n = data[0]
+    print(tanker_cost(data[1:n + 1], data[n + 1:2 * n + 1], data[2 * n + 1:]))
+
+
+main()

@@ -1,0 +1,654 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "survey-groups-pack-into-bundles",
+  "version": 1,
+  "title": "Survey groups in full bundles",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "combinatorics",
+      "digit-dp"
+    ],
+    "patterns": [
+      "kummer-borrows",
+      "digit-dp-on-base-p"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a support service that bundles possible survey groups; the classic ideas are Kummer's carry count for binomial coefficients and a digit DP.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `t`. Each of the next `t` lines has four integers `n K p e`.",
+  "output_format": "For each question print the number of neat sizes on its own line.",
+  "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ n ≤ 10^18`\n- `0 ≤ K ≤ n`\n- `2 ≤ p ≤ 10^9`, and `p` is prime\n- `1 ≤ e ≤ 60`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "n",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000000000
+    },
+    {
+      "name": "K",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000000000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 2,
+      "max": 1000000000
+    },
+    {
+      "name": "e",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no size up to K is neat, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-exactly-e-borrows.cpp"
+      },
+      "expect": "WA",
+      "why": "Drops the choices that pass e borrows, so it counts the sizes where p divides exactly e times."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-borrow-not-passed-on.cpp"
+      },
+      "expect": "WA",
+      "why": "Compares digits without the borrow from the lower digit, which misses chains of borrows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-equal-digit-resets.py"
+      },
+      "expect": "WA",
+      "why": "When the digit of k equals the digit of K it forgets how the lower digits compared."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-floating-digits.cpp"
+      },
+      "expect": "WA",
+      "why": "Splits n into digits through double, which loses the low digits of a number near 10^18."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-size.py"
+      },
+      "expect": "TLE",
+      "why": "Checks each size up to K one by one, and K can be 10^18."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n12 12 5 1\n",
+          "expected": "4\n",
+          "explanation": "5 divides `C(12, k)` only for `k = 3, 4, 8, 9`."
+        },
+        {
+          "input": "2\n5 4 2 1\n5 1 2 1\n",
+          "expected": "2\n0\n",
+          "explanation": "The values `C(5, k)` for `k = 0..4` are 1, 5, 10, 10, 5, so two of them are even. Up to `k = 1` none is."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 2 1\n",
+          "note": "one customer"
+        },
+        {
+          "input": "1\n1000000000000000000 0 2 1\n",
+          "note": "only the empty group"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1000000000000000000 1000000000000000000 2 60\n1000 1000 999999937 60\n",
+          "note": "e is far larger than any power"
+        },
+        {
+          "input": "2\n1000 1000 999999937 1\n999999937 999999937 999999937 1\n",
+          "note": "the largest prime with a small n"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n31 31 2 1\n80 80 3 1\n342 342 7 1\n",
+          "note": "one below a power of p: nothing is divisible"
+        },
+        {
+          "input": "3\n64 64 2 1\n64 64 2 6\n81 80 3 4\n",
+          "note": "a power of p: almost all are divisible"
+        },
+        {
+          "input": "3\n8 8 2 2\n8 8 2 3\n100 57 3 3\n",
+          "note": "higher powers with chains of borrows"
+        },
+        {
+          "input": "3\n50 24 5 2\n50 25 5 2\n50 26 5 1\n",
+          "note": "K cuts inside a block"
+        },
+        {
+          "input": "4\n12 12 2 1\n12 12 2 2\n12 12 2 3\n12 12 2 4\n",
+          "note": "many small questions about one n"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n100 3 7 2\n",
+          "note": "nothing up to K is neat"
+        },
+        {
+          "input": "1\n101 101 101 1\n",
+          "note": "all but the two ends are neat"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "tiny"
+        ],
+        [
+          2,
+          "tiny"
+        ],
+        [
+          3,
+          "tiny"
+        ],
+        [
+          4,
+          "tiny"
+        ],
+        [
+          5,
+          "tiny"
+        ],
+        [
+          6,
+          "tiny"
+        ],
+        [
+          7,
+          "twos"
+        ],
+        [
+          8,
+          "twos"
+        ],
+        [
+          9,
+          "twos"
+        ],
+        [
+          10,
+          "twos"
+        ],
+        [
+          11,
+          "twos"
+        ],
+        [
+          12,
+          "powers"
+        ],
+        [
+          13,
+          "powers"
+        ],
+        [
+          14,
+          "powers"
+        ],
+        [
+          15,
+          "powers"
+        ],
+        [
+          16,
+          "powers"
+        ],
+        [
+          17,
+          "bigger_p"
+        ],
+        [
+          18,
+          "bigger_p"
+        ],
+        [
+          19,
+          "bigger_p"
+        ],
+        [
+          20,
+          "full"
+        ],
+        [
+          21,
+          "full"
+        ],
+        [
+          22,
+          "full"
+        ],
+        [
+          23,
+          "full"
+        ],
+        [
+          24,
+          "twos"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "random"
+        ],
+        [
+          42,
+          "random"
+        ],
+        [
+          43,
+          "random"
+        ],
+        [
+          44,
+          "random"
+        ],
+        [
+          45,
+          "random"
+        ],
+        [
+          46,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          "deep2"
+        ],
+        [
+          52,
+          "deep2"
+        ],
+        [
+          53,
+          "largep"
+        ],
+        [
+          54,
+          "largep"
+        ],
+        [
+          55,
+          "square"
+        ],
+        [
+          56,
+          "square"
+        ],
+        [
+          57,
+          "allnines"
+        ],
+        [
+          58,
+          "allnines"
+        ],
+        [
+          59,
+          "midp"
+        ],
+        [
+          60,
+          "threes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "How many times does `p` divide `C(n, k)`? Compare the subtraction `n − k` written in base `p`.",
+    "That number equals the number of borrows made while subtracting `k` from `n` in base `p`.",
+    "Walk the digits of `n` from the lowest. Keep: the borrow, whether the low part of `k` is below, equal to or above that of `K`, and the borrows so far (stop at `e`). Count the digit choices with arithmetic, never one by one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(t · K · log n)",
+      "space": "O(1)",
+      "summary": "For every size up to K, find how often p divides C(n, k) with Legendre's formula and compare it with e."
+    },
+    {
+      "name": "optimal",
+      "time": "O(t · L^2), L is the number of base p digits of n",
+      "space": "O(L)",
+      "summary": "The power of p in C(n, k) is the number of borrows in n − k in base p. A digit DP counts the k up to K with at least e borrows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "survey-groups-pack-into-bundle-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For each digit of n, the allowed digits of k are split into a block with no borrow and a block with a borrow.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "top",
+          "i",
+          "a",
+          "h",
+          "borrow",
+          "side",
+          "low",
+          "high",
+          "under",
+          "over",
+          "same",
+          "out"
+        ],
+        "steps": {
+          "split": {
+            "caption": "Digit of n is {a}, of K is {h}, borrow in {borrow}. Digits {low}..{high} give borrow out {out}.",
+            "focus": {
+              "layer": "top",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the sizes with at least one borrow."
+        },
+        "view": [
+          {
+            "id": "top",
+            "layer": "array",
+            "label": "digits of n in base p, lowest first",
+            "value": "top"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "a",
+              "h",
+              "borrow",
+              "low",
+              "high"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "For how many k ≤ K does p^e divide C(n, k), with n up to 10^18?",
+    "back": "Kummer: the power of p equals the borrows in n − k in base p. Digit DP over digits: borrow, k vs K (less/equal/greater), borrows capped at e. Count digit ranges by arithmetic."
+  },
+  "related": [
+    "stretch-product-queries-mod",
+    "divisor-sum-from-factorization",
+    "repeated-squaring-steps",
+    "exactly-k-prime-factors"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Survey groups ke poore bundles",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `t` hai. Agli `t` lines me har ek me chaar integers `n K p e` hain.",
+      "output_format": "Har sawaal ke liye neat sizes ki ginti alag line me print karo.",
+      "constraints": "- `1 ≤ t ≤ 50`\n- `1 ≤ n ≤ 10^18`\n- `0 ≤ K ≤ n`\n- `2 ≤ p ≤ 10^9`, aur `p` prime hai\n- `1 ≤ e ≤ 60`",
+      "statement_rules": {
+        "output_when_empty": "Agar K tak koi size neat nahi hai, to 0 print karo."
+      },
+      "hints": [
+        "`p`, `C(n, k)` ko kitni baar divide karta hai? Base `p` me likhe `n − k` subtraction ko dekho.",
+        "Ye ginti base `p` me `n` se `k` ghataate waqt lagne wale borrows ki ginti ke barabar hai.",
+        "`n` ke digits sabse chhote se chalo. Rakho: borrow, `k` ka nichla hissa `K` ke nichle hisse se chhota, barabar ya bada, aur ab tak ke borrows (`e` par ruko). Digit ke choices arithmetic se gino, ek ek karke nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "K tak har size ke liye Legendre formula se nikaalo ki p, C(n, k) ko kitni baar divide karta hai, aur e se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "C(n, k) me p ki power base p me n − k ke borrows ki ginti hai. Digit DP wo k ≤ K ginta hai jinme kam se kam e borrows hon."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "5, `C(12, k)` ko sirf `k = 3, 4, 8, 9` ke liye divide karta hai."
+            },
+            {
+              "explanation": "`k = 0..4` ke liye `C(5, k)` ki values 1, 5, 10, 10, 5 hain, to do even hain. `k = 1` tak koi nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "survey-groups-pack-into-bundle-run",
+          "alt": "Pehla sample. n ke har digit ke liye k ke digits ko bina borrow aur borrow wale blocks me baanta jaata hai.",
+          "data": {
+            "steps": {
+              "split": {
+                "caption": "n ka digit {a}, K ka {h}, andar borrow {borrow}. Digits {low}..{high} se bahar borrow {out}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: kam se kam ek borrow wale sizes."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n 10^18 tak ho to kitne k ≤ K ke liye p^e, C(n, k) ko divide karta hai?",
+        "back": "Kummer: p ki power = base p me n − k ke borrows. Digit DP: borrow, k vs K (chhota/barabar/bada), borrows e par cap. Digit ranges arithmetic se gino."
+      }
+    }
+  }
+}

@@ -1,0 +1,622 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "mela-stall-lucky-code-jumps",
+  "version": 1,
+  "title": "The lucky code of the diya stalls",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "bit-manipulation",
+      "math"
+    ],
+    "patterns": [
+      "prefix-xor",
+      "shared-low-bits",
+      "range-xor"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of mela stalls, with our own numbers and tests; the four-step cycle of the XOR of 1 to m is classic, here it must be applied to jumps of a power of two.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Greedy proofs, constructive and bits",
+      "position": 206
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `q`. Each of the next `q` lines has three integers `l`, `r` and `s`.",
+  "output_format": "Print `q` lines: the lucky code of each evening.",
+  "constraints": "- `1 ≤ q ≤ 15000`\n- `0 ≤ l ≤ r ≤ 10^18`\n- `0 ≤ s ≤ 59`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 15000
+    },
+    {
+      "name": "l",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000000000
+    },
+    {
+      "name": "r",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000000000,
+      "note": "at least l"
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 0,
+      "max": 59,
+      "note": "the jump is 2^s"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least stall l, so there is always a code; it can be 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-low-bits-always-kept.py"
+      },
+      "expect": "WA",
+      "why": "Puts the low bits of l into the answer even when the count of stalls is even and they cancel."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-last-part-from-r.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes r shifted down as the last high part, which is one too far when the low bits of r are smaller than those of l."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-sized-shift.cpp"
+      },
+      "expect": "WA",
+      "why": "Builds the low-bit mask with a 32-bit 1, which breaks for jumps of 2^31 and more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-jump-one-by-one.py"
+      },
+      "expect": "TLE",
+      "why": "Visits every chosen stall, up to 10^18 of them for one evening."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n3 11 1\n4 4 3\n0 14 2\n5 21 3\n",
+          "expected": "3\n4\n0\n29\n",
+          "explanation": "The first evening takes 3, 5, 7, 9, 11 and their XOR is 3. The second takes only 4. The third takes 0, 4, 8, 12, which cancel to 0. The last takes 5, 13, 21."
+        },
+        {
+          "input": "2\n1 10 0\n7 39 4\n",
+          "expected": "11\n55\n",
+          "explanation": "With jump 1 the code is the XOR of 1 to 10, which is 11. With jump 16 the stalls are 7, 23, 39."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 0 0\n",
+          "note": "one stall, number zero"
+        },
+        {
+          "input": "1\n5 5 59\n",
+          "note": "one stall with the largest jump"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n0 1000000000000000000 0\n1 1000000000000000000 0\n",
+          "note": "the largest range with jump one"
+        },
+        {
+          "input": "2\n0 1000000000000000000 59\n999999999999999999 1000000000000000000 59\n",
+          "note": "the largest jump over the largest range"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n0 4 0\n0 5 0\n0 6 0\n0 7 0\n",
+          "note": "all four remainders of the last number"
+        },
+        {
+          "input": "4\n6 21 4\n6 22 4\n6 37 4\n6 38 4\n",
+          "note": "r one below and exactly on a jump"
+        },
+        {
+          "input": "3\n2147483647 9000000000 31\n4294967295 90000000000 32\n1099511627775 9999999999999 40\n",
+          "note": "jumps around the 32 bit border"
+        },
+        {
+          "input": "3\n5 13 3\n7 15 3\n1023 2047 10\n",
+          "note": "even counts where the low bits cancel"
+        },
+        {
+          "input": "3\n3 3 4\n3 19 4\n0 48 4\n",
+          "note": "first high part is zero"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1000000000000000000 1000000000000000000 0\n576460752303423487 576460752303423487 59\n",
+          "note": "a code of the largest size"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "one",
+          5
+        ],
+        [
+          2,
+          "one",
+          8
+        ],
+        [
+          3,
+          "zero",
+          6
+        ],
+        [
+          4,
+          "zero",
+          9
+        ],
+        [
+          5,
+          "s0",
+          6
+        ],
+        [
+          6,
+          "s0",
+          9
+        ],
+        [
+          7,
+          "exact",
+          6
+        ],
+        [
+          8,
+          "exact",
+          9
+        ],
+        [
+          9,
+          "exact",
+          12
+        ],
+        [
+          10,
+          "plain",
+          1
+        ],
+        [
+          11,
+          "plain",
+          4
+        ],
+        [
+          12,
+          "plain",
+          6
+        ],
+        [
+          13,
+          "plain",
+          8
+        ],
+        [
+          14,
+          "plain",
+          10
+        ],
+        [
+          15,
+          "plain",
+          10
+        ],
+        [
+          16,
+          "plain",
+          12
+        ],
+        [
+          17,
+          "exact",
+          15
+        ],
+        [
+          18,
+          "zero",
+          12
+        ],
+        [
+          19,
+          "one",
+          12
+        ],
+        [
+          20,
+          "plain",
+          20
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          "big",
+          15000
+        ],
+        [
+          22,
+          "full",
+          15000
+        ],
+        [
+          23,
+          "far",
+          15000
+        ],
+        [
+          24,
+          "mid",
+          15000
+        ],
+        [
+          25,
+          "narrow",
+          15000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "big",
+          15000
+        ],
+        [
+          32,
+          "full",
+          15000
+        ],
+        [
+          33,
+          "far",
+          15000
+        ],
+        [
+          34,
+          "big",
+          1
+        ],
+        [
+          35,
+          "full",
+          2
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write a few chosen numbers in binary. Which bits are the same in all of them?",
+    "The lowest `s` bits never change. The parts above them are consecutive integers.",
+    "The shared low part survives only if the count of stalls is odd. The high part is the XOR of a range, which you get from the XOR of `0..m`; that repeats in a pattern of 4."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((r - l) / 2^s) per evening",
+      "space": "O(1)",
+      "summary": "Jump from stall to stall and XOR every number into the code."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Keep the low `s` bits of `l` if the count of stalls is odd. XOR the high parts, a range of consecutive integers, with two prefix values."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "mela-stall-lucky-code-jumps-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each evening adds one code to the list: 3, then 4, then 0, then 29.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "l",
+          "r",
+          "s",
+          "q",
+          "i",
+          "codes"
+        ],
+        "steps": {
+          "eve": {
+            "caption": "Evening from {l[i]} to {r[i]} with jump 2 to the power {s[i]}: {count} stalls, so the code gets the XOR of the high parts and, when the count is odd, the shared low bits.",
+            "focus": {
+              "layer": "codes",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "The codes printed are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "codes",
+            "layer": "array",
+            "label": "code of each evening so far",
+            "value": "codes"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "XOR of l, l + 2^s, l + 2·2^s, ... up to r, with huge limits?",
+    "back": "The low s bits are the same in all terms: keep them only if the count is odd. The high parts are consecutive integers: use XOR of 0..m, which cycles m, 1, m+1, 0."
+  },
+  "related": [
+    "set-bits-up-to-n",
+    "range-and-of-days"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Diya wale stalls ka lucky code",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `q` hai. Agli `q` lines me se har ek me teen integers `l`, `r` aur `s` hain.",
+      "output_format": "`q` lines print karo: har shaam ka lucky code.",
+      "constraints": "- `1 ≤ q ≤ 15000`\n- `0 ≤ l ≤ r ≤ 10^18`\n- `0 ≤ s ≤ 59`",
+      "statement_rules": {
+        "output_when_empty": "Stall l hamesha hota hai, isliye code hamesha hota hai; wo 0 bhi ho sakta hai."
+      },
+      "hints": [
+        "Kuch chune gaye numbers binary me likho. Kaunse bits sabme same hain?",
+        "Neeche ke `s` bits kabhi nahi badalte. Unke upar wale hisse lagataar integers hain.",
+        "Common neeche wala hissa tabhi bachta hai jab stalls ki ginti odd ho. Upar wala hissa ek range ka XOR hai, jo `0..m` ke XOR se milta hai; wo 4 ke pattern me ghoomta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Stall se stall koodo aur har number ko code me XOR karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Stalls ki ginti odd ho to `l` ke neeche ke `s` bits rakho. Upar wale hisson, yaani lagataar integers ki range, ka XOR do prefix values se nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli shaam 3, 5, 7, 9, 11 leti hai aur unka XOR 3 hai. Doosri sirf 4 leti hai. Teesri 0, 4, 8, 12 leti hai, jo kat kar 0 bante hain. Aakhri 5, 13, 21 leti hai."
+            },
+            {
+              "explanation": "Jump 1 par code 1 se 10 tak ka XOR hai, jo 11 hai. Jump 16 par stalls 7, 23, 39 hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "mela-stall-lucky-code-jumps-run",
+          "alt": "Pehla sample. Har shaam list me ek code judta hai: 3, phir 4, phir 0, phir 29.",
+          "data": {
+            "steps": {
+              "eve": {
+                "caption": "{l[i]} se {r[i]} tak, jump 2 ki power {s[i]} wali shaam: {count} stalls, to code me upar wale hisson ka XOR aata hai aur ginti odd ho to common neeche ke bits bhi."
+              }
+            },
+            "end": {
+              "caption": "Print hue codes {join($out)} hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "l, l + 2^s, l + 2·2^s, ... r tak ka XOR, bahut badi limits ke saath?",
+        "back": "Neeche ke s bits har term me same hain: ginti odd ho tabhi rakho. Upar wale hisse lagataar integers hain: 0..m ka XOR lo, jo m, 1, m+1, 0 me ghoomta hai."
+      }
+    }
+  }
+}

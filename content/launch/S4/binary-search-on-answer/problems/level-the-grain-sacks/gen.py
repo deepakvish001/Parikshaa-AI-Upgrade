@@ -10,6 +10,8 @@
 #   inc    - weights grow towards the back (plus noise)
 #   dec    - weights shrink towards the back (plus noise): the answer is often a[1]
 #   equal  - every weight is V
+#   last   - all sacks empty except the one at the back wall (V): the answer is V / n rounded up
+#   mid    - 1 block of V kilo sacks in the middle, the rest empty: a middle prefix sets the answer
 #   high   - every weight in V/2..V, with one random prefix of light sacks: a large answer far above 0
 import random
 import sys
@@ -33,6 +35,13 @@ elif mode == "inc":
     a = [min(V, V * i // max(1, n - 1) + rng.randint(0, max(1, V // 20))) for i in range(n)]
 elif mode == "dec":
     a = [min(V, V * (n - 1 - i) // max(1, n - 1) + rng.randint(0, max(1, V // 20))) for i in range(n)]
+elif mode == "last":
+    a = [0] * (n - 1) + [V]
+elif mode == "mid":
+    a = [0] * n
+    start = rng.randint(n // 3, n // 2)
+    for i in range(start, start + max(1, n // 10)):
+        a[i] = V
 elif mode == "equal":
     a = [V] * n
 elif mode == "high":

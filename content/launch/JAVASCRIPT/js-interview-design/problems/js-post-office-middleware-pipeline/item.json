@@ -1,0 +1,557 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-post-office-middleware-pipeline",
+  "version": 1,
+  "title": "The counters of the post office",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "functions",
+      "promises"
+    ],
+    "patterns": [
+      "middleware",
+      "function-composition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own post office story and tests; the classic onion model of middleware, with a guard per run.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Advanced JavaScript and interview design",
+      "position": 112
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `m` and `p`. Then `m` lines give the counters in order, each a kind and a number `v`. The last line holds the `p` starting values, one per parcel. The counters: `log v` notes `v>`, waits for `next()`, notes `v<`. `add v` adds `v` to `ctx.value`. `mul v` gives back `(r × v) % 1000003`, where `r` is the next result. `stop v` notes `v!` and returns `ctx.value` at once. `gate v` returns `ctx.value` at once if it is below `v`, noting `shut`. `wait v` waits a moment, then notes `v`. `boom v` throws `boomI` (`I` is its place from 0) if `ctx.value` is a multiple of `v`. `safe v` catches an error of `next()`, notes `caught:boomI` and returns `0`. `twice v` calls `next()` again after the first one succeeded and notes `refused` or `again`.",
+  "output_format": "One line per parcel: its notes in order, then `=>` and the result, or `=>` and `error:boomI`, all separated by spaces.",
+  "constraints": "- `0 ≤ m ≤ 30`\n- `1 ≤ p ≤ 200`\n- `1 ≤ v ≤ 1000`\n- `0 ≤ start ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 30
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no counters each line is `=>` and the starting value."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-one-flag-for-all-runs.js"
+      },
+      "expect": "WA",
+      "why": "Which middlewares already called next is kept once for the whole pipeline, so one parcel blocks another."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-no-guard.js"
+      },
+      "expect": "WA",
+      "why": "A second call of next runs the rest of the pipeline again."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-sync-throw-escapes.js"
+      },
+      "expect": "WA",
+      "why": "The helper is not async, so a throw escapes from next at once and a plain catching counter never sees it."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-end-gives-nothing.js"
+      },
+      "expect": "WA",
+      "why": "Calling next after the last middleware resolves to nothing instead of the value of the parcel."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2\nlog 1\nadd 5\nmul 2\n0 3\n",
+          "expected": "1> 1< => 10\n1> 1< => 16\n",
+          "explanation": "`add` raises the value to 5 and to 8. `mul` doubles what comes back from the end, which is the value. `log` notes before and after."
+        },
+        {
+          "input": "4 2\nsafe 1\ntwice 1\nboom 4\nlog 7\n4 5\n",
+          "expected": "caught:boom2 => 0\n7> 7< refused => 5\n",
+          "explanation": "The value 4 makes `boom` throw, and `safe` catches it. The value 5 passes; the second call of `next` by `twice` is refused and `log 7` runs only once."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 1\n9\n",
+          "note": "no counters"
+        },
+        {
+          "input": "1 1\nstop 3\n0\n",
+          "note": "one stop counter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "30 2\nadd 1000\nadd 1000\nadd 1000\nadd 1000\nadd 1000\nadd 1000\nadd 1000\nadd 1000\nadd 1000\nadd 1000\nadd 1000\nadd 1000\nadd 1000\nadd 1000\nadd 1000\nadd 1000\nadd 1000\nadd 1000\nadd 1000\nadd 1000\nadd 1000\nadd 1000\nadd 1000\nadd 1000\nadd 1000\nadd 1000\nadd 1000\nadd 1000\nadd 1000\nadd 1000\n0 1000\n",
+          "note": "thirty adds of the largest value"
+        },
+        {
+          "input": "2 3\ngate 5\nlog 2\n4 5 6\n",
+          "note": "the gate at exactly v"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\nlog 1\nboom 1\n0 7\n",
+          "note": "a throw with nobody to catch"
+        },
+        {
+          "input": "1 2\ntwice 1\n3 4\n",
+          "note": "twice as the last counter"
+        },
+        {
+          "input": "3 3\ntwice 1\nwait 2\ntwice 3\n1 2 3\n",
+          "note": "twice above a counter that waits"
+        },
+        {
+          "input": "3 2\nlog 4\nsafe 1\nboom 2\n2 3\n",
+          "note": "safe just above the throw"
+        },
+        {
+          "input": "3 2\nmul 7\nsafe 1\nboom 5\n5 6\n",
+          "note": "mul of an error path result"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\nadd 1\nadd 1\n0 0 0 0\n",
+          "note": "nothing is noted"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          5,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          6,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          7,
+          7,
+          5,
+          "mix"
+        ],
+        [
+          8,
+          8,
+          4,
+          "mix"
+        ],
+        [
+          9,
+          3,
+          3,
+          "plain"
+        ],
+        [
+          10,
+          5,
+          3,
+          "plain"
+        ],
+        [
+          11,
+          4,
+          4,
+          "stops"
+        ],
+        [
+          12,
+          6,
+          4,
+          "stops"
+        ],
+        [
+          13,
+          4,
+          4,
+          "errors"
+        ],
+        [
+          14,
+          5,
+          5,
+          "errors"
+        ],
+        [
+          15,
+          6,
+          5,
+          "errors"
+        ],
+        [
+          16,
+          3,
+          3,
+          "twice"
+        ],
+        [
+          17,
+          5,
+          4,
+          "twice"
+        ],
+        [
+          18,
+          7,
+          4,
+          "twice"
+        ],
+        [
+          19,
+          4,
+          4,
+          "waits"
+        ],
+        [
+          20,
+          6,
+          5,
+          "waits"
+        ],
+        [
+          21,
+          8,
+          5,
+          "waits"
+        ],
+        [
+          22,
+          0,
+          3,
+          "mix"
+        ],
+        [
+          23,
+          2,
+          1,
+          "errors"
+        ],
+        [
+          24,
+          2,
+          6,
+          "twice"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30,
+          200,
+          "mix"
+        ],
+        [
+          32,
+          30,
+          200,
+          "plain"
+        ],
+        [
+          33,
+          30,
+          200,
+          "errors"
+        ],
+        [
+          34,
+          30,
+          200,
+          "waits"
+        ],
+        [
+          35,
+          30,
+          200,
+          "stops"
+        ],
+        [
+          36,
+          20,
+          200,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30,
+          200,
+          "twice"
+        ],
+        [
+          42,
+          30,
+          200,
+          "waits"
+        ],
+        [
+          43,
+          30,
+          200,
+          "errors"
+        ],
+        [
+          44,
+          1,
+          200,
+          "twice"
+        ],
+        [
+          45,
+          2,
+          200,
+          "errors"
+        ],
+        [
+          46,
+          30,
+          200,
+          "twice"
+        ],
+        [
+          47,
+          5,
+          200,
+          "plain"
+        ],
+        [
+          48,
+          6,
+          200,
+          "waits"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write a helper `dispatch(i)` that runs middleware `i` and gives it `() => dispatch(i + 1)`.",
+    "An `async` helper turns a returned value and a thrown error into a promise for you.",
+    "The \"called once\" mark belongs to one call of one middleware in one run: keep it in a local variable."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p * m^2)",
+      "space": "O(m)",
+      "summary": "For each step copy the rest of the list and compose it again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p * m)",
+      "space": "O(m)",
+      "summary": "An async `dispatch(i)` runs one middleware with a fresh `next` that remembers in a local flag whether it was called."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does `compose` give middleware its before and after?",
+    "back": "`next()` returns the promise of the rest of the chain, so code after `await next()` runs on the way back."
+  },
+  "related": [
+    "js-bus-stop-store-reducers",
+    "js-mess-notice-event-emitter"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Post office ke counters",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `m` aur `p` hain. Phir `m` lines counters ko order mein deti hain, har ek mein kind aur number `v`. Aakhri line mein `p` shuruaati values hain, har parcel ki ek. Counters: `log v` `v>` likhta hai, `next()` ka intezaar karta hai, `v<` likhta hai. `add v` `ctx.value` mein `v` jodta hai. `mul v` `(r × v) % 1000003` wapas deta hai, jahan `r` next ka result hai. `stop v` `v!` likhkar turant `ctx.value` return karta hai. `gate v` turant `ctx.value` return karta hai agar wo `v` se kam ho, aur `shut` likhta hai. `wait v` pal bhar rukta hai, phir `v` likhta hai. `boom v`, `ctx.value` agar `v` ka multiple ho, `boomI` throw karta hai (`I` uski jagah hai, 0 se). `safe v` `next()` ka error pakadta hai, `caught:boomI` likhta hai aur `0` return karta hai. `twice v` pehli call safal hone ke baad `next()` dobara call karta hai aur `refused` ya `again` likhta hai.",
+      "output_format": "Har parcel ke liye ek line: uske notes order mein, phir `=>` aur result, ya `=>` aur `error:boomI`, sab space se alag.",
+      "constraints": "- `0 ≤ m ≤ 30`\n- `1 ≤ p ≤ 200`\n- `1 ≤ v ≤ 1000`\n- `0 ≤ start ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Koi counter na ho to har line `=>` aur shuruaati value hai."
+      },
+      "hints": [
+        "Ek helper `dispatch(i)` likho jo middleware `i` chalaye aur use `() => dispatch(i + 1)` de.",
+        "`async` helper return value aur thrown error ko apne aap promise bana deta hai.",
+        "\"Ek baar call hua\" ka nishaan ek run ke ek middleware ki ek call ka hai: use local variable mein rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har step par bachi hui list copy karke use dobara compose karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek async `dispatch(i)` ek middleware ko naye `next` ke saath chalata hai jo local flag mein yaad rakhta hai ki wo call hua ya nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`add` value ko 5 aur 8 karta hai. `mul` ant se aane wali value ko dugna karta hai. `log` pehle aur baad mein likhta hai."
+            },
+            {
+              "explanation": "Value 4 par `boom` throw karta hai aur `safe` use pakadta hai. Value 5 nikal jaati hai; `twice` ki doosri `next` call refuse hoti hai aur `log 7` ek hi baar chalta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`compose` middleware ko pehle aur baad wala hissa kaise deta hai?",
+        "back": "`next()` baaki chain ka promise return karta hai, isliye `await next()` ke baad ka code wapas aate waqt chalta hai."
+      }
+    }
+  }
+}

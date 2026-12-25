@@ -1,0 +1,189 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-hostel-complaint-tally",
+  "version": 1,
+  "title": "Hostel complaints: the warden's block tally",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "grouping"
+    ],
+    "patterns": [
+      "conditional-count"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Counting and grouping",
+      "position": 201
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "On Monday morning the chief warden wants one line per hostel block showing how much work is still waiting.\n\n**Table** `complaints`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `complaint_id` | INTEGER, primary key | |\n| `block` | TEXT, not null | `'A'`, `'B'`, ... |\n| `category` | TEXT, not null | `'water'`, `'fan'`, `'wifi'`, ... |\n| `status` | TEXT | `'open'`, `'in_progress'` or `'closed'`; **NULL if nobody has looked at it yet** |\n\nA complaint is **pending** unless its status is `'closed'`. So open, in progress and not yet looked at are all pending.\n\n**Task:** return one row for every block that has a complaint: `block`, `total` (all its complaints), `pending`, and `water_pending` (pending complaints of category `'water'`). A count with nothing to count is 0, not NULL. Sort by `block` from A to Z. With no complaints, return no rows.",
+  "schema_sql": "CREATE TABLE complaints (\n  complaint_id INTEGER PRIMARY KEY,\n  block TEXT NOT NULL,\n  category TEXT NOT NULL,\n  status TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO complaints VALUES (1,'A','water','open'),(2,'A','fan','closed'),(3,'A','wifi','in_progress'),(4,'B','water','in_progress'),(5,'B','fan','closed'),(6,'B','wifi','closed');",
+      "expected": "A\t3\t2\t1\nB\t3\t1\t1\n",
+      "explanation": "Block A has 3 complaints; the water one and the wifi one are pending. In block B only the water complaint is still pending."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unseen",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO complaints VALUES (1,'C','water',NULL),(2,'C','fan',NULL),(3,'C','water','closed'),(4,'D','wifi',NULL),(5,'D','water','open');"
+    },
+    {
+      "id": "all-closed",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO complaints VALUES (1,'E','water','closed'),(2,'E','fan','closed'),(3,'F','fan','open'),(4,'F','water','closed');"
+    },
+    {
+      "id": "no-water",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO complaints VALUES (1,'G','fan','open'),(2,'G','wifi','in_progress'),(3,'G','fan','closed');"
+    },
+    {
+      "id": "equal-blocks",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO complaints VALUES (1,'K','water','open'),(2,'J','water','open'),(3,'H','water','open'),(4,'K','fan','closed'),(5,'J','fan','closed'),(6,'H','fan','closed');"
+    },
+    {
+      "id": "same-complaint-again",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO complaints VALUES (1,'A','water','open'),(2,'A','water','open'),(3,'A','water','open'),(4,'A','water',NULL),(5,'A','water',NULL);"
+    },
+    {
+      "id": "single",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO complaints VALUES (1,'B','fan','closed');"
+    },
+    {
+      "id": "big-hostel",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 250"
+      }
+    },
+    {
+      "id": "many-blocks",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 900"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-total-minus-closed.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-forgets-null.sql"
+      },
+      "why": "NULL <> 'closed' is not true, so complaints nobody has looked at are not counted as pending."
+    },
+    {
+      "src": {
+        "$file": "wrong-water-all.sql"
+      },
+      "why": "water_pending counts closed water complaints too."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-else.sql"
+      },
+      "why": "SUM of a CASE with no ELSE is NULL, not 0, when no row in the block matches."
+    }
+  ],
+  "starter": "-- block, total, pending, water_pending\nSELECT block, status AS total, category AS pending, 0 AS water_pending\nFROM complaints;",
+  "hints": [
+    "One `GROUP BY block` gives `total`. A `WHERE` on status would change `total` too, so the condition has to go inside the aggregate.",
+    "`SUM(CASE WHEN ... THEN 1 ELSE 0 END)` counts only the rows that meet a condition.",
+    "A NULL status is pending: test `status IS NULL OR status <> 'closed'`, and keep brackets around it when you also require water."
+  ],
+  "approaches": [
+    {
+      "name": "SUM over CASE",
+      "summary": "Group by block and add 1 for every row that meets each condition."
+    },
+    {
+      "name": "Total minus closed",
+      "summary": "Count closed complaints with COUNT over a CASE and subtract from the total, which covers NULL without a special test."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel complaints: warden ki block-wise ginti",
+      "stem": "Somvaar subah chief warden ko har hostel block ki ek line chahiye, ki kitna kaam abhi baaki hai.\n\n**Table** `complaints`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `complaint_id` | INTEGER, primary key | |\n| `block` | TEXT, not null | `'A'`, `'B'`, ... |\n| `category` | TEXT, not null | `'water'`, `'fan'`, `'wifi'`, ... |\n| `status` | TEXT | `'open'`, `'in_progress'` ya `'closed'`; **kisi ne abhi dekha hi nahi to NULL** |\n\nStatus `'closed'` na ho to complaint **pending** hai. Yaani open, in progress aur abhi tak na dekhi gayi, sab pending hain.\n\n**Kaam:** jis block me complaint hai uski ek row lautao: `block`, `total` (uski saari complaints), `pending`, aur `water_pending` (category `'water'` wali pending complaints). Ginne ko kuch na ho to 0, NULL nahi. `block` se A to Z sort karo. Complaint hi na ho to koi row nahi.",
+      "hints": [
+        "Ek `GROUP BY block` se `total` mil jaata hai. Status par `WHERE` lagane se `total` bhi badal jaayega, isliye condition aggregate ke andar jaayegi.",
+        "`SUM(CASE WHEN ... THEN 1 ELSE 0 END)` sirf condition poori karne wali rows ginta hai.",
+        "NULL status pending hai: `status IS NULL OR status <> 'closed'` jaancho, aur water bhi chahiye to iske aas paas brackets rakho."
+      ],
+      "approaches": [
+        {
+          "name": "SUM over CASE",
+          "summary": "Block se group karo aur har condition wali row ke liye 1 jodo."
+        },
+        {
+          "name": "Total minus closed",
+          "summary": "CASE par COUNT se closed gino aur total me se ghatao; NULL bina alag test ke aa jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-sports-day-all-round-houses",
+  "version": 1,
+  "title": "Sports day: which houses are all-rounders?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "grouping"
+    ],
+    "patterns": [
+      "having-count-distinct"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Counting and grouping",
+      "position": 107
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "On sports day, the school gives the all-round trophy to houses that win medals across many events, not many medals in one.\n\n**Table**\n\n`results` (one row for every student who entered an event)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `result_id` | INTEGER, primary key | |\n| `house` | TEXT, not null | The house of the student |\n| `event` | TEXT, not null | Like `'100m'` or `'Chess'` |\n| `student_name` | TEXT, not null | One student can enter many events |\n| `position` | INTEGER | Finishing place; several students can share a place; **NULL if disqualified** |\n\n**Task:** a row is a **medal** if `position` is 1, 2 or 3. Return every house that has medals in **at least 3 different events**, with `house`, `medal_events` (number of different events with a medal) and `medals` (number of medal rows). Sort by `medal_events` descending, then `house` ascending. If no house qualifies, return no rows.",
+  "schema_sql": "CREATE TABLE results (\n  result_id INTEGER PRIMARY KEY,\n  house TEXT NOT NULL,\n  event TEXT NOT NULL,\n  student_name TEXT NOT NULL,\n  position INTEGER\n);\n",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO results VALUES (1,'Ganga','100m','Asha',1), (2,'Ganga','Long jump','Bala',3), (3,'Ganga','Relay','Chitra',2), (4,'Kaveri','100m','Divya',2), (5,'Kaveri','100m','Esha',3), (6,'Narmada','Relay','Fatima',1), (7,'Narmada','Shot put','Gauri',5);",
+      "expected": "Ganga\t3\t3\n",
+      "explanation": "Ganga has medals in three different events. Kaveri has two medals, both in 100m, and Narmada has only one medal."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO results VALUES (1,'Yamuna','Chess','Hari',1), (2,'Yamuna','Carrom','Ishan',2), (3,'Yamuna','Relay','Jai',1), (4,'Yamuna','High jump','Kunal',3), (5,'Sutlej','Chess','Lalit',2), (6,'Sutlej','Carrom','Mohan',3);",
+      "expected": "Yamuna\t4\t4\n",
+      "explanation": "Yamuna has medals in four events. Sutlej has medals in only two."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "one-event-many-medals",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO results VALUES (1,'Ganga','Relay','Asha',1), (2,'Ganga','Relay','Bala',1), (3,'Ganga','Relay','Chitra',1), (4,'Ganga','Relay','Divya',1), (5,'Kaveri','Chess','Esha',2), (6,'Kaveri','Chess','Fatima',3), (7,'Kaveri','Carrom','Gauri',1);"
+    },
+    {
+      "id": "one-star-athlete",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO results VALUES (1,'Narmada','100m','Hema',1), (2,'Narmada','200m','Hema',1), (3,'Narmada','Long jump','Hema',2), (4,'Ganga','100m','Indu',2), (5,'Ganga','100m','Jaya',3), (6,'Ganga','200m','Kala',3);"
+    },
+    {
+      "id": "fourth-and-dq",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO results VALUES (1,'Kaveri','100m','Lata',1), (2,'Kaveri','200m','Mala',2), (3,'Kaveri','Relay','Nita',4), (4,'Kaveri','Chess','Ojas',NULL), (5,'Ganga','100m','Priti',3), (6,'Ganga','200m','Queen',4), (7,'Ganga','Relay','Rani',NULL), (8,'Yamuna','100m','Sana',NULL), (9,'Yamuna','200m','Tara',NULL), (10,'Yamuna','Relay','Usha',NULL);"
+    },
+    {
+      "id": "repeat-within-events",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO results VALUES (1,'Sutlej','Relay','Vani',1), (2,'Sutlej','Relay','Wafa',1), (3,'Sutlej','Chess','Xena',2), (4,'Sutlej','Chess','Yami',3), (5,'Sutlej','Carrom','Zara',3), (6,'Sutlej','Carrom','Asha',8);"
+    },
+    {
+      "id": "tied-houses",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO results VALUES (1,'Yamuna','Chess','YamunaChess',3), (2,'Yamuna','Relay','YamunaRelay',3), (3,'Yamuna','Carrom','YamunaCarrom',3), (4,'Ganga','Chess','GangaChess',3), (5,'Ganga','Relay','GangaRelay',3), (6,'Ganga','Carrom','GangaCarrom',3), (7,'Narmada','Chess','NarmadaChess',3), (8,'Narmada','Relay','NarmadaRelay',3), (9,'Narmada','Carrom','NarmadaCarrom',3), (10,'Sutlej','Chess','SChess',1), (11,'Sutlej','Relay','SRelay',1), (12,'Sutlej','Carrom','SCarrom',1), (13,'Sutlej','100m','S100m',1);"
+    },
+    {
+      "id": "no-all-rounder",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO results VALUES (1,'Ganga','Chess','Bina',1), (2,'Ganga','Relay','Charu',2), (3,'Kaveri','Carrom','Deepa',1), (4,'Kaveri','Relay','Esha',9);"
+    },
+    {
+      "id": "only-one-house",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO results VALUES (1,'Kaveri','100m','Fiza',3), (2,'Kaveri','200m','Gita',3), (3,'Kaveri','400m','Heena',3), (4,'Kaveri','400m','Isha',3);"
+    },
+    {
+      "id": "big-meet",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "6 8 12 150"
+      }
+    },
+    {
+      "id": "big-meet-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 40 8 500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-two-levels.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-count-rows.sql"
+      },
+      "why": "Three medals in one event are not three events."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-medal-filter.sql"
+      },
+      "why": "Without the position test, merely taking part counts as a medal."
+    },
+    {
+      "src": {
+        "$file": "wrong-distinct-students.sql"
+      },
+      "why": "Counting different students is not counting different events."
+    }
+  ],
+  "starter": "-- house, medal_events, medals\n-- Only houses with medals in 3 or more different events.\nSELECT house, 0 AS medal_events, 0 AS medals\nFROM results;",
+  "hints": [
+    "Keep only medal rows first. Then ask: what must be counted, rows or events?",
+    "A house with four medals in the relay has one event. There is a form of `COUNT` that counts each value once.",
+    "`WHERE position <= 3`, `GROUP BY house`, `HAVING COUNT(DISTINCT event) >= 3`, and also select `COUNT(*)`."
+  ],
+  "approaches": [
+    {
+      "name": "COUNT(DISTINCT) in HAVING",
+      "summary": "Group medal rows by house and count the different events in each group."
+    },
+    {
+      "name": "Group twice",
+      "summary": "First group by house and event, then group those rows by house and count them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 240
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Sports day: kaunse house all-rounder hain?",
+      "stem": "Sports day par school all-round trophy un houses ko deta hai jo alag alag events me medal jeetein, na ki ek hi event me bahut saare.\n\n**Table**\n\n`results` (one row for every student who entered an event)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `result_id` | INTEGER, primary key | |\n| `house` | TEXT, not null | Student ka house |\n| `event` | TEXT, not null | Jaise `'100m'` ya `'Chess'` |\n| `student_name` | TEXT, not null | Ek student kai events me ho sakta hai |\n| `position` | INTEGER | Kis number par aaya; kai students ek number share kar sakte hain; **disqualify hua to NULL** |\n\n**Task:** row **medal** hai agar `position` 1, 2 ya 3 ho. Jin houses ke medal **kam se kam 3 alag events** me hain unka `house`, `medal_events` (medal wale alag events ki ginti) aur `medals` (medal rows ki ginti) do. `medal_events` descending, phir `house` ascending se sort karo. Koi house qualify na kare to koi row nahi.",
+      "hints": [
+        "Pehle sirf medal rows rakho. Phir socho: ginna kya hai, rows ya events?",
+        "Relay me chaar medal wale house ka event ek hi hai. `COUNT` ka ek roop har value ko ek baar ginta hai.",
+        "`WHERE position <= 3`, `GROUP BY house`, `HAVING COUNT(DISTINCT event) >= 3`, aur `COUNT(*)` bhi select karo."
+      ],
+      "approaches": [
+        {
+          "name": "COUNT(DISTINCT) in HAVING",
+          "summary": "Medal rows ko house par group karo aur har group ke alag events gino."
+        },
+        {
+          "name": "Group twice",
+          "summary": "Pehle house aur event par group karo, phir un rows ko house par group karke gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

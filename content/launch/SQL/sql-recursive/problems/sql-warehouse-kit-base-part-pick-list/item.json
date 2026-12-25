@@ -1,0 +1,242 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-warehouse-kit-base-part-pick-list",
+  "version": 1,
+  "title": "Base parts to pick for the build orders",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "recursive-cte",
+      "aggregation"
+    ],
+    "patterns": [
+      "bill-of-materials",
+      "path-product"
+    ],
+    "extra": [
+      "union-all",
+      "anti-join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "CTEs and recursion",
+      "position": 104
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A furniture warehouse assembles products from a **bill of materials**: a kit contains sub-assemblies and parts, a sub-assembly can contain further ones, and the same part can be used in several places. The stores team wants to know how many **base parts** to pick for all the pending build orders.\n\n**Tables**\n\n`parts`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `part_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Names can repeat (two screw sizes) |\n\n`bom` (primary key `(parent_id, child_id)`)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `parent_id` | INTEGER, not null | The assembly |\n| `child_id` | INTEGER, not null | Something that goes into it |\n| `qty` | INTEGER, not null | How many of the child go into **one** parent, at least 1 |\n\n`build_orders`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `order_id` | INTEGER, primary key | |\n| `part_id` | INTEGER, not null | What to build or hand out; any part |\n| `units` | INTEGER | How many, 0 or more; **NULL while the quantity is not confirmed** (needs nothing yet) |\n\nNo part ever contains itself, directly or indirectly.\n\nA **base part** is a part that is not the `parent_id` of any `bom` row. An order for a base part itself needs that many of it.\n\n**Task:** over all build orders together, return `part_id`, `name` and `total_qty` of every base part whose total is **greater than 0**. Sort by `total_qty` from highest to lowest, then `part_id` ascending.",
+  "schema_sql": "CREATE TABLE parts (\n  part_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL\n);\nCREATE TABLE bom (\n  parent_id INTEGER NOT NULL REFERENCES parts(part_id),\n  child_id INTEGER NOT NULL REFERENCES parts(part_id),\n  qty INTEGER NOT NULL,\n  PRIMARY KEY (parent_id, child_id)\n);\nCREATE TABLE build_orders (\n  order_id INTEGER PRIMARY KEY,\n  part_id INTEGER NOT NULL REFERENCES parts(part_id),\n  units INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO parts VALUES (1, 'Study desk kit'), (2, 'Frame'), (3, 'Drawer'), (4, 'Screw'), (5, 'Panel'), (6, 'Handle');\nINSERT INTO bom VALUES (1, 2, 1), (1, 3, 2), (2, 4, 8), (3, 4, 6), (3, 5, 5), (3, 6, 1);\nINSERT INTO build_orders VALUES (1, 1, 3);",
+      "explanation": "One desk needs 1 frame (8 screws) and 2 drawers (6 screws, 5 panels, 1 handle each): 20 screws, 10 panels, 2 handles. For 3 desks: 60, 30 and 6."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO parts VALUES (10, 'Lamp set'), (11, 'Lamp'), (12, 'Bulb'), (13, 'Cord');\nINSERT INTO bom VALUES (10, 11, 2), (11, 12, 1), (11, 13, 1);\nINSERT INTO build_orders VALUES (1, 10, 2), (2, 11, 1);",
+      "explanation": "4 lamps come from the sets and 1 more is ordered alone, so 5 bulbs and 5 cords. The ids 12 and 13 tie on quantity."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "nothing-ordered",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO parts VALUES (1, 'Study desk kit'), (2, 'Frame'), (3, 'Drawer'), (4, 'Screw'), (5, 'Panel'), (6, 'Handle');\nINSERT INTO bom VALUES (1, 2, 1), (2, 4, 8);"
+    },
+    {
+      "id": "equal-paths",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO parts VALUES (1, 'Kit'), (2, 'Left leg'), (3, 'Right leg'), (4, 'Bolt');\nINSERT INTO bom VALUES (1, 2, 1), (1, 3, 1), (2, 4, 4), (3, 4, 4);\nINSERT INTO build_orders VALUES (1, 1, 1);"
+    },
+    {
+      "id": "repeat-orders",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO parts VALUES (1, 'Stool'), (2, 'Seat'), (3, 'Leg');\nINSERT INTO bom VALUES (1, 2, 1), (1, 3, 3);\nINSERT INTO build_orders VALUES (1, 1, 2), (2, 1, 2), (3, 1, 1);"
+    },
+    {
+      "id": "spare-part-order",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO parts VALUES (1, 'Study desk kit'), (2, 'Frame'), (3, 'Drawer'), (4, 'Screw'), (5, 'Panel'), (6, 'Handle');\nINSERT INTO bom VALUES (1, 2, 1), (2, 4, 8);\nINSERT INTO build_orders VALUES (1, 4, 10), (2, 1, 1), (3, 6, 2);"
+    },
+    {
+      "id": "cancelled-zero",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO parts VALUES (1, 'Rack'), (2, 'Shelf'), (3, 'Rivet'), (4, 'Hook set'), (5, 'Hook');\nINSERT INTO bom VALUES (1, 2, 4), (2, 3, 6), (4, 5, 3);\nINSERT INTO build_orders VALUES (1, 4, 0), (2, 1, 1);"
+    },
+    {
+      "id": "deep-kit",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO parts VALUES (1, 'Wardrobe'), (2, 'Door unit'), (3, 'Door'), (4, 'Hinge pack'), (5, 'Hinge'), (6, 'Pin');\nINSERT INTO bom VALUES (1, 2, 2), (2, 3, 2), (3, 4, 1), (4, 5, 3), (5, 6, 2);\nINSERT INTO build_orders VALUES (1, 1, 2);"
+    },
+    {
+      "id": "shortcut-path",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO parts VALUES (1, 'Cot'), (2, 'Side rail'), (3, 'Joint'), (4, 'Nut'), (5, 'Washer');\nINSERT INTO bom VALUES (1, 2, 2), (2, 3, 3), (3, 4, 2), (1, 4, 5), (3, 5, 1);\nINSERT INTO build_orders VALUES (1, 1, 1);"
+    },
+    {
+      "id": "same-total",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO parts VALUES (1, 'Box'), (9, 'Clip'), (4, 'Pin'), (6, 'Tape');\nINSERT INTO bom VALUES (1, 9, 2), (1, 4, 2), (1, 6, 7);\nINSERT INTO build_orders VALUES (1, 1, 5);"
+    },
+    {
+      "id": "unconfirmed",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO parts VALUES (1, 'Bench'), (2, 'Plank'), (3, 'Cushion set'), (4, 'Cushion');\nINSERT INTO bom VALUES (1, 2, 3), (3, 4, 2);\nINSERT INTO build_orders VALUES (1, 1, NULL), (2, 1, 2), (3, 3, NULL);"
+    },
+    {
+      "id": "twin-names",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO parts VALUES (1, 'Chair'), (2, 'Screw'), (3, 'Screw');\nINSERT INTO bom VALUES (1, 2, 4), (1, 3, 2);\nINSERT INTO build_orders VALUES (1, 1, 1);"
+    },
+    {
+      "id": "season-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 6 12 60"
+      }
+    },
+    {
+      "id": "season-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 8 25 150"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-per-unit.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-union-dedupes.sql"
+      },
+      "why": "UNION removes identical (part, quantity) rows, so two paths or two orders with the same numbers are counted once."
+    },
+    {
+      "src": {
+        "$file": "wrong-loses-direct-orders.sql"
+      },
+      "why": "Starts the walk at the children of ordered parts, so an order for a base part itself is lost."
+    },
+    {
+      "src": {
+        "$file": "wrong-distinct-orders.sql"
+      },
+      "why": "Removes repeated orders of the same part and units."
+    },
+    {
+      "src": {
+        "$file": "wrong-keeps-zeroes.sql"
+      },
+      "why": "Lists parts whose total is 0 because only zero-unit orders reach them."
+    },
+    {
+      "src": {
+        "$file": "wrong-two-levels.sql"
+      },
+      "why": "Joins the bill of materials only twice, so deeper assemblies are not opened."
+    }
+  ],
+  "starter": "-- part_id, name, total_qty of every base part needed.\nSELECT part_id, name, 0 AS total_qty\nFROM parts\nORDER BY part_id;",
+  "hints": [
+    "Along one path from a kit to a screw, what do you do with the quantities? Across different paths?",
+    "Recurse from `build_orders`: each step replaces a part by its children, multiplying the quantity by `bom.qty`. Keep every row with UNION ALL.",
+    "Keep only parts that never appear as `parent_id`, then GROUP BY part and SUM, with HAVING to drop 0 totals."
+  ],
+  "approaches": [
+    {
+      "name": "Explode the orders",
+      "summary": "Walk down from each order, multiplying quantities, then sum the rows that are base parts."
+    },
+    {
+      "name": "Per-unit recipe times units",
+      "summary": "Explode one unit of each ordered part, then multiply by the total units ordered for it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 300
+  },
+  "revision_card": {
+    "front": "Total raw parts in a multi-level bill of materials?",
+    "back": "Recurse from the orders with UNION ALL, multiply qty at each step, keep leaves, then SUM per part id. UNION would merge equal paths."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Build orders ke liye kitne base parts",
+      "stem": "Ek furniture warehouse **bill of materials** se product jodta hai: kit mein sub-assemblies aur parts hote hain, sub-assembly mein aur ho sakte hain, aur ek hi part kai jagah lag sakta hai. Stores team ko saare pending build orders ke liye jaanna hai ki kitne **base parts** nikalne hain.\n\n**Tables**\n\n`parts`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `part_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Naam repeat ho sakte hain (do size ke screw) |\n\n`bom` (primary key `(parent_id, child_id)`)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `parent_id` | INTEGER, not null | Assembly |\n| `child_id` | INTEGER, not null | Jo cheez usme lagti hai |\n| `qty` | INTEGER, not null | **Ek** parent mein child kitne lagte hain, kam se kam 1 |\n\n`build_orders`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `order_id` | INTEGER, primary key | |\n| `part_id` | INTEGER, not null | Kya banana ya dena hai; koi bhi part |\n| `units` | INTEGER | Kitne, 0 ya zyada; **quantity confirm na hui ho to NULL** (abhi kuch nahi chahiye) |\n\nKoi part kabhi khud ko andar nahi rakhta, seedhe ya ghoom kar.\n\n**Base part** woh part hai jo kisi `bom` row ka `parent_id` nahi. Base part ka seedha order usi ke utne piece maangta hai.\n\n**Kaam:** saare build orders ko milakar har us base part ka `part_id`, `name` aur `total_qty` lautao jiska total **0 se zyada** ho. `total_qty` zyada se kam, phir `part_id` ascending sort karo.",
+      "hints": [
+        "Kit se screw tak ek raaste par quantities ke saath kya karoge? Alag raaston ke beech?",
+        "`build_orders` se recurse karo: har step part ki jagah uske bachche rakhta hai, quantity ko `bom.qty` se guna karke. UNION ALL se har row rakho.",
+        "Sirf woh parts rakho jo kabhi `parent_id` nahi bante, phir part par GROUP BY aur SUM, aur HAVING se 0 totals hatao."
+      ],
+      "approaches": [
+        {
+          "name": "Explode the orders",
+          "summary": "Har order se neeche chalo, quantities guna karo, phir base part wali rows jodo."
+        },
+        {
+          "name": "Per-unit recipe times units",
+          "summary": "Har order hue part ka ek unit kholo, phir uske total ordered units se guna karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Kai level wale bill of materials mein total base parts?",
+        "back": "Orders se UNION ALL ke saath recurse karo, har step qty guna karo, leaves rakho, phir part id par SUM. UNION barabar raaston ko mila deta."
+      }
+    }
+  }
+}

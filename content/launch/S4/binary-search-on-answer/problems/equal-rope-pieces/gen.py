@@ -8,6 +8,7 @@
 #   high   - uniform in vmax/2..vmax
 #   spread - most coils are short (1..vmax/1000), a few are long (near vmax)
 #   tiny   - uniform in 1..9
+#   mult   - every coil is a whole multiple of a (a up to vmax): with kmode sum-of-multiples nothing is left over
 # kmode (how many pieces Gopal needs):
 #   ans  - k = the number of pieces of length a: the answer is at least a
 #   rand - k uniform in 1..sum(L)
@@ -15,6 +16,7 @@
 #   over - k = sum(L) + 1 + random, at most 10^14: no length works, the answer is 0
 #   one  - k = 1: the answer is the longest coil
 #   max  - k = 10^14
+#   over1 - k = sum(L) + 1: impossible by exactly 1 piece, the answer is 0
 import random
 import sys
 
@@ -34,6 +36,8 @@ elif vmode == "high":
     L = [rng.randint(max(1, vmax // 2), vmax) for _ in range(n)]
 elif vmode == "spread":
     L = [rng.randint(max(1, vmax - vmax // 10), vmax) if rng.random() < 0.02 else rng.randint(1, max(1, vmax // 1000)) for _ in range(n)]
+elif vmode == "mult":
+    L = [a * rng.randint(1, max(1, vmax // a)) for _ in range(n)]
 elif vmode == "tiny":
     L = [rng.randint(1, 9) for _ in range(n)]
 else:
@@ -50,6 +54,8 @@ elif kmode == "over":
     k = min(KMAX, total + 1 + rng.randint(0, 1000))
 elif kmode == "one":
     k = 1
+elif kmode == "over1":
+    k = min(KMAX, total + 1)
 elif kmode == "max":
     k = KMAX
 else:

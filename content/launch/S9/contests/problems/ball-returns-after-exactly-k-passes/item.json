@@ -1,0 +1,711 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ball-returns-after-exactly-k-passes",
+  "version": 1,
+  "title": "Back After Exactly K Passes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "permutations",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "cycle-decomposition",
+      "swap-merges-cycles",
+      "min-count-subset-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a passing drill, with our own numbers and tests; a swap in a permutation merging or splitting cycles and a knapsack over cycle lengths are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `k`. The second line has `n` integers `p_1, ..., p_n`.",
+  "output_format": "Print one integer, the smallest number of swaps.",
+  "constraints": "- `1 ≤ k ≤ n ≤ 5000`\n- `p` is a permutation of `1..n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "p_i",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "all different"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the ball already returns after exactly k passes, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-overshoot-is-free.py"
+      },
+      "expect": "WA",
+      "why": "Counts only the circles to join and forgets the extra swap that cuts the circle down when it gets too long."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-greedy-exact-check.cpp"
+      },
+      "expect": "WA",
+      "why": "Checks only whether the largest circles add to exactly D, and misses another choice of the same number of circles."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-exact-sum.py"
+      },
+      "expect": "WA",
+      "why": "Takes the fewest circles that make exactly D, even when cutting a longer circle needs fewer swaps."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-try-every-swap.py"
+      },
+      "expect": "TLE",
+      "why": "Tries 0, 1, 2, ... swaps in every possible way and walks the circle again after each, far too slow for 5000 players."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8 7\n2 1 4 5 3 7 6 8\n",
+          "expected": "2\n",
+          "explanation": "Player 1 is in a circle of 2. The others have sizes 3, 2 and 1, and 5 players are missing. Joining the circles of 3 and 2 takes 2 swaps and gives exactly 7."
+        },
+        {
+          "input": "5 2\n2 3 4 5 1\n",
+          "expected": "1\n",
+          "explanation": "The ball comes back after 5 passes. One swap cuts the circle into one of 2 players with player 1 and one of 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1\n",
+          "note": "one player"
+        },
+        {
+          "input": "2 2\n1 2\n",
+          "note": "two players who must be joined"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n2 1\n",
+          "note": "k is one and player 1 is in a circle of two"
+        },
+        {
+          "input": "6 6\n1 2 3 4 5 6\n",
+          "note": "all pass to themselves and k is n"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11 7\n1 3 4 5 2 7 8 6 10 11 9\n",
+          "note": "two circles of three fit exactly where the largest circle is four"
+        },
+        {
+          "input": "7 2\n1 3 4 2 6 7 5\n",
+          "note": "every other circle has size three and one player is missing"
+        },
+        {
+          "input": "6 3\n2 3 1 5 6 4\n",
+          "note": "the circle of player 1 is already right"
+        },
+        {
+          "input": "6 3\n1 3 4 5 6 2\n",
+          "note": "overshoot: a circle of five for two missing players"
+        },
+        {
+          "input": "11 5\n1 3 4 5 6 7 2 8 9 10 11\n",
+          "note": "four single circles make D exactly, one circle of six and a cut is cheaper"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 8\n1 2 3 4 5 6 7 8\n",
+          "note": "the largest answer for eight players"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          5,
+          "random"
+        ],
+        [
+          2,
+          6,
+          6,
+          "fixed"
+        ],
+        [
+          3,
+          7,
+          5,
+          "small-circles"
+        ],
+        [
+          4,
+          7,
+          7,
+          "small-circles"
+        ],
+        [
+          5,
+          8,
+          6,
+          "twos-and-threes"
+        ],
+        [
+          6,
+          8,
+          4,
+          "twos-and-threes"
+        ],
+        [
+          7,
+          7,
+          4,
+          "equal"
+        ],
+        [
+          8,
+          8,
+          5,
+          "equal"
+        ],
+        [
+          9,
+          7,
+          3,
+          "one"
+        ],
+        [
+          10,
+          6,
+          6,
+          "one"
+        ],
+        [
+          11,
+          8,
+          7,
+          "trap"
+        ],
+        [
+          12,
+          8,
+          5,
+          "trap"
+        ],
+        [
+          13,
+          7,
+          6,
+          "random"
+        ],
+        [
+          14,
+          6,
+          3,
+          "random"
+        ],
+        [
+          15,
+          8,
+          3,
+          "small-circles"
+        ],
+        [
+          16,
+          8,
+          8,
+          "twos-and-threes"
+        ],
+        [
+          17,
+          7,
+          2,
+          "equal"
+        ],
+        [
+          18,
+          8,
+          6,
+          "parts"
+        ],
+        [
+          19,
+          8,
+          4,
+          "parts"
+        ],
+        [
+          20,
+          7,
+          5,
+          "distinct"
+        ],
+        [
+          21,
+          8,
+          6,
+          "distinct"
+        ],
+        [
+          22,
+          8,
+          2,
+          "random"
+        ],
+        [
+          23,
+          6,
+          4,
+          "twos-and-threes"
+        ],
+        [
+          24,
+          8,
+          8,
+          "parts"
+        ],
+        [
+          25,
+          7,
+          7,
+          "equal"
+        ],
+        [
+          26,
+          8,
+          7,
+          "equal"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          5000,
+          4000,
+          "random"
+        ],
+        [
+          32,
+          5000,
+          5000,
+          "small-circles"
+        ],
+        [
+          33,
+          5000,
+          3000,
+          "twos-and-threes"
+        ],
+        [
+          34,
+          4999,
+          2500,
+          "parts"
+        ],
+        [
+          35,
+          5000,
+          4999,
+          "equal"
+        ],
+        [
+          36,
+          5000,
+          2000,
+          "small-circles"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          5000,
+          5000,
+          "fixed"
+        ],
+        [
+          42,
+          5000,
+          3000,
+          "fixed"
+        ],
+        [
+          43,
+          5000,
+          1,
+          "one"
+        ],
+        [
+          44,
+          5000,
+          1,
+          "trap"
+        ],
+        [
+          45,
+          5000,
+          4998,
+          "equal"
+        ],
+        [
+          46,
+          5000,
+          4999,
+          "distinct"
+        ],
+        [
+          47,
+          5000,
+          3500,
+          "distinct"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Passing splits the players into circles. What does one swap do to two players of the same circle, and of different circles?",
+    "If player 1's circle is too long, one swap is enough. If it is too short by D, every swap can bring in at most one more circle.",
+    "Let m be the fewest circles (largest first) whose sizes add up to at least D. The answer is m if some m circles add to exactly D, else m + 1. A knapsack finds that."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n! · n^2)",
+      "space": "O(n!)",
+      "summary": "Breadth-first search over all passing orders, one swap at a time, until player 1's circle has length k."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · sqrt(n))",
+      "space": "O(n)",
+      "summary": "Longer circle: 1 swap. Else with D missing, count the largest other circles needed (m) and ask by knapsack whether m circles can make exactly D."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "ball-returns-after-exactly-k-p-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The largest circles are taken until the missing players are covered, then a knapsack checks for an exact fit.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "n",
+          "k",
+          "need",
+          "others",
+          "least",
+          "have",
+          "size",
+          "t",
+          "w",
+          "first"
+        ],
+        "steps": {
+          "take": {
+            "caption": "Take the circle of size {others[least]}: {have + others[least]} of the {need} missing players so far.",
+            "focus": {
+              "layer": "array1",
+              "at": "least"
+            }
+          },
+          "pack": {
+            "caption": "{t} circles of size {size} join the knapsack that looks for exactly {need}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'need'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)} swaps."
+        },
+        "view": [
+          {
+            "id": "others",
+            "layer": "array",
+            "label": "sizes of the other circles",
+            "value": "others"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "first",
+              "need",
+              "least"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How few swaps make the cycle of player 1 exactly k long?",
+    "back": "Longer than k: 1. Shorter by D: let m be the fewest other cycles (largest first) reaching D. Answer m if some m cycles sum to exactly D, else m + 1."
+  },
+  "related": [
+    "one-round-of-exactly-s-shelves",
+    "one-round-smallest-chart",
+    "two-nights-of-pair-swaps",
+    "two-parcels-on-targets-together"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Theek K passes me wapas",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `k` hain. Doosri line me `n` integers `p_1, ..., p_n` hain.",
+      "output_format": "Ek integer print karo: kam se kam swaps.",
+      "constraints": "- `1 ≤ k ≤ n ≤ 5000`\n- `p`, `1..n` ka ek permutation hai",
+      "statement_rules": {
+        "output_when_empty": "Agar ball pehle se theek k passes me wapas aati hai to 0 print karo."
+      },
+      "hints": [
+        "Passing players ko ghero me baant deti hai. Ek swap ek hi ghere ke do players par, ya alag ghero ke players par kya karta hai?",
+        "Player 1 ka ghera bada ho to ek swap kaafi hai. Agar D chhota ho, to har swap zyada se zyada ek aur ghera jod sakta hai.",
+        "m wo kam se kam ghere lo (bade pehle) jinke sizes ka sum kam se kam D ho. Agar koi m ghere theek D banate hain to jawab m, warna m + 1. Ye knapsack se milta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare passing orders par breadth-first search, ek baar me ek swap, jab tak player 1 ka ghera k lamba na ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ghera lamba ho to 1 swap. Warna D kam hai: bade ghero se zaroori ginti m nikalo aur knapsack se dekho ki m ghere theek D bana sakte hain ya nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Player 1 ka ghera 2 ka hai. Baaki ke sizes 3, 2 aur 1 hain, aur 5 players kam hain. 3 aur 2 wale ghere jodne me 2 swaps lagte hain aur theek 7 banta hai."
+            },
+            {
+              "explanation": "Ball 5 passes me wapas aati hai. Ek swap ghere ko player 1 wale 2 aur baaki 3 players me kaat deta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "ball-returns-after-exactly-k-p-run",
+          "alt": "Pehla sample. Bade ghere tab tak liye jaate hain jab tak kami poori na ho, phir knapsack theek sum jaanchta hai.",
+          "data": {
+            "steps": {
+              "take": {
+                "caption": "{others[least]} size wala ghera lo: {need} me se {have + others[least]} players aa gaye."
+              },
+              "pack": {
+                "caption": "Size {size} ke {t} ghere theek {need} dhoondne wale knapsack me jode."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)} swaps."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Player 1 ki cycle theek k lambi karne ke liye kam se kam kitne swaps?",
+        "back": "k se lambi: 1. D chhoti: m = D tak pahunchne wali kam se kam doosri cycles (badi pehle). Koi m cycles theek D banayein to m, warna m + 1."
+      }
+    }
+  }
+}

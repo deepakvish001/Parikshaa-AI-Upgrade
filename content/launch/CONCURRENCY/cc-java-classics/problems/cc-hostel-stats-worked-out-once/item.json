@@ -1,0 +1,465 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-hostel-stats-worked-out-once",
+  "version": 1,
+  "title": "Player figures, worked out once",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1580,
+  "tags": {
+    "topics": [
+      "concurrency"
+    ],
+    "patterns": [
+      "memoization",
+      "futures"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hostel cricket story and tests; the classic compute once cache for many threads.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Java",
+      "position": 108
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of rounds. Each of the next `q` lines holds `m` and then `m` keys, the requests made together.",
+  "output_format": "For each round one line: the value given to each request in order, then `| c`, where `c` is how many times `slow` was called in this round.",
+  "constraints": "- `1 ≤ q ≤ 12`\n- `1 ≤ m ≤ 8`\n- `1 ≤ key ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "key",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every round has at least one request, so every line holds a value and a count. The count may be `0`."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-look-then-compute.java"
+      },
+      "expect": "WA",
+      "why": "Threads that find nothing all compute the same key, because no mark is left while the work is going on."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-lock-for-all.java"
+      },
+      "expect": "WA",
+      "why": "The whole method is locked, so a slow key holds back every other key."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-computes-inside-the-map.java"
+      },
+      "expect": "WA",
+      "why": "computeIfAbsent runs the slow work while holding a part of the map, so another key in the same part waits."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n3 5 5 2\n3 2 5 9\n",
+          "expected": "16 16 7 | 2\n7 16 28 | 1\n",
+          "explanation": "In round 1 keys 5 and 2 are new, and 5 is worked out once for both requests. In round 2 only 9 is new."
+        },
+        {
+          "input": "2\n4 7 7 7 7\n1 7\n",
+          "expected": "22 22 22 22 | 1\n22 | 0\n",
+          "explanation": "Four phones ask for one key and `slow` runs once. Later the key is already known."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n",
+          "note": "one request"
+        },
+        {
+          "input": "1\n1 1000000000\n",
+          "note": "the biggest key"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8 1 2 3 4 5 6 7 8\n",
+          "note": "eight different keys at once"
+        },
+        {
+          "input": "1\n8 42 42 42 42 42 42 42 42\n",
+          "note": "eight requests for one key"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 65537 131074\n",
+          "note": "keys that land in the same part of a map"
+        },
+        {
+          "input": "2\n4 196611 262148 196611 327685\n2 65537 196611\n",
+          "note": "more keys that look different but land together"
+        },
+        {
+          "input": "2\n1 10\n4 10 11 10 11\n",
+          "note": "a known key beside a slow new one"
+        },
+        {
+          "input": "3\n2 3 3\n2 3 3\n1 3\n",
+          "note": "the same key in every round"
+        },
+        {
+          "input": "1\n8 100 200 100 200 100 200 100 200\n",
+          "note": "two new keys, each asked many times"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n3 1 2 3\n3 3 2 1\n1 2\n2 1 1\n",
+          "note": "nothing is computed in later rounds"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "small"
+        ],
+        [
+          2,
+          2,
+          "small"
+        ],
+        [
+          3,
+          3,
+          "small"
+        ],
+        [
+          4,
+          4,
+          "few"
+        ],
+        [
+          5,
+          5,
+          "few"
+        ],
+        [
+          6,
+          3,
+          "same"
+        ],
+        [
+          7,
+          6,
+          "same"
+        ],
+        [
+          8,
+          2,
+          "far"
+        ],
+        [
+          9,
+          3,
+          "far"
+        ],
+        [
+          10,
+          4,
+          "far"
+        ],
+        [
+          11,
+          5,
+          "small"
+        ],
+        [
+          12,
+          6,
+          "few"
+        ],
+        [
+          13,
+          2,
+          "big"
+        ],
+        [
+          14,
+          4,
+          "big"
+        ],
+        [
+          15,
+          7,
+          "small"
+        ],
+        [
+          16,
+          8,
+          "far"
+        ],
+        [
+          17,
+          3,
+          "full"
+        ],
+        [
+          18,
+          6,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          12,
+          "small"
+        ],
+        [
+          22,
+          12,
+          "far"
+        ],
+        [
+          23,
+          12,
+          "big"
+        ],
+        [
+          24,
+          12,
+          "few"
+        ],
+        [
+          25,
+          11,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          12,
+          "full"
+        ],
+        [
+          32,
+          8,
+          "full"
+        ],
+        [
+          33,
+          12,
+          "same"
+        ],
+        [
+          34,
+          12,
+          "far"
+        ],
+        [
+          35,
+          10,
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What should the second thread find in the map while the first is still working?",
+    "Store a promise of the result, not the result: put an empty future in a `ConcurrentHashMap` at once and fill it afterwards.",
+    "Use `putIfAbsent` with a new `CompletableFuture`. The thread that wins calls `slow` outside the map and completes it; the others call `join()`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * m)",
+      "space": "O(q * m)",
+      "summary": "Make `get` `synchronized` around a plain map; each key is computed once, but every caller waits for every other."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * m)",
+      "space": "O(q * m)",
+      "summary": "A `ConcurrentHashMap` of futures: the first thread puts an empty future and computes outside the map, the rest `join()` it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does a cache compute each key once without making other keys wait?",
+    "back": "Put a future in a `ConcurrentHashMap` with `putIfAbsent`; the winner computes outside the map and completes it, others `join()` it."
+  },
+  "related": [
+    "cc-mess-kitchen-crew-of-cooks",
+    "cc-mess-menu-board-readers-first"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Player ke figures, ek hi baar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, rounds ki ginti. Agli `q` lines mein har ek mein `m` aur phir `m` keys hain, saath aane wali requests.",
+      "output_format": "Har round ke liye ek line: har request ko mili value order mein, phir `| c`, jahan `c` batata hai ki is round mein `slow` kitni baar call hua.",
+      "constraints": "- `1 ≤ q ≤ 12`\n- `1 ≤ m ≤ 8`\n- `1 ≤ key ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Har round mein kam se kam ek request hai, isliye har line mein value aur count hota hai. Count `0` ho sakta hai."
+      },
+      "hints": [
+        "Pehla thread abhi kaam kar raha ho tab doosre ko map mein kya milna chahiye?",
+        "Sirf ye vaada rakho ki result aayega: khaali future turant `ConcurrentHashMap` mein daalo aur baad mein bharo.",
+        "Naye `CompletableFuture` ke saath `putIfAbsent` karo. Jo jeeta wo map ke bahar `slow` call karke future complete kare; baaki `join()` karein."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saade map ke upar `get` ko `synchronized` banao; har key ek baar banti hai par har caller doosre ka wait karta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Futures ka `ConcurrentHashMap`: pehla thread khaali future daal kar map ke bahar compute karta hai, baaki `join()` karte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Round 1 mein keys 5 aur 2 nayi hain, aur 5 dono requests ke liye ek hi baar banti hai. Round 2 mein sirf 9 nayi hai."
+            },
+            {
+              "explanation": "Chaar phones ek key poochhte hain aur `slow` ek baar chalta hai. Baad mein key pehle se pata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Cache har key ek baar kaise banaye bina doosri keys ko roke?",
+        "back": "`putIfAbsent` se `ConcurrentHashMap` mein future daalo; jeetne wala map ke bahar compute karke complete kare, baaki `join()` karein."
+      }
+    }
+  }
+}

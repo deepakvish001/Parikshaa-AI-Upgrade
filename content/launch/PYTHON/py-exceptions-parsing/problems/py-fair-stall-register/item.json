@@ -1,0 +1,456 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-fair-stall-register",
+  "version": 1,
+  "title": "The fair's stall register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1420,
+  "tags": {
+    "topics": [
+      "exceptions",
+      "parsing"
+    ],
+    "patterns": [
+      "csv-records",
+      "validation-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own village fair story and tests; the classic idea of checking comma-separated records and reporting why a row is refused.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Decorators, contexts and errors",
+      "position": 108
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, the number of rows. The next `n` lines are the rows. A row has no `\"` quoting: every comma separates two fields.",
+  "output_format": "One line `row K: reason` for every refused row, then the line `total T`.",
+  "constraints": "- `1 ≤ n ≤ 3000`\n- `a row has at most 60 characters`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no row is refused, only the line `total T` is printed; `T` can be 0.",
+    "case": "Stall names differ by capital and small letters."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-claims-before-checking.py"
+      },
+      "expect": "WA",
+      "why": "A refused row already books its stall, so a later correct row is called repeated."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fields-not-stripped.py"
+      },
+      "expect": "WA",
+      "why": "Fields keep their spaces, so a field of spaces is not empty and the same stall with a space looks new."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-digits-only.py"
+      },
+      "expect": "WA",
+      "why": "Uses isdigit for numbers, so values that int accepts, like +5, are refused."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nA1,Meena,20,15\nA2,,5,10\nA3,Sunil,4,0\nA1,Ravi,2,2\n",
+          "expected": "row 2: empty owner\nrow 3: bad price\nrow 4: repeated stall\ntotal 300\n",
+          "explanation": "Only the first row is accepted: `20 * 15 = 300`. The other rows fail at the owner, the price and the repeated stall."
+        },
+        {
+          "input": "3\nB7,Kiran,x,9\n\nB7,Kiran,3,9\n",
+          "expected": "row 1: bad items\ntotal 27\n",
+          "explanation": "Row 2 is blank and skipped. Row 1 was refused, so `B7` is still free for row 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na,b,0,1\n",
+          "note": "one good row with no items"
+        },
+        {
+          "input": "1\nhello\n",
+          "note": "one row with one field"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\na,x,0,1\nb,x,-1,1\nc,x,1,0\nd,x,-0,1\n",
+          "note": "smallest allowed numbers and just below them"
+        },
+        {
+          "input": "2\na,x,1000000000000,1000000000000\nb,x,999999999999,999999999999\n",
+          "note": "very large numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\na,x,1,1\n a ,x,1,1\n   ,x,1,1\n",
+          "note": "spaces around fields and a repeat with spaces"
+        },
+        {
+          "input": "3\n,,x,x\na,,x,x\na,b,x,x\n",
+          "note": "several mistakes in one row"
+        },
+        {
+          "input": "4\na,b,1,1,\na,b,1\n,,,\n,\n",
+          "note": "extra and missing commas"
+        },
+        {
+          "input": "4\na,x,+5,007\nb,x,1_0,2\nc,x,2.0,2\nd,x,2,1e3\n",
+          "note": "forms int accepts and refuses"
+        },
+        {
+          "input": "3\na,x,1,1\na,x,q,1\nA,x,1,1\n",
+          "note": "a repeated stall with a bad number reports the number"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n\n\nz,z,0,5\n",
+          "note": "blank rows only and one good row"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          8,
+          "mix"
+        ],
+        [
+          4,
+          8,
+          "dup"
+        ],
+        [
+          5,
+          8,
+          "dup"
+        ],
+        [
+          6,
+          9,
+          "blank"
+        ],
+        [
+          7,
+          5,
+          "good"
+        ],
+        [
+          8,
+          10,
+          "mix"
+        ],
+        [
+          9,
+          10,
+          "tiny"
+        ],
+        [
+          10,
+          12,
+          "mix"
+        ],
+        [
+          11,
+          12,
+          "dup"
+        ],
+        [
+          12,
+          6,
+          "blank"
+        ],
+        [
+          13,
+          9,
+          "mix"
+        ],
+        [
+          14,
+          7,
+          "tiny"
+        ],
+        [
+          15,
+          11,
+          "mix"
+        ],
+        [
+          16,
+          12,
+          "dup"
+        ],
+        [
+          17,
+          10,
+          "mix"
+        ],
+        [
+          18,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3000,
+          "mix"
+        ],
+        [
+          22,
+          3000,
+          "good"
+        ],
+        [
+          23,
+          3000,
+          "dup"
+        ],
+        [
+          24,
+          2999,
+          "blank"
+        ],
+        [
+          25,
+          3000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          3000,
+          "big"
+        ],
+        [
+          32,
+          3000,
+          "dup"
+        ],
+        [
+          33,
+          3000,
+          "good"
+        ],
+        [
+          34,
+          3000,
+          "tiny"
+        ],
+        [
+          35,
+          3000,
+          "blank"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Handle one row at a time and stop checking it as soon as one reason is found.",
+    "A helper that raises `ValueError(reason)` lets the first failing check end the row.",
+    "Add the stall to a set only after all other checks have passed."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * n)",
+      "space": "O(n)",
+      "summary": "Collect all reasons of a row in a list, take the first, and search the list of accepted rows for a repeated stall."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length)",
+      "space": "O(n)",
+      "summary": "Check each row in the given order, raise at the first failure, and remember accepted stalls in a set."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you report only the first thing wrong with a record?",
+    "back": "Check in the stated order and raise at the first failure; one `except` per record turns it into a report."
+  },
+  "related": [
+    "py-ticket-counter-hidden-cause",
+    "py-platform-delay-logbook"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mele ka stall register",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai, rows ki ginti. Agli `n` lines rows hain. Row mein `\"` wali quoting nahi hoti: har comma do fields alag karta hai.",
+      "output_format": "Har refuse hui row ke liye ek line `row K: reason`, phir line `total T`.",
+      "constraints": "- `1 ≤ n ≤ 3000`\n- `a row has at most 60 characters`",
+      "statement_rules": {
+        "output_when_empty": "Koi row refuse na ho to sirf `total T` print hota hai; `T` 0 ho sakta hai.",
+        "case": "Stall ke naam capital aur small letters se alag hote hain."
+      },
+      "hints": [
+        "Ek baar mein ek row dekho aur pehla reason milte hi us row ki checking band karo.",
+        "Ek helper jo `ValueError(reason)` raise kare, pehle fail check par row khatam kar deta hai.",
+        "Stall ko set mein tabhi daalo jab baaki saare checks paas ho jaayein."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Row ke saare reasons list mein jama karo, pehla lo, aur repeated stall ke liye accepted rows ki list mein dhundo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har row ko diye order mein check karo, pehli failure par raise karo, aur accepted stalls ko set mein rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sirf pehli row accept hui: `20 * 15 = 300`. Baaki rows owner, price aur dohraaye stall par fail hoti hain."
+            },
+            {
+              "explanation": "Row 2 khaali hai, skip. Row 1 refuse hui thi, isliye `B7` row 3 ke liye abhi khaali hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Record ki sirf pehli galti kaise batate ho?",
+        "back": "Diye order mein check karo aur pehli failure par raise karo; har record ka ek `except` use report bana deta hai."
+      }
+    }
+  }
+}

@@ -83,9 +83,9 @@ import "./learn-workspace.css";
 export const LW = {
   back: ["Back"],
   backToList: ["Back to list"],
-  backToTest: ["Back to the test"],
-  testOver: ["The test is over. Your code stays here to read; Run and Submit are closed."],
-  testLate: ["The test has already ended, so this answer was not taken. What you submitted before counts."],
+  backToTest: ["Back to the {it}"],
+  testOver: ["The {it} is over. Your code stays here to read; Run and Submit are closed."],
+  testLate: ["The {it} has already ended, so this answer was not taken. What you submitted before counts."],
   testKept: ["The judge could not check this just now. Your answer came in in time and is kept: it is checked again on its own, and it counts."],
   problem: ["Problem"],
   code: ["Code"],
@@ -363,11 +363,11 @@ export function Workspace({ slug, more, back, ai, setAi }: WorkspaceProps) {
   const problem = useProblem(slug);
   // Opened from a sheet's Focus mode (`?seq=<sheet>`, sequence.ts; TP1 L2b): "Back to list", to that sheet.
   const [seq] = useState(sequenceFromAddress);
-  const inTest = useTestWork() !== null;
+  const inTest = useTestWork();
   const to = seq === null || inTest ? back : `sheet/${seq}`;
   const backLink: KitLink = {
     href: href(to),
-    label: t(inTest ? LW.backToTest : seq === null ? LW.back : LW.backToList),
+    label: inTest !== null ? fill(t(LW.backToTest), { it: inTest.kind }) : t(seq === null ? LW.back : LW.backToList),
     onNavigate: (event) => {
       event.preventDefault();
       go(to);
@@ -1327,7 +1327,7 @@ function CodePane({
               <Failed error={failed} onRetry={() => (run.isError ? run.mutate() : submit.mutate())} headingLevel={3} />
             ) : (
               <p className="ln-notice ln-notice-info" role="status">
-                {t(trouble_)}
+                {fill(t(trouble_), { it: test?.kind ?? "test" })}
               </p>
             )
           ) : shown === null ? (
@@ -1349,7 +1349,7 @@ function CodePane({
         )}
         <span className="ln-grow" />
         {test?.over === true ? (
-          <span className="ln-faint lw-small">{t(LW.testOver)}</span>
+          <span className="ln-faint lw-small">{fill(t(LW.testOver), { it: test.kind })}</span>
         ) : signedIn ? (
           <>
             <span className="ln-faint lw-small lw-keys">{t(LW.shortcuts)}</span>
@@ -1640,7 +1640,7 @@ function AnswerPane({
             <Failed error={submit.error} onRetry={() => submit.mutate(value)} headingLevel={3} />
           ) : (
             <p className="ln-notice ln-notice-info" role="status">
-              {t(why)}
+              {fill(t(why), { it: test?.kind ?? "test" })}
             </p>
           )}
         </div>
@@ -1653,7 +1653,7 @@ function AnswerPane({
         )}
         <span className="ln-grow" />
         {test?.over === true ? (
-          <span className="ln-faint lw-small">{t(LW.testOver)}</span>
+          <span className="ln-faint lw-small">{fill(t(LW.testOver), { it: test.kind })}</span>
         ) : signedIn ? (
           <button type="button" className="ln-btn ln-btn-sm ln-btn-pri" disabled={!online || submit.isPending || value.trim() === ""} onClick={() => submit.mutate(value)}>
             <Send aria-hidden="true" />

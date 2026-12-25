@@ -1,0 +1,699 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "biggest-number-from-many-wheels",
+  "version": 1,
+  "title": "The biggest number on many wheels",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "probability",
+      "sorting"
+    ],
+    "patterns": [
+      "expected-maximum",
+      "cdf-product",
+      "coordinate-sweep",
+      "modular-inverse"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own village fair lottery with spinning wheels and our own tests; the classic idea that the chance of the maximum staying small is a product of chances.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP II",
+      "position": 504
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. Each of the next `n` lines describes one wheel: the integer `m_i`, then the `m_i` numbers on its sectors.",
+  "output_format": "Print one integer: the expected prize modulo `998244353`.",
+  "constraints": "- `1 ≤ n ≤ 6 · 10^4`\n- `1 ≤ m_i`, and the sum of all `m_i` is at most `6 · 10^4`\n- `1 ≤ number ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 60000,
+      "note": "the sum over all wheels is at most 6e4"
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every wheel has at least one sector, so there is always a prize.",
+    "ties": "If several wheels show the largest number, the prize is that number once."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-ignores-empty-wheels.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the product of only the wheels seen so far, so a wheel with no small number does not make the chance zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeats-merged.py"
+      },
+      "expect": "WA",
+      "why": "Removes repeated numbers from each wheel, so sectors are no longer equally likely."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-narrow-times-value.cpp"
+      },
+      "expect": "WA",
+      "why": "Multiplies the value and the chance in unsigned 32-bit numbers, which wraps around."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-product-again-per-value.cpp"
+      },
+      "expect": "TLE",
+      "why": "Recomputes the product over all wheels for every different number, which is billions of steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 1 6\n2 3 4\n",
+          "expected": "249561093\n",
+          "explanation": "The four equally likely results are 3, 4, 6 and 6, so the average is 19/4."
+        },
+        {
+          "input": "1\n2 4 8\n",
+          "expected": "6\n",
+          "explanation": "One wheel shows 4 or 8, so the average is 6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 5\n",
+          "note": "one wheel with one sector"
+        },
+        {
+          "input": "2\n1 9\n1 2\n",
+          "note": "two wheels with one sector each"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1000000000\n1 1000000000\n",
+          "note": "the largest number"
+        },
+        {
+          "input": "1\n5 2 2 2 2 7\n",
+          "note": "one wheel with repeated numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n2 1 2\n2 3 4\n1 100\n",
+          "note": "one wheel always wins"
+        },
+        {
+          "input": "2\n3 1 2 3\n3 10 11 12\n",
+          "note": "ranges do not overlap"
+        },
+        {
+          "input": "3\n2 1 2\n2 1 2\n2 1 2\n",
+          "note": "identical wheels"
+        },
+        {
+          "input": "2\n4 5 5 5 9\n4 5 9 9 9\n",
+          "note": "repeats on every wheel"
+        },
+        {
+          "input": "3\n2 1000000000 999999999\n2 999999998 1000000000\n3 1 999999999 1000000000\n",
+          "note": "large values with a fraction"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n2 7 7\n3 7 7 7\n1 7\n",
+          "note": "every outcome gives the same prize"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          1,
+          "random"
+        ],
+        [
+          2,
+          1,
+          6,
+          "few"
+        ],
+        [
+          3,
+          2,
+          4,
+          "random"
+        ],
+        [
+          4,
+          2,
+          8,
+          "few"
+        ],
+        [
+          5,
+          3,
+          9,
+          "few"
+        ],
+        [
+          6,
+          4,
+          12,
+          "few"
+        ],
+        [
+          7,
+          5,
+          10,
+          "distinct"
+        ],
+        [
+          8,
+          3,
+          7,
+          "apart"
+        ],
+        [
+          9,
+          4,
+          8,
+          "equal"
+        ],
+        [
+          10,
+          3,
+          12,
+          "large"
+        ],
+        [
+          11,
+          2,
+          10,
+          "one_big"
+        ],
+        [
+          12,
+          5,
+          12,
+          "few"
+        ],
+        [
+          13,
+          6,
+          12,
+          "distinct"
+        ],
+        [
+          14,
+          4,
+          14,
+          "random"
+        ],
+        [
+          15,
+          3,
+          9,
+          "large"
+        ],
+        [
+          16,
+          5,
+          9,
+          "apart"
+        ],
+        [
+          17,
+          6,
+          14,
+          "few"
+        ],
+        [
+          18,
+          2,
+          12,
+          "distinct"
+        ],
+        [
+          19,
+          4,
+          10,
+          "one_big"
+        ],
+        [
+          20,
+          6,
+          12,
+          "random"
+        ],
+        [
+          21,
+          3,
+          10,
+          "few"
+        ],
+        [
+          22,
+          4,
+          12,
+          "large"
+        ],
+        [
+          23,
+          5,
+          14,
+          "random"
+        ],
+        [
+          24,
+          4,
+          13,
+          "few"
+        ],
+        [
+          25,
+          2,
+          7,
+          "random"
+        ],
+        [
+          26,
+          5,
+          8,
+          "distinct"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100,
+          60000,
+          "random"
+        ],
+        [
+          42,
+          30000,
+          60000,
+          "few"
+        ],
+        [
+          43,
+          10,
+          60000,
+          "distinct"
+        ],
+        [
+          44,
+          1000,
+          60000,
+          "large"
+        ],
+        [
+          45,
+          1,
+          60000,
+          "few"
+        ],
+        [
+          46,
+          20000,
+          55000,
+          "apart"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          30000,
+          60000,
+          "split"
+        ],
+        [
+          52,
+          20000,
+          60000,
+          "split"
+        ],
+        [
+          53,
+          30000,
+          60000,
+          "distinct"
+        ],
+        [
+          54,
+          59999,
+          60000,
+          "distinct"
+        ],
+        [
+          55,
+          60000,
+          60000,
+          "large"
+        ],
+        [
+          56,
+          40000,
+          60000,
+          "one_big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The chance that the maximum is exactly `v` is hard to get directly. What about the chance that it is at most `v`?",
+    "It is the product over wheels of the share of sectors that are at most `v`. Visit all sector numbers in increasing order and keep this product up to date.",
+    "A wheel with no sector yet makes the product zero. Count such wheels separately, and keep the product of the others, changing one factor at a time with inverses."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(product of m_i · n)",
+      "space": "O(n)",
+      "summary": "Try every combination of sectors, take the largest number of each and average them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(S log S), S is the number of sectors",
+      "space": "O(S)",
+      "summary": "Sweep the sector numbers upwards, keep the chance that the maximum is at most v, and add v times its growth."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "biggest-number-from-many-wheel-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Numbers 1, 3, 4 and 6 are visited in order, and the chance of a small maximum grows from 0 to 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "wheels",
+          "v",
+          "w",
+          "seen",
+          "empty",
+          "chance",
+          "answer"
+        ],
+        "steps": {
+          "chance": {
+            "caption": "Number {v} of wheel {w + 1} is in: {empty} wheel(s) still have nothing this small, so the chance of a maximum at most {v} is {chance} (mod M).",
+            "focus": {
+              "layer": "seen",
+              "at": "w"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}, which is 19/4 under the modulus."
+        },
+        "view": [
+          {
+            "id": "seen",
+            "layer": "array",
+            "label": "sectors of each wheel that are at most v",
+            "value": "seen"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "empty",
+              "answer"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Expected maximum of many independent random picks?",
+    "back": "P(max <= v) = product of P(pick_i <= v). Sweep values upwards, change one factor per event, count zero factors apart. Add v times the growth."
+  },
+  "related": [
+    "two-processions-separate-roads",
+    "binding-volumes-never-thinner"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kai wheels ka sabse bada number",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Agli `n` lines me se har ek me ek wheel hai: integer `m_i`, phir uske sectors ke `m_i` numbers.",
+      "output_format": "Ek integer print karo: expected prize, modulo `998244353`.",
+      "constraints": "- `1 ≤ n ≤ 6 · 10^4`\n- `1 ≤ m_i`, and the sum of all `m_i` is at most `6 · 10^4`\n- `1 ≤ number ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Har wheel me kam se kam ek sector hai, to prize hamesha hota hai.",
+        "ties": "Kai wheels par sabse bada number ho to bhi prize wahi ek number hai."
+      },
+      "hints": [
+        "Maximum theek `v` hone ka chance seedha nikalna mushkil hai. Zyada se zyada `v` hone ka chance kaisa rahega?",
+        "Wo har wheel ke `v` tak wale sectors ke hisse ka product hai. Saare sector numbers badhte kram me dekho aur product update karte raho.",
+        "Jis wheel ka abhi koi sector nahi aaya wo product ko zero karti hai. Aisi wheels alag gino, aur baaki ka product rakho, inverse se ek factor badalte hue."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sectors ka har combination try karo, har ek ka sabse bada number lo aur average nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sector numbers ko neeche se upar sweep karo, maximum v tak rehne ka chance rakho, aur v times uski badhat jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chaar equally likely results 3, 4, 6 aur 6 hain, to average 19/4 hai."
+            },
+            {
+              "explanation": "Ek wheel 4 ya 8 dikhata hai, to average 6 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "biggest-number-from-many-wheel-run",
+          "alt": "Pehla sample. 1, 3, 4 aur 6 kram se dekhe jaate hain, aur chhote maximum ka chance 0 se 1 tak badhta hai.",
+          "data": {
+            "steps": {
+              "chance": {
+                "caption": "Wheel {w + 1} ka number {v} aa gaya: {empty} wheel ke paas itna chhota kuch nahi, to maximum {v} tak rehne ka chance {chance} (mod M) hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}, jo modulus me 19/4 hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kai independent random picks ka expected maximum?",
+        "back": "P(max <= v) = P(pick_i <= v) ka product. Values ko upar sweep karo, har event par ek factor badlo, zero factors alag gino. v times badhat jodo."
+      }
+    }
+  }
+}

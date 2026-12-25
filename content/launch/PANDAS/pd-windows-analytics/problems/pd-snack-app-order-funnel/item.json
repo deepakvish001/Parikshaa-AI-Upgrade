@@ -1,0 +1,398 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-snack-app-order-funnel",
+  "version": 1,
+  "title": "Where snack buyers drop off",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "pandas",
+      "joins"
+    ],
+    "patterns": [
+      "funnel",
+      "merge-asof",
+      "multi-step-aggregation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of an ordered funnel with a time window, summed per city.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Groups, joins and shapes",
+      "position": 306
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `u`, `e` and `w`. Then `u` lines `user city`, then `e` lines `user minute step`.",
+  "output_format": "For every case print one line per city: `city viewed carted paid rate`.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ u`, `0 ≤ e`, and the sums of `u` and of `e` over all cases are each at most `10000`\n- `user` and `city` are 1 to 8 lowercase letters; users of a case are all different\n- every event belongs to a user of the case\n- `0 ≤ minute ≤ 1000000`, `1 ≤ w ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "e",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "user",
+      "type": "string"
+    },
+    {
+      "name": "city",
+      "type": "string"
+    },
+    {
+      "name": "minute",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "step",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every case has a user, so at least one city is printed, even with no events.",
+    "ties": "Two steps in the same minute never follow one another."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-order-not-checked.py"
+      },
+      "expect": "WA",
+      "why": "Having a view, a cart and a pay anywhere in time counts as finishing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-first-view.py"
+      },
+      "expect": "WA",
+      "why": "The window is measured from the user's first view only."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-minute-counts.py"
+      },
+      "expect": "WA",
+      "why": "A cart in the same minute as the view is accepted as a later step."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-window-per-step.py"
+      },
+      "expect": "WA",
+      "why": "Allows w minutes for every step instead of w minutes from the view to the pay."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 6 10\nravi kota\nsita kota\ntara puri\nravi 0 view\nravi 20 view\nravi 25 cart\nravi 30 pay\nsita 5 view\nsita 5 cart\n",
+          "expected": "kota 2 1 1 0.5000\npuri 0 0 0 NaN\n",
+          "explanation": "`ravi` pays through the view at 20. `sita` has a cart in the same minute as her view, which does not count. Nobody in `puri` viewed."
+        },
+        {
+          "input": "1\n1 3 10\nom agra\nom 1 view\nom 9 cart\nom 15 pay\n",
+          "expected": "agra 1 1 0 0.0000\n",
+          "explanation": "The cart is 8 minutes after the view, but the pay is 14 after it, more than 10."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0 1\nom agra\n",
+          "note": "one user with no events"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 1000000\nom agra\nom 1000000 pay\nom 999999 cart\nom 0 view\n",
+          "note": "steps exactly w after the view"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 3 100\na kota\na 1 pay\na 2 cart\na 3 view\n",
+          "note": "steps in the wrong order"
+        },
+        {
+          "input": "1\n1 3 100\na kota\na 1 view\na 5 cart\na 5 pay\n",
+          "note": "cart and pay in the same minute"
+        },
+        {
+          "input": "1\n1 4 5\na kota\na 0 view\na 50 view\na 52 cart\na 55 pay\n",
+          "note": "a late first view, a good later chain"
+        },
+        {
+          "input": "1\n2 2 9\na puri\nb agra\na 1 cart\nb 2 pay\n",
+          "note": "carts and pays but no view"
+        },
+        {
+          "input": "1\n1 6 6\na bhuj\na 1 cart\na 2 view\na 4 cart\na 8 pay\na 20 view\na 21 cart\n",
+          "note": "the first cart is too early for one view and right for another"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          14,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          16,
+          "mix"
+        ],
+        [
+          3,
+          6,
+          12,
+          "sparse"
+        ],
+        [
+          4,
+          5,
+          18,
+          "mix"
+        ],
+        [
+          5,
+          4,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          500,
+          "big"
+        ],
+        [
+          12,
+          25,
+          300,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          10000,
+          "one"
+        ],
+        [
+          22,
+          1,
+          10000,
+          "many"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "For one fixed view, which cart should you take to leave the most time for paying?",
+    "The earliest later cart, then the earliest later pay. pandas can find \"the next row in time of the same user\".",
+    "Use `merge_asof` with `direction=\"forward\"` and `allow_exact_matches=False` twice, then merge with `users` and group by city."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(e log e)",
+      "space": "O(e)",
+      "summary": "For every user and every view, binary search the first later cart and then the first later pay."
+    },
+    {
+      "name": "optimal",
+      "time": "O(e log e + u log u)",
+      "space": "O(e + u)",
+      "summary": "Match each view to the next cart and pay of the same user with two forward as-of joins, then join cities and group."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you check an ordered funnel in pandas?",
+    "back": "Join each step to the next one of the same user with merge_asof forward, then test the time window and count users once."
+  },
+  "related": [
+    "pd-tiffin-app-visit-sessions",
+    "pd-veg-box-monthly-retention"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Snack buyers kahan chhoot jaate hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `u`, `e` aur `w` se shuru hota hai. Phir `u` lines `user city`, phir `e` lines `user minute step`.",
+      "output_format": "Har case mein har city ki ek line print karo: `city viewed carted paid rate`.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ u`, `0 ≤ e`, aur saare cases mein `u` ka sum aur `e` ka sum, dono zyada se zyada `10000` hain\n- `user` aur `city` mein 1 se 8 lowercase letters hain; ek case ke saare users alag hain\n- har event us case ke kisi user ka hai\n- `0 ≤ minute ≤ 1000000`, `1 ≤ w ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Har case mein user hai, isliye events na hon tab bhi kam se kam ek city print hoti hai.",
+        "ties": "Same minute ke do steps kabhi ek doosre ke baad nahi maane jaate."
+      },
+      "hints": [
+        "Ek fixed view ke liye kaunsa cart lo ki pay ke liye sabse zyada time bache?",
+        "Sabse pehla baad wala cart, phir sabse pehla baad wala pay. pandas \"usi user ki time mein agli row\" dhoondh sakta hai.",
+        "`merge_asof` ko `direction=\"forward\"` aur `allow_exact_matches=False` ke saath do baar chalao, phir `users` se merge karke city se group karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har user ke har view ke liye binary search se pehla baad wala cart aur phir pehla baad wala pay dhoondo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do forward as-of joins se har view ko usi user ke agle cart aur pay se jodo, phir cities jodkar group karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`ravi` 20 wale view se pay tak pahunchta hai. `sita` ka cart view ke hi minute mein hai, jo nahi ginta. `puri` mein kisi ne view nahi kiya."
+            },
+            {
+              "explanation": "Cart view ke 8 minute baad hai, par pay 14 minute baad, jo 10 se zyada hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "pandas mein ordered funnel kaise check karte hain?",
+        "back": "merge_asof forward se har step ko usi user ke agle step se jodo, phir time window check karo aur user ek baar gino."
+      }
+    }
+  }
+}

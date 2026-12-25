@@ -1,0 +1,199 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-district-rain-month-report",
+  "version": 1,
+  "title": "Rainfall, one line per month",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "dates",
+      "grouping"
+    ],
+    "patterns": [
+      "group-by-month"
+    ],
+    "extra": [
+      "strftime",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Text, dates and CASE",
+      "position": 102
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The district weather office has rain gauge readings from several stations, going back more than one year. It wants a month-by-month report for the whole district.\n\n**Table** `readings`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `reading_id` | INTEGER, primary key | |\n| `station` | TEXT, not null | Gauge station |\n| `read_on` | TEXT, not null | ISO date, `'2025-07-14'` |\n| `rain_mm` | INTEGER | Rain in millimetres; 0 is a dry day; **NULL if the gauge was not read** |\n\n**Task:** return `month` (text like `'2025-07'`), `readings` (how many rows of that month have a value in `rain_mm`) and `total_mm` (the sum of those values) for every month that has at least one row. July of one year and July of the next are different lines. A month whose rows are all NULL appears with 0 and 0. Months with no rows are not listed. Sort by `month`, oldest first.",
+  "schema_sql": "CREATE TABLE readings (\n  reading_id INTEGER PRIMARY KEY,\n  station TEXT NOT NULL,\n  read_on TEXT NOT NULL,\n  rain_mm INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO readings VALUES (1, 'Lonavala', '2025-07-01', 64), (2, 'Khandala', '2025-07-31', 20), (3, 'Lonavala', '2025-08-01', 0), (4, 'Lonavala', '2025-08-15', 12), (5, 'Khandala', '2026-09-03', 7), (6, 'Lonavala', '2026-09-30', 5);",
+      "explanation": "July 2025 has two readings adding to 84 mm. August 2025 has two, one of them a dry day. September 2026 has two adding to 12 mm."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO readings VALUES (1, 'Mahad', '2025-12-31', 3), (2, 'Mahad', '2026-01-01', 9), (3, 'Poladpur', '2026-01-02', 0);",
+      "explanation": "31 December 2025 and 1 January 2026 are one day apart but sit in different months and years."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unread-gauges",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO readings VALUES (1, 'Mahad', '2025-05-01', NULL), (2, 'Poladpur', '2025-05-02', NULL), (3, 'Mahad', '2025-06-01', NULL), (4, 'Poladpur', '2025-06-01', 40), (5, 'Mahad', '2025-07-01', 0), (6, 'Mahad', '2025-07-02', NULL);"
+    },
+    {
+      "id": "same-month-two-years",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO readings VALUES (1, 'Mahad', '2025-07-05', 50), (2, 'Mahad', '2026-07-05', 50), (3, 'Mahad', '2025-03-09', 2), (4, 'Mahad', '2026-03-09', 2), (5, 'Mahad', '2027-07-05', 50);"
+    },
+    {
+      "id": "same-day-same-value",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO readings VALUES (1, 'Mahad', '2025-08-10', 25), (2, 'Mahad', '2025-08-10', 25), (3, 'Poladpur', '2025-08-10', 25), (4, 'Poladpur', '2025-08-11', 25);"
+    },
+    {
+      "id": "single-reading",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO readings VALUES (1, 'Roha', '2026-02-14', 0);"
+    },
+    {
+      "id": "month-and-year-edges",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO readings VALUES (1, 'Roha', '2024-02-29', 4), (2, 'Roha', '2024-03-01', 6), (3, 'Roha', '2024-12-31', 1), (4, 'Roha', '2025-01-01', 2), (5, 'Roha', '2025-02-28', 8), (6, 'Roha', '2025-03-31', 9), (7, 'Roha', '2025-04-01', 3), (8, 'Roha', '2023-10-01', 0), (9, 'Roha', '2023-10-31', 0);"
+    },
+    {
+      "id": "three-years",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 2000 3 12"
+      }
+    },
+    {
+      "id": "ten-years",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 3000 10 30"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-year-then-month.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-month-number-only.sql"
+      },
+      "why": "Groups by the month number alone, so the same month of two years is added into one line."
+    },
+    {
+      "src": {
+        "$file": "wrong-count-star.sql"
+      },
+      "why": "COUNT(*) also counts the rows where the gauge was not read."
+    },
+    {
+      "src": {
+        "$file": "wrong-filters-nulls.sql"
+      },
+      "why": "Removes unread rows before grouping, so a month with only unread rows is lost."
+    }
+  ],
+  "starter": "-- month ('2025-07'), readings, total_mm. Oldest month first.\nSELECT read_on AS month, 0 AS readings, 0 AS total_mm\nFROM readings;",
+  "hints": [
+    "One output line stands for one month of one particular year. What text identifies it?",
+    "`strftime('%Y-%m', read_on)` keeps the year and the month and drops the day.",
+    "Group by that text. `COUNT(rain_mm)` skips NULL, and `COALESCE` turns a NULL sum into 0."
+  ],
+  "approaches": [
+    {
+      "name": "Group by year and month text",
+      "summary": "Cut each date to year-month, group by it, count the read values and add them."
+    },
+    {
+      "name": "Group by two numbers",
+      "summary": "Take the year and the month as separate integers, group by both, and format the label at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "Monthly report over data from several years: what do you group by?",
+    "back": "Year and month together, for example `strftime('%Y-%m', d)`. The month number alone adds July 2025 to July 2026. COUNT(col) skips NULL; COALESCE(SUM(col), 0) avoids a NULL total."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Baarish, har mahine ki ek line",
+      "stem": "District weather office ke paas kai stations ki rain gauge readings hain, ek saal se bhi purani. Use poore district ki mahine-dar-mahine report chahiye.\n\n**Table** `readings`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `reading_id` | INTEGER, primary key | |\n| `station` | TEXT, not null | Gauge station |\n| `read_on` | TEXT, not null | ISO date, `'2025-07-14'` |\n| `rain_mm` | INTEGER | Millimetre me baarish; 0 matlab sookha din; **NULL agar gauge padha hi nahi gaya** |\n\n**Kaam:** har us mahine ke liye jisme kam se kam ek row hai, `month` (text, jaise `'2025-07'`), `readings` (us mahine ki kitni rows me `rain_mm` ki value hai) aur `total_mm` (un values ka sum) return karo. Ek saal ka July aur agle saal ka July alag lines hain. Jis mahine ki saari rows NULL hain, wo 0 aur 0 ke saath aata hai. Bina rows wale mahine list nahi hote. `month` se sort karo, sabse purana pehle.",
+      "hints": [
+        "Output ki ek line kisi ek khaas saal ke ek mahine ke liye hai. Use kaunsa text pehchanta hai?",
+        "`strftime('%Y-%m', read_on)` saal aur mahina rakhta hai aur din hata deta hai.",
+        "Us text par group karo. `COUNT(rain_mm)` NULL chhod deta hai, aur `COALESCE` NULL sum ko 0 banata hai."
+      ],
+      "approaches": [
+        {
+          "name": "Group by year and month text",
+          "summary": "Har date ko year-month tak kaato, us par group karo, padhi hui values gino aur jodo."
+        },
+        {
+          "name": "Group by two numbers",
+          "summary": "Saal aur mahine ko alag integers me lo, dono par group karo, aur label ant me banao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Kai saalon ke data ki monthly report: group kis par karoge?",
+        "back": "Saal aur mahina saath me, jaise `strftime('%Y-%m', d)`. Sirf mahine ka number July 2025 aur July 2026 ko jod deta hai. COUNT(col) NULL chhodta hai; COALESCE(SUM(col), 0) se NULL total nahi aata."
+      }
+    }
+  }
+}

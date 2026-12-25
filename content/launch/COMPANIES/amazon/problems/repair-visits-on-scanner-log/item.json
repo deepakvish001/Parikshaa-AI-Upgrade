@@ -1,0 +1,665 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "repair-visits-on-scanner-log",
+  "version": 1,
+  "title": "Few repair visits, long shift",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "sliding-window",
+      "two-pointers"
+    ],
+    "patterns": [
+      "variable-window",
+      "run-lengths"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a parcel scanner log and repair visits, with our own tests; a longest window under a budget is a classic idea, here with a cost counted per run of failures.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `m` and `k`. The second line has the log, a string of `0` and `1`.",
+  "output_format": "Print one integer, the length of the longest stretch.",
+  "constraints": "- `1 ≤ |log| ≤ 2·10^5`\n- `1 ≤ m ≤ 2·10^5`\n- `0 ≤ k ≤ 2·10^5`",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 200000
+    },
+    {
+      "name": "log",
+      "type": "string",
+      "min": 1,
+      "max": 200000,
+      "note": "only 0 and 1"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no stretch of length 1 or more fits, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blocks-fixed-to-the-run.py"
+      },
+      "expect": "WA",
+      "why": "Cuts each run into blocks from its real start, so a window that begins in the middle of a run is charged wrongly."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-failures-pooled.py"
+      },
+      "expect": "WA",
+      "why": "Allows k times m failures in the window and forgets that one visit cannot cross a good scan."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-visit-per-run.py"
+      },
+      "expect": "WA",
+      "why": "Charges one visit for a run of any length and ignores m."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-start-again.py"
+      },
+      "expect": "TLE",
+      "why": "Starts a new scan from every position, which is quadratic when the stretches are long."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 1\n0110111\n",
+          "expected": "4\n",
+          "explanation": "The stretch `0110` needs 1 visit, because its 2 failures are together. Every stretch of length 5 touches two runs of failures or has 3 failures in a row, so it needs 2 visits."
+        },
+        {
+          "input": "3 0\n110100\n",
+          "expected": "2\n",
+          "explanation": "With no visits the stretch may not hold any failure. The longest run of `0` is the last two parcels."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n0\n",
+          "note": "one good parcel"
+        },
+        {
+          "input": "5 0\n1\n",
+          "note": "one failed parcel and no visit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1\n",
+          "note": "one failure and one visit"
+        },
+        {
+          "input": "200000 200000\n1101110111\n",
+          "note": "m and k at their largest"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\n1111101\n",
+          "note": "the window starts in the middle of a long run"
+        },
+        {
+          "input": "4 1\n1010000\n",
+          "note": "two short runs cannot share a visit"
+        },
+        {
+          "input": "1 2\n1101101101\n",
+          "note": "m is 1, so every failure is a visit"
+        },
+        {
+          "input": "3 1\n00111100\n",
+          "note": "run of exactly m plus one"
+        },
+        {
+          "input": "3 2\n1111111111\n",
+          "note": "all failures and two visits"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 0\n111111\n",
+          "note": "every parcel failed and no visit"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          2,
+          0,
+          "half"
+        ],
+        [
+          2,
+          6,
+          2,
+          1,
+          "half"
+        ],
+        [
+          3,
+          8,
+          2,
+          1,
+          "dense"
+        ],
+        [
+          4,
+          9,
+          3,
+          1,
+          "dense"
+        ],
+        [
+          5,
+          10,
+          2,
+          2,
+          "blocks"
+        ],
+        [
+          6,
+          12,
+          3,
+          2,
+          "blocks"
+        ],
+        [
+          7,
+          14,
+          4,
+          1,
+          "dense"
+        ],
+        [
+          8,
+          15,
+          1,
+          3,
+          "half"
+        ],
+        [
+          9,
+          16,
+          2,
+          3,
+          "alt"
+        ],
+        [
+          10,
+          12,
+          5,
+          0,
+          "sparse"
+        ],
+        [
+          11,
+          13,
+          3,
+          2,
+          "bad"
+        ],
+        [
+          12,
+          11,
+          3,
+          0,
+          "good"
+        ],
+        [
+          13,
+          18,
+          2,
+          2,
+          "half"
+        ],
+        [
+          14,
+          20,
+          3,
+          3,
+          "blocks"
+        ],
+        [
+          15,
+          22,
+          4,
+          2,
+          "dense"
+        ],
+        [
+          16,
+          25,
+          2,
+          4,
+          "blocks"
+        ],
+        [
+          17,
+          30,
+          3,
+          2,
+          "sparse"
+        ],
+        [
+          18,
+          30,
+          5,
+          2,
+          "blocks"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200000,
+          3,
+          1000,
+          "half"
+        ],
+        [
+          22,
+          200000,
+          7,
+          500,
+          "blocks"
+        ],
+        [
+          23,
+          200000,
+          2,
+          20000,
+          "dense"
+        ],
+        [
+          24,
+          200000,
+          50,
+          10,
+          "sparse"
+        ],
+        [
+          25,
+          200000,
+          1000,
+          3,
+          "blocks"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          200000,
+          1,
+          200000,
+          "good"
+        ],
+        [
+          32,
+          200000,
+          2,
+          200000,
+          "bad"
+        ],
+        [
+          33,
+          200000,
+          5,
+          100000,
+          "half"
+        ],
+        [
+          34,
+          200000,
+          3,
+          90000,
+          "alt"
+        ],
+        [
+          35,
+          200000,
+          200000,
+          1,
+          "bad"
+        ],
+        [
+          36,
+          200000,
+          4,
+          60000,
+          "blocks"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If a stretch needs at most k visits, what can you say about a shorter stretch inside it?",
+    "Grow the right end one parcel at a time and move the left end while the visits are more than k.",
+    "A run of length len costs ceil(len / m). Adding or removing one failure changes the cost only when len - 1 is a multiple of m, where len is the part of the run inside the window."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n³)",
+      "space": "O(1)",
+      "summary": "Try every start and end, and count the visits of that stretch from scratch."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Use a sliding window and update the visit count from the length of the run that touches the end that moves."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "repair-visits-on-scanner-log-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The window grows to the right, and when two visits are needed the left end moves until one is enough.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "log",
+          "right",
+          "left",
+          "visits",
+          "best"
+        ],
+        "steps": {
+          "grow": {
+            "caption": "Window from {left} to {right} needs {visits} visit(s), so the best length is {best}.",
+            "focus": {
+              "layer": "log",
+              "at": "right"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the longest stretch that one visit can clean."
+        },
+        "view": [
+          {
+            "id": "log",
+            "layer": "array",
+            "label": "the scan log",
+            "value": "log"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "right",
+              "left",
+              "visits",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Longest window where each run of failures costs ceil(len / m) and the total is at most k. How?",
+    "back": "Sliding window. The cost only grows with the window. At the moving end, the cost changes by 1 when (part of the run inside the window − 1) is a multiple of m."
+  },
+  "related": [
+    "count-k-odd-subarrays",
+    "container-max-water",
+    "count-substrings-all-three",
+    "count-triplets-below"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kam repair visits, lambi shift",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `m` aur `k` hain. Doosri line me log hai, `0` aur `1` ki string.",
+      "output_format": "Ek integer print karo, sabse lambe stretch ki length.",
+      "constraints": "- `1 ≤ |log| ≤ 2·10^5`\n- `1 ≤ m ≤ 2·10^5`\n- `0 ≤ k ≤ 2·10^5`",
+      "statement_rules": {
+        "output_when_empty": "Agar length 1 ya zyada wala koi stretch fit nahi hota, to 0 print karo."
+      },
+      "hints": [
+        "Agar ek stretch ko zyada se zyada k visits chahiye, to uske andar ke chhote stretch ke baare me kya kahoge?",
+        "Right end ek-ek parcel badhao aur jab tak visits k se zyada hain, left end aage karo.",
+        "len length ki run ko ceil(len / m) visits chahiye. Ek failure jodne ya hataane se cost tabhi badalti hai jab len - 1, m ka multiple ho, jahan len window ke andar wala hissa hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har start aur end try karo, aur us stretch ki visits shuru se gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sliding window chalao aur jo end hilta hai uski run ki length se visit count update karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Stretch `0110` ko 1 visit chahiye, kyunki uske 2 failures saath me hain. Length 5 ka har stretch failures ki do runs ko chhoota hai ya usme 3 failures lagataar hain, to use 2 visits chahiye."
+            },
+            {
+              "explanation": "Zero visits me stretch me koi failure nahi ho sakta. `0` ki sabse lambi run aakhri do parcels hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "repair-visits-on-scanner-log-run",
+          "alt": "Pehla sample. Window right ki taraf badhti hai, aur do visits lagne par left end tab tak chalta hai jab tak ek kaafi na ho.",
+          "data": {
+            "steps": {
+              "grow": {
+                "caption": "{left} se {right} tak ki window ko {visits} visit chahiye, to best length {best} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse lamba stretch jo ek visit se saaf hota hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Sabse lambi window jahan har failure run ceil(len / m) maangti hai aur total zyada se zyada k hai. Kaise?",
+        "back": "Sliding window. Window badhne par cost sirf badhti hai. Hilne wale end par cost 1 se tab badalti hai jab (window ke andar run ka hissa − 1), m ka multiple ho."
+      }
+    }
+  }
+}

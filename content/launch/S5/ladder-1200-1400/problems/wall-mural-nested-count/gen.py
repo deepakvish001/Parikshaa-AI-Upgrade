@@ -6,6 +6,8 @@
 #   samel   many murals share a left end (the tie order matters)
 #   samer   many murals share a right end (<= not <)
 #   mixed   groups that share both ends with different partners
+#   stairs  equal-length murals shifted by 1 m, then shuffled: none inside another, and the right
+#           ends rise with the left ends (an unbalanced search tree turns into a list)
 import random
 import sys
 
@@ -26,7 +28,10 @@ def add(a, b):
 
 
 assert mode != "chain" or maxc >= 2 * n, "chain needs maxc >= 2n"
-if mode == "chain":
+if mode == "stairs":
+    for k in range(n):
+        add(k, k + maxc - n)
+elif mode == "chain":
     k = 0
     while len(out) < n:
         add(k, maxc - k)

@@ -1,0 +1,517 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-hospital-wards-list-splice",
+  "version": 1,
+  "title": "Moving patients between wards",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "list",
+      "iterators"
+    ],
+    "patterns": [
+      "list-splice",
+      "iterator-stability"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of moving nodes between linked lists without copying them.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "The STL in depth",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `w` and `q`. Each of the next `q` lines is `1 a` (admit to ward `a`), `2 a b` (move all), `3 a b` (rush), `4 a b k` (move the last `k`), `5 a` (look at ward `a`) or `6 p` (patient `p` gets a doctor's visit).",
+  "output_format": "For `5`: the number of patients, the first number and the last number (`0 -1 -1` if empty). For `6`: how many visits patient `p` has had, this one included. At the end, one line for every ward: the number of patients and a check number made from their order.",
+  "constraints": "- `1 ≤ w ≤ 100`\n- `1 ≤ q ≤ 100000`\n- `1 ≤ a, b ≤ w`\n- `1 ≤ k ≤ 100`\n- In a request `6 p`, patient `p` has already been admitted.",
+  "constraints_structured": [
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty ward prints `0 -1 -1` when looked at and `0 0` at the end."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-all-to-the-front.cpp"
+      },
+      "expect": "WA",
+      "why": "Puts the moved line before the patients who were already waiting."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-rushes-the-last.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the last patient of the line instead of the first."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-last-ones-reversed.cpp"
+      },
+      "expect": "WA",
+      "why": "Moves one patient at a time from the back, so their order is turned around."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-patient-at-a-time.cpp"
+      },
+      "expect": "TLE",
+      "why": "Splices the line one patient at a time, which costs a step for every patient."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 7\n1 1\n1 1\n1 2\n2 1 2\n5 2\n6 1\n5 1\n",
+          "expected": "3 3 2\n1\n0 -1 -1\n0 0\n3 51616\n",
+          "explanation": "Ward 1 holds patients 1 and 2 and goes behind patient 3, so ward 2 reads 3, 1, 2. Patient 1 gets a first visit, and ward 1 is empty."
+        },
+        {
+          "input": "2 6\n1 1\n1 1\n1 1\n4 1 2 2\n3 2 1\n5 1\n",
+          "expected": "2 2 1\n2 263\n1 3\n",
+          "explanation": "The last two, 2 and 3, move to ward 2 in order. Then patient 2 rushes to the front of ward 1, which now reads 2, 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5 1\n",
+          "note": "look at an empty ward"
+        },
+        {
+          "input": "1 2\n1 1\n6 1\n",
+          "note": "one patient, one visit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "100 4\n1 100\n4 100 1 100\n5 1\n5 100\n",
+          "note": "last ward and largest k"
+        },
+        {
+          "input": "2 6\n1 1\n2 1 2\n2 2 1\n3 1 2\n6 1\n6 1\n",
+          "note": "visit after many moves"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 7\n1 1\n1 1\n2 1 1\n3 1 1\n4 1 1 1\n5 1\n6 2\n",
+          "note": "same ward for every move"
+        },
+        {
+          "input": "3 5\n1 2\n2 1 2\n3 1 2\n4 3 2 5\n5 2\n",
+          "note": "moves from an empty ward"
+        },
+        {
+          "input": "2 4\n1 1\n1 1\n4 1 2 100\n5 2\n",
+          "note": "k larger than the line"
+        },
+        {
+          "input": "2 6\n1 2\n1 1\n1 1\n4 1 2 2\n5 2\n5 1\n",
+          "note": "k equal to the line, onto a non-empty one"
+        },
+        {
+          "input": "3 4\n1 1\n1 1\n3 1 3\n5 3\n",
+          "note": "rush into an empty ward"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 1\n2 1 2\n",
+          "note": "no patient at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          15,
+          "tail"
+        ],
+        [
+          4,
+          2,
+          20,
+          "rush"
+        ],
+        [
+          5,
+          3,
+          20,
+          "mix"
+        ],
+        [
+          6,
+          3,
+          25,
+          "tail"
+        ],
+        [
+          7,
+          3,
+          30,
+          "rush"
+        ],
+        [
+          8,
+          2,
+          30,
+          "look"
+        ],
+        [
+          9,
+          4,
+          40,
+          "mix"
+        ],
+        [
+          10,
+          5,
+          50,
+          "mix"
+        ],
+        [
+          11,
+          2,
+          50,
+          "tail"
+        ],
+        [
+          12,
+          3,
+          60,
+          "look"
+        ],
+        [
+          13,
+          6,
+          60,
+          "mix"
+        ],
+        [
+          14,
+          2,
+          70,
+          "rush"
+        ],
+        [
+          15,
+          4,
+          80,
+          "tail"
+        ],
+        [
+          16,
+          1,
+          20,
+          "mix"
+        ],
+        [
+          17,
+          8,
+          90,
+          "mix"
+        ],
+        [
+          18,
+          3,
+          100,
+          "look"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          100000,
+          "mix"
+        ],
+        [
+          22,
+          2,
+          100000,
+          "look"
+        ],
+        [
+          23,
+          3,
+          100000,
+          "rush"
+        ],
+        [
+          24,
+          2,
+          100000,
+          "tail"
+        ],
+        [
+          25,
+          10,
+          100000,
+          "look"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2,
+          100000,
+          "shuttle"
+        ],
+        [
+          32,
+          2,
+          99999,
+          "shuttle"
+        ],
+        [
+          33,
+          3,
+          100000,
+          "shuttle"
+        ],
+        [
+          34,
+          2,
+          90000,
+          "shuttle"
+        ],
+        [
+          35,
+          2,
+          95000,
+          "shuttle"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A `list` can hand its nodes to another list without making new ones.",
+    "`splice` does this: a whole list, one element, or a range `[first, last)`. Iterators keep pointing at the same patient.",
+    "Guard `from == to` with `&from == &to`; for the last `k`, step back from `from.end()` at most `k` times and splice that range to `to.end()`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Keep the wards as arrays of numbers and copy the moved ones one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * k + n)",
+      "space": "O(n + w)",
+      "summary": "Splicing relinks nodes, so a whole line moves in constant time and every saved iterator stays valid."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does `list::splice` do, and what happens to iterators?",
+    "back": "It relinks nodes from one list into another without copying. Iterators to the moved elements stay valid and now belong to the new list."
+  },
+  "related": [
+    "cpp-farm-herd-list-remove-if",
+    "cpp-post-bags-reserve-capacity",
+    "cpp-school-desks-safe-handles"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wards ke beech patients",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `w` aur `q` hain. Agli `q` lines mein har ek `1 a` (ward `a` mein admit), `2 a b` (saare le jao), `3 a b` (rush), `4 a b k` (aakhri `k` le jao), `5 a` (ward `a` dekho) ya `6 p` (patient `p` ko doctor dekhta hai) hai.",
+      "output_format": "`5` ke liye: patients ki ginti, pehla number aur aakhri number (khali ho to `0 -1 -1`). `6` ke liye: patient `p` ki ab tak ki visits, ye wali bhi. Ant mein har ward ki ek line: patients ki ginti aur unke order se bana check number.",
+      "constraints": "- `1 ≤ w ≤ 100`\n- `1 ≤ q ≤ 100000`\n- `1 ≤ a, b ≤ w`\n- `1 ≤ k ≤ 100`\n- Request `6 p` mein patient `p` pehle hi admit ho chuka hai.",
+      "statement_rules": {
+        "output_when_empty": "Khali ward dekhne par `0 -1 -1` aur ant mein `0 0` print hota hai."
+      },
+      "hints": [
+        "`list` apne nodes doosri list ko de sakti hai, naye banaye bina.",
+        "Ye kaam `splice` karta hai: poori list, ek element, ya range `[first, last)`. Iterators usi patient par rehte hain.",
+        "`from == to` ko `&from == &to` se roko; aakhri `k` ke liye `from.end()` se zyaada se zyaada `k` baar peeche jao aur us range ko `to.end()` par splice karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Wards ko numbers ke arrays rakho aur le jaaye jaane wale ek ek karke copy karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Splice nodes ko dobara jodta hai, to poori line constant time mein jaati hai aur har bachaya hua iterator valid rehta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ward 1 ke patients 1 aur 2 patient 3 ke peeche jaate hain, to ward 2 mein 3, 1, 2 hain. Patient 1 ki pehli visit hoti hai, aur ward 1 khali hai."
+            },
+            {
+              "explanation": "Aakhri do, 2 aur 3, usi order mein ward 2 mein jaate hain. Phir patient 2 ward 1 ke front par aata hai, jo ab 2, 1 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`list::splice` kya karta hai, aur iterators ka kya hota hai?",
+        "back": "Wo nodes ko copy kiye bina ek list se doosri mein jodta hai. Moved elements ke iterators valid rehte hain aur ab nayi list ke hain."
+      }
+    }
+  }
+}

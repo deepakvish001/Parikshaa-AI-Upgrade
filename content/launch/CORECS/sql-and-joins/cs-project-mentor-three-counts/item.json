@@ -1,0 +1,90 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-project-mentor-three-counts",
+  "version": 1,
+  "title": "Three counts of project mentors",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sql-concept",
+  "topic": "sql-and-joins",
+  "tags": {
+    "topics": [
+      "sql-and-joins"
+    ],
+    "patterns": [
+      "count",
+      "null",
+      "aggregates"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A college lists each student's project mentor in `projects`:\n\n| student | mentor |\n|---|---|\n| Asha | Ira |\n| Bala | NULL |\n| Chitra | Dev |\n| Dinesh | Ira |\n| Esha | NULL |\n| Farid | Ira |\n\nWhich three numbers does this query return, in order?\n\n```sql\nSELECT COUNT(*), COUNT(mentor), COUNT(DISTINCT mentor) FROM projects;\n```",
+  "options": [
+    "6, 6 and 3",
+    "6, 4 and 3",
+    "6, 4 and 2",
+    "4, 4 and 2"
+  ],
+  "correct": 2,
+  "explanation": "The three forms of `COUNT` count different things.\n\n1. `COUNT(*)` counts rows, whatever they hold: **6**.\n2. `COUNT(mentor)` counts rows where `mentor` is not NULL: Ira, Dev, Ira, Ira, so **4**.\n3. `COUNT(DISTINCT mentor)` drops NULLs first and then removes repeats: Ira and Dev, so **2**.\n\n\"6, 6 and 3\" forgets that `COUNT(column)` ignores NULL. \"6, 4 and 3\" counts NULL as a distinct value, which no aggregate on a column does. \"4, 4 and 2\" is wrong because `COUNT(*)` never looks inside the row.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "let every COUNT include NULL and took NULL as a third mentor"
+    },
+    {
+      "option": 1,
+      "mistake": "skipped NULL in COUNT(mentor) but counted it among the distinct values"
+    },
+    {
+      "option": 3,
+      "mistake": "thought COUNT(*) also skips rows that hold a NULL"
+    }
+  ],
+  "time_target_sec": 45,
+  "solver": "import json, sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE projects(student TEXT, mentor TEXT)\")\ndb.executemany(\"INSERT INTO projects VALUES (?,?)\", [('Asha', 'Ira'), ('Bala', None), ('Chitra', 'Dev'), ('Dinesh', 'Ira'), ('Esha', None), ('Farid', 'Ira')])\na, b, c = db.execute(\"SELECT COUNT(*), COUNT(mentor), COUNT(DISTINCT mentor) FROM projects;\").fetchone()\nanswer = f\"{a}, {b} and {c}\"\nprint(json.dumps({\"answer\": answer}))\n",
+  "revision_card": {
+    "front": "COUNT(*), COUNT(col), COUNT(DISTINCT col): what about NULL?",
+    "back": "COUNT(*) counts all rows; the other two skip NULL."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Project mentors ki teen ginti",
+      "stem": "Ek college `projects` table me har student ka project mentor likhta hai:\n\n| student | mentor |\n|---|---|\n| Asha | Ira |\n| Bala | NULL |\n| Chitra | Dev |\n| Dinesh | Ira |\n| Esha | NULL |\n| Farid | Ira |\n\nYeh query kram se kaun se teen number lautati hai?\n\n```sql\nSELECT COUNT(*), COUNT(mentor), COUNT(DISTINCT mentor) FROM projects;\n```",
+      "options": [
+        "6, 6 aur 3",
+        "6, 4 aur 3",
+        "6, 4 aur 2",
+        "4, 4 aur 2"
+      ],
+      "explanation": "`COUNT` ke teeno roop alag cheez ginte hain.\n\n1. `COUNT(*)` rows ginta hai, unme kuch bhi ho: **6**.\n2. `COUNT(mentor)` wahi rows ginta hai jahan `mentor` NULL nahi: Ira, Dev, Ira, Ira, yaani **4**.\n3. `COUNT(DISTINCT mentor)` pehle NULL hatata hai, phir repeat: Ira aur Dev, yaani **2**.\n\n\"6, 6 aur 3\" bhool jata hai ki `COUNT(column)` NULL ko chhodta hai. \"6, 4 aur 3\" NULL ko ek alag value ginta hai, jo column par koi aggregate nahi karta. \"4, 4 aur 2\" galat hai kyunki `COUNT(*)` row ke andar dekhta hi nahi.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "har COUNT me NULL gin liya aur NULL ko teesra mentor maana"
+        },
+        {
+          "option": 1,
+          "mistake": "COUNT(mentor) me NULL chhoda par distinct values me gin liya"
+        },
+        {
+          "option": 3,
+          "mistake": "socha COUNT(*) bhi NULL wali rows chhod deta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "COUNT(*), COUNT(col), COUNT(DISTINCT col): NULL ka kya?",
+        "back": "COUNT(*) sab rows ginta hai; baaki dono NULL chhodte hain."
+      }
+    }
+  }
+}

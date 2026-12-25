@@ -1,0 +1,666 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "repeating-glaze-colours-tail-and-period",
+  "version": 1,
+  "title": "When do the colours start repeating?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "number-theory",
+      "primality",
+      "modular-arithmetic"
+    ],
+    "patterns": [
+      "multiplicative-order",
+      "pollard-rho",
+      "preperiod"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a printing drum whose colours are powers modulo the number of glazes, with our own numbers and tests; the multiplicative order and its preperiod are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Maths IV and geometry II",
+      "position": 510
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `t`. Each of the next `t` lines has `a` and `N`.",
+  "output_format": "For every drum print one line with `mu` and `lam`.",
+  "constraints": "- `1 ≤ t ≤ 20`\n- `0 ≤ a ≤ 10^18`\n- `1 ≤ N ≤ 10^18`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "a",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000000000
+    },
+    {
+      "name": "N",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "For N = 1 every tile gets pot 0: print 0 1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-order-is-phi.py"
+      },
+      "expect": "WA",
+      "why": "Prints Euler phi of the coprime part as the cycle length, without looking for a smaller one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tail-is-the-exponent.py"
+      },
+      "expect": "WA",
+      "why": "Takes the exponent of the prime in N as the tail, although a can carry that prime several times."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-prime-once.py"
+      },
+      "expect": "WA",
+      "why": "Tries to remove every prime of phi only once, so a prime that can be removed twice stays."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rest-of-trial-is-prime.py"
+      },
+      "expect": "WA",
+      "why": "Factors by trial up to 10^5 and takes what is left for a prime, which fails for a product of two large primes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-the-pots.py"
+      },
+      "expect": "TLE",
+      "why": "Finds the cycle by walking with a slow and a fast pointer, which takes about as many steps as the cycle is long, up to 10^18."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 36\n4 19\n",
+          "expected": "2 6\n0 9\n",
+          "explanation": "The pots for a = 2, N = 36 are 1, 2, 4, 8, 16, 32, 28, 20, 4: pot 4 comes back, first used at tile 2, after 6 tiles. For a = 4, N = 19 the pot 1 returns after 9 tiles."
+        },
+        {
+          "input": "2\n3 7\n10 8\n",
+          "expected": "0 6\n3 1\n",
+          "explanation": "Powers of 3 modulo 7 run through 6 pots. Powers of 10 modulo 8 are 1, 2, 4, 0, 0, ... so the cycle is the single pot 0 from tile 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 1\n",
+          "note": "one pot"
+        },
+        {
+          "input": "2\n0 2\n1 2\n",
+          "note": "zero drum setting"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1000000000000000000 1000000000000000000\n999999999999999999 1000000000000000000\n",
+          "note": "the largest N and a"
+        },
+        {
+          "input": "2\n2 576460752303423488\n0 1000000000000000000\n",
+          "note": "a large power of two with a = 2"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n4 16\n8 64\n100 1024\n",
+          "note": "the tail is shorter than the exponent"
+        },
+        {
+          "input": "3\n8 19\n16 17\n27 81\n",
+          "note": "orders that need a prime removed twice"
+        },
+        {
+          "input": "3\n100 36\n45 75\n14 49\n",
+          "note": "a shares a prime with N and is larger than N"
+        },
+        {
+          "input": "2\n2 1022117\n1009 1022117\n",
+          "note": "a product of two large primes"
+        },
+        {
+          "input": "3\n1 999983\n999982 999983\n1 1\n",
+          "note": "a is 1 and N - 1"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 999983\n",
+          "note": "a long cycle modulo a prime"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "small"
+        ],
+        [
+          2,
+          8,
+          "small"
+        ],
+        [
+          3,
+          10,
+          "small"
+        ],
+        [
+          4,
+          12,
+          "small"
+        ],
+        [
+          5,
+          15,
+          "small"
+        ],
+        [
+          6,
+          20,
+          "small"
+        ],
+        [
+          7,
+          20,
+          "small"
+        ],
+        [
+          8,
+          20,
+          "small"
+        ],
+        [
+          9,
+          5,
+          "shared"
+        ],
+        [
+          10,
+          8,
+          "shared"
+        ],
+        [
+          11,
+          10,
+          "shared"
+        ],
+        [
+          12,
+          12,
+          "shared"
+        ],
+        [
+          13,
+          15,
+          "shared"
+        ],
+        [
+          14,
+          20,
+          "shared"
+        ],
+        [
+          15,
+          8,
+          "squares"
+        ],
+        [
+          16,
+          10,
+          "squares"
+        ],
+        [
+          17,
+          15,
+          "squares"
+        ],
+        [
+          18,
+          20,
+          "squares"
+        ],
+        [
+          19,
+          20,
+          "small"
+        ],
+        [
+          20,
+          20,
+          "shared"
+        ],
+        [
+          21,
+          3,
+          "small"
+        ],
+        [
+          22,
+          20,
+          "squares"
+        ],
+        [
+          23,
+          20,
+          "small"
+        ],
+        [
+          24,
+          20,
+          "shared"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20,
+          "deep"
+        ],
+        [
+          32,
+          20,
+          "deep"
+        ],
+        [
+          33,
+          20,
+          "edge"
+        ],
+        [
+          34,
+          20,
+          "shared"
+        ],
+        [
+          35,
+          20,
+          "part"
+        ],
+        [
+          36,
+          20,
+          "residue"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          20,
+          "hard"
+        ],
+        [
+          42,
+          20,
+          "hard"
+        ],
+        [
+          43,
+          20,
+          "prime"
+        ],
+        [
+          44,
+          20,
+          "prime"
+        ],
+        [
+          45,
+          20,
+          "residue"
+        ],
+        [
+          46,
+          20,
+          "part"
+        ],
+        [
+          47,
+          20,
+          "deep"
+        ],
+        [
+          48,
+          20,
+          "hard"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Split `N` into the part made of primes that divide `a` and the part that shares nothing with `a`.",
+    "The first part becomes 0 after a few tiles: that gives `mu`. In the second part the pots cycle from the start: that gives `lam`.",
+    "`lam` is the order of `a` modulo the second part. Start from its Euler phi and remove every prime factor that is not needed."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(mu + lam)",
+      "space": "O(mu + lam)",
+      "summary": "Produce the pots one by one and remember when each pot was first used."
+    },
+    {
+      "name": "optimal",
+      "time": "O(t · N^(1/4) + t · log^4 N)",
+      "space": "O(log N)",
+      "summary": "Factor N; the primes dividing a give mu from their exponents, and the order of a modulo the rest is found by shrinking phi."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "repeating-glaze-colours-tail-a-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The length starts at Euler phi and each prime is dropped when the power is still 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "q",
+          "lam",
+          "rest",
+          "primes"
+        ],
+        "steps": {
+          "shrink": {
+            "caption": "Try to drop the prime {q}: test whether a to the power {lam // q} is still 1 modulo {rest}. Current length {lam}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'lam'"
+            }
+          }
+        },
+        "end": {
+          "caption": "One line was printed for every drum."
+        },
+        "view": [
+          {
+            "id": "primes",
+            "layer": "array",
+            "label": "prime factors of phi |",
+            "value": "primes"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "a",
+              "rest",
+              "lam",
+              "q"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "When does a^i mod N start to repeat, and with what period?",
+    "back": "Primes of N that divide a give the tail: max ceil(e/v). The period is the order of a modulo the rest: start at phi and divide out primes while a^(L/q) = 1."
+  },
+  "related": [
+    "repeated-squaring-steps",
+    "stretch-product-queries-mod"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Colours kab se repeat hote hain?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `t` hai. Agli `t` lines me har ek me `a` aur `N` hain.",
+      "output_format": "Har drum ke liye ek line me `mu` aur `lam` print karo.",
+      "constraints": "- `1 ≤ t ≤ 20`\n- `0 ≤ a ≤ 10^18`\n- `1 ≤ N ≤ 10^18`",
+      "statement_rules": {
+        "output_when_empty": "N = 1 me har tile ko matka 0 milta hai: 0 1 print karo."
+      },
+      "hints": [
+        "`N` ko do hisson me baanto: un primes wala jo `a` ko divide karte hain, aur wo jo `a` se kuch share nahi karta.",
+        "Pehla hissa kuch tiles ke baad 0 ho jaata hai: wahi `mu` deta hai. Doosre hisse me matke shuru se cycle karte hain: wahi `lam` deta hai.",
+        "`lam`, doosre hisse modulo `a` ka order hai. Uske Euler phi se shuru karo aur har wo prime factor hatao jiski zaroorat nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Matke ek-ek karke banao aur yaad rakho ki har matka pehli baar kab laga."
+        },
+        {
+          "name": "optimal",
+          "summary": "N factorise karo; a ko divide karne wale primes ke exponents se mu milta hai, aur baaki modulo a ka order phi ko chhota karke milta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "a = 2, N = 36 ke matke 1, 2, 4, 8, 16, 32, 28, 20, 4 hain: matka 4 wapas aata hai, pehli baar tile 2 par laga, 6 tiles baad. a = 4, N = 19 me matka 1, 9 tiles baad lautta hai."
+            },
+            {
+              "explanation": "3 ki powers modulo 7, 6 matkon se guzarti hain. 10 ki powers modulo 8: 1, 2, 4, 0, 0, ..., to tile 3 se cycle sirf matka 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "repeating-glaze-colours-tail-a-run",
+          "alt": "Pehla sample. Length Euler phi se shuru hoti hai aur har prime tab hatta hai jab power abhi bhi 1 ho.",
+          "data": {
+            "steps": {
+              "shrink": {
+                "caption": "Prime {q} hatane ki koshish: dekho ki a ki power {lam // q} abhi bhi {rest} modulo 1 hai ya nahi. Abhi length {lam}."
+              }
+            },
+            "end": {
+              "caption": "Har drum ke liye ek line print hui."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "a^i mod N kab se repeat hota hai, aur kis period se?",
+        "back": "N ke jo primes a ko divide karte hain wo tail dete hain: max ceil(e/v). Period, baaki modulo a ka order hai: phi se shuru karo aur jab tak a^(L/q) = 1 ho, primes hatate jao."
+      }
+    }
+  }
+}

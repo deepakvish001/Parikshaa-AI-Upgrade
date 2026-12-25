@@ -1,0 +1,210 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-factory-challan-mismatch",
+  "version": 1,
+  "title": "Challans that do not pair off",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "set-operations",
+      "grouping"
+    ],
+    "patterns": [
+      "two-way-diff"
+    ],
+    "extra": [
+      "null-handling",
+      "duplicates"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code (claude-sonnet-5-6)",
+    "originality": "Written for Parikshaa: our own factory supplier story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Subqueries and set operations",
+      "position": 205
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "At the end of the month, a pressure cooker factory compares its store register with the statements sent by its suppliers. Every delivery has a challan number. Both sides should list the same lines, but they often do not.\n\n**Tables**\n\n`store_register` (what the store wrote down)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `entry_id` | INTEGER, primary key | |\n| `supplier_id` | INTEGER, not null | |\n| `challan_no` | TEXT, not null | Each supplier numbers its own challans, so 2 suppliers can use the same number |\n| `qty` | INTEGER | Pieces; **NULL if nobody wrote the quantity** |\n\n`supplier_statement` (what the supplier says it sent)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `line_id` | INTEGER, primary key | |\n| `supplier_id` | INTEGER, not null | |\n| `challan_no` | TEXT, not null | |\n| `qty` | INTEGER | Pieces; NULL if not written |\n\n**Task:** list the lines that do not pair off.\n\n- Two lines are the same when `supplier_id`, `challan_no` and `qty` are all equal. A NULL `qty` is equal to a NULL `qty` and to nothing else.\n- Lines pair off **one to one**. If the store has 3 copies of a line and the statement has 1, then 2 copies are left over on the store side.\n- A challan can have several lines. Lines are never added together: `qty` 2 and `qty` 3 are not the same as one line of 5.\n\nReturn `supplier_id`, `challan_no`, `qty`, `found_only_in` and `copies`: one row for each different line that has left-over copies. `found_only_in` is `'store'` or `'statement'`, the side with more copies, and `copies` is how many are left over.\n\nSort by `supplier_id`, `challan_no`, `qty`, all ascending, with a NULL `qty` first. If everything pairs off, return no rows.",
+  "schema_sql": "CREATE TABLE store_register (entry_id INTEGER PRIMARY KEY, supplier_id INTEGER NOT NULL, challan_no TEXT NOT NULL, qty INTEGER);\nCREATE TABLE supplier_statement (line_id INTEGER PRIMARY KEY, supplier_id INTEGER NOT NULL, challan_no TEXT NOT NULL, qty INTEGER);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO store_register VALUES (1,1,'CH-101',40), (2,1,'CH-102',25), (3,2,'CH-201',60), (4,2,'CH-202',10);\nINSERT INTO supplier_statement VALUES (1,1,'CH-101',40), (2,1,'CH-102',30), (3,2,'CH-201',60), (4,2,'CH-203',15);",
+      "expected": "1\tCH-102\t25\tstore\t1\n1\tCH-102\t30\tstatement\t1\n2\tCH-202\t10\tstore\t1\n2\tCH-203\t15\tstatement\t1\n",
+      "explanation": "CH-101 and CH-201 pair off. CH-102 has 25 in the store and 30 in the statement, so both lines are left over. CH-202 is only in the store and CH-203 only in the statement."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unwritten-qty",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO store_register VALUES (1,3,'D-1',NULL),(2,3,'D-2',NULL),(3,3,'D-3',8),(4,3,'D-4',NULL),(5,3,'D-4',NULL);\nINSERT INTO supplier_statement VALUES (1,3,'D-1',NULL),(2,3,'D-2',8),(3,3,'D-3',NULL),(4,3,'D-4',NULL);"
+    },
+    {
+      "id": "same-challan-order",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO store_register VALUES (1,9,'E-5',7),(2,4,'E-5',9),(3,4,'E-5',NULL),(4,4,'E-1',3);\nINSERT INTO supplier_statement VALUES (1,4,'E-5',2),(2,4,'E-5',12),(3,9,'E-5',8),(4,4,'E-1',3);"
+    },
+    {
+      "id": "extra-copies",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO store_register VALUES (1,5,'F-10',20),(2,5,'F-10',20),(3,5,'F-10',20),(4,5,'F-11',6),(5,5,'F-12',4);\nINSERT INTO supplier_statement VALUES (1,5,'F-10',20),(2,5,'F-11',6),(3,5,'F-11',6),(4,5,'F-11',6),(5,5,'F-11',6),(6,5,'F-12',4);"
+    },
+    {
+      "id": "store-only",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO store_register VALUES (1,2,'G-1',5),(2,2,'G-2',5);"
+    },
+    {
+      "id": "statement-only",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "\nINSERT INTO supplier_statement VALUES (1,2,'H-1',0),(2,2,'H-1',0),(3,2,'H-2',NULL);"
+    },
+    {
+      "id": "shared-numbers",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO store_register VALUES (1,1,'001',50),(2,3,'002',10),(3,1,'003',-4);\nINSERT INTO supplier_statement VALUES (1,2,'001',50),(2,4,'002',10),(3,1,'003',-4);"
+    },
+    {
+      "id": "split-lines",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO store_register VALUES (1,6,'J-1',2),(2,6,'J-1',3),(3,6,'J-2',10),(4,6,'J-3',1),(5,6,'J-3',2);\nINSERT INTO supplier_statement VALUES (1,6,'J-1',5),(2,6,'J-2',4),(3,6,'J-2',6),(4,6,'J-3',2),(5,6,'J-3',1);"
+    },
+    {
+      "id": "all-paired",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO store_register VALUES (1,7,'K-1',9),(2,7,'K-1',9),(3,7,'K-2',NULL);\nINSERT INTO supplier_statement VALUES (1,7,'K-2',NULL),(2,7,'K-1',9),(3,7,'K-1',9);"
+    },
+    {
+      "id": "big-month",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 500"
+      }
+    },
+    {
+      "id": "big-repeats",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 700"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-numbered-except.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-plain-except.sql"
+      },
+      "why": "EXCEPT works on distinct rows, so extra copies of a line that exists on both sides are never reported."
+    },
+    {
+      "src": {
+        "$file": "wrong-union.sql"
+      },
+      "why": "UNION removes the repeated copies before they are counted."
+    },
+    {
+      "src": {
+        "$file": "wrong-equals-null.sql"
+      },
+      "why": "Matching with = never pairs two NULL quantities, and a single match hides every extra copy."
+    },
+    {
+      "src": {
+        "$file": "wrong-without-supplier.sql"
+      },
+      "why": "Leaves out the supplier when matching, so one supplier's challan cancels another supplier's challan with the same number."
+    }
+  ],
+  "starter": "-- supplier_id, challan_no, qty, found_only_in, copies for lines that do not pair off.\nSELECT supplier_id, challan_no, qty, 'store' AS found_only_in, 1 AS copies\nFROM store_register;",
+  "hints": [
+    "`EXCEPT` tells whether a line exists on the other side. What does it say when the store has 3 copies and the statement has 1?",
+    "You need a count per line on each side. What if every store line were worth +1 and every statement line -1?",
+    "Stack both tables with `UNION ALL` and a +1 or -1 column, `GROUP BY` the 3 line columns, and keep `HAVING SUM(...) <> 0`."
+  ],
+  "approaches": [
+    {
+      "name": "Signed rows and GROUP BY",
+      "summary": "Stack both lists as +1 and -1 with UNION ALL and keep the lines whose sum is not 0."
+    },
+    {
+      "name": "Numbered copies and EXCEPT",
+      "summary": "Number the copies of each line with ROW_NUMBER, then take EXCEPT in both directions and count."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Jin challans ki jodi nahi banti",
+      "stem": "Mahine ke end mein ek pressure cooker factory apne store register ko suppliers ke bheje statements se milati hai. Har delivery ka ek challan number hota hai. Dono taraf same lines honi chahiye, par aksar nahi hoti.\n\n**Tables**\n\n`store_register` (store ne jo likha)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `entry_id` | INTEGER, primary key | |\n| `supplier_id` | INTEGER, not null | |\n| `challan_no` | TEXT, not null | Har supplier apne challans khud number karta hai, isliye 2 suppliers ka number same ho sakta hai |\n| `qty` | INTEGER | Pieces; **kisi ne quantity nahi likhi to NULL** |\n\n`supplier_statement` (supplier kya kehta hai ki usne bheja)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `line_id` | INTEGER, primary key | |\n| `supplier_id` | INTEGER, not null | |\n| `challan_no` | TEXT, not null | |\n| `qty` | INTEGER | Pieces; nahi likha to NULL |\n\n**Kaam:** wo lines list karo jinka jodidaar nahi milta.\n\n- Do lines same tab hain jab `supplier_id`, `challan_no` aur `qty` teeno barabar hon. NULL `qty` sirf NULL `qty` ke barabar hai, aur kisi ke nahi.\n- Lines **ek se ek** jodi banati hain. Store mein kisi line ki 3 copies hain aur statement mein 1, to store side par 2 copies bachti hain.\n- Ek challan ki kai lines ho sakti hain. Lines kabhi jodi nahi jaati: `qty` 2 aur `qty` 3, 5 wali ek line ke barabar nahi hain.\n\n`supplier_id`, `challan_no`, `qty`, `found_only_in` aur `copies` return karo: har us alag line ke liye ek row jiski copies bach gayi. `found_only_in` `'store'` ya `'statement'` hota hai, wo side jahan copies zyada hain, aur `copies` bachi hui ginti hai.\n\n`supplier_id`, `challan_no`, `qty` ko ascending sort karo, NULL `qty` sabse pehle. Sab jodi ban jaaye to koi row mat do.",
+      "hints": [
+        "`EXCEPT` batata hai ki line doosri taraf hai ya nahi. Jab store mein 3 copies hon aur statement mein 1, tab wo kya kehta hai?",
+        "Har side par har line ki ginti chahiye. Agar har store line +1 ki ho aur har statement line -1 ki, to?",
+        "Dono tables ko ek +1 ya -1 column ke saath `UNION ALL` se stack karo, 3 line columns par `GROUP BY` karo, aur `HAVING SUM(...) <> 0` rakho."
+      ],
+      "approaches": [
+        {
+          "name": "Signed rows and GROUP BY",
+          "summary": "Dono lists ko +1 aur -1 ke saath UNION ALL se stack karo aur wo lines rakho jinka jod 0 nahi."
+        },
+        {
+          "name": "Numbered copies and EXCEPT",
+          "summary": "ROW_NUMBER se har line ki copies number karo, phir dono directions mein EXCEPT lo aur gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

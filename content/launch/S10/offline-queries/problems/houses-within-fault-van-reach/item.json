@@ -1,0 +1,698 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "houses-within-fault-van-reach",
+  "version": 1,
+  "title": "Houses the fault van can reach",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "offline-queries",
+      "fenwick-tree",
+      "coordinate-compression",
+      "geometry"
+    ],
+    "patterns": [
+      "rotate-manhattan",
+      "offline-rectangle-count",
+      "fenwick-tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a fault van on a grid of streets; turning a Manhattan-distance diamond into a square by rotating coordinates and counting offline is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Range query structures",
+      "position": 409
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. Each of the next `n` lines has `x` and `y` of one house. Each of the next `q` lines has `X`, `Y` and `d`.",
+  "output_format": "Print `q` lines, one count for each question.",
+  "constraints": "- `1 ≤ n, q ≤ 22000`\n- `0 ≤ x_i, y_i, X, Y ≤ 10^6`\n- `0 ≤ d ≤ 2·10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 22000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 22000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 0,
+      "max": 2000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print 0 when no house is within distance d.",
+    "ties": "A house at distance exactly d is counted."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-square-not-diamond.py"
+      },
+      "expect": "WA",
+      "why": "Uses a square of side 2d around the van, which includes corners that are too far by road."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drops-the-low-edge.py"
+      },
+      "expect": "WA",
+      "why": "Subtracts the prefix up to U - d, which removes the houses on the lower edge."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-other-edge-open.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the houses on one side of the rotated square."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-house.py"
+      },
+      "expect": "TLE",
+      "why": "Measures every house for every question, hundreds of millions of steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 2\n1 1\n3 1\n2 4\n6 6\n2 2 2\n6 5 1\n",
+          "expected": "3\n1\n",
+          "explanation": "From (2, 2) the houses are at distances 2, 2, 2 and 8, so three are within 2. From (6, 5) only house (6, 6) is within 1."
+        },
+        {
+          "input": "3 3\n0 0\n0 0\n2 0\n0 0 0\n1 0 1\n1 1 1\n",
+          "expected": "2\n3\n0\n",
+          "explanation": "Two houses share (0, 0). From (1, 0) all three are 1 away. From (1, 1) every house is 2 away."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5 5\n5 5 0\n",
+          "note": "one house at the van"
+        },
+        {
+          "input": "1 1\n5 5\n5 7 1\n",
+          "note": "one house too far"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n0 0\n1000000 1000000\n0 0 2000000\n0 0 1999999\n1000000 1000000 0\n",
+          "note": "opposite corners"
+        },
+        {
+          "input": "2 2\n0 1000000\n1000000 0\n0 0 1000000\n1000000 1000000 999999\n",
+          "note": "the other two corners"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2\n5 8\n5 2\n8 5\n2 5\n5 5\n5 5 3\n5 5 2\n",
+          "note": "all four tips of the diamond"
+        },
+        {
+          "input": "4 2\n7 7\n3 3\n7 3\n3 7\n5 5 2\n5 5 4\n",
+          "note": "corners of the square are outside"
+        },
+        {
+          "input": "4 3\n0 3\n1 2\n2 1\n3 0\n0 0 3\n0 0 2\n3 3 3\n",
+          "note": "houses on one edge"
+        },
+        {
+          "input": "5 2\n4 4\n4 4\n4 4\n4 4\n4 4\n4 4 0\n0 0 8\n",
+          "note": "repeated crossing"
+        },
+        {
+          "input": "5 3\n0 4\n1 3\n2 2\n3 1\n4 0\n2 2 0\n2 2 2\n4 0 4\n",
+          "note": "same u, different v"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n9 9\n8 8\n0 0 3\n0 0 15\n4 4 7\n",
+          "note": "nothing in reach"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "random"
+        ],
+        [
+          2,
+          3,
+          "line"
+        ],
+        [
+          3,
+          5,
+          "same"
+        ],
+        [
+          4,
+          8,
+          "edge"
+        ],
+        [
+          5,
+          12,
+          "zero"
+        ],
+        [
+          6,
+          1,
+          "wide"
+        ],
+        [
+          7,
+          5,
+          "random"
+        ],
+        [
+          8,
+          8,
+          "line"
+        ],
+        [
+          9,
+          12,
+          "same"
+        ],
+        [
+          10,
+          1,
+          "edge"
+        ],
+        [
+          11,
+          3,
+          "zero"
+        ],
+        [
+          12,
+          5,
+          "wide"
+        ],
+        [
+          13,
+          12,
+          "random"
+        ],
+        [
+          14,
+          1,
+          "line"
+        ],
+        [
+          15,
+          3,
+          "same"
+        ],
+        [
+          16,
+          5,
+          "edge"
+        ],
+        [
+          17,
+          8,
+          "zero"
+        ],
+        [
+          18,
+          12,
+          "wide"
+        ],
+        [
+          19,
+          3,
+          "random"
+        ],
+        [
+          20,
+          5,
+          "line"
+        ],
+        [
+          21,
+          8,
+          "same"
+        ],
+        [
+          22,
+          12,
+          "edge"
+        ],
+        [
+          23,
+          1,
+          "zero"
+        ],
+        [
+          24,
+          3,
+          "wide"
+        ],
+        [
+          25,
+          8,
+          "random"
+        ],
+        [
+          26,
+          12,
+          "line"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          22000,
+          "random"
+        ],
+        [
+          102,
+          22000,
+          "edge"
+        ],
+        [
+          103,
+          22000,
+          "line"
+        ],
+        [
+          104,
+          22000,
+          "zero"
+        ],
+        [
+          105,
+          22000,
+          "random"
+        ],
+        [
+          106,
+          22000,
+          "edge"
+        ],
+        [
+          107,
+          22000,
+          "line"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          22000,
+          "wide"
+        ],
+        [
+          202,
+          22000,
+          "same"
+        ],
+        [
+          203,
+          22000,
+          "wide"
+        ],
+        [
+          204,
+          22000,
+          "wide"
+        ],
+        [
+          205,
+          22000,
+          "same"
+        ],
+        [
+          206,
+          22000,
+          "wide"
+        ],
+        [
+          207,
+          22000,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw all points at distance at most d from the van. The shape is a square standing on a corner. Can you turn it?",
+    "Use u = x + y and v = x - y. Then the condition becomes |u - U| <= d and |v - V| <= d: an ordinary rectangle.",
+    "Count a rectangle as (u up to U+d) minus (u up to U-d-1). Sweep these events by u, and keep the v values of the houses seen so far in a Fenwick tree."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "For every question, measure the distance to every house."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n + q)",
+      "summary": "Rotate to u = x + y, v = x - y, split each square into two prefixes of u, and sweep them with a Fenwick tree over the compressed v values."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "houses-within-fault-van-reach-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each question has a lower and an upper edge in u; the answer is the difference of the two counts: 3 and 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "houses",
+          "used",
+          "edge",
+          "sign",
+          "inside",
+          "answer",
+          "j"
+        ],
+        "steps": {
+          "house": {
+            "caption": "House with u = {houses[used][0]}, v = {houses[used][1]} is at or before u = {edge}: add it.",
+            "focus": {
+              "layer": "houses",
+              "at": "used"
+            }
+          },
+          "edge": {
+            "caption": "At u = {edge}, {inside} seen houses have v in range; sign {sign} goes to question {j+1}.",
+            "focus": {
+              "layer": "answer",
+              "at": "j"
+            }
+          }
+        },
+        "end": {
+          "caption": "The counts are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "houses",
+            "layer": "array",
+            "label": "houses as (x+y, x-y)",
+            "value": "houses"
+          },
+          {
+            "id": "answer",
+            "layer": "array",
+            "label": "counts so far",
+            "value": "answer"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "edge",
+              "used"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count points within Manhattan distance d, many queries.",
+    "back": "u = x+y, v = x-y turns the diamond into a square. Split it into two u-prefixes, sweep by u, Fenwick over compressed v. O((n+q) log n)."
+  },
+  "related": [
+    "power-cuts-nested-pairs-window",
+    "kth-tall-enough-pole-ahead"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fault van kitne gharon tak pahunch sakti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Agli `n` lines me se har ek me ek ghar ka `x` aur `y`. Agli `q` lines me se har ek me `X`, `Y` aur `d`.",
+      "output_format": "`q` lines print karo, har sawaal ki ek ginti.",
+      "constraints": "- `1 ≤ n, q ≤ 22000`\n- `0 ≤ x_i, y_i, X, Y ≤ 10^6`\n- `0 ≤ d ≤ 2·10^6`",
+      "statement_rules": {
+        "output_when_empty": "Doori d ke andar koi ghar na ho to 0 print karo.",
+        "ties": "Theek doori d wala ghar gina jaata hai."
+      },
+      "hints": [
+        "Van se d doori tak ke saare points banao. Shape ek kone par khada square hai. Kya tum use ghuma sakte ho?",
+        "u = x + y aur v = x - y lo. Tab condition |u - U| <= d aur |v - V| <= d ban jaati hai: ek aam rectangle.",
+        "Rectangle ko (u U+d tak) minus (u U-d-1 tak) se gino. In events ko u se sweep karo, aur ab tak dikhe gharon ki v values Fenwick tree me rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal par har ghar ki doori naapo."
+        },
+        {
+          "name": "optimal",
+          "summary": "u = x + y, v = x - y me ghumao, har square ko u ke do prefixes me todo, aur compressed v par Fenwick tree ke saath sweep karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "(2, 2) se gharon ki doori 2, 2, 2 aur 8 hai, to teen ghar 2 ke andar. (6, 5) se sirf ghar (6, 6) 1 ke andar hai."
+            },
+            {
+              "explanation": "Do ghar (0, 0) par hain. (1, 0) se teeno 1 doori par. (1, 1) se har ghar 2 doori par hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "houses-within-fault-van-reach-run",
+          "alt": "Pehla sample. Har sawaal ka u me ek neeche aur ek upar wala edge hai; jawab do ginti ka antar hai: 3 aur 1.",
+          "data": {
+            "steps": {
+              "house": {
+                "caption": "u = {houses[used][0]}, v = {houses[used][1]} wala ghar u = {edge} tak hai: jodo."
+              },
+              "edge": {
+                "caption": "u = {edge} par {inside} dikhe gharon ka v range me hai; sign {sign} sawaal {j+1} me jaata hai."
+              }
+            },
+            "end": {
+              "caption": "Ginti hai {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Manhattan distance d ke andar ke points gino, kai queries.",
+        "back": "u = x+y, v = x-y se diamond square ban jaata hai. u ke do prefixes me todo, u se sweep karo, compressed v par Fenwick. O((n+q) log n)."
+      }
+    }
+  }
+}

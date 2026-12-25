@@ -1,0 +1,516 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-farm-produce-processing-line",
+  "version": 1,
+  "title": "Processing lines on two farms",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "functions",
+      "closures"
+    ],
+    "patterns": [
+      "closures",
+      "variadic-arguments",
+      "keyword-only"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a registry of functions with preset arguments composed into a pipeline.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Functions in depth",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each next line is one of: `reg f name op args...`, `build f p limit name...` or `run p value`. Here `f` is the farm (`1` or `2`), `p` is a line number, `limit` is a number or `-` for none, and `op` is `add`, `times`, `less` or `pack`. An argument written `key=number` is passed by keyword.",
+  "output_format": "One line each. `reg` prints `ok`. `build` prints `built` or `unknown`. `run` prints the result and uses, or `no line` if line `p` was never built or its last build was `unknown`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ p ≤ 100`\n- `0 ≤ value, limit ≤ 1000000`\n- a `build` lists at most `10` names\n- `add` takes `0` to `5` numbers from `0` to `1000`; `times` takes one number from `0` to `9`\n- `less` may get `percent=` (`0` to `100`) and `keep=` (`0` to `1000`); `pack` may get `size=` (`1` to `1000`)",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every command prints a line, so the output is never empty.",
+    "no_answer": "A build with an unregistered name prints `unknown`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-up-late.py"
+      },
+      "expect": "WA",
+      "why": "run looks the names up when it runs, so registering again changes lines already built."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-limit-ignored.py"
+      },
+      "expect": "WA",
+      "why": "A limit of 0 is treated as no limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-limit-only-at-end.py"
+      },
+      "expect": "WA",
+      "why": "The limit is applied once at the end instead of after every step."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-registry-shared.py"
+      },
+      "expect": "WA",
+      "why": "The dict is a mutable default argument, so both farms see each other's steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nreg 1 boost add 5 2\nbuild 1 1 - boost boost\nrun 1 10\nrun 1 0\n",
+          "expected": "ok\nbuilt\n24 1\n14 2\n",
+          "explanation": "`add` gets `5` and `2`, so each `boost` adds `7`. The second `run` is use number `2`."
+        },
+        {
+          "input": "6\nreg 1 cut less percent=50\nbuild 1 1 40 cut\nreg 1 cut times 3\nrun 1 200\nbuild 2 2 - cut\nrun 2 5\n",
+          "expected": "ok\nbuilt\nok\n40 1\nunknown\nno line\n",
+          "explanation": "Line `1` keeps the old `cut`: half of `200` is `100`, cut to `40`. Farm `2` never registered `cut`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nrun 1 5\n",
+          "note": "a run before any build"
+        },
+        {
+          "input": "2\nbuild 1 1 -\nrun 1 7\n",
+          "note": "an empty line"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nreg 1 t times 9\nbuild 1 100 - t t t t t t t t t t\nrun 100 1000000\n",
+          "note": "largest value through ten times nine"
+        },
+        {
+          "input": "4\nreg 1 a add 5\nbuild 1 1 0 a\nrun 1 9\nrun 1 0\n",
+          "note": "limit zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nreg 1 up times 5\nreg 1 cut less percent=50\nbuild 1 1 100 up cut\nrun 1 60\n",
+          "note": "limit between steps"
+        },
+        {
+          "input": "7\nreg 1 a less\nreg 1 b less keep=30 percent=100\nreg 1 c pack\nbuild 1 1 - a c\nbuild 1 2 - b\nrun 1 99\nrun 2 7\n",
+          "note": "keyword defaults and keep"
+        },
+        {
+          "input": "7\nreg 1 s add 1\nreg 2 s add 100\nbuild 1 1 - s\nbuild 2 2 - s\nrun 1 0\nrun 2 0\nrun 1 0\n",
+          "note": "two farms, same name"
+        },
+        {
+          "input": "5\nreg 1 s add\nbuild 1 1 - s\nrun 1 3\nbuild 1 1 - s gone\nrun 1 3\n",
+          "note": "failed build removes the old line"
+        },
+        {
+          "input": "7\nreg 1 s add 1\nbuild 1 1 - s\nrun 1 0\nreg 1 s add 2\nrun 1 0\nbuild 1 1 - s\nrun 1 0\n",
+          "note": "rebuild resets uses and picks the new step"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nbuild 1 1 - x\nbuild 2 1 5 y\nrun 1 0\n",
+          "note": "nothing is ever built"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          9,
+          "rereg"
+        ],
+        [
+          3,
+          10,
+          "zero"
+        ],
+        [
+          4,
+          11,
+          "limit"
+        ],
+        [
+          5,
+          12,
+          "onefarm"
+        ],
+        [
+          6,
+          13,
+          "big"
+        ],
+        [
+          7,
+          14,
+          "mix"
+        ],
+        [
+          8,
+          15,
+          "rereg"
+        ],
+        [
+          9,
+          16,
+          "zero"
+        ],
+        [
+          10,
+          17,
+          "limit"
+        ],
+        [
+          11,
+          18,
+          "onefarm"
+        ],
+        [
+          12,
+          19,
+          "big"
+        ],
+        [
+          13,
+          20,
+          "mix"
+        ],
+        [
+          14,
+          21,
+          "rereg"
+        ],
+        [
+          15,
+          22,
+          "zero"
+        ],
+        [
+          16,
+          23,
+          "limit"
+        ],
+        [
+          17,
+          24,
+          "onefarm"
+        ],
+        [
+          18,
+          25,
+          "big"
+        ],
+        [
+          19,
+          26,
+          "mix"
+        ],
+        [
+          20,
+          27,
+          "rereg"
+        ],
+        [
+          21,
+          8,
+          "zero"
+        ],
+        [
+          22,
+          9,
+          "limit"
+        ],
+        [
+          23,
+          10,
+          "onefarm"
+        ],
+        [
+          24,
+          11,
+          "big"
+        ],
+        [
+          25,
+          12,
+          "mix"
+        ],
+        [
+          26,
+          13,
+          "rereg"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          2000,
+          "mix"
+        ],
+        [
+          102,
+          2000,
+          "rereg"
+        ],
+        [
+          103,
+          2000,
+          "zero"
+        ],
+        [
+          104,
+          2000,
+          "limit"
+        ],
+        [
+          105,
+          2000,
+          "onefarm"
+        ],
+        [
+          106,
+          2000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          2000,
+          "rereg"
+        ],
+        [
+          202,
+          2000,
+          "zero"
+        ],
+        [
+          203,
+          2000,
+          "limit"
+        ],
+        [
+          204,
+          2000,
+          "big"
+        ],
+        [
+          205,
+          2000,
+          "mix"
+        ],
+        [
+          206,
+          2000,
+          "onefarm"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must `run` remember after `build` has returned: names, or the steps behind them?",
+    "Keep a dict per registry, and copy the chosen steps into a list inside `build`.",
+    "Store `(fn, args, kwargs)`; test `limit is not None`; give each `run` its own counter with `nonlocal`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * names)",
+      "space": "O(q * names)",
+      "summary": "Keep plain lists describing each step, copy them at build time and compute every operation by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * names)",
+      "space": "O(q * names)",
+      "summary": "The registry is a closure over a dict; each built line closes over its own copy of the steps, limit and counter."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you fix a function's extra arguments now and call it later?",
+    "back": "Store `(fn, args, kwargs)` from `*args, **kwargs` and call `fn(value, *args, **kwargs)`; a closure can hold them."
+  },
+  "related": [
+    "py-farm-tank-controls",
+    "py-train-announcement-buttons",
+    "py-window-ticket-counters"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do farms ki processing lines",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Har agli line inme se ek hai: `reg f name op args...`, `build f p limit name...` ya `run p value`. Yahan `f` farm (`1` ya `2`) hai, `p` line number hai, `limit` number hai ya `-` matlab koi nahi, aur `op` `add`, `times`, `less` ya `pack` hai. `key=number` likha argument keyword se pass hota hai.",
+      "output_format": "Har command ke liye ek line. `reg` `ok` print karta hai. `build` `built` ya `unknown`. `run` result aur uses print karta hai, ya `no line` agar line `p` kabhi nahi bani ya uska aakhri build `unknown` tha.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ p ≤ 100`\n- `0 ≤ value, limit ≤ 1000000`\n- ek `build` mein zyada se zyada `10` naam hote hain\n- `add` `0` se `1000` tak ke `0` se `5` numbers leta hai; `times` `0` se `9` tak ka ek number leta hai\n- `less` ko `percent=` (`0` se `100`) aur `keep=` (`0` se `1000`) mil sakte hain; `pack` ko `size=` (`1` se `1000`) mil sakta hai",
+      "statement_rules": {
+        "output_when_empty": "Har command ek line print karta hai, isliye output kabhi khali nahi hota.",
+        "no_answer": "Unregistered naam wala build `unknown` print karta hai."
+      },
+      "hints": [
+        "`build` ke return ke baad `run` ko kya yaad rakhna hai: naam, ya unke peeche ke steps?",
+        "Har registry ke liye ek dict rakho, aur `build` ke andar chune hue steps ek list mein copy karo.",
+        "`(fn, args, kwargs)` store karo; `limit is not None` check karo; har `run` ko `nonlocal` se apna counter do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har step ka seedha data list mein rakho, build par copy karo aur har operation haath se nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Registry ek dict par closure hai; har bani line steps, limit aur counter ki apni copy par closure hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`add` ko `5` aur `2` milte hain, to har `boost` `7` jodta hai. Doosra `run` use number `2` hai."
+            },
+            {
+              "explanation": "Line `1` purana `cut` rakhti hai: `200` ka aadha `100`, jo `40` tak kat jaata hai. Farm `2` ne `cut` kabhi register nahi kiya."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Function ke extra arguments abhi fix karke baad mein kaise call karte ho?",
+        "back": "`*args, **kwargs` se `(fn, args, kwargs)` store karo aur `fn(value, *args, **kwargs)` call karo; closure unhe pakad kar rakh sakta hai."
+      }
+    }
+  }
+}

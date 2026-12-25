@@ -1,0 +1,445 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-bus-counter-token-numbers",
+  "version": 1,
+  "title": "Tokens at the bus pass counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "increment-operators",
+      "operators"
+    ],
+    "patterns": [
+      "pre-increment",
+      "post-increment"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a token counter that shows the difference between the value before and after a step.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Types, formats and operators",
+      "position": 104
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `s` and `q`. Then `q` lines follow, each with an event: `1` issue, `2` call next, `3` cancel last.",
+  "output_format": "For every event one line with the returned number. After all events, one last line with `next_token` and `serving`.",
+  "constraints": "- `1 ≤ s ≤ 1000000`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ event ≤ 3`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "event",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one event."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-issue-new-value.c"
+      },
+      "expect": "WA",
+      "why": "Uses the pre-increment, so the person gets the number after the right one."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-call-old-value.c"
+      },
+      "expect": "WA",
+      "why": "Uses the post-increment, so the number called is the one before."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-cancel-old-value.c"
+      },
+      "expect": "WA",
+      "why": "Uses the post-decrement, so it reports a token that was never given."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7 6\n1\n1\n2\n3\n3\n2\n",
+          "expected": "7\n8\n7\n8\n-1\n-1\n8 7\n",
+          "explanation": "Tokens 7 and 8 are given and 7 is called. Token 8 is cancelled. Then nobody waits, so both last events give -1."
+        },
+        {
+          "input": "1 3\n2\n1\n2\n",
+          "expected": "-1\n1\n1\n2 1\n",
+          "explanation": "Nobody waits at first. Then token 1 is given and called."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n2\n",
+          "note": "only a call on an empty queue"
+        },
+        {
+          "input": "1 1\n3\n",
+          "note": "only a cancel on an empty queue"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000000 3\n1\n2\n1\n",
+          "note": "the largest start number"
+        },
+        {
+          "input": "1 1\n1\n",
+          "note": "one token issued"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 4\n1\n3\n1\n2\n",
+          "note": "issue then cancel then issue again"
+        },
+        {
+          "input": "3 3\n1\n3\n3\n",
+          "note": "cancel twice with one waiting"
+        },
+        {
+          "input": "10 4\n1\n2\n2\n2\n",
+          "note": "call more than issued"
+        },
+        {
+          "input": "4 5\n1\n1\n2\n2\n3\n",
+          "note": "cancel cannot take a called token"
+        },
+        {
+          "input": "2 7\n1\n1\n1\n3\n3\n2\n2\n",
+          "note": "many cancels then a call"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9 4\n2\n3\n2\n3\n",
+          "note": "every answer is minus one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          7,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          8,
+          "empty"
+        ],
+        [
+          4,
+          9,
+          9,
+          "call"
+        ],
+        [
+          5,
+          2,
+          9,
+          "cancel"
+        ],
+        [
+          6,
+          7,
+          10,
+          "issue"
+        ],
+        [
+          7,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          8,
+          8,
+          10,
+          "cancel"
+        ],
+        [
+          9,
+          6,
+          8,
+          "call"
+        ],
+        [
+          10,
+          1,
+          10,
+          "mix"
+        ],
+        [
+          11,
+          3,
+          9,
+          "mix"
+        ],
+        [
+          12,
+          2,
+          10,
+          "empty"
+        ],
+        [
+          13,
+          10,
+          12,
+          "mix"
+        ],
+        [
+          14,
+          5,
+          12,
+          "cancel"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000000,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          500,
+          2000,
+          "issue"
+        ],
+        [
+          23,
+          999999,
+          2000,
+          "call"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000000,
+          2000,
+          "cancel"
+        ],
+        [
+          32,
+          1000,
+          2000,
+          "empty"
+        ],
+        [
+          33,
+          1,
+          2000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`x++` gives the old value and then adds one. `++x` adds one and then gives the new value.",
+    "Issuing returns the old `next_token`. Calling returns the new `serving`. Cancelling returns the new `next_token`.",
+    "Nobody is waiting when `serving + 1 == next_token`; check that before you change anything."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Keep the whole list of waiting tokens and remove from its front or back."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Two numbers are enough; `next_token++`, `++serving` and `--next_token` return exactly what is asked."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What is the difference between `x++` and `++x`?",
+    "back": "Both add one. `x++` has the old value of `x` as its result, `++x` has the new one."
+  },
+  "related": [
+    "c-bus-circle-route-stop",
+    "c-mess-gate-entry-slip"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bus pass counter ke token",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `s` aur `q` hain. Phir `q` lines hain, har ek mein ek event: `1` issue, `2` call next, `3` cancel last.",
+      "output_format": "Har event ke liye ek line mein return hua number. Saare events ke baad ek aakhri line mein `next_token` aur `serving`.",
+      "constraints": "- `1 ≤ s ≤ 1000000`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ event ≤ 3`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek event hamesha hota hai."
+      },
+      "hints": [
+        "`x++` purani value deta hai aur phir ek jodta hai. `++x` pehle ek jodta hai aur nayi value deta hai.",
+        "Issue purana `next_token` return karta hai. Call naya `serving` return karta hai. Cancel naya `next_token` return karta hai.",
+        "Koi wait nahi kar raha jab `serving + 1 == next_token`; kuch badalne se pehle ye check karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Waiting tokens ki poori list rakho aur uske aage ya peeche se hatao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do numbers kaafi hain; `next_token++`, `++serving` aur `--next_token` wahi return karte hain jo chahiye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Token 7 aur 8 diye jaate hain aur 7 bulaya jaata hai. Token 8 cancel hota hai. Phir koi wait nahi karta, isliye aakhri dono events -1 dete hain."
+            },
+            {
+              "explanation": "Pehle koi wait nahi kar raha. Phir token 1 diya aur bulaya jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`x++` aur `++x` mein kya farq hai?",
+        "back": "Dono ek jodte hain. `x++` ka result `x` ki purani value hai, `++x` ka nayi."
+      }
+    }
+  }
+}

@@ -11,7 +11,7 @@ import type { StoredTests, TextLanguage } from "@parikshaa/core";
  */
 
 export type { Bi, TextLanguage } from "@parikshaa/core";
-export type CodeLanguage = "c" | "cpp" | "java" | "python" | "javascript";
+export type CodeLanguage = "c" | "cpp" | "java" | "python" | "javascript" | "bash";
 export type RunLanguage = CodeLanguage | "sql";
 export type Level = "L0" | "L1" | "L2" | "L3" | "L4";
 export type Difficulty = "easy" | "medium" | "hard";
@@ -339,7 +339,7 @@ export interface TrackStage {
 export interface TrackCheckpoint {
   readonly id: string;
   readonly title: string;
-  /** `test` when it is left out: a stage's timed test; `contest`: a practice contest, one set and no retake. */
+  /** `test` when it is left out: a stage's timed test; `contest`: a practice contest, one set, which a new try gives again. */
   readonly kind?: "test" | "contest";
   readonly after_module: string;
   readonly minutes: number;
@@ -355,6 +355,8 @@ export interface ManifestTrack {
   readonly free_modules?: number;
   readonly stages?: readonly TrackStage[];
   readonly checkpoints?: readonly TrackCheckpoint[];
+  /** Problems the site has already, taught in this track's modules too (the language tracks): each module's whole list. */
+  readonly reuse?: readonly { readonly module: string; readonly problems: readonly string[] }[];
   readonly translations?: Readonly<
     Partial<
       Record<

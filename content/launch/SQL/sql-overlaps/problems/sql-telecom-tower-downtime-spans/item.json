@@ -1,0 +1,233 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-telecom-tower-downtime-spans",
+  "version": 1,
+  "title": "Real downtime of a mobile tower",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "dates"
+    ],
+    "patterns": [
+      "overlapping-intervals",
+      "gaps-and-islands"
+    ],
+    "extra": [
+      "running-max",
+      "null-handling",
+      "left-join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Analyst patterns",
+      "position": 202
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A telecom company's monitoring system writes one row every time it sees a mobile tower go down. Several monitors watch the same tower, so their rows overlap. The network team wants the real downtime of each tower.\n\n**Tables**\n\n`towers`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `tower_id` | TEXT, primary key | |\n| `city` | TEXT, not null | |\n\n`outages`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `outage_id` | INTEGER, primary key | Not in time order |\n| `tower_id` | TEXT, not null | Refers to `towers` |\n| `started_at` | TEXT, not null | `YYYY-MM-DD HH:MM` |\n| `ended_at` | TEXT | Same format, later than `started_at`; **NULL if the monitor never sent the closing message** |\n\nIgnore every row whose `ended_at` is NULL. Among the other rows of one tower, merge those that **overlap or touch** (one ends at the minute the next starts) into one **span**; merging carries on through chains. A span runs from its earliest start to its latest end.\n\n**Task:** for **every** tower return `tower_id`, `outage_spans` (number of spans), `down_minutes` (total minutes of all its spans) and `longest_span_minutes`. A tower with no usable row gets 0 in all three numbers. Sort by `down_minutes` from highest to lowest, then `tower_id` ascending.",
+  "schema_sql": "CREATE TABLE towers (\n  tower_id TEXT PRIMARY KEY,\n  city TEXT NOT NULL\n);\nCREATE TABLE outages (\n  outage_id INTEGER PRIMARY KEY,\n  tower_id TEXT NOT NULL REFERENCES towers(tower_id),\n  started_at TEXT NOT NULL,\n  ended_at TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO towers VALUES ('T1', 'Pune'), ('T2', 'Pune');\nINSERT INTO outages VALUES (1, 'T1', '2026-11-09 09:00', '2026-11-09 09:40'), (2, 'T1', '2026-11-09 09:30', '2026-11-09 10:00'), (3, 'T1', '2026-11-09 11:00', '2026-11-09 11:15'), (4, 'T2', '2026-11-09 10:00', '2026-11-09 10:20');",
+      "expected": "T1\t2\t75\t60\nT2\t1\t20\t20\n",
+      "explanation": "On T1 the first two records overlap and become one span, 09:00 to 10:00 (60 minutes); 11:00 to 11:15 is a second span. So 2 spans, 75 minutes, longest 60. T2 has one span of 20 minutes."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO towers VALUES ('T7', 'Pune');\nINSERT INTO outages VALUES (5, 'T7', '2026-11-09 01:00', '2026-11-09 02:00'), (6, 'T7', '2026-11-09 01:15', '2026-11-09 01:45');",
+      "expected": "T7\t1\t60\t60\n",
+      "explanation": "The second record lies inside the first, so the tower was down once, for 60 minutes."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unclosed",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO towers VALUES ('A', 'Pune'), ('B', 'Pune'), ('C', 'Pune');\nINSERT INTO outages VALUES (1, 'A', '2026-11-09 09:00', NULL), (2, 'A', '2026-11-09 10:00', '2026-11-09 10:30'), (3, 'B', '2026-11-09 09:00', NULL), (4, 'C', '2026-11-09 08:00', '2026-11-09 09:00'), (5, 'C', '2026-11-09 08:30', NULL);"
+    },
+    {
+      "id": "same-start",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO towers VALUES ('A', 'Pune'), ('B', 'Pune'), ('C', 'Pune');\nINSERT INTO outages VALUES (1, 'A', '2026-11-09 09:00', '2026-11-09 09:30'), (2, 'A', '2026-11-09 09:00', '2026-11-09 11:00'), (3, 'A', '2026-11-09 09:00', '2026-11-09 09:10'), (4, 'A', '2026-11-09 10:00', '2026-11-09 10:05'), (5, 'B', '2026-11-09 09:00', '2026-11-09 09:30'), (6, 'C', '2026-11-09 09:00', '2026-11-09 09:30');"
+    },
+    {
+      "id": "two-monitors",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO towers VALUES ('A', 'Pune'), ('B', 'Pune');\nINSERT INTO outages VALUES (1, 'A', '2026-11-09 09:00', '2026-11-09 09:30'), (2, 'A', '2026-11-09 09:00', '2026-11-09 09:30'), (3, 'A', '2026-11-09 09:40', '2026-11-09 09:50'), (4, 'A', '2026-11-09 09:40', '2026-11-09 09:50'), (5, 'B', '2026-11-09 09:00', '2026-11-09 09:30');"
+    },
+    {
+      "id": "quiet-network",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO towers VALUES ('A', 'Pune'), ('B', 'Pune'), ('C', 'Pune');\nINSERT INTO outages VALUES (1, 'B', '2026-11-09 09:00', '2026-11-09 09:01');"
+    },
+    {
+      "id": "nested-inside",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO towers VALUES ('A', 'Pune');\nINSERT INTO outages VALUES (1, 'A', '2026-11-09 08:00', '2026-11-09 12:00'), (2, 'A', '2026-11-09 08:30', '2026-11-09 09:00'), (3, 'A', '2026-11-09 10:00', '2026-11-09 10:30'), (4, 'A', '2026-11-09 11:30', '2026-11-09 12:15'), (5, 'A', '2026-11-09 12:16', '2026-11-09 12:20');"
+    },
+    {
+      "id": "back-to-back",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO towers VALUES ('A', 'Pune'), ('B', 'Pune');\nINSERT INTO outages VALUES (1, 'A', '2026-11-09 09:00', '2026-11-09 09:30'), (2, 'A', '2026-11-09 09:30', '2026-11-09 10:00'), (3, 'A', '2026-11-09 10:00', '2026-11-09 10:10'), (4, 'B', '2026-11-09 09:00', '2026-11-09 09:30'), (5, 'B', '2026-11-09 09:31', '2026-11-09 09:40');"
+    },
+    {
+      "id": "calendar",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO towers VALUES ('A', 'Pune'), ('B', 'Pune');\nINSERT INTO outages VALUES (1, 'A', '2026-12-31 23:50', '2027-01-01 00:20'), (2, 'A', '2027-01-01 00:10', '2027-01-01 00:30'), (3, 'B', '2028-02-28 23:00', '2028-03-01 01:00'), (4, 'B', '2028-02-29 12:00', '2028-02-29 13:00'), (5, 'B', '2028-03-01 02:00', '2028-03-01 02:05');"
+    },
+    {
+      "id": "same-times-other-tower",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO towers VALUES ('A', 'Pune'), ('B', 'Pune'), ('Z', 'Pune');\nINSERT INTO outages VALUES (1, 'A', '2026-11-09 09:00', '2026-11-09 10:00'), (2, 'B', '2026-11-09 09:30', '2026-11-09 10:30'), (3, 'A', '2026-11-09 10:15', '2026-11-09 10:20'), (4, 'B', '2026-11-09 11:00', '2026-11-09 11:30');"
+    },
+    {
+      "id": "all-unclosed",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO towers VALUES ('A', 'Pune'), ('B', 'Pune');\nINSERT INTO outages VALUES (1, 'A', '2026-11-09 09:00', NULL), (2, 'A', '2026-11-09 10:00', NULL);"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 40 1500"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "29 12 900"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-uncovered-edges.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-lag.sql"
+      },
+      "why": "Compares with only the previous row's end, so after a short outage nested in a long one a new span starts too early."
+    },
+    {
+      "src": {
+        "$file": "wrong-split-touching.sql"
+      },
+      "why": "Starts a new span when an outage begins exactly when the earlier one ends."
+    },
+    {
+      "src": {
+        "$file": "wrong-keeps-unclosed.sql"
+      },
+      "why": "Keeps records with a NULL end, which show up as extra spans."
+    },
+    {
+      "src": {
+        "$file": "wrong-inner-join.sql"
+      },
+      "why": "Drops towers that had no outage instead of showing zeros."
+    }
+  ],
+  "starter": "-- tower_id, outage_spans, down_minutes, longest_span_minutes.\nSELECT tower_id, 0 AS outage_spans, 0 AS down_minutes, 0 AS longest_span_minutes\nFROM towers\nORDER BY tower_id;",
+  "hints": [
+    "Sort one tower's rows by start. When is there really a gap before the current row? Think of a long outage followed by two short ones inside it.",
+    "Keep `MAX(ended_at)` over all earlier rows of the tower; a new span starts when `started_at` is greater than that. A running sum of the flags numbers the spans.",
+    "Group by tower and span number to get each span's minutes, then `LEFT JOIN` from `towers` and use `COALESCE` for the zeros."
+  ],
+  "approaches": [
+    {
+      "name": "Running maximum of the end",
+      "summary": "Flag a row that starts after every earlier end, number the spans with a running sum, then group."
+    },
+    {
+      "name": "Uncovered starts and ends",
+      "summary": "A start no other row covers opens a span; the first uncovered end after it closes the span."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "revision_card": {
+    "front": "Merge overlapping or touching intervals in SQL: what do you compare each start with?",
+    "back": "The running MAX of end over all earlier rows (frame ending 1 PRECEDING), not LAG. New island when start > that; running SUM of flags names islands."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Mobile tower ka asli downtime",
+      "stem": "Ek telecom company ka monitoring system har baar ek row likhta hai jab use koi mobile tower band dikhta hai. Ek hi tower par kai monitors nazar rakhte hain, isliye unki rows overlap karti hain. Network team ko har tower ka asli downtime chahiye.\n\n**Tables**\n\n`towers`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `tower_id` | TEXT, primary key | |\n| `city` | TEXT, not null | |\n\n`outages`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `outage_id` | INTEGER, primary key | Time ke order mein nahi |\n| `tower_id` | TEXT, not null | `towers` ko refer karta hai |\n| `started_at` | TEXT, not null | `YYYY-MM-DD HH:MM` |\n| `ended_at` | TEXT | Wahi format, `started_at` ke baad; **monitor ne closing message bheja hi nahi to NULL** |\n\nJin rows ka `ended_at` NULL hai unhe chhod dijiye. Ek tower ki baaki rows mein jo **overlap karti hain ya chhooti hain** (ek usi minute khatam ho jab agli shuru ho) unhe ek **span** mein jodiye; chain mein bhi jodna jaari rehta hai. Span sabse pehle start se sabse aakhri end tak chalta hai.\n\n**Task:** **har** tower ke liye `tower_id`, `outage_spans` (spans ki ginti), `down_minutes` (saare spans ke kul minutes) aur `longest_span_minutes` lautaiye. Jis tower ki koi kaam ki row nahi, uske teeno numbers 0. `down_minutes` zyada se kam, phir `tower_id` badhte order mein sort kijiye.",
+      "hints": [
+        "Ek tower ki rows ko start se sort kijiye. Current row se pehle sach mein gap kab hai? Ek lambe outage ke andar do chhote outages soch kar dekhiye.",
+        "Tower ki saari pichhli rows par `MAX(ended_at)` rakhiye; `started_at` usse bada ho to naya span. Flags ka running sum spans ko number deta hai.",
+        "Tower aur span number par group karke har span ke minutes nikaliye, phir `towers` se `LEFT JOIN` karke zeros ke liye `COALESCE` lagaiye."
+      ],
+      "approaches": [
+        {
+          "name": "Running maximum of the end",
+          "summary": "Jo row saare pichhle ends ke baad shuru ho use flag karo, running sum se spans number karo, phir group karo."
+        },
+        {
+          "name": "Uncovered starts and ends",
+          "summary": "Jo start kisi aur row se cover nahi hota woh span kholta hai; uske baad ka pehla bina-cover end use band karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "SQL mein overlapping ya chhoote intervals jodne hon to har start ko kisse compare karte hain?",
+        "back": "Saari pichhli rows ke end ke running MAX se (frame 1 PRECEDING par khatam), LAG se nahi. start usse bada ho to naya island; flags ka running SUM islands ko naam deta hai."
+      }
+    }
+  }
+}

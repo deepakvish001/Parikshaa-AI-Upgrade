@@ -6,6 +6,8 @@
 #   edges   most moments are exactly some stall's start or end (the touching rule matters)
 #   dup     many stalls share the same start or the same end
 #   nested  stalls inside each other, so sorting by start leaves the ends unsorted
+#   closed  every stall is in the first half and most moments are late: almost every stall has opened and
+#           closed again (walking over the opened stalls for each moment is too slow)
 import random
 import sys
 
@@ -30,6 +32,11 @@ elif mode == "dup":
     for _ in range(n):
         a, b = sorted(rng.sample(pts, 2))
         st.append((a, b))
+elif mode == "closed":
+    st = []
+    for _ in range(n):
+        l = rng.randint(0, maxt // 4)
+        st.append((l, rng.randint(l + 1, maxt // 2)))
 elif mode == "nested":
     st = []
     for _ in range(n):
@@ -40,6 +47,8 @@ else:
 if mode in ("edges", "dup", "nested"):
     ends = [x for s in st for x in s]
     ps = [rng.choice(ends) if rng.random() < 0.8 else rng.randint(0, maxt) for _ in range(q)]
+elif mode == "closed":
+    ps = [rng.randint(maxt // 3, maxt) for _ in range(q)]
 else:
     ps = [rng.randint(0, maxt) for _ in range(q)]
 print(n, q)

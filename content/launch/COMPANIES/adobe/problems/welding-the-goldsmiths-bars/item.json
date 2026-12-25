@@ -1,0 +1,666 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "welding-the-goldsmiths-bars",
+  "version": 1,
+  "title": "Welding the goldsmith's bars",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "arrays"
+    ],
+    "patterns": [
+      "interval-dp",
+      "set-of-values-state",
+      "partition-dp"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own workshop story and tests; the classic idea is interval DP for merging equal neighbours, with the new rule that grades may differ by one and the result is one above the higher grade.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has `n` integers, the grades from left to right.",
+  "output_format": "Print one integer: the fewest bars that can be left.",
+  "constraints": "- `1 ≤ n ≤ 500`\n- `1 ≤ grade ≤ 10` for the bars at the start (welded bars may go higher)",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "grade",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always one output line. With one bar, or when no two neighbours can be welded, the answer is n."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-equal-grades.cpp"
+      },
+      "expect": "WA",
+      "why": "Reuses the familiar rule that only equal neighbours join, and never welds grades that differ by 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stack-left-to-right.py"
+      },
+      "expect": "WA",
+      "why": "Keeps a stack and welds as soon as the last two bars allow it, which fixes the order too early."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-smallest-pair-first.py"
+      },
+      "expect": "WA",
+      "why": "Always welds the allowed pair with the lowest grades first, a greedy choice that can block better welds."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-longest-stretch-first.cpp"
+      },
+      "expect": "WA",
+      "why": "Finds the right stretches but then always takes the longest one from the left instead of trying every cut."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-split-no-memory.py"
+      },
+      "expect": "TLE",
+      "why": "Splits each stretch recursively without remembering results, so the same stretches are solved again and again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n2 2 3 8\n",
+          "expected": "2\n",
+          "explanation": "Weld `2` and `2` into `3`, then weld `3` with `3` into `4`. The bar of grade `8` cannot join, so 2 bars are left."
+        },
+        {
+          "input": "3\n1 4 7\n",
+          "expected": "3\n",
+          "explanation": "No two neighbours are close enough, so all 3 bars stay."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\n",
+          "note": "one bar"
+        },
+        {
+          "input": "2\n10 9\n",
+          "note": "two bars that weld"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n4 2\n",
+          "note": "two bars with a gap of 2"
+        },
+        {
+          "input": "3\n7 7 7\n",
+          "note": "three equal bars, one is left over"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n5 4 3\n",
+          "note": "the stack order is wrong here"
+        },
+        {
+          "input": "3\n2 2 1\n",
+          "note": "smallest pair first is wrong here"
+        },
+        {
+          "input": "6\n3 2 1 1 2 2\n",
+          "note": "one stretch can reach two grades"
+        },
+        {
+          "input": "8\n10 10 10 10 10 10 10 10\n",
+          "note": "welding needs grades above 10"
+        },
+        {
+          "input": "5\n3 3 5 5 5\n",
+          "note": "longest first stretch is a bad choice"
+        },
+        {
+          "input": "4\n6 5 6 7\n",
+          "note": "the difference is one in both directions"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1 3 5 7 9 1\n",
+          "note": "nothing can be welded"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "two"
+        ],
+        [
+          2,
+          5,
+          "two"
+        ],
+        [
+          3,
+          6,
+          "two"
+        ],
+        [
+          4,
+          7,
+          "two"
+        ],
+        [
+          5,
+          8,
+          "two"
+        ],
+        [
+          6,
+          9,
+          "two"
+        ],
+        [
+          7,
+          10,
+          "two"
+        ],
+        [
+          8,
+          6,
+          "narrow"
+        ],
+        [
+          9,
+          7,
+          "narrow"
+        ],
+        [
+          10,
+          8,
+          "narrow"
+        ],
+        [
+          11,
+          9,
+          "narrow"
+        ],
+        [
+          12,
+          10,
+          "narrow"
+        ],
+        [
+          13,
+          10,
+          "narrow"
+        ],
+        [
+          14,
+          8,
+          "split"
+        ],
+        [
+          15,
+          9,
+          "split"
+        ],
+        [
+          16,
+          10,
+          "split"
+        ],
+        [
+          17,
+          10,
+          "split"
+        ],
+        [
+          18,
+          10,
+          "split"
+        ],
+        [
+          19,
+          10,
+          "random"
+        ],
+        [
+          20,
+          9,
+          "same"
+        ],
+        [
+          21,
+          10,
+          "same"
+        ],
+        [
+          22,
+          8,
+          "ramp"
+        ],
+        [
+          23,
+          9,
+          "down"
+        ],
+        [
+          24,
+          7,
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          500,
+          "two"
+        ],
+        [
+          42,
+          500,
+          "narrow"
+        ],
+        [
+          43,
+          500,
+          "random"
+        ],
+        [
+          44,
+          500,
+          "split"
+        ],
+        [
+          45,
+          499,
+          "split"
+        ],
+        [
+          46,
+          400,
+          "narrow"
+        ],
+        [
+          47,
+          300,
+          "split"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          500,
+          "same"
+        ],
+        [
+          52,
+          499,
+          "same"
+        ],
+        [
+          53,
+          500,
+          "two"
+        ],
+        [
+          54,
+          500,
+          "narrow"
+        ],
+        [
+          55,
+          500,
+          "ramp"
+        ],
+        [
+          56,
+          500,
+          "down"
+        ],
+        [
+          57,
+          500,
+          "far"
+        ],
+        [
+          58,
+          500,
+          "peaks"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Every bar at the end was made from one unbroken stretch of the starting row. Which stretches can become a single bar?",
+    "A stretch becomes one bar if it splits into a left and a right part that become bars with grades at most 1 apart. One stretch may reach more than one grade.",
+    "For every stretch keep the set of grades it can reach (a bit mask is enough). Then cut the row into the fewest stretches whose set is not empty."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "exponential",
+      "space": "O(n · states)",
+      "summary": "Try every weld that is allowed now, solve the shorter row the same way, and keep the smallest result."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n³)",
+      "space": "O(n²)",
+      "summary": "Find for every stretch the set of grades it can become by combining the sets of its two parts, then split the row into the fewest such stretches."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "welding-the-goldsmiths-bars-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The table of best counts is filled from the right end; the first three bars form one stretch.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "grade",
+          "best",
+          "l",
+          "v"
+        ],
+        "steps": {
+          "cut": {
+            "caption": "From bar {l} to the end at least {best[l]} bars must stay.",
+            "focus": {
+              "layer": "best",
+              "at": "l"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the fewest bars for the whole row."
+        },
+        "view": [
+          {
+            "id": "grade",
+            "layer": "array",
+            "label": "grade of each bar",
+            "value": "grade"
+          },
+          {
+            "id": "best",
+            "layer": "array",
+            "label": "fewest bars for the row from this place to the end",
+            "value": "best"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "l"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Neighbours with grades at most 1 apart weld into higher + 1. Fewest bars left?",
+    "back": "For each stretch keep the set of grades it can become (bit mask), built from every split. Then partition the row into the fewest stretches with a non-empty set. O(n³)."
+  },
+  "related": [
+    "boat-nets-current-spoil-least",
+    "vegetable-truck-one-long-drive",
+    "cricket-circle-merge-gap-cost",
+    "bangle-string-two-run-limits"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sunar ki chhadein jodna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n`. Doosri line me `n` integers, left se right grades.",
+      "output_format": "Ek integer print karo: sabse kam kitni chhadein bach sakti hain.",
+      "constraints": "- `1 ≤ n ≤ 500`\n- `1 ≤ grade ≤ 10` for the bars at the start (welded bars may go higher)",
+      "statement_rules": {
+        "output_when_empty": "Output ki ek line hamesha hoti hai. Ek hi chhad ho, ya koi do padosi na jud sakein, to jawab n hai."
+      },
+      "hints": [
+        "Aakhir ki har chhad shuru wali line ke ek lagataar tukde se bani hai. Kaun se tukde ek chhad ban sakte hain?",
+        "Tukda ek chhad banta hai agar wo left aur right hisse me bate jo aisi chhadein banein jinke grades me zyada se zyada 1 ka fark ho. Ek tukda ek se zyada grade tak pahunch sakta hai.",
+        "Har tukde ke liye wo saare grades ka set rakho jo wo bana sakta hai (bit mask kaafi hai). Phir line ko kam se kam aise tukdon me kaato jinka set khaali na ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Abhi jo bhi jod allowed hai har ek try karo, chhoti line ko usi tarah solve karo, aur sabse chhota result rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har tukde ke liye uske do hisson ke sets milaakar wo grades nikalo jo wo ban sakta hai, phir line ko kam se kam aise tukdon me baanto."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`2` aur `2` ko jodkar `3` banao, phir `3` aur `3` se `4`. Grade `8` wali chhad nahi judti, to 2 bachti hain."
+            },
+            {
+              "explanation": "Koi do padosi itne paas nahi, to saari 3 chhadein rehti hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "welding-the-goldsmiths-bars-run",
+          "alt": "Pehla sample. Best ki table right end se bharti hai; pehli teen chhadein ek tukda banti hain.",
+          "data": {
+            "steps": {
+              "cut": {
+                "caption": "Chhad {l} se end tak kam se kam {best[l]} chhadein bachengi."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: poori line ke liye sabse kam chhadein."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Jin padosiyon ke grade me 1 tak fark ho wo judkar bada + 1 bante hain. Kam se kam kitni chhadein?",
+        "back": "Har tukde ke liye wo grades ka set (bit mask) rakho jo wo ban sakta hai, har split se. Phir line ko kam se kam non-empty tukdon me baanto. O(n³)."
+      }
+    }
+  }
+}

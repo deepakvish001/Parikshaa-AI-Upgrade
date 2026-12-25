@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-five-teams-self-join-fixtures",
+  "version": 1,
+  "title": "Pairing five teams with a self join",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sql-concept",
+  "topic": "sql-and-joins",
+  "tags": {
+    "topics": [
+      "sql-and-joins"
+    ],
+    "patterns": [
+      "self-join",
+      "row-count"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "The table `team` has one column, `name`, with five different values: Ants, Bulls, Crows, Deer, Eagles.\n\n```sql\nSELECT a.name, b.name\nFROM team a\nJOIN team b ON a.name < b.name;\n```\n\nHow many rows does the query return?",
+  "options": [
+    "20",
+    "25",
+    "10",
+    "15"
+  ],
+  "correct": 2,
+  "explanation": "A self join reads the same table twice under two aliases. Without a condition it would give 5 × 5 = 25 combinations.\n\n`a.name < b.name` keeps a combination only when the first name sorts before the second:\n\n1. It drops the 5 rows where a team meets itself.\n2. Of the 20 left, each pair appears in two orders, and exactly one of them passes.\n\nSo the result has 20 ÷ 2 = **10** rows: 4 + 3 + 2 + 1.\n\n\"20\" is what `a.name <> b.name` gives. \"25\" is the CROSS JOIN with no filtering. \"15\" is what `a.name <= b.name` gives, with five self-matches.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "treated `<` like `<>`, counting each pair in both orders"
+    },
+    {
+      "option": 1,
+      "mistake": "ignored the ON condition and took the full cross product"
+    },
+    {
+      "option": 3,
+      "mistake": "also paired each team with itself, as `<=` would"
+    }
+  ],
+  "time_target_sec": 45,
+  "solver": "import json, sqlite3\ndb = sqlite3.connect(':memory:', isolation_level=None)\ndb.execute('CREATE TABLE team(name TEXT)')\ndb.executemany('INSERT INTO team VALUES (?)', [(n,) for n in ['Ants','Bulls','Crows','Deer','Eagles']])\nn = len(db.execute('SELECT a.name, b.name FROM team a JOIN team b ON a.name < b.name').fetchall())\nprint(json.dumps({\"answer\": str(n)}))\n",
+  "revision_card": {
+    "front": "Unique unordered pairs with a self join?",
+    "back": "Join on a.key < b.key, giving n(n-1)/2 rows."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Self join se paanch teams ki jodiyan",
+      "stem": "Table `team` me ek column `name` hai, jisme paanch alag values hain: Ants, Bulls, Crows, Deer, Eagles.\n\n```sql\nSELECT a.name, b.name\nFROM team a\nJOIN team b ON a.name < b.name;\n```\n\nQuery kitni rows lautati hai?",
+      "options": [
+        "20",
+        "25",
+        "10",
+        "15"
+      ],
+      "explanation": "Self join ek hi table ko do alias se do baar padhta hai. Bina condition ke 5 × 5 = 25 combinations banti.\n\n`a.name < b.name` combination tabhi rakhta hai jab pehla naam doosre se pehle aata ho:\n\n1. Wo 5 rows hat jaati hain jahan team khud se milti hai.\n2. Bachi 20 me har jodi do kram me hai, aur theek ek pass hota hai.\n\nIsliye 20 ÷ 2 = **10** rows: 4 + 3 + 2 + 1.\n\n\"20\" `a.name <> b.name` ka jawab hai. \"25\" bina filter ka CROSS JOIN hai. \"15\" `a.name <= b.name` deta hai, paanch self-match ke saath.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "`<` ko `<>` jaisa maana aur har jodi dono kram me gini"
+        },
+        {
+          "option": 1,
+          "mistake": "ON condition chhodkar poora cross product liya"
+        },
+        {
+          "option": 3,
+          "mistake": "har team ko khud se bhi joda, jaisa `<=` karta"
+        }
+      ],
+      "revision_card": {
+        "front": "Self join se har jodi ek baar?",
+        "back": "a.key < b.key par join karo, n(n-1)/2 rows."
+      }
+    }
+  }
+}

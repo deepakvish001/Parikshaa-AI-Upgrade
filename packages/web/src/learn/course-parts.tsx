@@ -26,6 +26,7 @@ import "./learn-course.css";
 export const C = {
   eyebrow: ["Course"],
   counts: ["{stages} stages · {lessons} lessons and {problems} problems so far; more come stage by stage."],
+  countsModules: ["{modules} modules · {problems} problems, in order."],
   progress: ["{done} of {items} done"],
   courseProgress: ["Course progress"],
   partProgress: ["{title}: {done} of {total} done"],
@@ -61,6 +62,7 @@ export const C = {
   emptyBody: ["Its first chapters show here as soon as they are published."],
   outlinedBody: ["Its lessons are being written. What each chapter will teach is below."],
   more: ["More in this course"],
+  moduleList: ["Modules"],
   noCourseTitle: ["No course at this address"],
   noCourseBody: ["Every course is on the Courses page."],
   seeCourses: ["See every course"],

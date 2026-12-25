@@ -1,0 +1,464 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-bus-delay-alert-channels",
+  "version": 1,
+  "title": "Bus delay alerts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "polymorphism",
+      "classes"
+    ],
+    "patterns": [
+      "abstract-class",
+      "factory"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own bus stand story and tests; the classic notification design with one interface and several channels.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Inheritance and polymorphism",
+      "position": 106
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `add kind name` (a new subscriber) or `send msg`. `msg` is one word of small letters, digits, `-` and `!`.",
+  "output_format": "For every `send`, print the delivered lines, subscribers in the order they were added, and then `sent k`, the number delivered.",
+  "constraints": "- `1 ≤ q ≤ 300`\n- at most 100 subscribers and at most 200 `send` lines\n- names have `1` to `8` small letters; messages have `1` to `30` characters",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no `send` line nothing is printed. With no subscriber a `send` prints `sent 0`."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-shared-counter.cpp"
+      },
+      "expect": "WA",
+      "why": "A static counter is shared by all app subscribers."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-mark-anywhere.cpp"
+      },
+      "expect": "WA",
+      "why": "The speaker speaks when the mark is anywhere in the message, not only at the start."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-cut-too-short.cpp"
+      },
+      "expect": "WA",
+      "why": "A long SMS keeps one character less than it should."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nadd app ravi\nadd speaker gate\nsend late\nsend !jam\n",
+          "expected": "APP ravi #1: late\nsent 1\nAPP ravi #2: !jam\nSPEAKER gate: JAM\nsent 2\n",
+          "explanation": "The speaker stays quiet for `late`. For `!jam` both speak, and this is Ravi's second alert."
+        },
+        {
+          "input": "3\nadd sms asha\nsend bus-7-is-late\nsend ok\n",
+          "expected": "SMS asha: bus-7-is-lat\nsent 1\nSMS asha: ok\nsent 1\n",
+          "explanation": "The first message has 13 characters, so one is cut."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nsend x\n",
+          "note": "send to nobody"
+        },
+        {
+          "input": "1\nadd sms a\n",
+          "note": "only an add"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nadd sms a\nsend abcdefghijkl\n",
+          "note": "twelve characters exactly"
+        },
+        {
+          "input": "3\nadd sms a\nadd speaker b\nsend !bcdefghijklmnopqrstuvwxyzabcd\n",
+          "note": "thirty characters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nadd app a\nadd app b\nsend x\nsend y\n",
+          "note": "two app users count apart"
+        },
+        {
+          "input": "4\nadd app a\nsend x\nadd app a\nsend y\n",
+          "note": "late joiner starts at one"
+        },
+        {
+          "input": "2\nadd speaker s\nsend !\n",
+          "note": "only the mark"
+        },
+        {
+          "input": "4\nadd speaker s\nsend late!\nsend !!go\nsend a!b\n",
+          "note": "mark at the end and two marks"
+        },
+        {
+          "input": "3\nadd speaker s\nadd speaker t\nsend late\n",
+          "note": "nothing delivered"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nadd app a\nadd sms b\nadd speaker c\n",
+          "note": "no send at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          8,
+          "apps"
+        ],
+        [
+          4,
+          8,
+          "speakers"
+        ],
+        [
+          5,
+          8,
+          "sms"
+        ],
+        [
+          6,
+          10,
+          "mix"
+        ],
+        [
+          7,
+          10,
+          "few"
+        ],
+        [
+          8,
+          12,
+          "mix"
+        ],
+        [
+          9,
+          12,
+          "apps"
+        ],
+        [
+          10,
+          14,
+          "mix"
+        ],
+        [
+          11,
+          15,
+          "speakers"
+        ],
+        [
+          12,
+          15,
+          "long"
+        ],
+        [
+          13,
+          5,
+          "nobody"
+        ],
+        [
+          14,
+          18,
+          "mix"
+        ],
+        [
+          15,
+          20,
+          "few"
+        ],
+        [
+          16,
+          20,
+          "apps"
+        ],
+        [
+          17,
+          22,
+          "sms"
+        ],
+        [
+          18,
+          25,
+          "mix"
+        ],
+        [
+          19,
+          30,
+          "mix"
+        ],
+        [
+          20,
+          30,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "mix"
+        ],
+        [
+          22,
+          300,
+          "apps"
+        ],
+        [
+          23,
+          250,
+          "long"
+        ],
+        [
+          24,
+          200,
+          "few"
+        ],
+        [
+          25,
+          300,
+          "sms"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          300,
+          "full"
+        ],
+        [
+          32,
+          280,
+          "apps"
+        ],
+        [
+          33,
+          300,
+          "speakers"
+        ],
+        [
+          34,
+          300,
+          "nobody"
+        ],
+        [
+          35,
+          300,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The program knows only `Channel`. What must the base promise, and what must each child decide?",
+    "One child class for each kind; `makeChannel` picks the child.",
+    "The count of an app subscriber is a member of the object, not a global or `static` variable."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * s)",
+      "space": "O(s)",
+      "summary": "Store the kind as a string and test it in every `send`; each new channel changes that long function."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * s)",
+      "space": "O(s)",
+      "summary": "Each subclass overrides `send` and keeps its own state; only the factory knows the kinds."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does one loop send through many kinds of channel without testing the kind?",
+    "back": "An abstract base with a pure virtual `send`; each child overrides it and keeps its own state, and a factory builds the child."
+  },
+  "related": [
+    "cpp-mela-stall-one-cash-box",
+    "cpp-shop-bill-offer-chain"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bus delay ke alerts",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein `add kind name` (naya subscriber) ya `send msg` hota hai. `msg` small letters, digits, `-` aur `!` ka ek word hai.",
+      "output_format": "Har `send` ke liye deliver hui lines print karo, subscribers jis order mein jude usi order mein, aur phir `sent k`, kitni deliver hui.",
+      "constraints": "- `1 ≤ q ≤ 300`\n- zyada se zyada 100 subscribers aur zyada se zyada 200 `send` lines\n- naam mein `1` se `8` small letters; message mein `1` se `30` characters",
+      "statement_rules": {
+        "output_when_empty": "Koi `send` line na ho to kuch print nahi hota. Koi subscriber na ho to `send` `sent 0` print karta hai."
+      },
+      "hints": [
+        "Program sirf `Channel` ko jaanta hai. Base kya vaada kare, aur har child kya decide kare?",
+        "Har kind ke liye ek child class; `makeChannel` sahi child chunta hai.",
+        "App subscriber ki ginti object ka member hai, global ya `static` variable nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Kind ko string rakho aur har `send` mein test karo; har naya channel us lambe function ko badalta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har subclass `send` override karti hai aur apna state rakhti hai; kinds sirf factory jaanti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`late` par speaker chup rehta hai. `!jam` par dono bolte hain, aur ye Ravi ka doosra alert hai."
+            },
+            {
+              "explanation": "Pehle message mein 13 characters hain, isliye ek kat jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek loop kind test kiye bina kai tarah ke channels se kaise bhejta hai?",
+        "back": "Pure virtual `send` wala abstract base; har child use override karta hai aur apna state rakhta hai, aur factory child banati hai."
+      }
+    }
+  }
+}

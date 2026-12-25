@@ -6,6 +6,8 @@
 #   deep      long nested runs like ([{([{...}])}]) with a few wrong beads
 #   swap      balanced pieces where some closer is replaced by a closer of another kind
 #   ties      several balanced pieces of the same length, separated by wrong beads
+#   orphan    balanced pieces with lone closers between them: )()()]{}{}{}...
+#   open      balanced pieces with unmatched openers between them: ((()()[()()...
 #   onekind   only ( and ), plus a few beads of other kinds that break it
 import random
 import sys
@@ -62,6 +64,14 @@ def make(n):
         for _ in range(max(1, n // 50)):
             chars[rng.randrange(len(chars))] = rng.choice("[]{}")
         return "".join(chars)
+    if mode in ("orphan", "open"):
+        parts, length = [], 0
+        while length < n:
+            sep = rng.choice(")]}" if mode == "orphan" else "([{") * rng.randint(1, 2)
+            piece = "".join(balanced(rng.randint(1, 3)) for _ in range(rng.randint(1, 5)))
+            parts.append(sep + piece)
+            length += len(sep) + len(piece)
+        return "".join(parts)[:n]
     out, length = [], 0
     while length < n:
         m = rng.randint(1, max(1, min((n - length) // 2, rng.choice([3, 10, 100, 10**6]))))

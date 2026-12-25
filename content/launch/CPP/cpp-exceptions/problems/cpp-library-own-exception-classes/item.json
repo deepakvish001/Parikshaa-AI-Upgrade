@@ -1,0 +1,487 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-library-own-exception-classes",
+  "version": 1,
+  "title": "The library's own complaints",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "exceptions",
+      "inheritance"
+    ],
+    "patterns": [
+      "custom-exceptions",
+      "runtime-error",
+      "what-override"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic exercise of deriving exception classes from the standard ones.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Memory and errors",
+      "position": 104
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, `limit` and `q`. Each of the next `q` lines holds `type m k`. Member `m` asks to borrow `k` books. A request with `m` outside `1..n` makes the program throw `NoMember(m)`. A request that would pass the limit throws `LimitError` and lends nothing.",
+  "output_format": "One line per request. A lent request prints `lent H` (books now held). Type `1` catches your classes and prints the message, then `| extra E` or `| id X`. Type `2` catches `std::runtime_error`, then `std::exception`, and prints `runtime: ` or `other: ` and the message. After all requests: `worst: ` the message `| member M`, or `worst: none`.",
+  "constraints": "- `1 ≤ n ≤ 100`\n- `1 ≤ limit ≤ 1000`\n- `1 ≤ q ≤ 2000`\n- `-1000000 ≤ m ≤ 1000000`\n- `1 ≤ k ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "type",
+      "type": "int",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no LimitError was ever thrown the last line is `worst: none`.",
+    "ties": "Among copies with the same largest extra, the earliest is shown."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-what-not-overridden.cpp"
+      },
+      "expect": "WA",
+      "why": "NoMember stores its text but never overrides what(), so the default text of std::exception is printed."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-member-is-a-runtime-error.cpp"
+      },
+      "expect": "WA",
+      "why": "Derives NoMember from runtime_error, so the handler for runtime errors takes it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-shared-numbers.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the two numbers in static members, so every kept copy shows the numbers of the last error."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 3 4\n1 1 2\n1 1 4\n1 5 1\n1 2 4\n",
+          "expected": "lent 2\nmember 1 is over by 3 | extra 3\nno member 5 | id 5\nmember 2 is over by 1 | extra 1\nworst: member 1 is over by 3 | member 1\n",
+          "explanation": "Member 1 holds 2, so 4 more make 6, which is 3 over. There is no member 5. Member 2 is 1 over. The worst copy is the one with extra 3."
+        },
+        {
+          "input": "3 2 3\n2 1 5\n2 0 1\n2 1 2\n",
+          "expected": "runtime: member 1 is over by 3\nother: no member 0\nlent 2\nworst: member 1 is over by 3 | member 1\n",
+          "explanation": "LimitError is a runtime_error, NoMember is not. The refused request lent nothing, so member 1 can still take 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n1 1 1\n",
+          "note": "one book, lent"
+        },
+        {
+          "input": "1 1 1\n2 2 1\n",
+          "note": "one stranger, no limit error at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "100 1000 3\n1 100 1000000\n2 -1000000 1\n1 1000000 1000000\n",
+          "note": "the largest numbers"
+        },
+        {
+          "input": "1 1000 3\n1 1 1000\n2 1 1\n1 1 1\n",
+          "note": "exactly the limit, then one more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1 3\n1 2 3\n1 1 3\n1 3 3\n",
+          "note": "a tie keeps the first"
+        },
+        {
+          "input": "2 1 3\n1 1 2\n1 2 9\n1 1 3\n",
+          "note": "the larger one comes later"
+        },
+        {
+          "input": "2 5 4\n1 0 1\n2 3 1\n1 -7 1\n2 100 1\n",
+          "note": "only strangers, both styles"
+        },
+        {
+          "input": "3 2 4\n2 1 50\n1 2 3\n2 3 4\n1 2 5\n",
+          "note": "the worst comes first and smaller ones follow"
+        },
+        {
+          "input": "1 4 5\n1 1 3\n2 1 2\n1 1 1\n2 1 1\n1 1 9\n",
+          "note": "refused requests do not count"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 10 3\n1 1 4\n2 2 10\n1 1 6\n",
+          "note": "nothing goes wrong"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          5,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          1,
+          1,
+          8,
+          "tie"
+        ],
+        [
+          4,
+          4,
+          2,
+          10,
+          "tie"
+        ],
+        [
+          5,
+          3,
+          8,
+          10,
+          "lend"
+        ],
+        [
+          6,
+          2,
+          4,
+          8,
+          "own"
+        ],
+        [
+          7,
+          2,
+          4,
+          8,
+          "base"
+        ],
+        [
+          8,
+          3,
+          3,
+          8,
+          "strangers"
+        ],
+        [
+          9,
+          5,
+          5,
+          12,
+          "mix"
+        ],
+        [
+          10,
+          4,
+          6,
+          12,
+          "own"
+        ],
+        [
+          11,
+          4,
+          6,
+          12,
+          "base"
+        ],
+        [
+          12,
+          6,
+          2,
+          10,
+          "tie"
+        ],
+        [
+          13,
+          1,
+          9,
+          12,
+          "lend"
+        ],
+        [
+          14,
+          5,
+          7,
+          15,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          1000,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          100,
+          1000,
+          2000,
+          "lend"
+        ],
+        [
+          23,
+          100,
+          50,
+          2000,
+          "base"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100,
+          1,
+          2000,
+          "tie"
+        ],
+        [
+          32,
+          1,
+          1000,
+          2000,
+          "mix"
+        ],
+        [
+          33,
+          100,
+          10,
+          2000,
+          "strangers"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`std::runtime_error` already stores a message: give it to the base constructor.",
+    "`std::exception` stores none, so `NoMember` keeps its own `std::string` and overrides `what()`.",
+    "The signature must be exactly `const char* what() const noexcept override`; keep the text in a member so the pointer stays good."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Throw plain strings or ints and build the message at every place that catches them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Each class carries its own data and message; the base class decides which handlers can catch it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you write your own exception class?",
+    "back": "Derive from `std::runtime_error` and pass the message up, or from `std::exception` and override `what() const noexcept` with a stored string."
+  },
+  "related": [
+    "cpp-cricket-umpire-catch-order",
+    "cpp-hostel-blanket-counter"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Library ki apni shikayatein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n`, `limit` aur `q` hain. Agli `q` lines mein har ek mein `type m k` hai. Member `m` `k` books maangta hai. `1..n` se bahar `m` wali request par program `NoMember(m)` throw karta hai. Limit paar karne wali request `LimitError` throw karti hai aur koi book nahi deti.",
+      "output_format": "Har request ki ek line. Di gayi request `lent H` print karti hai (ab paas books). Type `1` tumhari classes catch karta hai aur message print karta hai, phir `| extra E` ya `| id X`. Type `2` `std::runtime_error`, phir `std::exception` catch karta hai, aur `runtime: ` ya `other: ` aur message print karta hai. Sab requests ke baad: `worst: ` message `| member M`, ya `worst: none`.",
+      "constraints": "- `1 ≤ n ≤ 100`\n- `1 ≤ limit ≤ 1000`\n- `1 ≤ q ≤ 2000`\n- `-1000000 ≤ m ≤ 1000000`\n- `1 ≤ k ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Jab koi LimitError throw hi nahi hua to aakhri line `worst: none` hai.",
+        "ties": "Sabse bade barabar extra wali copies mein sabse pehli dikhai jaati hai."
+      },
+      "hints": [
+        "`std::runtime_error` message pehle se rakhta hai: use base constructor ko do.",
+        "`std::exception` kuch nahi rakhta, isliye `NoMember` apni `std::string` rakhta hai aur `what()` override karta hai.",
+        "Signature theek `const char* what() const noexcept override` honi chahiye; text ek member mein rakho taaki pointer sahi rahe."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sirf strings ya ints throw karo aur har catch wali jagah par message banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har class apna data aur message saath rakhti hai; base class tay karti hai ki kaunse handlers use pakad sakte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Member 1 ke paas 2 hain, 4 aur se 6 hote hain, yaani 3 upar. Member 5 hai hi nahi. Member 2 sirf 1 upar hai. Sabse badi copy extra 3 wali hai."
+            },
+            {
+              "explanation": "LimitError ek runtime_error hai, NoMember nahi. Mana hui request ne kuch nahi diya, isliye member 1 abhi bhi 2 le sakta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Apni exception class kaise likhte ho?",
+        "back": "`std::runtime_error` se derive karke message upar do, ya `std::exception` se derive karke rakhi hui string ke saath `what() const noexcept` override karo."
+      }
+    }
+  }
+}

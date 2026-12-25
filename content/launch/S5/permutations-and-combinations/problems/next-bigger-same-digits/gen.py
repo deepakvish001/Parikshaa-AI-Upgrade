@@ -7,6 +7,9 @@
 #           so the answer is far above n (aimed at counting up)
 #   repeat  digits from a pool of 2 or 3 values, with zeros: equal digits next to the pivot
 #   mixed   a mix of all of these
+#   plateau the pivot digit and the next bigger digit both repeat in the tail (aimed at
+#           < instead of <= when looking for the pivot or the swap digit)
+#   high    18 digits, only the last few can move (aimed at reading n as a double)
 import random
 import sys
 
@@ -31,6 +34,13 @@ def one(m):
         if 0 not in pool:
             pool[0] = 0
         d = [rng.choice(pool) for _ in range(L)]
+    elif m == "plateau":
+        p = rng.randint(1, 7)
+        head = [rng.randint(1, 9) for _ in range(rng.randint(0, 3))]
+        tail = [p + 1] * rng.randint(2, 4) + [p] * rng.randint(2, 4) + [rng.randint(0, p - 1) for _ in range(3)]
+        d = (head + [p] + sorted(tail, reverse=True))[-L:]
+    elif m == "high":
+        d = [rng.randint(1, 9) for _ in range(14)] + rng.sample(range(10), 4)
     else:
         d = [rng.randint(0, 9) for _ in range(L)]
     if d[0] == 0:

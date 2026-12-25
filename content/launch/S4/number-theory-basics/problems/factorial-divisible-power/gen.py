@@ -10,6 +10,7 @@
 #   wrap     - n in 10^18 - 1000..10^18, m a prime in 999000..10^6: p^4 passes 2^63
 #   two      - n in 10^18 - 1000..10^18, m = 2 (the largest answers)
 #   mixed    - a mix of all the large modes
+#   heavybig - n in 10^17..10^18, m = 2^a * q with a >= q: the small prime 2 decides
 import random
 import sys
 
@@ -77,6 +78,10 @@ def one(md):
         return N - rng.randint(0, 1000), 2
     if md == "mixed":
         return one(rng.choice(["rand", "prime", "semi", "power", "wrap"]))
+    if md == "heavybig":
+        q2 = rng.choice([3, 5, 7, 11, 13])
+        a = rng.randint(q2, 30)
+        return rng.randint(N // 10, N), (2 ** a) * q2
     raise SystemExit("unknown mode " + md)
 
 

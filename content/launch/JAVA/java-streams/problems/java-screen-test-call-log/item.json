@@ -1,0 +1,513 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-screen-test-call-log",
+  "version": 1,
+  "title": "The screen test log",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "streams",
+      "lambdas"
+    ],
+    "patterns": [
+      "lazy-evaluation",
+      "short-circuit"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of watching the order in which a lazy stream pipeline handles its elements.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Lambdas and streams",
+      "position": 110
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. The second line holds the `n` scores in queue order. Each of the next `q` lines holds `kind`, `low` and `k`.",
+  "output_format": "For every audition two lines: the log entries joined by `, `, then `picked:` followed by each picked score after a space.",
+  "constraints": "- `1 ≤ n ≤ 150`\n- `1 ≤ q ≤ 40`\n- `0 ≤ score, low ≤ 100`\n- `1 ≤ k ≤ 150`\n- `kind` is `1` or `2`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 150
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "kind",
+      "type": "int",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "name": "low",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 150
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If nobody is picked, the second line is just `picked:`. The log always has at least one `see`."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-look_at_everyone.java"
+      },
+      "expect": "WA",
+      "why": "Collects every passing score first and then cuts the list, so actors after the k-th are still looked at and called."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-limit_before_filter.java"
+      },
+      "expect": "WA",
+      "why": "Limits the queue before filtering, so only the first k actors are looked at."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-sort_before_looking.java"
+      },
+      "expect": "WA",
+      "why": "Sorts first and watches afterwards, so kind 2 writes see and call mixed, in sorted order."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 2\n40 75 30 90 80\n1 70 2\n2 70 2\n",
+          "expected": "see 40, see 75, call 75, see 30, see 90, call 90\npicked: 75 90\nsee 40, see 75, see 30, see 90, see 80, call 75, call 80\npicked: 75 80\n",
+          "explanation": "Kind 1 stops at 90, so 80 is never seen. Kind 2 sees all five first, then calls the smallest two that reach 70."
+        },
+        {
+          "input": "3 1\n10 20 30\n1 50 1\n",
+          "expected": "see 10, see 20, see 30\npicked:\n",
+          "explanation": "Nobody reaches 50, so the whole queue is looked at and nobody is called."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5\n1 5 1\n",
+          "note": "one actor, called"
+        },
+        {
+          "input": "1 1\n0\n2 1 1\n",
+          "note": "one actor, not called, sorted kind"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n100 100 100 100\n1 100 1\n2 100 1\n",
+          "note": "first actor is enough"
+        },
+        {
+          "input": "3 2\n1 2 3\n1 0 150\n2 0 150\n",
+          "note": "k larger than the queue"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1\n1 2 3 9\n1 9 1\n",
+          "note": "only the last qualifies"
+        },
+        {
+          "input": "5 1\n9 7 5 3 1\n2 4 2\n",
+          "note": "decreasing queue, sorted kind"
+        },
+        {
+          "input": "5 2\n7 7 7 7 7\n1 7 3\n2 7 3\n",
+          "note": "equal scores repeat"
+        },
+        {
+          "input": "3 2\n8 1 9\n1 5 1\n1 5 1\n",
+          "note": "same question twice"
+        },
+        {
+          "input": "4 2\n6 2 8 2\n1 5 4\n2 5 4\n",
+          "note": "fewer pass than k"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n0 0\n1 1 1\n2 100 2\n",
+          "note": "nobody is ever picked"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          4,
+          5,
+          3,
+          "equal"
+        ],
+        [
+          5,
+          6,
+          3,
+          "up"
+        ],
+        [
+          6,
+          6,
+          3,
+          "down"
+        ],
+        [
+          7,
+          7,
+          4,
+          "two"
+        ],
+        [
+          8,
+          4,
+          3,
+          "none"
+        ],
+        [
+          9,
+          6,
+          4,
+          "one"
+        ],
+        [
+          10,
+          5,
+          3,
+          "all"
+        ],
+        [
+          11,
+          1,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          8,
+          5,
+          "mix"
+        ],
+        [
+          13,
+          8,
+          5,
+          "down"
+        ],
+        [
+          14,
+          8,
+          5,
+          "up"
+        ],
+        [
+          15,
+          2,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          7,
+          5,
+          "one"
+        ],
+        [
+          17,
+          9,
+          4,
+          "two"
+        ],
+        [
+          18,
+          10,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          40,
+          "mix"
+        ],
+        [
+          22,
+          150,
+          40,
+          "up"
+        ],
+        [
+          23,
+          150,
+          40,
+          "down"
+        ],
+        [
+          24,
+          140,
+          40,
+          "two"
+        ],
+        [
+          25,
+          150,
+          40,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          150,
+          40,
+          "one"
+        ],
+        [
+          32,
+          150,
+          40,
+          "none"
+        ],
+        [
+          33,
+          150,
+          40,
+          "all"
+        ],
+        [
+          34,
+          150,
+          40,
+          "equal"
+        ],
+        [
+          35,
+          149,
+          39,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A stream does its work one element at a time, and only when the last step asks for it.",
+    "A step that only watches an element can write the log line. One step keeps the passing scores and one step stops the flow.",
+    "Use `peek`, `filter`, `peek`, `limit` in that order; for kind 2 one sorting step goes after the first `peek` and before `filter`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n log n)",
+      "space": "O(q * n)",
+      "summary": "Walk the queue with a loop, write the log by hand and break when k actors are called."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n log n)",
+      "space": "O(q * n)",
+      "summary": "One lazy pipeline: peek, an optional sorted, filter, peek, limit, collect."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In what order do the steps of a stream run?",
+    "back": "One element goes through all the steps before the next one starts; `limit` can stop the source early, while `sorted` must take in everything before it passes anything on."
+  },
+  "related": [
+    "java-local-train-late-board",
+    "java-goods-yard-crowd-limit"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Screen test ka log",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Doosri line mein `n` scores line ke order mein hain. Agli `q` lines mein har ek par `kind`, `low` aur `k` hain.",
+      "output_format": "Har audition ke liye do lines: log ki entries `, ` se judi hui, phir `picked:` aur uske baad har chuna hua score ek space ke saath.",
+      "constraints": "- `1 ≤ n ≤ 150`\n- `1 ≤ q ≤ 40`\n- `0 ≤ score, low ≤ 100`\n- `1 ≤ k ≤ 150`\n- `kind` is `1` or `2`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi nahi chuna gaya to doosri line bas `picked:` hai. Log mein kam se kam ek `see` hamesha hota hai."
+      },
+      "hints": [
+        "Stream apna kaam ek ek element par karta hai, aur tabhi jab aakhri step maange.",
+        "Jo step element ko sirf dekhta hai wo log line likh sakta hai. Ek step pass hone wale scores rakhta hai aur ek step flow rokta hai.",
+        "`peek`, `filter`, `peek`, `limit` isi order mein lagao; kind 2 mein sorting ka step pehle `peek` ke baad aur `filter` se pehle aata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Loop se line par chalo, log haath se likho aur k actors call hote hi break karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek lazy pipeline: peek, zarurat par sorted, filter, peek, limit, collect."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Kind 1 90 par ruk jaata hai, isliye 80 dekha hi nahi jaata. Kind 2 pehle paanchon dekhta hai, phir 70 tak pahunchne wale do sabse chhote call karta hai."
+            },
+            {
+              "explanation": "Koi 50 tak nahi pahunchta, isliye poori line dekhi jaati hai aur koi call nahi hota."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Stream ke steps kis order mein chalte hain?",
+        "back": "Ek element saare steps se guzarta hai, tab agla shuru hota hai; `limit` source ko jaldi rok sakta hai, jabki `sorted` kuch aage bhejne se pehle sab kuch le leta hai."
+      }
+    }
+  }
+}

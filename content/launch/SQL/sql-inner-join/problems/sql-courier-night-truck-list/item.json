@@ -1,0 +1,184 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-courier-night-truck-list",
+  "version": 1,
+  "title": "Night truck list: which parcels cross a city line?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "joins"
+    ],
+    "patterns": [
+      "join-same-table-twice"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own delivery company story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Joins",
+      "position": 6
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A delivery company sends big parcels between cities by night truck. The dispatcher wants the list for tonight.\n\n**Tables**\n\n`hubs`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `hub_id` | INTEGER, primary key | |\n| `hub_name` | TEXT, not null | Two hubs may have the same name |\n| `city` | TEXT, not null | One city may have many hubs |\n\n`parcels`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `parcel_id` | INTEGER, primary key | |\n| `from_hub` | INTEGER, not null | `hub_id` where it was booked |\n| `to_hub` | INTEGER | `hub_id` it must reach; **NULL until a destination is assigned** |\n| `weight_g` | INTEGER, not null | Weight in grams |\n\n**Task:** list every parcel that goes from one city to a **different city** and weighs **1000 grams or more**. Return `parcel_id`, `from_name` (name of the booking hub) and `to_name` (name of the destination hub). A parcel with NULL `to_hub` is not listed. Sort by `parcel_id` ascending. If nothing qualifies, return no rows.",
+  "schema_sql": "CREATE TABLE hubs (\n  hub_id INTEGER PRIMARY KEY,\n  hub_name TEXT NOT NULL,\n  city TEXT NOT NULL\n);\nCREATE TABLE parcels (\n  parcel_id INTEGER PRIMARY KEY,\n  from_hub INTEGER NOT NULL REFERENCES hubs(hub_id),\n  to_hub INTEGER REFERENCES hubs(hub_id),\n  weight_g INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO hubs VALUES (1, 'Kothrud', 'Pune'), (2, 'Hadapsar', 'Pune'), (3, 'Sitabuldi', 'Nagpur');\nINSERT INTO parcels VALUES (1, 1, 3, 2500), (2, 1, 2, 800), (3, 3, 2, 400), (4, 3, 1, 1800);",
+      "expected": "1\tKothrud\tSitabuldi\n4\tSitabuldi\tKothrud\n",
+      "explanation": "Parcels 1 and 4 cross between Pune and Nagpur and are heavy enough. Parcel 2 stays inside Pune and weighs only 800 g, and parcel 3 weighs only 400 g."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unassigned",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO hubs VALUES (1, 'Vijay Nagar', 'Indore'), (2, 'Adajan', 'Surat');\nINSERT INTO parcels VALUES (1, 1, NULL, 3000), (2, 2, 1, 1500), (3, 2, NULL, 1200);"
+    },
+    {
+      "id": "same-weight",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO hubs VALUES (1, 'Aluva', 'Kochi'), (2, 'Athwa', 'Surat');\nINSERT INTO parcels VALUES (9, 1, 2, 1000), (4, 2, 1, 1000), (6, 1, 2, 999), (2, 1, 2, 1000);"
+    },
+    {
+      "id": "same-hub-names",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO hubs VALUES (1, 'Central', 'Pune'), (2, 'Central', 'Nagpur'), (3, 'Depot', 'Pune'), (4, 'Depot', 'Pune');\nINSERT INTO parcels VALUES (1, 1, 2, 2000), (2, 1, 2, 2000), (3, 3, 4, 2000), (4, 1, 3, 2000), (5, 2, 1, 2000);"
+    },
+    {
+      "id": "one-city",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO hubs VALUES (1, 'Wakad', 'Pune'), (2, 'Baner', 'Pune');\nINSERT INTO parcels VALUES (1, 1, 2, 5000), (2, 2, 1, 5000), (3, 1, 1, 5000);"
+    },
+    {
+      "id": "limit-and-unused",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO hubs VALUES (1, 'Manewada', 'Nagpur'), (2, 'Rajwada', 'Indore'), (3, 'Unused', 'Surat');\nINSERT INTO parcels VALUES (1, 1, 2, 1000), (2, 2, 1, 1001), (3, 1, 2, 0), (4, 1, 1, 1000);"
+    },
+    {
+      "id": "big-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "6 600"
+      }
+    },
+    {
+      "id": "big-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "61 3000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-subquery-names.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-hub-ids.sql"
+      },
+      "why": "Two different hubs can be in the same city, so comparing hub ids lists parcels that never leave the city."
+    },
+    {
+      "src": {
+        "$file": "wrong-over-1000.sql"
+      },
+      "why": "A parcel of exactly 1000 grams qualifies, and > drops it."
+    },
+    {
+      "src": {
+        "$file": "wrong-left-join-coalesce.sql"
+      },
+      "why": "The LEFT JOIN with COALESCE treats a missing destination as a different city, so unassigned parcels are listed."
+    }
+  ],
+  "starter": "-- parcel_id, from_name, to_name; sorted by parcel_id.\nSELECT parcel_id, '' AS from_name, '' AS to_name\nFROM parcels;",
+  "hints": [
+    "One parcel needs two hub rows: the one it starts from and the one it goes to.",
+    "Join `hubs` twice with two aliases, one on `from_hub` and one on `to_hub`.",
+    "Keep rows where the two `city` values differ and `weight_g >= 1000`, then `ORDER BY parcel_id`."
+  ],
+  "approaches": [
+    {
+      "name": "Join hubs twice",
+      "summary": "Join the hub table once as the origin and once as the destination, then compare the two cities."
+    },
+    {
+      "name": "Scalar subqueries",
+      "summary": "Look up each hub's name and city with a small subquery per parcel."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Night truck list: kaunse parcel city ke bahar ja rahe hain?",
+      "stem": "Ek delivery company bade parcels ko raat ke truck se ek city se doosri city bhejti hai. Dispatcher ko aaj raat ki list chahiye.\n\n**Tables**\n\n`hubs`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `hub_id` | INTEGER, primary key | |\n| `hub_name` | TEXT, not null | Do hubs ka naam same ho sakta hai |\n| `city` | TEXT, not null | Ek city mein kai hubs ho sakte hain |\n\n`parcels`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `parcel_id` | INTEGER, primary key | |\n| `from_hub` | INTEGER, not null | Woh `hub_id` jahan parcel book hua |\n| `to_hub` | INTEGER | Woh `hub_id` jahan pahunchana hai; **destination assign hone tak NULL** |\n| `weight_g` | INTEGER, not null | Weight grams mein |\n\n**Task:** har woh parcel list karo jo ek city se **doosri city** jaata hai aur jiska weight **1000 grams ya usse zyada** hai. `parcel_id`, `from_name` (booking hub ka naam) aur `to_name` (destination hub ka naam) return karo. Jiska `to_hub` NULL hai woh parcel list nahi hota. `parcel_id` ascending mein sort karo. Kuch qualify na kare to koi row mat do.",
+      "hints": [
+        "Ek parcel ko do hub rows chahiye: jahan se chalta hai aur jahan jaata hai.",
+        "`hubs` ko do aliases se do baar join karo, ek `from_hub` par aur ek `to_hub` par.",
+        "Woh rows rakho jahan dono `city` values alag hon aur `weight_g >= 1000`, phir `ORDER BY parcel_id`."
+      ],
+      "approaches": [
+        {
+          "name": "Join hubs twice",
+          "summary": "Hub table ko ek baar origin aur ek baar destination ke roop mein join karo, phir dono cities compare karo."
+        },
+        {
+          "name": "Scalar subqueries",
+          "summary": "Har parcel ke liye chhoti subquery se hub ka naam aur city nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

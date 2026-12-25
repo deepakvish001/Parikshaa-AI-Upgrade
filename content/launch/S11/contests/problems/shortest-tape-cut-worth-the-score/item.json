@@ -1,0 +1,797 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "shortest-tape-cut-worth-the-score",
+  "version": 1,
+  "title": "The shortest cut of the tape",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2350,
+  "tags": {
+    "topics": [
+      "strings",
+      "two-pointers"
+    ],
+    "patterns": [
+      "aho-corasick",
+      "fail-tree-ancestor",
+      "sliding-window"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a mission archive cutting a clip out of a telemetry tape, with our own numbers and tests; matching many words at once is a classic idea, here inside a moving window.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `m` and `K`. Each of the next `m` lines has a word `w[i]` and an integer `v[i]`. The last line has the string `tape`.",
+  "output_format": "Print the length of the cut and its start. If no cut is worth at least `K`, print `-1`.",
+  "constraints": "- `1 ≤ m ≤ 100000`, the total length of all words is at most `100000`\n- `1 ≤ length of tape ≤ 100000`\n- `1 ≤ v[i] ≤ 10^6`, `1 ≤ K ≤ 10^15`\n- words and tape have only lowercase letters; all words are different",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "K",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000000
+    },
+    {
+      "name": "w",
+      "type": "string",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "tape",
+      "type": "string",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If even the whole tape is worth less than K, print -1.",
+    "ties": "Among the shortest cuts, print the one with the smallest start."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-removes-whole-matches.py"
+      },
+      "expect": "WA",
+      "why": "When the left letter goes away, it subtracts words that stick out past the right end of the window too."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-the-exact-node.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes only the word that ends at the current node and forgets the shorter words along the fail links."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-later-cut-wins-ties.cpp"
+      },
+      "expect": "WA",
+      "why": "Replaces the answer on an equal length, so it reports the last shortest cut."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-climbs-one-link-at-a-time.cpp"
+      },
+      "expect": "TLE",
+      "why": "Walks the fail chain one link at a time to fit the window, which is quadratic when a very long word is in the list."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 9\nab 4\nb 1\nca 3\nxabcabx\n",
+          "expected": "4 3\n",
+          "explanation": "The cut `bcab` (start 3) holds `b` twice (2), `ca` once (3) and `ab` once (4), so it is worth 9. No cut of 3 letters reaches 9: `cab` is worth 3 + 4 + 1 = 8."
+        },
+        {
+          "input": "2 5\naa 2\nb 1\naaab\n",
+          "expected": "4 1\n",
+          "explanation": "The whole tape holds `aa` twice and `b` once, which is worth 5. Every shorter cut is worth less."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\na 1\na\n",
+          "note": "one letter, found"
+        },
+        {
+          "input": "1 1\na 1\nb\n",
+          "note": "one letter, not found"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1000000000000000\na 1000000\naaaa\n",
+          "note": "the biggest K that cannot be reached"
+        },
+        {
+          "input": "1 1\naaaaa 9\naaaa\n",
+          "note": "word longer than the tape"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\nabcd 5\nb 1\nd 3\nabcdx\n",
+          "note": "the word sticking out must not be removed"
+        },
+        {
+          "input": "4 10\na 1\naa 2\naaa 3\naaaa 4\nbaaaab\n",
+          "note": "nested words"
+        },
+        {
+          "input": "1 2\nab 2\nxxabxxabxx\n",
+          "note": "ties go to the earliest"
+        },
+        {
+          "input": "3 6\nshe 1\nhe 2\ne 3\nushers\n",
+          "note": "suffix words inside a longer word"
+        },
+        {
+          "input": "1 3\naba 1\nabababab\n",
+          "note": "overlapping places"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\nx 1\nxaaaaaaaax\n",
+          "note": "whole tape needed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "small",
+          3
+        ],
+        [
+          2,
+          10,
+          "small",
+          4
+        ],
+        [
+          3,
+          12,
+          "small",
+          6
+        ],
+        [
+          4,
+          14,
+          "unit",
+          4
+        ],
+        [
+          5,
+          16,
+          "unit",
+          6
+        ],
+        [
+          6,
+          20,
+          "long",
+          4
+        ],
+        [
+          7,
+          24,
+          "long",
+          5
+        ],
+        [
+          8,
+          30,
+          "long",
+          8
+        ],
+        [
+          9,
+          9,
+          "nested",
+          4
+        ],
+        [
+          10,
+          15,
+          "nested",
+          9
+        ],
+        [
+          11,
+          12,
+          "chars",
+          4
+        ],
+        [
+          12,
+          18,
+          "chars",
+          3
+        ],
+        [
+          13,
+          10,
+          "none",
+          3
+        ],
+        [
+          14,
+          12,
+          "whole",
+          3
+        ],
+        [
+          15,
+          25,
+          "small",
+          10
+        ],
+        [
+          16,
+          30,
+          "small",
+          12
+        ],
+        [
+          17,
+          40,
+          "unit",
+          8
+        ],
+        [
+          18,
+          40,
+          "long",
+          10
+        ],
+        [
+          19,
+          22,
+          "nested",
+          22
+        ],
+        [
+          20,
+          35,
+          "chars",
+          4
+        ],
+        [
+          21,
+          7,
+          "small",
+          8
+        ],
+        [
+          22,
+          6,
+          "unit",
+          3
+        ],
+        [
+          23,
+          50,
+          "small",
+          15
+        ],
+        [
+          24,
+          60,
+          "long",
+          12
+        ],
+        [
+          25,
+          17,
+          "whole",
+          5
+        ],
+        [
+          26,
+          28,
+          "none",
+          6
+        ],
+        [
+          27,
+          33,
+          "small",
+          5
+        ],
+        [
+          28,
+          45,
+          "chars",
+          2
+        ],
+        [
+          29,
+          55,
+          "nested",
+          6
+        ],
+        [
+          30,
+          13,
+          "long",
+          3
+        ],
+        [
+          31,
+          19,
+          "small",
+          7
+        ],
+        [
+          32,
+          21,
+          "unit",
+          10
+        ],
+        [
+          33,
+          11,
+          "nested",
+          11
+        ],
+        [
+          34,
+          38,
+          "small",
+          2
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          "random",
+          2
+        ],
+        [
+          102,
+          100000,
+          "random",
+          3
+        ],
+        [
+          103,
+          100000,
+          "random",
+          8
+        ],
+        [
+          104,
+          99999,
+          "random",
+          2
+        ],
+        [
+          105,
+          100000,
+          "random",
+          4
+        ],
+        [
+          106,
+          90000,
+          "random",
+          1
+        ],
+        [
+          107,
+          100000,
+          "random",
+          5
+        ],
+        [
+          108,
+          80000,
+          "random",
+          2
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          "giant",
+          100
+        ],
+        [
+          202,
+          100000,
+          "giant",
+          30000
+        ],
+        [
+          203,
+          100000,
+          "giant",
+          1000000000000000
+        ],
+        [
+          204,
+          100000,
+          "zigzag",
+          200
+        ],
+        [
+          205,
+          100000,
+          "zigzag",
+          60000
+        ],
+        [
+          206,
+          100000,
+          "chain",
+          1
+        ],
+        [
+          207,
+          100000,
+          "chain",
+          3000
+        ],
+        [
+          208,
+          100000,
+          "comb",
+          2000000
+        ],
+        [
+          209,
+          100000,
+          "mixed",
+          3000
+        ],
+        [
+          210,
+          100000,
+          "mixed",
+          900000000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A longer cut is never worth less. So move the right end forward and pull the left end as far as possible.",
+    "When the right end grows, the new places all end at the new letter. When the left end moves, the lost places all start at the old letter. One automaton reads forward; what reads the other side?",
+    "Keep the longest suffix of the window that is a prefix of a word. For the left end, build a second automaton on reversed words and read the tape backwards; climb its fail tree until the node is no deeper than the window, using binary lifting."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n² · m · len)",
+      "space": "O(1)",
+      "summary": "For each start, extend the end letter by letter and add the values of the words that end exactly there."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + total) · log total)",
+      "space": "O(total · log total)",
+      "summary": "Two pointers with two Aho-Corasick automata. The forward one gives the value gained at the right end; the reversed one, with a binary-lifted fail tree, gives the value lost at the left end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "shortest-tape-cut-worth-the-sc-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The right end moves forward and the left end is pulled in while the cut stays worth enough.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "tape",
+          "right",
+          "left",
+          "worth",
+          "need"
+        ],
+        "steps": {
+          "add": {
+            "caption": "Letter {right+1} joins the cut and the words ending there add their value. Worth is {worth}.",
+            "focus": {
+              "layer": "tape",
+              "at": "right"
+            }
+          },
+          "cut": {
+            "caption": "The cut is still worth enough without letter {left+1}, so it is dropped. Worth is {worth}.",
+            "focus": {
+              "layer": "tape",
+              "at": "left"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the length and the start."
+        },
+        "view": [
+          {
+            "id": "tape",
+            "layer": "array",
+            "label": "tape",
+            "value": "tape"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "right",
+              "left",
+              "worth"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Shortest window whose total value of word occurrences is at least K, many words.",
+    "back": "Two pointers. Right end: forward Aho-Corasick state of the window. Left end: longest prefix of the window that is a word suffix (reversed automaton), lifted until its depth fits."
+  },
+  "related": [
+    "bus-crews-driver-two-conductors",
+    "village-name-one-smudged-letter",
+    "office-title-longest-rank-ladder",
+    "family-branches-own-coins-cover-gap"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tape ka sabse chhota tukda",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `m` aur `K` hain. Agli `m` lines me se har ek me ek word `w[i]` aur ek integer `v[i]` hai. Aakhri line me string `tape` hai.",
+      "output_format": "Cut ki length aur start print karo. Agar koi cut kam se kam `K` worth ka nahi hai, to `-1` print karo.",
+      "constraints": "- `1 ≤ m ≤ 100000`, saare words ki total length zyada se zyada `100000` hai\n- `1 ≤ length of tape ≤ 100000`\n- `1 ≤ v[i] ≤ 10^6`, `1 ≤ K ≤ 10^15`\n- words aur tape me sirf lowercase letters hain; saare words alag hain",
+      "statement_rules": {
+        "output_when_empty": "Agar poori tape ki worth bhi K se kam hai, to -1 print karo.",
+        "ties": "Sabse chhote cuts me se sabse chhote start wala print karo."
+      },
+      "hints": [
+        "Lamba cut kabhi kam worth ka nahi hota. To right end aage badhao aur left end jitna ho sake aage kheencho.",
+        "Right end badhne par saari nayi jagahein naye letter par khatam hoti hain. Left end hatne par saari khoyi jagahein purane letter par shuru hoti hain. Ek automaton aage padhta hai; doosri taraf kaun padhega?",
+        "Window ka sabse lamba suffix rakho jo kisi word ka prefix ho. Left end ke liye reversed words par doosra automaton banao aur tape ulti padho; uske fail tree me binary lifting se tab tak chadho jab tak node window se gehra na rahe."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har start se end ko letter-letter badhao aur wahin khatam hone wale words ki values jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do Aho-Corasick automata ke saath two pointers. Forward wala right end par mili value deta hai; reversed wala, binary lifting wale fail tree ke saath, left end par khoyi value deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Cut `bcab` (start 3) me `b` do baar (2), `ca` ek baar (3) aur `ab` ek baar (4) hai, to worth 9. 3 letters ka koi cut 9 tak nahi pahunchta: `cab` ki worth 3 + 4 + 1 = 8 hai."
+            },
+            {
+              "explanation": "Poori tape me `aa` do baar aur `b` ek baar hai, worth 5. Har chhota cut kam worth ka hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "shortest-tape-cut-worth-the-sc-run",
+          "alt": "Pehla sample. Right end aage badhta hai aur jab tak worth kaafi rahe left end andar aata hai.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "Letter {right+1} cut me judta hai aur wahan khatam hone wale words ki value judti hai. Worth {worth} hai."
+              },
+              "cut": {
+                "caption": "Letter {left+1} ke bina bhi worth kaafi hai, to use hata diya. Worth {worth} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: length aur start."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Aisi sabse chhoti window jisme words ki total value kam se kam K ho, bahut words.",
+        "back": "Two pointers. Right end: window ka forward Aho-Corasick state. Left end: window ka sabse lamba prefix jo word suffix ho (reversed automaton), depth fit hone tak lift karo."
+      }
+    }
+  }
+}

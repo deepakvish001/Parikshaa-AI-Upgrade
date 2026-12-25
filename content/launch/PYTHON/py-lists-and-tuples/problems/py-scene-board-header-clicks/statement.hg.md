@@ -1,0 +1,3 @@
+Film set par ek scene board hai, scenes ki table. Har scene tuple `(number, place, cast, minutes)` hai. Jab director column header tap karta hai, poora board us column se sort hota hai, **up** (chhota pehle) ya **down** (bada pehle). Jo scenes us column mein barabar hain wo **tap se theek pehle wala order rakhte hain**, dono directions mein.
+
+**Function `click_sort(scenes, clicks)` likho.** `scenes` shuru ka board hai aur `clicks` pairs `(column, direction)` ki list hai, tap ke order mein. Final order mein scene numbers ki list return karo. Column `place`, `cast` ya `minutes` hai, direction `up` ya `down`.

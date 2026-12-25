@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-locker-code-cycle-candidate-keys",
+  "version": 1,
+  "title": "Keys when three codes form a cycle",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-dbms",
+  "topic": "keys",
+  "tags": {
+    "topics": [
+      "keys"
+    ],
+    "patterns": [
+      "candidate-key-count",
+      "functional-dependencies"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A gym table `R(A, B, C, D)` has the dependencies `A → B`, `B → C` and `C → A`. How many candidate keys does `R` have?",
+  "options": [
+    "3",
+    "1",
+    "4",
+    "6"
+  ],
+  "correct": 0,
+  "explanation": "1. `D` appears on no right side, so every candidate key must contain `D`.\n2. The closure of `D` alone is just `D`, so `D` is not a key.\n3. `A`, `B` and `C` determine one another in a cycle. So `AD`, `BD` and `CD` each give the closure `ABCD`.\n4. Any larger set containing `D` includes one of these three, so it is not minimal.\n\nThere are 3 candidate keys. \"1\" misses that the cycle lets `B` or `C` replace `A`. \"4\" treats each attribute as giving a key, but `D` alone fails. \"6\" counts sets such as `ABD`, which are superkeys but not minimal.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "stopped after finding AD"
+    },
+    {
+      "option": 2,
+      "mistake": "counted D alone or every attribute as a key"
+    },
+    {
+      "option": 3,
+      "mistake": "counted the three-attribute superkeys and more as keys"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nfrom itertools import combinations\ndef subsets(a):\n    return [frozenset(c) for n in range(len(a)+1) for c in combinations(a,n)]\ndef closure(x,fds):\n    c=set(x)\n    while True:\n        add={a for l,r in fds if set(l)<=c for a in r}-c\n        if not add: return c\n        c|=add\ndef superkeys(attrs,fds):\n    return [s for s in subsets(attrs) if closure(s,fds)==set(attrs)]\ndef candidates(attrs,fds):\n    sk=superkeys(attrs,fds)\n    return [k for k in sk if not any(o<k for o in sk)]\n\nprint(json.dumps({\"answer\":str(len(candidates(\"ABCD\",[(\"A\",\"B\"),(\"B\",\"C\"),(\"C\",\"A\")])))}))\n",
+  "revision_card": {
+    "front": "Attribute on no right side?",
+    "back": "It is in every candidate key."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Teen codes ke cycle me keys",
+      "stem": "Gym ki table `R(A, B, C, D)` me dependencies `A → B`, `B → C` aur `C → A` hain. `R` ki kitni candidate keys hain?",
+      "options": [
+        "3",
+        "1",
+        "4",
+        "6"
+      ],
+      "explanation": "1. `D` kisi right side par nahi hai, isliye har candidate key me `D` hona chahiye.\n2. Akele `D` ka closure sirf `D` hai, to `D` key nahi.\n3. `A`, `B` aur `C` cycle me ek doosre ko determine karte hain. Isliye `AD`, `BD` aur `CD` teeno ka closure `ABCD` hai.\n4. `D` wala koi bhi bada set in teen me se ek ko samet leta hai, to minimal nahi.\n\nCandidate keys 3 hain. \"1\" yeh chhod deta hai ki cycle ki wajah se `A` ki jagah `B` ya `C` aa sakta hai. \"4\" har attribute se ek key maanta hai, par akela `D` fail hai. \"6\" `ABD` jaise sets ginta hai, jo superkey hain par minimal nahi.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "AD milte hi ruk gaye"
+        },
+        {
+          "option": 2,
+          "mistake": "har attribute ko ek key gin liya"
+        },
+        {
+          "option": 3,
+          "mistake": "non-minimal superkeys ko bhi key gin liya"
+        }
+      ],
+      "revision_card": {
+        "front": "Attribute kisi right side par nahi?",
+        "back": "Woh har candidate key me hoga."
+      }
+    }
+  }
+}

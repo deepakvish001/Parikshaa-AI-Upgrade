@@ -2,7 +2,9 @@
 # Every coach is on the train: the order is a random permutation, linked with nxt from the head.
 # Modes: random (half are mirrors), pal (always a mirror), near (a mirror with one coach changed),
 #        midpair (even length, a mirror except that the two middle coaches differ),
-#        odd / even (mirrors of odd / even length only). Codes are in 1..vmax.
+#        odd / even (mirrors of odd / even length only),
+#        swap (a mirror with two different codes of the first half exchanged, so sums and counts of the two
+#        halves still agree). Codes are in 1..vmax.
 import random
 import sys
 
@@ -27,6 +29,15 @@ def codes_for(n):
         if n >= 2:
             i = rng.randrange(n)
             c[i] = c[i] % vmax + 1 if vmax > 1 else c[i] + 1
+        return c
+    if mode == "swap":
+        c = mirror(n)
+        if n >= 4:
+            i = rng.randrange(n // 2)
+            others = [j for j in range(n // 2) if c[j] != c[i]]
+            if others:
+                j = rng.choice(others)
+                c[i], c[j] = c[j], c[i]
         return c
     if mode == "midpair":
         c = mirror(n)

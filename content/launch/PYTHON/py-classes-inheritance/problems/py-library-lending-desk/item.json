@@ -1,0 +1,640 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-library-lending-desk",
+  "version": 1,
+  "title": "The library lending desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "classes"
+    ],
+    "patterns": [
+      "abstract-base-class",
+      "enum",
+      "dataclass",
+      "classmethod"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic lending system design asked in interviews, with our own limits and fees.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Classes",
+      "position": 111
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds the number of items `n`, of members `m` and of commands `q`. The next `n` lines hold a kind and a price. Then `q` commands follow: `lend day i m`, `back day i`, `pay m a`, `lose i`, `find i`, `item i` or `member m`. The days never go down.",
+  "output_format": "First the program checks that `Item` cannot be made on its own and prints `abstract ok`. Then it prints the text returned by each command.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ m ≤ 500`\n- `1 ≤ q ≤ 3000`\n- `1 ≤ price ≤ 1000`\n- `1 ≤ day ≤ 100000`\n- `1 ≤ a ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "day",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one command.",
+    "ties": "When several refusals fit a lend, the first one in the order given is returned."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shared-loans-list.py"
+      },
+      "expect": "WA",
+      "why": "The list of loans is a class attribute, so all members share one list."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-film-fee-without-cap.py"
+      },
+      "expect": "WA",
+      "why": "The limit of 60 on a film's late fee is forgotten."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-due-day-counted-late.py"
+      },
+      "expect": "WA",
+      "why": "A return on the due day is already charged as one day late."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fifty-still-allowed.py"
+      },
+      "expect": "WA",
+      "why": "A member who owes exactly 50 is still given an item."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lost-stays-in-loans.py"
+      },
+      "expect": "WA",
+      "why": "A lost item stays among the member's items and keeps counting towards the limit."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 2 6\nbook 100\nfilm 300\nlend 1 2 1\nlend 2 2 2\nitem 2\nback 9 2\nmember 1\nmember 2\n",
+          "expected": "abstract ok\ndue 6\nnot on shelf\nOUT 1 6\nfee 30\nholds - owes 30\nholds - owes 0\n",
+          "explanation": "A film lent on day 1 is due on day 6. Back on day 9 is 3 days late, so the fee is 30."
+        },
+        {
+          "input": "2 1 7\nmagazine 50\nbook 20\nlend 1 1 1\nlose 1\nlend 1 2 1\nfind 1\nitem 1\npay 1 80\nlend 2 2 1\n",
+          "expected": "abstract ok\ndue 9\nowes 50\nfine due\nfound\nIN\nowes 0\ndue 14\n",
+          "explanation": "Losing the magazine adds its price, 50, and a member who owes 50 gets nothing. Finding it pays nothing back. Paying 80 clears only the 50 owed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\nbook 1\nitem 1\n",
+          "note": "one item, one question"
+        },
+        {
+          "input": "1 1 1\nfilm 5\nmember 1\n",
+          "note": "member with nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1 8\nbook 10\nfilm 10\nmagazine 10\nlend 1 1 1\nlend 1 2 1\nlend 1 3 1\nback 6 2\nback 9 3\nback 13 1\nlend 13 2 1\nback 19 2\n",
+          "note": "back on the due day and one day after, each kind"
+        },
+        {
+          "input": "1 1 6\nfilm 10\nlend 1 1 1\nback 12 1\nlend 12 1 1\nback 100000 1\nmember 1\nlend 100000 1 1\n",
+          "note": "film fee reaches its cap and stays"
+        },
+        {
+          "input": "3 1 8\nbook 49\nbook 1\nbook 5\nlend 1 1 1\nlose 1\nlend 1 2 1\nlose 2\nmember 1\nlend 1 3 1\npay 1 1\nlend 1 3 1\n",
+          "note": "fine just below 50, then exactly 50"
+        },
+        {
+          "input": "5 2 9\nbook 90\nbook 90\nbook 90\nbook 90\nbook 90\nlend 1 1 1\nlend 1 2 1\nlend 1 3 1\nlend 1 4 1\nback 200 1\nlend 200 4 1\nlend 200 1 1\nmember 1\nitem 4\n",
+          "note": "limit of three, and limit before fine"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 8\nbook 3\nfilm 3\nback 1 1\nlose 1\nfind 1\nlend 1 1 1\nfind 1\nlend 1 1 1\nitem 1\nitem 2\n",
+          "note": "commands on things not lent or not lost"
+        },
+        {
+          "input": "1 1 4\nmagazine 7\nlend 1 1 1\nback 100000 1\nmember 1\nitem 1\n",
+          "note": "late magazine pays once"
+        },
+        {
+          "input": "1 2 8\nbook 10\nlend 1 1 1\nlose 1\nlend 2 1 2\nback 3 1\nlose 1\nitem 1\nfind 1\nlend 4 1 2\n",
+          "note": "a lost item cannot be lent or returned"
+        },
+        {
+          "input": "4 2 7\nbook 1\nbook 1\nbook 1\nbook 1\nlend 1 3 2\nlend 1 1 1\nlend 1 4 2\nlend 1 2 1\nmember 1\nmember 2\nback 2 3\n",
+          "note": "two members keep their own lists"
+        },
+        {
+          "input": "1 1 3\nbook 1\npay 1 100000\npay 1 1\nmember 1\n",
+          "note": "paying with nothing owed"
+        },
+        {
+          "input": "3 1 5\nfilm 1\nfilm 1\nfilm 1\nlend 1 3 1\nlend 1 1 1\nlend 1 2 1\nback 2 1\nmember 1\n",
+          "note": "held numbers are shown in order"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          1,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          1,
+          15,
+          "due"
+        ],
+        [
+          3,
+          3,
+          1,
+          20,
+          "full"
+        ],
+        [
+          4,
+          5,
+          1,
+          20,
+          "full"
+        ],
+        [
+          5,
+          2,
+          2,
+          20,
+          "lost"
+        ],
+        [
+          6,
+          3,
+          2,
+          25,
+          "film"
+        ],
+        [
+          7,
+          4,
+          2,
+          25,
+          "edge"
+        ],
+        [
+          8,
+          2,
+          1,
+          30,
+          "due"
+        ],
+        [
+          9,
+          3,
+          3,
+          30,
+          "mix"
+        ],
+        [
+          10,
+          6,
+          1,
+          30,
+          "edge"
+        ],
+        [
+          11,
+          1,
+          2,
+          30,
+          "film"
+        ],
+        [
+          12,
+          4,
+          2,
+          35,
+          "book"
+        ],
+        [
+          13,
+          3,
+          2,
+          35,
+          "magazine"
+        ],
+        [
+          14,
+          5,
+          2,
+          40,
+          "full"
+        ],
+        [
+          15,
+          4,
+          1,
+          40,
+          "lost"
+        ],
+        [
+          16,
+          2,
+          2,
+          40,
+          "edge"
+        ],
+        [
+          17,
+          6,
+          3,
+          40,
+          "mix"
+        ],
+        [
+          18,
+          3,
+          1,
+          50,
+          "due"
+        ],
+        [
+          19,
+          4,
+          2,
+          50,
+          "film"
+        ],
+        [
+          20,
+          5,
+          1,
+          50,
+          "lost"
+        ],
+        [
+          21,
+          8,
+          2,
+          60,
+          "full"
+        ],
+        [
+          22,
+          4,
+          2,
+          60,
+          "edge"
+        ],
+        [
+          23,
+          3,
+          3,
+          45,
+          "due"
+        ],
+        [
+          24,
+          7,
+          2,
+          45,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          500,
+          3000,
+          "mix"
+        ],
+        [
+          32,
+          40,
+          20,
+          3000,
+          "due"
+        ],
+        [
+          33,
+          30,
+          5,
+          3000,
+          "full"
+        ],
+        [
+          34,
+          20,
+          10,
+          3000,
+          "lost"
+        ],
+        [
+          35,
+          50,
+          10,
+          3000,
+          "film"
+        ],
+        [
+          36,
+          30,
+          10,
+          3000,
+          "edge"
+        ],
+        [
+          37,
+          1000,
+          1,
+          3000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1000,
+          500,
+          3000,
+          "big"
+        ],
+        [
+          42,
+          5,
+          2,
+          3000,
+          "due"
+        ],
+        [
+          43,
+          10,
+          2,
+          3000,
+          "film"
+        ],
+        [
+          44,
+          8,
+          3,
+          3000,
+          "lost"
+        ],
+        [
+          45,
+          100,
+          2,
+          3000,
+          "full"
+        ],
+        [
+          46,
+          10,
+          4,
+          3000,
+          "edge"
+        ],
+        [
+          47,
+          6,
+          2,
+          3000,
+          "book"
+        ],
+        [
+          48,
+          6,
+          2,
+          3000,
+          "magazine"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each kind differs in only two things: how long it may be kept and its fee. Put both in the subclass.",
+    "A member can be a `@dataclass` with `loans: list = field(default_factory=list)` and `fine: int = 0`. An item remembers its state, holder and due day.",
+    "Lending, returning and losing must change the item and the member together."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n + m)",
+      "summary": "Keep one dictionary per item and no list per member; find a member's items by scanning all items."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q + n + m)",
+      "space": "O(n + m)",
+      "summary": "Items know their own rules, members hold their item numbers, and the library changes both together."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Which Python tools fit a small lending system: the states, the kinds of item, a member's record?",
+    "back": "`Enum` for the states, an `ABC` with one subclass per kind, and a `dataclass` with `default_factory` for records."
+  },
+  "related": [
+    "py-film-set-camera-kits",
+    "py-film-fest-seat-queue"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Library ka lending desk",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein items `n`, members `m` aur commands `q` ki ginti hai. Agli `n` lines mein kind aur price hai. Phir `q` commands hain: `lend day i m`, `back day i`, `pay m a`, `lose i`, `find i`, `item i` ya `member m`. Din kabhi ghatte nahi.",
+      "output_format": "Sabse pehle program check karta hai ki `Item` akele nahi ban sakta aur `abstract ok` print karta hai. Phir har command ka return hua text print karta hai.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ m ≤ 500`\n- `1 ≤ q ≤ 3000`\n- `1 ≤ price ≤ 1000`\n- `1 ≤ day ≤ 100000`\n- `1 ≤ a ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command hamesha hoti hai.",
+        "ties": "Jab lend par kai inkaar fit hon, to diye gaye order mein pehla return hota hai."
+      },
+      "hints": [
+        "Har kind sirf do cheezon mein alag hai: kitne din aur kitni fee. Dono subclass mein rakho.",
+        "Member ek `@dataclass` ho sakta hai jisme `loans: list = field(default_factory=list)` aur `fine: int = 0` hon. Item apni state, holder aur due day yaad rakhta hai.",
+        "Lend, return aur lose ko item aur member dono saath mein badalne chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har item ka ek dictionary rakho aur member ki koi list nahi; member ke items saare items scan karke nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Items apne rules khud jaante hain, members apne item numbers rakhte hain, aur library dono ko saath badalti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 1 par di gayi film ki due date 6 hai. Din 9 par wapas yaani 3 din late, to fee 30."
+            },
+            {
+              "explanation": "Magazine khone par uski price 50 judti hai, aur jis par 50 baaki ho use kuch nahi milta. Milne par paisa wapas nahi hota. 80 dene par sirf 50 baaki hi katta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Chhote lending system mein states, item ke kinds aur member ke record ke liye Python ka kya use karoge?",
+        "back": "States ke liye `Enum`, har kind ki ek subclass wala `ABC`, aur records ke liye `default_factory` wala `dataclass`."
+      }
+    }
+  }
+}

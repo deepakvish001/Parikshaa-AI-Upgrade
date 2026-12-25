@@ -13,9 +13,12 @@
  * SQL runs on SQLite, through the Python the runner already has: a test's input
  * is the SQL that makes and fills its tables, the answer is a query, and the
  * output is the query's rows. No new program is needed in the image.
+ *
+ * Bash runs the image's own (Learn's shell track): the learner's script with
+ * the image's coreutils, grep, sed, mawk, find and tar, in the run's folder.
  */
 
-export const LANGUAGES = ["python", "javascript", "c", "cpp", "java", "sql"] as const;
+export const LANGUAGES = ["python", "javascript", "c", "cpp", "java", "sql", "bash"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 export const isLanguage = (value: string): value is Language => (LANGUAGES as readonly string[]).includes(value);
@@ -109,6 +112,11 @@ export const SPECS: Readonly<Record<Language, LanguageSpec>> = {
     compile: ["javac", "-J-Xmx512m", "-encoding", "UTF-8", "Main.java"],
     run: (memoryMb) => ["java", `-Xmx${memoryMb}m`, "-Xss64m", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1", "-cp", ".", "Main"],
     addressSpaceLimit: false,
+  },
+  bash: {
+    file: "main.sh",
+    run: () => ["bash", "main.sh"],
+    addressSpaceLimit: true,
   },
   sql: {
     file: "main.sql",

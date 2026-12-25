@@ -1,0 +1,90 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-cricket-scores-secondary-range-pages",
+  "version": 1,
+  "title": "Page accesses for a secondary range",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-dbms",
+  "topic": "indexing",
+  "tags": {
+    "topics": [
+      "indexing"
+    ],
+    "patterns": [
+      "clustered-index",
+      "secondary-index",
+      "disk-reads"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "Use this simplified model of an InnoDB table. Both the clustered index and a secondary index on `score` are B+ trees with 3 levels (root, middle, leaf). A range query on `score` matches 300 rows, whose secondary entries fill exactly 2 neighbouring leaf pages (the second is reached through the leaf link), and it selects a column not in that index. For each matching row, InnoDB searches the clustered index from its root. Count every page access, repeats too. How many are there?",
+  "options": [
+    "900",
+    "304",
+    "1,800",
+    "904"
+  ],
+  "correct": 3,
+  "explanation": "The secondary index is searched once: root, middle and the first leaf, then the neighbouring leaf through the leaf link, which is 4 accesses. Those leaf entries give 300 primary key values. Each value needs its own clustered search of 3 levels, so 300 × 3 = 900. The total is 904. \"900\" forgets the secondary index itself. \"304\" treats a clustered search as one page, though it passes root and middle first. \"1,800\" restarts the secondary search for each row, but a range scan walks along the leaves. Real servers keep upper pages in memory, yet the pattern stays: many lookups make a wide secondary range costly, and a covering index avoids them.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "left out the pages of the secondary index"
+    },
+    {
+      "option": 1,
+      "mistake": "charged only one page for each clustered search"
+    },
+    {
+      "option": 2,
+      "mistake": "walked the secondary tree from the root for every row"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\nlog = [\"s-root\", \"s-middle\"]\nrows = list(range(300))\nfor leaf in (rows[:150], rows[150:]):\n    log.append(\"s-leaf\")\n    for r in leaf:\n        log += [\"c-root\", \"c-middle\", \"c-leaf\"]\nprint(json.dumps({\"answer\": f\"{len(log):,}\"}))\n",
+  "revision_card": {
+    "front": "Cost of a range on an InnoDB secondary index that is not covering?",
+    "back": "One walk of that index, plus a clustered index search for every matching row."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Secondary range ke page accesses",
+      "stem": "InnoDB table ka yeh simple model lo. Clustered index aur `score` par secondary index, dono 3 levels wale B+ trees hain (root, middle, leaf). `score` par ek range query 300 rows match karti hai, jinki secondary entries theek 2 padosi leaf pages bharti hain (doosri tak leaf link se pahunchte hain), aur query aisa column maangti hai jo us index me nahi hai. Har matching row ke liye InnoDB clustered index me root se search karta hai. Har page access gino, repeat bhi. Kul kitne hain?",
+      "options": [
+        "900",
+        "304",
+        "1,800",
+        "904"
+      ],
+      "explanation": "Secondary index me ek hi baar search hoti hai: root, middle aur pehli leaf, phir leaf link se padosi leaf, yaani 4 accesses. Un leaf entries se 300 primary key values milti hain. Har value ke liye 3 levels ki alag clustered search chahiye, to 300 × 3 = 900. Kul 904. \"900\" secondary index ko hi bhool jaata hai. \"304\" clustered search ko ek page maanta hai, jabki pehle root aur middle aate hain. \"1,800\" har row ke liye secondary search dobara shuru karta hai, jabki range scan leaves par aage badhta hai. Asli server upar ke pages memory me rakhta hai, par baat wahi hai: bahut saare lookups chaudi secondary range ko mehnga banate hain, aur covering index inse bachata hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "secondary index ke pages chhod diye"
+        },
+        {
+          "option": 1,
+          "mistake": "har clustered search ka sirf ek page gina"
+        },
+        {
+          "option": 2,
+          "mistake": "har row ke liye secondary tree bhi root se chala"
+        }
+      ],
+      "revision_card": {
+        "front": "InnoDB secondary index par non-covering range ka kharcha?",
+        "back": "Us index par ek walk, plus har matching row ke liye clustered index search."
+      }
+    }
+  }
+}

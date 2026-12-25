@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
+  isPlanGroup,
   CATALOG_AUDIT,
   CATALOG_LIMITS,
   CATALOG_PARENTS,
@@ -220,7 +221,8 @@ export class LearnCatalog {
    */
   #codeLang(node: Node, tree: Tree, reading: Reading): CatalogCodeLang | null {
     const own = readCatalogMeta("course", node.meta).codeLang;
-    if (node.kind !== "sheet") return own;
+    // A study plan is a list of its own, whatever its problems are written in.
+    if (node.kind !== "sheet" || isPlanGroup(readCatalogMeta("course", node.meta).group)) return own;
     const fallback = tree.nodes.find((n) => n.published && n.kind === "course" && readCatalogMeta("course", n.meta).default);
     return reading.codeLang ?? own ?? (fallback === undefined ? null : readCatalogMeta("course", fallback.meta).codeLang);
   }
@@ -506,7 +508,9 @@ export class LearnCatalog {
         }),
       );
       const rest = subsectionsOf(modules.filter((m) => m.stage === null || !shown.has(m.stage)), `${node.id}-more`);
-      if (rest.length > 0) sections.push({ id: `${node.id}-more`, title: "More", ...progressOf(rest.flatMap((x) => x.items)), subsections: rest });
+      // A track that is not staged (a study plan): each module is a section.
+      if (stages.length === 0) sections.push(...rest.map((x) => ({ ...x, subsections: [x] })));
+      else if (rest.length > 0) sections.push({ id: `${node.id}-more`, title: "More", ...progressOf(rest.flatMap((x) => x.items)), subsections: rest });
     }
     const items = sections.flatMap((s) => s.subsections.flatMap((x) => x.items));
     const next = learner === null ? undefined : items.find((i) => i.status !== "done" && !i.locked);

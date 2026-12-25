@@ -11,6 +11,7 @@ import { Step, stepStates } from "./LearnHub.tsx";
 import { screenOn } from "./screen-on.ts";
 import { screenById } from "./screens.ts";
 import { langOf } from "./text-lang.ts";
+import { tagWords } from "./tag-words.ts";
 import { fill } from "./text.ts";
 import "./learn-hub.css";
 import "./learn-tools.css";
@@ -39,7 +40,7 @@ export const CS = {
   question: "1 question",
 } as const;
 
-const NAMES: Readonly<Record<string, string>> = { "cs-dbms": "DBMS", "cs-os": "Operating systems", "cs-cn": "Computer networks", "cs-oop": "OOP", "sql-concept": "SQL" };
+const NAMES: Readonly<Record<string, string>> = { "cs-dbms": "DBMS", "cs-os": "Operating systems", "cs-cn": "Computer networks", "cs-oop": "OOP", "sql-concept": "SQL", "dsa-concept": "Data structures and complexity" };
 
 export function CoreCs({ sub }: LanePageProps) {
   const view = useCoreCs();
@@ -51,6 +52,9 @@ export function CoreCs({ sub }: LanePageProps) {
   const settled = index.data !== undefined || index.isError;
   const none = cs !== undefined && index.data !== undefined && !index.data.hubs.some((h) => h.slug === cs.hub);
   const hub = useHub(settled && !none ? (cs?.hub ?? null) : null, sub ?? undefined);
+  const settings = useSettings();
+  // The topics need no hub: with questions on the site they show while the courses are still on their way.
+  const topics = cs !== undefined && cs.topics.length > 0 && screenOn(settings, "aptitude") ? <Topics cs={cs} /> : null;
   const title = <h1 className="ln-page-h1">{SCREEN.title[0]}</h1>;
   if (hub.data !== undefined && cs !== undefined) return <Page view={hub.data} cs={cs} />;
   return (
@@ -60,17 +64,19 @@ export function CoreCs({ sub }: LanePageProps) {
         <Offline waiting />
       ) : none || hub.isError ? (
         none || isNotFound(hub.error) ? (
-          <Empty
-            icon={<SCREEN.icon />}
-            title={CS.noneTitle}
-            body={CS.noneBody}
-            headingLevel={2}
-            action={
-              <ScreenLink to="courses" className="ln-btn ln-btn-pri">
-                {CS.toCourses}
-              </ScreenLink>
-            }
-          />
+          (topics ?? (
+            <Empty
+              icon={<SCREEN.icon />}
+              title={CS.noneTitle}
+              body={CS.noneBody}
+              headingLevel={2}
+              action={
+                <ScreenLink to="courses" className="ln-btn ln-btn-pri">
+                  {CS.toCourses}
+                </ScreenLink>
+              }
+            />
+          ))
         ) : (
           <Failed error={hub.error} onRetry={() => void hub.refetch()} retrying={hub.isFetching} />
         )
@@ -135,16 +141,12 @@ function Page({ view, cs }: { readonly view: HubView; readonly cs: CoreCsView })
 }
 
 const slugOf = (section: string, topic: string) => `${section} ${topic}`.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 120).replace(/-+$/, "");
-const wordsOf = (tag: string) => {
-  const words = tag.replace(/-/g, " ");
-  return words.charAt(0).toUpperCase() + words.slice(1);
-};
 
 function Topics({ cs }: { readonly cs: CoreCsView }) {
   const id = useId();
   const [q, setQ] = useState("");
   const wanted = q.trim().toLowerCase();
-  const shown = cs.topics.filter((t) => `${wordsOf(t.topic)} ${NAMES[t.section] ?? t.section}`.toLowerCase().includes(wanted));
+  const shown = cs.topics.filter((t) => `${tagWords(t.topic)} ${NAMES[t.section] ?? t.section}`.toLowerCase().includes(wanted));
   return (
     <section className="ln-card ln-card-pad lg-cs" aria-labelledby={`${id}-h`}>
       <div className="lg-cs-h">
@@ -167,7 +169,7 @@ function Topics({ cs }: { readonly cs: CoreCsView }) {
           {shown.map((t) => (
             <li key={`${t.section}/${t.topic}`}>
               <ScreenLink to={`aptitude/${slugOf(t.section, t.topic)}`} className="lg-chip">
-                <b>{wordsOf(t.topic)}</b>
+                <b>{tagWords(t.topic)}</b>
                 <span className="ln-faint">
                   {NAMES[t.section] ?? t.section} · {t.questions === 1 ? CS.question : fill(CS.questions, { n: t.questions })}
                 </span>

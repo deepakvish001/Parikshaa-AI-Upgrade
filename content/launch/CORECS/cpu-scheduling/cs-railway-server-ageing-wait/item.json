@@ -1,0 +1,90 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-railway-server-ageing-wait",
+  "version": 1,
+  "title": "How long ageing takes to work",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-os",
+  "topic": "cpu-scheduling",
+  "tags": {
+    "topics": [
+      "cpu-scheduling"
+    ],
+    "patterns": [
+      "ageing",
+      "starvation",
+      "non-preemptive-priority"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A station's server uses **non-preemptive** priority scheduling with ageing; a **smaller** number means a higher priority.\n\n- A report job R arrives at time 0 with priority **9**.\n- Ticket jobs of priority **4** and burst **8 ms** arrive at times 0, 8, 16, 24 and so on, without end.\n- A waiting job's number drops by 1 for each **full 10 ms** it has waited.\n- The scheduler chooses whenever the CPU is free, counting a job that arrives at that instant. On equal numbers, the job that arrived earlier wins; at time 0 the ticket job is chosen.\n- Switching costs nothing.\n\nAt what time does R start to run?",
+  "options": [
+    "56 ms",
+    "50 ms",
+    "64 ms",
+    "40 ms"
+  ],
+  "correct": 0,
+  "explanation": "R must reach a number that beats or ties a fresh ticket job, which is 4.\n\n1. R starts at 9, so it needs 5 drops, that is 50 ms of waiting.\n2. At 50 ms a ticket job is running (48 to 56 ms), and the scheduler does not preempt.\n3. At 56 ms the CPU is free. R now has number 4, and so does the ticket job arriving at 56. R arrived earlier, so **R starts at 56 ms**.\n\n\"50 ms\" would need preemption. \"64 ms\" ignores the tie rule: at 64 R's number is 3, but it has already won at 56. \"40 ms\" counts five finished jobs as five drops, while ageing here follows waiting time. Without ageing R would never run: this is how ageing puts a bound on starvation.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "let R take the CPU the moment its number reached 4, in mid-job"
+    },
+    {
+      "option": 2,
+      "mistake": "required R's number to go below 4 or beat a tie"
+    },
+    {
+      "option": 3,
+      "mistake": "lowered the number once per ticket job finished, not per 10 ms"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\nt, tickets, start = 0, [], None\nwhile start is None and t < 10_000:\n    tickets.append(t)\n    ready = [(4 - (t - a) // 10, a, 1, \"ticket\") for a in tickets]\n    ready.append((9 - t // 10, 0, 2, \"R\"))\n    best = min(ready)\n    if best[3] == \"R\":\n        start = t\n        break\n    tickets.remove(best[1])\n    t += 8\nprint(json.dumps({\"answer\": f\"{start} ms\"}))\n",
+  "revision_card": {
+    "front": "How does ageing stop starvation?",
+    "back": "A process's priority rises the longer it waits, so in time it must be chosen."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ageing ko asar dikhane me kitna time",
+      "stem": "Ek station ka server ageing ke saath **non-preemptive** priority scheduling use karta hai; **chhota** number matlab unchi priority.\n\n- Report job R time 0 par priority **9** ke saath aata hai.\n- Priority **4** aur **8 ms** burst wale ticket jobs time 0, 8, 16, 24 par, aur aise hi bina ruke aate hain.\n- Wait kar rahe job ka number har **poore 10 ms** wait par 1 ghatta hai.\n- CPU free hote hi scheduler chunta hai, aur usi pal aaya job bhi gina jaata hai. Number barabar ho to pehle aaya job jeetta hai; time 0 par ticket job chuna jaata hai.\n- Switching ka kharch zero hai.\n\nR kis time par chalna shuru karta hai?",
+      "options": [
+        "56 ms",
+        "50 ms",
+        "64 ms",
+        "40 ms"
+      ],
+      "explanation": "R ko aisa number chahiye jo naye ticket job ko hara de ya barabar ho, yaani 4.\n\n1. R 9 se shuru hota hai, to 5 baar ghatna chahiye, yaani 50 ms wait.\n2. 50 ms par ek ticket job chal raha hai (48 se 56 ms) aur scheduler preempt nahi karta.\n3. 56 ms par CPU free hota hai. Ab R ka number 4 hai, aur 56 par aaye ticket job ka bhi. R pehle aaya tha, isliye **R 56 ms par shuru hota hai**.\n\n\"50 ms\" ke liye preemption chahiye. \"64 ms\" tie rule bhool jaata hai: 64 par R ka number 3 hota, par woh 56 par hi jeet chuka hai. \"40 ms\" paanch khatam jobs ko paanch drops ginta hai, jabki yahan ageing waiting time par chalti hai. Bina ageing R kabhi nahi chalta: ageing isi tarah starvation par hadd lagati hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "number 4 hote hi R ko chalte job ke beech CPU de diya"
+        },
+        {
+          "option": 2,
+          "mistake": "maan liya ki R ka number 4 se neeche jaana zaroori hai, tie kaafi nahi"
+        },
+        {
+          "option": 3,
+          "mistake": "har 10 ms ki jagah har khatam ticket job par number ghata diya"
+        }
+      ],
+      "revision_card": {
+        "front": "Ageing starvation kaise rokta hai?",
+        "back": "Jitna wait, utni unchi priority, isliye ek waqt par process chunna hi padta hai."
+      }
+    }
+  }
+}

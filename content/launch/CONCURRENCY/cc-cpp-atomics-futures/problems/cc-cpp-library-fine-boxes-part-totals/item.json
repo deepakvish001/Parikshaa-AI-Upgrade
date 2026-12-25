@@ -1,0 +1,494 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-cpp-library-fine-boxes-part-totals",
+  "version": 1,
+  "title": "Fine slips in equal parts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "futures"
+    ],
+    "patterns": [
+      "async",
+      "parallel-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own library story and tests; the classic idea of adding an array in a fixed number of parts with std::async.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in C++",
+      "position": 105
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `k`. The second line holds the `n` slips.",
+  "output_format": "Line 1: the `k` sums, separated by spaces. Line 2: `total T`. Line 3: `helpers H together P`.",
+  "constraints": "- `1 ≤ n ≤ 50000`\n- `1 ≤ k ≤ 8`\n- `-10^9 ≤ slip ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "slip",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty part has the sum `0` and still gets its own call."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-at-a-time.cpp"
+      },
+      "expect": "WA",
+      "why": "It waits for each future right after launching it, so the parts never run together."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-deferred-launch.cpp"
+      },
+      "expect": "WA",
+      "why": "A deferred task runs later on the thread that calls get, so no helper thread exists."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-rest-to-last-part.cpp"
+      },
+      "expect": "WA",
+      "why": "It gives every part n / k slips and all the rest to the last part, not one each to the first parts."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7 3\n4 1 -2 5 5 0 6\n",
+          "expected": "3 10 6\ntotal 19\nhelpers 3 together 3\n",
+          "explanation": "The parts have 3, 2 and 2 slips: `4 1 -2`, `5 5` and `0 6`."
+        },
+        {
+          "input": "2 4\n8 -8\n",
+          "expected": "8 -8 0 0\ntotal 0\nhelpers 4 together 4\n",
+          "explanation": "Two parts are empty, but each still gets its own helper."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5\n",
+          "note": "one slip, one helper"
+        },
+        {
+          "input": "1 2\n-5\n",
+          "note": "one slip, two helpers"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 8\n1000000000\n",
+          "note": "eight empty or single parts"
+        },
+        {
+          "input": "8 8\n1 2 3 4 5 6 7 8\n",
+          "note": "as many parts as slips"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n1000000000 1000000000 1000000000 1000000000\n",
+          "note": "total passes 32 bits"
+        },
+        {
+          "input": "5 2\n-1000000000 -1000000000 -1000000000 -1000000000 -1000000000\n",
+          "note": "negative total passes 32 bits"
+        },
+        {
+          "input": "15 8\n1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n",
+          "note": "uneven by seven"
+        },
+        {
+          "input": "6 4\n0 0 0 0 0 0\n",
+          "note": "all zero"
+        },
+        {
+          "input": "5 1\n3 -3 4 -4 5\n",
+          "note": "a single part takes all"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 8\n1000000000 -1000000000 1000000000 -1000000000 1000000000 -1000000000 1000000000 -1000000000\n",
+          "note": "long sums"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          7,
+          3,
+          "small"
+        ],
+        [
+          2,
+          10,
+          4,
+          "small"
+        ],
+        [
+          3,
+          11,
+          3,
+          "small"
+        ],
+        [
+          4,
+          5,
+          8,
+          "small"
+        ],
+        [
+          5,
+          9,
+          2,
+          "small"
+        ],
+        [
+          6,
+          13,
+          5,
+          "small"
+        ],
+        [
+          7,
+          3,
+          3,
+          "small"
+        ],
+        [
+          8,
+          14,
+          6,
+          "zero"
+        ],
+        [
+          9,
+          17,
+          7,
+          "small"
+        ],
+        [
+          10,
+          1,
+          6,
+          "small"
+        ],
+        [
+          11,
+          12,
+          8,
+          "small"
+        ],
+        [
+          12,
+          19,
+          8,
+          "small"
+        ],
+        [
+          13,
+          6,
+          4,
+          "tail"
+        ],
+        [
+          14,
+          8,
+          5,
+          "small"
+        ],
+        [
+          15,
+          15,
+          4,
+          "small"
+        ],
+        [
+          16,
+          16,
+          5,
+          "alt"
+        ],
+        [
+          17,
+          20,
+          3,
+          "tail"
+        ],
+        [
+          18,
+          4,
+          7,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          8,
+          "any"
+        ],
+        [
+          22,
+          19999,
+          7,
+          "any"
+        ],
+        [
+          23,
+          15001,
+          3,
+          "any"
+        ],
+        [
+          24,
+          10000,
+          6,
+          "any"
+        ],
+        [
+          25,
+          20000,
+          5,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          8,
+          "max"
+        ],
+        [
+          32,
+          40000,
+          7,
+          "min"
+        ],
+        [
+          33,
+          39999,
+          8,
+          "alt"
+        ],
+        [
+          34,
+          30001,
+          2,
+          "max"
+        ],
+        [
+          35,
+          20007,
+          8,
+          "tail"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 2000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "One future for each part; keep them all in a `vector`.",
+    "Start every part before you wait for any of them.",
+    "Use `std::async` with `std::launch::async`, then call `get()` in a second loop, in part order."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "One thread adds the parts one after another; the sums are right but nobody works together."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(k)",
+      "summary": "Launch all k parts with std::launch::async first, then collect the futures in part order."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you add an array in k parts that really run together?",
+    "back": "Start all k tasks with std::async(std::launch::async, ...), keep the futures, and only then call get() on them in order."
+  },
+  "related": [
+    "cc-cpp-script-board-many-readers",
+    "cc-cpp-binding-room-worker-pool"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fine slips barabar hisson mein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `k` hain. Doosri line mein `n` slips hain.",
+      "output_format": "Line 1: `k` sums, space se alag. Line 2: `total T`. Line 3: `helpers H together P`.",
+      "constraints": "- `1 ≤ n ≤ 50000`\n- `1 ≤ k ≤ 8`\n- `-10^9 ≤ slip ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Khaali hisse ka sum `0` hai aur uski bhi apni call hoti hai."
+      },
+      "hints": [
+        "Har hisse ke liye ek future; sabko ek `vector` mein rakho.",
+        "Kisi ka wait karne se pehle saare hisse start karo.",
+        "`std::async` ko `std::launch::async` ke saath use karo, phir doosre loop mein hisson ke order mein `get()` call karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek thread saare hisse ek ke baad ek jodta hai; sums sahi hain par saath mein koi kaam nahi karta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle saare k hisse std::launch::async se launch karo, phir futures ko hisson ke order mein lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Hisson mein 3, 2 aur 2 slips hain: `4 1 -2`, `5 5` aur `0 6`."
+            },
+            {
+              "explanation": "Do hisse khaali hain, phir bhi har ek ko apna helper milta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Array ko k hisson mein kaise jodoge ki wo sach mein saath chalein?",
+        "back": "Saare k tasks std::async(std::launch::async, ...) se start karo, futures rakho, aur tabhi order mein get() call karo."
+      }
+    }
+  }
+}

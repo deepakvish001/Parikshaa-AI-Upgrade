@@ -1,0 +1,447 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-bus-stop-set-bounds",
+  "version": 1,
+  "title": "Stops along the highway",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "associative-containers"
+    ],
+    "patterns": [
+      "std-set",
+      "lower-bound",
+      "upper-bound"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of neighbour search in an ordered set.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "The STL in depth",
+      "position": 103
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines holds a type and a number: `1 km` opens, `2 km` closes, `3 x` is a passenger at `x`.",
+  "output_format": "For every passenger one line with three numbers: `hereOrAhead`, `ahead` and `behind`. At the end one line with the number of open stops.",
+  "constraints": "- `1 ≤ q ≤ 80000`\n- `0 ≤ km, x ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no open stop a passenger gets `-1 -1 -1`; the last line is always printed."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-ahead-counts-here.cpp"
+      },
+      "expect": "WA",
+      "why": "ahead uses lower_bound, so a stop exactly at x is reported as ahead."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-behind-counts-here.cpp"
+      },
+      "expect": "WA",
+      "why": "behind steps back from upper_bound, so a stop exactly at x is reported as behind."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-outside-bounds.cpp"
+      },
+      "expect": "TLE",
+      "why": "std::lower_bound and std::upper_bound on a set walk it one node at a time."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n1 10\n1 25\n1 40\n3 18\n3 45\n",
+          "expected": "25 25 10\n-1 -1 40\n3\n",
+          "explanation": "From 18 the next stop is 25 and the one behind is 10. From 45 nothing lies ahead and 40 is behind."
+        },
+        {
+          "input": "5\n1 5\n1 9\n3 5\n2 5\n3 5\n",
+          "expected": "5 9 -1\n9 9 -1\n1\n",
+          "explanation": "Standing on the stop at 5, `hereOrAhead` is 5 but `ahead` is 9. After 5 closes, both are 9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 0\n",
+          "note": "a passenger and no stop"
+        },
+        {
+          "input": "1\n1 7\n",
+          "note": "one stop and nothing else"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 0\n1 1000000000\n3 0\n3 1000000000\n",
+          "note": "the two ends of the highway"
+        },
+        {
+          "input": "4\n1 500\n3 0\n3 1000000000\n3 500\n",
+          "note": "past the last and before the first"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 3\n1 3\n2 3\n3 3\n",
+          "note": "opening the same stop twice, closing once"
+        },
+        {
+          "input": "3\n1 4\n2 9\n3 4\n",
+          "note": "closing a stop that was never there"
+        },
+        {
+          "input": "5\n1 1\n1 2\n2 1\n2 2\n3 1\n",
+          "note": "all stops closed again"
+        },
+        {
+          "input": "6\n1 6\n1 7\n1 8\n3 7\n3 6\n3 8\n",
+          "note": "neighbours one apart"
+        },
+        {
+          "input": "5\n1 12\n2 12\n3 12\n1 12\n3 11\n",
+          "note": "reopened stop"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n3 1\n2 1\n3 5\n3 1000000000\n",
+          "note": "every answer is -1"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          5,
+          "near"
+        ],
+        [
+          3,
+          10,
+          10,
+          "churn"
+        ],
+        [
+          4,
+          12,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          14,
+          4,
+          "near"
+        ],
+        [
+          6,
+          16,
+          20,
+          "asks"
+        ],
+        [
+          7,
+          18,
+          3,
+          "churn"
+        ],
+        [
+          8,
+          20,
+          30,
+          "near"
+        ],
+        [
+          9,
+          22,
+          6,
+          "mix"
+        ],
+        [
+          10,
+          25,
+          50,
+          "asks"
+        ],
+        [
+          11,
+          9,
+          2,
+          "churn"
+        ],
+        [
+          12,
+          30,
+          12,
+          "near"
+        ],
+        [
+          13,
+          15,
+          1000000000,
+          "mix"
+        ],
+        [
+          14,
+          24,
+          7,
+          "churn"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60000,
+          1000000000,
+          "mix"
+        ],
+        [
+          22,
+          60000,
+          2000,
+          "churn"
+        ],
+        [
+          23,
+          60000,
+          100000,
+          "near"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          80000,
+          1000000000,
+          "far"
+        ],
+        [
+          32,
+          79999,
+          1000000000,
+          "far"
+        ],
+        [
+          33,
+          24000,
+          1000000000,
+          "asks"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep the open stops in a `set`. Which of its own functions jumps to the right place?",
+    "`s.lower_bound(x)` is the first value `≥ x`, `s.upper_bound(x)` the first value `> x`.",
+    "The stop behind is the one just before `s.lower_bound(x)`, if that is not `s.begin()`. Check `end()` too before reading."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * d)",
+      "space": "O(d)",
+      "summary": "Keep the open stops in an unsorted list and look at all of them for each passenger."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(d)",
+      "summary": "The set's own lower_bound and upper_bound walk down the tree; the stop behind is one step back."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What do `lower_bound(x)` and `upper_bound(x)` of a `set` return?",
+    "back": "The first value not less than x, and the first value greater than x, or `end()`. Call the member functions: `std::lower_bound` on a set is slow."
+  },
+  "related": [
+    "cpp-hostel-roll-number-set",
+    "cpp-canteen-map-bracket-inserts",
+    "cpp-festival-stall-multiset-one"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Highway ke bus stops",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek mein type aur number hai: `1 km` kholta hai, `2 km` band karta hai, `3 x` matlab passenger `x` par hai.",
+      "output_format": "Har passenger ke liye ek line mein teen numbers: `hereOrAhead`, `ahead` aur `behind`. Ant mein ek line mein khule stops ki ginti.",
+      "constraints": "- `1 ≤ q ≤ 80000`\n- `0 ≤ km, x ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Koi stop khula na ho to passenger ko `-1 -1 -1` milta hai; aakhri line hamesha print hoti hai."
+      },
+      "hints": [
+        "Khule stops ko `set` mein rakho. Uska kaunsa apna function seedha sahi jagah le jaata hai?",
+        "`s.lower_bound(x)` pehli value `≥ x` hai, `s.upper_bound(x)` pehli value `> x`.",
+        "Peeche wala stop `s.lower_bound(x)` se theek pehle wala hai, agar wo `s.begin()` na ho. Padhne se pehle `end()` bhi check karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Khule stops ko bina sort ki list mein rakho aur har passenger ke liye sabko dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Set ke apne lower_bound aur upper_bound tree mein neeche utarte hain; peeche wala stop ek kadam peeche hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "18 se agla stop 25 hai aur peeche 10. 45 se aage kuch nahi aur peeche 40 hai."
+            },
+            {
+              "explanation": "5 wale stop par khade ho to `hereOrAhead` 5 hai par `ahead` 9. 5 band hone ke baad dono 9 hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`set` ke `lower_bound(x)` aur `upper_bound(x)` kya dete hain?",
+        "back": "Pehli value jo x se chhoti nahi, aur pehli value jo x se badi hai, ya `end()`. Member function hi lagao: set par `std::lower_bound` slow hai."
+      }
+    }
+  }
+}

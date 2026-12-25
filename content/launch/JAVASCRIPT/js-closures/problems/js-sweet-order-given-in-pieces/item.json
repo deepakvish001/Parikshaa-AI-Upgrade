@@ -1,0 +1,503 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-sweet-order-given-in-pieces",
+  "version": 1,
+  "title": "The sweet order in pieces",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "closures",
+      "functions"
+    ],
+    "patterns": [
+      "currying",
+      "rest-parameters"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own festival story and tests; the classic idea of currying a function by its number of parameters.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Functions in depth",
+      "position": 106
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `k` and `q`. Then `q` lines follow, each with `j m` and `m` numbers: call function number `j` with these `m` arguments. Function `j` exists at that moment.",
+  "output_format": "For every call one line: the word `wait` if a function came back, else the result of `fn`. The given `fn` returns `1·x1 + 2·x2 + … + k·xk` for its first `k` arguments.",
+  "constraints": "- `1 ≤ k ≤ 5`\n- `1 ≤ q ≤ 2000`\n- `0 ≤ m ≤ 6`\n- every argument is between `-1000` and `1000`",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 6
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one call."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-one-shared-list.js"
+      },
+      "expect": "WA",
+      "why": "Every waiting function pushes into the same list, so using one twice keeps old arguments."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-one-argument-per-call.js"
+      },
+      "expect": "WA",
+      "why": "It reads only the first argument of every call."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-exact-count-only.js"
+      },
+      "expect": "WA",
+      "why": "It waits for exactly k arguments, so a call that gives too many never runs fn."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-newest-first.js"
+      },
+      "expect": "WA",
+      "why": "The new arguments are put before the old ones, so the order is wrong."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 5\n0 1 5\n1 1 2\n2 1 1\n1 1 7\n3 1 1\n",
+          "expected": "wait\nwait\n12\nwait\n22\n",
+          "explanation": "Function 2 holds 5 and 2; with 1 the result is `5 + 4 + 3 = 12`. Function 1 still holds only 5, so it can take 7 next, and then 1 gives `5 + 14 + 3 = 22`."
+        },
+        {
+          "input": "2 3\n0 2 3 4\n0 0\n1 3 1 2 9\n",
+          "expected": "11\nwait\n5\n",
+          "explanation": "Two arguments at once run `fn`: `3 + 8 = 11`. A call with nothing gives a new waiting function. Three arguments are more than enough, and only the first two count: `1 + 4 = 5`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n0 1 7\n",
+          "note": "one parameter, one call"
+        },
+        {
+          "input": "1 2\n0 0\n1 1 -4\n",
+          "note": "one parameter, an empty call first"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 5\n0 1 1000\n1 1 1000\n2 1 1000\n3 1 1000\n4 1 1000\n",
+          "note": "five parameters one by one"
+        },
+        {
+          "input": "5 2\n0 6 -1000 -1000 -1000 -1000 -1000 -1000\n0 5 1 1 1 1 1\n",
+          "note": "six arguments at once"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\n0 1 10\n1 1 1\n1 1 2\n1 1 3\n",
+          "note": "one waiting function used three times"
+        },
+        {
+          "input": "3 4\n0 0\n1 0\n2 0\n3 3 1 2 3\n",
+          "note": "only empty calls, then all"
+        },
+        {
+          "input": "3 5\n0 1 1\n1 1 2\n1 1 3\n2 1 4\n3 1 5\n",
+          "note": "two branches from one function"
+        },
+        {
+          "input": "3 2\n0 2 1 2\n1 4 3 4 5 6\n",
+          "note": "overfill from a waiting function"
+        },
+        {
+          "input": "4 3\n0 3 0 0 0\n1 1 0\n1 2 0 9\n",
+          "note": "zeros"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n0 2 -5 -5\n0 2 2 -1\n0 1 0\n",
+          "note": "a negative result and a zero result"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "mix",
+          2
+        ],
+        [
+          2,
+          8,
+          "mix",
+          3
+        ],
+        [
+          3,
+          10,
+          "mix",
+          4
+        ],
+        [
+          4,
+          12,
+          "mix",
+          5
+        ],
+        [
+          5,
+          8,
+          "reuse",
+          3
+        ],
+        [
+          6,
+          10,
+          "reuse",
+          4
+        ],
+        [
+          7,
+          12,
+          "reuse",
+          5
+        ],
+        [
+          8,
+          6,
+          "over",
+          2
+        ],
+        [
+          9,
+          8,
+          "over",
+          4
+        ],
+        [
+          10,
+          10,
+          "empty",
+          2
+        ],
+        [
+          11,
+          10,
+          "empty",
+          3
+        ],
+        [
+          12,
+          9,
+          "single",
+          3
+        ],
+        [
+          13,
+          12,
+          "single",
+          5
+        ],
+        [
+          14,
+          10,
+          "chain",
+          4
+        ],
+        [
+          15,
+          14,
+          "tiny",
+          5
+        ],
+        [
+          16,
+          10,
+          "mix",
+          1
+        ],
+        [
+          17,
+          15,
+          "reuse",
+          2
+        ],
+        [
+          18,
+          20,
+          "mix",
+          5
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix",
+          5
+        ],
+        [
+          22,
+          2000,
+          "reuse",
+          5
+        ],
+        [
+          23,
+          2000,
+          "chain",
+          4
+        ],
+        [
+          24,
+          2000,
+          "over",
+          3
+        ],
+        [
+          25,
+          2000,
+          "single",
+          5
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "reuse",
+          4
+        ],
+        [
+          32,
+          2000,
+          "empty",
+          5
+        ],
+        [
+          33,
+          2000,
+          "over",
+          1
+        ],
+        [
+          34,
+          2000,
+          "reuse",
+          2
+        ],
+        [
+          35,
+          2000,
+          "mix",
+          3
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each waiting function has to remember the arguments collected before it. What keeps them alive?",
+    "Write an inner helper that takes the collected list and returns a function; that function joins the new arguments to the list.",
+    "Never `push` into the old list. Make a new one with `concat`, then compare its length with `fn.length` using `>=`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * k)",
+      "space": "O(q * k)",
+      "summary": "Store every argument list by hand in a table and copy it at each call; the program around it would have to manage the numbers."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * k)",
+      "space": "O(q * k)",
+      "summary": "Each waiting function closes over its own list, and a call makes a new longer list instead of changing it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does a curried function remember the arguments given so far?",
+    "back": "Each waiting function closes over its own list, and a call builds a new list with `concat`, so old functions stay as they were."
+  },
+  "related": [
+    "js-scorers-memory-for-run-ways",
+    "js-shop-bill-with-blank-places"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mithai ka order tukdon mein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `k` aur `q` hain. Phir `q` lines hain, har ek mein `j m` aur `m` numbers: function number `j` ko in `m` arguments ke saath call karo. Us waqt function `j` maujood hota hai.",
+      "output_format": "Har call ke liye ek line: function lauta to shabd `wait`, warna `fn` ka result. Diya hua `fn` apne pehle `k` arguments ka `1·x1 + 2·x2 + … + k·xk` lautata hai.",
+      "constraints": "- `1 ≤ k ≤ 5`\n- `1 ≤ q ≤ 2000`\n- `0 ≤ m ≤ 6`\n- har argument `-1000` se `1000` ke beech hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek call hamesha hoti hai."
+      },
+      "hints": [
+        "Har intezaar karte function ko apne se pehle ke arguments yaad rakhne hain. Unhe zinda kaun rakhta hai?",
+        "Ek andar wala helper likho jo jama list le aur ek function lautaye; wo function naye arguments ko list se jodta hai.",
+        "Purani list mein kabhi `push` mat karo. `concat` se nayi banao, phir uski length ko `fn.length` se `>=` se compare karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har argument list haath se table mein rakho aur har call par copy karo; bahar ke program ko numbers sambhalne padte."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har intezaar karta function apni list par closure rakhta hai, aur call use badalne ke bajaye nayi lambi list banati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Function 2 ke paas 5 aur 2 hain; 1 milte hi result `5 + 4 + 3 = 12`. Function 1 ke paas ab bhi sirf 5 hai, isliye wo agli baar 7 le sakta hai, aur phir 1 se `5 + 14 + 3 = 22`."
+            },
+            {
+              "explanation": "Do arguments ek saath `fn` chala dete hain: `3 + 8 = 11`. Khaali call se naya intezaar karta function milta hai. Teen arguments zaroorat se zyada hain, aur sirf pehle do ginte hain: `1 + 4 = 5`."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Curried function ab tak ke arguments kaise yaad rakhta hai?",
+        "back": "Har intezaar karta function apni list par closure rakhta hai, aur call `concat` se nayi list banati hai, isliye purane functions waise hi rehte hain."
+      }
+    }
+  }
+}

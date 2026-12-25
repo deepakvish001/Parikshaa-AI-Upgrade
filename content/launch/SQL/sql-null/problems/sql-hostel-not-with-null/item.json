@@ -1,0 +1,199 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-hostel-not-with-null",
+  "version": 1,
+  "title": "Hostel night-out pass: who is not blocked?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "filtering"
+    ],
+    "patterns": [
+      "three-valued-logic",
+      "coalesce-default"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Filtering and NULL",
+      "position": 107
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A hostel prints night-out passes. The warden's notice says: **a resident is blocked if her fee due is more than 500 rupees, or she has 3 or more warnings.** Everyone who is not blocked gets a pass.\n\nThe register has gaps: nobody entered a value where there was nothing to report, or where the clerk has not checked yet. The warden says **a missing value can never block anyone**.\n\n**Table** `residents`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `roll_no` | INTEGER, primary key | |\n| `name` | TEXT, not null | |\n| `fee_due` | INTEGER | Rupees pending; negative means paid in advance; NULL if not entered |\n| `warnings` | INTEGER | Warnings this term; NULL if not entered |\n\n**Task:** return `roll_no` and `name` of every resident who is **not blocked**, sorted by `roll_no` ascending. One recorded value over the limit is enough to block, even if the other is NULL. If everyone is blocked, return no rows.",
+  "schema_sql": "CREATE TABLE residents (\n  roll_no INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  fee_due INTEGER,\n  warnings INTEGER\n);\n",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO residents VALUES (1, 'Asha', 0, 0), (2, 'Bela', 200, 1), (3, 'Charu', 900, 4), (4, 'Divya', NULL, 5), (5, 'Esha', 800, NULL);",
+      "expected": "1\tAsha\n2\tBela\n",
+      "explanation": "Asha and Bela are within both limits. Charu is over both. Divya has 5 warnings and Esha owes 800, so each is blocked even though her other value is missing."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "nothing-entered",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO residents VALUES (1, 'Farida', NULL, NULL), (2, 'Geeta', NULL, NULL);"
+    },
+    {
+      "id": "one-gap-each",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO residents VALUES (1, 'Hema', NULL, 1), (2, 'Isha', 100, NULL), (3, 'Juhi', NULL, 3), (4, 'Kriti', 501, NULL), (5, 'Lata', NULL, 2), (6, 'Mona', 500, NULL), (7, 'Nidhi', NULL, 0);"
+    },
+    {
+      "id": "one-limit-broken",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO residents VALUES (1, 'Ojaswi', 900, 0), (2, 'Pooja', 0, 3), (3, 'Ritu', 501, 2), (4, 'Sia', 500, 3), (5, 'Tina', 500, 2);"
+    },
+    {
+      "id": "advance-paid",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO residents VALUES (1, 'Uma', -1000, 0), (2, 'Vani', -50, 7), (3, 'Wafa', 0, NULL), (4, 'Xena', -1, NULL);"
+    },
+    {
+      "id": "same-figures",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO residents VALUES (9, 'Yami', 500, 2), (3, 'Zoya', 500, 2), (7, 'Amla', 501, 2), (1, 'Bani', 501, 2);"
+    },
+    {
+      "id": "namesakes",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO residents VALUES (1, 'Neha', NULL, NULL), (2, 'Neha', NULL, NULL), (3, 'Neha', 700, NULL);"
+    },
+    {
+      "id": "all-blocked",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO residents VALUES (1, 'Chaya', 600, NULL), (2, 'Daksha', NULL, 4), (3, 'Ekisha', 1200, 5);"
+    },
+    {
+      "id": "big-register",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 300"
+      }
+    },
+    {
+      "id": "big-register-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "37 900"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-is-not-true.sql"
+    },
+    {
+      "$file": "alt-is-null-or.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-plain-not.sql"
+      },
+      "why": "NOT of unknown is still unknown, so residents with a gap and nothing against them vanish."
+    },
+    {
+      "src": {
+        "$file": "wrong-not-either.sql"
+      },
+      "why": "The opposite of 'A or B' is 'not A and not B'; with OR, one clean value is enough to pass."
+    },
+    {
+      "src": {
+        "$file": "wrong-limit-off-by-one.sql"
+      },
+      "why": "A fee due of exactly 500 is not 'more than 500'."
+    }
+  ],
+  "starter": "-- roll_no and name of residents who are not blocked.\nSELECT roll_no, name\nFROM residents;",
+  "hints": [
+    "First write the test for blocked. What does it give for a resident with both values NULL, and what does `NOT` of that give?",
+    "A comparison with NULL is unknown, and `WHERE` drops unknown rows. Decide what a missing value should count as.",
+    "Use `COALESCE(fee_due, 0) <= 500 AND COALESCE(warnings, 0) < 3`, then sort by `roll_no`."
+  ],
+  "approaches": [
+    {
+      "name": "COALESCE each column",
+      "summary": "Count a missing value as 0 and require both limits to hold."
+    },
+    {
+      "name": "IS NOT TRUE",
+      "summary": "Write the blocked rule as it is and keep every row where it is false or unknown."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel night-out pass: kaun blocked nahi hai?",
+      "stem": "Ek hostel night-out pass chhapta hai. Warden ka notice kehta hai: **resident blocked hai agar uski baaki fees 500 rupaye se zyada ho, ya uske 3 ya zyada warnings hon.** Jo blocked nahi, use pass milta hai.\n\nRegister me khali jagah hain: jahan batane ko kuch nahi tha, ya clerk ne abhi dekha nahi, wahan kisi ne value nahi bhari. Warden kehta hai ki **gayab value kisi ko block nahi kar sakti**.\n\n**Table** `residents`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `roll_no` | INTEGER, primary key | |\n| `name` | TEXT, not null | |\n| `fee_due` | INTEGER | Baaki rupaye; negative matlab advance diya; nahi bhara to NULL |\n| `warnings` | INTEGER | Is term ke warnings; nahi bhara to NULL |\n\n**Kaam:** har us resident ka `roll_no` aur `name` lautao jo **blocked nahi** hai, `roll_no` ke badhte kram me. Limit paar karne wali ek bhari hui value block karne ke liye kaafi hai, chahe doosri NULL ho. Sab blocked hon to koi row mat lautao.",
+      "hints": [
+        "Pehle blocked wali jaanch likho. Jis resident ki dono value NULL hain uske liye woh kya deti hai, aur uska `NOT` kya deta hai?",
+        "NULL se tulna ka jawab anjaan hota hai, aur `WHERE` anjaan rows hata deta hai. Tay karo ki gayab value kya gini jaye.",
+        "`COALESCE(fee_due, 0) <= 500 AND COALESCE(warnings, 0) < 3` use karo, phir `roll_no` par sort karo."
+      ],
+      "approaches": [
+        {
+          "name": "COALESCE each column",
+          "summary": "Gayab value ko 0 gino aur dono limit ka poora hona zaroori rakho."
+        },
+        {
+          "name": "IS NOT TRUE",
+          "summary": "Blocked wala niyam jaisa hai waisa likho aur har woh row rakho jahan woh jhooth ya anjaan ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

@@ -7,6 +7,7 @@
 #        evengap (even n, the two middle heights far apart, so lower and upper median differ).
 # d: with chance 3/4 it is the exact distance from the lower median to some height of the list
 # (so some students sit exactly d away), otherwise random in 0..(hi - lo) // 4.
+# More mode: lowhalf (just over half the list is one height).
 import random
 import sys
 
@@ -48,6 +49,11 @@ for _ in range(t):
         if mode == "organ":
             a.sort()
             a = a[0::2] + a[1::2][::-1]
+    if mode == "lowhalf":
+        # just over half the students at one height, the rest much taller: ties around the median
+        v = rng.randint(lo, (lo + hi) // 2)
+        a = [v] * (m // 2 + 1) + [rng.randint(v + 1, hi) for _ in range(m - m // 2 - 1)]
+        rng.shuffle(a)
     med = sorted(a)[(len(a) - 1) // 2]
     if rng.random() < 0.75:
         d = min(3000000, abs(rng.choice(a) - med))

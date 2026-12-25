@@ -1,0 +1,751 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "garden-walk-ring-bell-again",
+  "version": 1,
+  "title": "Ring the bell and walk again",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "game-theory",
+      "graphs"
+    ],
+    "patterns": [
+      "retrograde-analysis",
+      "win-lose-draw",
+      "topological-peeling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a walking game in a garden where a bell spot gives another turn, with our own numbers and tests; solving a game graph backwards is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Maths III and geometry I",
+      "position": 405
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. The second line is a string of `n` characters; character `i` is `1` if spot `i` has a bell, else `0`. Each of the next `m` lines has two integers `u v`, a path from `u` to `v`. A path may start and end at the same spot, and paths may repeat.",
+  "output_format": "Print a string of `n` characters, one result per spot, from spot 1.",
+  "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `0 ≤ m ≤ 6·10^4`\n- `1 ≤ u, v ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 60000
+    },
+    {
+      "name": "bell",
+      "type": "string",
+      "min": 1,
+      "max": 50000,
+      "note": "'0' or '1' for each spot"
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A spot with no path out is L."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeated-path-counted-once.py"
+      },
+      "expect": "WA",
+      "why": "Removes repeated paths from the reverse lists but still counts them as exits, so some spots never reach zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-memo-search-with-cycles.cpp"
+      },
+      "expect": "WA",
+      "why": "A depth-first search that remembers a result found while a spot of the cycle was still on the stack."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forty-rounds-only.py"
+      },
+      "expect": "WA",
+      "why": "Stops the sweeping after forty rounds, so long chains are reported as draws."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sweeps-until-stable.py"
+      },
+      "expect": "TLE",
+      "why": "Sweeps all spots again until nothing changes, which is n times m on a long chain."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 6\n00100\n1 2\n2 3\n4 3\n4 5\n5 5\n5 3\n",
+          "expected": "WLLDD\n",
+          "explanation": "Spot 2 must go to the bell at 3, move again, and has no path, so it loses. Spot 1 wins by moving to 2. From 4 or 5 the only bad move is to 3, so the loop at 5 is used for ever."
+        },
+        {
+          "input": "4 4\n1101\n1 2\n2 1\n2 3\n4 4\n",
+          "expected": "WWLD\n",
+          "explanation": "Spot 2 moves to the dead end 3, which has no bell, so it wins. Spot 1 moves to 2, rings, and wins from there. Spot 4 only loops."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n0\n",
+          "note": "one spot, no paths"
+        },
+        {
+          "input": "1 1\n1\n1 1\n",
+          "note": "one spot with a bell and a loop"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n01\n1 2\n",
+          "note": "two spots, one path into a bell"
+        },
+        {
+          "input": "2 1\n10\n1 2\n",
+          "note": "two spots, one path into no bell"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n111\n1 2\n2 3\n3 1\n",
+          "note": "a ring of bells is a draw"
+        },
+        {
+          "input": "3 4\n010\n1 2\n1 2\n3 1\n3 1\n",
+          "note": "repeated paths to a dead end"
+        },
+        {
+          "input": "4 4\n0000\n1 1\n1 2\n3 1\n4 3\n",
+          "note": "a winning exit beside a loop"
+        },
+        {
+          "input": "4 3\n0001\n1 2\n2 3\n3 4\n",
+          "note": "a bell makes the last step lose"
+        },
+        {
+          "input": "5 6\n01010\n1 2\n2 1\n2 3\n3 4\n4 5\n5 3\n",
+          "note": "cycle that one side can leave"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n0101\n1 2\n2 3\n3 4\n4 1\n",
+          "note": "every spot is a draw"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          3,
+          0,
+          "random"
+        ],
+        [
+          2,
+          4,
+          6,
+          0,
+          "random"
+        ],
+        [
+          3,
+          5,
+          7,
+          50,
+          "random"
+        ],
+        [
+          4,
+          6,
+          9,
+          50,
+          "random"
+        ],
+        [
+          5,
+          7,
+          8,
+          50,
+          "random"
+        ],
+        [
+          6,
+          8,
+          12,
+          30,
+          "random"
+        ],
+        [
+          7,
+          9,
+          10,
+          70,
+          "random"
+        ],
+        [
+          8,
+          10,
+          15,
+          40,
+          "random"
+        ],
+        [
+          9,
+          6,
+          8,
+          100,
+          "random"
+        ],
+        [
+          10,
+          6,
+          10,
+          50,
+          "dag"
+        ],
+        [
+          11,
+          8,
+          12,
+          30,
+          "dag"
+        ],
+        [
+          12,
+          10,
+          18,
+          60,
+          "dag"
+        ],
+        [
+          13,
+          12,
+          20,
+          100,
+          "dag"
+        ],
+        [
+          14,
+          8,
+          0,
+          50,
+          "chain"
+        ],
+        [
+          15,
+          12,
+          0,
+          50,
+          "chain"
+        ],
+        [
+          16,
+          10,
+          0,
+          100,
+          "chain"
+        ],
+        [
+          17,
+          6,
+          8,
+          50,
+          "ring"
+        ],
+        [
+          18,
+          8,
+          9,
+          80,
+          "ring"
+        ],
+        [
+          19,
+          9,
+          12,
+          20,
+          "ring"
+        ],
+        [
+          20,
+          7,
+          0,
+          50,
+          "double"
+        ],
+        [
+          21,
+          9,
+          0,
+          100,
+          "double"
+        ],
+        [
+          22,
+          8,
+          14,
+          40,
+          "exits"
+        ],
+        [
+          23,
+          10,
+          16,
+          60,
+          "exits"
+        ],
+        [
+          24,
+          7,
+          10,
+          50,
+          "hub"
+        ],
+        [
+          25,
+          9,
+          13,
+          30,
+          "hub"
+        ],
+        [
+          26,
+          14,
+          20,
+          40,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          60000,
+          30,
+          "random"
+        ],
+        [
+          42,
+          50000,
+          60000,
+          50,
+          "dag"
+        ],
+        [
+          43,
+          50000,
+          60000,
+          50,
+          "exits"
+        ],
+        [
+          44,
+          50000,
+          60000,
+          70,
+          "hub"
+        ],
+        [
+          45,
+          50000,
+          60000,
+          90,
+          "ring"
+        ],
+        [
+          46,
+          40000,
+          50000,
+          100,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          50000,
+          0,
+          0,
+          "chain"
+        ],
+        [
+          52,
+          50000,
+          0,
+          50,
+          "chain"
+        ],
+        [
+          53,
+          50000,
+          0,
+          100,
+          "chain"
+        ],
+        [
+          54,
+          50000,
+          60000,
+          30,
+          "double"
+        ],
+        [
+          55,
+          50000,
+          60000,
+          10,
+          "dag"
+        ],
+        [
+          56,
+          50000,
+          50000,
+          100,
+          "ring"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A spot with no exits is L. Which other spots can you settle once you know some neighbours?",
+    "Work backwards from the settled spots. A path into v helps its start if v is W and has a bell, or v is L and has none.",
+    "Count the exits of each spot. A helping path makes the start W at once; a non-helping one lowers the count, and count zero means L. What is never settled is D."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m)",
+      "space": "O(n + m)",
+      "summary": "Sweep all spots again and again, settling each one whose exits now decide it, until nothing changes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m)",
+      "space": "O(n + m)",
+      "summary": "Start from the dead ends and pass each settled result back along incoming paths, counting how many exits of a spot are still unsettled or good."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "garden-walk-ring-bell-again-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Spot 3 is a dead end with a bell. Spot 2 can only go there, ring, and get stuck, so it loses. Spot 1 then wins. Spots 4 and 5 can loop.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "n",
+          "v",
+          "u",
+          "good",
+          "left",
+          "res"
+        ],
+        "steps": {
+          "path": {
+            "caption": "Path {u + 1} to {v + 1}: spot {v + 1} is {res[v]}, so this path helps: {good}. Exits left at spot {u + 1}: {left[u]}.",
+            "focus": {
+              "layer": "left",
+              "at": "u"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}. Spots 4 and 5 are never settled, so they are draws."
+        },
+        "view": [
+          {
+            "id": "res",
+            "layer": "array",
+            "label": "result of each spot",
+            "value": "res"
+          },
+          {
+            "id": "left",
+            "layer": "array",
+            "label": "exits of each spot not yet seen",
+            "value": "left"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "u",
+              "good"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A move onto a special node keeps the turn. How does retrograde analysis change?",
+    "back": "When v is settled, the path u->v is good for u if (v is W) == (v keeps the turn). Good: u is W. Else lower u's exit count; zero means L. Leftovers are D."
+  },
+  "related": [
+    "vegetable-truck-one-long-drive",
+    "flooded-field-stone-hops"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ghanti bajao aur phir chalo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Doosri line `n` characters ki string hai; character `i` `1` hai agar jagah `i` par ghanti hai, warna `0`. Agli `m` lines me se har ek me do integers `u v` hain, `u` se `v` tak ka raasta. Raasta usi jagah se shuru aur khatam ho sakta hai, aur raaste dohraye ja sakte hain.",
+      "output_format": "`n` characters ki string print karo, har jagah ka ek result, jagah 1 se.",
+      "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `0 ≤ m ≤ 6·10^4`\n- `1 ≤ u, v ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Jis jagah se koi raasta nahi nikalta wo L hai."
+      },
+      "hints": [
+        "Bina exit wali jagah L hai. Kuch padosi pata chalne par aur kaunsi jagahein tay ho sakti hain?",
+        "Tay ho chuki jagahon se ulta chalo. v me aane wala raasta shuruaat ki madad karta hai agar v W hai aur ghanti wali hai, ya v L hai aur ghanti nahi.",
+        "Har jagah ke exits gino. Madad wala raasta shuruaat ko turant W banata hai; baaki ginti ghatata hai, aur ginti zero matlab L. Jo kabhi tay na ho wo D."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saari jagahon par baar baar ghoomo, jinka faisla exits se ho sakta hai unhe tay karo, jab tak kuch badalta rahe."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dead ends se shuru karo aur har tay result ko aane wale raaston par peeche bhejo, har jagah ke bache exits ginte hue."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Jagah 2 ko 3 ki ghanti par jaana padta hai, phir chalna hai aur raasta nahi, to haar. Jagah 1, 2 par jaakar jeetti hai. 4 ya 5 se 3 jaana bura hai, to 5 ka loop hamesha chalta hai."
+            },
+            {
+              "explanation": "Jagah 2 bina ghanti wale dead end 3 par jaakar jeetti hai. Jagah 1, 2 par jaati hai, ghanti bajati hai, aur wahan se jeetti hai. Jagah 4 sirf loop karti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "garden-walk-ring-bell-again-run",
+          "alt": "Pehla sample. Jagah 3 ghanti wala dead end hai. Jagah 2 sirf wahin ja sakti hai, ghanti bajaakar phans jaati hai, to haar. Phir jagah 1 jeetti hai. Jagah 4 aur 5 loop kar sakti hain.",
+          "data": {
+            "steps": {
+              "path": {
+                "caption": "Raasta {u + 1} se {v + 1}: jagah {v + 1} {res[v]} hai, to ye raasta madad karta hai: {good}. Jagah {u + 1} ke bache exits: {left[u]}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}. Jagah 4 aur 5 kabhi tay nahi hoti, to wo draw hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kisi khaas node par jaane se baari bani rehti hai. Retrograde analysis kaise badlega?",
+        "back": "v tay ho to raasta u->v tab achha hai jab (v W hai) == (v baari rakhta hai). Achha: u W. Warna exit ginti ghatao; zero matlab L. Baaki D."
+      }
+    }
+  }
+}

@@ -1,7 +1,8 @@
 # Args: seed q maxk [mode]. Prints one test: q commands "+ k" / "- k" (a removal never exceeds the size).
 # Modes: random (default), grow (mostly adds), wave (a big add, then removals of almost everything, again),
 #        edge (fill to a power of two, then +1 / -1 again and again around it),
-#        drain (adds, then many small removals down to 0), mixed.
+#        drain (adds, then many small removals down to 0), mixed,
+#        empty (a small group arrives, then all thalis leave: the rack shrinks back to 1 slot each time).
 import random
 import sys
 
@@ -30,6 +31,11 @@ while len(cmds) < q:
     if m == "mixed":
         m = rng.choice(["random", "grow", "wave", "edge", "drain"])
     left = q - len(cmds)
+    if m == "empty":
+        add(rng.randint(1, maxk))
+        if len(cmds) < q:
+            rem(size)
+        continue
     if m == "edge":
         p = 1
         while p * 2 <= maxk:

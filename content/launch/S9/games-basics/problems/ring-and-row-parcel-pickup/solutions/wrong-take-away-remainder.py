@@ -1,0 +1,16 @@
+import sys
+
+
+def pick_winner(n, k, shape):
+    # shape is "row" or "ring". Return "First" or "Second".
+    first = n % (k + 1) != 0
+    return "First" if first else "Second"  # viz: rack
+
+
+def main():
+    data = sys.stdin.read().split()
+    for i in range(int(data[0])):
+        print(pick_winner(int(data[3 * i + 1]), int(data[3 * i + 2]), data[3 * i + 3]))
+
+
+main()

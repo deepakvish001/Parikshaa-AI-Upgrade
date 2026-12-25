@@ -1,6 +1,8 @@
 import random
 import sys
 
+# Args: seed n m k kind(rand|line|cut|chain|loops|stuck|ladder)
+
 A = [int(x) if x.lstrip("-").isdigit() else x for x in sys.stdin.readline().split()]
 rng = random.Random(A[0])
 
@@ -29,6 +31,35 @@ def edges(n, m, connected=False, directed=False):
 
 
 n, m, k, kind = A[1], A[2], A[3], A[4]
+if kind in ("loops", "stuck"):
+    # one long line of airline 1; "loops" adds side trips that reset the run
+    long = 3 * n // 4 if kind == "loops" else n
+    line = list(range(1, long)) + [n]
+    f = [(line[i], line[i + 1], 1) for i in range(long - 1)]
+    if kind == "loops":
+        spare = long
+        for i in range(k, long - 1, k):
+            if spare >= n:
+                break
+            f += [(line[i], spare, 2), (spare, line[i], 3)]
+            spare += 1
+    rng.shuffle(f)
+    print(n, len(f), k)
+    for u, v, a in f:
+        print(u, v, a)
+    sys.exit()
+if kind == "ladder":
+    # many diamonds in a row: very many routes of the same length
+    f = []
+    at = 1
+    while at + 3 < n:
+        for mid in (at + 1, at + 2):
+            f += [(at, mid, rng.randint(1, 2)), (mid, at + 3, rng.randint(1, 2))]
+        at += 3
+    print(n, len(f), k)
+    for u, v, a in f:
+        print(u, v, a)
+    sys.exit()
 if kind == "cut":
     # city n has no flight into it
     pairs = edges(n - 1, m, True, True)

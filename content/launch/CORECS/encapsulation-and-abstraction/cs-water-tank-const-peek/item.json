@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-water-tank-const-peek",
+  "version": 1,
+  "title": "The water tank peephole",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-oop",
+  "topic": "encapsulation-and-abstraction",
+  "tags": {
+    "topics": [
+      "encapsulation-and-abstraction"
+    ],
+    "patterns": [
+      "const-correctness",
+      "leaking-mutable-state"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "What happens when this C++17 program is compiled and run?\n\n```cpp\n#include <iostream>\nclass Tank {\n    int* level;\npublic:\n    Tank() : level(new int(80)) {}\n    ~Tank() { delete level; }\n    int& peek() const { return *level; }\n};\nint main() {\n    const Tank t;\n    int seen = t.peek();\n    t.peek() -= 30;\n    std::cout << seen << ' ' << t.peek();\n}\n```",
+  "options": [
+    "It prints `80 80`",
+    "It prints `50 50`",
+    "Compile error: `t` is `const`",
+    "It prints `80 50`"
+  ],
+  "correct": 3,
+  "explanation": "In a `const` member function the members cannot be changed, so `level` behaves as `int* const`: the pointer is fixed, but the `int` it points to is not. Returning `*level` as `int&` is therefore legal.\n\n`seen` is a plain `int`, so it takes a copy, 80. `t.peek() -= 30` writes through the returned reference and the level becomes 50.\n\nThe object is declared `const`, yet its visible state changed: the interface leaked a handle to its insides. Returning `int` by value, or `const int&`, would stop the write.\n\n`80 80` needs a return by value, but the return type is a reference. `50 50` needs `seen` to be declared `int&`. \"Compile error: `t` is `const`\" assumes `const` reaches through pointers, which C++ does not do by itself.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought `peek()` returns a temporary copy"
+    },
+    {
+      "option": 1,
+      "mistake": "thought `seen` stays tied to the level"
+    },
+    {
+      "option": 2,
+      "mistake": "thought `const` protects the pointed-to value"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "Does a C++ `const` method stop changes to data behind a member pointer?",
+    "back": "No: only the pointer is const, so do not hand out a non-const reference."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Paani ki tanki ka jharokha",
+      "stem": "Is C++17 program ko compile karke chalane par kya hota hai?\n\n```cpp\n#include <iostream>\nclass Tank {\n    int* level;\npublic:\n    Tank() : level(new int(80)) {}\n    ~Tank() { delete level; }\n    int& peek() const { return *level; }\n};\nint main() {\n    const Tank t;\n    int seen = t.peek();\n    t.peek() -= 30;\n    std::cout << seen << ' ' << t.peek();\n}\n```",
+      "options": [
+        "`80 80` print hota hai",
+        "`50 50` print hota hai",
+        "Compile error: `t` `const` hai",
+        "`80 50` print hota hai"
+      ],
+      "explanation": "`const` member function me members badle nahi ja sakte, to `level` `int* const` jaisa hota hai: pointer fixed hai, par jis `int` par woh point karta hai woh nahi. Isliye `*level` ko `int&` bana kar lautana legal hai.\n\n`seen` saadha `int` hai, to woh 80 ki copy leta hai. `t.peek() -= 30` lautaye gaye reference se likhta hai aur level 50 ho jaata hai.\n\nObject `const` declare hua, phir bhi uski dikhne wali state badal gayi: interface ne andar ka handle bahar de diya. `int` by value ya `const int&` lautane se write ruk jaata.\n\n`80 80` ke liye return by value chahiye, par return type reference hai. `50 50` ke liye `seen` `int&` hona chahiye. \"Compile error: `t` `const` hai\" maanta hai ki `const` pointer ke paar bhi lagta hai, jo C++ apne aap nahi karta.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki `peek()` temporary copy lautata hai"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki `seen` level se juda rehta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki `const` pointer wali value bhi bachata hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Kya C++ `const` method member pointer ke peechhe ka data badalne se rokta hai?",
+        "back": "Nahi: sirf pointer const hota hai, isliye non-const reference bahar mat do."
+      }
+    }
+  }
+}

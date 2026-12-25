@@ -1,0 +1,217 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-payments-spend-up-every-month-since-signup",
+  "version": 1,
+  "title": "Payments: spend that rose every month since signup",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "aggregation",
+      "dates"
+    ],
+    "patterns": [
+      "period-over-period",
+      "for-all-groups"
+    ],
+    "extra": [
+      "lag",
+      "having"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Interview and top level",
+      "position": 2
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A payments app wants to find its steadily growing users: people whose monthly spend has gone **up every single month since they signed up**.\n\n**Table** `users`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `user_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | |\n| `signed_up_on` | TEXT, not null | ISO date |\n\n**Table** `payments`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `payment_id` | INTEGER, primary key | |\n| `user_id` | INTEGER, not null | Refers to `users` |\n| `paid_on` | TEXT, not null | ISO date, never before the user's `signed_up_on` |\n| `amount` | INTEGER, not null | Rupees, more than 0 |\n| `status` | TEXT, not null | `'success'` or `'failed'` |\n\nOnly `'success'` payments count. A user's monthly total is the sum of them in one calendar month. Look at every calendar month from the **signup month** to the month of the user's latest successful payment. The user qualifies when:\n\n- each of those months has at least one successful payment (a month without one breaks the run, including the signup month),\n- each month after the first has a total **strictly greater** than the month before, and\n- there are at least 2 such months.\n\n**Task:** return `user_id`, `name`, `months` (the number of months in the run) and `latest_total` (the total of the latest month), sorted by `user_id`.",
+  "schema_sql": "CREATE TABLE users (\n  user_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  signed_up_on TEXT NOT NULL\n);\nCREATE TABLE payments (\n  payment_id INTEGER PRIMARY KEY,\n  user_id INTEGER NOT NULL,\n  paid_on TEXT NOT NULL,\n  amount INTEGER NOT NULL,\n  status TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO users VALUES (1,'Asha','2026-01-10'),(2,'Bunty','2026-02-01'),(3,'Chetna','2025-12-05'); INSERT INTO payments VALUES (1,1,'2026-01-12',100,'success'),(2,1,'2026-02-03',80,'success'),(3,1,'2026-02-20',90,'success'),(4,1,'2026-03-08',400,'success'),(5,2,'2026-02-02',500,'success'),(6,2,'2026-03-02',300,'success'),(7,3,'2025-12-09',50,'success'),(8,3,'2026-01-09',75,'success');",
+      "expected": "1\tAsha\t3\t400\n3\tChetna\t2\t75\n",
+      "explanation": "Asha went 100, 170, 400 from January to March. Bunty fell from 500 to 300. Chetna went 50 to 75 across the new year."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "drop-midway",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO users VALUES (1,'Asha','2026-01-01'),(2,'Bunty','2026-01-01'); INSERT INTO payments VALUES (1,1,'2026-01-05',100,'success'),(2,1,'2026-02-05',90,'success'),(3,1,'2026-03-05',500,'success'),(4,2,'2026-01-05',1,'success'),(5,2,'2026-02-05',2,'success'),(6,2,'2026-03-05',3,'success');"
+    },
+    {
+      "id": "skipped-month",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO users VALUES (1,'Asha','2026-01-10'); INSERT INTO payments VALUES (1,1,'2026-01-12',100,'success'),(2,1,'2026-02-12',200,'success'),(3,1,'2026-04-12',300,'success');"
+    },
+    {
+      "id": "flat-month",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO users VALUES (1,'Asha','2026-01-10'),(2,'Bunty','2026-01-10'); INSERT INTO payments VALUES (1,1,'2026-01-12',100,'success'),(2,1,'2026-02-12',100,'success'),(3,2,'2026-01-12',100,'success'),(4,2,'2026-02-12',101,'success');"
+    },
+    {
+      "id": "failed-rows",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO users VALUES (1,'Asha','2026-01-10'),(2,'Bunty','2026-01-10'),(3,'Chetna','2026-01-10'); INSERT INTO payments VALUES (1,1,'2026-01-12',300,'success'),(2,1,'2026-02-12',200,'success'),(3,1,'2026-02-13',500,'failed'),(4,2,'2026-01-12',100,'success'),(5,2,'2026-02-12',200,'failed'),(6,2,'2026-03-12',300,'success'),(7,3,'2026-01-11',900,'failed'),(8,3,'2026-01-12',100,'success'),(9,3,'2026-02-12',200,'success');"
+    },
+    {
+      "id": "late-start",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO users VALUES (1,'Asha','2026-01-31'),(2,'Bunty','2026-01-01'); INSERT INTO payments VALUES (1,1,'2026-02-01',100,'success'),(2,1,'2026-03-01',200,'success'),(3,2,'2026-01-01',100,'success'),(4,2,'2026-02-28',200,'success');"
+    },
+    {
+      "id": "new-year-leap",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO users VALUES (1,'Asha','2023-11-30'); INSERT INTO payments VALUES (1,1,'2023-11-30',10,'success'),(2,1,'2023-12-31',20,'success'),(3,1,'2024-01-01',30,'success'),(4,1,'2024-02-29',40,'success');"
+    },
+    {
+      "id": "one-month-only",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO users VALUES (1,'Asha','2026-05-01'); INSERT INTO payments VALUES (1,1,'2026-05-02',100,'success'),(2,1,'2026-05-20',200,'success');"
+    },
+    {
+      "id": "no-payments",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO users VALUES (1,'Asha','2026-05-01');"
+    },
+    {
+      "id": "same-payment-twice",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO users VALUES (1,'Asha','2026-01-01'),(2,'Asha','2026-01-01'); INSERT INTO payments VALUES (1,1,'2026-01-05',100,'success'),(2,1,'2026-02-05',60,'success'),(3,1,'2026-02-05',60,'success'),(4,2,'2026-01-05',60,'success'),(5,2,'2026-01-05',60,'success'),(6,2,'2026-02-05',120,'success');"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "42"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-calendar.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-no-gap-check.sql"
+      },
+      "why": "LAG compares neighbouring rows only, so a skipped month goes unnoticed."
+    },
+    {
+      "src": {
+        "$file": "wrong-not-strict.sql"
+      },
+      "why": "Lets a month equal to the previous one pass as growth."
+    },
+    {
+      "src": {
+        "$file": "wrong-failed-counted.sql"
+      },
+      "why": "Adds failed payments to the monthly totals."
+    },
+    {
+      "src": {
+        "$file": "wrong-from-first-payment.sql"
+      },
+      "why": "Starts the run at the first payment instead of the signup month."
+    }
+  ],
+  "starter": "-- user_id, name, months, latest_total for users whose spend rose every month since signup.\n-- Sorted by user_id.\nSELECT user_id, name, 0 AS months, 0 AS latest_total\nFROM users\nORDER BY user_id;",
+  "hints": [
+    "Total the `'success'` payments per user and calendar month. What happens to a month with none?",
+    "Number the months as `year * 12 + month`. With no gaps, the count of paying months equals latest number minus signup number plus 1.",
+    "Use `LAG` for the previous total, then in `HAVING` require that no month is `<=` the one before and that there are at least 2 months."
+  ],
+  "approaches": [
+    {
+      "name": "Month numbers, LAG and HAVING",
+      "summary": "Monthly totals keyed by a month number, a count test for gaps and a LAG test for growth."
+    },
+    {
+      "name": "Calendar per user",
+      "summary": "A recursive calendar from the signup month, LEFT JOINed to the totals so that a gap shows as an empty month."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Payments: signup se har mahine badhta spend",
+      "stem": "Payments app apne lagataar badhne wale users dhoondna chahta hai: jinka monthly spend **signup ke baad har ek mahine badha** hai.\n\n**Table** `users`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `user_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | |\n| `signed_up_on` | TEXT, not null | ISO date |\n\n**Table** `payments`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `payment_id` | INTEGER, primary key | |\n| `user_id` | INTEGER, not null | `users` ko refer karta hai |\n| `paid_on` | TEXT, not null | ISO date, user ke `signed_up_on` se pehle kabhi nahi |\n| `amount` | INTEGER, not null | Rupees, 0 se zyada |\n| `status` | TEXT, not null | `'success'` ya `'failed'` |\n\nSirf `'success'` payments ginte hain. Monthly total ek calendar month ke aise payments ka sum hai. **Signup month** se user ke latest successful payment wale month tak har calendar month dekho. User qualify karta hai jab:\n\n- un sab months mein kam se kam ek successful payment ho (khali month run tod deta hai, signup month bhi),\n- pehle ke baad har month ka total pichhle month se **strictly zyada** ho, aur\n- aise kam se kam 2 months hon.\n\n**Task:** `user_id`, `name`, `months` (run mein months ki ginti) aur `latest_total` (latest month ka total) return karo, `user_id` se sorted.",
+      "hints": [
+        "Har user aur calendar month ke `'success'` payments jodo. Jis month mein ek bhi nahi, uska kya hota hai?",
+        "Months ko `year * 12 + month` number do. Gap na ho to paying months ki ginti latest number minus signup number plus 1 ke barabar hoti hai.",
+        "Pichhle total ke liye `LAG` lo, phir `HAVING` mein maango ki koi month pichhle se `<=` na ho aur kam se kam 2 months hon."
+      ],
+      "approaches": [
+        {
+          "name": "Month numbers, LAG and HAVING",
+          "summary": "Month number wale monthly totals, gaps ke liye count test aur growth ke liye LAG test."
+        },
+        {
+          "name": "Calendar per user",
+          "summary": "Signup month se har user ka recursive calendar, totals par LEFT JOIN taaki gap khali month ban kar dikhe."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

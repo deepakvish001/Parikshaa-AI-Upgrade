@@ -1,6 +1,8 @@
 import random
 import sys
 
+# Args: seed n mode; mode: random, complete, left, right, deepfork (best junction far down), lopsided (the longest walk is not the best), combs (short stubs all along two long arms), tallarm (the best junction is off the tallest path)
+
 A = [int(x) if x.lstrip("-").isdigit() else x for x in sys.stdin.readline().split()]
 rng = random.Random(A[0])
 
@@ -53,6 +55,77 @@ def show(a):
     print(len(a))
     print(*a)
 
+
+def emit(root):
+    # level order of a tree given as [value, left, right] lists
+    out, queue = [], [root]
+    for node in queue:
+        out.append(-1 if node is None else node[0])
+        if node is not None:
+            queue += node[1:]
+    while out[-1] == -1:
+        out.pop()
+    return out
+
+
+def grow(size, val):
+    # a random shape of size nodes, values from val()
+    if size == 0:
+        return None
+    nodes = [[val(), None, None]]
+    free = [(0, 1), (0, 2)]
+    for i in range(1, size):
+        p, side = free.pop(rng.randrange(len(free)))
+        nodes.append([val(), None, None])
+        nodes[p][side] = nodes[i]
+        free += [(i, 1), (i, 2)]
+    return nodes[0]
+
+
+def line(vals, side, tail=None):
+    # a line going left (1) or right (2), ending in tail
+    for v in reversed(vals):
+        node = [v, None, None]
+        node[side] = tail
+        tail = node
+    return tail
+
+
+def full(height, val):
+    if height == 0:
+        return None
+    return [val(), full(height - 1, val), full(height - 1, val)]
+
+if A[2] in ("deepfork", "lopsided", "combs", "tallarm"):
+    n, mode = A[1], A[2]
+    val = lambda: rng.randint(1, 10000)
+
+    def arm(length, side):
+        return line([val() for _ in range(length)], side)
+
+    def comb(length, side):
+        node = None
+        for _ in range(length):
+            next_node = [val(), None, None]
+            next_node[side] = node
+            next_node[3 - side] = [val(), None, None]
+            node = next_node
+        return node
+
+    if mode == "deepfork":
+        a = rng.randint(2500, 3500)
+        fork = [val(), arm(a, 1), arm(a + rng.randint(1, 50), 2)]
+        root = line([val() for _ in range(2000)], 1, fork)
+    elif mode == "lopsided":
+        fork = [val(), arm(2000, 1), arm(2001, 2)]
+        root = [val(), arm(5000, 1), line([val() for _ in range(3)], 2, fork)]
+    elif mode == "combs":
+        root = [val(), comb(2400, 1), comb(2450, 2)]
+    else:
+        fork = [val(), arm(1500, 1), arm(1500, 2)]
+        root = [val(), arm(6000, 1), fork]
+    show(emit(root))
+    sys.exit()
 
 n, kind = A[1], A[2]
 show(tree(n, kind, 1, 10000))

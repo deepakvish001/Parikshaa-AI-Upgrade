@@ -1,0 +1,579 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-mess-shelf-lru-cache",
+  "version": 1,
+  "title": "The mess shelf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "maps",
+      "classes"
+    ],
+    "patterns": [
+      "lru-cache",
+      "insertion-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic least-recently-used cache, with items of different sizes, a peek that does not refresh, and a list of what was thrown out.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Advanced JavaScript and interview design",
+      "position": 103
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. The second line holds the two capacities. Then `q` lines: `put s name value size`, `get s name` or `peek s name`, where `s` is the shelf, `1` or `2`.",
+  "output_format": "One line per operation. For `get` and `peek` the value or `-1`. For `put` the removed names separated by spaces, or `-` if there are none.",
+  "constraints": "- `1 ≤ q ≤ 50000`\n- `1 ≤ cap ≤ 1000000000`\n- `1 ≤ size ≤ 1000000000`\n- `0 ≤ value ≤ 1000000000`\n- `name` has `1` to `8` small letters or digits",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "cap",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A `put` that removes nothing prints `-`."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-removes-only-one.js"
+      },
+      "expect": "WA",
+      "why": "Removes at most one jar, though a big jar may need several to go."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-peek-refreshes.js"
+      },
+      "expect": "WA",
+      "why": "peek marks the jar as used, like get."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-update-keeps-old-place.js"
+      },
+      "expect": "WA",
+      "why": "A repeated put keeps the jar at its old place in the order."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-too-big-keeps-old.js"
+      },
+      "expect": "WA",
+      "why": "A put that is too big returns before taking the old jar off."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-array-order.js"
+      },
+      "expect": "TLE",
+      "why": "Keeps the jars in an array in order of use and rebuilds it on every use, so each operation walks all the jars."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n2 2\nput 1 rice 5 1\nput 1 dal 7 1\nget 1 rice\nput 1 jam 9 1\nget 1 dal\nget 1 rice\n",
+          "expected": "-\n-\n5\ndal\n-1\n5\n",
+          "explanation": "`get rice` makes `dal` the jar used longest ago, so `jam` pushes `dal` out."
+        },
+        {
+          "input": "6\n5 5\nput 1 a 1 2\nput 1 b 2 2\npeek 1 a\nput 1 c 3 4\nput 2 a 8 9\npeek 1 c\n",
+          "expected": "-\n-\n1\na b\n-\n3\n",
+          "explanation": "`c` needs 4 of 5 units, so both `a` and `b` go; `peek` did not save `a`. On shelf 2, size 9 does not fit."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\nget 1 a\n",
+          "note": "get from an empty shelf"
+        },
+        {
+          "input": "2\n1 1\nput 1 a 0 1\nget 1 a\n",
+          "note": "one jar that just fits"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1000000000 1000000000\nput 1 abcdefgh 1000000000 1000000000\nput 1 b 0 1\npeek 1 abcdefgh\n",
+          "note": "the largest numbers"
+        },
+        {
+          "input": "4\n3 3\nput 1 a 1 1\nput 1 b 2 4\nget 1 a\nget 1 b\n",
+          "note": "too big for the shelf leaves the others"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n2 2\nput 1 a 1 1\nput 1 b 2 1\npeek 1 a\nput 1 c 3 1\n",
+          "note": "peek does not save the oldest jar"
+        },
+        {
+          "input": "5\n2 2\nput 1 a 1 1\nput 1 b 2 1\nput 1 a 3 1\nput 1 c 4 1\nget 1 a\n",
+          "note": "a repeated put moves the jar to the newest place"
+        },
+        {
+          "input": "4\n2 2\nput 1 a 1 1\nput 1 a 2 3\nget 1 a\nput 1 b 1 2\n",
+          "note": "a repeated put that is too big removes the old jar"
+        },
+        {
+          "input": "5\n4 4\nput 1 a 1 1\nput 1 b 2 1\nput 1 c 3 1\nput 1 d 4 1\nput 1 e 5 4\n",
+          "note": "one big jar removes many"
+        },
+        {
+          "input": "4\n1 1\nput 1 a 1 1\nput 2 a 2 1\nget 1 a\nget 2 a\n",
+          "note": "the two shelves do not share jars"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n5 5\nget 1 a\npeek 2 a\nget 2 b\n",
+          "note": "nothing is ever found"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          3,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          4,
+          4,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          12,
+          3,
+          2,
+          1,
+          "one"
+        ],
+        [
+          4,
+          12,
+          4,
+          3,
+          1,
+          "peek"
+        ],
+        [
+          5,
+          15,
+          5,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          6,
+          15,
+          4,
+          4,
+          4,
+          "big"
+        ],
+        [
+          7,
+          18,
+          5,
+          6,
+          3,
+          "big"
+        ],
+        [
+          8,
+          20,
+          6,
+          5,
+          1,
+          "peek"
+        ],
+        [
+          9,
+          20,
+          3,
+          3,
+          3,
+          "one"
+        ],
+        [
+          10,
+          25,
+          6,
+          8,
+          4,
+          "mix"
+        ],
+        [
+          11,
+          14,
+          2,
+          2,
+          2,
+          "mix"
+        ],
+        [
+          12,
+          16,
+          5,
+          4,
+          2,
+          "same"
+        ],
+        [
+          13,
+          22,
+          7,
+          9,
+          5,
+          "mix"
+        ],
+        [
+          14,
+          12,
+          3,
+          1,
+          1,
+          "one"
+        ],
+        [
+          15,
+          30,
+          6,
+          10,
+          6,
+          "big"
+        ],
+        [
+          16,
+          30,
+          8,
+          6,
+          2,
+          "peek"
+        ],
+        [
+          17,
+          10,
+          1,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          18,
+          40,
+          8,
+          12,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          500,
+          300,
+          3,
+          "mix"
+        ],
+        [
+          22,
+          20000,
+          2000,
+          1000,
+          5,
+          "peek"
+        ],
+        [
+          23,
+          20000,
+          100,
+          1000000000,
+          100000000,
+          "mix"
+        ],
+        [
+          24,
+          20000,
+          300,
+          200,
+          50,
+          "big"
+        ],
+        [
+          25,
+          20000,
+          50,
+          20,
+          4,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          50000,
+          25000,
+          1,
+          "fill"
+        ],
+        [
+          32,
+          50000,
+          50000,
+          1000000000,
+          1,
+          "fill"
+        ],
+        [
+          33,
+          20000,
+          3,
+          2,
+          2,
+          "one"
+        ],
+        [
+          34,
+          20000,
+          5000,
+          5000,
+          1,
+          "one"
+        ],
+        [
+          35,
+          20000,
+          40,
+          30,
+          12,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A `Map` remembers the order in which its keys were added. What does deleting and adding a key again do?",
+    "Keep the jar used longest ago at the front of the map, and keep a running total of sizes.",
+    "On `put`, drop the old jar first, then remove the first key while the total plus `size` is above `cap`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Keep an array of jars with the time of last use, and search and sum the whole array on every operation."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "A Map in order of use, plus a running total; refresh by delete and set, evict from the front."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How can a JavaScript `Map` keep items in order of last use?",
+    "back": "A `Map` keeps insertion order. Delete the key and set it again on each use; the first key is then the least recently used."
+  },
+  "related": [
+    "js-mess-notice-event-emitter",
+    "js-hostel-slip-template-engine",
+    "js-library-deep-clone-cycles"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mess ki shelf",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Doosri line mein dono capacities hain. Phir `q` lines: `put s name value size`, `get s name` ya `peek s name`, jahan `s` shelf hai, `1` ya `2`.",
+      "output_format": "Har operation ki ek line. `get` aur `peek` ke liye value ya `-1`. `put` ke liye hataye gaye names space se alag, ya koi nahi to `-`.",
+      "constraints": "- `1 ≤ q ≤ 50000`\n- `1 ≤ cap ≤ 1000000000`\n- `1 ≤ size ≤ 1000000000`\n- `0 ≤ value ≤ 1000000000`\n- `name` has `1` to `8` small letters or digits",
+      "statement_rules": {
+        "output_when_empty": "Jo `put` kuch nahi hatata wo `-` print karta hai."
+      },
+      "hints": [
+        "`Map` yaad rakhta hai ki keys kis order mein judi thin. Key delete karke dobara jodne se kya hota hai?",
+        "Sabse purane use wale dabbe ko map ke shuru mein rakho, aur sizes ka running total rakho.",
+        "`put` par pehle purana dabba hatao, phir jab tak total aur `size` ka jod `cap` se bada ho, pehli key hatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dabbon ka array rakho jisme aakhri use ka time ho, aur har operation par poora array dhundo aur jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Use ke order wala Map aur ek running total; refresh delete aur set se, hatana shuru se."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`get rice` ke baad `dal` sabse purana use wala dabba hai, isliye `jam` use bahar karta hai."
+            },
+            {
+              "explanation": "`c` ko 5 mein se 4 units chahiye, isliye `a` aur `b` dono jaate hain; `peek` ne `a` ko nahi bachaya. Shelf 2 par size 9 fit nahi hota."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "JavaScript `Map` se items ko aakhri use ke order mein kaise rakhein?",
+        "back": "`Map` insertion order rakhta hai. Har use par key delete karke dobara set karo; tab pehli key sabse purane use wali hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,375 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "np-milk-slip-total-check",
+  "version": 1,
+  "title": "Checking the milk slips",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "numpy",
+      "ufuncs",
+      "floating-point"
+    ],
+    "patterns": [
+      "float-tolerance",
+      "isclose",
+      "ufunc-reduce"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of comparing decimal sums with a fixed tolerance.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-numpy",
+      "module": "Working without loops",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of weeks. Each week starts with a line `f k`, then `f` lines with the `k` can litres of a farmer, then one line with the `f` written totals.",
+  "output_format": "For every week print one line: the numbers (from `0`) of the farmers with a wrong slip, in increasing order. Print `-1` if every slip is right.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ f, k ≤ 300`\n- the sum of `f * k` over all weeks is at most `40000`\n- `0.00 ≤ cans[i, j] ≤ 500.00`\n- `0.00 ≤ written[i] ≤ 200000.00`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "f",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print `-1` when no slip of the week is wrong.",
+    "floating": "Totals that differ by less than `0.001` are equal."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exact-equality.py"
+      },
+      "expect": "WA",
+      "why": "Compares the float sums with `!=`, so tiny rounding errors look like wrong slips."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-default-tolerance.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the default `rtol`, which lets a large total be wrong by much more than `0.01`."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-decimal.py"
+      },
+      "expect": "WA",
+      "why": "Rounds both sides to one decimal before comparing, which hides mistakes of `0.01`."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 3\n0.10 0.20 0.00\n4.50 5.25 3.00\n2.00 2.00 2.00\n0.30 12.75 6.01\n",
+          "expected": "2\n",
+          "explanation": "Farmer 0's cans add to `0.30` up to a tiny error, so the slip is right. Farmer 1 is right. Farmer 2 poured `6.00` but the slip says `6.01`."
+        },
+        {
+          "input": "2\n1 2\n10.00 10.00\n20.00\n2 1\n5.00\n7.50\n5.00 7.05\n",
+          "expected": "-1\n1\n",
+          "explanation": "The first week has no wrong slip. In the second, `7.05` was written instead of `7.50`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0.00\n0.00\n",
+          "note": "one empty can, right slip"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 4\n500.00 500.00 500.00 500.00\n1999.99\n",
+          "note": "largest cans, total off by 0.01"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3\n0.10 0.20 0.00\n0.70 0.10 0.00\n1.10 2.20 0.00\n0.30 0.80 3.30\n",
+          "note": "tenths that do not add exactly"
+        },
+        {
+          "input": "1\n2 5\n499.99 499.99 499.99 499.99 499.99\n400.00 400.00 400.00 400.00 400.00\n2499.96 2000.00\n",
+          "note": "large totals wrong by one hundredth"
+        },
+        {
+          "input": "1\n3 2\n1.00 1.00\n2.00 2.00\n3.00 3.00\n1.99 4.01 0.00\n",
+          "note": "every slip wrong"
+        },
+        {
+          "input": "1\n4 2\n1.01 1.02\n1.04 1.00\n3.33 3.33\n9.99 0.01\n2.03 2.05 6.66 9.99\n",
+          "note": "mistakes of one hundredth beside exact ones"
+        },
+        {
+          "input": "2\n1 10\n0.10 0.10 0.10 0.10 0.10 0.10 0.10 0.10 0.10 0.10\n1.00\n1 7\n0.10 0.10 0.10 0.10 0.10 0.10 0.10\n0.71\n",
+          "note": "ten tenths"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          4,
+          5,
+          "tenths"
+        ],
+        [
+          2,
+          8,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          8,
+          6,
+          6,
+          "tenths"
+        ],
+        [
+          4,
+          8,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          8,
+          4,
+          10,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          4,
+          100,
+          100,
+          "full"
+        ],
+        [
+          12,
+          100,
+          20,
+          20,
+          "tenths"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20,
+          50,
+          30,
+          "big"
+        ],
+        [
+          22,
+          1,
+          133,
+          300,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "`0.1 + 0.2 == 0.3` is `False`. Do not compare the sums with `==`.",
+    "`np.isclose` has two tolerances: `rtol` grows with the size of the numbers, `atol` is fixed. The rule here is fixed.",
+    "Sum each row with `np.add.reduce(cans, axis=1)`, then return `~np.isclose(total, written, rtol=0, atol=0.001)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(f * k)",
+      "space": "O(1)",
+      "summary": "Turn every amount into whole hundredths and compare integers exactly."
+    },
+    {
+      "name": "optimal",
+      "time": "O(f * k)",
+      "space": "O(f)",
+      "summary": "Reduce each row with `np.add`, then `np.isclose` with `rtol=0` and `atol=0.001` applies exactly the fixed rule."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you test float arrays for equality with a fixed tolerance?",
+    "back": "`np.isclose(a, b, rtol=0, atol=eps)`; the default `rtol` grows with the size of `b`."
+  },
+  "related": [
+    "np-feeder-loss-percent",
+    "np-meet-points-table"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Doodh ki parchi ki jaanch",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, hafton ki ginti. Har hafta `f k` se shuru hota hai, phir `f` lines jin mein kisaan ke `k` cans ke litres hain, phir ek line mein `f` likhe hue totals.",
+      "output_format": "Har hafte ke liye ek line: galat parchi wale kisaanon ke number (`0` se), badhte order mein. Saari parchiyan sahi hon to `-1`.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ f, k ≤ 300`\n- the sum of `f * k` over all weeks is at most `40000`\n- `0.00 ≤ cans[i, j] ≤ 500.00`\n- `0.00 ≤ written[i] ≤ 200000.00`",
+      "statement_rules": {
+        "output_when_empty": "Jab hafte ki koi parchi galat na ho, `-1` print karo.",
+        "floating": "`0.001` se kam fark wale totals barabar hain."
+      },
+      "hints": [
+        "`0.1 + 0.2 == 0.3` `False` hota hai. Sums ko `==` se compare mat karo.",
+        "`np.isclose` ke do tolerance hain: `rtol` numbers ke size ke saath badhta hai, `atol` fixed hai. Yahan rule fixed hai.",
+        "Har row ko `np.add.reduce(cans, axis=1)` se jodo, phir `~np.isclose(total, written, rtol=0, atol=0.001)` return karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har amount ko poore hundredths mein badlo aur integers ko exactly compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har row ko `np.add` se reduce karo, phir `rtol=0` aur `atol=0.001` wala `np.isclose` wahi fixed rule lagata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Kisaan 0 ke cans chhoti si galti ke saath `0.30` jodte hain, to parchi sahi hai. Kisaan 1 sahi hai. Kisaan 2 ne `6.00` daala par parchi par `6.01` hai."
+            },
+            {
+              "explanation": "Pehle hafte mein koi parchi galat nahi. Doosre mein `7.50` ki jagah `7.05` likha gaya."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Float arrays ko fixed tolerance ke saath barabar kaise check karte ho?",
+        "back": "`np.isclose(a, b, rtol=0, atol=eps)`; default `rtol` `b` ke size ke saath badhta hai."
+      }
+    }
+  }
+}

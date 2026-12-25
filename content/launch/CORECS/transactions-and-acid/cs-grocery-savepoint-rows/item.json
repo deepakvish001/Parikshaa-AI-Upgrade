@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-grocery-savepoint-rows",
+  "version": 1,
+  "title": "What survives the grocery savepoints",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "cs-dbms",
+  "topic": "transactions-and-acid",
+  "tags": {
+    "topics": [
+      "transactions-and-acid"
+    ],
+    "patterns": [
+      "savepoint",
+      "rollback"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "The table cart is empty. What rows does it hold after these statements run?\n\n```sql\nBEGIN;\nINSERT INTO cart VALUES ('rice');\nSAVEPOINT a;\nINSERT INTO cart VALUES ('dal');\nSAVEPOINT b;\nINSERT INTO cart VALUES ('oil');\nROLLBACK TO SAVEPOINT a;\nINSERT INTO cart VALUES ('salt');\nCOMMIT;\n```",
+  "options": [
+    "rice, dal, salt",
+    "salt",
+    "rice, salt",
+    "rice"
+  ],
+  "correct": 2,
+  "explanation": "`ROLLBACK TO SAVEPOINT a` undoes everything done **after** `a` was set: the inserts of dal and oil. Savepoint `b` was set after `a`, so it is destroyed too. Work before `a` (rice) stays, and the transaction is still open. The insert of salt is part of it, and `COMMIT` makes rice and salt permanent.\n\nWhy not the others: **rice, dal, salt** would need a rollback to `b`, not `a`. **salt** alone would follow a plain `ROLLBACK`, which ends the whole transaction, then a new insert. **rice** alone assumes a partial rollback closes the transaction; it does not.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "rolled back only to the newest savepoint"
+    },
+    {
+      "option": 1,
+      "mistake": "thought the rollback undid the whole transaction and salt began a new one"
+    },
+    {
+      "option": 3,
+      "mistake": "thought rolling back ends the transaction, so salt is never committed"
+    }
+  ],
+  "time_target_sec": 60,
+  "solver": "import sqlite3, json\ndb = sqlite3.connect(\":memory:\", isolation_level=None)\ndb.execute(\"create table cart(item text)\")\nfor s in [\"BEGIN\",\"INSERT INTO cart VALUES ('rice')\",\"SAVEPOINT a\",\"INSERT INTO cart VALUES ('dal')\",\"SAVEPOINT b\",\"INSERT INTO cart VALUES ('oil')\",\"ROLLBACK TO SAVEPOINT a\",\"INSERT INTO cart VALUES ('salt')\",\"COMMIT\"]:\n    db.execute(s)\nprint(json.dumps({\"answer\": \", \".join(r[0] for r in db.execute(\"select item from cart order by rowid\"))}))\n",
+  "revision_card": {
+    "front": "What does ROLLBACK TO SAVEPOINT undo?",
+    "back": "Only work after that savepoint; the transaction stays open."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Grocery savepoints ke baad kya bachta hai",
+      "stem": "Table cart khaali hai. Yeh statements chalne ke baad usme kaun si rows hongi?\n\n```sql\nBEGIN;\nINSERT INTO cart VALUES ('rice');\nSAVEPOINT a;\nINSERT INTO cart VALUES ('dal');\nSAVEPOINT b;\nINSERT INTO cart VALUES ('oil');\nROLLBACK TO SAVEPOINT a;\nINSERT INTO cart VALUES ('salt');\nCOMMIT;\n```",
+      "options": [
+        "rice, dal, salt",
+        "salt",
+        "rice, salt",
+        "rice"
+      ],
+      "explanation": "`ROLLBACK TO SAVEPOINT a` wahi undo karta hai jo `a` set hone ke **baad** hua: dal aur oil ke inserts. Savepoint `b` `a` ke baad bana tha, isliye woh bhi hat jata hai. `a` se pehle ka kaam (rice) rehta hai, aur transaction khula hai. salt ka insert usi me hai, aur `COMMIT` rice aur salt ko permanent karta hai.\n\nBaaki kyun nahi: **rice, dal, salt** ke liye `b` tak rollback chahiye, `a` tak nahi. Sirf **salt** tab aata jab saada `ROLLBACK` poora transaction khatam karta aur phir naya insert hota. Sirf **rice** yeh maanta hai ki partial rollback transaction band kar deta hai; aisa nahi hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "sirf sabse naye savepoint tak rollback kiya"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki rollback ne poora transaction undo kiya aur salt naye me gaya"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki rollback se transaction khatam, isliye salt commit nahi hua"
+        }
+      ],
+      "revision_card": {
+        "front": "ROLLBACK TO SAVEPOINT kya undo karta hai?",
+        "back": "Sirf us savepoint ke baad ka kaam; transaction khula rehta hai."
+      }
+    }
+  }
+}

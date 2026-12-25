@@ -1,0 +1,731 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "raids-on-the-long-tunnel",
+  "version": 1,
+  "title": "Where can the fugitive still be",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "data-structures",
+      "intervals"
+    ],
+    "patterns": [
+      "lazy-shrinking-intervals",
+      "ordered-set-merge",
+      "amortized-removal"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of police raids on a tunnel where an escaped prisoner can move one cell a minute; keeping disjoint intervals in an ordered set is a classic technique.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `w` and `q`. Each of the next `q` lines has a raid: `t l r`.",
+  "output_format": "Print `q` integers in one line: the count after each raid.",
+  "constraints": "- `1 ≤ w ≤ 10^9`\n- `1 ≤ q ≤ 25000`\n- `1 ≤ t[1] < t[2] < ... < t[q] ≤ 10^9`\n- `1 ≤ l[i] ≤ r[i] ≤ w`",
+  "constraints_structured": [
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 25000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always q numbers. Once no cell is possible, every later number is 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-walls-shrink-too.cpp"
+      },
+      "expect": "WA",
+      "why": "Shrinks every block from both sides, although nobody can walk in through the end of the tunnel."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-neighbours-not-merged.cpp"
+      },
+      "expect": "WA",
+      "why": "Merges only blocks that overlap the raid, so two touching blocks later open a false gap between them."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-dead-blocks-stay.cpp"
+      },
+      "expect": "WA",
+      "why": "Never removes a block that has shrunk to nothing, so its length goes on changing the total."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rebuild-all-blocks.py"
+      },
+      "expect": "TLE",
+      "why": "Rebuilds the whole list of blocks at every raid, which is quadratic when many blocks stay alive."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10 4\n1 4 7\n2 1 4\n3 8 10\n9 5 5\n",
+          "expected": "6 4 2 9\n",
+          "explanation": "Raid 1 leaves 6 cells. At minute 2 its block has shrunk to 5-6, and the raid on 1-4 touches it: 1-6 is out. At minute 3 that block is 1-5 and 8-10 is added, so only 6 and 7 remain. By minute 9 both have vanished."
+        },
+        {
+          "input": "5 3\n1 1 3\n2 3 5\n9 1 1\n",
+          "expected": "2 0 0\n",
+          "explanation": "Raid 1 leaves cells 4 and 5. A minute later he could be in 3, 4 or 5, and raid 2 searches all three. Nothing is left, so the count stays 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5 1 1\n",
+          "note": "one cell, searched"
+        },
+        {
+          "input": "2 1\n1 2 2\n",
+          "note": "two cells, one searched"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000000000 2\n1 1 1000000000\n1000000000 7 7\n",
+          "note": "the largest tunnel, searched from end to end"
+        },
+        {
+          "input": "1000000000 2\n1 2 999999999\n1000000000 1 1\n",
+          "note": "the largest minute lets everything heal"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9 3\n1 2 4\n2 6 8\n3 9 9\n",
+          "note": "two touching raids must not leave a hole between them"
+        },
+        {
+          "input": "8 3\n1 1 4\n2 7 7\n3 7 7\n",
+          "note": "a block at the left wall does not shrink from the wall"
+        },
+        {
+          "input": "20 4\n1 5 9\n3 15 15\n4 1 1\n9 20 20\n",
+          "note": "a block dies exactly at its last minute"
+        },
+        {
+          "input": "30 3\n1 5 25\n2 10 12\n12 10 12\n",
+          "note": "a raid inside an old block"
+        },
+        {
+          "input": "30 5\n1 3 4\n2 9 10\n3 15 16\n4 21 22\n5 2 29\n",
+          "note": "a raid that swallows many blocks"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 4\n1 1 3\n2 3 6\n3 1 1\n100 1 1\n",
+          "note": "caught after two raids, then zero for ever"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1000,
+          3,
+          "tiny"
+        ],
+        [
+          1001,
+          5,
+          "walls"
+        ],
+        [
+          1002,
+          8,
+          "touch"
+        ],
+        [
+          1003,
+          12,
+          "slow"
+        ],
+        [
+          1004,
+          20,
+          "dense"
+        ],
+        [
+          1005,
+          30,
+          "tiny"
+        ],
+        [
+          1006,
+          3,
+          "walls"
+        ],
+        [
+          1007,
+          5,
+          "touch"
+        ],
+        [
+          1008,
+          8,
+          "slow"
+        ],
+        [
+          1009,
+          12,
+          "dense"
+        ],
+        [
+          1010,
+          20,
+          "tiny"
+        ],
+        [
+          1011,
+          30,
+          "walls"
+        ],
+        [
+          1012,
+          3,
+          "touch"
+        ],
+        [
+          1013,
+          5,
+          "slow"
+        ],
+        [
+          1014,
+          8,
+          "dense"
+        ],
+        [
+          1015,
+          12,
+          "tiny"
+        ],
+        [
+          1016,
+          20,
+          "walls"
+        ],
+        [
+          1017,
+          30,
+          "touch"
+        ],
+        [
+          1018,
+          3,
+          "slow"
+        ],
+        [
+          1019,
+          5,
+          "dense"
+        ],
+        [
+          1020,
+          8,
+          "tiny"
+        ],
+        [
+          1021,
+          12,
+          "walls"
+        ],
+        [
+          1022,
+          20,
+          "touch"
+        ],
+        [
+          1023,
+          30,
+          "slow"
+        ],
+        [
+          1024,
+          3,
+          "dense"
+        ],
+        [
+          1025,
+          5,
+          "tiny"
+        ],
+        [
+          1026,
+          8,
+          "walls"
+        ],
+        [
+          1027,
+          12,
+          "touch"
+        ],
+        [
+          1028,
+          20,
+          "slow"
+        ],
+        [
+          1029,
+          30,
+          "dense"
+        ],
+        [
+          1030,
+          3,
+          "tiny"
+        ],
+        [
+          1031,
+          5,
+          "walls"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          25000,
+          "large"
+        ],
+        [
+          102,
+          25000,
+          "narrow"
+        ],
+        [
+          103,
+          25000,
+          "large"
+        ],
+        [
+          104,
+          25000,
+          "bigtime"
+        ],
+        [
+          105,
+          24000,
+          "narrow"
+        ],
+        [
+          106,
+          25000,
+          "shrink"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          25000,
+          "many"
+        ],
+        [
+          202,
+          25000,
+          "manyback"
+        ],
+        [
+          203,
+          25000,
+          "manyshuffle"
+        ],
+        [
+          204,
+          25000,
+          "swallow"
+        ],
+        [
+          205,
+          25000,
+          "caught"
+        ],
+        [
+          206,
+          25000,
+          "shrink"
+        ],
+        [
+          207,
+          25000,
+          "bigtime"
+        ],
+        [
+          208,
+          24999,
+          "many"
+        ],
+        [
+          209,
+          20000,
+          "swallow"
+        ],
+        [
+          210,
+          25000,
+          "large"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at the cells he **cannot** be in. What happens to a block of such cells while no raid comes?",
+    "A block shrinks by one cell each minute from every side that is not a wall of the tunnel. A raid adds a new block and swallows the blocks that touch it.",
+    "Store each block by values that do not change with time, keep the blocks ordered, and keep the total length as a formula in the current minute. Remove a block when its time of death comes."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(w · t_max)",
+      "space": "O(w)",
+      "summary": "Keep a yes or no for every cell and advance one minute at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "Keep the impossible cells as disjoint blocks that shrink by themselves; an ordered set finds the blocks a raid touches and a heap removes the dead ones."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "raids-on-the-long-tunnel-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each raid adds a block of impossible cells, old blocks shrink as time passes, and touching blocks merge.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "now",
+          "lo",
+          "hi",
+          "keys",
+          "base",
+          "rate",
+          "answer"
+        ],
+        "steps": {
+          "merge": {
+            "caption": "The raid touches an old block, so they become one block from {lo} to {hi}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'lo'"
+            }
+          },
+          "count": {
+            "caption": "At minute {now} the blocks leave {answer[-1]} cells possible.",
+            "focus": {
+              "layer": "answer",
+              "at": "len(answer) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the count after each raid."
+        },
+        "view": [
+          {
+            "id": "keys",
+            "layer": "array",
+            "label": "the blocks, named by a value that time does not change",
+            "value": "keys"
+          },
+          {
+            "id": "answer",
+            "layer": "array",
+            "label": "cells possible after each raid",
+            "value": "answer"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "now",
+              "lo",
+              "hi"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Forbidden blocks shrink by one each minute from their open sides, and new ones are added. How do you keep the total length?",
+    "back": "Keep disjoint blocks in an ordered set by time-free values (l - t, r + t); total = base - rate * now; a heap removes dead blocks; a new block merges all it touches. O(q log q)."
+  },
+  "related": [
+    "copied-passages-on-a-short-roller",
+    "cable-tree-fixed-sockets-longest-route",
+    "damp-weakens-and-crumbles-leaves",
+    "coast-hop-table-rebuild-cable-tree"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bhaaga hua mujrim abhi kahan ho sakta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `w` aur `q` hain. Agli `q` lines me se har ek me ek raid hai: `t l r`.",
+      "output_format": "Ek line me `q` integers print karo: har raid ke baad ka count.",
+      "constraints": "- `1 ≤ w ≤ 10^9`\n- `1 ≤ q ≤ 25000`\n- `1 ≤ t[1] < t[2] < ... < t[q] ≤ 10^9`\n- `1 ≤ l[i] ≤ r[i] ≤ w`",
+      "statement_rules": {
+        "output_when_empty": "Hamesha q numbers hote hain. Ek baar koi cell possible na rahe, to aage har number 0 hai."
+      },
+      "hints": [
+        "Un cells ko dekho jahan wo **nahi** ho sakta. Jab tak koi raid na aaye, aise cells ke block ka kya hota hai?",
+        "Block har us side se har minute ek cell sikudta hai jo surang ki deewar nahi. Raid ek naya block jodti hai aur use chhoone wale blocks ko nigal leti hai.",
+        "Har block ko aisi values se store karo jo time ke saath nahi badaltin, blocks ko kram me rakho, aur kul lambai ko current minute ke formula ki tarah rakho. Block ko uske khatam hone ke time par hata do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har cell ke liye haan ya naa rakho aur ek ek minute aage badho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Namumkin cells ko alag blocks rakho jo khud sikudte hain; ordered set raid se chhoone wale blocks dhoondhta hai aur heap khatam ho chuke blocks hataata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Raid 1 ke baad 6 cells hain. Minute 2 par uska block sikud kar 5-6 hai, aur 1-4 wali raid use chhooti hai: 1-6 bahar. Minute 3 par wo block 1-5 hai aur 8-10 judta hai, to sirf 6 aur 7 bachte hain. Minute 9 tak dono gayab."
+            },
+            {
+              "explanation": "Raid 1 ke baad cells 4 aur 5 bachte hain. Ek minute baad wo 3, 4 ya 5 me ho sakta tha, aur raid 2 teeno talashti hai. Kuch nahi bachta, to count 0 hi rehta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "raids-on-the-long-tunnel-run",
+          "alt": "Pehla sample. Har raid namumkin cells ka ek block jodti hai, purane blocks time ke saath sikudte hain, aur chhoone wale blocks mil jaate hain.",
+          "data": {
+            "steps": {
+              "merge": {
+                "caption": "Raid ek purane block ko chhooti hai, to dono {lo} se {hi} tak ka ek block ban jaate hain."
+              },
+              "count": {
+                "caption": "Minute {now} par blocks ke baad {answer[-1]} cells possible bachte hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har raid ke baad ka count."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Band blocks har minute khuli sides se ek sikudte hain, aur naye judte hain. Kul lambai kaise rakhoge?",
+        "back": "Alag blocks ko time-free values (l - t, r + t) se ordered set me rakho; total = base - rate * now; heap khatam blocks hataata hai; naya block chhoone wale sabko mila leta hai. O(q log q)."
+      }
+    }
+  }
+}

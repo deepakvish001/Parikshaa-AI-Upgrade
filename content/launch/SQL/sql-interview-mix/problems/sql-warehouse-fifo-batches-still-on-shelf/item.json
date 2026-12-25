@@ -1,0 +1,217 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-warehouse-fifo-batches-still-on-shelf",
+  "version": 1,
+  "title": "Warehouse FIFO: which batches are still on the shelf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "aggregation",
+      "joins"
+    ],
+    "patterns": [
+      "running-total",
+      "fifo-allocation"
+    ],
+    "extra": [
+      "clamp",
+      "tie-break"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Interview and top level",
+      "position": 5
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A warehouse ships its stock **first in, first out**: every shipment of a product is taken from the oldest batch that still has units. The auditor wants to know which batches are still on the shelf.\n\n**Table** `inward` (stock received)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `batch_id` | INTEGER, primary key | Not necessarily in date order |\n| `sku` | TEXT, not null | Product code |\n| `received_on` | TEXT, not null | ISO date |\n| `qty` | INTEGER, not null | Units in the batch, 0 or more |\n\n**Table** `outward` (stock shipped)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `shipment_id` | INTEGER, primary key | |\n| `sku` | TEXT, not null | Product code |\n| `shipped_on` | TEXT, not null | ISO date |\n| `qty` | INTEGER, not null | Units shipped, more than 0 |\n\nBatches of one `sku` are consumed in order of `received_on`, and for the same date the smaller `batch_id` first. Only the **total** shipped per `sku` matters; shipment dates do not change the order. If more was shipped than received, nothing of that `sku` remains. A shipment of a `sku` with no batch is ignored.\n\n**Task:** return `sku`, `batch_id`, `received_on` and `remaining_qty` for every batch that still has at least 1 unit. Sort by `sku`, then `received_on`, then `batch_id`.",
+  "schema_sql": "CREATE TABLE inward (\n  batch_id INTEGER PRIMARY KEY,\n  sku TEXT NOT NULL,\n  received_on TEXT NOT NULL,\n  qty INTEGER NOT NULL\n);\nCREATE TABLE outward (\n  shipment_id INTEGER PRIMARY KEY,\n  sku TEXT NOT NULL,\n  shipped_on TEXT NOT NULL,\n  qty INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO inward VALUES (1,'RICE','2026-03-01',10),(2,'RICE','2026-03-05',20),(3,'RICE','2026-03-09',15),(4,'SOAP','2026-03-02',40),(5,'SOAP','2026-03-12',30); INSERT INTO outward VALUES (1,'RICE','2026-03-10',25),(2,'SOAP','2026-03-15',40);",
+      "expected": "RICE\t2\t2026-03-05\t5\nRICE\t3\t2026-03-09\t15\nSOAP\t5\t2026-03-12\t30\n",
+      "explanation": "25 units of RICE empty batch 1 (10) and take 15 of batch 2, leaving 5; batch 3 is untouched. 40 units of SOAP empty batch 4 exactly, so only batch 5 remains."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "exact-boundary",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO inward VALUES (1,'TEA','2026-01-01',10),(2,'TEA','2026-01-02',10),(3,'OIL','2026-01-01',7); INSERT INTO outward VALUES (1,'TEA','2026-01-05',10),(2,'OIL','2026-01-05',7);"
+    },
+    {
+      "id": "no-shipments",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO inward VALUES (1,'TEA','2026-01-01',5),(2,'TEA','2026-01-02',8),(3,'OIL','2026-01-03',4);"
+    },
+    {
+      "id": "several-shipments",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO inward VALUES (1,'TEA','2026-01-01',10),(2,'TEA','2026-01-02',10),(3,'TEA','2026-01-03',10),(4,'TEA','2026-01-04',10); INSERT INTO outward VALUES (1,'TEA','2026-02-01',4),(2,'TEA','2026-02-02',4),(3,'TEA','2026-02-03',4);"
+    },
+    {
+      "id": "same-day",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO inward VALUES (7,'OIL','2026-02-01',10),(3,'OIL','2026-02-01',10),(9,'OIL','2026-02-01',10); INSERT INTO outward VALUES (1,'OIL','2026-02-02',12);"
+    },
+    {
+      "id": "late-entry-ids",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO inward VALUES (1,'GHEE','2026-04-20',10),(2,'GHEE','2026-04-01',10),(3,'GHEE','2024-02-29',5); INSERT INTO outward VALUES (1,'GHEE','2026-05-01',8);"
+    },
+    {
+      "id": "over-shipped",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO inward VALUES (1,'SALT','2026-01-01',10),(2,'SALT','2026-01-02',5),(3,'SUGAR','2026-01-01',9); INSERT INTO outward VALUES (1,'SALT','2026-01-03',50),(2,'SUGAR','2026-01-03',9);"
+    },
+    {
+      "id": "zero-and-unknown",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO inward VALUES (1,'DAL','2026-01-01',0),(2,'DAL','2026-01-02',6),(3,'DAL','2026-01-03',0); INSERT INTO outward VALUES (1,'DAL','2026-01-04',1),(2,'ATTA','2026-01-04',3);"
+    },
+    {
+      "id": "twin-rows",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO inward VALUES (1,'SOAP','2026-03-01',10),(2,'SOAP','2026-03-01',10); INSERT INTO outward VALUES (1,'SOAP','2026-03-02',5),(2,'SOAP','2026-03-02',5);"
+    },
+    {
+      "id": "one-batch",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO inward VALUES (1,'TEA','2026-01-01',10); INSERT INTO outward VALUES (1,'TEA','2026-01-02',9);"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "13"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "37"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-correlated-sum.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-inner-join.sql"
+      },
+      "why": "An inner join drops every product that has no shipment yet."
+    },
+    {
+      "src": {
+        "$file": "wrong-join-before-sum.sql"
+      },
+      "why": "Joins raw shipments to batches, so each batch repeats and the running sum is inflated."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-tie-break.sql"
+      },
+      "why": "Orders the running sum by date only, so batches of one day share the same total."
+    },
+    {
+      "src": {
+        "$file": "wrong-batch-id-order.sql"
+      },
+      "why": "Consumes batches by batch_id, which need not follow the received date."
+    }
+  ],
+  "starter": "-- sku, batch_id, received_on, remaining_qty for batches that still have stock.\n-- Sorted by sku, received_on, batch_id.\nSELECT sku, batch_id, received_on, qty AS remaining_qty\nFROM inward\nORDER BY sku, received_on, batch_id;",
+  "hints": [
+    "You do not need to replay shipments one by one. What single number per `sku` is enough?",
+    "A running sum of `qty` ordered by `received_on` and `batch_id` shows where each batch ends in the queue.",
+    "What is left is the running sum minus total shipped, clamped between 0 and the batch's `qty`. Total `outward` first and `LEFT JOIN` it."
+  ],
+  "approaches": [
+    {
+      "name": "Running sum and clamp",
+      "summary": "Window running sum per product, one LEFT JOIN to total shipments, then clamp with MIN and MAX."
+    },
+    {
+      "name": "Units queued before each batch",
+      "summary": "A correlated sum of earlier batches decides whether a batch is emptied, partly used or untouched."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Warehouse FIFO: shelf par kaunse batches bache hain",
+      "stem": "Warehouse apna stock **first in, first out** bhejta hai: kisi product ka har shipment sabse purane us batch se jaata hai jisme abhi units bache hain. Auditor jaanna chahta hai ki shelf par kaunse batches bache hain.\n\n**Table** `inward` (aaya hua stock)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `batch_id` | INTEGER, primary key | Zaroori nahi ki date order mein ho |\n| `sku` | TEXT, not null | Product code |\n| `received_on` | TEXT, not null | ISO date |\n| `qty` | INTEGER, not null | Batch ke units, 0 ya zyada |\n\n**Table** `outward` (bheja hua stock)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `shipment_id` | INTEGER, primary key | |\n| `sku` | TEXT, not null | Product code |\n| `shipped_on` | TEXT, not null | ISO date |\n| `qty` | INTEGER, not null | Bheje gaye units, 0 se zyada |\n\nEk `sku` ke batches `received_on` ke order mein khatam hote hain, aur same date par chhota `batch_id` pehle. Har `sku` ka sirf **total** shipped matter karta hai; shipment dates order nahi badalti. Jitna aaya usse zyada bheja gaya ho to us `sku` ka kuch nahi bacha. Jis `sku` ka koi batch nahi, uska shipment ignore karo.\n\n**Task:** har us batch ke liye `sku`, `batch_id`, `received_on` aur `remaining_qty` return karo jisme kam se kam 1 unit bacha hai. `sku`, phir `received_on`, phir `batch_id` se sort karo.",
+      "hints": [
+        "Shipments ko ek-ek karke replay karne ki zaroorat nahi. Har `sku` ka kaunsa ek number kaafi hai?",
+        "`received_on` aur `batch_id` ke order mein `qty` ka running sum batata hai ki queue mein har batch kahan khatam hota hai.",
+        "Bacha hua stock running sum minus total shipped hai, 0 aur batch ki `qty` ke beech clamp karke. Pehle `outward` ka total lo aur `LEFT JOIN` karo."
+      ],
+      "approaches": [
+        {
+          "name": "Running sum and clamp",
+          "summary": "Har product ka window running sum, total shipments par ek LEFT JOIN, phir MIN aur MAX se clamp."
+        },
+        {
+          "name": "Units queued before each batch",
+          "summary": "Pehle wale batches ka correlated sum batata hai ki batch khali hua, thoda use hua ya poora bacha."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

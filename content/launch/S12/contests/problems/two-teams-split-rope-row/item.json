@@ -1,0 +1,741 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "two-teams-split-rope-row",
+  "version": 1,
+  "title": "Ropes for two troops",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "graphs",
+      "divide-and-conquer"
+    ],
+    "patterns": [
+      "dsu-rollback",
+      "monotone-divide-and-conquer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of two scout troops sharing a row of rope bridges, with our own numbers and tests; union find with undo and monotone boundaries are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. Each of the next `m` lines has two integers `u v`, the ropes in row order.",
+  "output_format": "Print one integer: the number of good blocks.",
+  "constraints": "- `1 ≤ n ≤ 15000`\n- `1 ≤ m ≤ 30000`\n- `1 ≤ u, v ≤ n`; a rope may have `u = v`, and two ropes may join the same houses",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 15000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 15000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 15000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no block works, print 0.",
+    "ties": "Blocks are different when L or R differs, even if the ropes in them join the same houses."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-second-troop-only-after.py"
+      },
+      "expect": "WA",
+      "why": "Checks only the ropes after the block for the second troop and forgets the ropes before it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-house-touched.py"
+      },
+      "expect": "WA",
+      "why": "Treats a troop as happy when every house has at least one of its ropes, which does not make the houses connected."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-side-must-suffice.py"
+      },
+      "expect": "WA",
+      "why": "Asks that the ropes before the block or the ropes after it connect everything on their own, not the two together."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-block-allowed.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that the block must hold at least one rope, which matters when there is only one house."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rebuild-for-every-left.py"
+      },
+      "expect": "TLE",
+      "why": "Starts a new union find for every L and searches both borders by rebuilding, which is quadratic in the number of ropes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 4\n1 2\n2 3\n1 2\n2 3\n",
+          "expected": "3\n",
+          "explanation": "The good blocks are ropes 1 to 2, 2 to 3 and 3 to 4. Each one has a rope for both pairs of houses, and so do the two ropes left over."
+        },
+        {
+          "input": "2 3\n1 2\n2 1\n1 2\n",
+          "expected": "5\n",
+          "explanation": "There are 6 blocks. Only the block with all three ropes fails, because the second troop gets nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1 1\n",
+          "note": "one house and one rope"
+        },
+        {
+          "input": "2 1\n1 2\n",
+          "note": "two houses and one rope, never enough"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4\n1 1\n1 1\n1 1\n1 1\n",
+          "note": "one house: every block works, also the whole row"
+        },
+        {
+          "input": "2 2\n1 2\n1 2\n",
+          "note": "two houses and two ropes, one each"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\n1 2\n1 2\n2 3\n2 3\n",
+          "note": "the second troop needs ropes from both sides of the block"
+        },
+        {
+          "input": "4 6\n1 2\n2 3\n3 4\n1 2\n2 3\n3 4\n",
+          "note": "as above with the pairs spread to the ends"
+        },
+        {
+          "input": "4 4\n1 2\n3 4\n1 2\n3 4\n",
+          "note": "every house has a rope but the camp is in two parts"
+        },
+        {
+          "input": "3 5\n1 2\n2 1\n1 1\n1 2\n2 2\n",
+          "note": "one house is never reached"
+        },
+        {
+          "input": "3 7\n1 2\n2 3\n1 1\n2 2\n3 3\n3 2\n2 1\n",
+          "note": "only self loops between two good halves"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 12\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n1 2\n",
+          "note": "nearly every block of a long row of equal ropes counts"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          4,
+          "random"
+        ],
+        [
+          2,
+          2,
+          7,
+          "random"
+        ],
+        [
+          3,
+          3,
+          6,
+          "random"
+        ],
+        [
+          4,
+          3,
+          8,
+          "trees"
+        ],
+        [
+          5,
+          3,
+          9,
+          "cycle"
+        ],
+        [
+          6,
+          4,
+          8,
+          "trees"
+        ],
+        [
+          7,
+          4,
+          10,
+          "random"
+        ],
+        [
+          8,
+          4,
+          12,
+          "split"
+        ],
+        [
+          9,
+          4,
+          11,
+          "twice"
+        ],
+        [
+          10,
+          5,
+          10,
+          "path"
+        ],
+        [
+          11,
+          5,
+          14,
+          "trees"
+        ],
+        [
+          12,
+          5,
+          12,
+          "ends"
+        ],
+        [
+          13,
+          5,
+          13,
+          "bridge"
+        ],
+        [
+          14,
+          6,
+          15,
+          "twotrees"
+        ],
+        [
+          15,
+          6,
+          18,
+          "star"
+        ],
+        [
+          16,
+          3,
+          12,
+          "random"
+        ],
+        [
+          17,
+          4,
+          16,
+          "cycle"
+        ],
+        [
+          18,
+          7,
+          20,
+          "trees"
+        ],
+        [
+          19,
+          7,
+          22,
+          "split"
+        ],
+        [
+          20,
+          1,
+          6,
+          "random"
+        ],
+        [
+          21,
+          8,
+          24,
+          "twice"
+        ],
+        [
+          22,
+          8,
+          30,
+          "random"
+        ],
+        [
+          23,
+          6,
+          40,
+          "trees"
+        ],
+        [
+          24,
+          9,
+          25,
+          "ends"
+        ],
+        [
+          25,
+          10,
+          50,
+          "random"
+        ],
+        [
+          26,
+          12,
+          45,
+          "split"
+        ],
+        [
+          27,
+          5,
+          50,
+          "path"
+        ],
+        [
+          28,
+          15,
+          60,
+          "trees"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          15000,
+          30000,
+          "twotrees"
+        ],
+        [
+          42,
+          1000,
+          30000,
+          "random"
+        ],
+        [
+          43,
+          100,
+          30000,
+          "trees"
+        ],
+        [
+          44,
+          5000,
+          30000,
+          "twice"
+        ],
+        [
+          45,
+          7000,
+          30000,
+          "split"
+        ],
+        [
+          46,
+          2,
+          30000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          1,
+          30000,
+          "random"
+        ],
+        [
+          52,
+          2,
+          30000,
+          "path"
+        ],
+        [
+          53,
+          15000,
+          30000,
+          "path"
+        ],
+        [
+          54,
+          15000,
+          30000,
+          "ends"
+        ],
+        [
+          55,
+          7500,
+          30000,
+          "trees"
+        ],
+        [
+          56,
+          3,
+          30000,
+          "cycle"
+        ],
+        [
+          57,
+          10000,
+          30000,
+          "bridge"
+        ],
+        [
+          58,
+          15000,
+          29999,
+          "split"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix `L`. What happens to each troop when `R` grows?",
+    "For each L the good R form one range: from some A(L) up to some B(L). Both borders never move left when L grows.",
+    "Find A and B by divide and conquer on L, keeping the ropes that are common to the whole subproblem in a union find that can undo."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m^3)",
+      "space": "O(n + m)",
+      "summary": "For every block, join its ropes, then join all other ropes, and check both times that one group is left."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) log m log n)",
+      "space": "O(n + m)",
+      "summary": "For every L the good R are a range with two borders that only move right; both are found by divide and conquer with a union find that can undo."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "two-teams-split-rope-row-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each troop's border is found for the middle L first, and the other values of L are searched only between the borders already known.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "mid",
+          "first",
+          "last"
+        ],
+        "steps": {
+          "low": {
+            "caption": "With L = {mid}, the first troop is happy from R = {first[mid]} on.",
+            "focus": {
+              "layer": "first",
+              "at": "mid"
+            }
+          },
+          "high": {
+            "caption": "With L = {mid}, the second troop stays happy up to R = {last[mid]}.",
+            "focus": {
+              "layer": "last",
+              "at": "mid"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the sum of the lengths of the good ranges."
+        },
+        "view": [
+          {
+            "id": "first",
+            "layer": "array",
+            "label": "smallest R for the first troop, per L (index 0 unused)",
+            "value": "first"
+          },
+          {
+            "id": "last",
+            "layer": "array",
+            "label": "largest R for the second troop, per L (index 0 unused)",
+            "value": "last"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "mid"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count blocks [L, R] so that the block and the rest of the row each connect all nodes. What is monotone?",
+    "back": "For each L the good R form a range [A(L), B(L)] and both borders only move right. Find each by divide and conquer on L with a union find that undoes its joins."
+  },
+  "related": [
+    "handshakes-big",
+    "equal-sum-one-swap",
+    "chessboard-squares-big",
+    "shortest-first-vs-best"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do toliyon ki rassiyan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Agli `m` lines me har ek me do integers `u v` hain, rassiyan row ke kram me.",
+      "output_format": "Ek integer print karo: achhe blocks ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 15000`\n- `1 ≤ m ≤ 30000`\n- `1 ≤ u, v ≤ n`; kisi rassi me `u = v` ho sakta hai, aur do rassiyan same houses jod sakti hain",
+      "statement_rules": {
+        "output_when_empty": "Koi block kaam na kare to 0 print karo.",
+        "ties": "L ya R alag ho to block alag hai, chahe unki rassiyan same houses jodti hon."
+      },
+      "hints": [
+        "`L` fix karo. `R` badhne par dono toliyon ka kya hota hai?",
+        "Har L ke liye achhe R ek hi range banate hain: kisi A(L) se kisi B(L) tak. L badhne par dono borders kabhi left nahi jaate.",
+        "A aur B ko L par divide and conquer se nikaalo, aur poore subproblem me common rassiyon ko undo wale union find me rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har block ke liye uski rassiyan jodo, phir baaki saari jodo, aur dono baar check karo ki ek hi group bacha."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har L ke liye achhe R ek range hain jiske dono borders sirf right jaate hain; dono ko undo wale union find ke saath divide and conquer se nikaalte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Achhe blocks hain rassiyan 1 se 2, 2 se 3 aur 3 se 4. Har ek me dono house pairs ki ek rassi hai, aur bachi do rassiyon me bhi."
+            },
+            {
+              "explanation": "Kul 6 blocks hain. Sirf teeno rassiyon wala block fail hota hai, kyunki doosri toli ko kuch nahi milta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "two-teams-split-rope-row-run",
+          "alt": "Pehla sample. Pehle beech wale L ka border nikalta hai, phir baaki L sirf pata borders ke beech search hote hain.",
+          "data": {
+            "steps": {
+              "low": {
+                "caption": "L = {mid} ho to pehli toli R = {first[mid]} se khush hai."
+              },
+              "high": {
+                "caption": "L = {mid} ho to doosri toli R = {last[mid]} tak khush rehti hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: achhi ranges ki lambaiyon ka jod."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Aise blocks [L, R] gino ki block aur baaki row dono saare nodes jodein. Kya monotone hai?",
+        "back": "Har L ke liye achhe R ek range [A(L), B(L)] hain aur dono borders sirf right jaate hain. Dono ko L par divide and conquer aur undo wale union find se nikaalo."
+      }
+    }
+  }
+}

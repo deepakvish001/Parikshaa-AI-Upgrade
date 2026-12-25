@@ -1,0 +1,558 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "classic-railway-byte-message-check",
+  "version": 1,
+  "title": "Is the station message legal?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "strings",
+      "bit-manipulation"
+    ],
+    "patterns": [
+      "byte-pattern-scan",
+      "bit-masks"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own railway display story and tests; checking a byte stream against leading-bit patterns of character lengths is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "interview-classics",
+      "module": "Words and numbers",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`, the number of bytes. The second line has the `n` bytes in order.",
+  "output_format": "Print one integer: the number of characters, or `-1`.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ byte ≤ 255`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "byte",
+      "type": "int",
+      "min": 0,
+      "max": 255
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A message always has at least one byte. An illegal message prints -1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-cut-end.py"
+      },
+      "expect": "WA",
+      "why": "Never checks at the end that all owed bytes arrived, so a message cut in the middle of a character passes."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-any-high-byte-is-four.cpp"
+      },
+      "expect": "WA",
+      "why": "Treats every byte from 240 up as the start of 4 bytes, although 11111xxx is not an allowed shape."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skips-without-looking.py"
+      },
+      "expect": "WA",
+      "why": "Counts off the following bytes but never checks that they start with the bits 10."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n65 195 169 224 164 149\n",
+          "expected": "3\n",
+          "explanation": "65 is one byte, 195 169 is a character of two bytes, and 224 164 149 is a character of three bytes."
+        },
+        {
+          "input": "2\n128 65\n",
+          "expected": "-1\n",
+          "explanation": "128 is `10000000`, a following byte. No character can start with it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0\n",
+          "note": "one plain byte"
+        },
+        {
+          "input": "1\n128\n",
+          "note": "one lonely following byte"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\n127 192 128 223 191 224 128 128 127 0\n",
+          "note": "largest one-byte value, then each first byte at its limit"
+        },
+        {
+          "input": "8\n240 128 128 128 247 191 191 191\n",
+          "note": "four-byte limits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n65 226 130\n",
+          "note": "cut in the middle of the last character"
+        },
+        {
+          "input": "4\n248 128 128 128\n",
+          "note": "first byte 248 is not allowed even with enough followers"
+        },
+        {
+          "input": "4\n226 130 65 65\n",
+          "note": "a following byte is missing in the middle"
+        },
+        {
+          "input": "3\n195 195 169\n",
+          "note": "a new first byte where a follower is owed"
+        },
+        {
+          "input": "3\n195 169 169\n",
+          "note": "one follower too many"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\n65 66 67 68 69 70 71 72 73 74\n",
+          "note": "every byte is its own character"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mixed"
+        ],
+        [
+          2,
+          6,
+          "noise"
+        ],
+        [
+          3,
+          7,
+          "cut"
+        ],
+        [
+          4,
+          8,
+          "badtail"
+        ],
+        [
+          5,
+          9,
+          "badfollow"
+        ],
+        [
+          6,
+          9,
+          "badhead"
+        ],
+        [
+          7,
+          10,
+          "flip"
+        ],
+        [
+          8,
+          3,
+          "noise"
+        ],
+        [
+          9,
+          12,
+          "two"
+        ],
+        [
+          10,
+          12,
+          "three"
+        ],
+        [
+          11,
+          12,
+          "four"
+        ],
+        [
+          12,
+          15,
+          "flip"
+        ],
+        [
+          13,
+          20,
+          "mixed"
+        ],
+        [
+          14,
+          5,
+          "cut"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100000,
+          "mixed"
+        ],
+        [
+          22,
+          100000,
+          "flip"
+        ],
+        [
+          23,
+          100000,
+          "ascii"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          "cut"
+        ],
+        [
+          32,
+          100000,
+          "badhead"
+        ],
+        [
+          33,
+          100000,
+          "badfollow"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Can you tell from the first byte of a character how many bytes must follow it?",
+    "Keep one number: how many following bytes are still owed. While it is above 0, the next byte must start with `10`.",
+    "When nothing is owed, the byte starts a new character; `10...` and `11111...` are illegal there. At the end nothing may be owed."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Turn every byte into a string of 8 bits, join them, and match the whole string against the four allowed shapes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Read the bytes once, keeping how many following bytes are owed; check the leading bits with a shift."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "classic-railway-byte-message-c-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Byte 65 is one character, 195 and 169 form the second, and 224, 164, 149 form the third. The answer is 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "b",
+          "need",
+          "chars",
+          "msg"
+        ],
+        "steps": {
+          "start": {
+            "caption": "Byte {b} starts a character: {need} more byte(s) are owed. Characters so far: {chars}.",
+            "focus": {
+              "layer": "msg",
+              "at": "i"
+            }
+          },
+          "follow": {
+            "caption": "Byte {b} starts with 10, so it belongs to the current character. Still owed: {need}.",
+            "focus": {
+              "layer": "msg",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Nothing is owed at the end, so the answer is {join($out)}."
+        },
+        "view": [
+          {
+            "id": "msg",
+            "layer": "array",
+            "label": "bytes of the message",
+            "value": "msg"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "need",
+              "chars"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A byte stream where the first byte of a character fixes its length. How do you validate it?",
+    "back": "Keep \"bytes still owed\". If owed > 0 the byte must be 10xxxxxx; else read the length from the leading bits. Owed must be 0 at the end. O(n), O(1)."
+  },
+  "related": [
+    "classic-festival-chant-nth-line",
+    "classic-shop-poster-even-lines"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya station ka message sahi hai?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai, bytes ki ginti. Doosri line me `n` bytes kram se hain.",
+      "output_format": "Ek integer print karo: characters ki ginti, ya `-1`.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ byte ≤ 255`",
+      "statement_rules": {
+        "output_when_empty": "Message me kam se kam ek byte hoti hai. Illegal message par -1 print hota hai."
+      },
+      "hints": [
+        "Kya character ki pehli byte se pata chal sakta hai ki uske baad kitni bytes aani chahiye?",
+        "Ek number rakho: abhi kitni following bytes baaki hain. Jab tak wo 0 se bada hai, agli byte `10` se shuru honi chahiye.",
+        "Jab kuch baaki nahi, to byte naya character shuru karti hai; wahan `10...` aur `11111...` illegal hain. Ant me kuch baaki nahi rehna chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har byte ko 8 bits ki string banao, sab jodo, aur poori string ko chaaron shapes se match karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Bytes ek baar padho aur yaad rakho kitni following bytes baaki hain; shift se shuru ke bits check karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "65 ek byte ka hai, 195 169 do bytes ka character hai, aur 224 164 149 teen bytes ka."
+            },
+            {
+              "explanation": "128 matlab `10000000`, ek following byte. Isse koi character shuru nahi ho sakta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "classic-railway-byte-message-c-run",
+          "alt": "Pehla sample. Byte 65 ek character hai, 195 aur 169 doosra, aur 224, 164, 149 teesra. Jawab 3 hai.",
+          "data": {
+            "steps": {
+              "start": {
+                "caption": "Byte {b} naya character shuru karti hai: abhi {need} byte aur chahiye. Ab tak characters: {chars}."
+              },
+              "follow": {
+                "caption": "Byte {b} 10 se shuru hai, to ye isi character ki hai. Baaki: {need}."
+              }
+            },
+            "end": {
+              "caption": "Ant me kuch baaki nahi, to jawab {join($out)} hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Byte stream me pehli byte character ki length batati hai. Validate kaise karoge?",
+        "back": "\"Kitni bytes baaki\" rakho. Baaki > 0 ho to byte 10xxxxxx honi chahiye; warna shuru ke bits se length padho. Ant me baaki 0 ho. O(n), O(1)."
+      }
+    }
+  }
+}

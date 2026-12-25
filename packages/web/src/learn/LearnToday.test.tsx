@@ -265,6 +265,28 @@ describe("Aaj in launch mode, with the dashboard's cards", () => {
     expect(readPins(localStorage, SITE)).toEqual(["sheet/dsa-cp"]);
   });
 
+  it("folds the study plans away in the list to pin from, and pins one as any sheet", async () => {
+    const plans = Array.from({ length: 40 }, (_, i) => ({ ...SHEET_CARD, slug: `plan-${i}`, title: `Plan number ${i}`, group: "plan-interview" }));
+    api.routes["GET /practice/demo/catalog"] = () => ({ body: { ...CATALOG, sheets: [...plans, ...CATALOG.sheets] } });
+    const settings = { ...SETTINGS, screens: SETTINGS.screens.map((s) => (s.id === "study-plans" ? { ...s, state: "on" as const } : s)) };
+    expect(pinnable({ courses: [], sheets: plans }, SETTINGS)).toEqual([]);
+    serve(settings);
+    const { container } = renderLearn(SITE, { launch: "switch" });
+    const pins = await screen.findByRole("region", { name: DB.pinned });
+    await userEvent.click(await within(pins).findByRole("button", { name: DB.pinAdd }));
+    const dialog = screen.getByRole("dialog", { name: DB.pinTitle });
+    const more = within(dialog).getByText("Study plans (40)").closest("details")!;
+    expect(more.open).toBe(false);
+    expect(within(dialog).getAllByRole("checkbox").filter((x) => !more.contains(x))).toHaveLength(3);
+    await userEvent.click(within(more).getByText("Study plans (40)"));
+    await userEvent.click(within(more).getByRole("checkbox", { name: /^Plan number 7Study/ }));
+    expect(await violations(container)).toEqual([]);
+    await userEvent.click(within(dialog).getByRole("button", { name: DB.pinDone }));
+    const card = within(pins).getByRole("link", { name: /Plan number 7/ });
+    expect(card).toHaveAttribute("href", `/practice/${SITE}/sheet/plan-7`);
+    expect(card).toHaveTextContent(DB.pinPlan);
+  });
+
   it("with nothing pinnable, has no pins; when the catalog fails, says so and tries again", async () => {
     api.routes["GET /practice/demo/catalog"] = () => ({ body: { ...CATALOG, courses: [COURSE_DSA_CPP], sheets: [SHEET_CARD] } });
     const first = renderLearn(SITE, { launch: true });

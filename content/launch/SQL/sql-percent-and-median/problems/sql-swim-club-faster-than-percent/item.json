@@ -1,0 +1,217 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-swim-club-faster-than-percent",
+  "version": 1,
+  "title": "Faster than what percent of your age group?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "aggregation"
+    ],
+    "patterns": [
+      "percent-rank"
+    ],
+    "extra": [
+      "ties",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 306
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "After a gala, a swim club's app tells each swimmer: **\"You were faster than X% of the others in your age group.\"**\n\n**Tables**\n\n`swimmers`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `swimmer_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Two swimmers may share a name |\n| `age_group` | TEXT, not null | Group they race in |\n\n`swims`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `swim_id` | INTEGER, primary key | |\n| `swimmer_id` | INTEGER, not null | Swimmer |\n| `time_ms` | INTEGER | Time for 50 m in milliseconds, lower is better; **NULL if disqualified** |\n\nA swimmer's best time is the smallest non-NULL `time_ms` over all their swims. Swimmers with no such time are left out completely.\n\n**Task:** return `age_group`, `swimmer_id`, `name`, `best_ms` and `beats_pct`: of the **other** timed swimmers in the same age group, the percent whose best time is **strictly slower**, rounded to 1 decimal. Equal times do not beat each other. If a swimmer is the only one timed in the group, `beats_pct` is NULL. Sort by `age_group`, then `best_ms` ascending, then `swimmer_id`.",
+  "schema_sql": "CREATE TABLE swimmers (\n  swimmer_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  age_group TEXT NOT NULL\n);\nCREATE TABLE swims (\n  swim_id INTEGER PRIMARY KEY,\n  swimmer_id INTEGER NOT NULL REFERENCES swimmers(swimmer_id),\n  time_ms INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO swimmers VALUES (1, 'Anaya', 'U14'), (2, 'Bilal', 'U14'), (3, 'Charu', 'U14'), (4, 'Dhruv', 'U14'), (5, 'Esha', 'U14');\nINSERT INTO swims VALUES (1, 1, 31200), (2, 2, 29800), (3, 3, 33500), (4, 4, 30500), (5, 5, 35100);",
+      "explanation": "Five swimmers, so each has 4 others. Bilal is fastest and beats all 4 (100.0); Dhruv beats 3 (75.0); Esha beats none (0.0)."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO swimmers VALUES (11, 'Farah', 'Open'), (12, 'Gopal', 'Open'), (13, 'Hema', 'Open');\nINSERT INTO swims VALUES (1, 11, 27000), (2, 12, 28000), (3, 13, 29000);",
+      "explanation": "Three swimmers: Farah beats both others, Gopal one of two, Hema none."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "disqualified",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO swimmers VALUES (1, 'S1', 'U12'), (2, 'S2', 'U12'), (3, 'S3', 'U12'), (4, 'S4', 'U12'), (5, 'S5', 'U12'), (20, 'S20', 'U16');\nINSERT INTO swims VALUES (1, 1, NULL), (2, 1, 40000), (3, 2, NULL), (4, 3, 41000), (5, 4, 42000), (6, 5, NULL), (7, 5, NULL), (8, 20, NULL);"
+    },
+    {
+      "id": "dead-heats",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO swimmers VALUES (1, 'S1', 'U14'), (2, 'S2', 'U14'), (3, 'S3', 'U14'), (4, 'S4', 'U14'), (5, 'S5', 'U14'), (6, 'S6', 'U14'), (7, 'S7', 'U14'), (20, 'S20', 'Open'), (21, 'S21', 'Open');\nINSERT INTO swims VALUES (1, 1, 30000), (2, 2, 30000), (3, 3, 31000), (4, 4, 32000), (5, 5, 32000), (6, 6, 32000), (7, 7, 33000), (8, 20, 25000), (9, 21, 25000);"
+    },
+    {
+      "id": "several-heats",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO swimmers VALUES (1, 'S1', 'U14'), (2, 'S2', 'U14'), (3, 'S3', 'U14'), (4, 'S4', 'U14');\nINSERT INTO swims VALUES (1, 1, 30000), (2, 1, 29000), (3, 1, 31000), (4, 2, 29500), (5, 2, 29500), (6, 3, 30500), (7, 3, 28000), (8, 4, 33000);"
+    },
+    {
+      "id": "alone-in-group",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO swimmers VALUES (1, 'S1', 'Masters'), (2, 'S2', 'Seniors'), (3, 'S3', 'Seniors'), (9, 'Nobody', 'Masters');\nINSERT INTO swims VALUES (1, 1, 45000), (2, 2, 39000), (3, 3, 39500);"
+    },
+    {
+      "id": "mixed-groups",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO swimmers VALUES (1, 'S1', 'U10'), (2, 'S2', 'U10'), (3, 'S3', 'U10'), (10, 'S10', 'Open'), (11, 'S11', 'Open'), (12, 'S12', 'Open'), (13, 'S13', 'Open');\nINSERT INTO swims VALUES (1, 1, 50000), (2, 2, 52000), (3, 3, 54000), (4, 10, 24000), (5, 11, 26000), (6, 12, 27000), (7, 13, 28000);"
+    },
+    {
+      "id": "same-name",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO swimmers VALUES (7, 'Kiran', 'U14'), (3, 'Kiran', 'U14'), (5, 'Kiran', 'Open'), (9, 'Lata', 'Open'), (2, 'Lata', 'Open');\nINSERT INTO swims VALUES (1, 7, 30000), (2, 3, 30000), (3, 5, 30000), (4, 9, 31000), (5, 2, 29000);"
+    },
+    {
+      "id": "everyone-level",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO swimmers VALUES (1, 'S1', 'U18'), (2, 'S2', 'U18'), (3, 'S3', 'U18'), (4, 'S4', 'U18'), (10, 'S10', 'U8'), (11, 'S11', 'U8'), (12, 'S12', 'U8'), (13, 'S13', 'U8'), (14, 'S14', 'U8'), (15, 'S15', 'U8'), (16, 'S16', 'U8');\nINSERT INTO swims VALUES (1, 1, 27500), (2, 2, 27500), (3, 3, 27500), (4, 4, 27500), (5, 10, 60000), (6, 11, 61000), (7, 12, 61000), (8, 13, 61000), (9, 14, 62000), (10, 15, 63000), (11, 16, 64000);"
+    },
+    {
+      "id": "many-small",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "13 6 120 3"
+      }
+    },
+    {
+      "id": "many-large",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "37 12 900 4"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-self-join.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-ties-count-as-beaten.sql"
+      },
+      "why": "Uses n minus the fastest-first rank, so swimmers with the same time count as beaten."
+    },
+    {
+      "src": {
+        "$file": "wrong-dense-rank.sql"
+      },
+      "why": "DENSE_RANK counts different slower times, not slower swimmers."
+    },
+    {
+      "src": {
+        "$file": "wrong-one-big-group.sql"
+      },
+      "why": "Forgets PARTITION BY age_group and compares across groups."
+    },
+    {
+      "src": {
+        "$file": "wrong-every-swim.sql"
+      },
+      "why": "Ranks every swim instead of each swimmer's best time."
+    }
+  ],
+  "starter": "-- age_group, swimmer_id, name, best_ms, beats_pct\nSELECT age_group, swimmer_id, name, 0 AS best_ms, 0 AS beats_pct\nFROM swimmers\nORDER BY age_group, swimmer_id;",
+  "hints": [
+    "Get one best time per swimmer. Then, for one swimmer, who exactly is counted on top and at the bottom of the fraction?",
+    "Order each group from slowest to fastest; how many rows stand strictly before you?",
+    "`RANK()` by `best_ms DESC` minus 1 counts the slower swimmers; divide by `NULLIF(n - 1, 0)`."
+  ],
+  "approaches": [
+    {
+      "name": "Rank from the slow end",
+      "summary": "RANK slowest first gives the number of slower swimmers directly."
+    },
+    {
+      "name": "Self-join count",
+      "summary": "Join each swimmer to the group and count the slower ones."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How do you say what percent of peers someone beats, with ties?",
+    "back": "RANK ordered worst first, minus 1, divided by NULLIF(n-1, 0)."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Apne age group ke kitne percent se tez?",
+      "stem": "Gala ke baad swim club ki app har swimmer ko batati hai: **\"Tum apne age group ke baaki X% swimmers se tez the.\"**\n\n**Tables**\n\n`swimmers`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `swimmer_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Do swimmers ka naam same ho sakta hai |\n| `age_group` | TEXT, not null | Jis group me race karte hain |\n\n`swims`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `swim_id` | INTEGER, primary key | |\n| `swimmer_id` | INTEGER, not null | Swimmer |\n| `time_ms` | INTEGER | 50 m ka time milliseconds me, kam behtar hai; **NULL matlab disqualify hua** |\n\nSwimmer ka best time uske saare swims ka sabse chhota non-NULL `time_ms` hai. Jiske paas aisa koi time nahi, wo poori tarah bahar.\n\n**Task:** `age_group`, `swimmer_id`, `name`, `best_ms` aur `beats_pct` do: usi age group ke **baaki** timed swimmers me se kitne percent ka best time **strictly slower** hai, 1 decimal tak round. Barabar time wale ek doosre ko nahi haraate. Group me akela timed swimmer ho to `beats_pct` NULL. Sort: `age_group`, phir `best_ms` chhote se bade, phir `swimmer_id`.",
+      "hints": [
+        "Har swimmer ka ek best time nikalo. Phir ek swimmer ke liye: fraction ke upar aur neeche theek kaun gina jaata hai?",
+        "Har group ko dheeme se tez order karo; tumse strictly pehle kitni rows khadi hain?",
+        "`best_ms DESC` par `RANK()` minus 1 dheeme swimmers ginta hai; `NULLIF(n - 1, 0)` se divide karo."
+      ],
+      "approaches": [
+        {
+          "name": "Rank from the slow end",
+          "summary": "Dheeme se shuru karke RANK seedha dheeme swimmers ki ginti deta hai."
+        },
+        {
+          "name": "Self-join count",
+          "summary": "Har swimmer ko group se join karo aur dheemon ko gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Ties ke saath kaise batate hain ki kisne kitne percent peers ko haraya?",
+        "back": "Sabse kharab se shuru hua RANK, minus 1, NULLIF(n-1, 0) se divide."
+      }
+    }
+  }
+}

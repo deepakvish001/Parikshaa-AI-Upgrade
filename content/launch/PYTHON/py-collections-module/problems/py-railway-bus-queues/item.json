@@ -1,0 +1,617 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-railway-bus-queues",
+  "version": 1,
+  "title": "The Bus Queues Outside the Station",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "collections-deque",
+      "collections-counter",
+      "collections-defaultdict"
+    ],
+    "patterns": [
+      "queue-simulation",
+      "frequency-count",
+      "bounded-history"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own bus stand story and tests; the classic idea is several queues with a count of those served and a short history.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "The standard library",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `h` and `q`. Then `q` lines follow: `J city name`, `U city name`, `B city k`, `M a b`, `Q city`, `L`, `T` or `W`, for the calls above in the same order.",
+  "output_format": "`B` prints the names that boarded, separated by spaces, or `-`. `Q` and `W` print a number. `L` prints the names or `-`. `T` prints `city count` or `-`. `J`, `U` and `M` print nothing. At least one command prints.",
+  "constraints": "- `0 ≤ h ≤ 20`\n- `1 ≤ q ≤ 60000`\n- `1 ≤ k ≤ 1000000000`\n- city and passenger names have `1` to `6` lowercase letters; passenger names may repeat\n- at most `100` different cities\n- all `B` commands together board at most `30000` passengers",
+  "constraints_structured": [
+    {
+      "name": "h",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "No names, no history and no boarded city print `-`. At least one command prints something.",
+    "ties": "Equal boarded counts go to the city that is first in dictionary order."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tie-by-first-seen.py"
+      },
+      "expect": "WA",
+      "why": "most_common breaks ties by which city was counted first, not by name."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-empty-queues.py"
+      },
+      "expect": "WA",
+      "why": "A defaultdict makes a queue for any city that was only asked about, and len counts it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-merge-with-itself.py"
+      },
+      "expect": "WA",
+      "why": "Merging a city into itself doubles the queue and then clears it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-merge-to-the-front.py"
+      },
+      "expect": "WA",
+      "why": "extendleft puts the moved queue at the front, in reverse order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-recount-for-every-top.py"
+      },
+      "expect": "TLE",
+      "why": "The list of all boarded passengers is counted again for every top call."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 10\nJ pune asha\nJ agra ravi\nU pune meena\nB pune 1\nB agra 5\nT\nM pune agra\nQ agra\nW\nL\n",
+          "expected": "meena\nravi\nagra 1\n1\n1\nmeena ravi\n",
+          "explanation": "Meena went to the front, so she boards first. Pune and Agra both have one boarded, and agra comes first by name. Asha then moves to the Agra queue."
+        },
+        {
+          "input": "0 6\nT\nJ goa om\nM goa goa\nB goa 3\nL\nW\n",
+          "expected": "-\nom\n-\n0\n",
+          "explanation": "Nobody has boarded at first. Merging goa into itself changes nothing. With `h` equal to `0` the history is always empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 1\nT\n",
+          "note": "only a top"
+        },
+        {
+          "input": "1 1\nB goa 1\n",
+          "note": "board an empty city"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "20 4\nJ goa om\nJ goa al\nB goa 1000000000\nL\n",
+          "note": "huge k"
+        },
+        {
+          "input": "0 4\nJ goa om\nB goa 1\nL\nT\n",
+          "note": "history of size zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\nQ goa\nB pune 1\nW\n",
+          "note": "asking about a city does not make it wait"
+        },
+        {
+          "input": "2 6\nJ pune om\nJ agra al\nB pune 1\nB agra 1\nT\nL\n",
+          "note": "tie between a later and an earlier name"
+        },
+        {
+          "input": "5 7\nJ agra a\nJ pune b\nJ pune c\nM pune agra\nQ pune\nB agra 9\nW\n",
+          "note": "merge keeps the order and goes behind"
+        },
+        {
+          "input": "3 4\nJ goa a\nJ goa b\nM goa goa\nQ goa\n",
+          "note": "merge with itself"
+        },
+        {
+          "input": "3 6\nJ goa a\nU goa b\nU goa c\nB goa 2\nB goa 2\nL\n",
+          "note": "urgent goes before those waiting"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\nL\nT\nW\nQ goa\n",
+          "note": "every printing command with nothing to show"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          0,
+          15,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          1,
+          20,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          25,
+          3,
+          "ties"
+        ],
+        [
+          4,
+          3,
+          25,
+          4,
+          "ties"
+        ],
+        [
+          5,
+          2,
+          30,
+          3,
+          "merge"
+        ],
+        [
+          6,
+          4,
+          30,
+          2,
+          "merge"
+        ],
+        [
+          7,
+          1,
+          30,
+          4,
+          "long"
+        ],
+        [
+          8,
+          5,
+          30,
+          3,
+          "long"
+        ],
+        [
+          9,
+          3,
+          20,
+          1,
+          "mix"
+        ],
+        [
+          10,
+          2,
+          30,
+          5,
+          "ties"
+        ],
+        [
+          11,
+          3,
+          35,
+          3,
+          "merge"
+        ],
+        [
+          12,
+          20,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          4,
+          40,
+          6,
+          "long"
+        ],
+        [
+          14,
+          2,
+          40,
+          2,
+          "ties"
+        ],
+        [
+          15,
+          3,
+          40,
+          3,
+          "mix"
+        ],
+        [
+          16,
+          1,
+          40,
+          8,
+          "merge"
+        ],
+        [
+          17,
+          5,
+          40,
+          2,
+          "long"
+        ],
+        [
+          18,
+          0,
+          30,
+          3,
+          "ties"
+        ],
+        [
+          19,
+          3,
+          40,
+          5,
+          "mix"
+        ],
+        [
+          20,
+          2,
+          30,
+          1,
+          "merge"
+        ],
+        [
+          21,
+          6,
+          40,
+          7,
+          "ties"
+        ],
+        [
+          22,
+          3,
+          25,
+          2,
+          "heavy"
+        ],
+        [
+          23,
+          2,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          24,
+          8,
+          40,
+          3,
+          "merge"
+        ],
+        [
+          25,
+          1,
+          40,
+          1,
+          "ties"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          20,
+          30000,
+          100,
+          "mix"
+        ],
+        [
+          42,
+          20,
+          30000,
+          50,
+          "merge"
+        ],
+        [
+          43,
+          20,
+          30000,
+          100,
+          "long"
+        ],
+        [
+          44,
+          0,
+          30000,
+          100,
+          "ties"
+        ],
+        [
+          45,
+          5,
+          30000,
+          3,
+          "mix"
+        ],
+        [
+          46,
+          20,
+          30000,
+          100,
+          "merge"
+        ],
+        [
+          47,
+          20,
+          20000,
+          1,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          20,
+          60000,
+          1,
+          "heavy"
+        ],
+        [
+          52,
+          20,
+          60000,
+          100,
+          "heavy"
+        ],
+        [
+          53,
+          20,
+          60000,
+          2,
+          "heavy"
+        ],
+        [
+          54,
+          0,
+          60000,
+          1,
+          "heavy"
+        ],
+        [
+          55,
+          20,
+          57000,
+          100,
+          "heavy"
+        ],
+        [
+          56,
+          20,
+          30000,
+          2,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You need three things: a queue for each city, a count for each city and a short history.",
+    "`defaultdict(deque)` gives the queues, `Counter` the counts and `deque(maxlen=h)` the history.",
+    "Loop `min(k, len(queue))` times in `board`; in `top` use `min` over the count items with key `(-count, city)`; count only non-empty queues in `cities`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * (q + cities))",
+      "space": "O(q)",
+      "summary": "Keep plain lists for the queues and the boarded passengers and count again whenever asked."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * cities)",
+      "space": "O(q)",
+      "summary": "Deques give both ends in constant time, a Counter holds the totals and a bounded deque the history; top and cities look at 100 cities at most."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Which three collections types fit queues per key, a count per key and a short history?",
+    "back": "defaultdict(deque) for the queues, Counter for the counts and deque(maxlen=h) for the history."
+  },
+  "related": [
+    "py-night-duty-circle",
+    "py-mess-menu-layers",
+    "py-last-balls-on-scoreboard"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Station ke Bahar Bus ki Queues",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `h` aur `q` hain. Phir `q` lines hain: `J city name`, `U city name`, `B city k`, `M a b`, `Q city`, `L`, `T` ya `W`, upar ke calls isi order mein.",
+      "output_format": "`B` chadhne walon ke naam space se alag print karta hai, ya `-`. `Q` aur `W` ek number print karte hain. `L` naam ya `-` print karta hai. `T` `city count` ya `-` print karta hai. `J`, `U` aur `M` kuch print nahi karte. Kam se kam ek command print karti hai.",
+      "constraints": "- `0 ≤ h ≤ 20`\n- `1 ≤ q ≤ 60000`\n- `1 ≤ k ≤ 1000000000`\n- city aur passenger names mein `1` se `6` lowercase letters; passenger names repeat ho sakte hain\n- zyada se zyada `100` alag cities\n- saari `B` commands milakar zyada se zyada `30000` passengers",
+      "statement_rules": {
+        "output_when_empty": "Koi naam, history ya chadhi city na ho to `-` print hota hai. Kam se kam ek command kuch print karti hai.",
+        "ties": "Barabar count par dictionary order mein pehli city jeetti hai."
+      },
+      "hints": [
+        "Teen cheezein chahiye: har city ki queue, har city ka count aur ek chhoti history.",
+        "`defaultdict(deque)` queues deta hai, `Counter` counts aur `deque(maxlen=h)` history.",
+        "`board` mein `min(k, len(queue))` baar chalo; `top` mein count items par `(-count, city)` key se `min` lo; `cities` mein sirf bhari queues gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Queues aur chadhe passengers sadi lists mein rakho aur poochhne par dobara gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Deque dono siron par constant time deta hai, Counter totals rakhta hai aur maxlen wala deque history; top aur cities zyada se zyada 100 cities dekhte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Meena front par gayi, isliye pehle chadhti hai. Pune aur Agra dono ke ek ek chadhe, aur agra naam mein pehle aata hai. Phir Asha Agra ki queue mein jaati hai."
+            },
+            {
+              "explanation": "Shuru mein koi nahi chadha. goa ko goa mein merge karne se kuch nahi badalta. `h` `0` ho to history hamesha khaali hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har key ki queue, har key ka count aur chhoti history ke liye kaunse teen collections types?",
+        "back": "Queues ke liye defaultdict(deque), counts ke liye Counter aur history ke liye deque(maxlen=h)."
+      }
+    }
+  }
+}

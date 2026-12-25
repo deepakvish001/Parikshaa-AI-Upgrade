@@ -1,0 +1,436 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-hostel-gate-pass-serials",
+  "version": 1,
+  "title": "Gate passes with serial numbers",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "static",
+      "final",
+      "factory-methods"
+    ],
+    "patterns": [
+      "static-factory",
+      "static-counter",
+      "final-fields"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of serial numbers from a static counter behind a static factory.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Classes and objects",
+      "position": 105
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines holds one command: `issue NAME D`, `back S`, `show S` or `out`. A name is made of lowercase letters.",
+  "output_format": "One line for every command, as described above.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `-100 ≤ D ≤ 100`\n- `0 ≤ S ≤ 3000`\n- `1 ≤ length of NAME ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 0,
+      "max": 3000
+    },
+    {
+      "name": "NAME",
+      "type": "string",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one command, so something is always printed.",
+    "no_answer": "A serial that was never issued gives `unknown`; days outside `1..30` give `refused`."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-wastes-numbers.java"
+      },
+      "expect": "WA",
+      "why": "A number is taken before the days are checked, so a refused request leaves a gap in the serials."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-returns-twice.java"
+      },
+      "expect": "WA",
+      "why": "Handing back an already returned pass lowers the count again."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-static-serial.java"
+      },
+      "expect": "WA",
+      "why": "The serial is one static field, so every pass reports the latest number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nissue asha 2\nissue ravi 40\nissue meena 5\nback 101\nback 101\nout\n",
+          "expected": "101\nrefused\n102\nok\nalready\n1\n",
+          "explanation": "Ravi asks for `40` days and is refused, so Meena gets `102`. Asha's pass is returned once; the second try changes nothing, and one pass is still out."
+        },
+        {
+          "input": "3\nshow 101\nissue kabir 30\nshow 101\n",
+          "expected": "unknown\n101\n101 kabir 30\n",
+          "explanation": "There is no pass `101` at first. Then Kabir gets it for `30` days, which is allowed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nout\n",
+          "note": "only out"
+        },
+        {
+          "input": "1\nissue a 0\n",
+          "note": "one refused"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nissue a 1\nissue b 30\nissue c 31\nissue d 0\nissue e 100\nissue f -100\nout\n",
+          "note": "days at the limits"
+        },
+        {
+          "input": "4\nissue a 1\nback 100\nback 102\nshow 3000\n",
+          "note": "serials around the range"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nissue ravi 3\nback 101\nback 101\nback 101\nout\n",
+          "note": "returned three times"
+        },
+        {
+          "input": "4\nissue tara 7\nback 101\nshow 101\nout\n",
+          "note": "old pass shown after newer ones, then returned"
+        },
+        {
+          "input": "5\nissue a 31\nissue b 4\nissue c -1\nissue d 4\nshow 102\n",
+          "note": "refusals between passes"
+        },
+        {
+          "input": "6\nissue a 1\nissue b 2\nback 102\nshow 101\nback 101\nout\n",
+          "note": "return in reverse order"
+        },
+        {
+          "input": "5\nissue a 9\nissue b 8\nissue c 7\nshow 101\nback 101\n",
+          "note": "old pass after new ones"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nissue a 31\nback 101\nshow 101\nout\nissue b -5\n",
+          "note": "nothing is ever issued"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          "bad"
+        ],
+        [
+          3,
+          9,
+          "edge"
+        ],
+        [
+          4,
+          9,
+          "many"
+        ],
+        [
+          5,
+          10,
+          "returns"
+        ],
+        [
+          6,
+          10,
+          "same"
+        ],
+        [
+          7,
+          11,
+          "mix"
+        ],
+        [
+          8,
+          11,
+          "bad"
+        ],
+        [
+          9,
+          12,
+          "edge"
+        ],
+        [
+          10,
+          12,
+          "many"
+        ],
+        [
+          11,
+          13,
+          "returns"
+        ],
+        [
+          12,
+          13,
+          "same"
+        ],
+        [
+          13,
+          14,
+          "mix"
+        ],
+        [
+          14,
+          15,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "many"
+        ],
+        [
+          23,
+          2000,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "returns"
+        ],
+        [
+          32,
+          2000,
+          "same"
+        ],
+        [
+          33,
+          1999,
+          "bad"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which values belong to the whole hostel, and which belong to one pass?",
+    "Two static counters (the next serial and the passes out) and, in each pass, `final` fields plus one `boolean`.",
+    "Check the days before calling the constructor; in `handBack`, return `false` early if the flag is already set."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Keep all passes in a list and count the ones not returned every time `out` is asked."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "A static factory refuses bad days before any number is used; two static counters keep the next serial and the passes out."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Where should a static factory check its input, before or after `new`?",
+    "back": "Before. Then a refused request makes no object and uses no serial number or count."
+  },
+  "related": [
+    "java-school-admission-roll-numbers",
+    "java-hostel-one-object-per-room",
+    "java-hostel-locker-tag-final"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Serial number wale gate pass",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein ek ek command hai: `issue NAME D`, `back S`, `show S` ya `out`. Naam sirf lowercase letters ka hai.",
+      "output_format": "Har command ke liye ek line, jaisa upar likha hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `-100 ≤ D ≤ 100`\n- `0 ≤ S ≤ 3000`\n- `1 ≤ length of NAME ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command hoti hai, isliye kuch na kuch print hota hi hai.",
+        "no_answer": "Jo serial kabhi issue nahi hua uspar `unknown`; `1..30` se bahar ke din par `refused`."
+      },
+      "hints": [
+        "Kaunsi values poore hostel ki hain, aur kaunsi ek pass ki?",
+        "Do static counters (agla serial aur bahar wale passes) aur har pass mein `final` fields ke saath ek `boolean`.",
+        "Constructor call karne se pehle days check karo; `handBack` mein flag pehle se set ho to seedha `false` do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare passes list mein rakho aur har `out` par na laute hue passes gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Static factory number kharch hone se pehle galat days mana karta hai; do static counters agla serial aur bahar wale passes rakhte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ravi `40` din maangta hai aur mana ho jaata hai, isliye Meena ko `102` milta hai. Asha ka pass ek baar lautta hai; doosri koshish kuch nahi badalti, aur ek pass abhi bahar hai."
+            },
+            {
+              "explanation": "Shuru mein pass `101` nahi hai. Phir Kabir ko `30` din ke liye wahi milta hai, jo allowed hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Static factory input kab check kare, `new` se pehle ya baad?",
+        "back": "Pehle. Tab mana ki hui request na object banati hai, na serial number ya ginti kharch karti hai."
+      }
+    }
+  }
+}

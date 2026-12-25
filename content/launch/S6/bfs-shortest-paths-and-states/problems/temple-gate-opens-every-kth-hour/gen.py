@@ -3,6 +3,8 @@ import sys
 
 A = [int(x) if x.lstrip("-").isdigit() else x for x in sys.stdin.readline().split()]
 rng = random.Random(A[0])
+# Args: seed n m k kind. Kinds: random, line, odd; parity (two sides, temple on the wrong one),
+# lollipop (the only odd cycle is far past the temple), ring (one long odd ring).
 
 
 def edges(n, m, connected=False, directed=False):
@@ -32,6 +34,26 @@ n, m, k, kind = A[1], A[2], A[3], A[4]
 if kind == "random":
     m = min(m, n * (n - 1) // 2)
     e = edges(n, m, False, False) if n > 1 else []
+elif kind == "parity":
+    seen = set()
+    for v in range(2, n + 1):
+        u = rng.randrange(1 + v % 2, v, 2)
+        seen.add((u, v))
+    while len(seen) < m:
+        u, v = rng.randrange(1, n + 1, 2), rng.randrange(2, n + 1, 2)
+        seen.add((u, v))
+    e = sorted(seen)
+    rng.shuffle(e)
+elif kind == "lollipop":
+    p = [1] + rng.sample(range(2, n), n - 2)
+    p.insert(rng.randrange(1, 200, 2), n)
+    e = [(p[i], p[i + 1]) for i in range(n - 1)] + [(p[n - 1], p[n - 3])]
+    rng.shuffle(e)
+elif kind == "ring":
+    size = n if n % 2 else n - 1
+    p = [1, n] + rng.sample(range(2, n), size - 2)
+    e = [(p[i], p[(i + 1) % size]) for i in range(size)]
+    rng.shuffle(e)
 else:
     e = [(i, i + 1) for i in range(1, n)]
     if kind == "odd":

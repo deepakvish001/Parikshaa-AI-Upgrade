@@ -1,0 +1,202 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-meter-units-between-visits",
+  "version": 1,
+  "title": "Units used between meter visits",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "window-functions"
+    ],
+    "patterns": [
+      "lag"
+    ],
+    "extra": [
+      "null-handling",
+      "tie-break"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 101
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The electricity board's meter readers note the number on every meter's dial. The dial only shows the total so far, so the billing desk wants the units used between one visit and the next.\n\n**Table** `readings`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `reading_id` | INTEGER, primary key | Entry number, in the order it was typed in |\n| `meter_no` | TEXT, not null | Like `'MT-101'` |\n| `read_on` | TEXT, not null | ISO date of the visit |\n| `kwh` | INTEGER | Dial total; **NULL when the house was locked** |\n\n**Task:** for every visit that has a reading, return `meter_no`, `read_on`, `kwh` and `units`. `units` is this `kwh` minus the `kwh` of the **previous reading of the same meter**. Visits with NULL `kwh` are not listed, and \"previous\" means the last visit that did get a reading. A meter's first reading has NULL `units`. A replaced meter can give a negative value; keep it. Visits are ordered by `read_on`, and two on one day by `reading_id`. Sort by `meter_no`, `read_on`, `reading_id`. If there is no reading, return no rows.",
+  "schema_sql": "CREATE TABLE readings (\n  reading_id INTEGER PRIMARY KEY,\n  meter_no TEXT NOT NULL,\n  read_on TEXT NOT NULL,\n  kwh INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO readings VALUES (1, 'MT-101', '2026-09-05', 1200), (2, 'MT-101', '2026-10-05', 1350), (3, 'MT-101', '2026-11-05', 1475), (4, 'MT-101', '2026-12-05', 1535);",
+      "explanation": "MT-101 used 150, then 125, then 60 units. The first reading has nothing before it, so its `units` is NULL."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO readings VALUES (1, 'MT-303', '2026-08-01', NULL), (2, 'MT-303', '2026-09-01', 500), (3, 'MT-303', '2026-10-01', 640), (4, 'MT-303', '2026-11-01', 700);",
+      "explanation": "The August visit found the house locked, so it is not listed. September's 500 is the first reading, so its `units` is NULL."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "locked-houses",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO readings VALUES (1, 'MT-11', '2026-06-01', NULL), (2, 'MT-11', '2026-07-01', 100), (3, 'MT-11', '2026-08-01', NULL), (4, 'MT-11', '2026-09-01', NULL), (5, 'MT-11', '2026-10-01', 260), (6, 'MT-12', '2026-06-01', NULL), (7, 'MT-12', '2026-07-01', NULL), (8, 'MT-13', '2026-06-01', 0), (9, 'MT-13', '2026-07-01', 0);"
+    },
+    {
+      "id": "same-day-visits",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO readings VALUES (5, 'MT-21', '2026-10-03', 910), (9, 'MT-21', '2026-10-03', 915), (2, 'MT-21', '2026-09-03', 800), (11, 'MT-21', '2026-11-03', 1000), (7, 'MT-22', '2026-10-03', 50), (8, 'MT-22', '2026-10-03', 40);"
+    },
+    {
+      "id": "unchanged-dial",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO readings VALUES (1, 'MT-31', '2026-07-01', 400), (2, 'MT-31', '2026-08-01', 400), (3, 'MT-31', '2026-09-01', 400), (4, 'MT-32', '2026-07-01', 400), (5, 'MT-32', '2026-08-01', 450), (6, 'MT-33', '2026-07-01', 450), (7, 'MT-33', '2026-08-01', 450);"
+    },
+    {
+      "id": "single-visits",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO readings VALUES (1, 'MT-41', '2026-10-01', 10), (2, 'MT-42', '2026-10-01', 999999), (3, 'MT-43', '2026-10-01', NULL);"
+    },
+    {
+      "id": "late-typing-and-new-meter",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO readings VALUES (1, 'MT-51', '2027-01-01', 300), (2, 'MT-51', '2026-12-31', 260), (3, 'MT-51', '2026-11-30', 9800), (4, 'MT-50', '2028-02-29', 5), (5, 'MT-50', '2028-03-01', 9), (6, 'MT-50', '2028-02-28', 1);"
+    },
+    {
+      "id": "town-year",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 30 1500"
+      }
+    },
+    {
+      "id": "few-meters",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 3 1800"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-correlated.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-nulls-kept.sql"
+      },
+      "why": "Filters the locked-house rows after the window, so the visit after one subtracts NULL."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-partition.sql"
+      },
+      "why": "No PARTITION BY: a meter's first reading is compared with another meter's last one."
+    },
+    {
+      "src": {
+        "$file": "wrong-entry-order.sql"
+      },
+      "why": "Orders by entry number, but old visits can be typed in late."
+    }
+  ],
+  "starter": "-- meter_no, read_on, kwh, units for every visit with a reading.\n-- Sorted by meter_no, read_on, reading_id.\nSELECT meter_no, read_on, kwh, kwh AS units\nFROM readings\nORDER BY meter_no, read_on, reading_id;",
+  "hints": [
+    "Each row needs the number from the visit before it, on the same meter. Which rows should not take part at all?",
+    "Drop NULL `kwh` in `WHERE`, then look one row back inside each `meter_no`, ordered by `read_on` and `reading_id`.",
+    "`kwh - LAG(kwh) OVER (PARTITION BY meter_no ORDER BY read_on, reading_id)` with `WHERE kwh IS NOT NULL`."
+  ],
+  "approaches": [
+    {
+      "name": "Look one row back",
+      "summary": "Filter real readings, then LAG within each meter. O(N log N)."
+    },
+    {
+      "name": "Correlated lookup",
+      "summary": "For each reading, search for the latest earlier one of that meter. Up to O(N^2) without an index."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "Difference from the previous real value per group, with NULL rows to skip?",
+    "back": "Filter the NULLs in WHERE first, then x - LAG(x) OVER (PARTITION BY g ORDER BY date, id). First row stays NULL."
+  },
+  "related": [
+    "sql-batting-order-moves",
+    "sql-cinema-hall-free-minutes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do meter visits ke beech ke units",
+      "stem": "Bijli board ke meter reader har meter ke dial ka number likhte hain. Dial sirf ab tak ka total dikhata hai, isliye billing desk ko ek visit se agli visit tak ke units chahiye.\n\n**Table** `readings`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `reading_id` | INTEGER, primary key | Entry number, jis order me type hua |\n| `meter_no` | TEXT, not null | Jaise `'MT-101'` |\n| `read_on` | TEXT, not null | Visit ki ISO date |\n| `kwh` | INTEGER | Dial ka total; **ghar band tha to NULL** |\n\n**Task:** jis bhi visit me reading hai, uske liye `meter_no`, `read_on`, `kwh` aur `units` do. `units` matlab is `kwh` me se **usi meter ki pichhli reading** ka `kwh` ghatao. NULL `kwh` wali visits list nahi hoti, aur \"pichhli\" ka matlab wo aakhri visit jisme reading mili thi. Meter ki pehli reading ka `units` NULL hai. Badla hua meter negative value de sakta hai; use rehne do. Visits `read_on` ke order me hain, aur ek din ki do visits `reading_id` se. Output ko `meter_no`, `read_on`, `reading_id` se sort karo. Koi reading nahi to koi row nahi.",
+      "hints": [
+        "Har row ko usi meter ki pichhli visit ka number chahiye. Kaunsi rows ko bilkul shaamil nahi karna?",
+        "NULL `kwh` ko `WHERE` me hatao, phir har `meter_no` ke andar ek row peeche dekho, `read_on` aur `reading_id` ke order me.",
+        "`kwh - LAG(kwh) OVER (PARTITION BY meter_no ORDER BY read_on, reading_id)` ke saath `WHERE kwh IS NOT NULL`."
+      ],
+      "approaches": [
+        {
+          "name": "Look one row back",
+          "summary": "Asli readings filter karo, phir har meter me LAG. O(N log N)."
+        },
+        {
+          "name": "Correlated lookup",
+          "summary": "Har reading ke liye usi meter ki sabse nayi purani reading dhoondho. Bina index ke O(N^2) tak."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Har group me pichhli asli value se farak, NULL rows chhodkar?",
+        "back": "Pehle WHERE me NULL hatao, phir x - LAG(x) OVER (PARTITION BY g ORDER BY date, id). Pehli row NULL rehti hai."
+      }
+    }
+  }
+}

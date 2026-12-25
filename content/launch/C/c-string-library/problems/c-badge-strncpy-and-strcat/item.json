@@ -1,0 +1,433 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-badge-strncpy-and-strcat",
+  "version": 1,
+  "title": "The narrow crew badge",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "strings",
+      "string-library"
+    ],
+    "patterns": [
+      "strncpy",
+      "strcat",
+      "buffer-size"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own film set story and tests; the classic idea of building a string inside a fixed buffer.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Strings by hand",
+      "position": 104
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`. Each of the next `t` lines holds `w`, the name and the department.",
+  "output_format": "For every line one line: the badge in square brackets, or `BROKEN`.",
+  "constraints": "- `1 ≤ t ≤ 1000`\n- `1 ≤ w ≤ 40`\n- `1 ≤ length of name ≤ 60`\n- `1 ≤ length of dept ≤ 30`\n- names and departments hold only English letters",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "dept",
+      "type": "string",
+      "min": 1,
+      "max": 30
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one badge, and `w` is at least 1."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-no-terminator.c"
+      },
+      "expect": "WA",
+      "why": "Trusts strncpy to end the string, which it does not do when the name has w characters or more."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-size-given-to-strncat.c"
+      },
+      "expect": "WA",
+      "why": "Gives strncat the size of the badge instead of the room that is left, so the department runs past the end."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-all-or-nothing.c"
+      },
+      "expect": "WA",
+      "why": "Adds the dash and the department only when the whole text fits, instead of keeping the first w characters."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n20 Kiran sound\n9 Farah light\n",
+          "expected": "[Kiran-sound]\n[Farah-lig]\n",
+          "explanation": "The first text fits. Of `Farah-light` only the first `9` characters are kept."
+        },
+        {
+          "input": "3\n4 Devendra art\n5 Salma set\n6 Salma set\n",
+          "expected": "[Deve]\n[Salma]\n[Salma-]\n",
+          "explanation": "A long name is cut. With `w` equal to the length of the name there is no room for the dash; one more place lets it in."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 a b\n",
+          "note": "width one"
+        },
+        {
+          "input": "1\n3 a b\n",
+          "note": "shortest words with room"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n40 abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij abcdefghijabcdefghijabcdefghij\n",
+          "note": "widest badge, longest words"
+        },
+        {
+          "input": "2\n11 Kiran sound\n10 Kiran sound\n",
+          "note": "the whole text exactly fills the badge"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n6 Salma set\n7 Salma set\n",
+          "note": "name one shorter than the width"
+        },
+        {
+          "input": "1\n4 Salma set\n",
+          "note": "name longer by one"
+        },
+        {
+          "input": "1\n40 Om art\n",
+          "note": "very wide badge"
+        },
+        {
+          "input": "3\n3 Venkatesh camera\n12 Om art\n2 Venkatesh camera\n",
+          "note": "long name then short one in turn"
+        },
+        {
+          "input": "3\n2 a xyz\n3 a xyz\n4 a xyz\n",
+          "note": "width two with one letter name"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 Ravi a\n1 Tara b\n1 Uma c\n",
+          "note": "every badge is one letter"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          "mix"
+        ],
+        [
+          5,
+          5,
+          "mix"
+        ],
+        [
+          6,
+          6,
+          "exact"
+        ],
+        [
+          7,
+          7,
+          "exact"
+        ],
+        [
+          8,
+          8,
+          "mix"
+        ],
+        [
+          9,
+          9,
+          "mix"
+        ],
+        [
+          10,
+          10,
+          "exact"
+        ],
+        [
+          11,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          8,
+          "long"
+        ],
+        [
+          13,
+          6,
+          "wide"
+        ],
+        [
+          14,
+          15,
+          "exact"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          "mix"
+        ],
+        [
+          22,
+          1000,
+          "wide"
+        ],
+        [
+          23,
+          999,
+          "exact"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          "long"
+        ],
+        [
+          32,
+          1000,
+          "exact"
+        ],
+        [
+          33,
+          1000,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does `strncpy` leave behind when the name is as long as the limit or longer?",
+    "Put the `\\0` yourself, then see how much room is still free.",
+    "`strncat` takes the number of characters you may still add: `w - strlen(badge)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(t * 100)",
+      "space": "O(1)",
+      "summary": "Copy one character at a time from the name, the dash and the department until `w` are placed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(t * 100)",
+      "space": "O(1)",
+      "summary": "`strncpy` the name, write the `\\0` yourself, then append only as many characters as still fit."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When does `strncpy(d, s, n)` leave no `\\0` in `d`?",
+    "back": "When `s` has `n` characters or more. Write `d[n] = '\\0'` yourself, with room for it."
+  },
+  "related": [
+    "c-ration-record-split-tokens",
+    "c-attendance-name-match"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhota crew badge",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai. Agli `t` lines mein se har ek mein `w`, naam aur department hain.",
+      "output_format": "Har line ke liye ek line: square brackets mein badge, ya `BROKEN`.",
+      "constraints": "- `1 ≤ t ≤ 1000`\n- `1 ≤ w ≤ 40`\n- `1 ≤ length of name ≤ 60`\n- `1 ≤ length of dept ≤ 30`\n- names and departments hold only English letters",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek badge hamesha hota hai, aur `w` kam se kam 1 hai."
+      },
+      "hints": [
+        "Naam limit jitna ya usse lamba ho to `strncpy` peeche kya chhodta hai?",
+        "`\\0` khud lagao, phir dekho ki kitni jagah abhi khaali hai.",
+        "`strncat` wo ginti leta hai jitne characters abhi jod sakte ho: `w - strlen(badge)`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Naam, dash aur department se ek ek character copy karo jab tak `w` na ho jaayein."
+        },
+        {
+          "name": "optimal",
+          "summary": "Naam `strncpy` karo, `\\0` khud likho, phir sirf utne characters jodo jitne abhi fit hote hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla text poora aa jaata hai. `Farah-light` ke sirf pehle `9` characters rehte hain."
+            },
+            {
+              "explanation": "Lamba naam kat jaata hai. `w` naam ki length ke barabar ho to dash ki jagah nahi; ek aur jagah ho to dash aa jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`strncpy(d, s, n)` kab `d` mein `\\0` nahi chhodta?",
+        "back": "Jab `s` mein `n` ya usse zyada characters hon. `d[n] = '\\0'` khud likho, uski jagah rakh kar."
+      }
+    }
+  }
+}

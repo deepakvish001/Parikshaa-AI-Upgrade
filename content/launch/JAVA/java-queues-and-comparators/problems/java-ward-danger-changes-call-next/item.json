@@ -1,0 +1,534 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-ward-danger-changes-call-next",
+  "version": 1,
+  "title": "The score keeps changing",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "priority-queue"
+    ],
+    "patterns": [
+      "lazy-deletion",
+      "mutable-keys"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of lazy deletion when a key inside a heap changes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Collections in depth",
+      "position": 210
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each next line is `arrive id score`, `change id delta`, `leave id` or `call`.",
+  "output_format": "For every `call`, one line: the id, or `-1`. If there is no `call`, print nothing.",
+  "constraints": "- `1 ≤ q ≤ 50000`\n- `1 ≤ id ≤ 1000000`\n- `-1000000000 ≤ score, delta ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "score",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    },
+    {
+      "name": "delta",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no call command the output is empty.",
+    "ties": "Equal scores: the earlier arrival.",
+    "no_answer": "Print -1 when nobody waits."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-edits-inside-the-heap.java"
+      },
+      "expect": "WA",
+      "why": "Changing the score of an object that is already in the queue does not move it, so the heap order is broken."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-trusts-equal-score.java"
+      },
+      "expect": "WA",
+      "why": "An old entry is accepted when its score happens to equal the current score, and it may carry the arrival time of an earlier visit."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-change-resets-arrival.java"
+      },
+      "expect": "WA",
+      "why": "A change gives the patient a new arrival number, so ties go to the wrong one."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-rebuilds-the-heap.java"
+      },
+      "expect": "TLE",
+      "why": "Building the whole queue again after every change costs far too much."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\narrive 7 10\narrive 3 20\nchange 7 15\ncall\ncall\n",
+          "expected": "7\n3\n",
+          "explanation": "After the change patient 7 has 25, more than the 20 of patient 3."
+        },
+        {
+          "input": "7\narrive 5 4\narrive 9 4\nchange 5 -1\nchange 5 1\ncall\nleave 9\ncall\n",
+          "expected": "5\n-1\n",
+          "explanation": "Patient 5 is back at 4 and arrived before 9, so 5 is called. Then 9 leaves and nobody waits."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ncall\n",
+          "note": "call on an empty ward"
+        },
+        {
+          "input": "3\nchange 1 5\nleave 1\ncall\n",
+          "note": "change and leave of a stranger"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\narrive 1 1000000000\narrive 2 1000000000\nchange 2 1000000000\nchange 2 1000000000\ncall\n",
+          "note": "scores beyond int"
+        },
+        {
+          "input": "4\narrive 1 -1000000000\nchange 1 -1000000000\narrive 2 -1000000000\ncall\n",
+          "note": "very negative"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\narrive 1 5\nleave 1\narrive 2 5\narrive 1 5\ncall\ncall\n",
+          "note": "the same id arrives again with the same score"
+        },
+        {
+          "input": "5\narrive 1 9\narrive 2 8\nchange 1 -5\ncall\ncall\n",
+          "note": "score lowered below another"
+        },
+        {
+          "input": "6\narrive 1 3\ncall\nchange 1 100\ncall\narrive 1 1\ncall\n",
+          "note": "change after being called does nothing"
+        },
+        {
+          "input": "5\narrive 4 2\narrive 6 2\nchange 4 0\ncall\ncall\n",
+          "note": "zero change"
+        },
+        {
+          "input": "7\narrive 1 0\narrive 2 1\nchange 1 5\nchange 1 -5\nchange 1 1\ncall\ncall\n",
+          "note": "many changes of one patient"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\ncall\ncall\ncall\n",
+          "note": "every call finds nobody"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          12,
+          "tiny"
+        ],
+        [
+          102,
+          14,
+          "again"
+        ],
+        [
+          103,
+          14,
+          "ties"
+        ],
+        [
+          104,
+          16,
+          "mixed"
+        ],
+        [
+          105,
+          12,
+          "big"
+        ],
+        [
+          106,
+          12,
+          "nocall"
+        ],
+        [
+          107,
+          10,
+          "tiny"
+        ],
+        [
+          108,
+          12,
+          "again"
+        ],
+        [
+          109,
+          12,
+          "ties"
+        ],
+        [
+          110,
+          14,
+          "mixed"
+        ],
+        [
+          111,
+          10,
+          "big"
+        ],
+        [
+          112,
+          10,
+          "nocall"
+        ],
+        [
+          113,
+          8,
+          "tiny"
+        ],
+        [
+          114,
+          10,
+          "again"
+        ],
+        [
+          115,
+          10,
+          "ties"
+        ],
+        [
+          116,
+          12,
+          "mixed"
+        ],
+        [
+          117,
+          8,
+          "big"
+        ],
+        [
+          118,
+          8,
+          "nocall"
+        ],
+        [
+          119,
+          6,
+          "tiny"
+        ],
+        [
+          120,
+          8,
+          "again"
+        ],
+        [
+          121,
+          8,
+          "ties"
+        ],
+        [
+          122,
+          10,
+          "mixed"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          123,
+          50000,
+          "mixed"
+        ],
+        [
+          124,
+          50000,
+          "again"
+        ],
+        [
+          125,
+          50000,
+          "ties"
+        ],
+        [
+          126,
+          50000,
+          "tiny"
+        ],
+        [
+          127,
+          18750,
+          "big"
+        ],
+        [
+          128,
+          50000,
+          "nocall"
+        ],
+        [
+          129,
+          25000,
+          "anti"
+        ],
+        [
+          130,
+          25000,
+          "antiup"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          131,
+          50000,
+          "anti"
+        ],
+        [
+          132,
+          50000,
+          "anti"
+        ],
+        [
+          133,
+          50000,
+          "antiup"
+        ],
+        [
+          134,
+          50000,
+          "antiup"
+        ],
+        [
+          135,
+          49375,
+          "anti"
+        ],
+        [
+          136,
+          48750,
+          "antiup"
+        ],
+        [
+          137,
+          48125,
+          "anti"
+        ],
+        [
+          138,
+          47500,
+          "antiup"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A `PriorityQueue` places an item when it is added. What does it notice if you change a field of that item later?",
+    "Never change an item inside the queue. Add a fresh entry for the new score and remember which entry of each id is the true one.",
+    "At `call`, poll until the polled entry is the very object stored for its id in a `HashMap`. Keep the arrival number in the new entry, and hold scores in a `long`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Keep a map of waiting patients and look through all of them at each call."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "A heap of immutable entries with a map to the current entry of each id; old entries are thrown away when they reach the top."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What do you do when the key of an item inside a PriorityQueue must change?",
+    "back": "Never edit it in place. Remove and offer again, or offer a new entry and skip stale ones when they reach the top."
+  },
+  "related": [
+    "java-hospital-counter-undo-last-call",
+    "java-running-best-scores-total"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Score badalta rehta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Har agli line `arrive id score`, `change id delta`, `leave id` ya `call` hai.",
+      "output_format": "Har `call` ke liye ek line: id, ya `-1`. Koi `call` na ho to kuch print mat karo.",
+      "constraints": "- `1 ≤ q ≤ 50000`\n- `1 ≤ id ≤ 1000000`\n- `-1000000000 ≤ score, delta ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Koi call command na ho to output khaali hai.",
+        "ties": "Barabar score: pehle aaya hua.",
+        "no_answer": "Koi wait na kare to -1 print karo."
+      },
+      "hints": [
+        "`PriorityQueue` item ko add karte waqt jagah deti hai. Baad mein uska field badlo to use kya pata chalta hai?",
+        "Queue ke andar ke item ko kabhi mat badlo. Naye score ke liye nayi entry daalo aur yaad rakho ki har id ki sahi entry kaunsi hai.",
+        "`call` par tab tak poll karo jab tak nikli entry wahi object na ho jo `HashMap` mein us id ke liye rakha hai. Nayi entry mein arrival number wahi rakho, aur score `long` mein."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Wait karne walon ka map rakho aur har call par sab dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Na badalne wali entries ka heap aur har id ki current entry ka map; purani entries top par aane par phenk di jaati hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Change ke baad patient 7 ka score 25 hai, patient 3 ke 20 se zyada."
+            },
+            {
+              "explanation": "Patient 5 phir 4 par hai aur 9 se pehle aaya tha, isliye 5 bulaaya jaata hai. Phir 9 chala jaata hai aur koi nahi bachta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "PriorityQueue ke andar wale item ki key badalni ho to kya karte hain?",
+        "back": "Use andar hi kabhi mat badlo. Nikaal kar phir offer karo, ya nayi entry offer karo aur purani ko top par aane par chhod do."
+      }
+    }
+  }
+}

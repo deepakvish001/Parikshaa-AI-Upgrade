@@ -12,6 +12,7 @@
 #   back    - the lightest parcels sit at the back of the shelf, in decreasing weight
 #   cut     - k - 1 weights of 1, then the rest are all 2 in random places: a big tie at the cut
 #   ladder  - weights 1, 1, 2, 2, 3, 3, ... shuffled: a tie of 2 at every weight
+#   digits  - weights with very different digit counts (catches sorting the weights as text)
 import random
 import sys
 
@@ -44,6 +45,8 @@ elif mode == "cut":
 elif mode == "ladder":
     w = [min(wmax, i // 2 + 1) for i in range(n)]
     rng.shuffle(w)
+elif mode == "digits":
+    w = [rng.randint(1, min(wmax, 10 ** rng.randint(1, len(str(wmax))))) for _ in range(n)]
 else:
     raise SystemExit("unknown mode " + mode)
 

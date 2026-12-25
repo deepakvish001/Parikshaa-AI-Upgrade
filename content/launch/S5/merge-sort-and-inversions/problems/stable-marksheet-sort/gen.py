@@ -1,7 +1,8 @@
 # Args: seed n mmax [mode]. Prints one test: n students with distinct names and marks in 0..mmax.
 # mode: random (default), few (only 3 different marks: many ties), same (everyone has the same marks),
 #       desc (already sorted, highest first: nobody moves), asc (lowest first: almost everybody moves),
-#       twins (pairs of students with equal marks next to each other, in random order).
+#       twins (pairs of students with equal marks next to each other, in random order),
+#       topatend (highest first, but the last student has mmax: everybody moves, only one of them up).
 import random
 import string
 import sys
@@ -32,6 +33,8 @@ elif mode == "twins":
         v = rng.randint(0, mmax)
         marks += [v, v]
     marks = marks[:n]
+elif mode == "topatend":
+    marks = sorted((rng.randint(0, mmax - 1) for _ in range(n - 1)), reverse=True) + [mmax]
 else:
     marks = [rng.randint(0, mmax) for _ in range(n)]
     if mode == "desc":

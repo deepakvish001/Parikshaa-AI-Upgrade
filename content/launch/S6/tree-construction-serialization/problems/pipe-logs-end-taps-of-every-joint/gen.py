@@ -1,6 +1,8 @@
 import random
 import sys
 
+# Args: seed n kind. kind: random, full, left, right, zig (one path, sides in turns),
+# forks (two long left chains under the main joint), comb (left half, then right).
 A = [int(x) if x.lstrip("-").isdigit() else x for x in sys.stdin.readline().split()]
 rng = random.Random(A[0])
 
@@ -15,6 +17,12 @@ for v in range(2, n + 1):
         p, s = v - 1, 1
     elif kind == "full":
         p, s = v // 2, v % 2
+    elif kind == "zig":
+        p, s = v - 1, v % 2
+    elif kind == "forks":
+        p, s = (1, v - 2) if v <= 3 else (v - 2, 0)
+    elif kind == "comb":
+        p, s = (v - 1, 0) if v <= n // 2 else (v - 1, 1)
     else:
         k = rng.randrange(len(free))
         free[k], free[-1] = free[-1], free[k]

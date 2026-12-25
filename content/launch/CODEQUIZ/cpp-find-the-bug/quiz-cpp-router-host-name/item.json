@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "quiz-cpp-router-host-name",
+  "version": 1,
+  "title": "A router that prints a strange host",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "lang-cpp",
+  "topic": "cpp-find-the-bug",
+  "tags": {
+    "topics": [
+      "cpp-find-the-bug"
+    ],
+    "patterns": [
+      "string-view",
+      "temporary-lifetime"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "`route` should print the host part of a URL without copying it. Every URL passed in has `://` and a `/` after the host.\n\n```cpp\nvoid route(const std::string& url) {\n    std::size_t start = url.find(\"://\") + 3;\n    std::size_t end = url.find('/', start);\n    std::string_view host = url.substr(start, end - start);\n    std::cout << \"host=\" << host << '\\n';\n}\n```\n\nWhich replacement for the line that declares `host` is correct?",
+  "options": [
+    "`auto host = std::string_view(url).substr(start, end - start);`",
+    "`auto host = std::string_view(url.substr(start, end - start));`",
+    "`const char* host = url.substr(start, end - start).c_str();`",
+    "`std::string_view host{url.substr(start, end - start).data(), end - start};`"
+  ],
+  "correct": 0,
+  "explanation": "`url.substr` returns a new `std::string`. That temporary dies at the end of the declaration, and a `std::string_view` owns nothing, so `host` is left pointing at destroyed data; printing it is undefined behaviour. Making a view of `url` first and then calling its `substr` returns another view into `url` itself, which outlives the function body, and no characters are copied. The other three still start from `url.substr`: an explicit conversion, a `c_str()` pointer or a pointer with a length all refer to the same temporary. A `std::string host` would also be safe, but it copies.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "made the view explicit, but it still looks at the temporary string"
+    },
+    {
+      "option": 2,
+      "mistake": "swapped the view for a pointer, which dangles in the same way"
+    },
+    {
+      "option": 3,
+      "mistake": "gave the length by hand, but the data still belongs to a temporary"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "`string_view v = s.substr(...)` on a string s: what is wrong?",
+    "back": "`substr` makes a temporary string, so `v` dangles. Take `substr` of a view of s."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Router jo ajeeb host chhapta hai",
+      "stem": "`route` ko URL ka host wala hissa bina copy kiye chhapna hai. Har URL me `://` aur host ke baad `/` hota hai.\n\n```cpp\nvoid route(const std::string& url) {\n    std::size_t start = url.find(\"://\") + 3;\n    std::size_t end = url.find('/', start);\n    std::string_view host = url.substr(start, end - start);\n    std::cout << \"host=\" << host << '\\n';\n}\n```\n\n`host` declare karne wali line ki jagah kaunsi line sahi hai?",
+      "options": [
+        "`auto host = std::string_view(url).substr(start, end - start);`",
+        "`auto host = std::string_view(url.substr(start, end - start));`",
+        "`const char* host = url.substr(start, end - start).c_str();`",
+        "`std::string_view host{url.substr(start, end - start).data(), end - start};`"
+      ],
+      "explanation": "`url.substr` ek nayi `std::string` lautata hai. Woh temporary declaration ke ant me mar jaati hai, aur `std::string_view` kisi cheez ka maalik nahi hota, isliye `host` nasht hue data ko dekhta reh jaata hai; use chhapna undefined behaviour hai. Pehle `url` ka view banakar uska `substr` lene se `url` ke andar hi ek doosra view milta hai, jo poore function me zinda hai, aur koi character copy nahi hota. Baaki teeno `url.substr` se hi shuru hote hain: explicit conversion, `c_str()` pointer ya length wala pointer, sab usi temporary par tike hain. `std::string host` bhi safe hota, par woh copy karta hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "view saaf likha, par woh ab bhi temporary string ko hi dekhta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "view ki jagah pointer liya, jo usi tarah dangle karta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "length haath se di, par data ab bhi temporary ka hai"
+        }
+      ],
+      "revision_card": {
+        "front": "String s par `string_view v = s.substr(...)` me kya galat hai?",
+        "back": "`substr` temporary string banata hai, isliye `v` dangle karta hai. s ke view ka `substr` lo."
+      }
+    }
+  }
+}

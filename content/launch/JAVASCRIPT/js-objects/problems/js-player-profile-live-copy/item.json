@@ -1,0 +1,501 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-player-profile-live-copy",
+  "version": 1,
+  "title": "A copy of a player profile",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "objects",
+      "copying",
+      "getters"
+    ],
+    "patterns": [
+      "deep-copy",
+      "property-descriptors",
+      "recursion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a deep copy, which here must keep getters and setters working.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Arrays and objects",
+      "position": 209
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "Line 1 is the name of player `0`. Line 2 holds `k`, then `k` innings scores. Line 3 holds `m`, then `m` kit items as `item:count`. Line 4 holds `q`. Each of the next `q` lines is one of `copy i`, `bat i runs`, `fix i j runs` (innings number `j`, counted from 0, becomes `runs`), `gear i item count`, `drop i item`, `call i name` or `show i`. A `copy` makes the next player number.",
+  "output_format": "For each `show` print one line: the name, `total`, `best`, `label`, then the keys of the player joined by commas, then the kit as `item=count` joined by commas, or `-` if it is empty.",
+  "constraints": "- `1 ≤ q ≤ 500`\n- `0 ≤ k ≤ 50`\n- `0 ≤ m ≤ 8`\n- `0 ≤ runs ≤ 400`\n- `at most 60 players and 100 innings for a player`\n- `names and items are lowercase words`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 50
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 8
+    },
+    {
+      "name": "runs",
+      "type": "int",
+      "min": 0,
+      "max": 400
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one `show`, so there is always output."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-spread-copy.js"
+      },
+      "expect": "WA",
+      "why": "A spread copy turns getters into fixed numbers and shares the innings and the kit."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-entries-copy.js"
+      },
+      "expect": "WA",
+      "why": "Recursing over entries reads the getters, so the copy holds old numbers instead of getters."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-shallow-descriptors.js"
+      },
+      "expect": "WA",
+      "why": "Keeps the getters but puts the same inner arrays and objects into the copy."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "asha\n1 30\n1 bat:2\n4\ncopy 0\nbat 1 50\nshow 0\nshow 1\n",
+          "expected": "asha 30 30 #asha name,total,innings,label,kit,best bat=2\nasha 80 50 #asha name,total,innings,label,kit,best bat=2\n",
+          "explanation": "The new innings goes to the copy only, and the copy's `total` and `best` follow it."
+        },
+        {
+          "input": "ravi\n1 10\n0\n5\ncopy 0\nfix 1 0 7\ncall 1 dev\nshow 1\nshow 0\n",
+          "expected": "dev 7 7 #dev name,total,innings,label,kit,best -\nravi 10 10 #ravi name,total,innings,label,kit,best -\n",
+          "explanation": "The innings object and the name of the copy change; the original keeps its own."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "meena\n0\n0\n1\nshow 0\n",
+          "note": "no innings, no kit"
+        },
+        {
+          "input": "dev\n0\n0\n3\ncopy 0\nbat 1 0\nshow 1\n",
+          "note": "copy of an empty profile"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "zoya\n3 400 400 400\n1 cap:9\n4\ncopy 0\nbat 1 400\nshow 1\nshow 0\n",
+          "note": "the largest scores"
+        },
+        {
+          "input": "kabir\n1 1\n0\n7\ncopy 0\ncopy 1\ncopy 2\nbat 3 5\nshow 0\nshow 2\nshow 3\n",
+          "note": "copy of a copy of a copy"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "asha\n2 4 6\n1 bat:1\n6\ncopy 0\nfix 0 1 100\ngear 0 bat 5\nbat 0 3\nshow 1\nshow 0\n",
+          "note": "change the original after copying"
+        },
+        {
+          "input": "ravi\n0\n0\n4\ncopy 0\ncall 1 meena\nshow 0\nshow 1\n",
+          "note": "the setter on the copy"
+        },
+        {
+          "input": "dev\n0\n2 bat:1 cap:2\n5\ncopy 0\ndrop 1 bat\ngear 1 bat 3\nshow 1\nshow 0\n",
+          "note": "drop and add the same item moves it to the end"
+        },
+        {
+          "input": "zoya\n2 90 10\n0\n4\ncopy 0\nfix 1 0 5\nshow 1\nshow 0\n",
+          "note": "best goes down after a fix"
+        },
+        {
+          "input": "meena\n0\n0\n3\ndrop 0 cap\ncopy 0\nshow 1\n",
+          "note": "items missing from the kit"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "asha\n1 0\n0\n4\ncopy 0\nshow 0\nshow 1\nshow 0\n",
+          "note": "two players stay the same"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          1,
+          "mix"
+        ],
+        [
+          3,
+          12,
+          0,
+          "mix"
+        ],
+        [
+          4,
+          12,
+          3,
+          "fix"
+        ],
+        [
+          5,
+          10,
+          2,
+          "fix"
+        ],
+        [
+          6,
+          12,
+          2,
+          "kit"
+        ],
+        [
+          7,
+          14,
+          1,
+          "kit"
+        ],
+        [
+          8,
+          10,
+          2,
+          "name"
+        ],
+        [
+          9,
+          12,
+          0,
+          "name"
+        ],
+        [
+          10,
+          15,
+          2,
+          "chain"
+        ],
+        [
+          11,
+          15,
+          3,
+          "chain"
+        ],
+        [
+          12,
+          12,
+          2,
+          "small"
+        ],
+        [
+          13,
+          14,
+          4,
+          "small"
+        ],
+        [
+          14,
+          20,
+          2,
+          "mix"
+        ],
+        [
+          15,
+          10,
+          1,
+          "fix"
+        ],
+        [
+          16,
+          18,
+          3,
+          "kit"
+        ],
+        [
+          17,
+          20,
+          2,
+          "chain"
+        ],
+        [
+          18,
+          16,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          50,
+          "mix"
+        ],
+        [
+          22,
+          500,
+          20,
+          "chain"
+        ],
+        [
+          23,
+          500,
+          50,
+          "fix"
+        ],
+        [
+          24,
+          400,
+          30,
+          "kit"
+        ],
+        [
+          25,
+          500,
+          0,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          500,
+          50,
+          "chain"
+        ],
+        [
+          32,
+          500,
+          1,
+          "fix"
+        ],
+        [
+          33,
+          500,
+          50,
+          "name"
+        ],
+        [
+          34,
+          500,
+          5,
+          "kit"
+        ],
+        [
+          35,
+          500,
+          50,
+          "small"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`{ ...player }` reads a getter and copies only the number it gave.",
+    "`Object.getOwnPropertyDescriptors` tells you whether a property has `get` and `set` or a `value`.",
+    "Copy each descriptor: replace `value` by its deep copy, leave `get` and `set` as they are, then define it on the new object."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * s)",
+      "space": "O(p * s)",
+      "summary": "Copy every field by name and write the three getters again inside the copy; it breaks as soon as a new property is added."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * s)",
+      "space": "O(p * s)",
+      "summary": "Walk the property descriptors: deep copy plain values and carry getters and setters over unchanged."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why does `{ ...obj }` not give a true copy of an object with getters and nested data?",
+    "back": "It copies one level only, and it reads each getter and stores the value. Copy descriptors and recurse into plain values."
+  },
+  "related": [
+    "js-net-plan-versions-shared-parts",
+    "js-club-rulebook-locked-except-drafts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Player profile ki copy",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Line 1 player `0` ka naam hai. Line 2 mein `k` hai, phir `k` innings ke scores. Line 3 mein `m` hai, phir `m` kit items `item:count` ki tarah. Line 4 mein `q` hai. Agli `q` lines mein se har ek `copy i`, `bat i runs`, `fix i j runs` (0 se gini gayi innings `j` ab `runs` ho jaati hai), `gear i item count`, `drop i item`, `call i name` ya `show i` hai. `copy` se agla player number banta hai.",
+      "output_format": "Har `show` ke liye ek line: naam, `total`, `best`, `label`, phir player ki keys comma se judi hui, phir kit `item=count` comma se judi hui, ya khaali ho to `-`.",
+      "constraints": "- `1 ≤ q ≤ 500`\n- `0 ≤ k ≤ 50`\n- `0 ≤ m ≤ 8`\n- `0 ≤ runs ≤ 400`\n- `at most 60 players and 100 innings for a player`\n- `names and items are lowercase words`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek `show` hota hai, isliye output hamesha hota hai."
+      },
+      "hints": [
+        "`{ ...player }` getter ko padh leta hai aur sirf mila hua number copy karta hai.",
+        "`Object.getOwnPropertyDescriptors` batata hai ki property mein `get` aur `set` hain ya `value`.",
+        "Har descriptor copy karo: `value` ko uski deep copy se badlo, `get` aur `set` waise hi rehne do, phir naye object par define karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har field ko naam se copy karo aur teeno getters copy mein dobara likho; nayi property judte hi ye toot jaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Property descriptors par chalo: simple values ki deep copy banao aur getters aur setters ko waise hi le jao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Nayi innings sirf copy mein judti hai, aur copy ke `total` aur `best` uske saath badalte hain."
+            },
+            {
+              "explanation": "Copy ka innings object aur naam badalte hain; original apne wale rakhta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Getters aur nested data wale object ki `{ ...obj }` se sachchi copy kyun nahi banti?",
+        "back": "Wo sirf ek level copy karta hai, aur har getter ko padh kar value rakh leta hai. Descriptors copy karo aur simple values par recursion lagao."
+      }
+    }
+  }
+}

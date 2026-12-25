@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "quiz-c-fix-marks-copy-early-exit",
+  "version": 1,
+  "title": "The marks copy that leaks on a bad entry",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "lang-c",
+  "topic": "c-find-the-bug",
+  "tags": {
+    "topics": [
+      "c-find-the-bug"
+    ],
+    "patterns": [
+      "memory-leak",
+      "error-path"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "The function should return the total of the marks, or -1 for a negative mark, without losing memory.\n\n```c\nint sum_marks(const int *marks, int n) {\n    int *copy = malloc(n * sizeof *copy);\n    if (copy == NULL) return -1;\n    int sum = 0;\n    for (int i = 0; i < n; i++) {\n        if (marks[i] < 0) return -1;\n        copy[i] = marks[i];\n        sum += copy[i];\n    }\n    free(copy);\n    return sum;\n}\n```\n\n`n` is at least 1 and `malloc` succeeds. Which array makes it leak?",
+  "options": [
+    "`{0, 0, 0}`",
+    "`{40, 35, 30}`",
+    "`{100}`",
+    "`{40, -5, 30}`"
+  ],
+  "correct": 3,
+  "explanation": "There are two ways out of the function after `malloc`. The normal one passes `free(copy)` and then returns. The other is `return -1` inside the loop, and it jumps over the `free`. For `{40, -5, 30}`: `i = 0` copies 40, `i = 1` sees -5 and returns at once, so the block is never released and no pointer to it remains. The fix is to call `free(copy)` before that return, or to jump to a shared cleanup label.\n\n`{0, 0, 0}` has no negative value, so the loop finishes and `free` runs; 0 is not below 0. `{40, 35, 30}` also reaches `free(copy)`, which comes before `return sum;`. `{100}` allocates one `int`, and it is freed like any other block.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought a total of 0 skips the `free`"
+    },
+    {
+      "option": 1,
+      "mistake": "thought `return sum;` leaves before the memory is freed"
+    },
+    {
+      "option": 2,
+      "mistake": "thought a one-element block needs no `free`, so freeing it is the fault"
+    }
+  ],
+  "time_target_sec": 60,
+  "revision_card": {
+    "front": "Where do leaks usually hide?",
+    "back": "In the early returns between `malloc` and `free`: check every exit path."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Galat entry par leak hoti marks copy",
+      "stem": "Function ko marks ka total lautana chahiye, ya negative mark par -1, aur memory gawaani nahi chahiye.\n\n```c\nint sum_marks(const int *marks, int n) {\n    int *copy = malloc(n * sizeof *copy);\n    if (copy == NULL) return -1;\n    int sum = 0;\n    for (int i = 0; i < n; i++) {\n        if (marks[i] < 0) return -1;\n        copy[i] = marks[i];\n        sum += copy[i];\n    }\n    free(copy);\n    return sum;\n}\n```\n\n`n` kam se kam 1 hai aur `malloc` safal hota hai. Kis array par leak hota hai?",
+      "options": [
+        "`{0, 0, 0}`",
+        "`{40, 35, 30}`",
+        "`{100}`",
+        "`{40, -5, 30}`"
+      ],
+      "explanation": "`malloc` ke baad function se nikalne ke do raaste hain. Normal raasta `free(copy)` se hokar return karta hai. Doosra loop ke andar ka `return -1` hai, jo `free` ko laangh jaata hai. `{40, -5, 30}` me: `i = 0` par 40 copy hota hai, `i = 1` par -5 dikhte hi return, to block kabhi free nahi hota aur uska koi pointer bhi nahi bachta. Fix: us return se pehle `free(copy)` karo, ya ek common cleanup label par jao.\n\n`{0, 0, 0}` me negative value nahi, loop poora hota hai aur `free` chalta hai; 0, 0 se chhota nahi. `{40, 35, 30}` bhi `free(copy)` tak pahunchta hai, jo `return sum;` se pehle hai. `{100}` ek `int` leta hai, jo baaki blocks ki tarah free hota hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki total 0 ho to `free` chhoot jaata hai"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki `return sum;` memory free hone se pehle nikal jaata hai"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki ek element wale block ko `free` nahi chahiye, to wahi gadbad hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Leak aksar kahan chhupta hai?",
+        "back": "`malloc` aur `free` ke beech ke early returns me: har exit path jaancho."
+      }
+    }
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-library-not-returned",
+  "version": 1,
+  "title": "Library: overdue books that never came back",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "filtering"
+    ],
+    "patterns": [
+      "is-null"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, table, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Filtering and NULL",
+      "position": 101
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The library wants to send reminders on 1 December 2026 for books that are still out after their due date.\n\n**Table** `loans`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `loan_id` | INTEGER, primary key | |\n| `member_name` | TEXT, not null | |\n| `book_title` | TEXT, not null | |\n| `due_on` | TEXT, not null | ISO date the book is due |\n| `returned_on` | TEXT | ISO date it came back; **NULL while it is still out** |\n\n**Task:** return `loan_id`, `member_name`, `book_title` and `due_on` of the loans that are **not returned** and whose `due_on` is **before** `'2026-12-01'`. A book due on 1 December itself is not overdue yet. A book that came back, even late, needs no reminder.\n\nSort by `due_on`, then `loan_id`, both ascending.",
+  "schema_sql": "CREATE TABLE loans (\n  loan_id INTEGER PRIMARY KEY,\n  member_name TEXT NOT NULL,\n  book_title TEXT NOT NULL,\n  due_on TEXT NOT NULL,\n  returned_on TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO loans VALUES (1, 'Anil', 'Wings of Fire', '2026-11-10', NULL), (2, 'Bharti', 'Discrete Maths', '2026-11-15', '2026-11-14'), (3, 'Charan', 'Godaan', '2026-11-20', NULL), (4, 'Disha', 'Networks', '2026-12-20', NULL);",
+      "expected": "1\tAnil\tWings of Fire\t2026-11-10\n3\tCharan\tGodaan\t2026-11-20\n",
+      "explanation": "Loans 1 and 3 are still out and past their date. Loan 2 came back, and loan 4 is not due yet."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "all-returned",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO loans VALUES (1, 'Eshan', 'Malgudi Days', '2026-10-01', '2026-10-01'), (2, 'Fatima', 'Algorithms', '2026-11-01', '2026-11-25'), (3, 'Gopal', 'Physics', '2026-09-09', '2026-12-05');"
+    },
+    {
+      "id": "same-due-date",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO loans VALUES (7, 'Hema', 'Physics', '2026-11-05', NULL), (2, 'Irfan', 'Physics', '2026-11-05', NULL), (9, 'Jyoti', 'Algorithms', '2026-10-30', NULL), (4, 'Kunal', 'Godaan', '2026-11-05', NULL);"
+    },
+    {
+      "id": "same-member",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO loans VALUES (1, 'Lata', 'Godaan', '2026-11-02', NULL), (2, 'Lata', 'Godaan', '2026-11-02', NULL), (3, 'Lata', 'Godaan', '2026-11-02', '2026-11-30');"
+    },
+    {
+      "id": "one-open",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO loans VALUES (1, 'Mohan', 'Networks', '2026-11-28', NULL), (2, 'Nidhi', 'Networks', '2027-01-04', NULL);"
+    },
+    {
+      "id": "around-the-date",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO loans VALUES (1, 'Om', 'A', '2026-11-30', NULL), (2, 'Pooja', 'B', '2026-12-01', NULL), (3, 'Ravi', 'C', '2026-12-02', NULL), (4, 'Sunil', 'D', '2025-12-31', NULL), (5, 'Tina', 'E', '2024-02-29', NULL), (6, 'Uma', 'F', '2026-11-30', '2026-12-01');"
+    },
+    {
+      "id": "many-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "8 500"
+      }
+    },
+    {
+      "id": "many-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "27 900"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-coalesce.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-due-today.sql"
+      },
+      "why": "<= also reminds people whose book is due on 1 December."
+    },
+    {
+      "src": {
+        "$file": "wrong-late-too.sql"
+      },
+      "why": "A late return is not an open loan; the book is already back."
+    },
+    {
+      "src": {
+        "$file": "wrong-order-by-id.sql"
+      },
+      "why": "The list must be sorted by due date first, not by loan id."
+    }
+  ],
+  "starter": "-- Overdue loans still out: loan_id, member_name, book_title, due_on.\nSELECT loan_id, member_name, book_title, due_on\nFROM loans;",
+  "hints": [
+    "A book that is still out has no return date. What does the table store then?",
+    "`returned_on = NULL` is never true. SQL has a separate test for NULL.",
+    "Use `returned_on IS NULL` and `due_on < '2026-12-01'`, then sort by `due_on`, `loan_id`."
+  ],
+  "approaches": [
+    {
+      "name": "IS NULL",
+      "summary": "Keep rows with no return date and a due date before 1 December."
+    },
+    {
+      "name": "COALESCE",
+      "summary": "Swap NULL for a marker word and compare with it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Library: overdue kitaabein jo wapas nahi aayi",
+      "stem": "Library 1 December 2026 ko un kitaabon ke liye reminder bhejna chahti hai jo due date ke baad bhi bahar hain.\n\n**Table** `loans`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `loan_id` | INTEGER, primary key | |\n| `member_name` | TEXT, not null | |\n| `book_title` | TEXT, not null | |\n| `due_on` | TEXT, not null | Kitaab lautane ki ISO date |\n| `returned_on` | TEXT | Wapas aane ki ISO date; **jab tak bahar hai tab tak NULL** |\n\n**Kaam:** un loans ka `loan_id`, `member_name`, `book_title` aur `due_on` do jo **wapas nahi aaye** aur jinka `due_on` `'2026-12-01'` se **pehle** hai. 1 December ko hi due kitaab abhi overdue nahi hai. Jo kitaab wapas aa chuki hai, der se hi sahi, uske liye reminder nahi chahiye.\n\n`due_on`, phir `loan_id` se sort karo, dono chhote se bade kram mein.",
+      "hints": [
+        "Jo kitaab abhi bahar hai uski koi return date nahi hai. Tab table mein kya likha hota hai?",
+        "`returned_on = NULL` kabhi sach nahi hota. NULL ke liye SQL mein alag test hai.",
+        "`returned_on IS NULL` aur `due_on < '2026-12-01'` use karo, phir `due_on`, `loan_id` se sort karo."
+      ],
+      "approaches": [
+        {
+          "name": "IS NULL",
+          "summary": "Wo rows rakho jinki return date nahi hai aur due date 1 December se pehle hai."
+        },
+        {
+          "name": "COALESCE",
+          "summary": "NULL ko ek marker shabd se badlo aur usse compare karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

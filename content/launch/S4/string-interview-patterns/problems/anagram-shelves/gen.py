@@ -11,6 +11,8 @@
 #   counts   - words over 'a' and 'b' only with the same letter set but different counts (aab, abb, ...):
 #              a key made of the set of letters merges groups that must stay apart
 #   prefix   - words like a, aa, ab, b, ba, aab: group order depends on a word being a prefix of another
+#   sum      - words with the same length and the same sum of letter codes but other letters (ad and bc):
+#              a key made of a sum or a weak hash merges groups that must stay apart
 #   order    - groups whose first input word is not their smallest word, and groups seen in an order that is not
 #              the sorted order of their first words (catches printing in input order)
 import random
@@ -60,6 +62,17 @@ elif mode == "counts":
         length = rng.randint(max(2, lo), max(2, hi))
         k = rng.randint(1, length - 1)
         words.append(shuffle("a" * k + "b" * (length - k)))
+elif mode == "sum":
+    bases = [word(lo) for _ in range(5)]
+    words = []
+    for _ in range(n):
+        c = [ord(x) - 97 for x in rng.choice(bases)]
+        for _ in range(rng.randint(0, 2)):
+            i, j = rng.sample(range(len(c)), 2)
+            if c[i] < alpha - 1 and c[j] > 0:
+                c[i] += 1
+                c[j] -= 1
+        words.append("".join(letters[x] for x in c))
 elif mode == "prefix":
     words = [word(rng.randint(lo, hi)) for _ in range(n)]
 elif mode == "order":

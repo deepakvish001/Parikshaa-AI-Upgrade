@@ -1,0 +1,673 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "two-typists-secret-word-race",
+  "version": 1,
+  "title": "Two typists and two secret words",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "strings",
+      "graphs",
+      "game-theory"
+    ],
+    "patterns": [
+      "kmp-automaton",
+      "retrograde-analysis"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of two typists who share one paper strip, with our own tests; matching automata and backward solving of a turn game are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings II",
+      "position": 114
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "Four lines: the word `a`, the word `b`, Meena's keys `x` and Raju's keys `y`. All use lowercase letters. The letters of `x` are all different, and so are those of `y`.",
+  "output_format": "Print `Meena L` or `Raju L`, where `L` is the final number of letters, or print `Draw`.",
+  "constraints": "- `1 ≤ |a|, |b| ≤ 2000`\n- `1 ≤ |x|, |y| ≤ 26`\n- Neither of `a` and `b` is a substring of the other.",
+  "constraints_structured": [
+    {
+      "name": "a",
+      "type": "string",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "b",
+      "type": "string",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "x",
+      "type": "string",
+      "min": 1,
+      "max": 26
+    },
+    {
+      "name": "y",
+      "type": "string",
+      "min": 1,
+      "max": 26
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If neither player can force a win, print Draw."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-loser-gives-up-early.cpp"
+      },
+      "expect": "WA",
+      "why": "Counts the length of a lost position from the first losing move it sees, so the loser does not delay."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-never-completes-the-other-word.cpp"
+      },
+      "expect": "WA",
+      "why": "Drops every letter that would complete the other player's word, even when the player has no other letter to type."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-restart-after-mismatch.cpp"
+      },
+      "expect": "WA",
+      "why": "After a letter that does not fit, it starts matching again from nothing instead of keeping the longest part that still fits."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-match-by-trying-every-length.py"
+      },
+      "expect": "TLE",
+      "why": "Finds each next state by testing every possible matched length with string slices, which is quadratic in the word length."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "aba\nbb\nab\nb\n",
+          "expected": "Meena 3\n",
+          "explanation": "Meena types `a`, Raju can only type `b`, and Meena types `a` again. Starting with `b` would be bad: Raju's `b` would give him `bb`."
+        },
+        {
+          "input": "ab\ncd\nac\nbd\n",
+          "expected": "Draw\n",
+          "explanation": "After an `a`, Raju types `d`. After a `c`, Meena types `a`. Each player can always avoid finishing a word for the other."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\nb\na\nb\n",
+          "note": "one letter word, first player takes it"
+        },
+        {
+          "input": "a\nb\nc\nd\n",
+          "note": "nobody has any letter of either word"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nb\na\na\n",
+          "note": "the longest forced game"
+        },
+        {
+          "input": "abcdefghij\nklmnopqrst\nabcdefghijklmnopqrstuvwxyz\nabcdefghijklmnopqrstuvwxyz\n",
+          "note": "all keys for both"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "b\naa\na\na\n",
+          "note": "Meena is forced to finish Raju's word"
+        },
+        {
+          "input": "aaaa\nbb\na\na\n",
+          "note": "Raju is forced to finish Meena's word"
+        },
+        {
+          "input": "aab\nccc\na\nab\n",
+          "note": "a mismatch must keep a part of the match"
+        },
+        {
+          "input": "abab\nbbb\na\nab\n",
+          "note": "the loser has a slow and a fast way"
+        },
+        {
+          "input": "ba\naaa\nb\na\n",
+          "note": "the word of the other player helps"
+        },
+        {
+          "input": "accb\ncccca\nc\nabc\n",
+          "note": "Raju can use the part that still fits"
+        },
+        {
+          "input": "ba\nccb\nc\ncba\n",
+          "note": "the same with a short word"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abababab\ncdcdcdcd\na\nc\n",
+          "note": "an endless game with long words"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "two",
+          3
+        ],
+        [
+          2,
+          "two",
+          4
+        ],
+        [
+          3,
+          "two",
+          5
+        ],
+        [
+          4,
+          "two",
+          4
+        ],
+        [
+          5,
+          "three",
+          3
+        ],
+        [
+          6,
+          "three",
+          4
+        ],
+        [
+          7,
+          "three",
+          5
+        ],
+        [
+          8,
+          "free",
+          3
+        ],
+        [
+          9,
+          "free",
+          4
+        ],
+        [
+          10,
+          "free",
+          5
+        ],
+        [
+          11,
+          "border",
+          4
+        ],
+        [
+          12,
+          "border",
+          5
+        ],
+        [
+          13,
+          "border",
+          6
+        ],
+        [
+          14,
+          "long",
+          6
+        ],
+        [
+          15,
+          "long",
+          7
+        ],
+        [
+          16,
+          "forced",
+          5
+        ],
+        [
+          17,
+          "forced",
+          8
+        ],
+        [
+          18,
+          "forcedraju",
+          6
+        ],
+        [
+          19,
+          "period",
+          5
+        ],
+        [
+          20,
+          "period",
+          8
+        ],
+        [
+          21,
+          "two",
+          5
+        ],
+        [
+          22,
+          "three",
+          4
+        ],
+        [
+          23,
+          "border",
+          5
+        ],
+        [
+          24,
+          "border",
+          7
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "two",
+          2000
+        ],
+        [
+          42,
+          "free",
+          2000
+        ],
+        [
+          43,
+          "border",
+          2000
+        ],
+        [
+          44,
+          "long",
+          2000
+        ],
+        [
+          45,
+          "random",
+          2000
+        ],
+        [
+          46,
+          "three",
+          2000
+        ],
+        [
+          47,
+          "border",
+          1999
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          "full",
+          2000
+        ],
+        [
+          52,
+          "rich",
+          2000
+        ],
+        [
+          53,
+          "forced",
+          2000
+        ],
+        [
+          54,
+          "forcedraju",
+          2000
+        ],
+        [
+          55,
+          "period",
+          2000
+        ],
+        [
+          56,
+          "random",
+          2000
+        ],
+        [
+          57,
+          "full",
+          1999
+        ],
+        [
+          58,
+          "rich",
+          1999
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The strip can grow for ever. But which small piece of information about it decides everything that can happen next?",
+    "For each word keep how much of it the end of the strip already matches. Only a few thousand such pairs can occur. Add whose turn it is.",
+    "Solve the game backwards from the finished positions: a position is won if one move reaches a win, and lost when all its moves reach the other player's wins."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s² · 26 · L), s is the number of different strip endings",
+      "space": "O(s · L), L is the longer word length",
+      "summary": "Take every possible ending of the strip as a position and mark won positions round by round until nothing changes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(26 · (|a| + |b|))",
+      "space": "O(26 · (|a| + |b|))",
+      "summary": "Build a matching automaton for each word, walk the reachable pairs of states with the turn, and solve the game backwards from the winning moves."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "two-typists-secret-word-race-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Positions are solved backwards from the two finished ones until the start is known.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "u",
+          "v",
+          "mover",
+          "who",
+          "dist",
+          "names"
+        ],
+        "steps": {
+          "solve": {
+            "caption": "Position {u}: with best play {names[who[u]]} wins from here after {dist[u]} more letter(s), learnt from position {v}.",
+            "focus": {
+              "layer": "dist",
+              "at": "u"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the answer for the empty strip."
+        },
+        "view": [
+          {
+            "id": "dist",
+            "layer": "array",
+            "label": "letters still needed from each position (0 and 1 are the two finished positions)",
+            "value": "dist"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Two players append letters, and the first word to appear decides the winner. How do you solve it?",
+    "back": "State = matched lengths of both words (KMP automata) plus the turn; only O(|a|+|b|) states are reachable. Solve backwards: win as soon as one move wins, lose when all moves lose."
+  },
+  "related": [
+    "lottery-spins-left-until-word",
+    "typist-backspace-longest-border-live"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do typists aur do secret words",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Chaar lines: word `a`, word `b`, Meena ki keys `x` aur Raju ki keys `y`. Sab lowercase letters hain. `x` ke letters sab alag hain, aur `y` ke bhi.",
+      "output_format": "`Meena L` ya `Raju L` print karo, jahan `L` letters ki aakhri ginti hai, ya `Draw` print karo.",
+      "constraints": "- `1 ≤ |a|, |b| ≤ 2000`\n- `1 ≤ |x|, |y| ≤ 26`\n- `a` aur `b` me se koi doosre ka substring nahi hai.",
+      "statement_rules": {
+        "output_when_empty": "Agar koi player jeet force nahi kar sakta, to Draw print karo."
+      },
+      "hints": [
+        "Strip hamesha badh sakti hai. Par uske baare me kaunsi chhoti si jaankari aage hone wali har cheez tay karti hai?",
+        "Har word ke liye rakho ki strip ka ant use kitna match karta hai. Aise kuch hazaar pairs hi ban sakte hain. Saath me kiski baari hai.",
+        "Game ko khatam positions se ulta solve karo: position jeeti hui hai agar ek move jeet tak le jaaye, aur haari hui jab saari moves doosre ki jeet tak jaayein."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Strip ke har mumkin ant ko position maano aur jab tak kuch badle, round by round jeeti positions mark karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har word ka matching automaton banao, baari ke saath pahunch sakne wale state pairs banao, aur jeet wali moves se ulta game solve karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Meena `a` type karti hai, Raju sirf `b` type kar sakta hai, aur Meena phir `a`. `b` se shuru karna bura hota: Raju ke `b` se use `bb` mil jaata."
+            },
+            {
+              "explanation": "`a` ke baad Raju `d` type karta hai. `c` ke baad Meena `a` type karti hai. Har player doosre ka word poora hone se bacha sakta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "two-typists-secret-word-race-run",
+          "alt": "Pehla sample. Do khatam positions se ulta chalkar positions solve hoti hain jab tak start pata na chale.",
+          "data": {
+            "steps": {
+              "solve": {
+                "caption": "Position {u}: best play me yahan se {names[who[u]]} {dist[u]} aur letter me jeetta hai, ye position {v} se pata chala."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: khaali strip ka jawab."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Do players letters jodte hain, aur jo word pehle dikhe wo winner tay karta hai. Kaise solve karoge?",
+        "back": "State = dono words ki matched lengths (KMP automata) aur baari; sirf O(|a|+|b|) states pahunchte hain. Ulta solve karo: ek move jeete to win, saari moves haarein to loss."
+      }
+    }
+  }
+}

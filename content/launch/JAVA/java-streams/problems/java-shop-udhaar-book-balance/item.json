@@ -1,0 +1,523 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-shop-udhaar-book-balance",
+  "version": 1,
+  "title": "Closing the udhaar book",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "streams",
+      "collectors"
+    ],
+    "patterns": [
+      "to-map-merge",
+      "tree-map"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of adding up amounts per name in a sorted map.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Lambdas and streams",
+      "position": 108
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Then `n` lines follow, each with a name and an amount.",
+  "output_format": "The lines `name balance` for non-zero balances, then `total T`.",
+  "constraints": "- `1 ≤ n ≤ 30000`\n- `-1000000000 ≤ amount ≤ 1000000000`\n- a name has `1` to `10` lowercase letters",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When every balance is zero, only `total 0` is printed."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-balances.java"
+      },
+      "expect": "WA",
+      "why": "Balances are added as int and wrap around past about two billion."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-first-seen-order.java"
+      },
+      "expect": "WA",
+      "why": "A LinkedHashMap keeps the order of first appearance, not the alphabetical order."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-keeps-zero.java"
+      },
+      "expect": "WA",
+      "why": "Customers who have paid everything back are still listed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nasha 200\nbinu 50\nasha -80\nchetan 30\nbinu -50\n",
+          "expected": "asha 120\nchetan 30\ntotal 150\n",
+          "explanation": "`asha` owes `200 - 80`, `binu` has paid all back and is left out."
+        },
+        {
+          "input": "3\nzoya 10\namit -25\nzoya 5\n",
+          "expected": "amit -25\nzoya 15\ntotal -10\n",
+          "explanation": "`amit` has paid in advance, so the balance is negative, and `amit` comes before `zoya`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nravi 1\n",
+          "note": "one slip"
+        },
+        {
+          "input": "1\nravi 0\n",
+          "note": "one slip of zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nom 1000000000\nom 1000000000\nom 1000000000\n",
+          "note": "past int upward"
+        },
+        {
+          "input": "3\nom -1000000000\nom -1000000000\nom -1000000000\n",
+          "note": "past int downward"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\na 5\nb 7\na -5\nb -7\n",
+          "note": "everyone settled"
+        },
+        {
+          "input": "2\nb 9\na -9\n",
+          "note": "total zero but balances not"
+        },
+        {
+          "input": "3\nk 4\nk -4\nk 4\n",
+          "note": "zero in between then again"
+        },
+        {
+          "input": "4\nabc 1\nab 2\na 3\nb 4\n",
+          "note": "prefix names"
+        },
+        {
+          "input": "3\nc 1000000000\nb 1000000000\na 1000000000\n",
+          "note": "total past int with small balances each"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nt 1000000000\nt 1000000000\nt 1000000000\nt 1000000000\nt 294967296\n",
+          "note": "balance exactly two to the thirty two"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          2,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          2,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          5,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          4,
+          6,
+          2,
+          3,
+          "settle"
+        ],
+        [
+          5,
+          7,
+          3,
+          9,
+          "settle"
+        ],
+        [
+          6,
+          8,
+          1,
+          2,
+          "mix"
+        ],
+        [
+          7,
+          8,
+          4,
+          1,
+          "mix"
+        ],
+        [
+          8,
+          6,
+          3,
+          1000000000,
+          "big"
+        ],
+        [
+          9,
+          9,
+          2,
+          1000000000,
+          "neg"
+        ],
+        [
+          10,
+          7,
+          7,
+          100,
+          "unique"
+        ],
+        [
+          11,
+          10,
+          5,
+          100,
+          "mix"
+        ],
+        [
+          12,
+          10,
+          3,
+          4,
+          "settle"
+        ],
+        [
+          13,
+          12,
+          6,
+          1,
+          "mix"
+        ],
+        [
+          14,
+          12,
+          2,
+          1000000000,
+          "mix"
+        ],
+        [
+          15,
+          15,
+          8,
+          50,
+          "mix"
+        ],
+        [
+          16,
+          4,
+          1,
+          1000000000,
+          "big"
+        ],
+        [
+          17,
+          16,
+          4,
+          7,
+          "mix"
+        ],
+        [
+          18,
+          20,
+          10,
+          20,
+          "settle"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          30000,
+          2000,
+          1000000000,
+          "mix"
+        ],
+        [
+          22,
+          30000,
+          50,
+          1000,
+          "mix"
+        ],
+        [
+          23,
+          29999,
+          10000,
+          100,
+          "settle"
+        ],
+        [
+          24,
+          25000,
+          25000,
+          1000000,
+          "unique"
+        ],
+        [
+          25,
+          30000,
+          500,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          1,
+          1000000000,
+          "big"
+        ],
+        [
+          32,
+          30000,
+          1,
+          1000000000,
+          "neg"
+        ],
+        [
+          33,
+          30000,
+          3,
+          1000000000,
+          "big"
+        ],
+        [
+          34,
+          30000,
+          30000,
+          1000000000,
+          "unique"
+        ],
+        [
+          35,
+          30000,
+          100,
+          1000000000,
+          "settle"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Several slips carry the same name, so their amounts must be put together.",
+    "A stream can be collected into a map, with a rule for two values that meet on one key, and you may choose the kind of map.",
+    "Use `toMap` with a `long` value, `Long::sum` as the merge rule and a `TreeMap`; then skip the zeros."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * n)",
+      "space": "O(n)",
+      "summary": "Keep a list of names, search it for every slip, and sort the list at the end."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Merge amounts of equal names into a sorted map as a `long`, then print the non-zero entries."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What do the four arguments of `Collectors.toMap` do?",
+    "back": "Key, value, what to do when two values meet on one key, and which map to make, such as `TreeMap::new` for sorted keys."
+  },
+  "related": [
+    "java-mess-dish-demand-board",
+    "java-shop-two-price-shelves",
+    "java-mess-counter-plate-report"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Udhaar ki kitaab ka hisaab",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Phir `n` lines hain, har ek mein naam aur amount.",
+      "output_format": "Non-zero balances ki `name balance` lines, phir `total T`.",
+      "constraints": "- `1 ≤ n ≤ 30000`\n- `-1000000000 ≤ amount ≤ 1000000000`\n- har naam mein `1` se `10` tak chhote letters hain",
+      "statement_rules": {
+        "output_when_empty": "Jab har balance zero ho, sirf `total 0` print hota hai."
+      },
+      "hints": [
+        "Kai parchiyon par ek hi naam hota hai, unke amounts jodne padenge.",
+        "Stream ko map mein collect kar sakte ho, ek key par do values milne ka rule dekar, aur map ka type bhi chun sakte ho.",
+        "`toMap` mein `long` value, merge rule `Long::sum` aur `TreeMap` do; phir zero chhod do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Naamon ki list rakho, har parchi ke liye usme dhoondo, aur ant mein list sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Same naam ke amounts `long` mein sorted map ke andar merge karo, phir non-zero entries print karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`asha` ka `200 - 80` baaki hai, `binu` ne sab lauta diya isliye bahar."
+            },
+            {
+              "explanation": "`amit` ne advance diya hai, isliye balance negative hai, aur `amit`, `zoya` se pehle aata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`Collectors.toMap` ke chaar arguments kya karte hain?",
+        "back": "Key, value, ek key par do values milen to kya karna, aur kaunsa map banana, jaise sorted keys ke liye `TreeMap::new`."
+      }
+    }
+  }
+}

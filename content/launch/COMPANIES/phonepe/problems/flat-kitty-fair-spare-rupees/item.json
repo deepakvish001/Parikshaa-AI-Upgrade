@@ -1,0 +1,633 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "flat-kitty-fair-spare-rupees",
+  "version": 1,
+  "title": "The flat kitty and its spare rupees",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "simulation",
+      "design",
+      "hashing"
+    ],
+    "patterns": [
+      "machine-coding",
+      "maintain-running-state",
+      "undo-record"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of flatmates who share bills, with our own rule that spare rupees go to whoever has carried the fewest so far; splitting a bill and keeping balances is a classic console task.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `q`, the number of commands. Each of the next `q` lines is one command, written as in the list above.",
+  "output_format": "Print exactly `q` lines, one for each command.",
+  "constraints": "- `1 ≤ q ≤ 30000`\n- Names have `1` to `8` small letters; there are at most `100` members.\n- `1 ≤ k ≤ 6`\n- `1 ≤ amount, x ≤ 10^9`\n- `1 ≤ id ≤ 30000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "TOP prints NONE when no balance is negative.",
+    "ties": "Spare rupees and TOP both prefer the member who joined earlier."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spare-to-first-listed.py"
+      },
+      "expect": "WA",
+      "why": "Gives the spare rupees to the first names written in the bill and ignores how many each person has carried."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-cancel-keeps-spare-count.cpp"
+      },
+      "expect": "WA",
+      "why": "Cancelling a bill returns the money but forgets to take back the carried spare rupees."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-pay-checks-only-payer.py"
+      },
+      "expect": "WA",
+      "why": "Checks only that the payer owes enough, not that the receiver is owed that much."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rebuild-from-history.py"
+      },
+      "expect": "TLE",
+      "why": "Stores only the history and rebuilds balances from every old bill for each command, which is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\nADD asha\nADD bala\nADD chand\nBILL asha 100 3 asha bala chand\nBILL bala 50 3 asha bala chand\nBALANCE asha\nTOP\nPAY chand asha 20\n",
+          "expected": "OK\nOK\nOK\nBILL 1 34 33 33\nBILL 2 16 17 17\n50\nchand 50\nOK\n",
+          "explanation": "The first bill has 1 spare rupee; nobody has carried any, so asha (joined first) takes it. The second has 2 spare rupees; bala and chand have carried 0 and asha 1, so bala and chand take them."
+        },
+        {
+          "input": "8\nADD om\nADD om\nBILL om 10 2 om ria\nTOP\nADD ria\nBILL ria 5 2 om ria\nCANCEL 1\nBALANCE om\n",
+          "expected": "OK\nERROR exists\nERROR unknown\nNONE\nOK\nBILL 1 3 2\nOK\n0\n",
+          "explanation": "ria is not a member at the time of the first bill, so it fails and takes no id. The bill of 5 gets id 1, and cancelling it brings om back to 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nTOP\n",
+          "note": "only TOP on an empty flat"
+        },
+        {
+          "input": "3\nADD a\nBILL a 7 1 a\nBALANCE a\n",
+          "note": "one member pays only for self"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nADD a\nADD b\nADD c\nADD d\nADD e\nADD f\nBILL a 1000000000 6 f e d c b a\nTOP\n",
+          "note": "largest amount split among six"
+        },
+        {
+          "input": "8\nADD a\nADD b\nADD c\nBILL a 1 3 c b a\nBILL a 1 3 c b a\nBILL a 1 3 c b a\nBILL a 1 3 c b a\nTOP\n",
+          "note": "amount smaller than the number of people"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nADD a\nADD b\nBILL a 5 2 a b\nCANCEL 1\nBILL b 5 2 a b\nBALANCE a\nBALANCE b\n",
+          "note": "cancel must give back the carried spare rupees"
+        },
+        {
+          "input": "8\nADD a\nADD b\nBILL a 10 2 a b\nCANCEL 1\nCANCEL 1\nCANCEL 2\nBILL a 10 2 a b\nCANCEL 1\n",
+          "note": "cancel twice, unknown id, id not reused"
+        },
+        {
+          "input": "11\nADD a\nADD b\nADD c\nBILL a 10 1 c\nBILL b 4 1 c\nPAY c b 10\nPAY c b 4\nPAY c b 1\nPAY b a 1\nPAY c c 1\nPAY c z 1\n",
+          "note": "pay rules: receiver owed less than payer owes"
+        },
+        {
+          "input": "6\nADD a\nBILL a 10 3 a a z\nBILL a 10 2 a a\nBILL z 10 1 a\nBALANCE z\nBILL a 3 1 a\n",
+          "note": "unknown is reported before repeat"
+        },
+        {
+          "input": "7\nADD a\nADD b\nBILL a 8 1 b\nPAY b a 8\nCANCEL 1\nTOP\nBALANCE a\n",
+          "note": "cancel after a payment flips the debt"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nADD z\nADD y\nADD x\nBILL z 10 2 x y\nTOP\nBALANCE z\n",
+          "note": "equal debts: the earlier joiner is named"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          2,
+          "random"
+        ],
+        [
+          2,
+          12,
+          3,
+          "random"
+        ],
+        [
+          3,
+          15,
+          3,
+          "cancel"
+        ],
+        [
+          4,
+          20,
+          4,
+          "cancel"
+        ],
+        [
+          5,
+          20,
+          4,
+          "pay"
+        ],
+        [
+          6,
+          25,
+          3,
+          "pay"
+        ],
+        [
+          7,
+          25,
+          5,
+          "top"
+        ],
+        [
+          8,
+          30,
+          4,
+          "even"
+        ],
+        [
+          9,
+          30,
+          2,
+          "cancel"
+        ],
+        [
+          10,
+          40,
+          6,
+          "random"
+        ],
+        [
+          11,
+          40,
+          8,
+          "cancel"
+        ],
+        [
+          12,
+          40,
+          6,
+          "pay"
+        ],
+        [
+          13,
+          50,
+          7,
+          "top"
+        ],
+        [
+          14,
+          50,
+          3,
+          "random"
+        ],
+        [
+          15,
+          60,
+          8,
+          "even"
+        ],
+        [
+          16,
+          30,
+          3,
+          "big"
+        ],
+        [
+          17,
+          60,
+          4,
+          "pay"
+        ],
+        [
+          18,
+          60,
+          5,
+          "cancel"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          100,
+          "random"
+        ],
+        [
+          22,
+          20000,
+          40,
+          "cancel"
+        ],
+        [
+          23,
+          20000,
+          20,
+          "pay"
+        ],
+        [
+          24,
+          20000,
+          100,
+          "top"
+        ],
+        [
+          25,
+          20000,
+          7,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          6,
+          "replay"
+        ],
+        [
+          32,
+          30000,
+          8,
+          "replay"
+        ],
+        [
+          33,
+          30000,
+          3,
+          "big"
+        ],
+        [
+          34,
+          25000,
+          100,
+          "cancel"
+        ],
+        [
+          35,
+          25000,
+          6,
+          "pay"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do you ever need to look at old bills to answer BALANCE? Think about what you can keep up to date.",
+    "Keep two numbers per member: balance and spare rupees carried. For each bill, keep exactly what it changed.",
+    "Sort the listed people by (spare carried, joining number) and give the first amount mod k one rupee more. CANCEL applies the saved changes with the opposite sign."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q²)",
+      "space": "O(q)",
+      "summary": "Keep only the history, and rebuild every balance from all old bills and payments whenever one is needed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q · M), M ≤ 100 members",
+      "space": "O(q · k)",
+      "summary": "Keep each balance and spare count up to date, and store per bill only what it changed, so cancelling costs k steps and TOP scans at most 100 members."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "flat-kitty-fair-spare-rupees-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each bill lowers the balance of every listed member by the share. In the second bill bala and chand take the spare rupees, because asha already carried one.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "balance",
+          "name",
+          "share",
+          "payer",
+          "amount"
+        ],
+        "steps": {
+          "share": {
+            "caption": "{name} takes a share of {share}, so the balance is now {balance[name]}.",
+            "focus": {
+              "layer": "map",
+              "at": "name"
+            }
+          }
+        },
+        "end": {
+          "caption": "After two bills asha is owed 50 and chand owes 50, so TOP names chand and the payment of 20 is allowed."
+        },
+        "view": [
+          {
+            "id": "balance",
+            "layer": "map",
+            "label": "balance of each member",
+            "value": "balance"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "payer",
+              "amount",
+              "name",
+              "share"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A bill split service gets many balance queries and cancellations. What do you store?",
+    "back": "Keep running balances (and any fairness counters), and for each bill the exact changes it made. Queries are O(1); cancel applies the saved changes with the opposite sign."
+  },
+  "related": [
+    "pharmacy-stock-register-with-trial-changes",
+    "billing-scanner-remove-last-scan",
+    "aligned-lamp-posts-pairs",
+    "library-reading-points-bonus-for-all"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Flat ka kharcha aur bache hue rupaye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `q` hai, commands ki ginti. Agli `q` lines me ek-ek command hai, upar ki list jaisa likha hua.",
+      "output_format": "Theek `q` lines print karo, har command ke liye ek.",
+      "constraints": "- `1 ≤ q ≤ 30000`\n- Naam me `1` se `8` small letters; zyada se zyada `100` members.\n- `1 ≤ k ≤ 6`\n- `1 ≤ amount, x ≤ 10^9`\n- `1 ≤ id ≤ 30000`",
+      "statement_rules": {
+        "output_when_empty": "Koi balance negative na ho to TOP NONE print karta hai.",
+        "ties": "Spare rupaye aur TOP dono pehle jude member ko pehle lete hain."
+      },
+      "hints": [
+        "BALANCE ka jawab dene ke liye kya purane bills dekhne padte hain? Socho kya hamesha updated rakh sakte ho.",
+        "Har member ke do numbers rakho: balance aur uthaye gaye spare rupaye. Har bill ke liye wahi save karo jo usne badla.",
+        "Listed logon ko (spare ginti, joining number) se sort karo aur pehle amount mod k logon ko ek rupaya zyada do. CANCEL saved badlaav ulte sign se lagata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sirf history rakho, aur jab bhi balance chahiye to saare purane bills aur payments se dobara banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har balance aur spare ginti updated rakho, aur har bill ka sirf badlaav save karo, to cancel k steps ka hai aur TOP zyada se zyada 100 members dekhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle bill me 1 spare rupaya hai; kisi ne kuch nahi uthaya, to asha (pehle juda) leta hai. Doosre me 2 spare hain; bala aur chand ne 0 uthaye aur asha ne 1, to bala aur chand lete hain."
+            },
+            {
+              "explanation": "Pehle bill ke waqt ria member nahi hai, to wo fail hota hai aur id nahi leta. 5 wale bill ko id 1 milti hai, aur usse cancel karne par om wapas 0 par aa jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "flat-kitty-fair-spare-rupees-run",
+          "alt": "Pehla sample. Har bill listed members ka balance share se ghatata hai. Doosre bill me bala aur chand spare rupaye lete hain, kyunki asha pehle hi ek utha chuka hai.",
+          "data": {
+            "steps": {
+              "share": {
+                "caption": "{name} ka share {share} hai, to balance ab {balance[name]} hai."
+              }
+            },
+            "end": {
+              "caption": "Do bills ke baad asha ko 50 milne hain aur chand ko 50 dene hain, isliye TOP chand batata hai aur 20 ka payment allowed hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Bill split service me bahut balance queries aur cancel aate hain. Kya store karoge?",
+        "back": "Running balances (aur fairness counters) rakho, aur har bill ke exact badlaav. Query O(1) hai; cancel saved badlaav ulte sign se lagata hai."
+      }
+    }
+  }
+}

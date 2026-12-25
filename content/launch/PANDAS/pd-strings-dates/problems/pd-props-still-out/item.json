@@ -1,0 +1,368 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-props-still-out",
+  "version": 1,
+  "title": "Props still out after the shoot",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "pandas",
+      "strings",
+      "counting"
+    ],
+    "patterns": [
+      "str-strip",
+      "str-zfill",
+      "str-split-expand",
+      "value-counts"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own film set story and tests; the classic idea of normalising codes before matching two lists.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Tables",
+      "position": 304
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line holding `n` and `m`. Then `n` lines with issued codes and `m` lines with returned codes follow, each written between two `|` marks so that the spaces are visible. The marks are not part of the code.",
+  "output_format": "For each case one line: the codes still out as `CODE:pieces`, separated by spaces. Print `NONE` when nothing is out.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ n, m`, and the sum of `n + m` over all cases is at most `10000`\n- a department has 1 to 4 letters\n- the number has 1 to 4 digits and may already start with zeros\n- at most 3 spaces at each of the four places: start, before `-`, after `-`, end",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print `NONE` when no piece is out.",
+    "case": "`cam`, `Cam` and `CAM` are the same department."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strips-only-the-ends.py"
+      },
+      "expect": "WA",
+      "why": "Strips the whole code but not the two halves, so spaces around the hyphen stay."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-padding.py"
+      },
+      "expect": "WA",
+      "why": "Never pads the number, so 7 and 0007 are counted as two props."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sets-not-counts.py"
+      },
+      "expect": "WA",
+      "why": "Treats a code as back once any piece of it is returned."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1\n|CAM-0012|\n|ART-0003|\n|CAM-0012|\n|CAM-0012|\n",
+          "expected": "ART-0003:1 CAM-0012:1\n",
+          "explanation": "`CAM-0012` went out twice and came back once. `ART-0003` never came back."
+        },
+        {
+          "input": "2\n2 3\n|  cam - 7 |\n|Art-05|\n|CAM-0007|\n|art-5|\n|ART-0005|\n0 1\n|sfx-1|\n",
+          "expected": "NONE\nNONE\n",
+          "explanation": "After cleaning, both issued codes were returned; the extra `ART-0005` changes nothing. In the second case nothing was issued."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0\n|a-1|\n",
+          "note": "one piece out, nothing returned"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1\n|   ZZZZ   -   9999   |\n|zzzz-0001|\n|Zzzz-9999|\n",
+          "note": "longest department and number, most spaces"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1\n|C-7|\n|C-70|\n|C-700|\n|C-0070|\n",
+          "note": "7, 70 and 700 are different"
+        },
+        {
+          "input": "1\n2 2\n|ART -4|\n|ART- 9|\n|ART-4|\n|ART-9|\n",
+          "note": "spaces only around the hyphen"
+        },
+        {
+          "input": "2\n1 3\n|SFX-2|\n|SFX-2|\n|SFX-0002|\n|sfx-02|\n0 0\n",
+          "note": "more returns than issues"
+        },
+        {
+          "input": "1\n4 1\n|cam-3|\n|CAM-03|\n|Cam-003|\n|cam-0003|\n| CAM - 3 |\n",
+          "note": "several pieces still out"
+        },
+        {
+          "input": "1\n4 0\n|CAM-1|\n|C-2|\n|CA-3|\n|C-10|\n",
+          "note": "departments that begin alike"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          8,
+          "small"
+        ],
+        [
+          2,
+          6,
+          8,
+          "big"
+        ],
+        [
+          3,
+          8,
+          6,
+          "small"
+        ],
+        [
+          4,
+          5,
+          7,
+          "onedept"
+        ],
+        [
+          5,
+          6,
+          7,
+          "clean"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20,
+          400,
+          "small"
+        ],
+        [
+          22,
+          50,
+          150,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          10000,
+          "full"
+        ],
+        [
+          32,
+          200,
+          25,
+          "onedept"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Two typed codes can look different and mean the same prop. Bring both registers to one form first.",
+    "Split at `-`, clean each half on its own, and pad only the number half.",
+    "Use `str.strip` on both halves, `str.upper` on the letters, `str.zfill(4)` on the number, join them, then subtract the two `value_counts`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((n + m) log(n + m))",
+      "space": "O(n + m)",
+      "summary": "Build each standard code by hand and keep a dictionary that goes up on issue and down on return."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) log(n + m))",
+      "space": "O(n + m)",
+      "summary": "Normalise both columns with string methods, count each, subtract with missing as zero and keep the positive ones in code order."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you match codes typed with different case, spaces and leading zeros?",
+    "back": "Normalise every part first: `str.strip`, `str.upper`, `str.zfill` on the number part, then compare or count."
+  },
+  "related": [
+    "pd-shelf-order-of-labels",
+    "pd-take-number-from-notes",
+    "pd-title-search-at-the-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shoot ke baad bahar pade props",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t`, cases ki ginti. Har case mein pehle `n` aur `m` wali line. Phir `n` lines issued codes ki aur `m` lines returned codes ki, har code do `|` marks ke beech taaki spaces dikhein. Ye marks code ka hissa nahi hain.",
+      "output_format": "Har case ke liye ek line: bahar pade codes `CODE:pieces` ki tarah, space se alag. Kuch bahar na ho to `NONE` print karo.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ n, m`, aur saare cases mein `n + m` ka sum zyada se zyada `10000`\n- department mein 1 se 4 letters\n- number mein 1 se 4 digits hain aur wo pehle se zeros se shuru ho sakta hai\n- chaaron jagah zyada se zyada 3 spaces: shuru, `-` se pehle, `-` ke baad, ant",
+      "statement_rules": {
+        "output_when_empty": "Koi piece bahar na ho to `NONE` print karo.",
+        "case": "`cam`, `Cam` aur `CAM` ek hi department hain."
+      },
+      "hints": [
+        "Do typed codes alag dikh kar bhi ek hi prop ho sakte hain. Pehle dono registers ko ek form mein lao.",
+        "`-` par split karo, har aadhe ko alag saaf karo, aur sirf number wale aadhe ko pad karo.",
+        "Dono halves par `str.strip`, letters par `str.upper`, number par `str.zfill(4)` lagao, jodo, phir dono `value_counts` ghatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har standard code haath se banao aur ek dictionary rakho jo issue par badhe aur return par ghate."
+        },
+        {
+          "name": "optimal",
+          "summary": "String methods se dono columns ko ek form do, ginti karo, missing ko zero maan kar ghatao aur positive wale code order mein rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`CAM-0012` do baar gaya aur ek baar lauta. `ART-0003` lauta hi nahi."
+            },
+            {
+              "explanation": "Saaf karne ke baad dono issued codes lautaye gaye; extra `ART-0005` se kuch nahi badalta. Doosre case mein kuch issue hi nahi hua."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Alag case, spaces aur leading zeros mein type hue codes ko kaise milaoge?",
+        "back": "Pehle har hisse ko ek form do: `str.strip`, `str.upper`, number wale hisse par `str.zfill`, phir compare ya count karo."
+      }
+    }
+  }
+}

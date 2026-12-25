@@ -1,0 +1,411 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-savings-accounts-to-remind",
+  "version": 1,
+  "title": "Who gets a letter from the post office",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1050,
+  "tags": {
+    "topics": [
+      "pandas",
+      "filtering",
+      "query"
+    ],
+    "patterns": [
+      "query"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of filtering rows with a written condition.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Tables",
+      "position": 104
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`. Each case starts with `n closed_scheme min_balance idle_limit`, followed by `n` lines `acc scheme balance idle`, where `idle` goes into the column `days idle`.",
+  "output_format": "For each case one line: the `acc` values with one space between them, or `NONE`.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ n`, and the sum of `n` over all cases is at most `5000`\n- `0 ≤ balance, min_balance ≤ 100000`\n- `0 ≤ idle, idle_limit ≤ 2000`\n- scheme words are small letters, at most 10 characters\n- `acc` values are different inside one case",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 5000"
+    },
+    {
+      "name": "closed_scheme",
+      "type": "string",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "min_balance",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "idle_limit",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "acc",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "scheme",
+      "type": "string",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "balance",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "idle",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print `NONE` when no account gets a letter."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-brackets-missing.py"
+      },
+      "expect": "WA",
+      "why": "Without the outer brackets an empty account of the closed scheme still gets a letter."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-idle-limit-included.py"
+      },
+      "expect": "WA",
+      "why": "Uses `>=`, but the idle days must be more than the limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-rule-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the rule that an account with no money always gets a letter."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 child 500 90\n101 basic 200 120\n102 kisan 900 400\n103 senior 0 5\n",
+          "expected": "101 103\n",
+          "explanation": "Account 101 is low and idle. Account 102 has enough money. Account 103 is empty."
+        },
+        {
+          "input": "2\n2 kisan 100 30\n7 kisan 0 500\n8 basic 99 30\n1 basic 100 30\n9 kisan 50 31\n",
+          "expected": "NONE\n9\n",
+          "explanation": "Account 7 is in the closed scheme. Account 8 is idle for exactly 30 days, which is not more. Account 9 is low and idle 31 days."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 basic 0 0\n1 kisan 0 0\n",
+          "note": "one empty account"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 basic 100000 2000\n1 kisan 100000 2000\n2 kisan 99999 2000\n3 kisan 0 0\n",
+          "note": "largest values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 child 1000 10\n1 child 0 100\n2 child 5 100\n3 child 0 0\n",
+          "note": "only the closed scheme"
+        },
+        {
+          "input": "1\n3 basic 300 10\n1 kisan 300 50\n2 kisan 299 50\n3 kisan 299 10\n",
+          "note": "exactly at the balance limit"
+        },
+        {
+          "input": "1\n3 basic 0 0\n1 kisan 1 100\n2 kisan 0 0\n3 senior 2 2000\n",
+          "note": "minimum balance zero leaves only empty accounts"
+        },
+        {
+          "input": "1\n2 kid 100 1\n1 kids 0 5\n2 kid 0 5\n",
+          "note": "a scheme word that starts like the closed one"
+        },
+        {
+          "input": "2\n1 basic 10 10\n1 basic 0 100\n2 kisan 10 10\n2 senior 10 100\n3 senior 9 9\n",
+          "note": "two cases where nobody gets a letter"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          8,
+          "edges"
+        ],
+        [
+          3,
+          6,
+          7,
+          "closed"
+        ],
+        [
+          4,
+          5,
+          8,
+          "empty"
+        ],
+        [
+          5,
+          6,
+          9,
+          "edges"
+        ],
+        [
+          10,
+          4,
+          9,
+          "closed"
+        ],
+        [
+          11,
+          6,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          6,
+          100,
+          50,
+          "mix"
+        ],
+        [
+          7,
+          100,
+          50,
+          "edges"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          1,
+          5000,
+          "big"
+        ],
+        [
+          9,
+          100,
+          50,
+          "closed"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "`query` takes the condition as one string that uses column names directly.",
+    "Inside the string, `@name` means a Python variable, and a column name with a space goes between backticks.",
+    "Write the two \"letter\" cases inside one pair of brackets, then add the scheme test with `and`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Check every account with plain `if` statements."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Write the rule as one `query` string, with `@` for the variables and backticks around `days idle`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you filter a frame with a condition written as text?",
+    "back": "`df.query(\"a > @x and `b c` == 0\")`: `@` reads a Python variable, backticks name a column with a space."
+  },
+  "related": [
+    "pd-diwali-mela-stall-picks",
+    "pd-mango-crates-for-the-truck"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Post office ki chitthi kise milegi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t`. Har case `n closed_scheme min_balance idle_limit` se shuru hota hai, phir `n` lines `acc scheme balance idle`, jahan `idle` column `days idle` mein jaata hai.",
+      "output_format": "Har case ke liye ek line: `acc` values, beech mein ek space, ya `NONE`.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ n`, aur saare cases ke `n` ka jod zyada se zyada `5000` hai\n- `0 ≤ balance, min_balance ≤ 100000`\n- `0 ≤ idle, idle_limit ≤ 2000`\n- scheme ke words small letters ke hain, zyada se zyada 10 characters\n- `acc` values ek case ke andar alag alag hoti hain",
+      "statement_rules": {
+        "output_when_empty": "Kisi ko chitthi na jaaye to `NONE` print hota hai."
+      },
+      "hints": [
+        "`query` condition ko ek string ke roop mein leta hai, jisme column ke naam seedhe likhte hain.",
+        "String ke andar `@name` matlab Python variable, aur space wala column naam backticks ke beech aata hai.",
+        "Dono \"chitthi\" wale case ek bracket ke andar likho, phir `and` se scheme wala test jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har account ko seedhe `if` se check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rule ko ek `query` string mein likho, variables ke liye `@` aur `days idle` ke liye backticks."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Account 101 mein paisa kam hai aur idle hai. 102 mein kaafi paisa hai. 103 khaali hai."
+            },
+            {
+              "explanation": "Account 7 closed scheme mein hai. Account 8 theek 30 din idle hai, jo zyada nahi hai. Account 9 mein paisa kam hai aur 31 din idle hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Text mein likhi condition se frame kaise filter karte ho?",
+        "back": "`df.query(\"a > @x and `b c` == 0\")`: `@` Python variable padhta hai, backticks space wale column ka naam dete hain."
+      }
+    }
+  }
+}

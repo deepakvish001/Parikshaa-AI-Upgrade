@@ -1,0 +1,394 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-grain-bin-through-address",
+  "version": 1,
+  "title": "Two grain bins on the farm",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "pointers"
+    ],
+    "patterns": [
+      "address-of",
+      "dereference"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of changing a caller's variable through its address.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Pointers",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds the starting weights of wheat and rice. The second line holds `q`. Then `q` lines follow, each with a bin number (`1` for wheat, `2` for rice) and `kg`.",
+  "output_format": "After every change, one line with the weight of wheat and the weight of rice.",
+  "constraints": "- `0 ≤ starting weight ≤ 100000`\n- `1 ≤ q ≤ 2000`\n- `-100000 ≤ kg ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "kg",
+      "type": "int",
+      "min": -100000,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one change."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-goes-negative.c"
+      },
+      "expect": "WA",
+      "why": "Never stops the bin at zero, so it can hold a negative weight."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-refuses-big-take.c"
+      },
+      "expect": "WA",
+      "why": "Ignores a removal that is larger than the stock instead of emptying the bin."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10 20\n3\n1 5\n2 -8\n1 -3\n",
+          "expected": "15 20\n15 12\n12 12\n",
+          "explanation": "Wheat gets 5 more, rice gives 8, then wheat gives 3."
+        },
+        {
+          "input": "4 0\n2\n1 -9\n2 6\n",
+          "expected": "0 0\n0 6\n",
+          "explanation": "Only 4 kg of wheat were there, so taking 9 leaves 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 0\n1\n1 0\n",
+          "note": "nothing changes"
+        },
+        {
+          "input": "0 0\n1\n2 1\n",
+          "note": "one pour into rice"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "100000 100000\n2\n1 100000\n2 100000\n",
+          "note": "largest start and largest pour"
+        },
+        {
+          "input": "0 0\n2\n1 -100000\n2 -100000\n",
+          "note": "largest removal from an empty bin"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 9\n2\n1 -7\n2 -9\n",
+          "note": "take exactly all"
+        },
+        {
+          "input": "7 9\n2\n1 -8\n2 -10\n",
+          "note": "one more than all"
+        },
+        {
+          "input": "3 3\n3\n1 -5\n1 2\n1 -1\n",
+          "note": "fill again after empty"
+        },
+        {
+          "input": "5 5\n3\n2 1\n2 1\n2 -20\n",
+          "note": "only rice moves"
+        },
+        {
+          "input": "8 0\n3\n1 0\n2 0\n1 0\n",
+          "note": "zero changes"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 0\n3\n1 -1\n2 -1\n1 -2\n",
+          "note": "both bins stay empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          10,
+          "drain"
+        ],
+        [
+          4,
+          6,
+          "zero"
+        ],
+        [
+          5,
+          12,
+          "empty"
+        ],
+        [
+          6,
+          9,
+          "wheat"
+        ],
+        [
+          7,
+          15,
+          "mix"
+        ],
+        [
+          8,
+          7,
+          "drain"
+        ],
+        [
+          9,
+          20,
+          "mix"
+        ],
+        [
+          10,
+          11,
+          "wheat"
+        ],
+        [
+          11,
+          13,
+          "empty"
+        ],
+        [
+          12,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "big"
+        ],
+        [
+          22,
+          2000,
+          "full"
+        ],
+        [
+          23,
+          1999,
+          "drain"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "big"
+        ],
+        [
+          32,
+          2000,
+          "empty"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The function gets an address, not a number. How do you reach the number that lives there?",
+    "`*bin` is the variable of the caller. Read it and write it.",
+    "Add `kg` to `*bin`, and if the result is below `0`, store `0` in `*bin`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Return the new weight and let main store it; but the function asked here returns nothing, so it must write through the address."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Use `*bin` to add to the caller's variable directly, then raise it to zero if it went below."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How can a function change a variable of the caller?",
+    "back": "Pass its address with `&`, and inside the function read and write it with `*`."
+  },
+  "related": [
+    "c-lighter-mail-bag",
+    "c-cows-change-stalls"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Farm ke do anaaj bins",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein gehun aur chawal ke shuru ke weights hain. Doosri line mein `q` hai. Phir `q` lines hain, har ek mein bin number (`1` gehun, `2` chawal) aur `kg`.",
+      "output_format": "Har change ke baad ek line mein gehun ka weight aur chawal ka weight.",
+      "constraints": "- `0 ≤ starting weight ≤ 100000`\n- `1 ≤ q ≤ 2000`\n- `-100000 ≤ kg ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek change hamesha hota hai."
+      },
+      "hints": [
+        "Function ko number nahi, address milta hai. Us jagah par rakhe number tak kaise pahunchoge?",
+        "`*bin` caller ka hi variable hai. Use padho aur likho.",
+        "`*bin` mein `kg` jodo, aur result `0` se kam ho to `*bin` mein `0` rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Naya weight return karke main se store karwao; par yahan function kuch return nahi karta, isliye address se likhna padta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "`*bin` se caller ke variable mein seedha jodo, phir zero se neeche gaya ho to zero kar do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Gehun mein 5 aaye, chawal se 8 gaye, phir gehun se 3 gaye."
+            },
+            {
+              "explanation": "Gehun sirf 4 kg tha, isliye 9 nikalne par 0 bachta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Function caller ka variable kaise badal sakta hai?",
+        "back": "`&` se uska address bhejo, aur function ke andar `*` se use padho aur likho."
+      }
+    }
+  }
+}

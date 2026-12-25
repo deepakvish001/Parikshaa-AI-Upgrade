@@ -1,0 +1,390 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-mess-register-token-and-line",
+  "version": 1,
+  "title": "Token number or line number",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "pandas",
+      "dataframe",
+      "indexing"
+    ],
+    "patterns": [
+      "loc",
+      "iloc",
+      "label-slicing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own mess register story and tests; the classic difference between choosing by label and by position.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Tables",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of registers. Each has: a line with `n a b p q x`, then the heading `token,name,amount`, then `n` CSV rows.",
+  "output_format": "For each register three lines: the names found by token, the names found by line, and the amount of token `x`. Names are separated by spaces.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n`, and the `n` of all registers add up to at most `3000`\n- `0 ≤ token ≤ 100000`, all different in one register\n- `a`, `b`, `x` are tokens of the register, and `a` is on the same line as `b` or above it\n- `1 ≤ p ≤ q ≤ n`\n- `0 ≤ amount ≤ 100000`; a name is `1` to `10` letters",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Both ranges always hold at least one student.",
+    "ties": "Names may repeat; print every row, even with the same name."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-line-start-not-shifted.py"
+      },
+      "expect": "WA",
+      "why": "Uses p as a position, so line p itself is skipped."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-end-token-left-out.py"
+      },
+      "expect": "WA",
+      "why": "Turns the tokens into positions and uses iloc, which leaves out the last row."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-line-slice-by-label.py"
+      },
+      "expect": "WA",
+      "why": "Uses loc for line numbers, but loc looks for tokens with those values."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4 9 2 2 3 4\ntoken,name,amount\n9,Asha,60\n4,Ravi,45\n2,Meena,50\n7,Dev,30\n",
+          "expected": "Asha Ravi Meena\nRavi Meena\n45\n",
+          "explanation": "Token 9 is on line 1 and token 2 on line 3, so three names lie between them. Lines 2 to 3 hold Ravi and Meena. Token 4 belongs to Ravi."
+        },
+        {
+          "input": "2\n3 1 1 1 1 3\ntoken,name,amount\n3,Sana,10\n1,Om,20\n2,Tara,30\n2 0 5 1 2 0\ntoken,name,amount\n0,Dev,7\n5,Dev,8\n",
+          "expected": "Om\nSana\n10\nDev Dev\nDev Dev\n7\n",
+          "explanation": "Token 1 is on line 2, while line 1 holds Sana. In the second register both students are called Dev, so the name is printed twice."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0 0 1 1 0\ntoken,name,amount\n0,A,0\n",
+          "note": "one student with token zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 100000 0 1 3 100000\ntoken,name,amount\n100000,Abcdefghij,100000\n50000,Om,100000\n0,Tara,100000\n",
+          "note": "largest token and amount, whole register"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 40 10 2 4 20\ntoken,name,amount\n40,Asha,1\n30,Ravi,2\n20,Meena,3\n10,Dev,4\n",
+          "note": "tokens in falling order"
+        },
+        {
+          "input": "1\n5 5 4 2 4 2\ntoken,name,amount\n5,Asha,11\n3,Ravi,22\n1,Meena,33\n4,Dev,44\n2,Sana,55\n",
+          "note": "tokens equal to line numbers but shuffled"
+        },
+        {
+          "input": "1\n3 8 8 3 3 8\ntoken,name,amount\n6,Om,5\n7,Tara,6\n8,Kiran,7\n",
+          "note": "one row asked in both ways, the last line"
+        },
+        {
+          "input": "1\n5 2 3 1 2 1\ntoken,name,amount\n2,Asha,9\n9,Ravi,8\n3,Meena,7\n1,Dev,6\n4,Sana,5\n",
+          "note": "line numbers that are also tokens, far from their lines"
+        },
+        {
+          "input": "1\n3 100 300 2 3 200\ntoken,name,amount\n100,Om,1\n200,Om,2\n300,Om,3\n",
+          "note": "every student has the same name"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          12,
+          "small"
+        ],
+        [
+          2,
+          5,
+          20,
+          "mix"
+        ],
+        [
+          3,
+          6,
+          24,
+          "small"
+        ],
+        [
+          4,
+          3,
+          12,
+          "sorted"
+        ],
+        [
+          5,
+          8,
+          30,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          6,
+          200,
+          3000,
+          "mix"
+        ],
+        [
+          7,
+          3,
+          3000,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          100,
+          2000,
+          "small"
+        ],
+        [
+          9,
+          200,
+          3000,
+          "sorted"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "A token is a label of the index, a line number is a position. pandas has one tool for each.",
+    "`df.loc` works with labels, `df.iloc` with positions that start at 0.",
+    "A `loc` slice includes its end, an `iloc` slice does not: lines `p` to `q` are positions `p - 1` to `q`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Find the lines of tokens a, b and x by scanning, then copy the wanted lines."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Slice by label with loc, slice by position with iloc from p minus 1 to q, and read one cell with loc."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What is the difference between a loc slice and an iloc slice?",
+    "back": "loc chooses by label and includes the end; iloc chooses by position from 0 and leaves the end out."
+  },
+  "related": [
+    "pd-mess-bill-file-with-semicolons",
+    "pd-hostel-electricity-bill-columns"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Token number ya line number",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, yaani registers ki ginti. Har ek mein: ek line `n a b p q x`, phir heading `token,name,amount`, phir `n` CSV rows.",
+      "output_format": "Har register ke liye teen lines: token se mile naam, line se mile naam, aur token `x` ka amount. Naam space se alag.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n`, aur saare registers ke `n` milkar zyada se zyada `3000` hain\n- `0 ≤ token ≤ 100000`, ek register mein sab alag\n- `a`, `b`, `x` register ke tokens hain, aur `a` usi line par hai jis par `b`, ya usse upar\n- `1 ≤ p ≤ q ≤ n`\n- `0 ≤ amount ≤ 100000`; naam `1` se `10` letters ka hai",
+      "statement_rules": {
+        "output_when_empty": "Dono ranges mein hamesha kam se kam ek student hota hai.",
+        "ties": "Naam repeat ho sakte hain; same naam ho to bhi har row print karo."
+      },
+      "hints": [
+        "Token index ka label hai, line number position hai. pandas mein dono ke liye alag tool hai.",
+        "`df.loc` labels se chalta hai, `df.iloc` 0 se shuru hone wali positions se.",
+        "`loc` slice apna end shaamil karta hai, `iloc` slice nahi: lines `p` se `q` positions `p - 1` se `q` hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Tokens a, b aur x ki lines scan karke dhoondho, phir chahiye wali lines copy karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "loc se label slice lo, iloc se p minus 1 se q tak position slice, aur ek cell loc se padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Token 9 line 1 par aur token 2 line 3 par hai, isliye unke beech teen naam hain. Lines 2 se 3 par Ravi aur Meena hain. Token 4 Ravi ka hai."
+            },
+            {
+              "explanation": "Token 1 line 2 par hai, jabki line 1 par Sana hai. Doosre register mein dono students ka naam Dev hai, isliye naam do baar print hota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "loc slice aur iloc slice mein kya fark hai?",
+        "back": "loc label se chunta hai aur end shaamil karta hai; iloc 0 se position se chunta hai aur end chhodta hai."
+      }
+    }
+  }
+}

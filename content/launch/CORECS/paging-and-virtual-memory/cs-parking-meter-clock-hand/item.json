@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-parking-meter-clock-hand",
+  "version": 1,
+  "title": "Two faults under the clock algorithm",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-os",
+  "topic": "paging-and-virtual-memory",
+  "tags": {
+    "topics": [
+      "paging-and-virtual-memory"
+    ],
+    "patterns": [
+      "clock",
+      "second-chance"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A parking meter uses the clock (second chance) algorithm. Its four frames, in circular order, hold pages 12, 7, 30, 5 with reference bits 1, 1, 0, 1, and the hand is at page 12. A newly loaded page gets bit 1 and the hand moves to the next frame; a hit only sets the bit to 1. The references are 18, then 12, then 25. Which pages do the faults on 18 and on 25 evict, in that order?",
+  "options": [
+    "30, then 12",
+    "30, then 7",
+    "12, then 30",
+    "30, then 5"
+  ],
+  "correct": 1,
+  "explanation": "The hand skips a page with bit 1, clearing the bit, and evicts the first page with bit 0.\n\n**18 faults.** Page 12 has bit 1: clear it, move on. Page 7 has bit 1: clear it, move on. Page 30 has bit 0: **evict 30**. Frames: 12(0), 7(0), 18(1), 5(1); the hand is at 5.\n\n**12 is a hit.** Its bit becomes 1. The hand does not move.\n\n**25 faults.** Page 5 has bit 1: clear it. Page 12 has bit 1: clear it. Page 7 has bit 0: **evict 7**.\n\n\"30, then 12\" misses the effect of the hit. \"30, then 5\" removes page 5 although its bit was still 1. \"12, then 30\" is plain FIFO, where 12 would be gone and fault again.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "forgot that the hit on page 12 set its bit again"
+    },
+    {
+      "option": 2,
+      "mistake": "ignored the reference bits and replaced pages in plain FIFO order"
+    },
+    {
+      "option": 3,
+      "mistake": "on 25, evicted the page under the hand without checking its bit"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nframes = [[12, 1], [7, 1], [30, 0], [5, 1]]\nhand, out = 0, []\nfor p in [18, 12, 25]:\n    held = [f for f in frames if f[0] == p]\n    if held:\n        held[0][1] = 1\n        continue\n    while frames[hand][1]:\n        frames[hand][1] = 0\n        hand = (hand + 1) % 4\n    out.append(frames[hand][0])\n    frames[hand] = [p, 1]\n    hand = (hand + 1) % 4\nprint(json.dumps({\"answer\": f\"{out[0]}, then {out[1]}\"}))\n",
+  "revision_card": {
+    "front": "What does the clock hand do at a page whose bit is 1?",
+    "back": "Clears the bit and moves on, giving a second chance."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Clock algorithm ke do faults",
+      "stem": "Ek parking meter clock (second chance) algorithm use karta hai. Uske chaar frames me, circular order me, pages 12, 7, 30, 5 hain, reference bits 1, 1, 0, 1, aur hand page 12 par hai. Naya load hua page bit 1 paata hai aur hand agle frame par jaata hai; hit sirf bit ko 1 karta hai. References hain 18, phir 12, phir 25. 18 aur 25 wale faults kaunse pages nikalte hain, isi order me?",
+      "options": [
+        "30, phir 12",
+        "30, phir 7",
+        "12, phir 30",
+        "30, phir 5"
+      ],
+      "explanation": "Hand bit 1 wale page ka bit saaf karke aage badhta hai, aur pehla bit 0 wala page nikalta hai.\n\n**18 par fault.** Page 12 ka bit 1: saaf karo, aage. Page 7 ka bit 1: saaf karo, aage. Page 30 ka bit 0: **30 nikla**. Frames: 12(0), 7(0), 18(1), 5(1); hand 5 par.\n\n**12 hit hai.** Uska bit 1 ho jaata hai. Hand nahi hilta.\n\n**25 par fault.** Page 5 ka bit 1: saaf karo. Page 12 ka bit 1: saaf karo. Page 7 ka bit 0: **7 nikla**.\n\n\"30, then 12\" me hit ka asar chhoot gaya. \"30, then 5\" me page 5 ko bit 1 hote hue nikal diya. \"12, then 30\" saada FIFO hai, jisme 12 nikal chuka hota aur phir fault karta.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "bhool gaye ki page 12 ke hit ne uska bit phir set kiya"
+        },
+        {
+          "option": 2,
+          "mistake": "reference bits chhod kar saade FIFO order me pages badle"
+        },
+        {
+          "option": 3,
+          "mistake": "25 par hand ke neeche wale page ko bit dekhe bina nikal diya"
+        }
+      ],
+      "revision_card": {
+        "front": "Bit 1 wale page par clock hand kya karta hai?",
+        "back": "Bit saaf karke aage badhta hai, yaani second chance."
+      }
+    }
+  }
+}

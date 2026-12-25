@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-festival-site-moving-day",
+  "version": 1,
+  "title": "Planning the festival site's moving day",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-cn",
+  "topic": "dns-and-http",
+  "tags": {
+    "topics": [
+      "dns-and-http"
+    ],
+    "patterns": [
+      "ttl-caching"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A festival site's A record has had a TTL of 172800 seconds for months. On Monday at 09:00 the owner lowers the TTL to 600 on all authoritative servers, keeping the old address. Later she will change the address. She wants no resolver to hand out the old address more than 600 seconds after that change. Resolvers keep a record for at most its TTL and may have fetched it at any earlier moment. What is the earliest safe time for the change?",
+  "options": [
+    "Wednesday 09:00",
+    "Tuesday 08:50",
+    "Monday 09:00",
+    "Wednesday 08:50"
+  ],
+  "correct": 3,
+  "explanation": "Lowering the TTL does not reach copies already cached. A resolver that fetched the record just before Monday 09:00 keeps the old TTL: 172800 s = 48 hours, so its copy lasts until Wednesday 09:00.\n\nIf the address changes at time T, that copy may be handed out until Wednesday 09:00. She allows old answers until T + 600 s. So she needs T + 10 minutes ≥ Wednesday 09:00, which gives **T = Wednesday 08:50**. Copies fetched after Monday 09:00 carry TTL 600, so they are never stale for more than 600 s.\n\n- \"Wednesday 09:00\" is safe but not the earliest, as 10 minutes of old answers are allowed.\n- \"Tuesday 08:50\" counts only 24 hours; old copies can live one more day.\n- \"Monday 09:00\" assumes caches learn the new TTL at once. They do not until they ask again.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "ignored the 600 seconds she allows after the change"
+    },
+    {
+      "option": 1,
+      "mistake": "took 172800 seconds to be one day"
+    },
+    {
+      "option": 2,
+      "mistake": "thought only the new TTL of 600 now applies"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json\nold, new, allow = 172800 // 60, 600 // 60, 600 // 60\n# minutes counted from Monday 09:00; try every change time and every fetch moment before it\ndef safe(t):\n    for f in range(-old, t):\n        life = old if f <= 0 else new  # f = 0 is the limit \"just before 09:00\"\n        if f + life > t + allow:\n            return False\n    return True\nt = next(t for t in range(0, 5 * 1440) if safe(t))\nday, mins = divmod(t + 9 * 60, 1440)\nprint(json.dumps({\"answer\": f\"{['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][day]} {mins // 60:02d}:{mins % 60:02d}\"}))\n",
+  "revision_card": {
+    "front": "Planning an address change with a long TTL?",
+    "back": "Lower the TTL first, then wait out the old TTL, less any staleness you allow."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Festival site ki shifting ka din",
+      "stem": "Ek festival site ke A record ka TTL mahino se 172800 seconds hai. Somvaar 09:00 baje owner sabhi authoritative servers par TTL ghatakar 600 kar deti hai, address purana hi rehta hai. Baad me woh address badlegi. Woh chahti hai ki badlaav ke 600 seconds ke baad koi resolver purana address na de. Resolvers record ko zyada se zyada TTL tak rakhte hain aur use pehle kabhi bhi laa sakte the. Badlaav ka sabse pehla safe time kya hai?",
+      "options": [
+        "Budhvaar 09:00",
+        "Mangalvaar 08:50",
+        "Somvaar 09:00",
+        "Budhvaar 08:50"
+      ],
+      "explanation": "TTL ghatane se pehle se cache hui copies par asar nahi padta. Jis resolver ne record Somvaar 09:00 se theek pehle laaya, uske paas purana TTL hai: 172800 s = 48 ghante, to uski copy Budhvaar 09:00 tak chalti hai.\n\nAgar address time T par badle, to woh copy Budhvaar 09:00 tak di ja sakti hai. Woh T + 600 s tak purane jawab allow karti hai. To T + 10 minute ≥ Budhvaar 09:00 chahiye, yaani **T = Budhvaar 08:50**. Somvaar 09:00 ke baad laayi copies ka TTL 600 hai, to woh 600 s se zyada purani nahi rehti.\n\n- \"Budhvaar 09:00\" safe hai par sabse pehla time nahi, kyunki 10 minute ke purane jawab allowed hain.\n- \"Mangalvaar 08:50\" sirf 24 ghante ginta hai; purani copies ek din aur reh sakti hain.\n- \"Somvaar 09:00\" maanta hai ki caches naya TTL turant jaan lete hain. Dobara poochhne tak nahi jaante.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "badlaav ke baad wale 600 seconds ki chhoot bhool gaye"
+        },
+        {
+          "option": 1,
+          "mistake": "172800 seconds ko ek din maan liya"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki ab sirf 600 wala naya TTL lagta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Lambe TTL wala address badalna hai?",
+        "back": "Pehle TTL ghatao, phir purana TTL beetne do, jitni purani copy chale utna kam karke."
+      }
+    }
+  }
+}

@@ -1,0 +1,486 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-library-shelf-owned-titles",
+  "version": 1,
+  "title": "The shelf and its backup",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "dynamic-memory",
+      "strings"
+    ],
+    "patterns": [
+      "ownership",
+      "deep-copy",
+      "pointer-arrays"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a deep copy of an array of owned strings.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Structs and memory",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines: `1 title` (add), `2 i title` (rename), `3 i` (remove), `4` (copy the shelf to the backup) or `5 i` (show).",
+  "output_format": "Only `5 i` prints: the shelf's title `i`, the backup's title `i` (`-` if there is none) and the title blocks held. At the end print `held H` for all blocks after freeing both.",
+  "constraints": "- `1 ≤ q ≤ 60000`\n- titles have `1` to `20` lowercase letters\n- at most `20` copy operations",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 0,
+      "max": 59999
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "min": 1,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no `5` operation only the last line is printed."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-rename-leaks.c"
+      },
+      "expect": "WA",
+      "why": "The old title block is never freed on rename."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-remove-leaks.c"
+      },
+      "expect": "WA",
+      "why": "The removed title block is never freed."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-copy-appends.c"
+      },
+      "expect": "WA",
+      "why": "The backup is not emptied first, so old titles stay in it."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-rebuilds-on-every-add.c"
+      },
+      "expect": "TLE",
+      "why": "Copies every title again each time a book is added."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n1 gita\n1 atlas\n4\n2 0 maps\n5 0\n5 1\n",
+          "expected": "maps gita 4\natlas atlas 4\nheld 0\n",
+          "explanation": "The backup was made before the rename, so it still says `gita`. Two shelves of 2 titles hold 4 title blocks."
+        },
+        {
+          "input": "4\n1 ramayan\n1 science\n3 0\n5 0\n",
+          "expected": "science - 1\nheld 0\n",
+          "explanation": "Removing title 0 moves `science` into its place and frees one block. No backup exists yet."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 a\n5 0\n",
+          "note": "one add, one show"
+        },
+        {
+          "input": "1\n4\n",
+          "note": "copy of an empty shelf"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 abcdefghijklmnopqrst\n4\n5 0\n",
+          "note": "longest title"
+        },
+        {
+          "input": "6\n1 a\n4\n1 b\n4\n5 0\n5 1\n",
+          "note": "copy twice"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1 x\n4\n2 0 y\n2 0 z\n2 0 w\n5 0\n",
+          "note": "rename the backup's original many times"
+        },
+        {
+          "input": "4\n1 a\n1 b\n3 1\n5 0\n",
+          "note": "remove the last one"
+        },
+        {
+          "input": "6\n1 a\n1 b\n4\n3 0\n5 0\n4\n",
+          "note": "backup longer than shelf"
+        },
+        {
+          "input": "6\n1 a\n4\n3 0\n4\n1 c\n5 0\n",
+          "note": "empty the shelf then copy"
+        },
+        {
+          "input": "8\n1 a\n1 b\n1 c\n1 d\n1 e\n4\n2 4 f\n5 4\n",
+          "note": "growth past four"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 a\n3 0\n4\n",
+          "note": "nothing printed but the last line"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          12,
+          "mix"
+        ],
+        [
+          4,
+          15,
+          "mix"
+        ],
+        [
+          5,
+          20,
+          "mix"
+        ],
+        [
+          6,
+          25,
+          "mix"
+        ],
+        [
+          7,
+          30,
+          "mix"
+        ],
+        [
+          8,
+          40,
+          "mix"
+        ],
+        [
+          9,
+          10,
+          "churn"
+        ],
+        [
+          10,
+          20,
+          "churn"
+        ],
+        [
+          11,
+          30,
+          "churn"
+        ],
+        [
+          12,
+          40,
+          "churn"
+        ],
+        [
+          13,
+          12,
+          "long"
+        ],
+        [
+          14,
+          24,
+          "long"
+        ],
+        [
+          15,
+          36,
+          "long"
+        ],
+        [
+          16,
+          60,
+          "mix"
+        ],
+        [
+          17,
+          16,
+          "mix"
+        ],
+        [
+          18,
+          9,
+          "churn"
+        ],
+        [
+          19,
+          50,
+          "mix"
+        ],
+        [
+          20,
+          7,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          "mix"
+        ],
+        [
+          32,
+          40000,
+          "churn"
+        ],
+        [
+          33,
+          30000,
+          "mix"
+        ],
+        [
+          34,
+          35000,
+          "churn"
+        ],
+        [
+          35,
+          20000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          60000,
+          "adds"
+        ],
+        [
+          42,
+          60000,
+          "adds"
+        ],
+        [
+          43,
+          59000,
+          "adds"
+        ],
+        [
+          44,
+          60000,
+          "adds"
+        ],
+        [
+          45,
+          58000,
+          "adds"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Who must free a title, and how many owners may one block have?",
+    "A copy of the pointer list is not a copy of the titles.",
+    "Write one helper that makes a new block holding a copy of a string (length plus 1), and use it in add, rename and copy."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Rebuild the whole list with fresh copies after every change."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q) plus the copies",
+      "space": "O(n)",
+      "summary": "Own one block per title, double the pointer list, and copy titles only when a second owner is needed."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What makes a copy of an array of strings a deep copy?",
+    "back": "Every string gets its own new block; copying only the pointers leaves two owners of one block and a double free."
+  },
+  "related": [
+    "c-batting-order-shrinking-array",
+    "c-cricket-names-change-hands"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shelf aur uska backup",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q`. Phir `q` lines: `1 title` (add), `2 i title` (rename), `3 i` (remove), `4` (shelf ki copy backup mein) ya `5 i` (dikhao).",
+      "output_format": "Sirf `5 i` print karta hai: shelf ka title `i`, backup ka title `i` (na ho to `-`) aur pakde title blocks. Ant mein dono free karne ke baad saare blocks ka `held H` print hota hai.",
+      "constraints": "- `1 ≤ q ≤ 60000`\n- title mein `1` se `20` lowercase letters\n- zyada se zyada `20` copy operations",
+      "statement_rules": {
+        "output_when_empty": "Koi `5` operation na ho to sirf aakhri line print hoti hai."
+      },
+      "hints": [
+        "Title ko free kaun karega, aur ek block ke kitne maalik ho sakte hain?",
+        "Pointer list ki copy titles ki copy nahi hoti.",
+        "Ek helper likho jo string ki copy wala naya block banaye (length plus 1), aur add, rename, copy mein wahi use karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har badlav ke baad poori list nayi copies se dobara banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har title ka apna ek block, pointer list do guni karo, aur titles tabhi copy karo jab doosra maalik chahiye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Backup rename se pehle bana tha, to usme abhi bhi `gita` hai. 2 titles wali do shelves 4 title blocks pakadti hain."
+            },
+            {
+              "explanation": "Title 0 hataane par `science` uski jagah aata hai aur ek block free hota hai. Abhi koi backup nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Strings ki array ki copy deep copy kab hoti hai?",
+        "back": "Jab har string ko apna naya block mile; sirf pointers copy karne se ek block ke do maalik bante hain aur double free hota hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,420 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-ticket-counter-two-functions",
+  "version": 1,
+  "title": "The two helpers at the ticket counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1050,
+  "tags": {
+    "topics": [
+      "shell-functions"
+    ],
+    "patterns": [
+      "exit-status",
+      "command-substitution",
+      "local-variables"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of one function that answers yes or no and one that prints a value.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "Scripts",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Then `n` lines follow, each with a train number (a word without spaces) and `km`.",
+  "output_format": "One line for each request, then the line `TOTAL sum`.",
+  "constraints": "- `1 ≤ n ≤ 300`\n- `1 ≤ km ≤ 3000`\n- a train number has 1 to 8 letters or digits",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "km",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-no-local-counter.sh"
+      },
+      "expect": "WA",
+      "why": "The check loops with a variable i that is not local and overwrites the request number of the script."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-five-digits-somewhere.sh"
+      },
+      "expect": "WA",
+      "why": "The regular expression is not anchored, so longer words with five digits inside are accepted."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-number-range.sh"
+      },
+      "expect": "WA",
+      "why": "Tests the value instead of the shape, so a number with leading zeros such as 012345 passes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n12952 1384\n4A12 100\n12004 20\n",
+          "expected": "1 12952 2798\n2 4A12 INVALID\n3 12004 130\nTOTAL 2928\n",
+          "explanation": "`12952` is valid: `30 + 2 * 1384 = 2798`. `4A12` is not. The `20` km trip is charged as `50` km: `130`."
+        },
+        {
+          "input": "2\n012345 60\n22222 50\n",
+          "expected": "1 012345 INVALID\n2 22222 130\nTOTAL 130\n",
+          "explanation": "`012345` has six characters and starts with `0`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n10000 1\n",
+          "note": "one valid request, shortest trip"
+        },
+        {
+          "input": "1\n1 1\n",
+          "note": "one invalid request"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n99999 3000\n",
+          "note": "largest train number and distance"
+        },
+        {
+          "input": "3\n12345 49\n12345 50\n12345 51\n",
+          "note": "around the minimum distance"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n123456 100\n1234567 100\n",
+          "note": "six digits"
+        },
+        {
+          "input": "2\n01234 100\n001234 100\n",
+          "note": "leading zero"
+        },
+        {
+          "input": "4\n1234A 70\nA1234 70\n12A45 70\nX12345 70\n",
+          "note": "letters inside"
+        },
+        {
+          "input": "1\n9999 500\n",
+          "note": "four digits"
+        },
+        {
+          "input": "2\n11111 113\n11111 1000\n",
+          "note": "fares above 255"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nABCDE 10\n0 10\n00000 10\n",
+          "note": "nothing valid, total zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "good"
+        ],
+        [
+          2,
+          6,
+          "bad"
+        ],
+        [
+          3,
+          2,
+          "short"
+        ],
+        [
+          4,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          7,
+          "mix"
+        ],
+        [
+          6,
+          7,
+          "good"
+        ],
+        [
+          7,
+          4,
+          "bad"
+        ],
+        [
+          8,
+          2,
+          "short"
+        ],
+        [
+          9,
+          4,
+          "mix"
+        ],
+        [
+          10,
+          4,
+          "mix"
+        ],
+        [
+          11,
+          8,
+          "good"
+        ],
+        [
+          12,
+          4,
+          "bad"
+        ],
+        [
+          13,
+          5,
+          "short"
+        ],
+        [
+          14,
+          7,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          "good"
+        ],
+        [
+          22,
+          300,
+          "mix"
+        ],
+        [
+          23,
+          300,
+          "bad"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          300,
+          "bad"
+        ],
+        [
+          32,
+          300,
+          "short"
+        ],
+        [
+          33,
+          100,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One function answers through its status, the other through what it prints.",
+    "A `case` pattern or `[[ $1 =~ ... ]]` can check the shape of the whole word; end with `return 0` or `return 1`.",
+    "Declare every variable inside a function with `local`, or it may overwrite a variable of the script."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Check the five characters of the number one by one in a loop; it works but is long."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "A pattern over the whole word gives the status, and `echo` of an arithmetic result gives the fare."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does a Bash function give back a yes or no, and how a value?",
+    "back": "Yes or no by `return 0` or `return 1`, used in `if`. A value by printing it and catching it with `$(...)`."
+  },
+  "related": [
+    "sh-halt-list-for-vendors",
+    "sh-waiting-list-command-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ticket counter ke do helpers",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Phir `n` lines hain, har ek mein train number (bina space ka word) aur `km`.",
+      "output_format": "Har request ke liye ek line, phir line `TOTAL sum`.",
+      "constraints": "- `1 ≤ n ≤ 300`\n- `1 ≤ km ≤ 3000`\n- train number mein 1 se 8 letters ya digits",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai."
+      },
+      "hints": [
+        "Ek function apne status se jawab deta hai, doosra apne print se.",
+        "`case` pattern ya `[[ $1 =~ ... ]]` poore word ki shape check kar sakta hai; ant mein `return 0` ya `return 1`.",
+        "Function ke andar har variable `local` se banao, warna wo script ke variable ko badal sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Number ke paanch characters ek ek karke loop mein check karo; chalta hai par lamba hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poore word par ek pattern status deta hai, aur arithmetic result ka `echo` kiraya deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`12952` valid hai: `30 + 2 * 1384 = 2798`. `4A12` nahi. `20` km wali trip `50` km maani jaati hai: `130`."
+            },
+            {
+              "explanation": "`012345` mein chhe characters hain aur wo `0` se shuru hota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Bash function haan ya na kaise lautata hai, aur value kaise?",
+        "back": "Haan ya na `return 0` ya `return 1` se, jo `if` mein lagta hai. Value print karke, jise `$(...)` pakadta hai."
+      }
+    }
+  }
+}

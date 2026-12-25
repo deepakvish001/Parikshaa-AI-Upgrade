@@ -1,0 +1,687 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ballot-bags-common-divisor-score",
+  "version": 1,
+  "title": "Sealing the slip bundles",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "number-theory"
+    ],
+    "patterns": [
+      "dp-over-distinct-gcds",
+      "range-maximum",
+      "state-compression"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an election office packing bundles of slips, with our own numbers and tests; the few distinct gcds of segments ending at one place is a classic idea, used here inside a DP with a length limit.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n L C`. The second line has `n` integers `a_1, ..., a_n`.",
+  "output_format": "Print one integer: the largest total.",
+  "constraints": "- `1 ≤ L ≤ n ≤ 6·10^4`\n- `0 ≤ C ≤ 10^9`\n- `1 ≤ a_i ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 60000,
+      "note": "at most this many bundles in a bag"
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000,
+      "note": "cost of one seal"
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "slips in a bundle"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one bundle, so there is always an answer. It can be negative."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-earliest-start-of-group.py"
+      },
+      "expect": "WA",
+      "why": "Assumes the earliest start of a gcd group is best, but the best prefix value is not always at an end of the group."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-latest-start-of-group.py"
+      },
+      "expect": "WA",
+      "why": "Assumes the latest start of a gcd group is best, but with a small seal cost or a large one the prefix values go up and down."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-total-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Stores the totals in 32-bit integers, which overflow with large bundles or large seal costs."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-length.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every length of the last bag for every end, about 2 billion steps when L equals n."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3 2\n6 4 9\n",
+          "expected": "13\n",
+          "explanation": "Three bags give (6 - 2) + (4 - 2) + (9 - 2) = 13. Joining bags lowers the worth, so this is best."
+        },
+        {
+          "input": "4 2 30\n8 12 7 7\n",
+          "expected": "-49\n",
+          "explanation": "The bags (8, 12) and (7, 7) give (4 - 30) + (7 - 30) = -49. More bags would pay the seal more often."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 0\n5\n",
+          "note": "one bundle, free seal"
+        },
+        {
+          "input": "1 1 1000000000\n1\n",
+          "note": "one bundle, costly seal"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1 3\n5 1 9 2\n",
+          "note": "L = 1 forces single bags"
+        },
+        {
+          "input": "4 4 0\n1000000000 1000000000 1000000000 1000000000\n",
+          "note": "largest slip numbers, free seal"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 5 100\n6 12 18 24 30\n",
+          "note": "one bag is best"
+        },
+        {
+          "input": "7 3 50\n40 40 40 40 40 40 40\n",
+          "note": "the length limit splits an equal run"
+        },
+        {
+          "input": "6 6 5\n7 1 9 1 1 1\n",
+          "note": "the best start is in the middle of a gcd group"
+        },
+        {
+          "input": "6 4 4\n12 6 3 1 3 6\n",
+          "note": "gcd falls to 1"
+        },
+        {
+          "input": "5 2 8\n8 8 8 8 8\n",
+          "note": "seal cost equals the value"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 1 1000000000\n1 1 1 1 1 1\n",
+          "note": "most negative shape"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "random"
+        ],
+        [
+          2,
+          6,
+          "random"
+        ],
+        [
+          3,
+          8,
+          "random"
+        ],
+        [
+          4,
+          9,
+          "divisible"
+        ],
+        [
+          5,
+          10,
+          "divisible"
+        ],
+        [
+          6,
+          8,
+          "divisible"
+        ],
+        [
+          7,
+          10,
+          "powers"
+        ],
+        [
+          8,
+          9,
+          "powers"
+        ],
+        [
+          9,
+          12,
+          "stairs"
+        ],
+        [
+          10,
+          7,
+          "equal"
+        ],
+        [
+          11,
+          9,
+          "equal"
+        ],
+        [
+          12,
+          8,
+          "costly"
+        ],
+        [
+          13,
+          10,
+          "costly"
+        ],
+        [
+          14,
+          12,
+          "costly"
+        ],
+        [
+          15,
+          6,
+          "cheap"
+        ],
+        [
+          16,
+          9,
+          "cheap"
+        ],
+        [
+          17,
+          10,
+          "mixed"
+        ],
+        [
+          18,
+          12,
+          "mixed"
+        ],
+        [
+          19,
+          8,
+          "mixed"
+        ],
+        [
+          20,
+          5,
+          "huge"
+        ],
+        [
+          21,
+          11,
+          "powers",
+          "full"
+        ],
+        [
+          22,
+          12,
+          "divisible",
+          "full"
+        ],
+        [
+          23,
+          10,
+          "random",
+          "one"
+        ],
+        [
+          24,
+          12,
+          "random"
+        ],
+        [
+          25,
+          11,
+          "costly",
+          "full"
+        ],
+        [
+          26,
+          12,
+          "mixed",
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60000,
+          "random"
+        ],
+        [
+          32,
+          60000,
+          "divisible"
+        ],
+        [
+          33,
+          60000,
+          "powers"
+        ],
+        [
+          34,
+          60000,
+          "mixed"
+        ],
+        [
+          35,
+          60000,
+          "costly"
+        ],
+        [
+          36,
+          60000,
+          "cheap"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          60000,
+          "huge",
+          "full"
+        ],
+        [
+          42,
+          60000,
+          "costly",
+          "full"
+        ],
+        [
+          43,
+          60000,
+          "stairs"
+        ],
+        [
+          44,
+          60000,
+          "divisible",
+          "full"
+        ],
+        [
+          45,
+          60000,
+          "powers",
+          "full"
+        ],
+        [
+          46,
+          60000,
+          "equal",
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Let `best[i]` be the answer for the first `i` bundles. The last bag starts somewhere among the last `L` positions.",
+    "For a fixed end, the gcd of the last bag takes only about 30 different values over all starts, and equal values belong to starts that are next to each other.",
+    "Keep the list of (gcd, first start, last start), update it for each new bundle, drop starts that are too far, and take a range maximum of `best` for every entry."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · L · log V)",
+      "space": "O(n)",
+      "summary": "For every end position try all lengths of the last bag up to L, keeping a running gcd."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · log V · log n)",
+      "space": "O(n log n)",
+      "summary": "Group the possible starts of the last bag by their gcd (few groups), and ask a sparse table for the best prefix value inside each group."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "ballot-bags-common-divisor-sco-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each new bundle updates the few gcd groups and one best value is written.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "a",
+          "L",
+          "C",
+          "groups",
+          "best",
+          "here"
+        ],
+        "steps": {
+          "group": {
+            "caption": "Last bag with gcd {g} may start at {first} to {last}: it gives {here}.",
+            "focus": {
+              "layer": "groups",
+              "at": "0"
+            }
+          },
+          "best": {
+            "caption": "Best total for the first {end} bundles is {top}.",
+            "focus": {
+              "layer": "best",
+              "at": "end"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}, the best total for all bundles."
+        },
+        "view": [
+          {
+            "id": "groups",
+            "layer": "array",
+            "label": "(gcd, first start, last start) of the last bag",
+            "value": "groups"
+          },
+          {
+            "id": "best",
+            "layer": "array",
+            "label": "best total for the first i bundles",
+            "value": "best"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "C"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "DP where the last block is worth its gcd. How do you avoid trying every start?",
+    "back": "For a fixed end there are only about log V distinct gcds, each on a contiguous range of starts. Keep those groups and take a range maximum of dp over each."
+  },
+  "related": [
+    "vegetable-truck-one-long-drive",
+    "divisor-count-sum-to-n",
+    "bangle-string-two-run-limits",
+    "exactly-k-prime-factors"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Parchi ke bundle seal karna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n L C` hain. Doosri line me `n` integers `a_1, ..., a_n` hain.",
+      "output_format": "Ek integer print karo: sabse bada total.",
+      "constraints": "- `1 ≤ L ≤ n ≤ 6·10^4`\n- `0 ≤ C ≤ 10^9`\n- `1 ≤ a_i ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek bundle hamesha hota hai, isliye jawab hamesha hota hai. Wo negative ho sakta hai."
+      },
+      "hints": [
+        "`best[i]` pehle `i` bundles ka jawab maano. Aakhri bag pichhli `L` positions me kahin se shuru hota hai.",
+        "Fixed end ke liye aakhri bag ka gcd saare starts par sirf lagbhag 30 alag values leta hai, aur barabar values wale starts aas paas hote hain.",
+        "(gcd, pehla start, aakhri start) ki list rakho, har naye bundle par update karo, bahut door ke starts hatao, aur har entry ke liye `best` ka range maximum lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har end position ke liye aakhri bag ki L tak har length try karo, chalta hua gcd rakhte hue."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aakhri bag ke starts ko gcd se group karo (groups kam hote hain), aur har group me best prefix value sparse table se poochho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen bags se (6 - 2) + (4 - 2) + (9 - 2) = 13 milta hai. Bags jodne se value girti hai, isliye yahi best hai."
+            },
+            {
+              "explanation": "Bags (8, 12) aur (7, 7) se (4 - 30) + (7 - 30) = -49 milta hai. Zyada bags matlab seal ka kharcha zyada baar."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "ballot-bags-common-divisor-sco-run",
+          "alt": "Pehla sample. Har naya bundle thode se gcd groups update karta hai aur ek best value likhi jaati hai.",
+          "data": {
+            "steps": {
+              "group": {
+                "caption": "gcd {g} wala aakhri bag {first} se {last} tak shuru ho sakta hai: isse {here} milta hai."
+              },
+              "best": {
+                "caption": "Pehle {end} bundles ka best total {top} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}, saare bundles ka best total."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "DP me aakhri block ki value uska gcd hai. Har start try karne se kaise bachoge?",
+        "back": "Fixed end ke liye sirf lagbhag log V alag gcd hote hain, har ek lagataar starts par. Wo groups rakho aur har group par dp ka range maximum lo."
+      }
+    }
+  }
+}

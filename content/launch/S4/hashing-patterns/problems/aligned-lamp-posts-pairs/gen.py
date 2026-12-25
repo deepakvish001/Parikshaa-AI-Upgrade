@@ -10,6 +10,10 @@
 #            the answer is n * (n - 1) / 2, above 2^31 - 1 for n = 9 * 10^4
 #   cross  - half the points on the row y = lo, half on the column x = lo, with many copies of
 #            the corner (lo, lo) and of a few other spots
+#   mirror - coordinates lo..hi, each point (u, v) comes with its swap (v, u): a single map shared
+#            by x and y counts pairs that have no cable
+#   glued  - spots such as (1, 23) and (12, 3), and (-1, -1): the two coordinates written one after
+#            the other give the same text for different spots (catches a key glued without a separator)
 #   far    - like random, but each coordinate is pushed to lo or hi half of the time
 import random
 import sys
@@ -41,6 +45,16 @@ elif mode == "cross":
         else:
             pts.append((lo, coord()))
     rng.shuffle(pts)
+elif mode == "mirror":
+    pts = []
+    while len(pts) < n:
+        u, v = coord(), coord()
+        pts += [(u, v), (v, u)]
+    pts = pts[:n]
+    rng.shuffle(pts)
+elif mode == "glued":
+    pool = [(1, 23), (12, 3), (1, 11), (11, 1), (2, 12), (21, 2), (-1, 23), (-12, 3), (3, 4), (34, 4)]
+    pts = [rng.choice(pool) for _ in range(n)]
 elif mode == "far":
     def f():
         return rng.choice((lo, hi)) if rng.random() < 0.5 else coord()

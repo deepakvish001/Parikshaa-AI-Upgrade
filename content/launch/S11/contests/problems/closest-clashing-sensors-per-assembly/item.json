@@ -1,0 +1,668 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "closest-clashing-sensors-per-assembly",
+  "version": 1,
+  "title": "Shortest cable between clashing sensors",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2250,
+  "tags": {
+    "topics": [
+      "trees",
+      "data-structures"
+    ],
+    "patterns": [
+      "small-to-large",
+      "segment-tree-merging",
+      "range-minimum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of the wiring tree of a space telescope instrument, with our own numbers and tests; merging the smaller collection into the larger is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `K`. The second line has `n` integers `f[1], ..., f[n]`. If `n > 1`, the third line has `n - 1` integers `p[2], ..., p[n]`, with `p[i] < i`.",
+  "output_format": "Print `n` integers on one line: the value for modules `1` to `n`.",
+  "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `0 ≤ K ≤ 10^9`\n- `1 ≤ f[i] ≤ 10^9`\n- `1 ≤ p[i] < i`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "f",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "parent",
+      "type": "int",
+      "min": 1,
+      "max": 49999,
+      "note": "smaller than the module below it"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A module with no clashing pair in its assembly gets -1. A leaf always gets -1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nearest-frequency-only.py"
+      },
+      "expect": "WA",
+      "why": "Checks only the next frequency below and above in the other side, but a farther frequency within K can sit higher in the tree."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-difference-strictly-less.cpp"
+      },
+      "expect": "WA",
+      "why": "Treats a difference of exactly K as no clash."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-module-itself.cpp"
+      },
+      "expect": "WA",
+      "why": "Compares only modules of different children and never the module with those below it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-pair.py"
+      },
+      "expect": "TLE",
+      "why": "Compares every module with every other one of the assembly, over a billion pairs on a long chain."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 2\n50 30 31 10 11 70\n1 1 2 2 3\n",
+          "expected": "2 2 -1 -1 -1 -1\n",
+          "explanation": "In the assembly of module 2, modules 4 and 5 clash and are 2 cables apart. At the root, modules 2 and 3 also clash at distance 2. Nothing else gets closer."
+        },
+        {
+          "input": "4 1\n1 5 9 5\n1 1 3\n",
+          "expected": "3 -1 -1 -1\n",
+          "explanation": "Only modules 2 and 4 clash. Their path 2, 1, 3, 4 has 3 cables, and only the assembly of module 1 holds both."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n5\n",
+          "note": "one module"
+        },
+        {
+          "input": "2 0\n4 4\n1\n",
+          "note": "two modules that clash"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n10 13\n1\n",
+          "note": "difference exactly K"
+        },
+        {
+          "input": "2 3\n14 10\n1\n",
+          "note": "difference one more than K"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 5\n100 102 104 90 101\n1 1 1 2\n",
+          "note": "the nearest frequency is deeper than a farther one"
+        },
+        {
+          "input": "3 0\n7 2 7\n1 2\n",
+          "note": "a clash only between a module and its grandchild"
+        },
+        {
+          "input": "7 0\n1 2 1 3 3 9 9\n1 1 2 2 4 4\n",
+          "note": "a child has a closer pair than the root can make"
+        },
+        {
+          "input": "6 0\n8 8 8 8 8 8\n1 2 2 3 3\n",
+          "note": "equal frequencies everywhere"
+        },
+        {
+          "input": "4 1000000000\n1 1000000000 1 1000000000\n1 2 3\n",
+          "note": "the largest K clashes everything"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 0\n1 2 3 4 5 6\n1 1 2 2 3\n",
+          "note": "no clash anywhere"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "tiny"
+        ],
+        [
+          2,
+          4,
+          "tiny"
+        ],
+        [
+          3,
+          6,
+          "tiny"
+        ],
+        [
+          4,
+          8,
+          "tiny"
+        ],
+        [
+          5,
+          10,
+          "tiny"
+        ],
+        [
+          6,
+          12,
+          "path"
+        ],
+        [
+          7,
+          14,
+          "star"
+        ],
+        [
+          8,
+          15,
+          "distinct"
+        ],
+        [
+          9,
+          16,
+          "near"
+        ],
+        [
+          10,
+          18,
+          "near"
+        ],
+        [
+          11,
+          20,
+          "far"
+        ],
+        [
+          12,
+          22,
+          "far"
+        ],
+        [
+          13,
+          24,
+          "wide"
+        ],
+        [
+          14,
+          15,
+          "none"
+        ],
+        [
+          15,
+          20,
+          "increasing"
+        ],
+        [
+          16,
+          25,
+          "increasing"
+        ],
+        [
+          17,
+          30,
+          "near"
+        ],
+        [
+          18,
+          30,
+          "deep"
+        ],
+        [
+          19,
+          35,
+          "random"
+        ],
+        [
+          20,
+          40,
+          "binary"
+        ],
+        [
+          21,
+          45,
+          "far"
+        ],
+        [
+          22,
+          50,
+          "near"
+        ],
+        [
+          23,
+          60,
+          "path"
+        ],
+        [
+          24,
+          25,
+          "tiny"
+        ],
+        [
+          25,
+          40,
+          "tiny"
+        ],
+        [
+          26,
+          80,
+          "near"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          "random"
+        ],
+        [
+          32,
+          50000,
+          "binary"
+        ],
+        [
+          33,
+          50000,
+          "deep"
+        ],
+        [
+          34,
+          50000,
+          "near"
+        ],
+        [
+          35,
+          50000,
+          "far"
+        ],
+        [
+          36,
+          50000,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "distinct"
+        ],
+        [
+          42,
+          50000,
+          "none"
+        ],
+        [
+          43,
+          50000,
+          "path"
+        ],
+        [
+          44,
+          50000,
+          "star"
+        ],
+        [
+          45,
+          50000,
+          "increasing"
+        ],
+        [
+          46,
+          50000,
+          "wide"
+        ],
+        [
+          47,
+          50000,
+          "near"
+        ],
+        [
+          48,
+          49999,
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A clashing pair of the assembly of `v` either lies inside one child's assembly, or its path passes through `v`.",
+    "For pairs through `v`, the distance is `depth[x] + depth[y] - 2·depth[v]`. For one `x`, you want the smallest depth among frequencies in `[f[x] - K, f[x] + K]`.",
+    "Keep for every assembly a structure that answers that minimum, and always move the modules of the smaller side into the larger. The nearest frequency alone is not enough."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²)",
+      "space": "O(n²)",
+      "summary": "Keep the list of frequencies and depths of every assembly; at each module compare every module of a new child with everything collected before."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log² n)",
+      "space": "O(n log n)",
+      "summary": "Each assembly keeps a segment tree over frequencies with the minimum depth. Query every module of the smaller side in the larger one, then merge."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "closest-clashing-sensors-per-a-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The leaves are merged upwards. Module 2 gets distance 2 from its two children, and the root also gets 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "p",
+          "value",
+          "best",
+          "small"
+        ],
+        "steps": {
+          "merge": {
+            "caption": "Module {v} is merged into its parent {p}. The best distance for {p} is now {value}.",
+            "focus": {
+              "layer": "best",
+              "at": "p"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: modules 1 and 2 have a clashing pair 2 cables apart."
+        },
+        "view": [
+          {
+            "id": "best",
+            "layer": "array",
+            "label": "best distance found so far for each module (10^9 means none, index 0 is not used)",
+            "value": "best"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "p",
+              "value"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Smallest distance between two \"similar\" nodes inside every subtree. How?",
+    "back": "Pairs through v: depth[x] + depth[y] - 2·depth[v]. Keep frequency to minimum depth per subtree, query each element of the smaller side in the larger, then merge. O(n log² n). The nearest key is not enough."
+  },
+  "related": [
+    "trolley-visits-listed-stations-any-end",
+    "kth-call-in-tree",
+    "whistle-relay-from-many-towers",
+    "boss-chain-depths"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Takrane wale sensors ke beech sabse chhota cable",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `K` hain. Doosri line me `n` integers `f[1], ..., f[n]` hain. Agar `n > 1` hai, to teesri line me `n - 1` integers `p[2], ..., p[n]` hain, aur `p[i] < i`.",
+      "output_format": "Ek line me `n` integers print karo: module `1` se `n` tak ki value.",
+      "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `0 ≤ K ≤ 10^9`\n- `1 ≤ f[i] ≤ 10^9`\n- `1 ≤ p[i] < i`",
+      "statement_rules": {
+        "output_when_empty": "Jis module ki assembly me koi clash wala pair nahi, use -1 milta hai. Leaf ko hamesha -1."
+      },
+      "hints": [
+        "`v` ki assembly ka clash pair ya to kisi ek child ki assembly ke andar hai, ya uska raasta `v` se guzarta hai.",
+        "`v` se guzarne wale pair ki doori `depth[x] + depth[y] - 2·depth[v]` hai. Ek `x` ke liye chahiye `[f[x] - K, f[x] + K]` wali frequencies me sabse chhoti depth.",
+        "Har assembly ke liye aisa structure rakho jo ye minimum bataye, aur hamesha chhoti side ke modules badi me daalo. Sirf sabse paas wali frequency kaafi nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har assembly ki frequencies aur depths ki list rakho; har module par naye child ke har module ko pehle jama hue sab se compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har assembly frequencies par minimum depth wala segment tree rakhti hai. Chhoti side ke har module ko badi me query karo, phir merge karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Module 2 ki assembly me modules 4 aur 5 clash karte hain aur 2 cable door hain. Root par modules 2 aur 3 bhi doori 2 par clash karte hain. Isse paas koi nahi."
+            },
+            {
+              "explanation": "Sirf modules 2 aur 4 clash karte hain. Unka raasta 2, 1, 3, 4 teen cables ka hai, aur dono sirf module 1 ki assembly me hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "closest-clashing-sensors-per-a-run",
+          "alt": "Pehla sample. Leaves upar merge hote hain. Module 2 ko apne do children se doori 2 milti hai, aur root ko bhi 2.",
+          "data": {
+            "steps": {
+              "merge": {
+                "caption": "Module {v} apne parent {p} me merge hua. {p} ki best doori ab {value} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: module 1 aur 2 ke paas 2 cable doori wala clash pair hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har subtree me do \"milte julte\" nodes ki sabse chhoti doori kaise?",
+        "back": "v se guzarne wale pair: depth[x] + depth[y] - 2·depth[v]. Har subtree ke liye frequency se minimum depth rakho, chhoti side ka har element badi me query karo, phir merge. O(n log² n). Sirf nearest key kaafi nahi."
+      }
+    }
+  }
+}

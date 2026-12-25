@@ -1,0 +1,358 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-cricket-average-table-with-totals",
+  "version": 1,
+  "title": "Averages with a last row",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "pandas",
+      "reshaping"
+    ],
+    "patterns": [
+      "pivot-table",
+      "margins"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of pivot table margins computed from the raw rows.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Groups, joins and shapes",
+      "position": 203
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of seasons. Each season starts with `n`, the number of innings. Then `n` lines follow, each with `player ground runs`.",
+  "output_format": "For each season print the heading line first: the word `player`, the grounds and `Total`. Then one line for each row: its name and its numbers with two digits after the point. Print `-` for a `NaN` cell. The printing is done for you.",
+  "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 500`\n- `0 ≤ runs ≤ 200`\n- At most 8 players and 5 grounds in one season.",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 60
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every season has at least one innings.",
+    "floating": "Two digits after the point."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-average-of-averages.py"
+      },
+      "expect": "WA",
+      "why": "Makes the totals by averaging the cell averages, so a ground with few innings weighs too much."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gaps-as-zero.py"
+      },
+      "expect": "WA",
+      "why": "Writes 0 where a player never batted on a ground."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-middle-value.py"
+      },
+      "expect": "WA",
+      "why": "Takes the middle innings (the median) instead of the average."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n4\nravi lake 10\nravi lake 30\nsana fort 50\nsana lake 40\n",
+          "expected": "player fort lake Total\nravi - 20.00 20.00\nsana 50.00 40.00 45.00\nTotal 50.00 26.67 32.50\n",
+          "explanation": "Ravi never batted at the fort. The lake total is (10 + 30 + 40) / 3, and the grand total is 130 / 4."
+        },
+        {
+          "input": "1\n3\nom mill 8\nom mill 9\nom mill 100\n",
+          "expected": "player mill Total\nom 39.00 39.00\nTotal 39.00 39.00\n",
+          "explanation": "One player on one ground: all four numbers are 117 / 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\na x 0\n",
+          "note": "a single duck"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\na x 200\na x 200\nb y 200\n",
+          "note": "only the largest score"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5\na x 0\na x 0\na x 0\na x 0\na y 100\n",
+          "note": "many innings on one ground, one on another"
+        },
+        {
+          "input": "1\n3\nc z 7\na x 9\nb y 11\n",
+          "note": "no player shares a ground with another"
+        },
+        {
+          "input": "1\n4\nz b 1\na b 2\nm a 3\nz a 4\n",
+          "note": "names not in order"
+        },
+        {
+          "input": "1\n3\na x 1\na x 1\na x 2\n",
+          "note": "averages that do not end"
+        },
+        {
+          "input": "2\n2\na x 4\nb x 6\n2\na y 5\na w 6\n",
+          "note": "two seasons with different grounds"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          8,
+          "gaps"
+        ],
+        [
+          3,
+          8,
+          10,
+          "skew"
+        ],
+        [
+          4,
+          8,
+          5,
+          "ends"
+        ],
+        [
+          5,
+          8,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          6,
+          30,
+          500,
+          "big"
+        ],
+        [
+          7,
+          30,
+          500,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          30,
+          500,
+          "skew"
+        ],
+        [
+          9,
+          30,
+          40,
+          "gaps"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "A player who batted 5 times on one ground and once on another has a total that leans to the first ground.",
+    "A pivot table can add the last row and column by itself, from the original innings.",
+    "Use the mean as the aggregate, switch on the margins and give them the name you need."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Put each innings in four lists (its cell, its player, its ground, everything) and average each list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "`pivot_table` with `aggfunc=\"mean\"` and `margins=True` computes the totals from the original rows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "With `margins=True` and the mean, what goes in the total cell?",
+    "back": "The mean of all the original rows of that row or column, not the mean of the cells shown."
+  },
+  "related": [
+    "pd-shop-stock-menu-table",
+    "pd-school-house-grade-shares"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aakhri row wale average",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, seasons ki ginti. Har season `n` (innings ki ginti) se shuru hota hai. Phir `n` lines hain, har ek mein `player ground runs`.",
+      "output_format": "Har season ke liye pehle heading line print karo: shabd `player`, grounds aur `Total`. Phir har row ki ek line: uska name aur numbers point ke baad do digits ke saath. `NaN` cell ke liye `-`. Printing likhi hui hai.",
+      "constraints": "- `1 ≤ t ≤ 60`\n- `1 ≤ n ≤ 500`\n- `0 ≤ runs ≤ 200`\n- Ek season mein zyada se zyada 8 players aur 5 grounds.",
+      "statement_rules": {
+        "output_when_empty": "Har season mein kam se kam ek innings hai.",
+        "floating": "Point ke baad do digits."
+      },
+      "hints": [
+        "Jis player ne ek ground par 5 baar aur doosre par ek baar batting ki, uska total pehle ground ki taraf jhukta hai.",
+        "Pivot table aakhri row aur column khud jod sakti hai, asli innings se.",
+        "Aggregate mein mean rakho, margins on karo aur unhe chahiye wala name do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har innings ko chaar lists (uska cell, uska player, uska ground, sab) mein daalo aur har list ka average lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "`aggfunc=\"mean\"` aur `margins=True` wali `pivot_table` totals asli rows se nikalti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ravi ne fort par batting nahi ki. Lake ka total (10 + 30 + 40) / 3 hai, aur sabse bada total 130 / 4."
+            },
+            {
+              "explanation": "Ek player, ek ground: chaaron numbers 117 / 3 hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`margins=True` aur mean ke saath total cell mein kya aata hai?",
+        "back": "Us row ya column ki saari asli rows ka mean, dikhne wale cells ka mean nahi."
+      }
+    }
+  }
+}

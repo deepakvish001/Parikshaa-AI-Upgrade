@@ -1,0 +1,734 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "tempering-loads-hourly-fines",
+  "version": 1,
+  "title": "Furnace loads and waiting fines",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "sorting"
+    ],
+    "patterns": [
+      "divide-and-conquer-dp",
+      "exchange-argument",
+      "prefix-sums"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a blacksmith who tempers tools in several furnaces, with our own tests; grouping by sorted order with a divide and conquer speed up is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `k`. The second line has `n` integers `fine[1], ..., fine[n]`.",
+  "output_format": "Print one integer: the smallest total fine.",
+  "constraints": "- `1 ≤ n ≤ 20000`\n- `1 ≤ k ≤ min(n, 30)`\n- `1 ≤ fine[i] ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 30,
+      "note": "at most n"
+    },
+    {
+      "name": "fine",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one tool and one furnace, so the total is a positive number."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-given-order.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the tools into blocks in the order they came, without sorting them by fine first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-best-cut-one-at-a-time.py"
+      },
+      "expect": "WA",
+      "why": "Starts with one block and keeps adding the single cut that saves the most, which is not the best set of cuts."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cheapest-furnace-greedy.py"
+      },
+      "expect": "WA",
+      "why": "Takes the tools from the largest fine down and puts each where the total grows least right now."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-cut-every-time.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every earlier cut for every position, which is about 6 billion steps at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 2\n5 1 1 1\n",
+          "expected": "14\n",
+          "explanation": "The tool with fine 5 goes alone and costs 1 · 5 = 5. The other three cost 3 · 3 = 9."
+        },
+        {
+          "input": "3 3\n4 7 2\n",
+          "expected": "13\n",
+          "explanation": "Each tool gets its own furnace, so the total is 4 + 7 + 2 = 13."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n7\n",
+          "note": "one tool"
+        },
+        {
+          "input": "2 1\n3 5\n",
+          "note": "two tools, one furnace"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1000000 1\n",
+          "note": "two tools, two furnaces"
+        },
+        {
+          "input": "6 6\n9 9 9 1 1 1\n",
+          "note": "as many furnaces as tools"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2\n1 1 100 1 1\n",
+          "note": "the large fine comes in the middle, so given order is bad"
+        },
+        {
+          "input": "7 3\n4 4 4 4 4 4 4\n",
+          "note": "all fines equal and sizes cannot be even"
+        },
+        {
+          "input": "9 3\n1 1 1 1 1 1 1 1 1\n",
+          "note": "the best single cut is not part of the best two cuts"
+        },
+        {
+          "input": "6 2\n10 9 8 2 2 2\n",
+          "note": "greedy by growth goes wrong"
+        },
+        {
+          "input": "8 1\n3 1 4 1 5 9 2 6\n",
+          "note": "one furnace only"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "20 1\n1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000\n",
+          "note": "the total is as large as it can be for 20 tools"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          2,
+          5,
+          "random"
+        ],
+        [
+          2,
+          5,
+          2,
+          20,
+          "random"
+        ],
+        [
+          3,
+          6,
+          2,
+          100,
+          "random"
+        ],
+        [
+          4,
+          6,
+          3,
+          10,
+          "random"
+        ],
+        [
+          5,
+          7,
+          2,
+          50,
+          "random"
+        ],
+        [
+          6,
+          7,
+          3,
+          1000,
+          "random"
+        ],
+        [
+          7,
+          8,
+          3,
+          30,
+          "random"
+        ],
+        [
+          8,
+          8,
+          4,
+          9,
+          "random"
+        ],
+        [
+          9,
+          7,
+          3,
+          7,
+          "equal"
+        ],
+        [
+          10,
+          8,
+          3,
+          100,
+          "two"
+        ],
+        [
+          11,
+          8,
+          2,
+          1000,
+          "two"
+        ],
+        [
+          12,
+          7,
+          3,
+          500,
+          "powers"
+        ],
+        [
+          13,
+          8,
+          3,
+          64,
+          "powers"
+        ],
+        [
+          14,
+          8,
+          3,
+          1000,
+          "huge"
+        ],
+        [
+          15,
+          7,
+          2,
+          50,
+          "huge"
+        ],
+        [
+          16,
+          8,
+          4,
+          100,
+          "up"
+        ],
+        [
+          17,
+          8,
+          3,
+          100,
+          "down"
+        ],
+        [
+          18,
+          8,
+          2,
+          1000000,
+          "random"
+        ],
+        [
+          19,
+          5,
+          5,
+          100,
+          "random"
+        ],
+        [
+          20,
+          8,
+          1,
+          100,
+          "random"
+        ],
+        [
+          21,
+          8,
+          3,
+          3,
+          "random"
+        ],
+        [
+          22,
+          8,
+          4,
+          1000,
+          "random"
+        ],
+        [
+          23,
+          8,
+          3,
+          50,
+          "powers"
+        ],
+        [
+          24,
+          8,
+          4,
+          12,
+          "random"
+        ],
+        [
+          25,
+          7,
+          3,
+          1000000,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          30,
+          1000000,
+          "random"
+        ],
+        [
+          32,
+          20000,
+          7,
+          1000000,
+          "random"
+        ],
+        [
+          33,
+          20000,
+          30,
+          1000,
+          "random"
+        ],
+        [
+          34,
+          19999,
+          2,
+          1000000,
+          "powers"
+        ],
+        [
+          35,
+          15000,
+          15,
+          1000000,
+          "huge"
+        ],
+        [
+          36,
+          20000,
+          30,
+          10,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          20000,
+          30,
+          1000000,
+          "equal"
+        ],
+        [
+          42,
+          20000,
+          1,
+          1000000,
+          "equal"
+        ],
+        [
+          43,
+          20000,
+          30,
+          1000000,
+          "two"
+        ],
+        [
+          44,
+          20000,
+          30,
+          1000000,
+          "up"
+        ],
+        [
+          45,
+          20000,
+          30,
+          1000000,
+          "down"
+        ],
+        [
+          46,
+          20000,
+          3,
+          1000000,
+          "powers"
+        ],
+        [
+          47,
+          20000,
+          30,
+          1000000,
+          "huge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Think about two loads of different sizes. In which of them would you rather have the tool with the larger fine?",
+    "After sorting by fine, every load is one unbroken block. Now it is a question of cutting a sorted list into at most `k` blocks.",
+    "Let `dp[j]` be the best cost for the first `j` sorted tools with one more furnace each round. The best last cut never moves left when `j` grows."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k^n)",
+      "space": "O(n)",
+      "summary": "Try every way to put the tools into at most k furnaces and take the cheapest."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k · n log n)",
+      "space": "O(n)",
+      "summary": "Sort the fines, so each load is a block. Fill the block DP one furnace at a time; the best cut moves only forward, so solve the middle position first and split the search range."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "tempering-loads-hourly-fines-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The sorted fines are 1 1 1 5. The table for two furnaces is filled from the middle outwards and ends at 14.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "mid",
+          "cut",
+          "value",
+          "used",
+          "order"
+        ],
+        "steps": {
+          "cut": {
+            "caption": "For the first {mid} tools the last load starts after position {cut}, total {value}.",
+            "focus": {
+              "layer": "now",
+              "at": "mid"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the three small fines share a furnace and the large one is alone."
+        },
+        "view": [
+          {
+            "id": "order",
+            "layer": "array",
+            "label": "fines, sorted",
+            "value": "order"
+          },
+          {
+            "id": "now",
+            "layer": "array",
+            "label": "best cost for the first j tools with 2 furnaces",
+            "value": "now"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "used",
+              "mid",
+              "cut"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Items go into at most k groups, and a group costs (size × sum). Why are the groups blocks, and how is the DP made fast?",
+    "back": "Sort by value: the larger values belong in the smaller groups, so each group is a block. The best last cut only moves forward, so divide and conquer fills one layer in O(n log n)."
+  },
+  "related": [
+    "cricket-circle-merge-gap-cost",
+    "wedding-table-exact-ribbons",
+    "boat-nets-current-spoil-least",
+    "travel-kth-longest-tour"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bhatti ke load aur intezaar ka jurmana",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `k` hain. Doosri line me `n` integers `fine[1], ..., fine[n]` hain.",
+      "output_format": "Ek integer print karo: sabse kam total jurmana.",
+      "constraints": "- `1 ≤ n ≤ 20000`\n- `1 ≤ k ≤ min(n, 30)`\n- `1 ≤ fine[i] ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek auzaar aur ek bhatti hamesha hai, to total ek positive number hai."
+      },
+      "hints": [
+        "Alag size ke do load socho. Bade jurmane wala auzaar tum kis load me rakhna chahoge?",
+        "Jurmane se sort karne ke baad har load ek lagataar block hota hai. Ab sawal hai sorted list ko zyada se zyada `k` blocks me kaatna.",
+        "`dp[j]` pehle `j` sorted auzaaron ka best kharch rakho, har round me ek bhatti zyada. `j` badhne par best aakhri cut kabhi peechhe nahi jaata."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Auzaaron ko zyada se zyada k bhattiyon me rakhne ka har tareeka try karo aur sabse sasta lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jurmane sort karo, to har load ek block ban jaata hai. Block DP ko ek-ek bhatti karke bharo; best cut sirf aage badhta hai, to pehle beech ki position nikaalo aur search range baanto."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Jurmana 5 wala auzaar akela jaata hai, kharch 1 · 5 = 5. Baaki teen ka kharch 3 · 3 = 9."
+            },
+            {
+              "explanation": "Har auzaar ko apni bhatti milti hai, to total 4 + 7 + 2 = 13 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "tempering-loads-hourly-fines-run",
+          "alt": "Pehla sample. Sorted jurmane 1 1 1 5 hain. Do bhattiyon ki table beech se bahar ki taraf bharti hai aur 14 par khatam hoti hai.",
+          "data": {
+            "steps": {
+              "cut": {
+                "caption": "Pehle {mid} auzaaron ke liye aakhri load position {cut} ke baad shuru hota hai, total {value}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: teen chhote jurmane ek bhatti me hain aur bada akela."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Items zyada se zyada k groups me jaate hain, group ka kharch (size × sum) hai. Groups block kyon hain aur DP tez kaise hoti hai?",
+        "back": "Value se sort karo: badi values chhote groups me honi chahiye, to har group ek block hai. Best aakhri cut sirf aage badhta hai, to divide and conquer ek layer O(n log n) me bharta hai."
+      }
+    }
+  }
+}

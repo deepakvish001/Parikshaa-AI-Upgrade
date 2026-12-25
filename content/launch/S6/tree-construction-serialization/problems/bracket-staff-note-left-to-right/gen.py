@@ -4,6 +4,8 @@ import sys
 A = [int(x) if x.lstrip("-").isdigit() else x for x in sys.stdin.readline().split()]
 rng = random.Random(A[0])
 
+# Args: seed n kind. kind: random, full, left, right, zig (a deep line that turns at every step), comb (a
+# right spine, each with one left member), same (a random tree where everyone has badge 10000).
 n, kind = A[1], A[2]
 L = [0] * (n + 1)
 R = [0] * (n + 1)
@@ -13,6 +15,10 @@ for v in range(2, n + 1):
         p, s = v - 1, 0
     elif kind == "right":
         p, s = v - 1, 1
+    elif kind == "zig":
+        p, s = v - 1, v % 2
+    elif kind == "comb":
+        p, s = (v - 1, 0) if v % 2 == 0 else (max(1, v - 2), 1)
     elif kind == "full":
         p, s = v // 2, v % 2
     else:
@@ -28,7 +34,7 @@ while st:
     if isinstance(v, str):
         out.append(v)
         continue
-    out.append(str(rng.randint(0, 9999)))
+    out.append("10000" if kind == "same" else str(rng.randint(0, 9999)))
     if R[v]:
         st += [")", R[v], "("]
         if L[v]:

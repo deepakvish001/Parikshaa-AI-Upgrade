@@ -11,7 +11,7 @@ import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wi
 /**
  * Stage tests over the HTTP API, as `parikshaa_app`, so row-level security is live: a reserved problem is met in its
  * attempt alone; the clock is the server's (the test's here); a retake has other problems; the result with what to go
- * over again; the switch.
+ * over again; a practice contest listed apart, with its one set given again; the switch.
  */
 const MIN = 60_000;
 const S = "/practice/nit-practice";
@@ -128,7 +128,7 @@ beforeAll(async () => {
     modules: [{ title: "Doing it again: loops", items: [...items(loops, ["loop-1", "loop-2", "loop-3", "loop-4"]), ...items(arrays, ["array-1", "array-2"])] }],
   });
   draft = {
-    id: "checkpoint-s1", trackId: track.id, afterModule: "s1-loops", stage: "S1", position: 5, title: "S1 test", textLanguage: "en", titles: { "hi-Latn": "S1 ka test" },
+    id: "checkpoint-s1", kind: "test", trackId: track.id, afterModule: "s1-loops", stage: "S1", position: 5, title: "S1 test", textLanguage: "en", titles: { "hi-Latn": "S1 ka test" },
     minutes: 60, passPercent: 80, sets: [[problem["reserved-a1"]!, problem["reserved-a2"]!], [problem["reserved-b1"]!, problem["reserved-b2"]!]],
   };
   await store.saveTests(org, [draft]);
@@ -189,9 +189,10 @@ describe("an attempt", () => {
     const list = await ok<StageTestList>("GET", T, null);
     expect(list).toEqual({
       running: null,
+      contests: [],
       stages: [{
         stage: "S1", title: "Foundations 1: variables, input, decisions and loops", track: "dsa-cp",
-        stageTests: [{ id: "checkpoint-s1", title: "S1 test", textLanguage: "en", afterModule: expect.any(String), minutes: 60, problems: 2, passPercent: 80, need: 2, sets: 2, attempts: 0, passed: false, best: null, last: null }],
+        stageTests: [{ id: "checkpoint-s1", kind: "test", title: "S1 test", textLanguage: "en", afterModule: expect.any(String), minutes: 60, problems: 2, passPercent: 80, need: 2, sets: 2, attempts: 0, passed: false, best: null, last: null }],
       }],
     });
     expect((await ok<StageTestList>("GET", `${T}?textLang=hi-Latn`, token["Asha"]!)).stages[0]).toMatchObject({ title: expect.stringMatching(/^Neev 1/), stageTests: [{ title: "S1 ka test", textLanguage: "hi-Latn" }] });
@@ -405,6 +406,44 @@ describe("an answer the judge turned away", () => {
     expect((await call("POST", `${T}/attempts/${id}/problems/reserved-b1/submit`, token["Gopal"]!, { answer: "x", language: "java" })).statusCode).toBeLessThan(500);
     expect((await attemptOf("Gopal", id)).problems[0]).toMatchObject({ tries: 0, checking: false });
     await ok("POST", `${T}/attempts/${id}/finish`, token["Gopal"]!);
+  });
+});
+
+describe("a practice contest", () => {
+  const contest = (): StageTestDraft => ({ ...draft, id: "contest-s1-1", kind: "contest", position: 6, title: "Practice contest S1, round 1", titles: {}, minutes: 90, passPercent: 50, sets: [[problem["reserved-a1"]!, problem["reserved-a2"]!]] });
+
+  it("is in a list of its own, never among its stage's tests, and says that it is one while it runs", async () => {
+    await store.saveTests(org, [contest()]);
+    const list = await ok<StageTestList>("GET", T, token["Hema"]!);
+    expect(list.stages.map((s) => s.stageTests.map((r) => [r.id, r.kind]))).toEqual([[["checkpoint-s1", "test"]]]);
+    expect(list.contests).toMatchObject([{ stage: "S1", title: "Foundations 1: variables, input, decisions and loops", track: "dsa-cp", stageTests: [{ id: "contest-s1-1", kind: "contest", minutes: 90, problems: 2, sets: 1, attempts: 0, best: null }] }]);
+    const { id, ...view } = await ok<StageTestAttemptView>("POST", `${T}/contest-s1-1/start`, token["Hema"]!);
+    expect(view).toMatchObject({ kind: "contest", set: 1, sets: 1, stage: "S1", minutes: 90 });
+    expect((await ok<StageTestList>("GET", T, token["Hema"]!)).running).toMatchObject({ attemptId: id, kind: "contest" });
+    // One clock at a time, whichever kind it is.
+    expect(await ok("POST", `${T}/checkpoint-s1/start`, token["Hema"]!)).toMatchObject({ id, kind: "contest" });
+  });
+
+  it("names the chapters to go over for what was not solved, though its mark was reached, and gives the same problems again", async () => {
+    const before = await ok<StageTestList>("GET", T, token["Hema"]!);
+    const [mine] = await store.attempts(org, learnerId["Hema"]!, new Date(now));
+    await submit("Hema", mine!.id, "reserved-a1");
+    const over = await ok<StageTestAttemptView>("POST", `${T}/attempts/${mine!.id}/finish`, token["Hema"]!);
+    expect(over.result).toMatchObject({ solved: 1, total: 2, passed: true, repair: [{ lesson: { slug: "for-loop" } }, { lesson: { slug: "arrays-intro" } }] });
+    // A new try starts after the one before it ended: the last of two in the same millisecond would be either.
+    now += 1000;
+    const again = await ok<StageTestAttemptView>("POST", `${T}/contest-s1-1/start`, token["Hema"]!);
+    expect(again).toMatchObject({ set: 1, sets: 1 });
+    expect(again.problems.map((p) => [p.slug, p.status])).toEqual(over.problems.map((p) => [p.slug, null]));
+    // All solved: nothing to go over.
+    for (const slug of ["reserved-a1", "reserved-a2"]) await submit("Hema", again.id, slug);
+    expect((await ok<StageTestAttemptView>("POST", `${T}/attempts/${again.id}/finish`, token["Hema"]!)).result).toMatchObject({ solved: 2, repair: [] });
+    const list = await ok<StageTestList>("GET", T, token["Hema"]!);
+    expect(list.contests[0]!.stageTests[0]).toMatchObject({ attempts: 2, best: { attemptId: again.id, solved: 2 }, last: { attemptId: again.id } });
+    // The stage's own test stands as it stood: a contest is no try at it.
+    expect(list.stages[0]!.stageTests[0]).toEqual(before.stages[0]!.stageTests[0]);
+    expect((await store.saveTests(org, [], { retire: ["contest-s1-1"] })).retired).toEqual(["contest-s1-1"]);
+    expect((await ok<StageTestList>("GET", T, token["Hema"]!)).contests).toEqual([]);
   });
 });
 

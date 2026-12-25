@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-immediate-log-three-accounts",
+  "version": 1,
+  "title": "Three accounts after an immediate-mode crash",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-dbms",
+  "topic": "recovery-and-logs",
+  "tags": {
+    "topics": [
+      "recovery-and-logs"
+    ],
+    "patterns": [
+      "log-trace",
+      "undo-redo"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A database uses **immediate modification** with strict two-phase locking. A log record `<T, item, old, new>` is on stable storage before the item is changed, and any changed item may reach disk at any time. Recovery first undoes all updates of uncommitted transactions, going backwards, then redoes all updates of committed transactions, going forwards. The initial values are A = 100, B = 200, C = 300.\n\n```\n<T1 start>\n<T1, A, 100, 150>\n<T2 start>\n<T2, B, 200, 260>\n<T1 commit>\n<T3 start>\n<T3, A, 150, 175>\n<T2, C, 300, 330>\n<T2 commit>\n<T3, B, 260, 290>\n-- crash --\n```\n\nWhat are A, B, C after recovery?",
+  "options": [
+    "A=175, B=290, C=330",
+    "A=100, B=200, C=330",
+    "A=150, B=200, C=300",
+    "A=150, B=260, C=330"
+  ],
+  "correct": 3,
+  "explanation": "T1 and T2 have commit records; T3 does not.\n\n**Undo T3, backwards**: B returns to 260 (its old value in T3's record), then A returns to 150.\n\n**Redo T1 and T2, forwards**: A = 150, B = 260, C = 330.\n\nSo the result is A=150, B=260, C=330. Undo restores the value just before T3 wrote, which includes the work of committed transactions. \"A=175, B=290, C=330\" keeps T3's writes. \"A=100, B=200, C=330\" rolls back past T1 and T2 on A and B. \"A=150, B=200, C=300\" loses T2, although its commit record is on stable storage.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "redid the uncommitted T3 as well"
+    },
+    {
+      "option": 1,
+      "mistake": "restored A and B to their first values instead of T3's old values"
+    },
+    {
+      "option": 2,
+      "mistake": "treated T2 as uncommitted because T3 wrote B after it"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json\nlog = [(\"T1\", \"A\", 100, 150), (\"T2\", \"B\", 200, 260), (\"T3\", \"A\", 150, 175), (\"T2\", \"C\", 300, 330), (\"T3\", \"B\", 260, 290)]\ndone = {\"T1\", \"T2\"}\nresults = set()\nfor mask in range(1 << len(log)):\n    db = {\"A\": 100, \"B\": 200, \"C\": 300}\n    for i, (t, x, old, new) in enumerate(log):\n        if mask >> i & 1:\n            db[x] = new\n    for t, x, old, new in reversed(log):\n        if t not in done:\n            db[x] = old\n    for t, x, old, new in log:\n        if t in done:\n            db[x] = new\n    results.add(\", \".join(f\"{k}={v}\" for k, v in db.items()))\nassert len(results) == 1\nprint(json.dumps({\"answer\": results.pop()}))\n",
+  "revision_card": {
+    "front": "In undo, which value is restored?",
+    "back": "The old value in the log record, which may hold earlier committed work."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Immediate mode crash ke baad teen accounts",
+      "stem": "Ek database strict two-phase locking ke saath **immediate modification** use karta hai. Item badalne se pehle log record `<T, item, old, new>` stable storage par hota hai, aur koi bhi badla item kabhi bhi disk par ja sakta hai. Recovery pehle uncommitted transactions ke saare updates peeche ki taraf undo karti hai, phir committed transactions ke saare updates aage ki taraf redo karti hai. Shuruaati values A = 100, B = 200, C = 300 hain.\n\n```\n<T1 start>\n<T1, A, 100, 150>\n<T2 start>\n<T2, B, 200, 260>\n<T1 commit>\n<T3 start>\n<T3, A, 150, 175>\n<T2, C, 300, 330>\n<T2 commit>\n<T3, B, 260, 290>\n-- crash --\n```\n\nRecovery ke baad A, B, C kya honge?",
+      "options": [
+        "A=175, B=290, C=330",
+        "A=100, B=200, C=330",
+        "A=150, B=200, C=300",
+        "A=150, B=260, C=330"
+      ],
+      "explanation": "T1 aur T2 ke commit records hain; T3 ka nahi.\n\n**T3 undo, peeche ki taraf**: B wapas 260 (T3 ke record ki old value), phir A wapas 150.\n\n**T1 aur T2 redo, aage ki taraf**: A = 150, B = 260, C = 330.\n\nTo result A=150, B=260, C=330 hai. Undo wahi value lautata hai jo T3 ke likhne se theek pehle thi, jisme committed transactions ka kaam shamil hai. \"A=175, B=290, C=330\" T3 ke writes rakh leta hai. \"A=100, B=200, C=330\" A aur B par T1 aur T2 se bhi peeche chala jata hai. \"A=150, B=200, C=300\" T2 ko kho deta hai, jabki uska commit record stable storage par hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "uncommitted T3 ko bhi redo kar diya"
+        },
+        {
+          "option": 1,
+          "mistake": "A aur B ko T3 ki old value ke bajaye pehli value par le gaye"
+        },
+        {
+          "option": 2,
+          "mistake": "T3 ne baad me B likha, isliye T2 ko uncommitted maan liya"
+        }
+      ],
+      "revision_card": {
+        "front": "Undo me kaunsi value lautti hai?",
+        "back": "Log record ki old value, jisme pehle ka committed kaam ho sakta hai."
+      }
+    }
+  }
+}

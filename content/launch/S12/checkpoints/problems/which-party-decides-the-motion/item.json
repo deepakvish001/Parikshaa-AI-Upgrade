@@ -1,0 +1,708 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "which-party-decides-the-motion",
+  "version": 1,
+  "title": "Which party decides the motion",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "probability",
+      "counting-dp"
+    ],
+    "patterns": [
+      "knapsack-probability",
+      "remove-one-item-from-dp",
+      "modular-inverse"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of parties voting on a motion in parliament, with our own numbers and tests; taking one item back out of a knapsack of probabilities is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `T`. Each of the next `n` lines has two integers `w[i]` and `c[i]`.",
+  "output_format": "Print `n` integers on one line: the value for party `1`, then party `2`, and so on.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ w[i]`, and the sum of all `w[i]` is at most `4000`\n- `1 ≤ T ≤ w[1] + ... + w[n]`\n- `0 ≤ c[i] ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 4000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 4000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always one value for each party, even when it is 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-seat-too-many.cpp"
+      },
+      "expect": "WA",
+      "why": "Also counts the case where the others are so far short that even this party's yes does not pass the motion."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-keeps-own-vote.cpp"
+      },
+      "expect": "WA",
+      "why": "Reads the window from the full table without removing the party's own vote."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-the-sure-party.py"
+      },
+      "expect": "WA",
+      "why": "Treats a party that always says yes like the others, and dividing by a chance of zero loses its value."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rebuild-for-every-party.py"
+      },
+      "expect": "TLE",
+      "why": "Builds the knapsack again from nothing for each party, about two billion updates."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 3\n2 50\n1 50\n1 50\n1 0\n",
+          "expected": "249561089 748683265 748683265 748683265\n",
+          "explanation": "A yes total of 3 is needed. Party 1 decides when the two one-seat parties on a coin bring at least 1 seat: 3/4. Party 2 decides when party 1 says yes and party 3 says no: 1/4. Party 3 is the same. Party 4 never says yes, but its value is still asked: it matters when the others bring exactly 2 seats, which is party 1 alone or parties 2 and 3 alone, 1/4 in all."
+        },
+        {
+          "input": "2 5\n3 100\n2 40\n",
+          "expected": "199648871 1\n",
+          "explanation": "Party 1 always says yes. It decides when party 2 also says yes, with probability 2/5. Party 2 decides always, because party 1 brings 3 seats and 5 are needed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1 50\n",
+          "note": "one party, half"
+        },
+        {
+          "input": "1 1\n1 0\n",
+          "note": "one party that never says yes"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4000\n4000 100\n",
+          "note": "one giant party"
+        },
+        {
+          "input": "3 6\n1 50\n2 50\n3 50\n",
+          "note": "all seats are needed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\n2 100\n2 100\n2 100\n",
+          "note": "every party is sure"
+        },
+        {
+          "input": "3 2\n2 100\n1 100\n3 50\n",
+          "note": "sure seats alone already pass"
+        },
+        {
+          "input": "3 2\n1 0\n1 0\n1 0\n",
+          "note": "no party ever says yes"
+        },
+        {
+          "input": "3 1\n5 30\n1 70\n1 20\n",
+          "note": "a party with more seats than the threshold"
+        },
+        {
+          "input": "4 7\n3 100\n3 100\n2 25\n1 75\n",
+          "note": "sure and unsure mixed"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\n2 50\n2 50\n1 50\n",
+          "note": "a party too small to ever decide"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          3,
+          "random"
+        ],
+        [
+          2,
+          2,
+          4,
+          "random"
+        ],
+        [
+          3,
+          3,
+          6,
+          "coin"
+        ],
+        [
+          4,
+          3,
+          8,
+          "random"
+        ],
+        [
+          5,
+          4,
+          8,
+          "sure"
+        ],
+        [
+          6,
+          4,
+          10,
+          "random"
+        ],
+        [
+          7,
+          5,
+          9,
+          "allsure"
+        ],
+        [
+          8,
+          5,
+          12,
+          "sure"
+        ],
+        [
+          9,
+          5,
+          12,
+          "never"
+        ],
+        [
+          10,
+          6,
+          12,
+          "coin"
+        ],
+        [
+          11,
+          6,
+          18,
+          "equal"
+        ],
+        [
+          12,
+          7,
+          15,
+          "giant"
+        ],
+        [
+          13,
+          7,
+          20,
+          "random"
+        ],
+        [
+          14,
+          8,
+          20,
+          "sure"
+        ],
+        [
+          15,
+          8,
+          25,
+          "extreme"
+        ],
+        [
+          16,
+          9,
+          30,
+          "extreme"
+        ],
+        [
+          17,
+          9,
+          18,
+          "coin"
+        ],
+        [
+          18,
+          10,
+          40,
+          "random"
+        ],
+        [
+          19,
+          10,
+          30,
+          "sure"
+        ],
+        [
+          20,
+          4,
+          20,
+          "giant"
+        ],
+        [
+          21,
+          8,
+          16,
+          "equal"
+        ],
+        [
+          22,
+          6,
+          24,
+          "extreme"
+        ],
+        [
+          23,
+          10,
+          50,
+          "random"
+        ],
+        [
+          24,
+          3,
+          12,
+          "sure"
+        ],
+        [
+          25,
+          5,
+          6,
+          "extreme"
+        ],
+        [
+          26,
+          9,
+          24,
+          "random"
+        ],
+        [
+          27,
+          10,
+          35,
+          "coin"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1000,
+          4000,
+          "random"
+        ],
+        [
+          42,
+          1000,
+          4000,
+          "coin"
+        ],
+        [
+          43,
+          1000,
+          4000,
+          "sure"
+        ],
+        [
+          44,
+          500,
+          4000,
+          "extreme"
+        ],
+        [
+          45,
+          200,
+          3999,
+          "random"
+        ],
+        [
+          46,
+          999,
+          4000,
+          "giant"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          1000,
+          4000,
+          "random"
+        ],
+        [
+          52,
+          1000,
+          4000,
+          "coin"
+        ],
+        [
+          53,
+          1000,
+          4000,
+          "sure"
+        ],
+        [
+          54,
+          1000,
+          4000,
+          "extreme"
+        ],
+        [
+          55,
+          1000,
+          4000,
+          "allsure"
+        ],
+        [
+          56,
+          1000,
+          4000,
+          "equal"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one party, ignore its own vote. Which totals of the other parties make its vote matter?",
+    "The others must bring between T − w and T − 1 seats. A knapsack over seats gives these chances, but not from scratch for every party.",
+    "Build the table once and take one party out by reversing its update, which divides by the chance of no. A party that always says yes cannot be divided out, so keep such parties out of the table and add their seats by hand."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · 2^n)",
+      "space": "O(n)",
+      "summary": "For every party, try every yes or no pattern of the others and add the chance of the patterns where it decides."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · S), S is the total number of seats",
+      "space": "O(S)",
+      "summary": "Make one seat-distribution table of the parties that can say no, then remove each party from it in O(S)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "which-party-decides-the-motion-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The table of seat totals is built once and each party is taken out of it in turn.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "y",
+          "gap",
+          "rest",
+          "table",
+          "out"
+        ],
+        "steps": {
+          "party": {
+            "caption": "Party with {x} seats and {y}% yes: without it the others need {max(gap - x, 0)} to {gap - 1} seats.",
+            "focus": {
+              "layer": "vars",
+              "at": "'x'"
+            }
+          }
+        },
+        "end": {
+          "caption": "The values printed are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "table",
+            "layer": "array",
+            "label": "chance of each seat total",
+            "value": "table"
+          },
+          {
+            "id": "rest",
+            "layer": "array",
+            "label": "the same without this party",
+            "value": "rest"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "y",
+              "gap"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n independent weighted yes/no votes, threshold T. For every voter, the chance that its vote decides?",
+    "back": "Knapsack over seats once; to drop voter i, reverse its update low to high (divide by the chance of no). Certain yes voters cannot be divided: keep them out and shift T. Answer is a window [T−w, T−1]."
+  },
+  "related": [
+    "handshakes-big",
+    "retiring-room-nearest-wanted-number-queue",
+    "chessboard-squares-big",
+    "forest-guard-stretches-pieces-and-share"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Motion kis party ke haath me",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `T` hain. Agli `n` lines me har ek me do integers `w[i]` aur `c[i]` hain.",
+      "output_format": "Ek line me `n` integers print karo: party `1` ki value, phir party `2` ki, aur aage.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ w[i]`, aur saare `w[i]` ka sum zyada se zyada `4000`\n- `1 ≤ T ≤ w[1] + ... + w[n]`\n- `0 ≤ c[i] ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Har party ki ek value hamesha hoti hai, chahe wo 0 ho."
+      },
+      "hints": [
+        "Ek party ke liye uska apna vote bhool jao. Baaki parties ka kaunsa total uske vote ko important banata hai?",
+        "Baaki ko T − w se T − 1 ke beech seats laani hain. Seats par knapsack ye chances deta hai, par har party ke liye shuru se nahi.",
+        "Table ek baar banao aur ek party ko uska update ulta karke nikaalo, jisme no ke chance se divide hota hai. Jo party hamesha yes bolti hai wo divide se nahi nikalti, to aisi parties ko table se bahar rakho aur unki seats haath se jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har party ke liye baaki ke har yes-no pattern try karo aur jin me wo decide karti hai unka chance jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jo parties no bol sakti hain unki ek seat-distribution table banao, phir har party ko O(S) me usme se nikaalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Yes total 3 chahiye. Party 1 tab decide karti hai jab do ek-seat wali parties kam se kam 1 seat laayein: 3/4. Party 2 tab jab party 1 yes aur party 3 no bole: 1/4. Party 3 bhi waisi hi hai. Party 4 kabhi yes nahi bolti, par uski value phir bhi poochhi gayi hai: wo tab matter karti hai jab baaki theek 2 seats laayein, jo akeli party 1 ya sirf parties 2 aur 3 hain, kul 1/4."
+            },
+            {
+              "explanation": "Party 1 hamesha yes bolti hai. Wo tab decide karti hai jab party 2 bhi yes bole, probability 2/5. Party 2 hamesha decide karti hai, kyunki party 1 3 seats laati hai aur 5 chahiye."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "which-party-decides-the-motion-run",
+          "alt": "Pehla sample. Seat totals ki table ek baar banti hai aur har party baari baari usme se nikaali jaati hai.",
+          "data": {
+            "steps": {
+              "party": {
+                "caption": "{x} seats aur {y}% yes wali party: uske bina baaki ko {max(gap - x, 0)} se {gap - 1} seats chahiye."
+              }
+            },
+            "end": {
+              "caption": "Print hui values: {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n independent weighted yes/no votes, threshold T. Har voter ke liye uske vote ke decide karne ka chance?",
+        "back": "Seats par knapsack ek baar; voter i ko hatane ke liye uska update low se high ulta karo (no ke chance se divide). Pakke yes wale divide nahi hote: unhe bahar rakho aur T shift karo. Jawab window [T−w, T−1] hai."
+      }
+    }
+  }
+}

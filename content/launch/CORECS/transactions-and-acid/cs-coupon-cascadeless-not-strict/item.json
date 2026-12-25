@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-coupon-cascadeless-not-strict",
+  "version": 1,
+  "title": "Cascadeless yet not strict",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-dbms",
+  "topic": "transactions-and-acid",
+  "tags": {
+    "topics": [
+      "transactions-and-acid"
+    ],
+    "patterns": [
+      "recoverability",
+      "strict-schedules"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A coupon service logs four schedules. Here r1(A) means T1 reads A, w1(A) means T1 writes A, c1 means T1 commits and a1 means T1 aborts. Which one is **cascadeless but not strict**?",
+  "options": [
+    "w1(X) r2(X) c1 c2",
+    "w1(X) c1 w2(X) c2",
+    "w1(X) r2(X) c2 c1",
+    "w1(X) w2(X) c1 c2"
+  ],
+  "correct": 3,
+  "explanation": "**Cascadeless**: no transaction reads a value written by an uncommitted one. **Strict**: no transaction reads *or overwrites* such a value.\n\nIn `w1(X) w2(X) c1 c2` nobody reads X, so it is cascadeless. But T2 overwrites X while T1 is uncommitted, so it is not strict. This matters for undo: if T1 aborted and restored X's old value, T2's write would be wiped out.\n\nWhy not the others: `w1(X) r2(X) c1 c2` has a dirty read; it is recoverable but not cascadeless. `w1(X) c1 w2(X) c2` overwrites only after c1, so it is strict. `w1(X) r2(X) c2 c1` lets the reader commit first, so it is not even recoverable.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "missed that T2 reads uncommitted data, so an abort of T1 cascades"
+    },
+    {
+      "option": 1,
+      "mistake": "thought any second writer breaks strictness, even after the first has committed"
+    },
+    {
+      "option": 2,
+      "mistake": "confused a schedule that is not even recoverable with one that is only not strict"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import re, json\nfrom itertools import permutations\ndef parse(s):\n    return [(o, int(t), x) for o, t, x in re.findall(r\"([rwca])(\\d)(?:\\((\\w)\\))?\", s)]\ndef classify(ops):\n    end = {t: (i, o) for i, (o, t, x) in enumerate(ops) if o in \"ca\"}\n    live = lambda t, i: t not in end or end[t][0] > i\n    rec = aca = strict = True\n    for i, (o, t, x) in enumerate(ops):\n        if o not in \"rw\": continue\n        prev = [(j, u) for j, (p, u, y) in enumerate(ops[:i]) if p == \"w\" and y == x and not (u in end and end[u][1] == \"a\" and end[u][0] < i)]\n        if not prev: continue\n        u = prev[-1][1]\n        if any(w != t and live(w, i) for _, w in prev): strict = False\n        if o == \"r\" and u != t:\n            if live(u, i): aca = False\n            if t in end and end[t][1] == \"c\" and not (u in end and end[u][1] == \"c\" and end[u][0] < end[t][0]): rec = False\n    if not rec: return \"Not recoverable\"\n    if not aca: return \"Recoverable but not cascadeless\"\n    if not strict: return \"Cascadeless but not strict\"\n    return \"Strict\"\nopts = ['w1(X) w2(X) c1 c2', 'w1(X) r2(X) c1 c2', 'w1(X) c1 w2(X) c2', 'w1(X) r2(X) c2 c1']\nhit = [o for o in opts if classify(parse(o)) == \"Cascadeless but not strict\"]\nassert len(hit) == 1\nprint(json.dumps({\"answer\": hit[0]}))\n",
+  "revision_card": {
+    "front": "Strict versus cascadeless?",
+    "back": "Strict also forbids overwriting uncommitted data, not only reading it."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Cascadeless par strict nahi",
+      "stem": "Coupon service chaar schedules log karti hai. Yahan r1(A) matlab T1 A ko read karta hai, w1(A) matlab T1 A ko write karta hai, c1 matlab T1 commit aur a1 matlab T1 abort. Kaun sa **cascadeless hai par strict nahi**?",
+      "options": [
+        "w1(X) r2(X) c1 c2",
+        "w1(X) c1 w2(X) c2",
+        "w1(X) r2(X) c2 c1",
+        "w1(X) w2(X) c1 c2"
+      ],
+      "explanation": "**Cascadeless**: koi transaction uncommitted transaction ki likhi value na padhe. **Strict**: aisi value na padhe *aur na overwrite kare*.\n\n`w1(X) w2(X) c1 c2` me X koi nahi padhta, to cascadeless hai. Par T1 ke uncommitted rehte T2 X overwrite karta hai, to strict nahi. Undo me yeh maayne rakhta hai: T1 abort hokar X ki purani value wapas rakhe to T2 ka write mit jayega.\n\nBaaki kyun nahi: `w1(X) r2(X) c1 c2` me dirty read hai; recoverable hai par cascadeless nahi. `w1(X) c1 w2(X) c2` c1 ke baad hi overwrite karta hai, to strict hai. `w1(X) r2(X) c2 c1` me reader pehle commit karta hai, to recoverable bhi nahi.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "yeh chhod diya ki T2 uncommitted data padhta hai, to T1 ka abort cascade karega"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki doosra writer hamesha strictness todta hai, pehle ke commit ke baad bhi"
+        },
+        {
+          "option": 2,
+          "mistake": "jo recoverable bhi nahi use sirf non-strict samjha"
+        }
+      ],
+      "revision_card": {
+        "front": "Strict aur cascadeless me fark?",
+        "back": "Strict uncommitted data ko padhna hi nahi, overwrite karna bhi mana karta hai."
+      }
+    }
+  }
+}

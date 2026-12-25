@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-candidate-keys-ring",
+  "version": 1,
+  "title": "Every key that opens the table",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-dbms",
+  "topic": "normalization",
+  "tags": {
+    "topics": [
+      "normalization"
+    ],
+    "patterns": [
+      "candidate-keys"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "R(A, B, C, D, E) has the dependencies AB → C, C → D, D → E and E → A. Which is the complete list of candidate keys of R?",
+  "options": [
+    "AB, BC, BD",
+    "AB, BC",
+    "AB, BC, BD, BE",
+    "AB, BC, BE"
+  ],
+  "correct": 2,
+  "explanation": "B appears on no right side, so nothing can produce it: B is in every candidate key. B⁺ = {B}, so B needs a partner.\n\n- AB⁺: AB → C, then D, then E. All five.\n- BC⁺: C → D → E → A. All five.\n- BD⁺: D → E → A, then AB → C. All five.\n- BE⁺: E → A, then AB → C → D. All five.\n\nNo single attribute works, so all four pairs are minimal. Any larger set with B contains one of these pairs, so it is only a superkey.\n\n\"AB, BC, BD\" leaves out BE, \"AB, BC\" leaves out two, and \"AB, BC, BE\" leaves out BD.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "missed that E gives A, so BE also reaches everything"
+    },
+    {
+      "option": 1,
+      "mistake": "stopped after swapping A for C and did not follow the chain back"
+    },
+    {
+      "option": 3,
+      "mistake": "missed that D gives E and then A, so BD is a key too"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json, itertools\ndef parse(s):\n    return [(frozenset(l.replace(\" \", \"\")), frozenset(r.replace(\" \", \"\"))) for l, r in (f.split(\"->\") for f in s.split(\";\"))]\ndef subsets(a, lo=1):\n    return [frozenset(c) for n in range(lo, len(a) + 1) for c in itertools.combinations(sorted(a), n)]\ndef clo(x, F):\n    c = set(x)\n    while True:\n        add = set().union(*[r for l, r in F if l <= c]) - c\n        if not add:\n            return frozenset(c)\n        c |= add\ndef keys(R, F):\n    sup = [s for s in subsets(R) if clo(s, F) >= set(R)]\n    return [s for s in sup if not any(t < s for t in sup)]\nks = keys(\"ABCDE\", parse(\"AB->C;C->D;D->E;E->A\"))\nprint(json.dumps({\"answer\": \", \".join(sorted(\"\".join(sorted(k)) for k in ks))}))\n",
+  "revision_card": {
+    "front": "Where do you start when finding keys?",
+    "back": "Attributes on no right side are in every candidate key."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Table kholne wali har key",
+      "stem": "R(A, B, C, D, E) par dependencies AB → C, C → D, D → E aur E → A hain. R ki candidate keys ki poori list kaunsi hai?",
+      "options": [
+        "AB, BC, BD",
+        "AB, BC",
+        "AB, BC, BD, BE",
+        "AB, BC, BE"
+      ],
+      "explanation": "B kisi right side par nahin aata, to use koi paida nahin kar sakta: B har candidate key me hoga. B⁺ = {B}, isliye B ko saathi chahiye.\n\n- AB⁺: AB → C, phir D, phir E. Paanchon mil gaye.\n- BC⁺: C → D → E → A. Paanchon.\n- BD⁺: D → E → A, phir AB → C. Paanchon.\n- BE⁺: E → A, phir AB → C → D. Paanchon.\n\nKoi akela attribute kaafi nahin, to chaaron pairs minimal hain. B wala koi bhi bada set in me se kisi pair ko rakhta hai, to woh sirf superkey hai.\n\n\"AB, BC, BD\" me BE chhoot gaya, \"AB, BC\" me do, aur \"AB, BC, BE\" me BD chhoot gaya.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "yeh chhoot gaya ki E se A milta hai, to BE bhi sab tak pahunchta hai"
+        },
+        {
+          "option": 1,
+          "mistake": "A ko C se badal kar ruk gaye, chain aage peeche nahin dekhi"
+        },
+        {
+          "option": 3,
+          "mistake": "yeh chhoot gaya ki D se E aur phir A milta hai, to BD bhi key hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Keys dhoondhna kahan se shuru karein?",
+        "back": "Jo attributes kisi right side par nahin, woh har candidate key me hote hain."
+      }
+    }
+  }
+}

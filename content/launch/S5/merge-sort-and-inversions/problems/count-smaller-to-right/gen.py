@@ -1,7 +1,8 @@
 # Args: seed n lo hi [mode]. Prints one test: n scores in lo..hi.
 # Modes: random (default), sorted (every answer 0), reversed (all different where the range allows:
 #        the answers are n-1, n-2, ..., 0), dup (only 3 different scores: equal scores must not count),
-#        valley (high scores, then low, then high again: big counts that cross the middle).
+#        valley (high scores, then low, then high again: big counts that cross the middle),
+#        lastmin (rising, but the last score is the lowest: every other student has exactly 1 lower one).
 import random
 import sys
 
@@ -17,6 +18,8 @@ elif mode == "reversed":
         a = sorted(rng.sample(range(lo, hi + 1), n), reverse=True)
     else:
         a = sorted((rng.randint(lo, hi) for _ in range(n)), reverse=True)
+elif mode == "lastmin":
+    a = sorted(rng.randint(lo + 1, hi) for _ in range(n - 1)) + [lo]
 elif mode == "dup":
     pool = [rng.randint(lo, hi) for _ in range(3)]
     a = [rng.choice(pool) for _ in range(n)]

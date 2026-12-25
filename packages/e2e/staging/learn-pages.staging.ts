@@ -32,6 +32,7 @@ const PAGES: readonly Listed[] = [
   page("achievements", "Achievements", { path: "achievements/leaderboard", feature: "leaderboard" }),
   page("aptitude", "Aptitude"),
   page("contests", "Contests"),
+  page("study-plans", "Study plans"),
   page("companies", "Companies"),
   page("experiences", "Interview experiences"),
   page("profile", "Profile"),

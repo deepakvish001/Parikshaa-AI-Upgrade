@@ -1,0 +1,789 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "generations-needed-for-k-motifs",
+  "version": 1,
+  "title": "How many generations for k motifs?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "trees",
+      "data-structures"
+    ],
+    "patterns": [
+      "dsu-on-tree",
+      "fenwick-descent",
+      "offline-queries",
+      "first-depth-per-colour"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of motifs passed down a line of weaving teachers, with our own numbers and tests; keeping the biggest child's data and searching a Fenwick tree are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Problem solving at 2000",
+      "position": 441
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. The second line has `motif[1], ..., motif[n]`. If `n > 1`, the third line has `teacher[2], ..., teacher[n]`. Each of the next `q` lines has `v k`.",
+  "output_format": "Print `q` lines, one number for each question.",
+  "constraints": "- `1 ≤ n, q ≤ 3·10^4`\n- `1 ≤ motif[i] ≤ n`\n- `1 ≤ teacher[i] < i`\n- `1 ≤ v, k ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "motif",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "teacher",
+      "type": "int",
+      "min": 1,
+      "max": 29999
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one question, so there is always at least one line.",
+    "no_answer": "-1 when the whole line of v knows fewer than k different motifs."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-first-seen-not-highest.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the depth at which a motif was met first in the walk, even when a higher weaver knows it too."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-depth-from-the-founder.cpp"
+      },
+      "expect": "WA",
+      "why": "Answers the depth counted from the founder, not from weaver v."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-marks-never-removed.cpp"
+      },
+      "expect": "WA",
+      "why": "Forgets the motifs of a finished chain in the list but leaves their marks in the Fenwick tree."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lowest-generation-when-short.py"
+      },
+      "expect": "WA",
+      "why": "When the line knows fewer than k motifs it answers the last new generation instead of -1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-generations-every-time.py"
+      },
+      "expect": "TLE",
+      "why": "Goes down the generations again for every question."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 2\n1 2 1 3\n1 1 2\n1 2\n1 3\n",
+          "expected": "1\n2\n",
+          "explanation": "Weaver 1 knows motif 1. Generation 1 adds motif 2, so 2 motifs need g = 1. Weaver 4 in generation 2 adds motif 3."
+        },
+        {
+          "input": "6 4\n1 2 1 3 3 2\n1 1 2 2 3\n1 1\n1 3\n2 2\n3 3\n",
+          "expected": "0\n2\n1\n-1\n",
+          "explanation": "One motif needs only the weaver alone. Weaver 1 gets the third motif in generation 2. Weaver 2 gets its second from a student. The line of weaver 3 knows only motifs 1 and 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1\n1 1\n",
+          "note": "one weaver, one motif"
+        },
+        {
+          "input": "2 2\n1 1\n1\n1 1\n1 2\n",
+          "note": "two weavers with the same motif"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n2 1\n1\n1 2\n2 1\n2 2\n",
+          "note": "two weavers with two motifs"
+        },
+        {
+          "input": "3 2\n1 2 3\n1 2\n1 3\n3 2\n",
+          "note": "ask for more than n can give"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 3\n1 3 4 5 2 2\n1 2 3 4 1\n1 3\n1 2\n1 4\n",
+          "note": "a later branch knows the motif higher up"
+        },
+        {
+          "input": "6 4\n2 2 2 2 3 3\n1 2 3 4 5\n1 2\n2 2\n5 2\n5 1\n",
+          "note": "motifs repeat along one chain"
+        },
+        {
+          "input": "7 4\n1 1 1 2 3 4 5\n1 1 2 2 3 3\n3 3\n2 3\n3 4\n6 1\n",
+          "note": "the data of one chain must not leak into another"
+        },
+        {
+          "input": "4 3\n1 2 3 4\n1 1 1\n1 4\n1 4\n2 2\n",
+          "note": "the same question twice"
+        },
+        {
+          "input": "5 3\n4 4 4 1 2\n1 1 1 1\n1 2\n1 3\n1 4\n",
+          "note": "a star where the founder shares a motif with a student"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 2\n1 1 1 1 1 1 1 2\n1 2 3 4 5 6 7\n1 2\n8 1\n",
+          "note": "the largest answer on a chain"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          100,
+          8,
+          10,
+          "random",
+          "random"
+        ],
+        [
+          101,
+          12,
+          12,
+          "all",
+          "deep"
+        ],
+        [
+          102,
+          10,
+          10,
+          "few",
+          "binary"
+        ],
+        [
+          103,
+          15,
+          12,
+          "half",
+          "deep"
+        ],
+        [
+          104,
+          9,
+          9,
+          "same",
+          "star"
+        ],
+        [
+          105,
+          14,
+          15,
+          "all",
+          "binary"
+        ],
+        [
+          106,
+          20,
+          12,
+          "half",
+          "random"
+        ],
+        [
+          107,
+          7,
+          8,
+          "rise",
+          "path"
+        ],
+        [
+          108,
+          25,
+          20,
+          "random",
+          "binary"
+        ],
+        [
+          109,
+          16,
+          10,
+          "rise",
+          "deep"
+        ],
+        [
+          110,
+          30,
+          20,
+          "half",
+          "deep"
+        ],
+        [
+          111,
+          18,
+          16,
+          "few",
+          "random"
+        ],
+        [
+          112,
+          8,
+          10,
+          "random",
+          "random"
+        ],
+        [
+          113,
+          12,
+          12,
+          "all",
+          "deep"
+        ],
+        [
+          114,
+          10,
+          10,
+          "few",
+          "binary"
+        ],
+        [
+          115,
+          15,
+          12,
+          "half",
+          "deep"
+        ],
+        [
+          116,
+          9,
+          9,
+          "same",
+          "star"
+        ],
+        [
+          117,
+          14,
+          15,
+          "all",
+          "binary"
+        ],
+        [
+          118,
+          20,
+          12,
+          "half",
+          "random"
+        ],
+        [
+          119,
+          7,
+          8,
+          "rise",
+          "path"
+        ],
+        [
+          120,
+          25,
+          20,
+          "random",
+          "binary"
+        ],
+        [
+          121,
+          16,
+          10,
+          "rise",
+          "deep"
+        ],
+        [
+          122,
+          30,
+          20,
+          "half",
+          "deep"
+        ],
+        [
+          123,
+          18,
+          16,
+          "few",
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          200,
+          30000,
+          30000,
+          "all",
+          "random"
+        ],
+        [
+          201,
+          30000,
+          30000,
+          "half",
+          "binary"
+        ],
+        [
+          202,
+          30000,
+          30000,
+          "random",
+          "deep"
+        ],
+        [
+          203,
+          30000,
+          30000,
+          "few",
+          "random"
+        ],
+        [
+          204,
+          30000,
+          30000,
+          "all",
+          "random"
+        ],
+        [
+          205,
+          30000,
+          30000,
+          "half",
+          "binary"
+        ],
+        [
+          206,
+          30000,
+          30000,
+          "random",
+          "deep"
+        ],
+        [
+          207,
+          30000,
+          30000,
+          "few",
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          30000,
+          "all",
+          "path"
+        ],
+        [
+          32,
+          30000,
+          30000,
+          "rise",
+          "path"
+        ],
+        [
+          33,
+          30000,
+          30000,
+          "half",
+          "path"
+        ],
+        [
+          34,
+          30000,
+          30000,
+          "all",
+          "star"
+        ],
+        [
+          35,
+          30000,
+          30000,
+          "all",
+          "binary"
+        ],
+        [
+          36,
+          30000,
+          30000,
+          "random",
+          "deep"
+        ],
+        [
+          37,
+          30000,
+          30000,
+          "rise",
+          "binary"
+        ],
+        [
+          38,
+          30000,
+          30000,
+          "same",
+          "path"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A motif starts to count at the highest generation where it first appears. Only that first generation matters for each motif.",
+    "For the line of v, mark at each depth how many motifs appear there for the first time. The answer is the depth of the k-th mark.",
+    "Build the data of v from its biggest student's data plus the smaller lines, keep the counts in a Fenwick tree over depths, and search it for the k-th."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n)",
+      "space": "O(n)",
+      "summary": "For every question, go down generation by generation, collect the motifs and stop when there are k."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log² n + q log n)",
+      "space": "O(n + q)",
+      "summary": "Keep for the current line the smallest depth of every motif and a Fenwick tree of those depths; reuse the biggest child's data, add the others, and find the k-th depth."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "generations-needed-for-k-motif-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Motifs are marked at their highest depth, and each question finds the k-th mark.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "k",
+          "c",
+          "d",
+          "kinds",
+          "done",
+          "motif"
+        ],
+        "steps": {
+          "mark": {
+            "caption": "Motif {c} now first appears at depth {d}; the line knows {kinds} motifs.",
+            "focus": {
+              "layer": "vars",
+              "at": "'d'"
+            }
+          },
+          "find": {
+            "caption": "Weaver {v} needs {k} motifs: {done[j]} generations are enough.",
+            "focus": {
+              "layer": "done",
+              "at": "j"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "done",
+            "layer": "array",
+            "label": "answers",
+            "value": "done"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "k",
+              "c",
+              "d",
+              "kinds"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "For many (v, k): the smallest depth at which the subtree of v has k different colours. How?",
+    "back": "DSU on tree. Keep the highest depth of each colour and a Fenwick tree over those depths. Answer = k-th smallest minus depth(v)."
+  },
+  "related": [
+    "students-switching-project-groups",
+    "retiring-room-nearest-wanted-number-queue"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "k motifs ke liye kitni peedhiyan?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Doosri line me `motif[1], ..., motif[n]`. Agar `n > 1` hai to teesri line me `teacher[2], ..., teacher[n]`. Agli `q` lines me `v k` hai.",
+      "output_format": "`q` lines print karo, har sawaal ke liye ek number.",
+      "constraints": "- `1 ≤ n, q ≤ 3·10^4`\n- `1 ≤ motif[i] ≤ n`\n- `1 ≤ teacher[i] < i`\n- `1 ≤ v, k ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sawaal hamesha hai, to kam se kam ek line hamesha aati hai.",
+        "no_answer": "Jab v ki poori line me k se kam alag motifs hon to -1."
+      },
+      "hints": [
+        "Har motif us sabse upar wali generation se ginta hai jahan wo pehli baar aata hai. Har motif ke liye sirf wahi generation maayne rakhti hai.",
+        "v ki line ke liye har depth par mark karo ki wahan kitne motifs pehli baar aate hain. Jawab k-th mark ki depth hai.",
+        "v ka data uske sabse bade student ke data aur chhoti lines se banao, counts ko depths par Fenwick tree me rakho, aur k-th dhoondo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye generation by generation neeche jao, motifs ikattha karo aur k hote hi ruk jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Current line ke liye har motif ki sabse chhoti depth aur un depths ka Fenwick tree rakho; sabse bade child ka data dobara use karo, baaki jodo, aur k-th depth nikaalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Bunkar 1 motif 1 jaanta hai. Generation 1 motif 2 jodti hai, to 2 motifs ko g = 1 chahiye. Generation 2 ka bunkar 4 motif 3 jodta hai."
+            },
+            {
+              "explanation": "Ek motif ke liye bunkar akela kaafi hai. Bunkar 1 ko teesra motif generation 2 me milta hai. Bunkar 2 ko doosra motif student se milta hai. Bunkar 3 ki line me sirf motifs 1 aur 2 hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "generations-needed-for-k-motif-run",
+          "alt": "Pehla sample. Motifs apni sabse upar wali depth par mark hote hain, aur har sawaal k-th mark dhoondta hai.",
+          "data": {
+            "steps": {
+              "mark": {
+                "caption": "Motif {c} ab depth {d} par pehli baar aata hai; line me {kinds} motifs."
+              },
+              "find": {
+                "caption": "Bunkar {v} ko {k} motifs chahiye: {done[j]} generations kaafi hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kai (v, k): v ke subtree me kis depth tak k alag colours mil jaate hain?",
+        "back": "DSU on tree. Har colour ki sabse upar wali depth aur un depths ka Fenwick tree. Jawab = k-th smallest minus depth(v)."
+      }
+    }
+  }
+}

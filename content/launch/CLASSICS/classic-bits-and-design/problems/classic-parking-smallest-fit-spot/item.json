@@ -1,0 +1,687 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "classic-parking-smallest-fit-spot",
+  "version": 1,
+  "title": "Parking at the district hospital",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "design",
+      "heaps"
+    ],
+    "patterns": [
+      "parking-lot",
+      "heap-per-size"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a hospital parking yard with our own numbers and tests; the parking lot with spot sizes is a classic design idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "interview-classics",
+      "module": "Bits and small designs",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. The second line has `n` sizes, for spots `1..n`. Each of the next `q` lines is `1 v s` (vehicle `v` of size `s` arrives) or `2 v` (vehicle `v` leaves). A vehicle never arrives while it is already parked.",
+  "output_format": "Print `q` lines, one number for each event.",
+  "constraints": "- `1 ≤ n, q ≤ 10^5`\n- `1 ≤ size, s ≤ 3`\n- `1 ≤ v ≤ 10^5`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one event, so the output is never empty.",
+    "ties": "Among free spots of the chosen size, the lowest number wins.",
+    "no_answer": "Print -1 when no free spot fits, or when a vehicle that is not parked leaves."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-fit-by-number.py"
+      },
+      "expect": "WA",
+      "why": "Takes the lowest-numbered free spot that fits, even when a smaller size is free at a higher number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-freed-spot-goes-last.py"
+      },
+      "expect": "WA",
+      "why": "Puts a freed spot at the end of a plain queue, so it is no longer the lowest number that is taken first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leaves-twice.py"
+      },
+      "expect": "WA",
+      "why": "Does not forget a vehicle that left, so a second leave frees the same spot again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-look-at-every-spot.py"
+      },
+      "expect": "TLE",
+      "why": "Looks at all spots for every event, about 10^10 steps at the limits."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 6\n1 2 3\n1 7 1\n1 8 1\n1 9 3\n2 8\n1 5 2\n1 6 1\n",
+          "expected": "1\n2\n3\n2\n2\n-1\n",
+          "explanation": "Vehicle 7 takes spot 1. Vehicle 8 is a bike, but the bike spot is full, so it takes spot 2. After it leaves, vehicle 5 takes spot 2. Then no spot is free."
+        },
+        {
+          "input": "2 4\n2 2\n1 4 3\n1 4 2\n2 4\n2 9\n",
+          "expected": "-1\n1\n1\n-1\n",
+          "explanation": "An ambulance does not fit in a car spot. The car takes spot 1 and frees it. Vehicle 9 was never parked."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1\n1 1 1\n",
+          "note": "one spot, one arrival"
+        },
+        {
+          "input": "1 1\n3\n2 5\n",
+          "note": "one spot, leave of a stranger"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n2\n1 100000 3\n1 100000 2\n",
+          "note": "largest vehicle id and no fit"
+        },
+        {
+          "input": "1 5\n3\n1 1 1\n1 2 1\n2 1\n1 2 1\n2 2\n",
+          "note": "fill and refill one spot"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n3 2 1\n1 1 1\n1 2 1\n1 3 1\n",
+          "note": "a smaller size waits at a higher number"
+        },
+        {
+          "input": "4 6\n2 2 2 2\n1 1 2\n1 2 2\n2 1\n1 3 2\n1 4 2\n1 5 2\n",
+          "note": "freed low spot is taken before higher free spots"
+        },
+        {
+          "input": "3 8\n1 1 1\n1 1 1\n1 2 1\n1 3 1\n2 3\n2 1\n2 2\n1 4 1\n1 5 1\n",
+          "note": "freed spots return out of order"
+        },
+        {
+          "input": "2 6\n2 2\n1 1 2\n2 1\n2 1\n1 2 2\n1 3 2\n1 4 2\n",
+          "note": "the same vehicle leaves twice"
+        },
+        {
+          "input": "1 4\n1\n1 1 1\n1 2 1\n2 2\n2 1\n",
+          "note": "a vehicle turned away then leaves"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\n1 1\n1 1 2\n1 2 3\n2 1\n2 2\n",
+          "note": "every answer is -1"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          4,
+          14,
+          "one"
+        ],
+        [
+          4,
+          6,
+          20,
+          "desc"
+        ],
+        [
+          5,
+          2,
+          16,
+          "mix"
+        ],
+        [
+          6,
+          4,
+          18,
+          "churn"
+        ],
+        [
+          7,
+          3,
+          15,
+          "full"
+        ],
+        [
+          8,
+          8,
+          30,
+          "mix"
+        ],
+        [
+          9,
+          10,
+          40,
+          "desc"
+        ],
+        [
+          10,
+          1,
+          9,
+          "mix"
+        ],
+        [
+          11,
+          7,
+          25,
+          "mix"
+        ],
+        [
+          12,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          5,
+          12,
+          "mix"
+        ],
+        [
+          14,
+          4,
+          14,
+          "one"
+        ],
+        [
+          15,
+          6,
+          20,
+          "desc"
+        ],
+        [
+          16,
+          2,
+          16,
+          "mix"
+        ],
+        [
+          17,
+          4,
+          18,
+          "churn"
+        ],
+        [
+          18,
+          3,
+          15,
+          "full"
+        ],
+        [
+          19,
+          8,
+          30,
+          "mix"
+        ],
+        [
+          20,
+          10,
+          40,
+          "desc"
+        ],
+        [
+          21,
+          1,
+          9,
+          "mix"
+        ],
+        [
+          22,
+          7,
+          25,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          23,
+          100000,
+          70000,
+          "mix"
+        ],
+        [
+          24,
+          50000,
+          70000,
+          "mix"
+        ],
+        [
+          25,
+          1000,
+          70000,
+          "mix"
+        ],
+        [
+          26,
+          70000,
+          70000,
+          "desc"
+        ],
+        [
+          27,
+          70000,
+          70000,
+          "one"
+        ],
+        [
+          28,
+          3,
+          70000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          29,
+          100000,
+          80000,
+          "full"
+        ],
+        [
+          30,
+          90000,
+          80000,
+          "full"
+        ],
+        [
+          31,
+          40000,
+          80000,
+          "churn"
+        ],
+        [
+          32,
+          100000,
+          75000,
+          "churn"
+        ],
+        [
+          33,
+          100000,
+          70000,
+          "full"
+        ],
+        [
+          34,
+          30000,
+          80000,
+          "churn"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Looking at all spots for every arrival is too slow. Group the free spots by size.",
+    "For each size you need the lowest free number, and freed numbers come back in any order.",
+    "Keep three min-heaps and a table from vehicle to spot; on arrival try sizes s, s+1, ... and pop from the first heap that is not empty."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "For each arrival, look at every spot and keep the best free one by size, then number."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n)",
+      "summary": "One min-heap of free spot numbers for each size, and a table from vehicle to spot. An interviewer may next ask for many sizes, several floors, or a fee by time."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "classic-parking-smallest-fit-s-run",
+      "kind": "dry-run",
+      "alt": "The first sample. A bike takes the car spot when the bike spot is full. A spot that is freed is used again. The last arrival finds no spot.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "spots",
+          "v",
+          "spot",
+          "size",
+          "answers"
+        ],
+        "steps": {
+          "take": {
+            "caption": "Vehicle {v} takes spot {spot}, the lowest free number of size {size}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'spot'"
+            }
+          },
+          "give": {
+            "caption": "Vehicle {v} leaves, and spot {spot} goes back to the free spots of size {size}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'spot'"
+            }
+          }
+        },
+        "end": {
+          "caption": "The answers are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "answers so far",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "spot"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Park by smallest fitting size, then lowest number. What do you keep?",
+    "back": "One min-heap of free numbers per size and a map vehicle to spot. Arrive: try sizes s..3, pop. Leave: push back. O(log n)."
+  },
+  "related": [
+    "classic-snake-on-the-board",
+    "classic-bag-with-random-pick"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "District hospital ki parking",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q`. Doosri line me spots `1..n` ke `n` sizes. Agli `q` lines me `1 v s` (size `s` ka vehicle `v` aata hai) ya `2 v` (vehicle `v` jaata hai). Jo vehicle pehle se parked hai wo dobara nahi aata.",
+      "output_format": "`q` lines print karo, har event ka ek number.",
+      "constraints": "- `1 ≤ n, q ≤ 10^5`\n- `1 ≤ size, s ≤ 3`\n- `1 ≤ v ≤ 10^5`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek event hota hai, to output khaali nahi hota.",
+        "ties": "Chune hue size ke khaali spots me sabse chhota number jeetta hai.",
+        "no_answer": "Koi spot fit na ho, ya jo vehicle parked nahi wo jaaye, to -1 print karo."
+      },
+      "hints": [
+        "Har arrival par saare spots dekhna bahut slow hai. Khaali spots ko size se baanto.",
+        "Har size ke liye sabse chhota khaali number chahiye, aur khaali hue numbers kisi bhi kram me lautte hain.",
+        "Teen min-heap aur vehicle se spot ka table rakho; arrival par size s, s+1, ... dekho aur pehle non-empty heap se pop karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har arrival par har spot dekho aur size, phir number se sabse achha khaali spot rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har size ke liye khaali spot numbers ka ek min-heap, aur vehicle se spot ka table. Interviewer aage bahut saare sizes, kai floors ya time ke hisaab se fee pooch sakta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Vehicle 7 spot 1 leta hai. Vehicle 8 bike hai, par bike spot bhara hai, to spot 2 leta hai. Uske jaane ke baad vehicle 5 spot 2 leta hai. Phir koi spot khaali nahi."
+            },
+            {
+              "explanation": "Ambulance car spot me fit nahi hoti. Car spot 1 leti hai aur khaali karti hai. Vehicle 9 kabhi parked nahi tha."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "classic-parking-smallest-fit-s-run",
+          "alt": "Pehla sample. Bike spot bhara ho to bike car spot leti hai. Khaali hua spot dobara kaam aata hai. Aakhri arrival ko koi spot nahi milta.",
+          "data": {
+            "steps": {
+              "take": {
+                "caption": "Vehicle {v} spot {spot} leta hai, size {size} ka sabse chhota khaali number."
+              },
+              "give": {
+                "caption": "Vehicle {v} jaata hai, aur spot {spot} size {size} ke khaali spots me lautta hai."
+              }
+            },
+            "end": {
+              "caption": "Jawab {join($out)} hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Sabse chhota fit hone wala size, phir sabse chhota number. Kya rakhoge?",
+        "back": "Har size ka ek min-heap aur vehicle se spot ka map. Aane par size s..3 dekho, pop karo. Jaane par wapas push. O(log n)."
+      }
+    }
+  }
+}

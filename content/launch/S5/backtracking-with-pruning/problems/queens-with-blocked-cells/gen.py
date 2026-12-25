@@ -5,6 +5,8 @@
 #        between: random, plus p cells blocked only in the middle rows, so many blocked cells sit
 #                 between two queens of a placement (a solution that lets blocks stop attacks over-counts);
 #        diag: the cells of the main diagonal are blocked, the rest random with p percent;
+#        half: only cells in the right half of the board may be blocked (each with p percent), so a
+#                 count that doubles the first row's left half by mirror symmetry is wrong;
 #        edges: only cells on the border may be blocked (each with p percent).
 import random
 import sys
@@ -22,6 +24,8 @@ if mode != "empty":
             if mode == "edges" and not border:
                 continue
             if mode == "between":
+                continue
+            if mode == "half" and c < (n + 1) // 2:
                 continue
             if rng.randrange(100) < p:
                 g[r][c] = '#'

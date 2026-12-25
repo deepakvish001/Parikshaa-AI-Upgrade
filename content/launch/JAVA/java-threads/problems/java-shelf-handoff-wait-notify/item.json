@@ -1,0 +1,453 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-shelf-handoff-wait-notify",
+  "version": 1,
+  "title": "The one-letter shelf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "threads",
+      "concurrency"
+    ],
+    "patterns": [
+      "wait-notify",
+      "guarded-block"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic one-slot handoff between two threads, with a stray bell that wakes sleepers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Threads",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `P letter` (the clerk puts), `T` (the postman takes) or `B` (the bell rings).",
+  "output_format": "One line for every input line:\n\n- `put x` or `took x` when the new thread finishes at once, followed on the same line by `, then put y` or `, then took y` if the sleeping thread can now finish.\n- `waits` when the new thread has to sleep.\n- For `B`: `sleeps again` if a thread is waiting, else `nobody`.",
+  "constraints": "- `1 ≤ q ≤ 200`\n- A letter is 1 to 8 lowercase letters.\n- At most one thread waits at any moment.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-if-not-while.java"
+      },
+      "expect": "WA",
+      "why": "After the bell the thread does not test the shelf again and goes on."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-take-never-signals.java"
+      },
+      "expect": "WA",
+      "why": "A clerk sleeping at a full shelf is never woken after the shelf is emptied."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-put-never-waits.java"
+      },
+      "expect": "WA",
+      "why": "A second letter is written over the first one, which is lost."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nT\nP hello\nP ram\nT\n",
+          "expected": "waits\nput hello, then took hello\nput ram\ntook ram\n",
+          "explanation": "The postman finds an empty shelf and sleeps. The first letter wakes him. The second letter waits on the shelf until it is taken."
+        },
+        {
+          "input": "5\nP a\nP b\nB\nT\nT\n",
+          "expected": "put a\nwaits\nsleeps again\ntook a, then put b\ntook b\n",
+          "explanation": "The shelf is full, so `b` waits. The bell wakes the clerk, the shelf is still full, so he sleeps again."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nT\n",
+          "note": "one take, waits for ever"
+        },
+        {
+          "input": "1\nB\n",
+          "note": "one bell, nobody"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nP abcdefgh\nT\n",
+          "note": "longest letter"
+        },
+        {
+          "input": "2\nT\nP zzzzzzzz\n",
+          "note": "take first then longest letter"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nT\nB\nB\nP x\n",
+          "note": "bell while the postman sleeps"
+        },
+        {
+          "input": "5\nP x\nP y\nB\nT\nT\n",
+          "note": "bell while the clerk sleeps"
+        },
+        {
+          "input": "4\nP a\nP b\nT\nT\n",
+          "note": "clerk woken by a take"
+        },
+        {
+          "input": "4\nB\nP q\nB\nT\n",
+          "note": "bell on an empty and on a full shelf"
+        },
+        {
+          "input": "4\nP m\nP m\nT\nT\n",
+          "note": "same letter twice"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nP a\nP b\n",
+          "note": "a thread still waiting at the end"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          6,
+          "bells"
+        ],
+        [
+          4,
+          8,
+          "bells"
+        ],
+        [
+          5,
+          6,
+          "puts"
+        ],
+        [
+          6,
+          6,
+          "takes"
+        ],
+        [
+          7,
+          10,
+          "nobell"
+        ],
+        [
+          8,
+          8,
+          "same"
+        ],
+        [
+          9,
+          9,
+          "puts"
+        ],
+        [
+          10,
+          9,
+          "takes"
+        ],
+        [
+          11,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          "bells"
+        ],
+        [
+          13,
+          7,
+          "same"
+        ],
+        [
+          14,
+          15,
+          "mix"
+        ],
+        [
+          15,
+          10,
+          "puts"
+        ],
+        [
+          16,
+          11,
+          "takes"
+        ],
+        [
+          17,
+          14,
+          "nobell"
+        ],
+        [
+          18,
+          16,
+          "bells"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          "mix"
+        ],
+        [
+          22,
+          200,
+          "nobell"
+        ],
+        [
+          23,
+          200,
+          "puts"
+        ],
+        [
+          24,
+          200,
+          "takes"
+        ],
+        [
+          25,
+          180,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          200,
+          "bells"
+        ],
+        [
+          32,
+          200,
+          "bells"
+        ],
+        [
+          33,
+          200,
+          "puts"
+        ],
+        [
+          34,
+          200,
+          "takes"
+        ],
+        [
+          35,
+          150,
+          "bells"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A thread that wakes up knows only that it woke up, not that the shelf is ready.",
+    "Put `wait()` inside a `while` that tests the shelf, never inside an `if`.",
+    "After every change to the shelf, wake whoever may be sleeping."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Check the shelf again and again in a loop with short sleeps; it works but keeps waking the processor for nothing."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Wait in a `while` loop on the condition, change the shelf, then call `notifyAll`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why must `wait()` sit inside a `while` loop and not an `if`?",
+    "back": "A thread can wake when its condition is still false: another thread got there first, a `notifyAll` for something else, or a spurious wake-up. The loop tests again."
+  },
+  "related": [
+    "java-tatkal-seats-two-windows",
+    "java-sack-trolley-wait-notify"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek chitthi wala shelf",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli har `q` lines mein `P letter` (clerk rakhta hai), `T` (postman uthata hai) ya `B` (ghanti) hai.",
+      "output_format": "Har input line ke liye ek line:\n\n- Naya thread turant khatam ho to `put x` ya `took x`; agar soya hua thread ab khatam ho sake to usi line mein `, then put y` ya `, then took y`.\n- Naye thread ko sona pade to `waits`.\n- `B` ke liye: koi thread intezaar mein ho to `sleeps again`, warna `nobody`.",
+      "constraints": "- `1 ≤ q ≤ 200`\n- Chitthi 1 se 8 lowercase letters ki hoti hai.\n- Kisi bhi pal ek se zyada thread intezaar mein nahi hota.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek line hamesha hoti hai."
+      },
+      "hints": [
+        "Jaagne wale thread ko bas itna pata hai ki wo jaaga, ye nahi ki shelf tayyar hai.",
+        "`wait()` ko shelf check karne wale `while` ke andar rakho, `if` mein kabhi nahi.",
+        "Shelf mein har badlav ke baad sone walon ko jagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Loop mein chhoti neend ke saath shelf baar baar check karo; chalta hai par processor ko bekaar jagata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Condition par `while` loop mein wait karo, shelf badlo, phir `notifyAll` call karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Postman ko shelf khali milta hai aur wo so jaata hai. Pehli chitthi use jagati hai. Doosri chitthi uthaye jaane tak shelf par rehti hai."
+            },
+            {
+              "explanation": "Shelf bhara hai, to `b` intezaar karta hai. Ghanti clerk ko jagati hai, shelf ab bhi bhara hai, to wo phir so jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`wait()` `while` loop mein hi kyun, `if` mein kyun nahi?",
+        "back": "Thread tab bhi jaag sakta hai jab condition jhoothi ho: doosra thread pehle pahunch gaya, kisi aur baat ka `notifyAll`, ya spurious wake-up. Loop dobara check karta hai."
+      }
+    }
+  }
+}

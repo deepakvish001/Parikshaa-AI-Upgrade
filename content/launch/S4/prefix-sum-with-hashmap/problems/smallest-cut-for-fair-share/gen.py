@@ -14,6 +14,8 @@
 #           the only cut is the stretch between them (needs p >= 3)
 #   ends  - every day a multiple of p, except the first and the last day that are 1 more:
 #           only the whole array works, so the answer is -1 (needs p >= 3)
+#   head  - every day a multiple of p, except the first 2 days that are 1 more: the only short cut
+#           is days 1..2, which needs the empty prefix in the map (needs p >= 3)
 #   twin  - random small values, then the residues repeat a lot (small p): the LAST earlier
 #           prefix gives a shorter cut than the first one
 import random
@@ -56,6 +58,10 @@ elif vmode == "ends":
     a = [mult() for _ in range(n)]
     a[0] += 1
     a[n - 1] += 1
+elif vmode == "head":
+    a = [mult() for _ in range(n)]
+    a[0] += 1
+    a[1] += 1
 elif vmode == "twin":
     a = [rng.randint(1, 3) * rng.choice([1, p]) for _ in range(n)]
 else:

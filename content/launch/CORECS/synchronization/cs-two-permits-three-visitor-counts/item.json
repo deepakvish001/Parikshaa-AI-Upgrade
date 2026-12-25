@@ -1,0 +1,90 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-two-permits-three-visitor-counts",
+  "version": 1,
+  "title": "Two permits guarding one counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-os",
+  "topic": "synchronization",
+  "tags": {
+    "topics": [
+      "synchronization"
+    ],
+    "patterns": [
+      "semaphore-value",
+      "race-condition",
+      "interleaving"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "`visits` is 0 and semaphore `s` starts at **2**. Three threads each run the code below once. `reg` is private to a thread, and every line is one atomic step.\n\n```c\nwait(&s);\nreg = visits;\nreg = reg + 1;\nvisits = reg;\nsignal(&s);\n```\n\nAfter all three finish, which list gives every possible value of `visits`?",
+  "options": [
+    "Only 3",
+    "2 or 3",
+    "0, 1, 2 or 3",
+    "1, 2 or 3"
+  ],
+  "correct": 3,
+  "explanation": "Two permits let two threads be inside together, so updates can be lost. All three done one after another gives 3. One overlapping pair gives 2.\n\nTo get **1**:\n\n1. A and B enter; A reads 0.\n2. B reads 0, writes 1, signals.\n3. C enters on that permit, reads 1, writes 2, signals.\n4. A, still holding its old value, writes 1 over it.\n\n\"Only 3\" needs a starting value of 1. \"2 or 3\" misses that one slow thread can sit on a stale value while the other two both come and go, wiping out two updates. 0 is impossible, because every write stores a value read plus one.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "took a semaphore initialised to 2 to give mutual exclusion"
+    },
+    {
+      "option": 1,
+      "mistake": "thought only two threads can ever clash, so at most one update is lost"
+    },
+    {
+      "option": 2,
+      "mistake": "forgot that the last write is always at least 1"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\nseen, done = set(), set()\ndef go(v, s, pc, reg):\n    key = (v, s, pc, reg)\n    if key in done: return\n    done.add(key)\n    if all(p == 5 for p in pc): seen.add(v)\n    for i, p in enumerate(pc):\n        if p == 5 or (p == 0 and s == 0): continue\n        nv, ns, r = v, s, list(reg)\n        if p == 0: ns -= 1\n        elif p == 1: r[i] = v\n        elif p == 2: r[i] += 1\n        elif p == 3: nv = r[i]\n        else: ns += 1\n        go(nv, ns, pc[:i] + (p + 1,) + pc[i + 1:], tuple(r))\ngo(0, 2, (0, 0, 0), (0, 0, 0))\n*first, last = [str(x) for x in sorted(seen)]\nprint(json.dumps({\"answer\": f\"{', '.join(first)} or {last}\"}))\n",
+  "revision_card": {
+    "front": "Does a semaphore initialised to 2 protect a shared counter?",
+    "back": "No: two threads can be inside, and updates can be lost."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek counter par do permits ka pehra",
+      "stem": "`visits` 0 hai aur semaphore `s` **2** se shuru hota hai. Teen threads neeche ka code ek-ek baar chalate hain. `reg` har thread ka private hai, aur har line ek atomic step hai.\n\n```c\nwait(&s);\nreg = visits;\nreg = reg + 1;\nvisits = reg;\nsignal(&s);\n```\n\nTeeno ke khatam hone ke baad, kis list me `visits` ki har mumkin value hai?",
+      "options": [
+        "Sirf 3",
+        "2 ya 3",
+        "0, 1, 2 ya 3",
+        "1, 2 ya 3"
+      ],
+      "explanation": "Do permits do threads ko ek saath andar aane dete hain, to updates kho sakte hain. Teeno ek ke baad ek chalein to 3. Ek jodi overlap kare to 2.\n\n**1** aise aata hai:\n\n1. A aur B andar aate hain; A 0 padhta hai.\n2. B 0 padhta hai, 1 likhta hai, signal karta hai.\n3. C us permit par andar aata hai, 1 padhta hai, 2 likhta hai, signal karta hai.\n4. A apni purani value se upar 1 likh deta hai.\n\n\"Only 3\" ke liye shuru value 1 chahiye. \"2 or 3\" ye nahi dekhta ki ek dheema thread purani value pakde baitha reh sakta hai jabki baaki do aakar chale jayein, aur do updates mit jayein. 0 ho nahi sakta, kyunki har write padhi hui value me ek jodkar likhta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "2 se shuru semaphore ko mutual exclusion dene wala maan liya"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki takkar sirf do threads me ho sakti hai, to zyada se zyada ek update khota hai"
+        },
+        {
+          "option": 2,
+          "mistake": "bhool gaye ki aakhri write kam se kam 1 hota hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Kya 2 se shuru semaphore shared counter bachata hai?",
+        "back": "Nahi: do threads andar ho sakte hain aur updates kho sakte hain."
+      }
+    }
+  }
+}

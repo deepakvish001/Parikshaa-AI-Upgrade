@@ -8,6 +8,8 @@
 #   prefix k m - a random mirror of m letters over k letters, then random letters over k letters
 #   suffix k m - random letters (k is not used), then a mirror of m letters at the END (a long mirror end,
 #                a short mirror start: catches adding letters at the back)
+#   thue       - the Thue-Morse word abbabaab... (a start of 2^11 letters and its reverse have the same
+#                polynomial hash modulo 2^64 but are different: catches hashing that relies on overflow)
 #   cycle      - abc...zabc...: no mirror start longer than 1 letter, n - 1 letters added (the longest output)
 #   trap k     - k letters a, 1 letter b, then a's: the mirror start a^k b a^k when it fits
 #   almost k   - a mirror of n - 1 letters over k letters, then 1 more random letter
@@ -40,6 +42,8 @@ elif mode == "prefix":
     s = mirror(m, AL[:k]) + [rng.choice(AL[:k]) for _ in range(n - m)]
 elif mode == "suffix":
     s = [rng.choice(AL) for _ in range(n - m)] + mirror(m, AL[:2])
+elif mode == "thue":
+    s = ["ab"[bin(i).count("1") % 2] for i in range(n)]
 elif mode == "cycle":
     off = rng.randrange(26)
     s = [AL[(i + off) % 26] for i in range(n)]

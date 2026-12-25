@@ -1,0 +1,3 @@
+A library lent out `n` books and wrote them down in a register, in order. For book number `i` (counting from `1`) it knows the title and the day it was due. Return slips are in the same order, but only the first `k` books have a slip so far.
+
+**Write the function `late_books(titles, due, returned)`.** It returns a list of tuples `(number, title, days)`, one for every book **with a slip** that came back after its due day. `number` is the book's place in the register, `days` is the return day minus the due day. Keep register order. A book back on its due day is not late. The same title can appear many times: each is a different book.

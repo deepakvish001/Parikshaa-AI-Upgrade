@@ -1,0 +1,370 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "np-medicine-shelf-after-slips",
+  "version": 1,
+  "title": "The medicine shelf at night",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "numpy",
+      "indexing"
+    ],
+    "patterns": [
+      "add-at",
+      "clip",
+      "repeated-indexes"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of unbuffered accumulation at repeated positions.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-numpy",
+      "module": "Arrays",
+      "position": 109
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`. Each case has four lines: `n k cap`; the `n` morning stocks; the `k` medicine numbers; the `k` quantities.",
+  "output_format": "For every case three lines: the `n` night stocks; then the count of the second array followed by its numbers; then the same for the third array. An empty array is printed as just `0`.",
+  "constraints": "- `1 ≤ t ≤ 2000`\n- `1 ≤ n, k ≤ 5000`\n- the sum of `n` and the sum of `k` over all cases are at most `20000`\n- `0 ≤ stock[i] ≤ cap ≤ 1000000`\n- `0 ≤ med[j] < n`, `-1000000 ≤ qty[j] ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "cap",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list of medicines is printed as `0`, its count."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-buffered-add.py"
+      },
+      "expect": "WA",
+      "why": "Uses `+=` with an index array, so only one slip of a repeated medicine is counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clips-after-each-slip.py"
+      },
+      "expect": "WA",
+      "why": "Fixes the total after every slip, so a short dip below zero is forgotten too early."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-full-counts-as-over.py"
+      },
+      "expect": "WA",
+      "why": "Reads the limits from the clipped stock, so shelves that are exactly empty or full are listed too."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2 50\n10 20 30\n0 2\n-15 5\n",
+          "expected": "0 20 35\n1 0\n0\n",
+          "explanation": "Medicine 0 falls to -5 and is set to 0. Medicine 2 reaches 35, inside the shelf."
+        },
+        {
+          "input": "1\n2 4 10\n4 9\n0 1 0 1\n-6 5 8 -1\n",
+          "expected": "6 10\n0\n1 1\n",
+          "explanation": "Medicine 0 gets -6 and +8, so it ends at 6 and was never short at night. Medicine 1 ends at 13 and is cut to 10."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0\n0\n0\n0\n",
+          "note": "one medicine, a shelf of size zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 7\n3 3\n0 1\n-3 4\n",
+          "note": "totals exactly 0 and exactly cap"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 5 100\n1 2 3\n1 1 1 1 1\n10 10 10 10 10\n",
+          "note": "every slip is for one medicine"
+        },
+        {
+          "input": "1\n1 2 10\n5\n0 0\n20 -12\n",
+          "note": "above cap for a while, then back"
+        },
+        {
+          "input": "1\n2 4 1000000\n1000000 0\n0 0 1 1\n1000000 -1000000 -1000000 1000000\n",
+          "note": "large values that cancel"
+        },
+        {
+          "input": "1\n5 5 9\n0 9 5 9 0\n4 3 1 0 2\n-1 1 1 -1 100\n",
+          "note": "both lists have several medicines"
+        },
+        {
+          "input": "2\n3 1 8\n0 8 4\n2\n1\n2 2 3\n3 0\n1 1\n-1 -1\n",
+          "note": "medicines without any slip, already empty or full"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          4,
+          "once"
+        ],
+        [
+          3,
+          6,
+          3,
+          "one"
+        ],
+        [
+          4,
+          6,
+          5,
+          "swing"
+        ],
+        [
+          5,
+          8,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          4,
+          5000,
+          "big"
+        ],
+        [
+          22,
+          1200,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          200,
+          8,
+          "swing"
+        ],
+        [
+          32,
+          200,
+          8,
+          "one"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "`total[med] += qty` adds only once to a position that appears several times in `med`.",
+    "NumPy has an unbuffered form of addition, `np.add.at`, which counts every occurrence.",
+    "Work on a copy, find the low and high medicines from the unclipped totals, and clip last."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n + k)",
+      "space": "O(n)",
+      "summary": "Add the slips one by one to a list, then walk over the medicines to fix and report them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + k)",
+      "space": "O(n)",
+      "summary": "Copy the stock, use `np.add.at` for the slips, take the two index lists with a mask, then clip."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What happens with `a[idx] += v` when `idx` repeats, and what counts every time?",
+    "back": "The repeated position is written once, so additions are lost. `np.add.at(a, idx, v)` adds every value."
+  },
+  "related": [
+    "np-nurse-round-readings",
+    "np-seed-drone-drops",
+    "np-dry-patches-within-limits"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Raat ko dawa ka shelf",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai. Har case ki chaar lines hain: `n k cap`; subah ke `n` stocks; `k` medicine numbers; `k` quantities.",
+      "output_format": "Har case ki teen lines: raat ke `n` stocks; phir doosre array ki ginti aur uske numbers; phir teesre array ke liye wahi. Khaali array sirf `0` print hota hai.",
+      "constraints": "- `1 ≤ t ≤ 2000`\n- `1 ≤ n, k ≤ 5000`\n- saare cases mein `n` ka sum aur `k` ka sum, dono `20000` tak\n- `0 ≤ stock[i] ≤ cap ≤ 1000000`\n- `0 ≤ med[j] < n`, `-1000000 ≤ qty[j] ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Dawaiyon ki khaali list `0` print hoti hai, yaani uski ginti."
+      },
+      "hints": [
+        "`total[med] += qty` us position mein sirf ek baar jodta hai jo `med` mein kai baar hai.",
+        "NumPy mein jodne ka unbuffered roop `np.add.at` hai, jo har occurrence ginta hai.",
+        "Copy par kaam karo, bina clip kiye totals se low aur high dawaiyan nikalo, aur clip sabse aakhir mein karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Slips ko ek ek karke list mein jodo, phir dawaiyon par chalkar theek karo aur report karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Stock copy karo, slips ke liye `np.add.at` lagao, mask se dono index lists nikalo, phir clip karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dawa 0 -5 tak girti hai aur 0 ho jaati hai. Dawa 2 35 par hai, shelf ke andar."
+            },
+            {
+              "explanation": "Dawa 0 ko -6 aur +8 milte hain, to wo 6 par khatam hoti hai aur raat ko kam nahi thi. Dawa 1 13 par pahunchti hai aur 10 kar di jaati hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`idx` mein repeat ho to `a[idx] += v` mein kya hota hai, aur har baar kaun ginta hai?",
+        "back": "Repeated position ek hi baar likhi jaati hai, isliye additions kho jaate hain. `np.add.at(a, idx, v)` har value jodta hai."
+      }
+    }
+  }
+}

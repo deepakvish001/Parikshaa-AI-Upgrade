@@ -1,0 +1,741 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "supply-limit-shortage-on-feeders",
+  "version": 1,
+  "title": "Shortage under the supply limits",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2050,
+  "tags": {
+    "topics": [
+      "segment-tree",
+      "sorting",
+      "binary-search"
+    ],
+    "patterns": [
+      "lazy-propagation",
+      "merge-sort-tree",
+      "range-assign",
+      "prefix-sums"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a control room that caps feeders, with our own numbers and tests; it joins the classic sorted-list tree with a lazy range assign.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Range query structures",
+      "position": 314
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. The second line has the `n` demands. Each of the next `q` lines is `1 l r v` or `2 l r`.",
+  "output_format": "For each operation of type 2, print the total shortage on its own line.",
+  "constraints": "- `1 ≤ n, q ≤ 30000`\n- `0 ≤ demand[i], v ≤ 10^8`\n- `1 ≤ l ≤ r ≤ n`\n- at least one operation has type 2",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "demand",
+      "type": "int",
+      "min": 0,
+      "max": 100000000
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 0,
+      "max": 100000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A range with no feeder short prints 0. There is always at least one operation of type 2."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-negative-shortage.py"
+      },
+      "expect": "WA",
+      "why": "Takes total demand minus limit times feeders for the whole node, so feeders below the limit lower the shortage."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-query-without-push.cpp"
+      },
+      "expect": "WA",
+      "why": "Does not push the waiting limit down before a query goes to the children."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-update-without-push.cpp"
+      },
+      "expect": "WA",
+      "why": "Does not push the old limit before a partial update, so the parent is rebuilt from stale children."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-prefix-sums.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the prefix sums in 32 bits, which overflows when many large demands are added."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-feeder-by-feeder.py"
+      },
+      "expect": "TLE",
+      "why": "Walks over every feeder of the range for each operation, about 450 million steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 4\n5 3 8 6\n1 1 3 4\n2 1 4\n1 2 2 0\n2 1 3\n",
+          "expected": "5\n8\n",
+          "explanation": "After the limit 4 the shortages are 1, 0, 4, 0, so the total is 5. Then feeder 2 gets limit 0 and is short by 3, so feeders 1 to 3 give 1 + 3 + 4 = 8."
+        },
+        {
+          "input": "3 4\n7 7 2\n1 1 3 1\n2 1 3\n1 1 2 9\n2 1 3\n",
+          "expected": "13\n1\n",
+          "explanation": "With limit 1 the shortages are 6, 6, 1. Then feeders 1 and 2 get the higher limit 9, so only feeder 3 is short, by 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5\n2 1 1\n",
+          "note": "one feeder with no limit"
+        },
+        {
+          "input": "1 2\n100000000\n1 1 1 0\n2 1 1\n",
+          "note": "one feeder limited to zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n4 4\n1 1 2 4\n2 1 2\n",
+          "note": "limit equal to the demand"
+        },
+        {
+          "input": "3 2\n0 0 0\n1 1 3 0\n2 1 3\n",
+          "note": "zero demands"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\n10 10 10\n1 1 3 0\n1 1 3 10\n2 1 3\n2 2 2\n",
+          "note": "a limit is raised again"
+        },
+        {
+          "input": "4 4\n9 8 7 6\n1 1 4 1\n1 3 3 100\n2 1 4\n2 3 4\n",
+          "note": "one feeder changed under a wide limit"
+        },
+        {
+          "input": "4 3\n9 8 7 6\n1 1 4 5\n2 2 2\n2 3 3\n",
+          "note": "a question below a waiting limit"
+        },
+        {
+          "input": "5 4\n3 5 5 5 8\n1 1 5 5\n2 1 5\n1 1 5 4\n2 1 5\n",
+          "note": "repeated demands around the limit"
+        },
+        {
+          "input": "3 3\n1 2 3\n2 1 3\n1 2 3 0\n2 1 1\n",
+          "note": "questions before any limit"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 2\n100000000 100000000 100000000 100000000 100000000 100000000\n1 1 6 0\n2 1 6\n",
+          "note": "the largest total for six feeders"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          4,
+          "mixed"
+        ],
+        [
+          2,
+          2,
+          6,
+          "mixed"
+        ],
+        [
+          3,
+          3,
+          8,
+          "mixed"
+        ],
+        [
+          4,
+          4,
+          10,
+          "mixed"
+        ],
+        [
+          5,
+          5,
+          12,
+          "mixed"
+        ],
+        [
+          6,
+          6,
+          12,
+          "random"
+        ],
+        [
+          7,
+          7,
+          14,
+          "random"
+        ],
+        [
+          8,
+          8,
+          16,
+          "mixed"
+        ],
+        [
+          9,
+          9,
+          18,
+          "sorted"
+        ],
+        [
+          10,
+          10,
+          20,
+          "desc"
+        ],
+        [
+          11,
+          11,
+          20,
+          "equal"
+        ],
+        [
+          12,
+          12,
+          20,
+          "wide"
+        ],
+        [
+          13,
+          13,
+          20,
+          "low"
+        ],
+        [
+          14,
+          14,
+          20,
+          "mixed"
+        ],
+        [
+          15,
+          15,
+          20,
+          "mixed"
+        ],
+        [
+          16,
+          16,
+          20,
+          "random"
+        ],
+        [
+          17,
+          3,
+          15,
+          "equal"
+        ],
+        [
+          18,
+          5,
+          20,
+          "wide"
+        ],
+        [
+          19,
+          7,
+          20,
+          "sorted"
+        ],
+        [
+          20,
+          9,
+          20,
+          "low"
+        ],
+        [
+          21,
+          4,
+          20,
+          "desc"
+        ],
+        [
+          22,
+          20,
+          20,
+          "mixed"
+        ],
+        [
+          23,
+          18,
+          20,
+          "mixed"
+        ],
+        [
+          24,
+          6,
+          20,
+          "mixed"
+        ],
+        [
+          25,
+          8,
+          20,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          20000,
+          20000,
+          "random"
+        ],
+        [
+          42,
+          20000,
+          20000,
+          "mixed"
+        ],
+        [
+          43,
+          30000,
+          30000,
+          "mixed"
+        ],
+        [
+          44,
+          30000,
+          30000,
+          "sorted"
+        ],
+        [
+          45,
+          30000,
+          30000,
+          "low"
+        ],
+        [
+          46,
+          30000,
+          30000,
+          "equal"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          30000,
+          30000,
+          "wide"
+        ],
+        [
+          52,
+          30000,
+          30000,
+          "max"
+        ],
+        [
+          53,
+          30000,
+          30000,
+          "mixed"
+        ],
+        [
+          54,
+          30000,
+          30000,
+          "desc"
+        ],
+        [
+          55,
+          1000,
+          30000,
+          "mixed"
+        ],
+        [
+          56,
+          30000,
+          30000,
+          "low"
+        ],
+        [
+          57,
+          16384,
+          30000,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A limit wipes out all older limits of a range. So a whole tree node can often have one single limit.",
+    "If a node has one limit `v`, its shortage depends only on which of its demands are above `v`. The demands never change, so prepare them once.",
+    "Keep in every node its demands in sorted order with prefix sums. Binary search for `v`, then the shortage is the sum of the larger demands minus `v` times their count. Push the limit down lazily."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "Keep the limit of every feeder in an array. Change it feeder by feeder and add the shortages feeder by feeder."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q · log² n) + n log n)",
+      "space": "O(n log n)",
+      "summary": "A segment tree keeps in every node its sorted demands with prefix sums. A lazy limit on a whole node gives its shortage by one binary search."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "supply-limit-shortage-on-feede-run",
+      "kind": "dry-run",
+      "alt": "The first sample. A limit of 4 on three feeders, a question, a limit of 0 on one feeder and another question.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "demand",
+          "kind",
+          "l",
+          "r",
+          "v",
+          "answers"
+        ],
+        "steps": {
+          "cover": {
+            "caption": "Feeders {l} to {r} get the limit {v}; only a few whole nodes take it, each with one binary search.",
+            "focus": {
+              "layer": "demand",
+              "at": "l - 1"
+            }
+          },
+          "ask": {
+            "caption": "Feeders {l} to {r} are short by {answers[len(answers) - 1]} units.",
+            "focus": {
+              "layer": "answers",
+              "at": "len(answers) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "The answers are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "demand",
+            "layer": "array",
+            "label": "demand of each feeder",
+            "value": "demand"
+          },
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "shortages reported so far",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "kind",
+              "l",
+              "r",
+              "v"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Range assign limit `v`, range sum of `max(0, demand - limit)`, demands fixed. What does a node store?",
+    "back": "Its sorted demands with prefix sums. A lazy limit on the node gives the sum by one binary search."
+  },
+  "related": [
+    "transformers-that-trip-under-load",
+    "battery-bank-charge-within-limits",
+    "line-sections-squared-current-heat"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Supply limit se kitni bijli kam padi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q`. Doosri line me `n` demands. Agli `q` lines me se har ek `1 l r v` ya `2 l r` hai.",
+      "output_format": "Type 2 ke har operation ke liye total kami alag line me print karo.",
+      "constraints": "- `1 ≤ n, q ≤ 30000`\n- `0 ≤ demand[i], v ≤ 10^8`\n- `1 ≤ l ≤ r ≤ n`\n- kam se kam ek operation type 2 ka hai",
+      "statement_rules": {
+        "output_when_empty": "Jis range me koi kami nahi, uske liye 0 print hota hai. Type 2 ka kam se kam ek operation hamesha hota hai."
+      },
+      "hints": [
+        "Nayi limit range ki saari purani limits mita deti hai. Isliye aksar tree ke poore node ki ek hi limit hoti hai.",
+        "Agar node ki ek limit `v` hai, to uski kami sirf is par tiki hai ki kaunsi demands `v` se upar hain. Demand badalti nahi, to unhe ek baar taiyaar kar lo.",
+        "Har node me uski demands sorted aur unke prefix sums rakho. `v` ke liye binary search karo; kami = badi demands ka sum minus `v` guna unki ginti. Limit ko lazy tag se neeche bhejo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har feeder ki limit array me rakho. Ek-ek feeder badlo aur ek-ek feeder ki kami jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Segment tree ke har node me sorted demands aur prefix sums. Poore node par lazy limit lage to ek binary search se kami mil jati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Limit 4 ke baad kami 1, 0, 4, 0 hai, to total 5. Phir feeder 2 ki limit 0 ho jati hai aur usme 3 ki kami hai, to feeders 1 se 3 ka jod 1 + 3 + 4 = 8."
+            },
+            {
+              "explanation": "Limit 1 par kami 6, 6, 1 hai. Phir feeders 1 aur 2 ko badi limit 9 milti hai, to sirf feeder 3 me 1 ki kami bachti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "supply-limit-shortage-on-feede-run",
+          "alt": "Pehla sample. Teen feeders par limit 4, ek sawaal, ek feeder par limit 0 aur phir ek sawaal.",
+          "data": {
+            "steps": {
+              "cover": {
+                "caption": "Feeders {l} se {r} ko limit {v} milti hai; sirf kuch poore nodes ise ek-ek binary search se lete hain."
+              },
+              "ask": {
+                "caption": "Feeders {l} se {r} me {answers[len(answers) - 1]} units ki kami hai."
+              }
+            },
+            "end": {
+              "caption": "Jawab {join($out)} hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Range par limit `v` set hoti hai, `max(0, demand - limit)` ka range sum chahiye, demand fixed. Node me kya rakhoge?",
+        "back": "Sorted demands aur unke prefix sums. Node par lazy limit lage to ek binary search se sum mil jata hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,521 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-train-waits-for-coach-checks",
+  "version": 1,
+  "title": "The train waits for every coach",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "threads",
+      "concurrency"
+    ],
+    "patterns": [
+      "count-down-latch",
+      "coordination"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic latch that opens when all parts are done, with repeated reports counted once.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Threads",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of trains. Each train starts with a line `k m`, followed by `m` lines `coach faults`.",
+  "output_format": "For every report one line: `left()` after it. Right after the report that brings it to `0`, add on the same line ` go` and the total. If a train still waits after its `m` reports, print `held` on its own line.",
+  "constraints": "- `1 ≤ t ≤ 20`\n- `1 ≤ k ≤ 100`\n- `0 ≤ m`, and all `m` together are at most `600`\n- `1 ≤ coach ≤ k`, `0 ≤ faults ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 600
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A train with no reports prints only `held`."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-counts-every-report.java"
+      },
+      "expect": "WA",
+      "why": "A repeated report lowers the latch again, so the train leaves with a coach unchecked."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-adds-repeated-faults.java"
+      },
+      "expect": "WA",
+      "why": "The faults of a repeated report are added to the total again."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-never-releases-last.java"
+      },
+      "expect": "WA",
+      "why": "The latch starts one too high, so the station master waits after the last coach."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 3\n2 4\n1 0\n3 1\n",
+          "expected": "2\n1\n0 go 5\n",
+          "explanation": "Each report is of a new coach. After the third, no coach is left and the total is `4 + 0 + 1 = 5`."
+        },
+        {
+          "input": "1\n2 3\n1 7\n1 9\n2 1\n",
+          "expected": "1\n1\n0 go 8\n",
+          "explanation": "The second report repeats coach `1`, so nothing changes. The total counts `7` and `1`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0\n",
+          "note": "no report at all"
+        },
+        {
+          "input": "1\n1 1\n1 0\n",
+          "note": "one coach, one report"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 4\n1 1000\n2 1000\n1 1000\n2 5\n",
+          "note": "largest faults, reports after leaving"
+        },
+        {
+          "input": "1\n100 1\n100 1000\n",
+          "note": "largest k with one report"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 5\n2 1\n2 1\n2 1\n2 1\n2 1\n",
+          "note": "same coach many times"
+        },
+        {
+          "input": "1\n4 3\n1 1\n2 2\n3 3\n",
+          "note": "all but one coach"
+        },
+        {
+          "input": "1\n3 4\n1 2\n2 3\n2 50\n3 4\n",
+          "note": "repeat just before the last"
+        },
+        {
+          "input": "3\n2 2\n1 1\n2 2\n2 1\n1 9\n1 1\n1 3\n",
+          "note": "several trains, one held"
+        },
+        {
+          "input": "1\n1 3\n1 6\n1 7\n1 8\n",
+          "note": "repeat after the train has gone"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n2 0\n3 0\n4 0\n",
+          "note": "every train held"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          1,
+          3,
+          6,
+          "full"
+        ],
+        [
+          4,
+          3,
+          2,
+          3,
+          "repeat"
+        ],
+        [
+          5,
+          2,
+          4,
+          3,
+          "short"
+        ],
+        [
+          6,
+          1,
+          5,
+          9,
+          "full"
+        ],
+        [
+          7,
+          4,
+          2,
+          2,
+          "zero"
+        ],
+        [
+          8,
+          2,
+          3,
+          7,
+          "repeat"
+        ],
+        [
+          9,
+          1,
+          1,
+          4,
+          "mix"
+        ],
+        [
+          10,
+          3,
+          4,
+          6,
+          "full"
+        ],
+        [
+          11,
+          5,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          2,
+          6,
+          8,
+          "short"
+        ],
+        [
+          13,
+          1,
+          4,
+          8,
+          "zero"
+        ],
+        [
+          14,
+          3,
+          5,
+          7,
+          "repeat"
+        ],
+        [
+          15,
+          6,
+          2,
+          4,
+          "mix"
+        ],
+        [
+          16,
+          2,
+          8,
+          10,
+          "full"
+        ],
+        [
+          17,
+          4,
+          4,
+          5,
+          "short"
+        ],
+        [
+          18,
+          1,
+          7,
+          12,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          100,
+          600,
+          "full"
+        ],
+        [
+          22,
+          6,
+          50,
+          100,
+          "full"
+        ],
+        [
+          23,
+          20,
+          10,
+          30,
+          "mix"
+        ],
+        [
+          24,
+          3,
+          100,
+          200,
+          "repeat"
+        ],
+        [
+          25,
+          10,
+          40,
+          60,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20,
+          3,
+          30,
+          "repeat"
+        ],
+        [
+          32,
+          1,
+          100,
+          600,
+          "repeat"
+        ],
+        [
+          33,
+          1,
+          100,
+          600,
+          "short"
+        ],
+        [
+          34,
+          20,
+          1,
+          30,
+          "full"
+        ],
+        [
+          35,
+          6,
+          100,
+          100,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A latch starts at a number, goes down by `countDown()` and lets waiters pass at zero.",
+    "A latch counts calls, not coaches. How do you know a coach was already checked?",
+    "Keep a thread-safe set of checked coaches; count down only when `add` says the coach is new."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m)",
+      "space": "O(k)",
+      "summary": "The master looks at the number of checked coaches again and again until it reaches `k`."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m)",
+      "space": "O(k)",
+      "summary": "Count the latch down once per new coach and let the master `await` it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a `CountDownLatch` do, and what does it not do?",
+    "back": "It starts at `n`, `countDown()` lowers it and `await()` blocks until it is `0`. It cannot be reset, and it counts calls, not distinct things."
+  },
+  "related": [
+    "java-sack-trolley-wait-notify",
+    "java-parcel-tally-two-sorters"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Train har coach ka intezaar karti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, yaani trains ki ginti. Har train ek line `k m` se shuru hoti hai, uske baad `m` lines `coach faults`.",
+      "output_format": "Har report ke liye ek line: uske baad ka `left()`. Jis report se wo `0` hota hai, usi line mein ` go` aur total jodo. `m` reports ke baad bhi train ruki ho to alag line mein `held` print karo.",
+      "constraints": "- `1 ≤ t ≤ 20`\n- `1 ≤ k ≤ 100`\n- `0 ≤ m`, aur saare `m` milakar `600` se zyada nahi\n- `1 ≤ coach ≤ k`, `0 ≤ faults ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Bina report wali train sirf `held` print karti hai."
+      },
+      "hints": [
+        "Latch ek number se shuru hota hai, `countDown()` se ghatta hai aur zero par intezaar karne walon ko jaane deta hai.",
+        "Latch calls ginta hai, coaches nahi. Kaise pata chalega ki coach pehle check ho chuka hai?",
+        "Check hue coaches ka thread-safe set rakho; `add` kahe ki coach naya hai tabhi ghatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Master check hue coaches ki ginti `k` hone tak baar baar dekhta rahe."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har naye coach par latch ek baar ghatao aur master ko `await` karne do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har report naye coach ki hai. Teesri ke baad koi coach nahi bacha aur total `4 + 0 + 1 = 5` hai."
+            },
+            {
+              "explanation": "Doosri report coach `1` ko dohrati hai, to kuch nahi badalta. Total `7` aur `1` ginta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`CountDownLatch` kya karta hai aur kya nahi?",
+        "back": "`n` se shuru hota hai, `countDown()` ghatata hai aur `await()` `0` hone tak rokta hai. Reset nahi hota, aur wo calls ginta hai, alag cheezein nahi."
+      }
+    }
+  }
+}

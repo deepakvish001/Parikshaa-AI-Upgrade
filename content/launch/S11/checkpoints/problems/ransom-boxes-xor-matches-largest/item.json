@@ -1,0 +1,699 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ransom-boxes-xor-matches-largest",
+  "version": 1,
+  "title": "Runs of boxes that check out",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "arrays",
+      "divide-and-conquer",
+      "bit-manipulation"
+    ],
+    "patterns": [
+      "divide-on-the-maximum",
+      "iterate-the-smaller-side",
+      "prefix-xor-positions"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of seals on ransom drop boxes, with our own numbers and tests; splitting segments by their largest element and walking the shorter side is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has `n` integers, the seal numbers.",
+  "output_format": "Print one integer: the number of runs that check out.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ a[i] ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "seal numbers"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one such run: every single box checks out.",
+    "ties": "If the largest number appears several times in a run, the run is still counted once."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-repeated-largest-counted-again.cpp"
+      },
+      "expect": "WA",
+      "why": "Lets every copy of a repeated largest number stretch over the others, so one run is counted several times."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-counter-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the number of runs in a 32-bit integer, but equal or zero seals give billions of runs."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-largest-at-one-end.py"
+      },
+      "expect": "WA",
+      "why": "Counts only runs whose largest number is at the left or right end, which a two-ended scan finds easily."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-the-left-side.py"
+      },
+      "expect": "TLE",
+      "why": "Always loops over the left side, which is 5 billion steps when the seal numbers increase."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n3 1 2 3\n",
+          "expected": "5\n",
+          "explanation": "The four single boxes check out. The whole line has XOR `3` and largest number `3`, so it checks out too. No other run does."
+        },
+        {
+          "input": "3\n5 5 5\n",
+          "expected": "4\n",
+          "explanation": "The three single boxes and the run of all three check out. A run of two fives has XOR 0, not 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7\n",
+          "note": "one box"
+        },
+        {
+          "input": "1\n0\n",
+          "note": "one box with zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1000000 1000000\n",
+          "note": "two largest values"
+        },
+        {
+          "input": "2\n0 1000000\n",
+          "note": "two boxes, one is zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n0 0 0 0 0 0\n",
+          "note": "all zeros"
+        },
+        {
+          "input": "5\n1 2 4 2 1\n",
+          "note": "the largest is in the middle"
+        },
+        {
+          "input": "7\n6 6 6 6 6 6 6\n",
+          "note": "equal numbers an odd number of times"
+        },
+        {
+          "input": "5\n3 3 9 5 5\n",
+          "note": "the others cancel around the largest"
+        },
+        {
+          "input": "8\n1 2 3 4 5 6 7 8\n",
+          "note": "strictly increasing"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\n0 0 0 0 0 0 0 0 0 0 0 0\n",
+          "note": "every run of zeros counts"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          3,
+          "random"
+        ],
+        [
+          2,
+          7,
+          7,
+          "random"
+        ],
+        [
+          3,
+          9,
+          1,
+          "random"
+        ],
+        [
+          4,
+          10,
+          3,
+          "random"
+        ],
+        [
+          5,
+          12,
+          15,
+          "random"
+        ],
+        [
+          6,
+          12,
+          8,
+          "bits"
+        ],
+        [
+          7,
+          16,
+          8,
+          "bits"
+        ],
+        [
+          8,
+          20,
+          8,
+          "bits"
+        ],
+        [
+          9,
+          11,
+          5,
+          "equal"
+        ],
+        [
+          10,
+          14,
+          6,
+          "two"
+        ],
+        [
+          11,
+          18,
+          9,
+          "up"
+        ],
+        [
+          12,
+          18,
+          9,
+          "down"
+        ],
+        [
+          13,
+          15,
+          4,
+          "pairs"
+        ],
+        [
+          14,
+          20,
+          3,
+          "zero"
+        ],
+        [
+          15,
+          21,
+          7,
+          "peaks"
+        ],
+        [
+          16,
+          22,
+          5,
+          "mount"
+        ],
+        [
+          17,
+          13,
+          13,
+          "ramp"
+        ],
+        [
+          18,
+          25,
+          3,
+          "spikes"
+        ],
+        [
+          19,
+          30,
+          7,
+          "random"
+        ],
+        [
+          20,
+          30,
+          1,
+          "random"
+        ],
+        [
+          21,
+          24,
+          1000000,
+          "random"
+        ],
+        [
+          22,
+          26,
+          12,
+          "pairs"
+        ],
+        [
+          23,
+          28,
+          6,
+          "two"
+        ],
+        [
+          24,
+          9,
+          2,
+          "random"
+        ],
+        [
+          25,
+          17,
+          6,
+          "spikes"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          1000000,
+          "random"
+        ],
+        [
+          42,
+          100000,
+          3,
+          "random"
+        ],
+        [
+          43,
+          100000,
+          1000000,
+          "bits"
+        ],
+        [
+          44,
+          100000,
+          1000000,
+          "pairs"
+        ],
+        [
+          45,
+          99999,
+          1000000,
+          "two"
+        ],
+        [
+          46,
+          100000,
+          1000000,
+          "peaks"
+        ],
+        [
+          47,
+          100000,
+          15,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          100000,
+          1000000,
+          "ramp"
+        ],
+        [
+          52,
+          100000,
+          1000000,
+          "down"
+        ],
+        [
+          53,
+          100000,
+          1000000,
+          "zero"
+        ],
+        [
+          54,
+          100000,
+          1000000,
+          "equal"
+        ],
+        [
+          55,
+          100000,
+          1000000,
+          "up"
+        ],
+        [
+          56,
+          100000,
+          50000,
+          "mount"
+        ],
+        [
+          57,
+          100000,
+          1000000,
+          "spikes"
+        ],
+        [
+          58,
+          100000,
+          1,
+          "random"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Group the runs by where their largest number sits. When it repeats, pick the leftmost one.",
+    "For the largest at position i, the left ends and right ends form two ranges. Loop over only the shorter range.",
+    "With prefix XOR, fixing one end fixes the prefix value needed at the other end. Keep the positions of each value and binary search."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "summary": "For every left end, grow the run to the right while keeping the XOR and the largest number."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log² n)",
+      "space": "O(n)",
+      "summary": "For each largest element, loop over the shorter side of its range and binary search the needed prefix XOR on the longer side. The shorter sides add up to O(n log n)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "ransom-boxes-xor-matches-large-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each box alone counts. The whole line has XOR 3 and largest 3, so the total is 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "i",
+          "total",
+          "left",
+          "right"
+        ],
+        "steps": {
+          "pick": {
+            "caption": "Take seal {a[i]} as the largest. Its runs stay strictly between positions {left} and {right}. Counted so far: {total}.",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: four single boxes and the whole line."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "seal numbers",
+            "value": "a"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "total",
+              "left",
+              "right"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count segments with a property that involves their maximum. How can you split them without a slow case?",
+    "back": "Fix the position of the maximum (leftmost on ties), loop over the shorter side and look up the other side. The shorter sides total O(n log n)."
+  },
+  "related": [
+    "archive-box-pairs-walk-covers-date-gap",
+    "bobbin-guide-thread-pairs-in-stretch",
+    "book-club-feuds-and-mergers",
+    "border-echo-motif-after-plain-gap"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Boxes ki wo lagataar line jo check pass kare",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `n` integers hain, seal numbers.",
+      "output_format": "Ek integer print karo: check pass karne wali runs ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ a[i] ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Aisi kam se kam ek run hamesha hai: har akela box check pass karta hai.",
+        "ties": "Sabse bada number run me kai baar ho to bhi run ek hi baar ginte hain."
+      },
+      "hints": [
+        "Runs ko unke sabse bade number ki jagah se baanto. Repeat ho to sabse left wala lo.",
+        "Position i wale sabse bade number ke liye left ends aur right ends do ranges hain. Sirf chhoti range par loop chalao.",
+        "Prefix XOR se ek end fix karte hi doosre end par chahiye hui prefix value fix ho jaati hai. Har value ki positions rakho aur binary search karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har left end se run ko right badhao aur XOR aur sabse bada number saath rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har sabse bade element ke liye uski range ki chhoti side par loop chalao aur lambi side me chahiye hui prefix XOR binary search karo. Chhoti sides ka jod O(n log n) hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chaaron akele boxes pass karte hain. Poori line ka XOR `3` aur sabse bada number `3` hai, to wo bhi pass hai. Aur koi run pass nahi karti."
+            },
+            {
+              "explanation": "Teen akele boxes aur teeno wali run pass karti hai. Do paanch wali run ka XOR 0 hai, 5 nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "ransom-boxes-xor-matches-large-run",
+          "alt": "Pehla sample. Har akela box gina jaata hai. Poori line ka XOR 3 aur sabse bada 3 hai, to total 5.",
+          "data": {
+            "steps": {
+              "pick": {
+                "caption": "Seal {a[i]} ko sabse bada maano. Uski runs positions {left} aur {right} ke beech rehti hain. Ab tak ginti: {total}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: chaar akele boxes aur poori line."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Aise segments gino jinki property me maximum aata hai. Unhe bina slow case ke kaise baantoge?",
+        "back": "Maximum ki position fix karo (tie me left wali), chhoti side par loop chalao aur doosri side lookup karo. Chhoti sides ka total O(n log n) hai."
+      }
+    }
+  }
+}

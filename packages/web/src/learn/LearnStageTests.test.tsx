@@ -7,7 +7,7 @@ import { leftWords, minutesWords, standingOf } from "./api-stage-tests.ts";
 import { fakeApi, renderLearn, SESSION, SITE, type FakeApi } from "./fake-api.tsx";
 import { safeNext } from "./data.tsx";
 import { serveLaunchCatalog, STAGES } from "./fixtures-courses.ts";
-import { ATTEMPT, MISSED, NEXT_ATTEMPT, PASSED, stageTests, TEST_ROW, type StageTestServer } from "./fixtures-stage-tests.ts";
+import { ATTEMPT, CONTEST_ROW, MISSED, NEXT_ATTEMPT, PASSED, stageTests, TEST_ROW, type StageTestServer } from "./fixtures-stage-tests.ts";
 import { leaveDevice } from "./ide-desk.ts";
 import { howItStands, leftOnClock } from "./LearnStageTests.tsx";
 import { keepTest, keptTest } from "./test-work.ts";
@@ -90,7 +90,7 @@ describe("the words", () => {
   });
 
   it("keeps the running test on this device, and forgets it a day after its end or when the learner leaves", () => {
-    keepTest("demo", { id: "a", title: "T", endsAt: Date.now() });
+    keepTest("demo", { id: "a", kind: "test", title: "T", endsAt: Date.now() });
     expect(keptTest("demo")?.id).toBe("a");
     expect(keptTest("demo", Date.now() + 25 * 60 * 60_000)).toBeNull();
     leaveDevice("demo", "l1");
@@ -145,7 +145,7 @@ describe("the ways in", () => {
     const { unmount } = renderLearn();
     expect(await screen.findByRole("link", { name: "Stage tests" })).toHaveAttribute("href", "/practice/demo/stage-tests");
     unmount();
-    api.routes["GET /practice/demo/stage-tests"] = () => ({ body: { stages: [], running: null } });
+    api.routes["GET /practice/demo/stage-tests"] = () => ({ body: { stages: [], contests: [], running: null } });
     renderLearn();
     await screen.findByRole("heading", { level: 1 });
     await waitFor(() => expect(ASKED(api).filter((p) => p === "/stage-tests").length).toBe(2));
@@ -227,7 +227,7 @@ describe("before the clock starts", () => {
     unmount();
     api.routes["GET /practice/demo/stage-tests"] = () => ({ status: 404, body: { error: "off" } });
     renderLearn();
-    expect(await screen.findByText("Stage tests are not on here")).toBeInTheDocument();
+    expect(await screen.findByText("Stage tests and practice contests are not on here")).toBeInTheDocument();
   });
 });
 
@@ -559,7 +559,7 @@ describe("the result", () => {
     expect(screen.getByRole("main")).toHaveTextContent("Nothing is locked: read the editorials below, then try again.");
     expect(screen.getByRole("heading", { level: 2, name: "Before you try again" })).toBeInTheDocument();
     unmount();
-    api.routes["GET /practice/demo/stage-tests"] = () => ({ body: { stages: [], running: null } });
+    api.routes["GET /practice/demo/stage-tests"] = () => ({ body: { stages: [], contests: [], running: null } });
     renderLearn();
     await heading("Not passed yet");
     await waitFor(() => expect(screen.queryByRole("link", { name: /Retake|Take it again/ })).toBeNull());
@@ -583,5 +583,109 @@ describe("the result", () => {
     expect(screen.queryByRole("region", { name: "Go over these first" })).toBeNull();
     expect(screen.getByRole("link", { name: "See every stage test" })).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
+  });
+});
+
+describe("one set of problems", () => {
+  it("says of a test, before it, after it and on its result, that a new try has the same problems", async () => {
+    server = stageTests(api, { row: { ...TEST_ROW, sets: 1 } });
+    renderLearn();
+    await heading("First programs, on the clock");
+    expect(screen.getByRole("main")).toHaveTextContent("You may take it again after it ends, with the same problems.");
+    await start();
+    await userEvent.click(screen.getByRole("button", { name: "Finish test" }));
+    await userEvent.click(screen.getByRole("button", { name: "Finish now" }));
+    await userEvent.click(await screen.findByRole("link", { name: "Try the same set again" }));
+    await heading("First programs, on the clock");
+    const main = screen.getByRole("main");
+    await waitFor(() => expect(main).toHaveTextContent("This try has the same problems as the one before."));
+    expect(main).not.toHaveTextContent(/new problems|other problems/);
+    await userEvent.click(screen.getByRole("button", { name: /Start the test/ }));
+    expect(await screen.findByRole("link", { name: /Sum of the kept marks/ })).toBeInTheDocument();
+  });
+});
+
+describe("a practice contest", () => {
+  const crumbs = () => within(screen.getByRole("navigation", { name: "You are here" })).getAllByRole("listitem").map((li) => li.textContent);
+  beforeEach(() => {
+    server = stageTests(api, { row: CONTEST_ROW });
+    at("/stage-tests/contest-s3-1");
+  });
+
+  it("is started, taken and read in a contest's words, under Contests, with its problems the same again; axe", async () => {
+    const { container } = renderLearn();
+    await heading("Practice contest S3, round 1");
+    const main = () => screen.getByRole("main");
+    for (const words of ["Practice contest · Stage S0", "1 h 30 min", "to aim for2 of 3", "Sahayak are closed until the contest is over", "You may take it again after it ends, with the same problems.", "There is no scoreboard and no rating."]) expect(main()).toHaveTextContent(words);
+    expect(main()).not.toHaveTextContent(/\btests?\b|team of three/i);
+    await waitFor(() => expect(crumbs().slice(-2)).toEqual(["Contests", "Practice contest S3, round 1"]));
+    expect(screen.getByRole("link", { name: "See every contest" })).toHaveAttribute("href", "/practice/demo/contests");
+    expect(await violations(container)).toEqual([]);
+
+    await userEvent.click(screen.getByRole("button", { name: "Start the contest: 1 h 30 min" }));
+    await screen.findByRole("heading", { level: 2, name: "3 problems" });
+    expect(main()).toHaveTextContent("0 solved · 2 to aim for");
+    expect(main()).not.toHaveTextContent(/\btests?\b/i);
+    await userEvent.click(screen.getByRole("link", { name: /Sum of the kept marks/ }));
+    expect(await screen.findByRole("region", { name: "Your contest" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back to the contest" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("link", { name: "All problems" }));
+
+    await userEvent.click(await screen.findByRole("button", { name: "Finish contest" }));
+    await userEvent.click(within(screen.getByRole("dialog", { name: "Finish the contest?" })).getByRole("button", { name: "Finish now" }));
+    await heading("You solved 1 of 3");
+    expect(main()).toHaveTextContent("The mark to aim for is 2. Go over the chapters below, then try again.");
+    expect(screen.getByRole("region", { name: "Go over these first" })).toHaveTextContent("Loops that stop");
+    expect(main()).not.toHaveTextContent(/\btests?\b|passed|stage is yours/i);
+    expect(await violations(container)).toEqual([]);
+    await userEvent.click(screen.getByRole("link", { name: "Try the same set again" }));
+    await waitFor(() => expect(main()).toHaveTextContent("Your best is 1 of 3, in 1 try."));
+    expect(main()).toHaveTextContent("This try has the same problems as the one before.");
+    expect(main()).not.toHaveTextContent(/new problems/);
+  });
+
+  it("still names what to go over when its mark was reached, and nothing once every problem is solved", async () => {
+    server = stageTests(api, { row: CONTEST_ROW, result: { ...PASSED, repair: MISSED.repair } });
+    const { unmount } = renderLearn();
+    const finish = async () => {
+      await userEvent.click(await screen.findByRole("button", { name: /Start the contest/ }));
+      await userEvent.click(await screen.findByRole("button", { name: "Finish contest" }));
+      await userEvent.click(screen.getByRole("button", { name: "Finish now" }));
+    };
+    await finish();
+    await heading("You solved 2 of 3");
+    expect(screen.getByRole("main")).toHaveTextContent("The mark to aim for was 2, and you reached it. Go over the chapters below");
+    expect(screen.getByRole("region", { name: "Go over these first" })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Try the same set again" })).toHaveLength(1);
+    unmount();
+    server = stageTests(api, { row: CONTEST_ROW, result: { ...PASSED, solved: 3 } });
+    at("/stage-tests/contest-s3-1");
+    renderLearn();
+    await finish();
+    await heading("You solved 3 of 3");
+    expect(screen.queryByRole("region", { name: /Go over|Before you/ })).toBeNull();
+    expect(screen.getAllByRole("link", { name: "Try the same set again" })).toHaveLength(1);
+  });
+
+  it("made for a team says so, and that one may take it alone", async () => {
+    server = stageTests(api, { row: { ...CONTEST_ROW, id: "contest-team-s10-1", title: "Team practice contest S10, round 1", minutes: 300 } });
+    at("/stage-tests/contest-team-s10-1");
+    renderLearn();
+    await heading("Team practice contest S10, round 1");
+    expect(screen.getByText("Made for a team of three on one computer. You can also take it alone.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Start the contest: 5 h" })).toBeInTheDocument();
+  });
+
+  it("is on no page of the stage tests: not their list, a course's stage or Practice's link", async () => {
+    at("/stage-tests");
+    const { unmount } = renderLearn();
+    expect(await screen.findByText("No stage tests yet")).toBeInTheDocument();
+    unmount();
+    course();
+    renderLearn(SITE, { launch: true, features: ["stageTests"] });
+    await waitFor(() => expect(ASKED(api).filter((p) => p === "/stage-tests").length).toBe(2));
+    await screen.findAllByRole("heading", { level: 2 });
+    expect(screen.queryByText("Practice contest S3, round 1")).toBeNull();
+    expect(screen.queryByText("Stage test")).toBeNull();
   });
 });

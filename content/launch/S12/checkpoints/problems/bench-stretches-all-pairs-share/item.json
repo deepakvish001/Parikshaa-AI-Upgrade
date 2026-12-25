@@ -1,0 +1,695 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "bench-stretches-all-pairs-share",
+  "version": 1,
+  "title": "Delegations that can all talk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "math",
+      "two-pointers"
+    ],
+    "patterns": [
+      "two-pointers",
+      "mobius-inclusion-exclusion",
+      "coprime-counting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a row of members with language codes, with our own tests; counting coprime partners with the Mobius function inside a sliding window joins two classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. The second line has the `n` codes.",
+  "output_format": "Print one integer, the number of friendly delegations.",
+  "constraints": "- `1 ≤ n ≤ 7 · 10^4`\n- `1 ≤ c_i ≤ 10^5`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 70000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The answer is at least n, because one member alone is friendly."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-divisor-for-all.py"
+      },
+      "expect": "WA",
+      "why": "Asks for one divisor shared by the whole block, but 6, 10 and 15 can all talk without one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-neighbours-only.py"
+      },
+      "expect": "WA",
+      "why": "Checks only members who sit side by side."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-answer-in-an-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the block lengths into a 32-bit integer."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-extend-from-every-start.cpp"
+      },
+      "expect": "TLE",
+      "why": "Grows a block from every start and keeps the counts afresh each time, which is quadratic in the row length."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n6 10 15 7 14\n",
+          "expected": "9\n",
+          "explanation": "The five single seats, then 6-10, 10-15, 6-10-15 and 7-14. Note that 6, 10, 15 have no divisor common to all three, yet every pair has one."
+        },
+        {
+          "input": "4\n1 1 2 4\n",
+          "expected": "5\n",
+          "explanation": "Code 1 shares nothing, not even with another 1. So only the four single seats and the block 2-4 are friendly."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n",
+          "note": "one member with code 1"
+        },
+        {
+          "input": "2\n4 6\n",
+          "note": "two who can talk"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n99991 100000\n",
+          "note": "two who cannot talk, largest codes"
+        },
+        {
+          "input": "2\n100000 100000\n",
+          "note": "the largest code twice"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1 1 1 1 1 1\n",
+          "note": "all the code 1"
+        },
+        {
+          "input": "6\n7 7 7 7 7 7\n",
+          "note": "all the same prime"
+        },
+        {
+          "input": "9\n6 10 15 6 10 15 6 10 15\n",
+          "note": "three pairwise friends without a common divisor, repeated"
+        },
+        {
+          "input": "7\n2 4 6 1 8 10 12\n",
+          "note": "one bad seat in the middle"
+        },
+        {
+          "input": "5\n6 2 2 2 3\n",
+          "note": "a code that cannot talk to one far member only"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n2 4 8 16 32 64 128 256\n",
+          "note": "every block is friendly"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          100,
+          2,
+          "small"
+        ],
+        [
+          101,
+          3,
+          "tri"
+        ],
+        [
+          102,
+          5,
+          "ones"
+        ],
+        [
+          103,
+          7,
+          "even"
+        ],
+        [
+          104,
+          9,
+          "rich"
+        ],
+        [
+          105,
+          12,
+          "random"
+        ],
+        [
+          106,
+          15,
+          "same"
+        ],
+        [
+          107,
+          20,
+          "small"
+        ],
+        [
+          108,
+          25,
+          "tri"
+        ],
+        [
+          109,
+          2,
+          "ones"
+        ],
+        [
+          110,
+          3,
+          "even"
+        ],
+        [
+          111,
+          5,
+          "rich"
+        ],
+        [
+          112,
+          7,
+          "random"
+        ],
+        [
+          113,
+          9,
+          "same"
+        ],
+        [
+          114,
+          12,
+          "small"
+        ],
+        [
+          115,
+          15,
+          "tri"
+        ],
+        [
+          116,
+          20,
+          "ones"
+        ],
+        [
+          117,
+          25,
+          "even"
+        ],
+        [
+          118,
+          2,
+          "rich"
+        ],
+        [
+          119,
+          3,
+          "random"
+        ],
+        [
+          120,
+          5,
+          "same"
+        ],
+        [
+          121,
+          7,
+          "small"
+        ],
+        [
+          122,
+          9,
+          "tri"
+        ],
+        [
+          123,
+          12,
+          "ones"
+        ],
+        [
+          124,
+          15,
+          "even"
+        ],
+        [
+          125,
+          20,
+          "rich"
+        ],
+        [
+          126,
+          25,
+          "random"
+        ],
+        [
+          127,
+          2,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          200,
+          70000,
+          "random"
+        ],
+        [
+          201,
+          65000,
+          "rich"
+        ],
+        [
+          202,
+          70000,
+          "tri"
+        ],
+        [
+          203,
+          65000,
+          "breaks"
+        ],
+        [
+          204,
+          70000,
+          "random"
+        ],
+        [
+          205,
+          65000,
+          "rich"
+        ],
+        [
+          206,
+          70000,
+          "tri"
+        ],
+        [
+          207,
+          65000,
+          "breaks"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          300,
+          70000,
+          "even"
+        ],
+        [
+          301,
+          70000,
+          "even"
+        ],
+        [
+          302,
+          70000,
+          "even"
+        ],
+        [
+          303,
+          70000,
+          "even"
+        ],
+        [
+          310,
+          70000,
+          "same"
+        ],
+        [
+          311,
+          70000,
+          "rich"
+        ],
+        [
+          312,
+          70000,
+          "breaks"
+        ],
+        [
+          313,
+          70000,
+          "ones"
+        ],
+        [
+          314,
+          70000,
+          "even"
+        ],
+        [
+          315,
+          70000,
+          "tri"
+        ],
+        [
+          316,
+          70000,
+          "same"
+        ],
+        [
+          317,
+          70000,
+          "random"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If a block is friendly, so is every block inside it. What does that say about the best left end for each right end?",
+    "Slide a window. Before adding `c_r`, drop seats from the left while some code in the window has no common divisor with `c_r`.",
+    "The number of window codes coprime to `x` is the sum over square-free divisors `d` of `x` of `mu(d) · cnt[d]`, where `cnt[d]` counts window codes divisible by `d`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3 log C)",
+      "space": "O(n)",
+      "summary": "For every block, check every pair inside it with a gcd."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · 64 + C log C)",
+      "space": "O(C)",
+      "summary": "Two pointers over the row; keep how many window codes each square-free number divides and use the Mobius function to see whether the new code has a coprime partner inside."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "bench-stretches-all-pairs-shar-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The window grows over 6, 10 and 15, which can all talk. At code 7 it shrinks to that seat alone, and 14 joins it.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "right",
+          "left",
+          "x",
+          "total",
+          "c"
+        ],
+        "steps": {
+          "add": {
+            "caption": "Seat index {right} with code {x}: the longest friendly block ending here starts at index {left}. Total is now {total}.",
+            "focus": {
+              "layer": "c",
+              "at": "right"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)} friendly delegations."
+        },
+        "view": [
+          {
+            "id": "c",
+            "layer": "array",
+            "label": "codes |",
+            "value": "c"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "right",
+              "left",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you count the blocks of an array in which no two elements are coprime?",
+    "back": "The property is closed under taking sub-blocks, so use two pointers. Keep cnt[d] = window elements divisible by d; the number coprime to x is sum over d | x of mu(d)·cnt[d]."
+  },
+  "related": [
+    "retiring-room-nearest-wanted-number-queue",
+    "equal-sum-one-swap",
+    "forest-guard-stretches-pieces-and-share",
+    "shortest-first-vs-best"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Delegation jisme sab baat kar sakein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` hai. Doosri line me `n` codes hain.",
+      "output_format": "Ek integer print karo, friendly delegations ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 7 · 10^4`\n- `1 ≤ c_i ≤ 10^5`",
+      "statement_rules": {
+        "output_when_empty": "Jawab kam se kam n hai, kyunki akela member friendly hai."
+      },
+      "hints": [
+        "Agar ek block friendly hai, to uske andar ka har block bhi. Isse har right end ke sabse acche left end ke baare me kya pata chalta hai?",
+        "Window slide karo. `c_r` jodne se pehle left se seats hatao jab tak window ka koi code `c_r` ke saath common divisor na rakhta ho.",
+        "Window me `x` ke coprime codes ki ginti, `x` ke square-free divisors `d` par `mu(d) · cnt[d]` ka sum hai, jahan `cnt[d]` un window codes ki ginti hai jo `d` se divide hote hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har block ke andar har pair ko gcd se check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Row par two pointers; har square-free number window ke kitne codes ko divide karta hai ye rakho, aur Mobius function se dekho ki naye code ka andar koi coprime saathi hai ya nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Paanch akeli seats, phir 6-10, 10-15, 6-10-15 aur 7-14. Dhyan do ki 6, 10, 15 ka teeno me common divisor nahi hai, par har pair ka hai."
+            },
+            {
+              "explanation": "Code 1 ka kisi ke saath kuch common nahi, doosre 1 se bhi nahi. To sirf chaar akeli seats aur block 2-4 friendly hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "bench-stretches-all-pairs-shar-run",
+          "alt": "Pehla sample. Window 6, 10 aur 15 par badhti hai, jo sab baat kar sakte hain. Code 7 par wo sirf us seat tak sikud jaati hai, aur 14 usme judta hai.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "Seat index {right}, code {x}: yahan khatam hone wala sabse lamba friendly block index {left} se shuru hai. Total ab {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)} friendly delegations."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Array ke wo blocks kaise gino ge jisme koi do elements coprime na hon?",
+        "back": "Property sub-blocks par bhi rehti hai, to two pointers. cnt[d] = window ke d se divide hone wale elements; x ke coprime ki ginti d | x par mu(d)·cnt[d] ka sum hai."
+      }
+    }
+  }
+}

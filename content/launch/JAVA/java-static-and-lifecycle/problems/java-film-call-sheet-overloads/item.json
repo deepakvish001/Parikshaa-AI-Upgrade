@@ -1,0 +1,477 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-film-call-sheet-overloads",
+  "version": 1,
+  "title": "Who is called to the set",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "methods",
+      "overloading"
+    ],
+    "patterns": [
+      "varargs",
+      "overload-resolution"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own film set story and tests; the classic idea of choosing among overloads with widening, boxing and varargs.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Classes and objects",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one call:\n\n- `byte v`, `short v`, `int v`, `long v`: the argument is a primitive of that type.\n- `char c`: a `char` (one small letter).\n- `integer v`, `biglong v`: an `Integer` or a `Long` object. `bigchar c`: a `Character`. `text w`: a `String`.\n- `list k a1 ... ak`: the `int` values are passed one by one, separated by commas.\n- `array k a1 ... ak`: the same values passed as one `int[]`.",
+  "output_format": "One line for every call: the returned text.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `-128 ≤ v ≤ 127` for `byte`, `-32768 ≤ v ≤ 32767` for `short`; `int`, `long`, `integer`, `biglong` use their full Java range.\n- In `list`, `0 ≤ k ≤ 4`; in `array`, `0 ≤ k`, and all `k` together are at most `60000`.\n- Every `a` fits in an `int`. Words have 1 to 8 small letters.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 60000
+    },
+    {
+      "name": "v",
+      "type": "int64",
+      "min": -9223372036854776000,
+      "max": 9223372036854776000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one call."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-integer-overload.java"
+      },
+      "expect": "WA",
+      "why": "Without its own method an `Integer` object goes to the `Object` one, not to `int`."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-sum.java"
+      },
+      "expect": "WA",
+      "why": "The sum of the group is kept in an `int` and overflows."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-only-long-for-primitives.java"
+      },
+      "expect": "WA",
+      "why": "There is no `int` method, so all small primitives widen to the `long` one."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-single-array-as-one.java"
+      },
+      "expect": "WA",
+      "why": "A group of one number is printed as if it were a single `int`."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nint 7\ninteger 7\nlist 2 3 4\nchar a\n",
+          "expected": "int:7\nbox:7\ngroup:2:7\nint:97\n",
+          "explanation": "An `int` and an `Integer` go to different methods. The two numbers go to the group method, and `a` widens to its code 97."
+        },
+        {
+          "input": "3\nlist 1 9\narray 1 9\nbiglong 5\n",
+          "expected": "int:9\ngroup:1:9\nobj:5\n",
+          "explanation": "One value passed by itself is a plain `int`, but an array of one value is a group. A `Long` is just an object here."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nlist 0\n",
+          "note": "an empty list of values"
+        },
+        {
+          "input": "1\nbyte -128\n",
+          "note": "a single byte"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nint -2147483648\nlong 9223372036854775807\ninteger 2147483647\nbiglong -9223372036854775808\n",
+          "note": "limits of int and long"
+        },
+        {
+          "input": "2\nlist 2 2147483647 2147483647\narray 4 -2147483648 -2147483648 -2147483648 -2147483648\n",
+          "note": "sum beyond int"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nbyte 127\nshort -32768\nchar z\n",
+          "note": "every small primitive"
+        },
+        {
+          "input": "3\nbigchar q\ntext mela\nbiglong 0\n",
+          "note": "boxed values that are not Integer"
+        },
+        {
+          "input": "2\narray 0\nlist 0\n",
+          "note": "empty array and empty list"
+        },
+        {
+          "input": "4\nlist 1 0\narray 1 0\nint 0\ninteger 0\n",
+          "note": "one value both ways"
+        },
+        {
+          "input": "2\nlong 1\nint 1\n",
+          "note": "long primitive with a small value"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nlist 0\narray 0\nlist 0\n",
+          "note": "every answer is the empty group"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          8,
+          "boxes"
+        ],
+        [
+          4,
+          8,
+          "groups"
+        ],
+        [
+          5,
+          10,
+          "mix"
+        ],
+        [
+          6,
+          10,
+          "boxes"
+        ],
+        [
+          7,
+          10,
+          "groups"
+        ],
+        [
+          8,
+          12,
+          "mix"
+        ],
+        [
+          9,
+          5,
+          "mix"
+        ],
+        [
+          10,
+          4,
+          "boxes"
+        ],
+        [
+          11,
+          6,
+          "groups"
+        ],
+        [
+          12,
+          12,
+          "mix"
+        ],
+        [
+          13,
+          15,
+          "mix"
+        ],
+        [
+          14,
+          15,
+          "boxes"
+        ],
+        [
+          15,
+          7,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          "mix"
+        ],
+        [
+          17,
+          20,
+          "groups"
+        ],
+        [
+          18,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "boxes"
+        ],
+        [
+          23,
+          2000,
+          "groups"
+        ],
+        [
+          24,
+          1500,
+          "huge"
+        ],
+        [
+          25,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "boxes"
+        ],
+        [
+          32,
+          2000,
+          "groups"
+        ],
+        [
+          33,
+          800,
+          "huge"
+        ],
+        [
+          34,
+          3,
+          "giant",
+          59999
+        ],
+        [
+          35,
+          3,
+          "giant",
+          59999,
+          "plus"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Java first looks for a method that fits without boxing and without varargs.",
+    "`byte`, `short` and `char` widen to `int`. An `Integer` object also fits an `Object` parameter without unboxing.",
+    "Declare `call(int)`, `call(long)`, `call(Integer)`, `call(Object)` and `call(int...)`, and add the sum in a `long`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total)",
+      "space": "O(1)",
+      "summary": "Write one method for every type in the list, even where Java would already pick a shared one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total)",
+      "space": "O(1)",
+      "summary": "Five overloads are enough, because widening sends small types to `int` and an exact object type beats `Object`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In what order does Java try overloads for one argument?",
+    "back": "First without boxing or varargs (exact type, then widening or a parent type), then with boxing or unboxing, and varargs last."
+  },
+  "related": [
+    "java-film-take-knows-its-scene",
+    "java-festival-tent-startup-log"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Set par kise bulaya gaya",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein ek ek call hai:\n\n- `byte v`, `short v`, `int v`, `long v`: argument us type ka primitive hai.\n- `char c`: ek `char` (ek chhota letter).\n- `integer v`, `biglong v`: `Integer` ya `Long` object. `bigchar c`: `Character`. `text w`: `String`.\n- `list k a1 ... ak`: `int` values ek ek karke, comma se alag, pass hoti hain.\n- `array k a1 ... ak`: wahi values ek `int[]` ke roop mein pass hoti hain.",
+      "output_format": "Har call ke liye ek line: return hua text.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `byte` ke liye `-128 ≤ v ≤ 127`, `short` ke liye `-32768 ≤ v ≤ 32767`; `int`, `long`, `integer`, `biglong` apni poori Java range use karte hain.\n- `list` mein `0 ≤ k ≤ 4`; `array` mein `0 ≤ k`, aur saare `k` milakar zyada se zyada `60000`.\n- Har `a` `int` mein aata hai. Words 1 se 8 chhote letters ke hain.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek call hamesha hoti hai."
+      },
+      "hints": [
+        "Java pehle aisa method dhoondhta hai jo bina boxing aur bina varargs ke fit ho.",
+        "`byte`, `short` aur `char` widen hokar `int` bante hain. `Integer` object bina unboxing ke `Object` parameter mein bhi fit hota hai.",
+        "`call(int)`, `call(long)`, `call(Integer)`, `call(Object)` aur `call(int...)` declare karo, aur sum `long` mein jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "List ke har type ke liye alag method likho, wahan bhi jahan Java khud ek common method chun leta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Paanch overloads kaafi hain, kyunki widening chhote types ko `int` par bhejti hai aur exact object type `Object` se jeetta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`int` aur `Integer` alag methods mein jaate hain. Do numbers group method mein jaate hain, aur `a` widen hokar apna code 97 ban jaata hai."
+            },
+            {
+              "explanation": "Akeli value seedha `int` hai, par ek value wala array group hai. `Long` yahan bas ek object hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek argument ke liye Java overloads kis order mein try karta hai?",
+        "back": "Pehle bina boxing aur varargs ke (exact type, phir widening ya parent type), phir boxing ya unboxing ke saath, aur varargs sabse aakhir mein."
+      }
+    }
+  }
+}

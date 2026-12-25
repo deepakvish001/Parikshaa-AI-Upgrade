@@ -1,0 +1,416 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-mess-suggestion-box-clean",
+  "version": 1,
+  "title": "Cleaning the suggestion box",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 950,
+  "tags": {
+    "topics": [
+      "shell",
+      "text-files"
+    ],
+    "patterns": [
+      "tr",
+      "cat",
+      "wc",
+      "pipes"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own mess story and tests; the classic idea of cleaning text with a chain of tr filters.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "Commands and pipes",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `m`, the number of morning lines. The next `m` lines are the morning notes. All lines after them are the evening notes.",
+  "output_format": "The cleaned lines, then `shouts: X`.",
+  "constraints": "- `0 ≤ m ≤ 2000`\n- `at most 4000 lines of notes in all`\n- `each line has at most 60 characters: letters, digits, spaces and ! ? . , *`",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When both files are empty, print only `shouts: 0`."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-squeeze-first.sh"
+      },
+      "expect": "WA",
+      "why": "Squeezes spaces before removing digits, so two spaces stay where a number stood."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-counts-lines.sh"
+      },
+      "expect": "WA",
+      "why": "`grep -c` counts the lines that have a `!`, not the `!` characters."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-morning-only-count.sh"
+      },
+      "expect": "WA",
+      "why": "Counts the marks of the morning file only."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\nmore chai please!\nless  oil\ngood dal!!\n",
+          "expected": "MORE CHAI PLEASE!\nLESS OIL\nGOOD DAL!!\nshouts: 3\n",
+          "explanation": "The double space in the second note becomes one. There is one `!` in the morning and two in the evening."
+        },
+        {
+          "input": "1\nroom 12 wants 2 rotis\nStop! salt\n",
+          "expected": "ROOM WANTS ROTIS\nSTOP! SALT\nshouts: 1\n",
+          "explanation": "Removing `12` leaves two spaces side by side, and they become one."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\n",
+          "note": "both files empty"
+        },
+        {
+          "input": "1\na\n",
+          "note": "one morning note only"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\ntea!\nmilk\n",
+          "note": "nothing in the morning"
+        },
+        {
+          "input": "2\ntea!\nmilk\n",
+          "note": "nothing in the evening"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n* * * good *\n*\n",
+          "note": "a star must stay a star"
+        },
+        {
+          "input": "1\na 1 2 3 b\n007\n",
+          "note": "a line of digits only between words"
+        },
+        {
+          "input": "1\nno!!!!! way!!\n!\n",
+          "note": "many marks on one line"
+        },
+        {
+          "input": "3\none\n\n\ntwo\n",
+          "note": "blank lines stay"
+        },
+        {
+          "input": "1\n    hello    there\n 1 more\n",
+          "note": "leading spaces become one space"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n12!34\n5 6 7\n!9!\n",
+          "note": "only digits and marks"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          "gaps"
+        ],
+        [
+          3,
+          5,
+          "loud"
+        ],
+        [
+          4,
+          6,
+          "plain"
+        ],
+        [
+          5,
+          6,
+          "nomorning"
+        ],
+        [
+          6,
+          6,
+          "noevening"
+        ],
+        [
+          7,
+          3,
+          "mix"
+        ],
+        [
+          8,
+          1,
+          "mix"
+        ],
+        [
+          9,
+          7,
+          "gaps"
+        ],
+        [
+          10,
+          8,
+          "loud"
+        ],
+        [
+          11,
+          9,
+          "mix"
+        ],
+        [
+          12,
+          2,
+          "gaps"
+        ],
+        [
+          13,
+          8,
+          "mix"
+        ],
+        [
+          14,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          4000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "gaps"
+        ],
+        [
+          23,
+          2000,
+          "loud"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "loud"
+        ],
+        [
+          32,
+          2000,
+          "gaps"
+        ],
+        [
+          33,
+          2000,
+          "nomorning"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One command joins files. Another one changes or removes single characters.",
+    "Send the joined text through several filters, one job each, and mind which job goes first.",
+    "`cat` both files into `tr -d '0-9'`, then `tr -s ' '`, then `tr 'a-z' 'A-Z'`; for the count keep only `!` with `tr -cd '!'` and use `wc -c`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total length)",
+      "space": "O(1)",
+      "summary": "Read every line in a loop and fix it character by character with string tools of Bash; long and slow."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length)",
+      "space": "O(1)",
+      "summary": "`cat` joins the files, three `tr` filters clean the stream, and `tr -cd` with `wc -c` counts the marks."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What do `tr -d`, `tr -s` and `tr -cd` do?",
+    "back": "`-d` removes the listed characters, `-s` squeezes a run of them into one, `-cd` removes everything except them."
+  },
+  "related": [
+    "sh-mess-menu-lines-from-to",
+    "sh-warden-notice-first-last"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Suggestion box ki safai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `m` hai, subah ki lines ki ginti. Agli `m` lines subah ke notes hain. Uske baad ki saari lines shaam ke notes hain.",
+      "output_format": "Saaf ki hui lines, phir `shouts: X`.",
+      "constraints": "- `0 ≤ m ≤ 2000`\n- `at most 4000 lines of notes in all`\n- `each line has at most 60 characters: letters, digits, spaces and ! ? . , *`",
+      "statement_rules": {
+        "output_when_empty": "Jab dono files khali hon, to sirf `shouts: 0` print karo."
+      },
+      "hints": [
+        "Ek command files jodta hai. Doosra ek ek character badalta ya hatata hai.",
+        "Jude hue text ko kai filters se bhejo, har ek ka ek kaam, aur dhyan do kaunsa kaam pehle hoga.",
+        "Dono files ko `cat` karke `tr -d '0-9'`, phir `tr -s ' '`, phir `tr 'a-z' 'A-Z'`; ginti ke liye `tr -cd '!'` se sirf `!` rakho aur `wc -c` lagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har line loop mein padho aur Bash ke string tools se ek ek character theek karo; lamba aur slow."
+        },
+        {
+          "name": "optimal",
+          "summary": "`cat` files jodta hai, teen `tr` filters stream saaf karte hain, aur `tr -cd` ke saath `wc -c` marks ginta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosre note ka double space ek ban jaata hai. Subah ek `!` hai aur shaam ko do."
+            },
+            {
+              "explanation": "`12` hatne par do spaces saath aa jaate hain, aur wo ek ban jaate hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`tr -d`, `tr -s` aur `tr -cd` kya karte hain?",
+        "back": "`-d` diye gaye characters hatata hai, `-s` unke jhund ko ek banata hai, `-cd` unke alawa sab hata deta hai."
+      }
+    }
+  }
+}

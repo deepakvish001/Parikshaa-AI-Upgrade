@@ -1,0 +1,427 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-school-card-through-json",
+  "version": 1,
+  "title": "What the school card loses",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1050,
+  "tags": {
+    "topics": [
+      "json",
+      "objects"
+    ],
+    "patterns": [
+      "json-stringify",
+      "json-parse",
+      "round-trip"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a round trip through JSON and what does not survive it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Collections, iterators and errors",
+      "position": 204
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cards. Each card starts with a line holding `k`, its number of fields. Then `k` lines follow: a key, a type and, for some types, a value. The types are `num x`, `str s` (no spaces in `s`), `bool true` or `bool false`, `null`, `nan`, `inf`, `undef`, `fn`, and `list m` followed by `m` items, each a number, `null`, `nan`, `inf`, `undef` or `fn`. Keys are different words that start with a letter.",
+  "output_format": "For every card four lines: the text, then `dropped:` and the keys, then `nulled:` and the keys (a `-` when there are none, keys separated by one space), then `holes:` and the number.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ k ≤ 20`\n- `0 ≤ m ≤ 10`\n- numbers are between `-1000000` and `1000000` with at most one digit after the point\n- keys and strings have 1 to 12 characters",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty card prints `{}`, two `-` lines and `holes: 0`."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-only-undefined-is-dropped.js"
+      },
+      "expect": "WA",
+      "why": "It forgets that a function is dropped too."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-only-nan-becomes-null.js"
+      },
+      "expect": "WA",
+      "why": "It tests for NaN and forgets that Infinity becomes null as well."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-null-counted-as-lost.js"
+      },
+      "expect": "WA",
+      "why": "A value that was null from the start is reported as nulled."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3\nname str asha\ngreet fn\nmarks list 3 7 undef 9\n",
+          "expected": "{\"name\":\"asha\",\"marks\":[7,null,9]}\ndropped: greet\nnulled: -\nholes: 1\n",
+          "explanation": "The function `greet` disappears. The `undefined` inside the array keeps its place as `null`."
+        },
+        {
+          "input": "2\n3\navg nan\nroll num 12\nbus null\n0\n",
+          "expected": "{\"avg\":null,\"roll\":12,\"bus\":null}\ndropped: -\nnulled: avg\nholes: 0\n{}\ndropped: -\nnulled: -\nholes: 0\n",
+          "explanation": "`NaN` is written as `null`. `bus` was `null` already, so it did not change. The second card is empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0\n",
+          "note": "empty card"
+        },
+        {
+          "input": "1\n1\nroll num 0\n",
+          "note": "one number"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\na num 1000000\nb num -1000000\nc num -2.5\n",
+          "note": "largest and smallest numbers, halves"
+        },
+        {
+          "input": "1\n2\na list 0\nb list 10 nan inf undef fn null 0 -1 2.5 nan fn\n",
+          "note": "empty array and full array"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\na undef\nb fn\nc undef\n",
+          "note": "everything is dropped"
+        },
+        {
+          "input": "1\n2\nx inf\ny list 2 inf inf\n",
+          "note": "infinity"
+        },
+        {
+          "input": "1\n3\na null\nb list 3 null null null\nc str null\n",
+          "note": "nulls that were null"
+        },
+        {
+          "input": "1\n3\na str a\"b\nb str x\\y\nc str NaN\n",
+          "note": "quotes and backslashes in text"
+        },
+        {
+          "input": "1\n3\na bool false\nb num 0\nc list 1 0\n",
+          "note": "booleans false and zero stay"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6\nzeta nan\nbeta fn\nalpha inf\ngamma undef\ndelta nan\neps fn\n",
+          "note": "nulled and dropped together, order kept"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          "lost"
+        ],
+        [
+          4,
+          2,
+          "lists"
+        ],
+        [
+          5,
+          3,
+          "mix"
+        ],
+        [
+          6,
+          4,
+          "lost"
+        ],
+        [
+          7,
+          3,
+          "lists"
+        ],
+        [
+          8,
+          1,
+          "lists"
+        ],
+        [
+          9,
+          5,
+          "mix"
+        ],
+        [
+          10,
+          2,
+          "lost"
+        ],
+        [
+          11,
+          4,
+          "lists"
+        ],
+        [
+          12,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          1,
+          "big"
+        ],
+        [
+          14,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          "mix"
+        ],
+        [
+          22,
+          200,
+          "lists"
+        ],
+        [
+          23,
+          150,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          200,
+          "lost"
+        ],
+        [
+          32,
+          200,
+          "big"
+        ],
+        [
+          33,
+          199,
+          "lists"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`JSON.parse(JSON.stringify(card))` shows what arrives at the other end.",
+    "Compare the old and the new object key by key: is the key still there, and is its value now `null`?",
+    "In an array nothing is removed: the item stays at its place as `null`. Compare item by item."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(t * k * m)",
+      "space": "O(k * m)",
+      "summary": "Test every value for each special case by hand; it is easy to forget Infinity or a function."
+    },
+    {
+      "name": "optimal",
+      "time": "O(t * k * m)",
+      "space": "O(k * m)",
+      "summary": "Make the text, parse it back and compare the copy with the card, so JSON itself decides what was lost."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What happens to `undefined`, functions, `NaN` and `Infinity` in `JSON.stringify`?",
+    "back": "In an object, `undefined` and functions are left out; in an array they become `null`. `NaN` and `Infinity` become `null` in both."
+  },
+  "related": [
+    "js-bus-ticket-text-check",
+    "js-railway-seat-shortage-error"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "School card mein kya kho gaya",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cards ki ginti. Har card ek line se shuru hota hai jisme `k` hai, uske fields ki ginti. Phir `k` lines: key, type aur kuch types ke liye value. Types hain `num x`, `str s` (`s` mein space nahi), `bool true` ya `bool false`, `null`, `nan`, `inf`, `undef`, `fn`, aur `list m` jiske baad `m` items, har ek number, `null`, `nan`, `inf`, `undef` ya `fn`. Keys alag alag words hain jo letter se shuru hote hain.",
+      "output_format": "Har card ke liye chaar lines: text, phir `dropped:` aur keys, phir `nulled:` aur keys (koi na ho to `-`, keys ke beech ek space), phir `holes:` aur number.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ k ≤ 20`\n- `0 ≤ m ≤ 10`\n- numbers `-1000000` se `1000000` ke beech hain, point ke baad zyada se zyada ek digit\n- keys aur strings mein 1 se 12 characters hote hain",
+      "statement_rules": {
+        "output_when_empty": "Khaali card `{}`, do `-` lines aur `holes: 0` print karta hai."
+      },
+      "hints": [
+        "`JSON.parse(JSON.stringify(card))` dikhata hai ki doosri taraf kya pahunchta hai.",
+        "Purane aur naye object ko key dar key milao: key abhi hai ya nahi, aur kya uski value ab `null` hai?",
+        "Array mein kuch hatta nahi: item apni jagah `null` bankar rehta hai. Item dar item milao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har value par har special case haath se check karo; Infinity ya function bhoolna aasaan hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Text banao, wapas parse karo aur copy ko card se milao, taaki JSON khud tay kare ki kya khoya."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Function `greet` gayab ho jaata hai. Array ke andar ka `undefined` apni jagah `null` bankar rehta hai."
+            },
+            {
+              "explanation": "`NaN` `null` likha jaata hai. `bus` pehle se `null` tha, isliye badla nahi. Doosra card khaali hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`JSON.stringify` mein `undefined`, functions, `NaN` aur `Infinity` ka kya hota hai?",
+        "back": "Object mein `undefined` aur functions chhod diye jaate hain; array mein `null` bante hain. `NaN` aur `Infinity` dono jagah `null`."
+      }
+    }
+  }
+}

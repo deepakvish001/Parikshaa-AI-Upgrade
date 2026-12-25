@@ -6,6 +6,9 @@
 #        pool: boards from POOL below, each turned or mirrored at random (rows, cols and blocked are
 #            ignored). They are 5 x 6 boards with 2 blocked squares where the plain search makes
 #            9 to 15 million calls but the dead-square search makes at most about 2.6 * 10^5.
+#        found: like random, but a board is kept only if it has at least one tour (catches a search
+#            that prunes too much, keeps marks from an earlier board, mixes up rows and columns, or
+#            does not let the knight jump over puddles).
 # Every board is checked: the search with the dead-square rule must make at most 3 * 10^5 calls
 # (boards that need more are thrown away and drawn again).
 import random
@@ -32,7 +35,7 @@ POOL = [
 ]
 
 
-def calls_with_check(grid, sr, sc):
+def calls_with_check(grid, sr, sc, found=None):
     """Calls the dead-square search makes, or CAP + 1 if it needs more."""
     R, C = len(grid), len(grid[0])
     cells = [(r, c) for r in range(R) for c in range(C) if grid[r][c] == '.']
@@ -66,6 +69,8 @@ def calls_with_check(grid, sr, sc):
         if st["calls"] > CAP:
             raise OverflowError
         if left == 0:
+            if found is not None:
+                found.append(1)
             return
         if left > 1 and st["dead"] > 0:
             return
@@ -112,7 +117,8 @@ def one_board():
                 sr, sc = rng.choice([(0, 0), (0, cols - 1), (rows - 1, 0), (rows - 1, cols - 1)])
             else:
                 sr, sc = rng.choice(sorted(keep))
-        if calls_with_check(g, sr, sc) <= CAP:
+        tours = []
+        if calls_with_check(g, sr, sc, tours) <= CAP and (mode != "found" or tours):
             return g, sr, sc
 
 

@@ -1,0 +1,525 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-exam-hall-alert-context",
+  "version": 1,
+  "title": "Around every exam hall alert",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "grep",
+      "regex",
+      "logs"
+    ],
+    "patterns": [
+      "context-lines",
+      "anchors"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of showing the lines around each match in a log.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "grep, sed and awk",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `B` and `A`. The other lines are the log, one record each.",
+  "output_format": "The chosen lines, blocks separated by `--`, or `ALL CALM`.",
+  "constraints": "- `0 ≤ B, A ≤ 5`\n- `1 ≤ number of log lines ≤ 3000`\n- `a line holds at most 80 characters`",
+  "constraints_structured": [
+    {
+      "name": "B",
+      "type": "int",
+      "min": 0,
+      "max": 5
+    },
+    {
+      "name": "A",
+      "type": "int",
+      "min": 0,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no alert line, the output is ALL CALM."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-swapped.sh"
+      },
+      "expect": "WA",
+      "why": "Uses B for the lines after and A for the lines before."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-same-both-sides.sh"
+      },
+      "expect": "WA",
+      "why": "Uses -C, which takes the same number on both sides."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-no-anchor.sh"
+      },
+      "expect": "WA",
+      "why": "Looks for ALERT anywhere, so messages that mention it are picked too."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-no-separator.sh"
+      },
+      "expect": "WA",
+      "why": "Turns the block separators off."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1 1\n09:00 INFO doors open\n09:05 INFO papers out\n09:10 ALERT phone rang\n09:15 INFO quiet again\n09:20 INFO halfway\n",
+          "expected": "09:05 INFO papers out\n09:10 ALERT phone rang\n09:15 INFO quiet again\n",
+          "explanation": "One alert, with one line on each side."
+        },
+        {
+          "input": "0 1\n09:00 ALERT fan fell\n09:01 INFO fan moved\n09:02 INFO ALERT cleared\n09:03 INFO quiet\n09:04 ALERT light off\n",
+          "expected": "09:00 ALERT fan fell\n09:01 INFO fan moved\n--\n09:04 ALERT light off\n",
+          "explanation": "The message on the third line is not an alert, so the two blocks stay apart."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 0\n10:00 ALERT\n",
+          "note": "a single alert line"
+        },
+        {
+          "input": "2 2\n10:00 INFO ok\n",
+          "note": "a single calm line"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 5\n10:00 INFO a\n10:01 ALERT b\n10:02 INFO c\n",
+          "note": "largest context on a short log"
+        },
+        {
+          "input": "0 0\n10:00 ALERT a\n10:01 ALERT b\n10:02 INFO c\n10:03 ALERT d\n",
+          "note": "zero context, alerts apart and together"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n10:00 ALERT a\n10:01 INFO b\n10:02 INFO c\n10:03 ALERT d\n10:04 INFO e\n",
+          "note": "blocks that just touch are one block"
+        },
+        {
+          "input": "1 1\n10:00 ALERT a\n10:01 INFO b\n10:02 INFO c\n10:03 INFO d\n10:04 ALERT e\n",
+          "note": "a gap of exactly one line"
+        },
+        {
+          "input": "3 0\n10:00 INFO a\n10:01 INFO b\n10:02 INFO c\n10:03 INFO d\n10:04 ALERT e\n10:05 INFO f\n",
+          "note": "only before context"
+        },
+        {
+          "input": "0 3\n10:00 INFO a\n10:01 ALERT b\n10:02 INFO c\n10:03 INFO d\n10:04 INFO e\n10:05 INFO f\n",
+          "note": "only after context"
+        },
+        {
+          "input": "1 1\n10:00 ALERTS a\n10:01 NOALERT b\n10:02 INFO ALERT\n10:03 ALERT\n10:04 INFO c\n10:05 INFO d\n",
+          "note": "look alike levels and messages"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n10:00 ALERTS a\n10:01 WARN ALERT raised\n10:02 NOALERT b\n",
+          "note": "only look alikes, so calm"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "mix",
+          5,
+          1,
+          1
+        ],
+        [
+          2,
+          "mix",
+          8,
+          0,
+          1
+        ],
+        [
+          3,
+          "mix",
+          8,
+          1,
+          0
+        ],
+        [
+          4,
+          "mix",
+          10,
+          2,
+          1
+        ],
+        [
+          5,
+          "mix",
+          10,
+          1,
+          2
+        ],
+        [
+          6,
+          "dense",
+          6,
+          0,
+          0
+        ],
+        [
+          7,
+          "none",
+          6,
+          2,
+          2
+        ],
+        [
+          8,
+          "all",
+          4,
+          1,
+          1
+        ],
+        [
+          9,
+          "rare",
+          20,
+          3,
+          3
+        ],
+        [
+          10,
+          "mix",
+          12,
+          0,
+          0
+        ],
+        [
+          11,
+          "mix",
+          15,
+          2,
+          0
+        ],
+        [
+          12,
+          "mix",
+          15,
+          0,
+          2
+        ],
+        [
+          13,
+          "dense",
+          10,
+          1,
+          1
+        ],
+        [
+          14,
+          "sparse",
+          20,
+          1,
+          3
+        ],
+        [
+          15,
+          "sparse",
+          20,
+          3,
+          1
+        ],
+        [
+          16,
+          "mix",
+          1,
+          5,
+          5
+        ],
+        [
+          17,
+          "mix",
+          25,
+          5,
+          4
+        ],
+        [
+          18,
+          "dense",
+          12,
+          0,
+          2
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          19,
+          "mix",
+          2000,
+          2,
+          3
+        ],
+        [
+          20,
+          "sparse",
+          3000,
+          4,
+          1
+        ],
+        [
+          21,
+          "dense",
+          2000,
+          1,
+          1
+        ],
+        [
+          22,
+          "rare",
+          3000,
+          5,
+          5
+        ],
+        [
+          23,
+          "mix",
+          2500,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          24,
+          "none",
+          3000,
+          5,
+          5
+        ],
+        [
+          25,
+          "sparse",
+          3000,
+          0,
+          5
+        ],
+        [
+          26,
+          "sparse",
+          3000,
+          5,
+          0
+        ],
+        [
+          27,
+          "all",
+          2500,
+          2,
+          2
+        ],
+        [
+          28,
+          "mix",
+          3000,
+          3,
+          2
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`grep` can print neighbours of a matching line, not only the line itself.",
+    "One flag asks for lines before, another for lines after; grep also writes the `--` for you.",
+    "Anchor the pattern to the start: time, a space, `ALERT`, then a space or the end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L * (A + B))",
+      "space": "O(L)",
+      "summary": "Read the log into a bash array, mark the neighbours of every alert and print the marked lines with separators."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L)",
+      "space": "O(B)",
+      "summary": "grep with before and after context and an anchored extended pattern does the marking and separating itself."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you show the lines around every match in a log?",
+    "back": "`grep -B n` adds n lines before, `-A n` after, `-C n` both sides. Overlapping or touching parts merge, and `--` separates blocks that are apart. Anchor the pattern so only the right field matches."
+  },
+  "related": [
+    "sh-chat-library-code-finder",
+    "sh-attendance-register-clean-lines"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Exam hall ke har alert ke aas paas",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `B` aur `A` hain. Baaki lines log hain, har line ek record.",
+      "output_format": "Chuni hui lines, blocks ke beech `--`, ya `ALL CALM`.",
+      "constraints": "- `0 ≤ B, A ≤ 5`\n- `1 ≤ number of log lines ≤ 3000`\n- `a line holds at most 80 characters`",
+      "statement_rules": {
+        "output_when_empty": "Koi alert line na ho to output ALL CALM hota hai."
+      },
+      "hints": [
+        "`grep` matching line ke saath uske padosi bhi print kar sakta hai.",
+        "Ek flag pehle ki lines maangta hai, doosra baad ki; `--` bhi grep khud likhta hai.",
+        "Pattern ko shuru se baandho: time, ek space, `ALERT`, phir space ya line ka end."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Log ko bash array mein padho, har alert ke padosi mark karo aur marked lines separators ke saath print karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "grep before aur after context aur anchored extended pattern ke saath marking aur separator khud karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek alert, dono taraf ek line."
+            },
+            {
+              "explanation": "Teesri line ka message alert nahi hai, isliye do blocks alag rehte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Log mein har match ke aas paas ki lines kaise dikhayein?",
+        "back": "`grep -B n` pehle ki n lines, `-A n` baad ki, `-C n` dono taraf. Overlap ya chhoone wale hisse jud jaate hain, aur door wale blocks ke beech `--` aata hai. Pattern anchor karo taaki sahi field hi match ho."
+      }
+    }
+  }
+}

@@ -9,6 +9,7 @@
 #   plant k  - a background with no mirror piece longer than 1, and 1 planted mirror piece of length k
 #   tie k    - the same background and 2 different planted mirror pieces of length k (leftmost must win)
 #   tieeven k- like tie, but the 2 planted pieces have even length k and the leftmost is near the end of the left half
+#   thue     - the Thue-Morse word abbabaab... (breaks string hashing that overflows modulo 2^64)
 #   cycle    - abc...zabc...: no mirror piece longer than 1 letter (the answer is the first letter)
 #   blocks k - runs of 1..k equal letters from 3 letters (many even-length pieces)
 #   edges k  - a mirror piece of length k at the very start and another of length k at the very end
@@ -75,6 +76,8 @@ elif mode in ("tie", "tieeven"):
     b = rng.randint(n // 2 + 1, n - k - 1)
     put(s, a, p1)
     put(s, b, p2)
+elif mode == "thue":
+    s = ["ab"[bin(i).count("1") % 2] for i in range(n)]
 elif mode == "cycle":
     off = rng.randrange(26)
     s = [AL[(i + off) % 26] for i in range(n)]

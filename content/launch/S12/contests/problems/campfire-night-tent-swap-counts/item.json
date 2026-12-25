@@ -1,0 +1,768 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "campfire-night-tent-swap-counts",
+  "version": 1,
+  "title": "Tents after the campfire",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "combinatorics",
+      "math"
+    ],
+    "patterns": [
+      "rook-polynomial",
+      "ntt",
+      "inclusion-exclusion",
+      "cycle-decomposition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of scouts choosing tents after a campfire, with our own numbers and tests; rook polynomials and number theoretic transforms are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line with two integers `n` and `d`.",
+  "output_format": "Print `n + 1` integers on one line: the counts for `m = 0, 1, ..., n`, each modulo `998244353`.",
+  "constraints": "- `2 ≤ n ≤ 50000`\n- `1 ≤ d < n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 50000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 49999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A count with no way is printed as 0, so there are always n + 1 numbers.",
+    "ties": "Two placings are different if at least one scout is in a different tent."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-big-cycle.py"
+      },
+      "expect": "WA",
+      "why": "Assumes the wrong pairs always form a single cycle through all scouts, which is true only when n and d share no factor."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-step-size-as-cycle-count.py"
+      },
+      "expect": "WA",
+      "why": "Takes d itself as the number of cycles instead of the greatest common divisor of n and d."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sign-only-inclusion-exclusion.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that a placing with more wrong scouts is counted several times for m, so it drops the factor C(k, m)."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-friend-side-ignored-for-short-cycles.py"
+      },
+      "expect": "WA",
+      "why": "Treats a cycle of two scouts like a single shared pair, giving 2 lines instead of 4."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-cycle-at-a-time.py"
+      },
+      "expect": "TLE",
+      "why": "Multiplies the cycles in one by one and sums the inclusion-exclusion with two loops, which is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 1\n",
+          "expected": "1 0 3 2\n",
+          "explanation": "Only one placing has no wrong scout: each scout goes 2 places on. Three swaps leave exactly 2 scouts wrong, and the other two placings make all 3 wrong."
+        },
+        {
+          "input": "2 1\n",
+          "expected": "0 0 2\n",
+          "explanation": "With two tents, both tents are wrong for both scouts. So both placings have 2 wrong scouts."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n",
+          "note": "the smallest circle"
+        },
+        {
+          "input": "3 2\n",
+          "note": "three tents, friend two places on"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n",
+          "note": "four tents, two cycles of two"
+        },
+        {
+          "input": "8 1\n",
+          "note": "a larger circle, neighbour"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 2\n",
+          "note": "two cycles of three"
+        },
+        {
+          "input": "6 3\n",
+          "note": "three cycles of two"
+        },
+        {
+          "input": "6 4\n",
+          "note": "step shares a factor without dividing"
+        },
+        {
+          "input": "7 5\n",
+          "note": "one cycle although d is large"
+        },
+        {
+          "input": "8 6\n",
+          "note": "two cycles of four"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9 3\n",
+          "note": "three cycles of three, the largest counts here"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          1,
+          "given"
+        ],
+        [
+          2,
+          3,
+          1,
+          "given"
+        ],
+        [
+          3,
+          4,
+          1,
+          "given"
+        ],
+        [
+          4,
+          4,
+          3,
+          "given"
+        ],
+        [
+          5,
+          5,
+          1,
+          "given"
+        ],
+        [
+          6,
+          5,
+          2,
+          "given"
+        ],
+        [
+          7,
+          5,
+          4,
+          "given"
+        ],
+        [
+          8,
+          6,
+          1,
+          "given"
+        ],
+        [
+          9,
+          6,
+          2,
+          "given"
+        ],
+        [
+          10,
+          6,
+          3,
+          "given"
+        ],
+        [
+          11,
+          6,
+          4,
+          "given"
+        ],
+        [
+          12,
+          6,
+          5,
+          "given"
+        ],
+        [
+          13,
+          7,
+          1,
+          "given"
+        ],
+        [
+          14,
+          7,
+          2,
+          "given"
+        ],
+        [
+          15,
+          7,
+          3,
+          "given"
+        ],
+        [
+          16,
+          7,
+          4,
+          "given"
+        ],
+        [
+          17,
+          7,
+          6,
+          "given"
+        ],
+        [
+          18,
+          4,
+          2,
+          "given"
+        ],
+        [
+          19,
+          8,
+          2,
+          "given"
+        ],
+        [
+          20,
+          8,
+          4,
+          "given"
+        ],
+        [
+          21,
+          8,
+          6,
+          "given"
+        ],
+        [
+          22,
+          8,
+          3,
+          "given"
+        ],
+        [
+          23,
+          8,
+          1,
+          "given"
+        ],
+        [
+          24,
+          7,
+          5,
+          "given"
+        ],
+        [
+          25,
+          8,
+          5,
+          "given"
+        ],
+        [
+          26,
+          8,
+          7,
+          "given"
+        ],
+        [
+          27,
+          5,
+          3,
+          "given"
+        ],
+        [
+          28,
+          6,
+          0,
+          "any"
+        ],
+        [
+          29,
+          8,
+          0,
+          "shares"
+        ],
+        [
+          30,
+          8,
+          0,
+          "divides"
+        ],
+        [
+          31,
+          7,
+          0,
+          "any"
+        ],
+        [
+          32,
+          6,
+          0,
+          "divides"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          0,
+          "any"
+        ],
+        [
+          42,
+          49999,
+          0,
+          "any"
+        ],
+        [
+          43,
+          48000,
+          0,
+          "shares"
+        ],
+        [
+          44,
+          45360,
+          0,
+          "divides"
+        ],
+        [
+          45,
+          40320,
+          0,
+          "shares"
+        ],
+        [
+          46,
+          1000,
+          0,
+          "any"
+        ],
+        [
+          47,
+          30030,
+          0,
+          "divides"
+        ],
+        [
+          48,
+          50000,
+          0,
+          "divides"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          50000,
+          25000,
+          "given"
+        ],
+        [
+          52,
+          50000,
+          12500,
+          "given"
+        ],
+        [
+          53,
+          49999,
+          1,
+          "given"
+        ],
+        [
+          54,
+          50000,
+          2,
+          "given"
+        ],
+        [
+          55,
+          50000,
+          49999,
+          "given"
+        ],
+        [
+          56,
+          49152,
+          16384,
+          "given"
+        ],
+        [
+          57,
+          50000,
+          10000,
+          "given"
+        ],
+        [
+          58,
+          49998,
+          33332,
+          "given"
+        ],
+        [
+          59,
+          32768,
+          1,
+          "given"
+        ],
+        [
+          61,
+          50000,
+          1,
+          "given"
+        ],
+        [
+          60,
+          32769,
+          3,
+          "given"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Counting \"exactly m\" directly is hard. First count the ways to pick k (scout, wrong tent) pairs that can all happen together.",
+    "Draw scouts and tents as points, with a line for each wrong pair. Every point has two lines, so the picture is a set of equal cycles. How many ways are there to pick k lines of one cycle with no shared point?",
+    "One cycle of 2L lines gives 2L/(2L-k) * C(2L-k, k). There are gcd(n, d) cycles: raise that polynomial to this power with NTT, then undo the over-counting with one more convolution."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n! * n)",
+      "space": "O(n)",
+      "summary": "Try every order of the scouts and count the wrongly placed ones in each."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "The wrong pairs form gcd(n, d) equal cycles; raise the cycle's matching polynomial to that power and apply inclusion-exclusion by one convolution."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "campfire-night-tent-swap-count-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The three scouts have six wrong pairs forming one cycle, and the four counts are filled in from m = 0 to m = 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "m",
+          "answer"
+        ],
+        "steps": {
+          "count": {
+            "caption": "Exactly {m} wrongly placed: {answer[m]} way(s).",
+            "focus": {
+              "layer": "answer",
+              "at": "m"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the counts from m = 0 to m = n."
+        },
+        "view": [
+          {
+            "id": "answer",
+            "layer": "array",
+            "label": "ways with exactly m scouts wrongly placed",
+            "value": "answer"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "m"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count permutations with exactly m elements on a forbidden position, where each element forbids i and i + d (mod n).",
+    "back": "Forbidden pairs form gcd(n, d) cycles of 2n/g edges. Matchings of one cycle: 2L/(2L-k) C(2L-k, k). Raise to power g with NTT, then e_m = sum (-1)^(k-m) C(k, m) r_k (n-k)!."
+  },
+  "related": [
+    "handshakes-big",
+    "retiring-room-nearest-wanted-number-queue",
+    "chessboard-squares-big",
+    "forest-guard-stretches-pieces-and-share"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Campfire ke baad ke tents",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line me do integers `n` aur `d`.",
+      "output_format": "Ek line me `n + 1` integers print karo: `m = 0, 1, ..., n` ki gintiyan, har ek modulo `998244353`.",
+      "constraints": "- `2 ≤ n ≤ 50000`\n- `1 ≤ d < n`",
+      "statement_rules": {
+        "output_when_empty": "Jis ginti ka koi tareeka nahi, wahan 0 print hota hai, to hamesha n + 1 numbers aate hain.",
+        "ties": "Do placings alag hain agar kam se kam ek scout alag tent me ho."
+      },
+      "hints": [
+        "\"Theek m\" seedha ginna mushkil hai. Pehle wo tareeke gino jinme k (scout, galat tent) pairs chune jaayein jo saath ho sakte hon.",
+        "Scouts aur tents ko points banao, har galat pair ke liye ek line. Har point par do lines hain, to tasveer barabar cycles ka set hai. Ek cycle ki k lines, bina common point ke, kitne tareekon se chun sakte ho?",
+        "2L lines wali ek cycle 2L/(2L-k) * C(2L-k, k) deti hai. Cycles gcd(n, d) hain: us polynomial ko NTT se itni power do, phir ek aur convolution se zyada ginti theek karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Scouts ka har order try karo aur har ek me galat jagah wale gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Galat pairs gcd(n, d) barabar cycles banate hain; cycle ke matching polynomial ko utni power do aur ek convolution se inclusion-exclusion lagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sirf ek placing me koi galat nahi: har scout 2 jagah aage jaata hai. Teen swaps me theek 2 scouts galat hain, aur baaki do placings me saare 3 galat."
+            },
+            {
+              "explanation": "Do tents hon to dono scouts ke liye dono tents galat hain. To dono placings me 2 scouts galat hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "campfire-night-tent-swap-count-run",
+          "alt": "Pehla sample. Teen scouts ke chhe galat pairs ek cycle banate hain, aur chaaron gintiyan m = 0 se m = 3 tak bharti hain.",
+          "data": {
+            "steps": {
+              "count": {
+                "caption": "Theek {m} scouts galat jagah: {answer[m]} tareeke."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: m = 0 se m = n tak ki gintiyan."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har element ke liye i aur i + d (mod n) forbidden hain. Theek m forbidden jagah wali permutations kaise ginoge?",
+        "back": "Forbidden pairs 2n/g edges wali gcd(n, d) cycles banate hain. Ek cycle ki matchings: 2L/(2L-k) C(2L-k, k). NTT se power g do, phir e_m = sum (-1)^(k-m) C(k, m) r_k (n-k)!."
+      }
+    }
+  }
+}

@@ -1,0 +1,453 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-farm-tank-controls",
+  "version": 1,
+  "title": "Controls for every farm tank",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "functions",
+      "closures"
+    ],
+    "patterns": [
+      "closures",
+      "factory-functions"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a factory that returns functions sharing private state.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Functions in depth",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `new capacity level`, `pour i x`, `draw i x`, `read i` or `copy i`. Tanks are numbered from `1` in order of creation, copies included.",
+  "output_format": "One line each. `new` and `copy` print `tank <number> <level>`. `pour` prints the litres spilled and the level. `draw` prints the litres taken and the level. `read` prints the level.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ capacity ≤ 1000000`\n- `0 ≤ level ≤ capacity`\n- `0 ≤ x ≤ 1000000`\n- `i` is an existing tank",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every command prints a line, so the output is never empty."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-level-for-all.py"
+      },
+      "expect": "WA",
+      "why": "A single global level is shared by every tank."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-read-old-level.py"
+      },
+      "expect": "WA",
+      "why": "read returns a copy of the level taken when the tank was made."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cache-by-capacity.py"
+      },
+      "expect": "WA",
+      "why": "A mutable default argument keeps one level per capacity, so tanks of equal size share water."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nnew 10 4\npour 1 9\ndraw 1 3\nread 1\n",
+          "expected": "tank 1 4\n3 10\n3 7\n7\n",
+          "explanation": "Only `6` of the `9` litres fit, so `3` spill. Drawing `3` leaves `7`."
+        },
+        {
+          "input": "6\nnew 10 2\nnew 10 8\npour 1 1\ncopy 1\ndraw 1 100\nread 3\n",
+          "expected": "tank 1 2\ntank 2 8\n0 3\ntank 3 3\n3 0\n3\n",
+          "explanation": "The two tanks of capacity `10` are separate. The copy keeps `3` litres even after tank `1` is emptied."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nnew 1 0\nread 1\n",
+          "note": "one tank, one reading"
+        },
+        {
+          "input": "1\nnew 1 1\n",
+          "note": "only a tank"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nnew 1000000 1000000\npour 1 1000000\ndraw 1 1000000\nread 1\n",
+          "note": "largest tank and amount"
+        },
+        {
+          "input": "3\nnew 10 4\npour 1 6\npour 1 1\n",
+          "note": "fill exactly to the top"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nnew 5 2\npour 1 0\ndraw 1 0\n",
+          "note": "pour and draw nothing"
+        },
+        {
+          "input": "3\nnew 5 0\ndraw 1 9\nread 1\n",
+          "note": "draw from an empty tank"
+        },
+        {
+          "input": "5\nnew 7 1\nnew 7 1\npour 1 3\nread 2\nread 1\n",
+          "note": "equal tanks"
+        },
+        {
+          "input": "5\nnew 9 5\ncopy 1\ndraw 2 4\nread 1\nread 2\n",
+          "note": "copy then change the copy"
+        },
+        {
+          "input": "5\nnew 4 4\nnew 8 0\ndraw 1 1\npour 2 9\nread 1\n",
+          "note": "an old tank after a new one"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nnew 1 0\nread 1\nread 1\n",
+          "note": "every line is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          "same"
+        ],
+        [
+          3,
+          6,
+          "tiny"
+        ],
+        [
+          4,
+          7,
+          "one"
+        ],
+        [
+          5,
+          8,
+          "copy"
+        ],
+        [
+          6,
+          9,
+          "big"
+        ],
+        [
+          7,
+          10,
+          "mix"
+        ],
+        [
+          8,
+          11,
+          "same"
+        ],
+        [
+          9,
+          12,
+          "tiny"
+        ],
+        [
+          10,
+          13,
+          "one"
+        ],
+        [
+          11,
+          14,
+          "copy"
+        ],
+        [
+          12,
+          15,
+          "big"
+        ],
+        [
+          13,
+          4,
+          "mix"
+        ],
+        [
+          14,
+          5,
+          "same"
+        ],
+        [
+          15,
+          6,
+          "tiny"
+        ],
+        [
+          16,
+          7,
+          "one"
+        ],
+        [
+          17,
+          8,
+          "copy"
+        ],
+        [
+          18,
+          9,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          2000,
+          "mix"
+        ],
+        [
+          102,
+          2000,
+          "same"
+        ],
+        [
+          103,
+          2000,
+          "tiny"
+        ],
+        [
+          104,
+          2000,
+          "one"
+        ],
+        [
+          105,
+          2000,
+          "copy"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          2000,
+          "same"
+        ],
+        [
+          202,
+          2000,
+          "copy"
+        ],
+        [
+          203,
+          2000,
+          "one"
+        ],
+        [
+          204,
+          2000,
+          "big"
+        ],
+        [
+          205,
+          2000,
+          "tiny"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Where can a value live so that it survives after `make_tank` has returned?",
+    "Define the three functions inside `make_tank` so that they all see the same local name.",
+    "`pour` and `draw` assign to that name, so they must declare it `nonlocal`; return the functions without calling them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Keep the capacity and level of every tank in two lists and update them by number."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Each call of the factory makes a fresh local level, and the three inner functions keep it alive."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does a function returned by a factory remember its own data?",
+    "back": "It is a closure: it keeps the local names of the call that made it. Every call of the factory makes new ones; assigning to them needs `nonlocal`."
+  },
+  "related": [
+    "py-window-ticket-counters",
+    "py-train-announcement-buttons"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har farm tank ke controls",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek `new capacity level`, `pour i x`, `draw i x`, `read i` ya `copy i` hai. Tanks banne ke order mein `1` se number hote hain, copies bhi.",
+      "output_format": "Har command ke liye ek line. `new` aur `copy` `tank <number> <level>` print karte hain. `pour` gira hua litre aur level. `draw` nikala hua litre aur level. `read` sirf level.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ capacity ≤ 1000000`\n- `0 ≤ level ≤ capacity`\n- `0 ≤ x ≤ 1000000`\n- `i` is an existing tank",
+      "statement_rules": {
+        "output_when_empty": "Har command ek line print karta hai, isliye output kabhi khali nahi hota."
+      },
+      "hints": [
+        "Value kahan rahe ki `make_tank` ke return hone ke baad bhi bachi rahe?",
+        "Teeno functions `make_tank` ke andar define karo taaki sab ek hi local naam dekhein.",
+        "`pour` aur `draw` us naam ko assign karte hain, isliye `nonlocal` likhna hoga; functions ko bina call kiye return karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har tank ki capacity aur level do lists mein rakho aur number se update karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Factory ki har call ek naya local level banati hai, aur teeno andar wale functions use zinda rakhte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`9` mein se sirf `6` litre samate hain, to `3` girte hain. `3` nikalne par `7` bachte hain."
+            },
+            {
+              "explanation": "Capacity `10` wale do tanks alag hain. Tank `1` khali hone ke baad bhi copy mein `3` litre rehte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Factory se return hua function apna data kaise yaad rakhta hai?",
+        "back": "Wo closure hai: jis call ne use banaya uske local naam wo saath rakhta hai. Factory ki har call naye naam banati hai; unhe assign karne ke liye `nonlocal` chahiye."
+      }
+    }
+  }
+}

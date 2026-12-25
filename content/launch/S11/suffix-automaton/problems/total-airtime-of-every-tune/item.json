@@ -1,0 +1,698 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "total-airtime-of-every-tune",
+  "version": 1,
+  "title": "Airtime of every tune",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "strings",
+      "suffix-automaton",
+      "data-structures",
+      "math"
+    ],
+    "patterns": [
+      "suffix-automaton",
+      "suffix-link-tree",
+      "small-to-large",
+      "ordered-set",
+      "contribution-technique"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a radio station that measures how long each tune of a song is on air, with our own numbers and tests; summing over all distinct substrings on the suffix link tree is a classic idea, changed here to the total length covered by all occurrences.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings III",
+      "position": 208
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line has the string `s`.",
+  "output_format": "Print one integer, the sum of the airtimes.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `s` has only lowercase English letters\n- the answer can be larger than `2^32`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The song has at least one note, so the sum is at least 1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-longest-length-for-the-whole-block.py"
+      },
+      "expect": "WA",
+      "why": "Uses the longest tune of a block for every length in the block, as if they all had the same airtime."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-to-last-stretch.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only the first end, last end and number of places, and takes the smaller of places times length and the whole stretch, which misses holes in the middle."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-narrow-sum.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the sum in a 32-bit int, which overflows already for songs of a few thousand notes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sort-every-block.py"
+      },
+      "expect": "TLE",
+      "why": "Rebuilds and rescans the sorted list of ends of every block, which is billions of steps for a repetitive song."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "abca\n",
+          "expected": "20\n",
+          "explanation": "The tunes `a`, `b`, `c` have airtimes 2, 1, 1. `ab`, `bc`, `ca` have 2 each. `abc` and `bca` have 3 each, and `abca` has 4. The sum is 20."
+        },
+        {
+          "input": "aaa\n",
+          "expected": "9\n",
+          "explanation": "There are three tunes, `a`, `aa` and `aaa`. Each of them covers all 3 seconds. For `aa` the two places overlap at second 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\n",
+          "note": "one note"
+        },
+        {
+          "input": "aa\n",
+          "note": "two equal notes"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "ab\n",
+          "note": "two different notes"
+        },
+        {
+          "input": "abcdefghijklmnopqrstuvwxyz\n",
+          "note": "all letters different"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abxabyyyab\n",
+          "note": "copies with a hole between them"
+        },
+        {
+          "input": "ababab\n",
+          "note": "a block with several lengths and a small gap"
+        },
+        {
+          "input": "aabaaaaaabaa\n",
+          "note": "holes in the middle of the stretch"
+        },
+        {
+          "input": "abcbcabcabc\n",
+          "note": "clones inside clones"
+        },
+        {
+          "input": "aaaaabaaaaaaabaaa\n",
+          "note": "mostly one letter"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aaaaaaaaaaaaaaaaaaaa\n",
+          "note": "one repeated note"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "same",
+          6
+        ],
+        [
+          2,
+          "two",
+          9
+        ],
+        [
+          3,
+          "three",
+          12
+        ],
+        [
+          4,
+          "wide",
+          15
+        ],
+        [
+          5,
+          "period",
+          18
+        ],
+        [
+          6,
+          "fib",
+          21
+        ],
+        [
+          7,
+          "thue",
+          24
+        ],
+        [
+          8,
+          "rare",
+          27
+        ],
+        [
+          9,
+          "holes",
+          30
+        ],
+        [
+          10,
+          "blocks",
+          6
+        ],
+        [
+          11,
+          "same",
+          9
+        ],
+        [
+          12,
+          "two",
+          12
+        ],
+        [
+          13,
+          "three",
+          15
+        ],
+        [
+          14,
+          "wide",
+          18
+        ],
+        [
+          15,
+          "period",
+          21
+        ],
+        [
+          16,
+          "fib",
+          24
+        ],
+        [
+          17,
+          "thue",
+          27
+        ],
+        [
+          18,
+          "rare",
+          30
+        ],
+        [
+          19,
+          "holes",
+          6
+        ],
+        [
+          20,
+          "blocks",
+          9
+        ],
+        [
+          21,
+          "same",
+          12
+        ],
+        [
+          22,
+          "two",
+          15
+        ],
+        [
+          23,
+          "three",
+          18
+        ],
+        [
+          24,
+          "wide",
+          21
+        ],
+        [
+          25,
+          "period",
+          24
+        ],
+        [
+          26,
+          "fib",
+          27
+        ],
+        [
+          27,
+          "thue",
+          30
+        ],
+        [
+          28,
+          "rare",
+          6
+        ],
+        [
+          29,
+          "holes",
+          9
+        ],
+        [
+          30,
+          "blocks",
+          12
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          "two",
+          100000
+        ],
+        [
+          52,
+          "three",
+          100000
+        ],
+        [
+          53,
+          "wide",
+          100000
+        ],
+        [
+          54,
+          "rare",
+          100000
+        ],
+        [
+          55,
+          "holes",
+          100000
+        ],
+        [
+          56,
+          "blocks",
+          100000
+        ],
+        [
+          57,
+          "two",
+          100000
+        ],
+        [
+          58,
+          "period",
+          100000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          71,
+          "same",
+          100000
+        ],
+        [
+          72,
+          "same",
+          99999
+        ],
+        [
+          73,
+          "period",
+          100000
+        ],
+        [
+          74,
+          "fib",
+          99999
+        ],
+        [
+          75,
+          "thue",
+          100000
+        ],
+        [
+          76,
+          "rare",
+          99999
+        ],
+        [
+          77,
+          "blocks",
+          100000
+        ],
+        [
+          78,
+          "holes",
+          99999
+        ],
+        [
+          79,
+          "wide",
+          100000
+        ],
+        [
+          80,
+          "fib",
+          99999
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one tune of length `L` with sorted ending places, the airtime is `L` plus, for every two neighbouring ends with gap `g`, the smaller of `g` and `L`.",
+    "Tunes that end at exactly the same places form one block of the suffix automaton, with consecutive lengths. Merge the sets of ending places up the suffix link tree, smaller into larger.",
+    "Do not add a neighbouring pair again at every block. Remember the length at which the pair appeared, and when another end falls between them, add its whole range of lengths with one formula."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^4)",
+      "space": "O(n^3)",
+      "summary": "Collect every different tune, mark all seconds covered by each of its places, and add the number of marked seconds."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log^2 n)",
+      "space": "O(n · 26)",
+      "summary": "Merge sorted sets of end positions up the suffix link tree, and add each neighbouring pair once for the whole range of lengths during which it stays neighbouring."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "total-airtime-of-every-tune-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Blocks of tunes are handled from longest to shortest, and their ending places are passed to the shorter block.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "v",
+          "p",
+          "length",
+          "total"
+        ],
+        "steps": {
+          "join": {
+            "caption": "The block of tunes with lengths {length[p] + 1} to {length[v]} is added and its ends move to the shorter block. The sum so far is {total}.",
+            "focus": {
+              "layer": "list(s)",
+              "at": "length[v] - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the sum over all different tunes."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "the song",
+            "value": "list(s)"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "p",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sum, over all distinct substrings, of the number of positions covered by their occurrences.",
+    "back": "Covered = L + sum of min(gap, L) over neighbouring ends. Merge end sets up the suffix link tree, small to large. A pair of neighbours lives over one range of lengths: add it with a formula when it breaks."
+  },
+  "related": [
+    "letters-that-always-ride-along",
+    "shortest-clip-naming-each-second",
+    "two-stations-shared-morse-phrases"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har dhun ka airtime",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line me string `s` hai.",
+      "output_format": "Ek integer print karo, airtimes ka jod.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `s` me sirf lowercase English letters hain\n- jawab `2^32` se bada ho sakta hai",
+      "statement_rules": {
+        "output_when_empty": "Gaane me kam se kam ek sur hai, to jod kam se kam 1 hai."
+      },
+      "hints": [
+        "`L` length ki ek dhun jiske ends sorted hain, uska airtime `L` plus har do padosi ends ke gap `g` ke liye `g` aur `L` me se chhota hai.",
+        "Jo dhunein bilkul same jagahon par khatam hoti hain, wo suffix automaton ka ek block hain, lagataar lengths ke saath. Ends ke sets suffix link tree me upar merge karo, chhota bade me.",
+        "Padosi pair ko har block par dobara mat jodo. Yaad rakho ki pair kis length par bana, aur jab koi aur end beech me aaye, to uski poori lengths ki range ek formula se jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har alag dhun lo, uski har jagah ke seconds mark karo, aur mark hue seconds ki ginti jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Suffix link tree me end positions ke sorted sets upar merge karo, aur har padosi pair ko un saari lengths ke liye ek baar jodo jab tak wo padosi rehta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dhun `a`, `b`, `c` ke airtime 2, 1, 1 hain. `ab`, `bc`, `ca` ke 2-2. `abc` aur `bca` ke 3-3, aur `abca` ka 4. Jod 20 hai."
+            },
+            {
+              "explanation": "Teen dhunein hain, `a`, `aa` aur `aaa`. Har ek saare 3 seconds cover karti hai. `aa` ki do jagah second 2 par overlap karti hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "total-airtime-of-every-tune-run",
+          "alt": "Pehla sample. Dhunon ke blocks sabse lambe se sabse chhote tak liye jaate hain, aur unke ends chhote block ko diye jaate hain.",
+          "data": {
+            "steps": {
+              "join": {
+                "caption": "{length[p] + 1} se {length[v]} length wali dhunon ka block juda aur uske ends chhote block me chale gaye. Ab tak ka jod {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: saari alag dhunon ka jod."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Saare distinct substrings ke liye unki occurrences se cover hui positions ka jod.",
+        "back": "Cover = L + padosi ends ke min(gap, L) ka jod. Suffix link tree me end sets small to large merge karo. Padosi pair lengths ki ek range tak jeeta hai: tootne par formula se jodo."
+      }
+    }
+  }
+}

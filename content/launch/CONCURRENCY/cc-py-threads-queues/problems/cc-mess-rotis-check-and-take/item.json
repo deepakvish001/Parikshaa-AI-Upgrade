@@ -1,0 +1,445 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-mess-rotis-check-and-take",
+  "version": 1,
+  "title": "The last rotis in the mess",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "threading"
+    ],
+    "patterns": [
+      "locks",
+      "check-then-act"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic race between checking a count and changing it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Python",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `s` and `q`. The second line holds `q` numbers, the rotis asked for in each request, in order.",
+  "output_format": "For each request a line `yes` or `no`. The last line holds the number of rotis left.",
+  "constraints": "- `0 ≤ s ≤ 100000`\n- `1 ≤ q ≤ 200`\n- `1 ≤ k ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-lock.py"
+      },
+      "expect": "WA",
+      "why": "Another thread reads the old count between the read and the write, and one of the two changes is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-new-lock-each-call.py"
+      },
+      "expect": "WA",
+      "why": "A lock made inside the method is a different lock for every call, so it stops nobody."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lock-only-for-writing.py"
+      },
+      "expect": "WA",
+      "why": "The check happens outside the lock, so two threads can both pass it and take rotis that are not there."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7 3\n3 5 4\n",
+          "expected": "yes\nno\nyes\n0\n",
+          "explanation": "The first request takes `3`, so `4` are left. The second wants `5` and gets nothing. The third takes the last `4`."
+        },
+        {
+          "input": "10 2\n4 6\n",
+          "expected": "yes\nyes\n0\n",
+          "explanation": "Both fit together: `4 + 6 = 10`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 1\n1\n",
+          "note": "nothing left"
+        },
+        {
+          "input": "1 1\n1\n",
+          "note": "exactly one"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n1 1\n",
+          "note": "one roti, two students"
+        },
+        {
+          "input": "1000 2\n1000 1000\n",
+          "note": "the largest request"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2\n3 3\n",
+          "note": "both pass the check alone but not together"
+        },
+        {
+          "input": "100 2\n10 20\n",
+          "note": "both are served, count must drop twice"
+        },
+        {
+          "input": "4 2\n9 4\n",
+          "note": "first refused, second served"
+        },
+        {
+          "input": "9 3\n5 5 4\n",
+          "note": "odd number of requests"
+        },
+        {
+          "input": "20 6\n6 6 6 6 2 2\n",
+          "note": "several pairs"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\n3 3 3 3\n",
+          "note": "every answer is no"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          5,
+          "tight"
+        ],
+        [
+          3,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          4,
+          "plenty"
+        ],
+        [
+          5,
+          4,
+          5,
+          "exact"
+        ],
+        [
+          6,
+          5,
+          9,
+          "mix"
+        ],
+        [
+          7,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          8,
+          2,
+          9,
+          "plenty"
+        ],
+        [
+          9,
+          2,
+          9,
+          "tight"
+        ],
+        [
+          10,
+          7,
+          5,
+          "mix"
+        ],
+        [
+          11,
+          8,
+          5,
+          "exact"
+        ],
+        [
+          12,
+          3,
+          4,
+          "none"
+        ],
+        [
+          13,
+          9,
+          7,
+          "mix"
+        ],
+        [
+          14,
+          2,
+          2,
+          "exact"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          1000,
+          "mix"
+        ],
+        [
+          22,
+          200,
+          500,
+          "plenty"
+        ],
+        [
+          23,
+          199,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          200,
+          1000,
+          "tight"
+        ],
+        [
+          32,
+          200,
+          500,
+          "exact"
+        ],
+        [
+          33,
+          2,
+          1000,
+          "tight"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What can another thread do between your reading of the count and your writing of it?",
+    "The check and the change must happen under one lock, without a gap.",
+    "Make one `threading.Lock` in `__init__` and hold it with `with` around the whole of `take`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Serve the requests one after another with a plain number; this is the answer a safe counter must give."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "One lock made with the object covers reading, checking and writing, so no other thread fits in between."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why is `if left >= k: left -= k` unsafe with threads?",
+    "back": "Another thread can run between the check and the change; hold one shared lock around both."
+  },
+  "related": [
+    "cc-answer-sheets-one-thread-each",
+    "cc-mess-bill-batch-and-visitor"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mess ki aakhri rotiyan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `s` aur `q` hain. Doosri line mein `q` numbers hain, har request mein maangi gayi rotiyan, order mein.",
+      "output_format": "Har request ke liye ek line `yes` ya `no`. Aakhri line mein bachi rotiyon ki ginti.",
+      "constraints": "- `0 ≤ s ≤ 100000`\n- `1 ≤ q ≤ 200`\n- `1 ≤ k ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai."
+      },
+      "hints": [
+        "Tumhare ginti padhne aur likhne ke beech mein doosra thread kya kar sakta hai?",
+        "Check aur badlav ek hi lock ke andar, bina gap ke hone chahiye.",
+        "`__init__` mein ek `threading.Lock` banao aur poore `take` ke aas paas use `with` se pakdo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Requests ko ek ek karke ek simple number se serve karo; safe counter ko yahi answer dena hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Object ke saath bana ek lock padhne, check karne aur likhne tino ko dhakta hai, isliye beech mein koi thread nahi ghusta."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli request `3` leti hai, `4` bachti hain. Doosri `5` maangti hai aur kuch nahi paati. Teesri aakhri `4` leti hai."
+            },
+            {
+              "explanation": "Dono saath fit ho jaati hain: `4 + 6 = 10`."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Threads ke saath `if left >= k: left -= k` unsafe kyun hai?",
+        "back": "Check aur badlav ke beech doosra thread chal sakta hai; dono ke aas paas ek hi shared lock pakdo."
+      }
+    }
+  }
+}

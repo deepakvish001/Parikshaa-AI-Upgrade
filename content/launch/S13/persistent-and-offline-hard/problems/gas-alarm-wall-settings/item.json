@@ -1,0 +1,934 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "gas-alarm-wall-settings",
+  "version": 1,
+  "title": "Gas alarms that must not step down",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2480,
+  "tags": {
+    "topics": [
+      "divide-and-conquer",
+      "binary-search",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "parallel-binary-search",
+      "isotonic-regression",
+      "monotone-staircase-cut"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of gas alarms on the levels of a mine whose settings must grow to the east and downwards, with our own numbers and tests; divide and conquer over the answers of all cells is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Data structures together",
+      "position": 114
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `r` and `c`. Then come `r` lines with `c` integers each: the settings `a`, from the top level down. Then come `r` lines with `c` integers each: the costs `w`.",
+  "output_format": "Print one integer: the least total cost in rupees.",
+  "constraints": "- `1 ≤ r, c` and `r · c ≤ 8 · 10^4`\n- `0 ≤ a[i][j] ≤ 10^6`\n- `1 ≤ w[i][j] ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 80000,
+      "note": "r times c is at most 8e4"
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one alarm. If the settings already obey both rules, the answer is 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-costs-forgotten-in-the-cut.cpp"
+      },
+      "expect": "WA",
+      "why": "Counts the alarms on the wrong side of the cut and forgets that some of them cost more to move."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-each-level-cuts-for-itself.java"
+      },
+      "expect": "WA",
+      "why": "Goes down level by level and takes the best cut of each level alone under the cut above, without looking at what this costs the levels below."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-cost-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds up the cost in 32 bits, but it can reach about 8 · 10^12 rupees."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-levels-first-then-columns.py"
+      },
+      "expect": "WA",
+      "why": "Repairs every level in the cheapest way, then every column of the result; the cheapest repair of a level alone can be a bad start."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-cut-for-every-value.cpp"
+      },
+      "expect": "TLE",
+      "why": "Finds a cut of the whole wall for each old value separately, up to 80000 cuts of 80000 alarms."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 3\n1 4 3\n1 1 4\n3 3 1\n2 2 3\n",
+          "expected": "7\n",
+          "explanation": "On level 1 the settings 4, 3 step down, and the 4 stands above a 1. Set alarm 2 of both levels to 3: this costs 3 · 1 + 2 · 2 = 7. The levels become 1, 3, 3 and 1, 3, 4."
+        },
+        {
+          "input": "3 3\n4 1 2\n2 4 6\n5 1 6\n3 3 2\n1 3 1\n3 1 1\n",
+          "expected": "13\n",
+          "explanation": "On level 1 the first alarm goes from 4 down to 1 for 3 · 3 = 9. On level 3 the second alarm goes from 1 up to 5 for 1 · 4 = 4. All the others stay, and the total is 13."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n7\n3\n",
+          "note": "one alarm is always in order"
+        },
+        {
+          "input": "1 2\n5 2\n3 4\n",
+          "note": "two alarms on one level step down"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n9\n4\n10\n1\n",
+          "note": "two alarms in one column step down, and the lower one is cheaper to move"
+        },
+        {
+          "input": "2 3\n0 1 1\n0 1 5\n9 9 9\n9 9 9\n",
+          "note": "the settings already obey both rules"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n9 0 0\n0 0 0\n100 1 1\n1 1 1\n",
+          "note": "one expensive alarm in the corner lifts everybody"
+        },
+        {
+          "input": "2 3\n9 0 0\n0 0 0\n1 9 9\n9 9 9\n",
+          "note": "one cheap alarm in the corner comes down alone"
+        },
+        {
+          "input": "3 2\n4 4\n4 4\n4 4\n1 2\n3 4\n5 6\n",
+          "note": "all equal"
+        },
+        {
+          "input": "3 3\n6 7 8\n3 4 5\n0 1 2\n2 1 2\n1 3 1\n2 1 2\n",
+          "note": "every level is in order, but the columns are not"
+        },
+        {
+          "input": "3 3\n6 3 0\n7 4 1\n8 5 2\n2 1 2\n1 3 1\n2 1 2\n",
+          "note": "every column is in order, but the levels are not"
+        },
+        {
+          "input": "2 2\n1000000 0\n1000000 0\n100 100\n100 100\n",
+          "note": "the largest step at the largest cost"
+        },
+        {
+          "input": "1 4\n1 1 1 0\n1 1 1 4\n",
+          "note": "the costs beat the number of alarms"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1000000 1000000\n1000000 1000000\n100 100\n100 100\n",
+          "note": "the answer is 0 with one setting repeated"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          2,
+          "any",
+          5,
+          5
+        ],
+        [
+          2,
+          2,
+          3,
+          "any",
+          6,
+          9
+        ],
+        [
+          3,
+          3,
+          2,
+          "any",
+          9,
+          5
+        ],
+        [
+          4,
+          3,
+          3,
+          "any",
+          4,
+          3
+        ],
+        [
+          5,
+          3,
+          3,
+          "any",
+          9,
+          9
+        ],
+        [
+          6,
+          3,
+          4,
+          "any",
+          5,
+          9
+        ],
+        [
+          7,
+          4,
+          3,
+          "any",
+          9,
+          4
+        ],
+        [
+          8,
+          2,
+          6,
+          "any",
+          9,
+          9
+        ],
+        [
+          9,
+          6,
+          2,
+          "any",
+          9,
+          9
+        ],
+        [
+          10,
+          1,
+          12,
+          "any",
+          9,
+          9
+        ],
+        [
+          11,
+          12,
+          1,
+          "any",
+          9,
+          9
+        ],
+        [
+          12,
+          1,
+          9,
+          "back",
+          20,
+          5
+        ],
+        [
+          13,
+          3,
+          3,
+          "back",
+          9,
+          9
+        ],
+        [
+          14,
+          3,
+          4,
+          "noise",
+          8,
+          9
+        ],
+        [
+          15,
+          4,
+          3,
+          "saddle",
+          9,
+          9
+        ],
+        [
+          16,
+          3,
+          4,
+          "saddle2",
+          9,
+          9
+        ],
+        [
+          17,
+          3,
+          5,
+          "two",
+          1,
+          9
+        ],
+        [
+          18,
+          4,
+          4,
+          "two",
+          5,
+          3
+        ],
+        [
+          19,
+          3,
+          5,
+          "heavy",
+          5,
+          100
+        ],
+        [
+          20,
+          5,
+          3,
+          "heavy",
+          4,
+          100
+        ],
+        [
+          21,
+          4,
+          4,
+          "any",
+          4,
+          9
+        ],
+        [
+          22,
+          4,
+          4,
+          "heavy",
+          3,
+          50
+        ],
+        [
+          23,
+          2,
+          10,
+          "noise",
+          12,
+          9
+        ],
+        [
+          24,
+          10,
+          2,
+          "noise",
+          12,
+          9
+        ],
+        [
+          25,
+          3,
+          7,
+          "blocks",
+          6,
+          9
+        ],
+        [
+          26,
+          7,
+          3,
+          "blocks",
+          6,
+          9
+        ],
+        [
+          27,
+          2,
+          12,
+          "heavy",
+          9,
+          100
+        ],
+        [
+          28,
+          12,
+          2,
+          "saddle",
+          14,
+          9
+        ],
+        [
+          29,
+          4,
+          5,
+          "any",
+          3,
+          9
+        ],
+        [
+          30,
+          3,
+          8,
+          "corner",
+          9,
+          7
+        ],
+        [
+          31,
+          8,
+          3,
+          "saddle2",
+          7,
+          100
+        ],
+        [
+          32,
+          2,
+          14,
+          "any",
+          14,
+          9
+        ],
+        [
+          33,
+          4,
+          4,
+          "same",
+          7,
+          9
+        ],
+        [
+          34,
+          3,
+          9,
+          "any",
+          5,
+          100
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          282,
+          283,
+          "any",
+          1000000,
+          100
+        ],
+        [
+          42,
+          200,
+          400,
+          "noise",
+          1000000,
+          100
+        ],
+        [
+          43,
+          400,
+          200,
+          "saddle",
+          1000000,
+          100
+        ],
+        [
+          44,
+          100,
+          800,
+          "saddle2",
+          1000000,
+          100
+        ],
+        [
+          45,
+          8,
+          10000,
+          "any",
+          1000000,
+          100
+        ],
+        [
+          46,
+          10000,
+          8,
+          "any",
+          1000000,
+          100
+        ],
+        [
+          47,
+          282,
+          282,
+          "blocks",
+          1000000,
+          100
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          282,
+          283,
+          "back",
+          1000000,
+          100
+        ],
+        [
+          52,
+          1,
+          80000,
+          "any",
+          1000000,
+          100
+        ],
+        [
+          53,
+          80000,
+          1,
+          "any",
+          1000000,
+          100
+        ],
+        [
+          54,
+          2,
+          40000,
+          "noise",
+          1000000,
+          100
+        ],
+        [
+          55,
+          40000,
+          2,
+          "noise",
+          1000000,
+          100
+        ],
+        [
+          56,
+          282,
+          283,
+          "heavy",
+          1000000,
+          100
+        ],
+        [
+          57,
+          282,
+          283,
+          "corner",
+          1000000,
+          100
+        ],
+        [
+          58,
+          282,
+          283,
+          "two",
+          1000000,
+          1
+        ],
+        [
+          59,
+          3,
+          26666,
+          "saddle",
+          1000000,
+          100
+        ],
+        [
+          60,
+          26666,
+          3,
+          "saddle2",
+          1000000,
+          100
+        ],
+        [
+          61,
+          282,
+          283,
+          "noise",
+          40,
+          100
+        ],
+        [
+          62,
+          1,
+          80000,
+          "back",
+          1000000,
+          100
+        ],
+        [
+          63,
+          282,
+          283,
+          "sorted",
+          1000000,
+          100
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1500,
+      "cpp": 1500,
+      "java": 3000,
+      "python": 4500,
+      "javascript": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Suppose only two settings were allowed, a low one and a high one. What shape do the low alarms make on the wall?",
+    "With two neighbouring old values as low and high, the best choice also tells for each alarm on which side its final setting lies. So one such question splits the alarms into two independent groups.",
+    "The low alarms of each level are its first few, and this number never grows on the way down. Find the best cuts level by level with a running minimum, then solve the low group with the smaller values and the high group with the larger ones."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "exponential in the shorter side of the wall",
+      "space": "exponential in the shorter side of the wall",
+      "summary": "Go alarm by alarm and try every old value as its new setting; remember the best cost for each choice of the last c settings."
+    },
+    {
+      "name": "optimal",
+      "time": "O(rc · log(rc))",
+      "space": "O(rc)",
+      "summary": "Split the sorted old values in the middle. A cheapest staircase cut tells for all alarms at once on which side their final settings lie, and each side is solved the same way."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "gas-alarm-wall-settings-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each step cuts one level into alarms that end low and alarms that end high, until one value is left for every alarm.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "values",
+          "i",
+          "first",
+          "end",
+          "cut",
+          "mid",
+          "lo",
+          "hi"
+        ],
+        "steps": {
+          "cut": {
+            "caption": "The low side is up to {values[mid]}, the high side starts at {values[mid + 1]}. On level {i + 1}, among the alarms {first + 1} to {end}, those up to number {cut} go low and the rest go high.",
+            "focus": {
+              "layer": "values",
+              "at": "mid"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: every alarm has one value left, and the costs are added."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "grid",
+            "label": "the old settings, level 1 on top",
+            "value": "a"
+          },
+          {
+            "id": "values",
+            "layer": "array",
+            "label": "the different old settings, sorted",
+            "value": "values"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "lo",
+              "hi",
+              "mid",
+              "cut"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Many cells must be changed so that values never drop along some order, at least total |change| cost. How does parallel binary search solve it?",
+    "back": "Take two neighbouring values as the only choices. The best two-value answer shows for every cell on which side its final value lies. Cut the cells there and solve each side with its own values. In a grid the cut is a staircase, found by a running minimum: O(n log n)."
+  },
+  "related": [
+    "stable-marksheet-sort",
+    "crossing-ropes-count",
+    "night-closure-tunnel-runs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gas alarms jo neeche na girein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `r` aur `c` hain. Phir `r` lines hain, har ek me `c` integers: settings `a`, sabse upar wale level se neeche tak. Phir `r` lines hain, har ek me `c` integers: kharche `w`.",
+      "output_format": "Ek integer print karo: sabse kam kul kharcha rupayon me.",
+      "constraints": "- `1 ≤ r, c` aur `r · c ≤ 8 · 10^4`\n- `0 ≤ a[i][j] ≤ 10^6`\n- `1 ≤ w[i][j] ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek alarm hamesha hota hai. Agar settings pehle se dono rules maanti hain, to jawab 0 hai."
+      },
+      "hints": [
+        "Maan lo sirf do settings allowed hain, ek low aur ek high. Low alarms wall par kaisi shape banate hain?",
+        "Do paas-paas ki purani values ko low aur high lo. Sabse achhi choice har alarm ke liye ye bhi batati hai ki uski final setting kis taraf hai. To aisa ek sawaal alarms ko do alag groups me baant deta hai.",
+        "Har level ke low alarms uske pehle kuch alarms hain, aur ye ginti neeche jaate hue kabhi nahi badhti. Running minimum se level by level best cuts nikaalo, phir low group ko chhoti values ke saath aur high group ko badi values ke saath solve karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek ek alarm lo aur har purani value ko nayi setting ki tarah try karo; aakhri c settings ki har choice ke liye best kharcha yaad rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sorted purani values ko beech se baanto. Sabse sasta staircase cut ek saath saare alarms ke liye batata hai ki final setting kis taraf hai, aur dono taraf ko isi tarah solve karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Level 1 par settings 4, 3 neeche girti hain, aur 4 ke neeche 1 hai. Dono levels ka alarm 2 ko 3 par set karo: kharcha 3 · 1 + 2 · 2 = 7. Levels 1, 3, 3 aur 1, 3, 4 ban jaate hain."
+            },
+            {
+              "explanation": "Level 1 ka pehla alarm 4 se 1 par aata hai, kharcha 3 · 3 = 9. Level 3 ka doosra alarm 1 se 5 par jaata hai, kharcha 1 · 4 = 4. Baaki sab wahi rehte hain, aur kul 13 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "gas-alarm-wall-settings-run",
+          "alt": "Pehla sample. Har step ek level ko low aur high alarms me kaatta hai, jab tak har alarm ke liye ek value na bache.",
+          "data": {
+            "steps": {
+              "cut": {
+                "caption": "Low side {values[mid]} tak hai, high side {values[mid + 1]} se shuru hoti hai. Level {i + 1} par alarms {first + 1} se {end} me se number {cut} tak wale low me jaate hain aur baaki high me."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har alarm ke liye ek value bachi hai, aur kharche jod diye gaye."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kai cells ko aise badalna hai ki values ek order me kabhi na girein, aur kul |badlaav| kharcha sabse kam ho. Parallel binary search kaise madad karta hai?",
+        "back": "Do paas-paas ki values ko hi choices maano. Do values wala best jawab har cell ke liye batata hai ki final value kis taraf hai. Cells ko wahin kaato aur har side ko apni values ke saath solve karo. Grid me cut ek staircase hai, jo running minimum se milta hai: O(n log n)."
+      }
+    }
+  }
+}

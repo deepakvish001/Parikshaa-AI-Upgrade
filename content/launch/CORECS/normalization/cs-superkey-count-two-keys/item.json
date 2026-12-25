@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-superkey-count-two-keys",
+  "version": 1,
+  "title": "Counting all the superkeys",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-dbms",
+  "topic": "normalization",
+  "tags": {
+    "topics": [
+      "normalization"
+    ],
+    "patterns": [
+      "counting-superkeys"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "R(A, B, C, D, E) has the dependencies A → BC, BC → A, BC → D and D → E. How many superkeys does R have?",
+  "options": [
+    "24",
+    "16",
+    "20",
+    "2"
+  ],
+  "correct": 2,
+  "explanation": "First find the candidate keys. A → BC, BC → D, D → E, so A⁺ is everything. BC → A, so BC is also a key. B or C alone gives nothing new. The candidate keys are A and BC.\n\nA superkey is any set containing at least one candidate key.\n1. Sets containing A: the other 4 attributes are free, 2⁴ = 16.\n2. Sets containing B and C: the other 3 are free, 2³ = 8.\n3. Sets containing A, B and C were counted twice: 2² = 4.\n\nTotal 16 + 8 − 4 = **20**.\n\n\"24\" forgets step 3. \"16\" misses the superkeys that have BC without A. \"2\" counts only the minimal ones.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "added the sets containing A and those containing BC without removing the overlap"
+    },
+    {
+      "option": 1,
+      "mistake": "counted only the sets that contain A"
+    },
+    {
+      "option": 3,
+      "mistake": "gave the number of candidate keys"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json, itertools\ndef parse(s):\n    return [(frozenset(l.replace(\" \", \"\")), frozenset(r.replace(\" \", \"\"))) for l, r in (f.split(\"->\") for f in s.split(\";\"))]\ndef subsets(a, lo=1):\n    return [frozenset(c) for n in range(lo, len(a) + 1) for c in itertools.combinations(sorted(a), n)]\ndef clo(x, F):\n    c = set(x)\n    while True:\n        add = set().union(*[r for l, r in F if l <= c]) - c\n        if not add:\n            return frozenset(c)\n        c |= add\ndef keys(R, F):\n    sup = [s for s in subsets(R) if clo(s, F) >= set(R)]\n    return [s for s in sup if not any(t < s for t in sup)]\nF = parse(\"A->BC;BC->A;BC->D;D->E\")\nprint(json.dumps({\"answer\": str(sum(1 for s in subsets(\"ABCDE\") if clo(s, F) >= set(\"ABCDE\")))}))\n",
+  "revision_card": {
+    "front": "How to count superkeys with keys K1 and K2?",
+    "back": "Supersets of K1 plus supersets of K2 minus supersets of K1 ∪ K2."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Saari superkeys ginna",
+      "stem": "R(A, B, C, D, E) par dependencies A → BC, BC → A, BC → D aur D → E hain. R ki kitni superkeys hain?",
+      "options": [
+        "24",
+        "16",
+        "20",
+        "2"
+      ],
+      "explanation": "Pehle candidate keys nikaalo. A → BC, BC → D, D → E, to A⁺ me sab hai. BC → A, to BC bhi key hai. Akela B ya C kuch naya nahin deta. Candidate keys A aur BC hain.\n\nSuperkey woh har set hai jisme kam se kam ek candidate key ho.\n1. A wale sets: baaki 4 attributes free, 2⁴ = 16.\n2. B aur C wale sets: baaki 3 free, 2³ = 8.\n3. A, B, C teenon wale sets do baar gine gaye: 2² = 4.\n\nTotal 16 + 8 − 4 = **20**.\n\n\"24\" step 3 bhool jaata hai. \"16\" me BC wali bina A ki superkeys chhoot gayin. \"2\" sirf minimal wali ginta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "A wale aur BC wale sets jod diye, overlap ghataya nahin"
+        },
+        {
+          "option": 1,
+          "mistake": "sirf A wale sets gine"
+        },
+        {
+          "option": 3,
+          "mistake": "candidate keys ki ginti de di"
+        }
+      ],
+      "revision_card": {
+        "front": "Do keys K1, K2 ho to superkeys kaise ginein?",
+        "back": "K1 ke supersets + K2 ke supersets − K1 ∪ K2 ke supersets."
+      }
+    }
+  }
+}

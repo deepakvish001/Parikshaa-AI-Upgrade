@@ -1,0 +1,552 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-hospital-pager-shift-register",
+  "version": 1,
+  "title": "The hospital pager's register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "preprocessor",
+      "bit-manipulation"
+    ],
+    "patterns": [
+      "macro-expansion",
+      "static-local",
+      "shift-register",
+      "counting-multiples"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the interview question of working out the output of a program with macros, static locals and byte shifts.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Functions, preprocessor and interview set",
+      "position": 110
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`. Each of the next `t` lines holds `b` and `k`.",
+  "output_format": "For every input line, what the `printf` of the program writes: eight hexadecimal digits in capitals, a space, and `alarms`.",
+  "constraints": "- `1 ≤ t ≤ 30000`\n- `0 ≤ b ≤ 255`\n- `1 ≤ k ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 255
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one run. `reg`, `alarms` and `count` start at 0 and are never reset between runs."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-every-byte.c"
+      },
+      "expect": "TLE",
+      "why": "Calls the receiver once for each byte, which can be thirty million million times."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-mix-read-with-brackets.c"
+      },
+      "expect": "WA",
+      "why": "Reads MIX(reg) & 1u as (HIGH ^ LOW) & 1, but the text gives HIGH ^ (LOW & 1)."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-count-starts-each-run.c"
+      },
+      "expect": "WA",
+      "why": "Treats the static counter as if it began at 0 for every run."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-rest-divided-alone.c"
+      },
+      "expect": "WA",
+      "why": "Adds rest / 3 alarms and forgets where the counter stands among the multiples of 3."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1 3\n2 3\n",
+          "expected": "01010100 1\n02020201 2\n",
+          "explanation": "After three bytes 1 the register is `0x00010101`, printed low byte first. At count 3 the test is `0 ^ 1`, an alarm. At count 6 the register is `0x01020202` and the test is `1 ^ 0`, a second alarm."
+        },
+        {
+          "input": "1\n5 9\n",
+          "expected": "05050505 3\n",
+          "explanation": "Counts 3, 6 and 9 are tested and all raise an alarm: `0 ^ 1` at count 3, then `5 ^ 1`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 1\n",
+          "note": "one zero byte"
+        },
+        {
+          "input": "1\n255 1\n",
+          "note": "one odd byte"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n255 1000000000\n",
+          "note": "the largest run"
+        },
+        {
+          "input": "1\n0 1000000000\n",
+          "note": "the largest zero run"
+        },
+        {
+          "input": "2\n1 1000000000\n0 3\n",
+          "note": "byte 1 in a long run"
+        },
+        {
+          "input": "5\n2 1000000000\n2 1000000000\n2 1000000000\n2 1000000000\n2 999999999\n",
+          "note": "very large totals"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n10 1\n11 1\n12 1\n13 1\n14 1\n15 1\n",
+          "note": "the register fills byte by byte"
+        },
+        {
+          "input": "5\n3 2\n3 2\n3 2\n3 2\n3 2\n",
+          "note": "count carries across short runs"
+        },
+        {
+          "input": "4\n7 5\n8 1\n8 1\n8 1\n",
+          "note": "odd then even"
+        },
+        {
+          "input": "2\n1 40\n0 3\n",
+          "note": "byte 1 in a short run"
+        },
+        {
+          "input": "3\n2 50\n2 50\n2 49\n",
+          "note": "alarms add up over runs"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n0 5\n0 7\n0 1\n",
+          "note": "the register stays zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "short"
+        ],
+        [
+          2,
+          2,
+          "short"
+        ],
+        [
+          3,
+          3,
+          "short"
+        ],
+        [
+          4,
+          5,
+          "short"
+        ],
+        [
+          5,
+          6,
+          "short"
+        ],
+        [
+          6,
+          8,
+          "short"
+        ],
+        [
+          7,
+          10,
+          "short"
+        ],
+        [
+          8,
+          12,
+          "short"
+        ],
+        [
+          9,
+          1,
+          "small"
+        ],
+        [
+          10,
+          2,
+          "small"
+        ],
+        [
+          11,
+          3,
+          "small"
+        ],
+        [
+          12,
+          4,
+          "small"
+        ],
+        [
+          13,
+          5,
+          "small"
+        ],
+        [
+          14,
+          6,
+          "small"
+        ],
+        [
+          15,
+          8,
+          "small"
+        ],
+        [
+          16,
+          10,
+          "small"
+        ],
+        [
+          17,
+          12,
+          "small"
+        ],
+        [
+          18,
+          15,
+          "small"
+        ],
+        [
+          19,
+          20,
+          "small"
+        ],
+        [
+          20,
+          25,
+          "small"
+        ],
+        [
+          21,
+          5,
+          "one"
+        ],
+        [
+          22,
+          10,
+          "one"
+        ],
+        [
+          23,
+          15,
+          "one"
+        ],
+        [
+          24,
+          30,
+          "short"
+        ],
+        [
+          25,
+          30,
+          "small"
+        ],
+        [
+          26,
+          7,
+          "short"
+        ],
+        [
+          27,
+          9,
+          "small"
+        ],
+        [
+          28,
+          40,
+          "short"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          "any"
+        ],
+        [
+          32,
+          30000,
+          "huge"
+        ],
+        [
+          33,
+          30000,
+          "small"
+        ],
+        [
+          34,
+          29999,
+          "short"
+        ],
+        [
+          35,
+          30000,
+          "one"
+        ],
+        [
+          36,
+          20000,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          "huge"
+        ],
+        [
+          42,
+          30000,
+          "huge"
+        ],
+        [
+          43,
+          10000,
+          "huge"
+        ],
+        [
+          44,
+          1000,
+          "huge"
+        ],
+        [
+          45,
+          100,
+          "huge"
+        ],
+        [
+          46,
+          30000,
+          "any"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write out `MIX(reg) & 1u` as plain text. `&` binds before `^`.",
+    "After a few equal bytes, the register stops changing. How many?",
+    "Play the first 4 calls of a run one by one. For the rest the condition is fixed, so count the multiples of 3 in the range of `count`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(sum of k)",
+      "space": "O(1)",
+      "summary": "Call receive once for every byte of every run."
+    },
+    {
+      "name": "optimal",
+      "time": "O(t)",
+      "space": "O(1)",
+      "summary": "Simulate at most four bytes of a run, then count multiples of 3 for the rest."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does a macro without outer brackets change `MIX(r) & 1u`?",
+    "back": "The text is pasted in, so `a ^ b & 1u` groups as `a ^ (b & 1u)`: `&` binds before `^`."
+  },
+  "related": [
+    "c-film-clapper-lamp-printout",
+    "c-library-tape-byte-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hospital pager ka register",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai. Agli `t` lines mein `b` aur `k` hain.",
+      "output_format": "Har input line ke liye wahi jo program ka `printf` likhta hai: aath capital hexadecimal digits, ek space, aur `alarms`.",
+      "constraints": "- `1 ≤ t ≤ 30000`\n- `0 ≤ b ≤ 255`\n- `1 ≤ k ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek run hamesha hota hai. `reg`, `alarms` aur `count` 0 se shuru hote hain aur runs ke beech kabhi reset nahi hote."
+      },
+      "hints": [
+        "`MIX(reg) & 1u` ko seedha text ki tarah likho. `&` `^` se pehle lagta hai.",
+        "Kuch ek jaisi bytes ke baad register badalna band kar deta hai. Kitni ke baad?",
+        "Run ki pehli 4 calls ek ek karke chalao. Baaki ke liye condition fix hai, to `count` ki range mein 3 ke multiples gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har run ki har byte ke liye receive ek baar call karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Run ki zyada se zyada chaar bytes simulate karo, phir baaki ke liye 3 ke multiples gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen bytes 1 ke baad register `0x00010101` hai, low byte pehle print hota hai. Count 3 par test `0 ^ 1` hai, ek alarm. Count 6 par register `0x01020202` hai aur test `1 ^ 0`, doosra alarm."
+            },
+            {
+              "explanation": "Count 3, 6 aur 9 check hote hain aur teeno alarm dete hain: count 3 par `0 ^ 1`, phir `5 ^ 1`."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Bahar ke brackets ke bina macro `MIX(r) & 1u` ko kaise badal deta hai?",
+        "back": "Text chipka diya jaata hai, to `a ^ b & 1u` banta hai `a ^ (b & 1u)`: `&` `^` se pehle lagta hai."
+      }
+    }
+  }
+}

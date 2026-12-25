@@ -1,0 +1,571 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-cpp-edit-desk-results-in-order",
+  "version": 1,
+  "title": "Reports from the edit desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "futures",
+      "exceptions"
+    ],
+    "patterns": [
+      "packaged-task",
+      "thread-pool",
+      "exception-propagation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own film set story and tests; the classic idea of getting results and exceptions back from a small pool through futures.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in C++",
+      "position": 108
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `r`, the number of rounds. Each round is one line: `w m`, followed by `m` numbers, one for each shot. A number `x >= 0` is a good shot that returns `3 * x + 1`; `-1` is a dim shot and `-2` a lost one, which throw different exceptions. The program builds the shots.",
+  "output_format": "For every round, one line per shot (`ok V` or `error M`, in handing-in order), then `workers T peak P`: the number of different threads that rendered and the largest number of shots rendering at once.",
+  "constraints": "- `1 ≤ r ≤ 6`\n- `1 ≤ w ≤ 6`\n- `0 ≤ m ≤ 60`\n- `-2 ≤ x ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 60
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -2,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A round without shots prints only `workers 0 peak 0`."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-order-of-finishing.cpp"
+      },
+      "expect": "WA",
+      "why": "Each editor appends its report when the shot is done, so reports come in finishing order."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-stops-at-first-failure.cpp"
+      },
+      "expect": "WA",
+      "why": "One try block surrounds all the get calls, so the reports after the first failure are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-thread-for-every-shot.cpp"
+      },
+      "expect": "WA",
+      "why": "std::async starts a new thread for every shot, so there are more threads than editors."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-renders-on-the-caller.cpp"
+      },
+      "expect": "WA",
+      "why": "It runs the tasks on the calling thread before any editor starts, so nothing runs together."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 4 -1 0\n",
+          "expected": "ok 13\nerror shot 2 is dim\nok 1\nworkers 2 peak 2\n",
+          "explanation": "Shot 1 gives `3*4+1`, shot 2 is dim and shot 3 gives 1. The reports keep the handing-in order."
+        },
+        {
+          "input": "2\n3 2 -2 10\n1 0\n",
+          "expected": "error shot 1 is lost\nok 31\nworkers 2 peak 2\nworkers 0 peak 0\n",
+          "explanation": "Two shots can use only two of the three editors. The second round has no shot."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0\n",
+          "note": "no shot"
+        },
+        {
+          "input": "1\n1 1 -2\n",
+          "note": "one lost shot"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 6 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000\n",
+          "note": "largest numbers"
+        },
+        {
+          "input": "6\n1 1 0\n2 1 -1\n3 1 -2\n4 1 5\n5 2 1 -1\n6 0\n",
+          "note": "six tiny rounds"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 5 -1 -2 -1 -2 -1\n",
+          "note": "all fail"
+        },
+        {
+          "input": "1\n2 4 -2 1 2 3\n",
+          "note": "first shot fails"
+        },
+        {
+          "input": "1\n2 4 1 2 3 -1\n",
+          "note": "last shot fails"
+        },
+        {
+          "input": "1\n1 6 5 -1 5 -2 5 0\n",
+          "note": "one editor, mixed"
+        },
+        {
+          "input": "1\n6 2 7 8\n",
+          "note": "more editors than shots"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 0\n2 0\n6 0\n",
+          "note": "only empty rounds"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          4,
+          2,
+          4,
+          "single"
+        ],
+        [
+          5,
+          1,
+          6,
+          "single"
+        ],
+        [
+          6,
+          3,
+          5,
+          "few"
+        ],
+        [
+          7,
+          2,
+          7,
+          "queue"
+        ],
+        [
+          8,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          9,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          10,
+          2,
+          3,
+          "full"
+        ],
+        [
+          11,
+          1,
+          8,
+          "queue"
+        ],
+        [
+          12,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          2,
+          9,
+          "fail"
+        ],
+        [
+          14,
+          3,
+          3,
+          "few"
+        ],
+        [
+          15,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          2,
+          10,
+          "good"
+        ],
+        [
+          17,
+          1,
+          4,
+          "fail"
+        ],
+        [
+          18,
+          3,
+          7,
+          "queue"
+        ],
+        [
+          19,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          20,
+          4,
+          5,
+          "single"
+        ],
+        [
+          21,
+          2,
+          12,
+          "mix"
+        ],
+        [
+          22,
+          3,
+          6,
+          "good"
+        ],
+        [
+          23,
+          1,
+          12,
+          "mix"
+        ],
+        [
+          24,
+          5,
+          5,
+          "few"
+        ],
+        [
+          25,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          26,
+          4,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          6,
+          60,
+          "mix"
+        ],
+        [
+          32,
+          5,
+          60,
+          "mix"
+        ],
+        [
+          33,
+          6,
+          55,
+          "good"
+        ],
+        [
+          34,
+          5,
+          60,
+          "queue"
+        ],
+        [
+          35,
+          6,
+          60,
+          "single"
+        ],
+        [
+          36,
+          6,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          6,
+          60,
+          "fail"
+        ],
+        [
+          42,
+          6,
+          60,
+          "full"
+        ],
+        [
+          43,
+          5,
+          60,
+          "queue"
+        ],
+        [
+          44,
+          6,
+          50,
+          "few"
+        ],
+        [
+          45,
+          6,
+          60,
+          "good"
+        ],
+        [
+          46,
+          4,
+          60,
+          "fail"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 2000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "A `packaged_task` keeps its function's result, or its exception, in a future.",
+    "Make all the tasks and take their futures in order first; then let `w` threads pull tasks from a queue.",
+    "Call `get()` on the futures in order, each in its own `try` that catches `const exception&`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r * m)",
+      "space": "O(m)",
+      "summary": "Call each shot in a loop with a try block; right answers, but the editors never work together."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r * m)",
+      "space": "O(m + w)",
+      "summary": "Queue packaged tasks, keep the futures in submit order, run them on w threads, and get each future in its own try."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does an exception thrown on a worker thread reach the caller?",
+    "back": "std::packaged_task (or async) stores the result or the exception in the shared state; future::get() returns the value or rethrows it. Keep the futures in submit order."
+  },
+  "related": [
+    "cc-cpp-binding-room-worker-pool",
+    "cc-cpp-library-fine-boxes-part-totals"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Edit desk ki reports",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `r`, rounds ki ginti. Har round ek line hai: `w m`, uske baad `m` numbers, har shot ka ek. `x >= 0` achha shot hai jo `3 * x + 1` lautata hai; `-1` dim shot hai aur `-2` lost, dono alag exceptions throw karte hain. Shots program banata hai.",
+      "output_format": "Har round ke liye har shot ki ek line (`ok V` ya `error M`, diye gaye order mein), phir `workers T peak P`: render karne wale alag threads aur ek waqt mein sabse zyada kitne shots render ho rahe the.",
+      "constraints": "- `1 ≤ r ≤ 6`\n- `1 ≤ w ≤ 6`\n- `0 ≤ m ≤ 60`\n- `-2 ≤ x ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Bina shot wala round sirf `workers 0 peak 0` print karta hai."
+      },
+      "hints": [
+        "`packaged_task` apne function ka result ya exception future mein rakhta hai.",
+        "Pehle saare tasks banao aur unke futures order mein lo; phir `w` threads ko queue se tasks uthane do.",
+        "Futures par order mein `get()` call karo, har ek apne `try` mein jo `const exception&` pakde."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har shot ko loop mein try block ke saath call karo; answers sahi, par editors kabhi saath kaam nahi karte."
+        },
+        {
+          "name": "optimal",
+          "summary": "Packaged tasks queue karo, futures submit order mein rakho, w threads par chalao, aur har future ka apne try mein get karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shot 1 `3*4+1` deta hai, shot 2 dim hai aur shot 3 se 1. Reports diye gaye order mein hain."
+            },
+            {
+              "explanation": "Do shots teen mein se do hi editors ko kaam dete hain. Doosre round mein koi shot nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Worker thread par throw hui exception caller tak kaise pahunchti hai?",
+        "back": "std::packaged_task (ya async) result ya exception shared state mein rakhta hai; future::get() value deta hai ya use dobara throw karta hai. Futures submit order mein rakho."
+      }
+    }
+  }
+}

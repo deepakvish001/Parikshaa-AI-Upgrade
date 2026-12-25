@@ -1,0 +1,529 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-discharge-bill-futures",
+  "version": 1,
+  "title": "The discharge counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "completable-future"
+    ],
+    "patterns": [
+      "composition",
+      "error-handling",
+      "fan-in"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; combining asynchronous answers with CompletableFuture when some of them fail.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Java",
+      "position": 112
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `p` and `e`. Each of the next `e` lines is an answer arriving: `what id ok value` or `what id fail reason`, where `what` is `record`, `bill` or `ins`. Every patient gets one `record` and one `ins` answer, and one `bill` answer only if the record was `ok` (after it).",
+  "output_format": "First `asked record a insurance b bill c`: what was asked when both methods had returned. Then one line after each answer: `patient id: <line>` if that answer completed a patient's line, otherwise `wait`. When the summary completes, print it on its own line right after.",
+  "constraints": "- `1 ≤ p ≤ 6`\n- `2p ≤ e ≤ 3p`\n- patients are numbered `1` to `p`\n- `0 ≤ value ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "e",
+      "type": "int",
+      "min": 2,
+      "max": 18
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one patient."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-catch-for-all.java"
+      },
+      "expect": "WA",
+      "why": "One handler at the end of the chain cannot tell a missing record from a failed bill."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-wrapped-message.java"
+      },
+      "expect": "WA",
+      "why": "Reads the message of the wrapper exception, which starts with the class name of the real one."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-insurance-can-sink.java"
+      },
+      "expect": "WA",
+      "why": "A failed insurance is not turned into zero, so it fails the whole line."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-insurance-after-bill.java"
+      },
+      "expect": "WA",
+      "why": "The insurance is asked only when the bill chain ends, so the two no longer run side by side."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-waits-for-last-only.java"
+      },
+      "expect": "WA",
+      "why": "The summary follows only the last patient's line, though an earlier one may finish later."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 6\nrecord 1 ok 7\nbill 1 ok 900\nins 1 ok 200\nrecord 2 ok 3\nins 2 ok 50\nbill 2 ok 40\n",
+          "expected": "asked record 2 insurance 2 bill 0\nwait\nwait\npatient 1: pay 700\nwait\nwait\npatient 2: pay 0\npaid 2 failed 0 total 700\n",
+          "explanation": "Patient 1 is complete when the insurance arrives. Patient 2's cover is larger than the bill, so the pay is 0, and the summary follows."
+        },
+        {
+          "input": "2 5\nrecord 2 fail lost\nrecord 1 ok 4\nins 2 ok 10\nins 1 fail down\nbill 1 ok 500\n",
+          "expected": "asked record 2 insurance 2 bill 0\nwait\nwait\npatient 2: no record: lost\nwait\npatient 1: pay 500\npaid 1 failed 1 total 500\n",
+          "explanation": "Patient 2 has no record, so no bill is asked. Patient 1's insurance failed, so the cover is 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\nrecord 1 fail lost\nins 1 ok 0\n",
+          "note": "one patient, record lost, insurance last"
+        },
+        {
+          "input": "1 3\nins 1 ok 0\nrecord 1 ok 0\nbill 1 ok 0\n",
+          "note": "one patient, all zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 18\nrecord 1 ok 100000\nrecord 2 ok 100000\nrecord 3 ok 100000\nrecord 4 ok 100000\nrecord 5 ok 100000\nrecord 6 ok 100000\nins 1 fail down\nins 2 fail down\nins 3 fail down\nins 4 fail down\nins 5 fail down\nins 6 fail down\nbill 6 ok 100000\nbill 5 ok 100000\nbill 4 ok 100000\nbill 3 ok 100000\nbill 2 ok 100000\nbill 1 ok 100000\n",
+          "note": "six patients, largest bills, no insurance"
+        },
+        {
+          "input": "6 12\nrecord 1 fail lost\nrecord 2 fail lost\nrecord 3 fail lost\nrecord 4 fail lost\nrecord 5 fail lost\nrecord 6 fail lost\nins 6 fail down\nins 5 fail down\nins 4 fail down\nins 3 fail down\nins 2 fail down\nins 1 fail down\n",
+          "note": "six patients, everything fails"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\nins 1 fail down\nrecord 1 fail locked\n",
+          "note": "the record fails after the insurance failed"
+        },
+        {
+          "input": "1 3\nrecord 1 ok 2\nins 1 ok 5\nbill 1 fail timeout\n",
+          "note": "the bill fails and the insurance is fine"
+        },
+        {
+          "input": "3 8\nrecord 2 ok 1\nrecord 3 fail lost\nins 3 ok 1\nbill 2 ok 10\nins 2 ok 3\nrecord 1 ok 1\nins 1 ok 9\nbill 1 ok 100\n",
+          "note": "the first patient finishes last"
+        },
+        {
+          "input": "1 3\nrecord 1 ok 9\nbill 1 ok 250\nins 1 ok 250\n",
+          "note": "cover equal to the bill"
+        },
+        {
+          "input": "2 6\nrecord 1 ok 5\nrecord 2 ok 5\nins 1 ok 1\nins 2 ok 2\nbill 2 ok 8\nbill 1 ok 8\n",
+          "note": "same ward code for two patients"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 6\nrecord 1 ok 1\nins 1 ok 100\nbill 1 ok 1\nrecord 2 ok 2\nins 2 ok 100\nbill 2 ok 2\n",
+          "note": "nothing to pay and nobody failed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "mix",
+          1
+        ],
+        [
+          2,
+          "mix",
+          2
+        ],
+        [
+          3,
+          "mix",
+          3
+        ],
+        [
+          4,
+          "small",
+          2
+        ],
+        [
+          5,
+          "small",
+          3
+        ],
+        [
+          6,
+          "calm",
+          2
+        ],
+        [
+          7,
+          "calm",
+          3
+        ],
+        [
+          8,
+          "norecord",
+          2
+        ],
+        [
+          9,
+          "norecord",
+          3
+        ],
+        [
+          10,
+          "billfail",
+          2
+        ],
+        [
+          11,
+          "billfail",
+          3
+        ],
+        [
+          12,
+          "noins",
+          2
+        ],
+        [
+          13,
+          "noins",
+          3
+        ],
+        [
+          14,
+          "backwards",
+          2
+        ],
+        [
+          15,
+          "backwards",
+          3
+        ],
+        [
+          16,
+          "insfirst",
+          3
+        ],
+        [
+          17,
+          "inslast",
+          3
+        ],
+        [
+          18,
+          "mix",
+          4
+        ],
+        [
+          19,
+          "small",
+          4
+        ],
+        [
+          20,
+          "norecord",
+          1
+        ],
+        [
+          21,
+          "billfail",
+          1
+        ],
+        [
+          22,
+          "noins",
+          1
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "mix",
+          6
+        ],
+        [
+          32,
+          "calm",
+          6
+        ],
+        [
+          33,
+          "backwards",
+          6
+        ],
+        [
+          34,
+          "small",
+          6
+        ],
+        [
+          35,
+          "insfirst",
+          6
+        ],
+        [
+          36,
+          "inslast",
+          6
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "norecord",
+          6
+        ],
+        [
+          42,
+          "billfail",
+          6
+        ],
+        [
+          43,
+          "noins",
+          6
+        ],
+        [
+          44,
+          "backwards",
+          6
+        ],
+        [
+          45,
+          "backwards",
+          5
+        ],
+        [
+          46,
+          "norecord",
+          5
+        ],
+        [
+          47,
+          "billfail",
+          5
+        ],
+        [
+          48,
+          "noins",
+          5
+        ],
+        [
+          49,
+          "mix",
+          6
+        ],
+        [
+          50,
+          "mix",
+          5
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The bill depends on the record: that is `thenCompose`. The insurance runs beside them: that is `thenCombine`.",
+    "Turn each failure into a value as close to its source as you can, so you still know which step failed.",
+    "Wait for all lines with `allOf`; inside a later stage a failure often arrives wrapped in a `CompletionException`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p)",
+      "space": "O(p)",
+      "summary": "Call `join` on each answer in turn; it reads simply but blocks the caller, and here the answers only arrive after the method returns."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p)",
+      "space": "O(p)",
+      "summary": "Ask record and insurance together, chain the bill with `thenCompose`, turn each failure into a value where it happens, join the two sides with `thenCombine` and the lines with `allOf`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "With `CompletableFuture`, when do you use `thenCompose`, `thenCombine` and `allOf`, and how does a failure reach a handler?",
+    "back": "Compose for a step that needs the last result, combine for two independent results, `allOf` for many; after a dependent stage the cause is wrapped in `CompletionException`."
+  },
+  "related": [
+    "cc-edit-room-crew-closing",
+    "cc-ward-chart-writers-first"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Discharge counter",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `p` aur `e` hain. Agli `e` lines mein har ek aata hua jawab hai: `what id ok value` ya `what id fail reason`, jahan `what` `record`, `bill` ya `ins` hai. Har patient ko ek `record` aur ek `ins` jawab milta hai, aur `bill` jawab tabhi jab record `ok` tha (uske baad).",
+      "output_format": "Pehle `asked record a insurance b bill c`: dono methods ke return hone tak kya poocha gaya. Phir har jawab ke baad ek line: us jawab se kisi patient ki line complete hui to `patient id: <line>`, warna `wait`. Summary complete hote hi use uske turant baad apni line par print karte hain.",
+      "constraints": "- `1 ≤ p ≤ 6`\n- `2p ≤ e ≤ 3p`\n- patients are numbered `1` to `p`\n- `0 ≤ value ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek patient hamesha hota hai."
+      },
+      "hints": [
+        "Bill record par nirbhar hai: ye `thenCompose` hai. Insurance saath mein chalta hai: ye `thenCombine` hai.",
+        "Har failure ko uske source ke paas hi value bana do, taaki pata rahe kaunsa step fail hua.",
+        "`allOf` se saari lines ka wait karo; baad ki stage mein failure aksar `CompletionException` mein lipti aati hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jawab par baari se `join` karo; padhne mein seedha hai par caller block hota hai, aur yahan jawab method return hone ke baad hi aate hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Record aur insurance saath poocho, bill ko `thenCompose` se jodo, har failure ko wahin value banao, dono taraf ko `thenCombine` se aur lines ko `allOf` se jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Patient 1 insurance aate hi complete hota hai. Patient 2 ka cover bill se bada hai, to pay 0 hai, aur phir summary aati hai."
+            },
+            {
+              "explanation": "Patient 2 ka record nahi, to bill nahi poochte. Patient 1 ka insurance fail hua, to cover 0 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`CompletableFuture` mein `thenCompose`, `thenCombine` aur `allOf` kab, aur failure handler tak kaise pahunchti hai?",
+        "back": "Pichhle result par nirbhar step ke liye compose, do alag results ke liye combine, bahut saare ke liye `allOf`; dependent stage ke baad cause `CompletionException` mein lipta hota hai."
+      }
+    }
+  }
+}

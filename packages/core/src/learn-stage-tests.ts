@@ -7,6 +7,9 @@ import type { TextLanguage } from "./text-language.js";
  * Every time is the server's, as ISO text. A page counts down from `endsAt` by `now`, never by the device's clock.
  */
 
+/** A stage's own test, or a practice contest (migration 0119): the same clock and pages, open at any time, and nothing hangs on it. */
+export type StageTestKind = "test" | "contest";
+
 /** How an attempt that is over came out. */
 export interface StageTestOutcome {
   readonly attemptId: string;
@@ -19,6 +22,7 @@ export interface StageTestOutcome {
 /** A test in the list. */
 export interface StageTestRow {
   readonly id: string;
+  readonly kind: StageTestKind;
   readonly title: string;
   /** The title's language. */
   readonly textLanguage: TextLanguage;
@@ -30,7 +34,7 @@ export interface StageTestRow {
   readonly passPercent: number;
   /** Problems to solve of those `problems` to pass. */
   readonly need: number;
-  /** How many sets of problems it has: the first try and the retakes. */
+  /** How many sets of problems it has: the first try and the retakes. With one, every try has the same problems. */
   readonly sets: number;
   /** Attempts of mine that are over. */
   readonly attempts: number;
@@ -54,6 +58,7 @@ export interface StageTestStage {
 export interface StageTestRunning {
   readonly attemptId: string;
   readonly testId: string;
+  readonly kind: StageTestKind;
   readonly title: string;
   readonly startedAt: string;
   readonly endsAt: string;
@@ -61,7 +66,10 @@ export interface StageTestRunning {
 }
 
 export interface StageTestList {
+  /** The stage tests: a stage is the learner's once each of its own is passed. */
   readonly stages: readonly StageTestStage[];
+  /** The practice contests, by the stage they are for. Never among `stages`. */
+  readonly contests: readonly StageTestStage[];
   readonly running: StageTestRunning | null;
 }
 
@@ -98,13 +106,14 @@ export interface StageTestResult {
   readonly finishedAt: string;
   readonly endedBy: "learner" | "clock";
   readonly usedSeconds: number;
-  /** At most three chapters; empty after a pass. */
+  /** At most three chapters; empty after a test's pass. A contest names them for whatever was not solved. */
   readonly repair: readonly StageTestRepairChapter[];
 }
 
 export interface StageTestAttemptView {
   readonly id: string;
   readonly testId: string;
+  readonly kind: StageTestKind;
   readonly title: string;
   readonly textLanguage: TextLanguage;
   readonly stage: string | null;
@@ -119,6 +128,8 @@ export interface StageTestAttemptView {
   readonly need: number;
   /** Which of the test's sets it is, from 1: 1 is the first try's. */
   readonly set: number;
+  /** How many sets it has now. With one, a new try has these same problems. */
+  readonly sets: number;
   readonly problems: readonly StageTestProblem[];
   /** Null while it runs. */
   readonly result: StageTestResult | null;

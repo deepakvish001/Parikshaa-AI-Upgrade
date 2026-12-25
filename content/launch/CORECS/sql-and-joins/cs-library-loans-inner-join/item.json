@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-library-loans-inner-join",
+  "version": 1,
+  "title": "Rows from a join of books and loans",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "sql-concept",
+  "topic": "sql-and-joins",
+  "tags": {
+    "topics": [
+      "sql-and-joins"
+    ],
+    "patterns": [
+      "inner-join",
+      "row-count"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A library keeps these two tables.\n\n| books.id |\n|---|\n| 1 |\n| 2 |\n| 3 |\n| 4 |\n\n| loans.book_id |\n|---|\n| 1 |\n| 1 |\n| 3 |\n| 3 |\n| 3 |\n| NULL |\n\n```sql\nSELECT * FROM books b JOIN loans l ON l.book_id = b.id;\n```\n\nHow many rows does the query return?",
+  "options": [
+    "5",
+    "2",
+    "6",
+    "7"
+  ],
+  "correct": 0,
+  "explanation": "An inner join gives one output row for every **pair** of rows that satisfies the ON condition.\n\n1. Book 1 matches 2 loan rows: 2 pairs.\n2. Book 3 matches 3 loan rows: 3 pairs.\n3. Books 2 and 4 match nothing, so they are dropped.\n4. The loan with NULL matches no book, because `NULL = 1` is not true.\n\nTotal: **5**.\n\n\"2\" counts books, but a join repeats a book once per matching loan. \"6\" keeps the NULL loan, which an inner join drops. \"7\" is the answer for `books LEFT JOIN loans`, which also keeps books 2 and 4.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "counted each matched book once"
+    },
+    {
+      "option": 2,
+      "mistake": "returned one row for every loan, including the NULL one"
+    },
+    {
+      "option": 3,
+      "mistake": "added the books with no loan, as a LEFT JOIN would"
+    }
+  ],
+  "time_target_sec": 45,
+  "solver": "import json, sqlite3\ndb = sqlite3.connect(':memory:', isolation_level=None)\ndb.executescript('''CREATE TABLE books(id); CREATE TABLE loans(book_id);\nINSERT INTO books VALUES (1),(2),(3),(4);\nINSERT INTO loans VALUES (1),(1),(3),(3),(3),(NULL);''')\nn = len(db.execute('SELECT * FROM books b JOIN loans l ON l.book_id = b.id').fetchall())\nprint(json.dumps({\"answer\": str(n)}))\n",
+  "revision_card": {
+    "front": "How many rows does an inner join return?",
+    "back": "One per matching pair; duplicates multiply, NULL keys never match."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Books aur loans ke join ki rows",
+      "stem": "Ek library ye do tables rakhti hai.\n\n| books.id |\n|---|\n| 1 |\n| 2 |\n| 3 |\n| 4 |\n\n| loans.book_id |\n|---|\n| 1 |\n| 1 |\n| 3 |\n| 3 |\n| 3 |\n| NULL |\n\n```sql\nSELECT * FROM books b JOIN loans l ON l.book_id = b.id;\n```\n\nQuery kitni rows lautati hai?",
+      "options": [
+        "5",
+        "2",
+        "6",
+        "7"
+      ],
+      "explanation": "Inner join har us **pair** ki ek row deta hai jo ON condition poori karta hai.\n\n1. Book 1 ke saath 2 loan rows match hoti hain: 2 pairs.\n2. Book 3 ke saath 3 loan rows: 3 pairs.\n3. Book 2 aur 4 ka koi match nahi, isliye wo hat jaati hain.\n4. NULL wala loan kisi book se match nahi hota, kyunki `NULL = 1` true nahi hai.\n\nKul: **5**.\n\n\"2\" books ginta hai, par join ek book ko har matching loan ke liye dohraata hai. \"6\" NULL wala loan rakh leta hai, jise inner join hata deta hai. \"7\" `books LEFT JOIN loans` ka jawab hai, jo book 2 aur 4 bhi rakhta hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "har match hui book ko sirf ek baar gina"
+        },
+        {
+          "option": 2,
+          "mistake": "har loan ki ek row maani, NULL wali bhi"
+        },
+        {
+          "option": 3,
+          "mistake": "bina loan wali books jod di, jaisa LEFT JOIN karta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Inner join kitni rows deta hai?",
+        "back": "Har matching pair ki ek; duplicates guna hote hain, NULL keys kabhi match nahi hoti."
+      }
+    }
+  }
+}

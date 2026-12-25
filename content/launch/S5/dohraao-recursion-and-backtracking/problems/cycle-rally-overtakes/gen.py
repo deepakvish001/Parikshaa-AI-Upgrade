@@ -4,7 +4,9 @@
 #        down (paces fall by about D-independent steps, so later riders are faster: many overtakes),
 #        reverse (finish times strictly decrease: every pair is an overtake, the largest answer),
 #        ties (paces chosen so that many riders finish at the same second: catching at the line),
-#        close (later riders are a little faster per km, but often not enough to make up the gap).
+#        close (later riders are a little faster per km, but often not enough to make up the gap),
+#        level (every rider reaches the finish at the same second, so the answer is 0; g must be a
+#        multiple of D).
 import random
 import sys
 
@@ -34,6 +36,10 @@ elif mode == "ties":
             p.append(num // dist)
         else:
             p.append(rng.randint(lo, hi))
+elif mode == "level":
+    step = g // dist
+    assert g % dist == 0 and hi - step * (n - 1) >= lo
+    p = [hi - step * k for k in range(n)]
 elif mode == "close":
     for k in range(n):
         p.append(rng.randint(lo, hi))

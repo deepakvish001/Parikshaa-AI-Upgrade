@@ -1,0 +1,492 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-goods-yard-wagon-lookup",
+  "version": 1,
+  "title": "Wagons in the goods yard",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "function-pointers",
+      "sorting"
+    ],
+    "patterns": [
+      "qsort",
+      "bsearch",
+      "comparator",
+      "lower-bound"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of sorting by several keys and finding the run of equal keys by binary search.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Functions, preprocessor and interview set",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. The next `n` lines hold `priority` and `due` of wagons 1 to `n`. Then `q` lines follow, each with `p` and `d`.",
+  "output_format": "First one line with the wagon numbers in list order. Then for every question one line: the position in the list (from 1) of the first such wagon and their number, or `-1 0` if there is none.",
+  "constraints": "- `1 ≤ n ≤ 30000`\n- `1 ≤ q ≤ 80000`\n- `-2147483648 ≤ priority, due, p, d ≤ 2147483647`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A pair that no wagon has prints `-1 0`.",
+    "ties": "Wagons with the same priority and due are listed by wagon number."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-walks-around-the-hit.c"
+      },
+      "expect": "TLE",
+      "why": "Finds one match with bsearch and then walks left and right over all the equal wagons."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-subtracts-values.c"
+      },
+      "expect": "WA",
+      "why": "Compares by subtracting, and the difference of two large values wraps around."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-low-priority-first.c"
+      },
+      "expect": "WA",
+      "why": "Lists the smaller priority first."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 3\n2 5\n7 9\n2 1\n2 5\n2 5\n7 9\n7 8\n",
+          "expected": "2 3 1 4\n3 2\n1 1\n-1 0\n",
+          "explanation": "Wagon 2 has the highest priority. Among priority 2, due 1 comes first, then wagons 1 and 4 with due 5. So the pair 2 5 starts at position 3 and has two wagons."
+        },
+        {
+          "input": "3 2\n0 0\n0 0\n0 0\n0 0\n1 1\n",
+          "expected": "1 2 3\n1 3\n-1 0\n",
+          "explanation": "All three are equal, so they stay in number order; nothing has the pair 1 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5 5\n5 5\n",
+          "note": "one wagon, found"
+        },
+        {
+          "input": "1 1\n5 5\n5 6\n",
+          "note": "one wagon, not found"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n-2147483648 2147483647\n2147483647 -2147483648\n2147483647 2147483647\n-2147483648 -2147483648\n2147483647 2147483647\n-2147483648 -2147483648\n0 0\n2147483647 -2147483648\n",
+          "note": "the far ends of int"
+        },
+        {
+          "input": "3 2\n2000000000 0\n-2000000000 0\n0 0\n-2000000000 0\n2000000000 0\n",
+          "note": "differences that do not fit in int"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n1 4\n1 3\n1 2\n1 1\n1 4\n1 1\n",
+          "note": "equal priority, due decides"
+        },
+        {
+          "input": "4 2\n1 7\n2 7\n3 7\n4 7\n4 7\n1 7\n",
+          "note": "equal due, priority decides"
+        },
+        {
+          "input": "3 3\n0 2147483647\n0 -2147483648\n0 0\n0 -2147483648\n0 2147483647\n0 0\n",
+          "note": "due differences that wrap"
+        },
+        {
+          "input": "3 3\n5 5\n5 6\n4 1\n9 0\n1 0\n5 7\n",
+          "note": "key before and after everything"
+        },
+        {
+          "input": "3 2\n1 1\n1 3\n1 5\n1 2\n1 4\n",
+          "note": "priority matches but due does not"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 1\n2 2\n3 3\n1 2\n2 1\n0 0\n",
+          "note": "every answer missing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          8,
+          8,
+          "two"
+        ],
+        [
+          4,
+          6,
+          5,
+          "same"
+        ],
+        [
+          5,
+          7,
+          9,
+          "big"
+        ],
+        [
+          6,
+          10,
+          10,
+          "big"
+        ],
+        [
+          7,
+          4,
+          8,
+          "wide"
+        ],
+        [
+          8,
+          9,
+          9,
+          "two"
+        ],
+        [
+          9,
+          2,
+          6,
+          "mix"
+        ],
+        [
+          10,
+          12,
+          12,
+          "mix"
+        ],
+        [
+          11,
+          1,
+          5,
+          "big"
+        ],
+        [
+          12,
+          8,
+          10,
+          "big"
+        ],
+        [
+          13,
+          15,
+          10,
+          "wide"
+        ],
+        [
+          14,
+          10,
+          15,
+          "same"
+        ],
+        [
+          15,
+          20,
+          20,
+          "mix"
+        ],
+        [
+          16,
+          6,
+          9,
+          "two"
+        ],
+        [
+          17,
+          11,
+          11,
+          "big"
+        ],
+        [
+          18,
+          30,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          15000,
+          15000,
+          "wide"
+        ],
+        [
+          22,
+          30000,
+          80000,
+          "mix"
+        ],
+        [
+          23,
+          20000,
+          20000,
+          "big"
+        ],
+        [
+          24,
+          30000,
+          30000,
+          "two"
+        ],
+        [
+          25,
+          29999,
+          40000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          80000,
+          "same"
+        ],
+        [
+          32,
+          30000,
+          70000,
+          "same"
+        ],
+        [
+          33,
+          29999,
+          80000,
+          "same"
+        ],
+        [
+          34,
+          25000,
+          80000,
+          "same"
+        ],
+        [
+          35,
+          30000,
+          80000,
+          "two"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`a - b` can leave the range of `int`. `(a > b) - (a < b)` gives -1, 0 or 1 without any subtraction of the values.",
+    "All wagons with one pair stand next to each other in the list, but there can be very many of them.",
+    "Binary search for the first item that is not before the key, and again for the first item that is after it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n + q * n)",
+      "space": "O(n)",
+      "summary": "After sorting, walk the whole list for every question and count the equal pairs."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n)",
+      "summary": "Two binary searches with cmpKey give the start and the end of the run of equal pairs."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What two rules must a C comparator follow when values can be any int?",
+    "back": "Return the sign by `(a > b) - (a < b)`, never by subtraction, and break every tie so the order is fully fixed."
+  },
+  "related": [
+    "c-post-office-find-every-match",
+    "c-post-beat-register-sort"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Goods yard ke wagons",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Agli `n` lines mein wagons 1 se `n` ki `priority` aur `due` hai. Phir `q` lines hain, har ek mein `p` aur `d`.",
+      "output_format": "Pehle ek line mein list order mein wagon numbers. Phir har sawaal ke liye ek line: list mein aise pehle wagon ki position (1 se) aur unki ginti, ya koi na ho to `-1 0`.",
+      "constraints": "- `1 ≤ n ≤ 30000`\n- `1 ≤ q ≤ 80000`\n- `-2147483648 ≤ priority, due, p, d ≤ 2147483647`",
+      "statement_rules": {
+        "output_when_empty": "Jis pair ka koi wagon nahi, uske liye `-1 0` print hota hai.",
+        "ties": "Same priority aur due wale wagons wagon number ke order mein aate hain."
+      },
+      "hints": [
+        "`a - b` `int` ki range se bahar ja sakta hai. `(a > b) - (a < b)` values ghataye bina -1, 0 ya 1 deta hai.",
+        "Ek pair ke saare wagons list mein paas paas khade hain, par wo bahut zyada ho sakte hain.",
+        "Binary search se pehla item dhoondho jo key se pehle nahi hai, aur dobara pehla item jo uske baad hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sort ke baad har sawaal ke liye poori list chalo aur barabar pairs gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "cmpKey ke saath do binary searches barabar pairs wale tukde ka shuru aur ant de dete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Wagon 2 ki priority sabse zyada hai. Priority 2 mein due 1 pehle, phir due 5 wale wagons 1 aur 4. Isliye pair 2 5 position 3 se shuru hai aur do wagons hain."
+            },
+            {
+              "explanation": "Teeno barabar hain, isliye number order mein rehte hain; pair 1 1 kisi ka nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Jab values koi bhi int ho sakti hain to C comparator ke do niyam kya hain?",
+        "back": "Sign `(a > b) - (a < b)` se lautao, ghata kar kabhi nahi, aur har tie todo taaki order poora fix ho."
+      }
+    }
+  }
+}

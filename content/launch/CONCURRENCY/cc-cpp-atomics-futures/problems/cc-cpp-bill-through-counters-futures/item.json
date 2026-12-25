@@ -1,0 +1,477 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-cpp-bill-through-counters-futures",
+  "version": 1,
+  "title": "The bill that moves from desk to desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "concurrency",
+      "futures"
+    ],
+    "patterns": [
+      "promise-future",
+      "exception-ptr"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own shop story and tests; the classic idea of a chain of futures that carries values and exceptions.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in C++",
+      "position": 104
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of bills. Each bill takes two lines: first `x` and `k`, then `k` pairs `c v`, one per desk in order. `c = 0` adds `v` to the total; `c = 1` throws `OutOfStock` with `missing = v`; `c = 2` throws `std::runtime_error`, `c = 3` throws `std::invalid_argument`, both with the text `E` followed by `v`; `c = 4` throws the `int` `v`.",
+  "output_format": "One line per bill: the result, then the number of times `work` was called for this bill. The result is `total T`, `out V` for `OutOfStock`, `runtime Ev`, `argument Ev` or `code v`.",
+  "constraints": "- `1 ≤ q ≤ 200`\n- `1 ≤ k ≤ 8`\n- `0 ≤ x ≤ 10^12`\n- `0 ≤ c ≤ 4`\n- `-10^9 ≤ v ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "x",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 4
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one bill, so there is always output."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-copies-the-base-class.cpp"
+      },
+      "expect": "WA",
+      "why": "Stores a new copy of the caught std::exception, which loses the real type and its data."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-catches-only-standard.cpp"
+      },
+      "expect": "RE",
+      "why": "A thrown int is not a std::exception, so it leaves the thread and the program is stopped."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-drops-the-promise.cpp"
+      },
+      "expect": "WA",
+      "why": "On an error it sets nothing, so the reader only sees a broken promise."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n100 2\n0 20 0 5\n100 3\n0 20 1 2 0 5\n",
+          "expected": "total 125 2\nout 2 2\n",
+          "explanation": "The first bill passes both desks. In the second, desk 2 runs out of stock, so desk 3 does no work."
+        },
+        {
+          "input": "2\n0 1\n4 7\n5 2\n3 9 2 1\n",
+          "expected": "code 7 1\nargument E9 1\n",
+          "explanation": "A plain int travels like any exception. In the second bill the first error stops everything after it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 1\n0 0\n",
+          "note": "one desk, nothing added"
+        },
+        {
+          "input": "1\n0 1\n1 0\n",
+          "note": "one desk, out of stock"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000000000 8\n0 1000000000 0 1000000000 0 1000000000 0 1000000000 0 1000000000 0 1000000000 0 1000000000 0 1000000000\n",
+          "note": "eight desks, big total"
+        },
+        {
+          "input": "1\n1 8\n0 1 0 1 0 1 0 1 0 1 0 1 0 1 1 1000000000\n",
+          "note": "error at the last desk"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n9 4\n2 5 0 1 0 1 0 1\n",
+          "note": "the first desk fails"
+        },
+        {
+          "input": "1\n9 2\n0 1 4 -3\n",
+          "note": "only a plain int, at the end"
+        },
+        {
+          "input": "1\n0 3\n0 -7 0 -8 0 2\n",
+          "note": "a negative total"
+        },
+        {
+          "input": "4\n1 2\n0 1 1 4\n1 2\n0 1 2 4\n1 2\n0 1 3 4\n1 2\n0 1 4 4\n",
+          "note": "every kind of error"
+        },
+        {
+          "input": "2\n5 2\n1 3 0 1\n5 2\n0 3 0 1\n",
+          "note": "a good bill after a bad one"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 4\n1 1 2 2 3 3 4 4\n1 4\n4 4 3 3 2 2 1 1\n",
+          "note": "every desk would fail, only the first runs"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          5,
+          "mix"
+        ],
+        [
+          4,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          7,
+          "mix"
+        ],
+        [
+          6,
+          8,
+          "mix"
+        ],
+        [
+          7,
+          4,
+          "stock"
+        ],
+        [
+          8,
+          5,
+          "stock"
+        ],
+        [
+          9,
+          4,
+          "int"
+        ],
+        [
+          10,
+          5,
+          "int"
+        ],
+        [
+          11,
+          4,
+          "arg"
+        ],
+        [
+          12,
+          5,
+          "arg"
+        ],
+        [
+          13,
+          4,
+          "run"
+        ],
+        [
+          14,
+          5,
+          "run"
+        ],
+        [
+          15,
+          3,
+          "clean"
+        ],
+        [
+          16,
+          4,
+          "late"
+        ],
+        [
+          17,
+          10,
+          "mix"
+        ],
+        [
+          18,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          "mix"
+        ],
+        [
+          22,
+          150,
+          "clean"
+        ],
+        [
+          23,
+          150,
+          "long"
+        ],
+        [
+          24,
+          150,
+          "late"
+        ],
+        [
+          25,
+          150,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          150,
+          "stock"
+        ],
+        [
+          32,
+          150,
+          "int"
+        ],
+        [
+          33,
+          150,
+          "late"
+        ],
+        [
+          34,
+          150,
+          "arg"
+        ],
+        [
+          35,
+          150,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 2000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "`before.get()` either returns the total or throws what the earlier desk stored.",
+    "A promise can hold an exception as well as a value.",
+    "Put `get` and `work` in one `try`, and in `catch (...)` call `after.set_exception(std::current_exception())`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * k)",
+      "space": "O(k)",
+      "summary": "Run the desks one after another in a single loop and stop at the first exception; it gives the same lines without any thread."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * k)",
+      "space": "O(k)",
+      "summary": "get, work and set_value in one try block; catch everything and store the current exception in the promise."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you send any exception from one thread to another with a promise?",
+    "back": "In `catch (...)` call `set_exception(std::current_exception())`; `get` on the future throws that same object type."
+  },
+  "related": [
+    "cc-cpp-price-list-loaded-once",
+    "cc-cpp-laddoo-stock-compare-exchange"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Desk se desk jaata bill",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein bills ki ginti `q` hai. Har bill do lines leta hai: pehle `x` aur `k`, phir `k` jodiyan `c v`, har desk ki ek, order mein. `c = 0` total mein `v` jodta hai; `c = 1` `missing = v` wala `OutOfStock` throw karta hai; `c = 2` `std::runtime_error`, `c = 3` `std::invalid_argument` throw karta hai, dono ka text `E` aur uske baad `v`; `c = 4` `int` `v` throw karta hai.",
+      "output_format": "Har bill ki ek line: result, phir is bill ke liye `work` kitni baar call hua. Result `total T`, `OutOfStock` ke liye `out V`, `runtime Ev`, `argument Ev` ya `code v` hota hai.",
+      "constraints": "- `1 ≤ q ≤ 200`\n- `1 ≤ k ≤ 8`\n- `0 ≤ x ≤ 10^12`\n- `0 ≤ c ≤ 4`\n- `-10^9 ≤ v ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek bill hamesha hota hai, isliye output hamesha hota hai."
+      },
+      "hints": [
+        "`before.get()` ya to total return karta hai ya pichli desk ka rakha exception throw karta hai.",
+        "Promise value ki jagah exception bhi rakh sakta hai.",
+        "`get` aur `work` ko ek `try` mein rakho, aur `catch (...)` mein `after.set_exception(std::current_exception())` call karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Desks ko ek loop mein ek ke baad ek chalao aur pehle exception par ruko; bina thread ke wahi lines milti hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "get, work aur set_value ek try block mein; sab kuch catch karo aur current exception promise mein rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla bill dono desks se nikal jaata hai. Doosre mein desk 2 par stock khatam, isliye desk 3 kaam nahi karti."
+            },
+            {
+              "explanation": "Saada int bhi exception ki tarah aage jaata hai. Doosre bill mein pehla error baad ka sab rok deta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Promise se koi bhi exception ek thread se doosre tak kaise bhejein?",
+        "back": "`catch (...)` mein `set_exception(std::current_exception())` call karo; future ka `get` wahi type throw karta hai."
+      }
+    }
+  }
+}

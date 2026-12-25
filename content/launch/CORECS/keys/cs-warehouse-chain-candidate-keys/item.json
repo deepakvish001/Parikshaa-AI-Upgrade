@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-warehouse-chain-candidate-keys",
+  "version": 1,
+  "title": "Candidate keys through a long chain",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-dbms",
+  "topic": "keys",
+  "tags": {
+    "topics": [
+      "keys"
+    ],
+    "patterns": [
+      "candidate-key-count",
+      "closure"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A warehouse table `R(A, B, C, D, E)` has `AB → C`, `C → D`, `D → E` and `E → A`. How many candidate keys does `R` have?",
+  "options": [
+    "1",
+    "2",
+    "4",
+    "5"
+  ],
+  "correct": 2,
+  "explanation": "1. `B` is on no right side, so every key contains `B`. The closure of `B` alone is `B`, so it is not a key.\n2. `AB`: gets `C`, then `D`, then `E`. It is a key.\n3. `EB`: `E` gives `A`, and then `AB` works. Key.\n4. `DB`: `D` gives `E`, then `A`, then `C`. Key.\n5. `CB`: `C` gives `D`, `E`, `A`. Key.\n\nSo the keys are `AB`, `BC`, `BD` and `BE`: 4. \"1\" sees only `AB`. \"2\" stops after swapping `A` for `E`. \"5\" wrongly adds `B` by itself, which determines nothing.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "read only the dependency with two attributes on the left"
+    },
+    {
+      "option": 1,
+      "mistake": "followed the chain back only one step"
+    },
+    {
+      "option": 3,
+      "mistake": "took B alone as a key too"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json\nfrom itertools import combinations\ndef subsets(a):\n    return [frozenset(c) for n in range(len(a)+1) for c in combinations(a,n)]\ndef closure(x,fds):\n    c=set(x)\n    while True:\n        add={a for l,r in fds if set(l)<=c for a in r}-c\n        if not add: return c\n        c|=add\ndef superkeys(attrs,fds):\n    return [s for s in subsets(attrs) if closure(s,fds)==set(attrs)]\ndef candidates(attrs,fds):\n    sk=superkeys(attrs,fds)\n    return [k for k in sk if not any(o<k for o in sk)]\n\nprint(json.dumps({\"answer\":str(len(candidates(\"ABCDE\",[(\"AB\",\"C\"),(\"C\",\"D\"),(\"D\",\"E\"),(\"E\",\"A\")])))}))\n",
+  "revision_card": {
+    "front": "How to find all candidate keys?",
+    "back": "Fix the attributes on no right side, then walk dependencies backwards and test closures."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Lambi chain se candidate keys",
+      "stem": "Warehouse ki table `R(A, B, C, D, E)` me `AB → C`, `C → D`, `D → E` aur `E → A` hain. `R` ki kitni candidate keys hain?",
+      "options": [
+        "1",
+        "2",
+        "4",
+        "5"
+      ],
+      "explanation": "1. `B` kisi right side par nahi, isliye har key me `B` hai. Akele `B` ka closure `B` hi hai, to woh key nahi.\n2. `AB`: `C`, phir `D`, phir `E` milta hai. Key hai.\n3. `EB`: `E` se `A` milta hai, phir `AB` kaam karta hai. Key.\n4. `DB`: `D` se `E`, phir `A`, phir `C`. Key.\n5. `CB`: `C` se `D`, `E`, `A`. Key.\n\nKeys hain `AB`, `BC`, `BD` aur `BE`: 4. \"1\" sirf `AB` dekhta hai. \"2\" `A` ki jagah `E` rakhkar ruk jaata hai. \"5\" galti se akele `B` ko jodta hai, jo kuch determine nahi karta.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "sirf do attributes wali left side dekhi"
+        },
+        {
+          "option": 1,
+          "mistake": "chain ko sirf ek step peeche follow kiya"
+        },
+        {
+          "option": 3,
+          "mistake": "akele B ko bhi key maan liya"
+        }
+      ],
+      "revision_card": {
+        "front": "Saari candidate keys kaise nikalein?",
+        "back": "Jo right side par nahi unhe fix karo, phir dependencies ko ulta chalkar closure jaancho."
+      }
+    }
+  }
+}

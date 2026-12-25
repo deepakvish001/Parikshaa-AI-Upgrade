@@ -1,0 +1,470 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-postal-record-tight-layout",
+  "version": 1,
+  "title": "The tight postal record",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "structs",
+      "padding"
+    ],
+    "patterns": [
+      "member-order",
+      "alignment",
+      "qsort"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own post office story and tests; the classic question of reordering struct members to waste less space.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Structs and memory",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Then `n` lines: a name, a type (`char`, `short`, `int` or `double`) and a count.",
+  "output_format": "The first line holds the size as written and the size after arranging. Then `n` lines, in the arranged order: the name and its new offset.",
+  "constraints": "- `1 ≤ n ≤ 2000`\n- `1 ≤ count ≤ 1000`\n- names are distinct, 1 to 10 lowercase letters or digits",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one member.",
+    "ties": "Members of the same type size stay in the order they were written."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-sort-by-total-size.c"
+      },
+      "expect": "WA",
+      "why": "Sorting by the member's total size puts a long char array before an int."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-ties-by-name.c"
+      },
+      "expect": "WA",
+      "why": "Members with the same type size are ordered by name instead of keeping their written order."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-no-tail-padding.c"
+      },
+      "expect": "WA",
+      "why": "The record's size is not rounded up at the end."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\ntag char 1\nweight double 1\npin int 1\n",
+          "expected": "24 16\nweight 0\npin 8\ntag 12\n",
+          "explanation": "As written there are 7 bytes of padding before `weight` and 4 at the end. Arranged, only 3 are left at the end."
+        },
+        {
+          "input": "3\ncode char 9\na int 1\nb int 1\n",
+          "expected": "20 20\na 0\nb 4\ncode 8\n",
+          "explanation": "The array of 9 chars has type size 1, so it goes last although it is the biggest member. Both sizes are 20."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na char 1\n",
+          "note": "one char"
+        },
+        {
+          "input": "1\nd double 1\n",
+          "note": "one double"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\na char 1000\nb double 1000\n",
+          "note": "largest count"
+        },
+        {
+          "input": "3\nz int 3\ny int 1\nx int 2\n",
+          "note": "equal type sizes only"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nd double 1\ni int 1\ns short 1\nc char 1\n",
+          "note": "already tight"
+        },
+        {
+          "input": "4\nc char 1\ns short 1\ni int 1\nd double 1\n",
+          "note": "worst order"
+        },
+        {
+          "input": "4\nzed char 1\nabc char 2\nmid short 1\naaa short 3\n",
+          "note": "names out of order with the same type"
+        },
+        {
+          "input": "3\nbig char 7\ns short 1\nt char 1\n",
+          "note": "long char array against one short"
+        },
+        {
+          "input": "6\na char 1\nb double 1\nc char 1\nd double 1\ne char 1\nf double 1\n",
+          "note": "alternating"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\na char 3\nb char 1\nc char 2\n",
+          "note": "no padding either way"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          3,
+          "ends"
+        ],
+        [
+          5,
+          4,
+          "mix"
+        ],
+        [
+          6,
+          4,
+          "small"
+        ],
+        [
+          7,
+          5,
+          "mix"
+        ],
+        [
+          8,
+          5,
+          "one"
+        ],
+        [
+          9,
+          6,
+          "ends"
+        ],
+        [
+          10,
+          6,
+          "mix"
+        ],
+        [
+          11,
+          7,
+          "small"
+        ],
+        [
+          12,
+          7,
+          "mix"
+        ],
+        [
+          13,
+          8,
+          "mix"
+        ],
+        [
+          14,
+          8,
+          "ends"
+        ],
+        [
+          15,
+          9,
+          "mix"
+        ],
+        [
+          16,
+          10,
+          "mix"
+        ],
+        [
+          17,
+          10,
+          "small"
+        ],
+        [
+          18,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "long"
+        ],
+        [
+          23,
+          1999,
+          "ends"
+        ],
+        [
+          24,
+          2000,
+          "small"
+        ],
+        [
+          25,
+          2000,
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "long"
+        ],
+        [
+          32,
+          2000,
+          "long"
+        ],
+        [
+          33,
+          1000,
+          "ends"
+        ],
+        [
+          34,
+          50,
+          "mix"
+        ],
+        [
+          35,
+          100,
+          "small"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "How far must you move a position so that it becomes a multiple of `align`?",
+    "Round up with `(pos + align - 1) / align * align`, both before each member and at the end.",
+    "`qsort` may mix equal elements, so compare `align` first and the written position second (or write a stable insertion sort)."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Move forward one byte at a time until the position fits, and pick the members type size by type size."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Round each position up to the member's type size, sort stably by type size, and lay out again."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why can the order of struct members change its size?",
+    "back": "Each member must start at a multiple of its alignment, and the struct is rounded up to the largest one; larger alignments first leaves the least padding."
+  },
+  "related": [
+    "c-prop-trunk-copy-and-swap",
+    "c-ticket-log-byte-records"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tight postal record",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n`. Phir `n` lines: naam, type (`char`, `short`, `int` ya `double`) aur count.",
+      "output_format": "Pehli line mein likhe order ka size aur arrange ke baad ka size. Phir `n` lines, arranged order mein: naam aur naya offset.",
+      "constraints": "- `1 ≤ n ≤ 2000`\n- `1 ≤ count ≤ 1000`\n- names are distinct, 1 to 10 lowercase letters or digits",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek member hamesha hota hai.",
+        "ties": "Barabar type size wale members likhe hue order mein rehte hain."
+      },
+      "hints": [
+        "Position ko `align` ka multiple banane ke liye kitna aage badhna padega?",
+        "`(pos + align - 1) / align * align` se round up karo, har member se pehle aur ant mein.",
+        "`qsort` barabar elements ka order bigaad sakta hai, isliye pehle `align` aur phir likhi position compare karo (ya stable insertion sort likho)."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Position fit hone tak ek ek byte aage badho, aur members ko type size ke hisaab se chuno."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har position ko member ke type size tak round up karo, type size se stable sort karo, aur dobara layout karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Likhe order mein `weight` se pehle 7 bytes padding hai aur ant mein 4. Arrange ke baad sirf ant mein 3 bachte hain."
+            },
+            {
+              "explanation": "9 chars ke array ka type size 1 hai, isliye sabse bada member hone par bhi wo ant mein jaata hai. Dono size 20 hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Struct members ka order uska size kyun badal sakta hai?",
+        "back": "Har member apne alignment ke multiple par shuru hota hai aur struct sabse bade alignment tak round hota hai; bada alignment pehle rakhne se padding sabse kam hoti hai."
+      }
+    }
+  }
+}

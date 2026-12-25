@@ -1,0 +1,755 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "loop-bus-change-company-rides",
+  "version": 1,
+  "title": "Never the same bus company twice in a row",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "graphs",
+      "breadth-first-search"
+    ],
+    "patterns": [
+      "bfs-on-states",
+      "route-as-node"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of loop buses run by many companies, with our own numbers and tests; breadth first search over states is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. Each of the next `m` lines describes one route: the company number `c`, the number of stops `len`, and then `len` different stop numbers.",
+  "output_format": "Print one integer, the smallest number of rides, or `-1`.",
+  "constraints": "- `1 ≤ n ≤ 30000`\n- `0 ≤ m ≤ 60000`\n- `1 ≤ c ≤ 60000`\n- `1 ≤ len`, and the sum of all `len` is at most `120000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 60000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "len",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "the sum over all routes is at most 120000"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no way to stop n, print -1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-visit-per-stop.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only the first arrival at a stop, so a later arrival by another company, which opens more routes, is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-second-arrival.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the first two arrivals even when both are of the same company, so a different company that comes later is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blocked-route-thrown-away.py"
+      },
+      "expect": "WA",
+      "why": "Marks a route as used even when the card forbids it at that moment, so it can never be boarded from another state."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-company-state.py"
+      },
+      "expect": "TLE",
+      "why": "Keeps a state for every company that reaches a stop and scans the routes of a busy stop once for each of them."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-every-company-state.cpp"
+      },
+      "expect": "TLE",
+      "why": "The same idea in C++: every company that reaches the busy stop walks over all its routes again, billions of checks in all."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 4\n1 2 1 2\n1 2 2 5\n2 3 2 3 4\n1 2 4 5\n",
+          "expected": "3\n",
+          "explanation": "Ride company 1 to stop 2. You may not take company 1 again, so ride company 2 to stop 4, and then company 1 to stop 5."
+        },
+        {
+          "input": "3 2\n7 2 1 2\n7 2 2 3\n",
+          "expected": "-1\n",
+          "explanation": "Both routes are of company 7, so you cannot take the second ride from stop 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n",
+          "note": "already there, no route"
+        },
+        {
+          "input": "2 0\n",
+          "note": "two stops, no route"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n60000 2 2 1\n",
+          "note": "one ride over one loop"
+        },
+        {
+          "input": "30000 1\n60000 2 1 2\n",
+          "note": "largest numbers, no way"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 2 1 2\n2 1 2\n1 2 2 3\n",
+          "note": "a full loop changes the last company"
+        },
+        {
+          "input": "6 5\n1 2 1 4\n2 2 1 2\n3 2 2 3\n2 2 3 4\n1 2 4 6\n",
+          "note": "the second company arrives later and is the one needed"
+        },
+        {
+          "input": "7 7\n1 2 1 4\n1 3 1 5 4\n2 2 1 2\n3 2 2 3\n2 2 3 4\n1 2 4 7\n1 1 6\n",
+          "note": "two arrivals of one company, then another company"
+        },
+        {
+          "input": "5 4\n1 2 1 2\n1 3 2 3 5\n2 2 2 4\n3 2 4 3\n",
+          "note": "the route that is blocked at first is boarded later"
+        },
+        {
+          "input": "3 1\n1 2 2 3\n",
+          "note": "start stop is on no route"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 1\n9 6 6 5 4 3 2 1\n",
+          "note": "one route through everything"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "rand",
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          "rand",
+          4,
+          4,
+          2
+        ],
+        [
+          3,
+          "rand",
+          5,
+          6,
+          2
+        ],
+        [
+          4,
+          "rand",
+          6,
+          6,
+          3
+        ],
+        [
+          5,
+          "rand",
+          6,
+          9,
+          2
+        ],
+        [
+          6,
+          "rand",
+          8,
+          10,
+          3
+        ],
+        [
+          7,
+          "rand",
+          8,
+          14,
+          2
+        ],
+        [
+          8,
+          "rand",
+          10,
+          12,
+          4
+        ],
+        [
+          9,
+          "rand",
+          12,
+          18,
+          3
+        ],
+        [
+          10,
+          "rand",
+          7,
+          8,
+          1
+        ],
+        [
+          11,
+          "rand",
+          9,
+          15,
+          3
+        ],
+        [
+          12,
+          "line",
+          5,
+          0,
+          2
+        ],
+        [
+          13,
+          "line",
+          8,
+          0,
+          3
+        ],
+        [
+          14,
+          "broken",
+          6,
+          0,
+          0
+        ],
+        [
+          15,
+          "detour",
+          8,
+          0,
+          0
+        ],
+        [
+          16,
+          "detour",
+          11,
+          0,
+          0
+        ],
+        [
+          17,
+          "detour",
+          14,
+          0,
+          0
+        ],
+        [
+          18,
+          "hub",
+          5,
+          6,
+          0
+        ],
+        [
+          19,
+          "hubexit",
+          5,
+          7,
+          0
+        ],
+        [
+          20,
+          "rand",
+          15,
+          22,
+          3
+        ],
+        [
+          21,
+          "one",
+          9,
+          0,
+          5
+        ],
+        [
+          22,
+          "rand",
+          3,
+          5,
+          2
+        ],
+        [
+          23,
+          "rand",
+          12,
+          20,
+          2
+        ],
+        [
+          24,
+          "detour",
+          20,
+          0,
+          0
+        ],
+        [
+          25,
+          "rand",
+          25,
+          30,
+          4
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "rand",
+          30000,
+          30000,
+          2
+        ],
+        [
+          32,
+          "rand",
+          30000,
+          30000,
+          30000
+        ],
+        [
+          33,
+          "rand",
+          2000,
+          30000,
+          3
+        ],
+        [
+          34,
+          "rand",
+          30000,
+          20000,
+          5
+        ],
+        [
+          35,
+          "rand",
+          500,
+          30000,
+          100
+        ],
+        [
+          36,
+          "rand",
+          10000,
+          25000,
+          2
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "hub",
+          30000,
+          59000,
+          0
+        ],
+        [
+          42,
+          "hub",
+          3,
+          59900,
+          0
+        ],
+        [
+          43,
+          "hubexit",
+          30000,
+          59000,
+          0
+        ],
+        [
+          44,
+          "line",
+          30000,
+          0,
+          3
+        ],
+        [
+          45,
+          "broken",
+          30000,
+          0,
+          0
+        ],
+        [
+          46,
+          "detour",
+          30000,
+          0,
+          0
+        ],
+        [
+          47,
+          "one",
+          30000,
+          0,
+          9
+        ],
+        [
+          48,
+          "line",
+          29999,
+          0,
+          30000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Where you are is not enough to know what you may do next. What else do you need to remember?",
+    "Search over pairs of stop and last company, and take each route only once. Do not link every pair of stops of a route.",
+    "A stop never needs more than two arrivals: once two different companies have brought you there, every route of that stop is open."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · C · L), C companies, L total route length",
+      "space": "O(n · C)",
+      "summary": "Grow the set of pairs (stop, last company) one ride at a time until stop n appears or no new pair is found."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m + L)",
+      "space": "O(n + m + L)",
+      "summary": "Breadth first search over (stop, last company), keeping at most two companies for a stop and using every route once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "loop-bus-change-company-rides-run",
+      "kind": "dry-run",
+      "alt": "The search takes each open route once and reaches stop 5 with three rides.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "stop",
+          "last",
+          "rides",
+          "first",
+          "used"
+        ],
+        "steps": {
+          "take": {
+            "caption": "At stop {stop}, after {rides} rides, last company {last}: look at route {i}.",
+            "focus": {
+              "layer": "used",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Route 3 reaches stop 5 on the third ride."
+        },
+        "view": [
+          {
+            "id": "first",
+            "layer": "array",
+            "label": "first company at each stop",
+            "value": "first"
+          },
+          {
+            "id": "used",
+            "layer": "array",
+            "label": "routes already taken",
+            "value": "used"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "stop",
+              "last",
+              "rides"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Two rides in a row may not be of the same company. How do you keep the search linear?",
+    "back": "BFS on (stop, last company). Keep at most two different companies per stop and use every route once. O(n + m + total length)."
+  },
+  "related": [
+    "ferry-companies-two-friends-meet",
+    "one-sided-entries-in-the-door-register",
+    "roll-the-treasure-box-lid-up",
+    "rooms-busier-than-their-neighbours"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lagataar do baar ek hi bus company nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Agli `m` lines me se har ek me ek route hai: company ka number `c`, stops ki ginti `len`, aur phir `len` alag stop numbers.",
+      "output_format": "Ek integer print karo, sabse kam rides, ya `-1`.",
+      "constraints": "- `1 ≤ n ≤ 30000`\n- `0 ≤ m ≤ 60000`\n- `1 ≤ c ≤ 60000`\n- `1 ≤ len`, aur saare `len` ka jod zyada se zyada `120000`",
+      "statement_rules": {
+        "output_when_empty": "Stop n tak koi raasta na ho to -1 print karo."
+      },
+      "hints": [
+        "Aage kya kar sakte ho, ye sirf jagah se pata nahi chalta. Aur kya yaad rakhna padega?",
+        "Stop aur aakhri company ke jode par search karo, aur har route ko sirf ek baar lo. Route ke har do stops ko alag se mat jodo.",
+        "Kisi stop ko do se zyada arrivals ki zaroorat nahi: jab do alag companies tumhe wahan la chuki hon, to us stop ka har route khula hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "(stop, aakhri company) jodon ka set ek-ek ride karke badhao, jab tak stop n na aaye ya naya joda na mile."
+        },
+        {
+          "name": "optimal",
+          "summary": "(stop, aakhri company) par breadth first search, har stop ki zyada se zyada do companies aur har route ek baar."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Company 1 se stop 2 jao. Company 1 dobara nahi le sakte, isliye company 2 se stop 4, aur phir company 1 se stop 5."
+            },
+            {
+              "explanation": "Dono route company 7 ke hain, isliye stop 2 se doosri ride nahi le sakte."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "loop-bus-change-company-rides-run",
+          "alt": "Search har khula route ek baar leta hai aur teen rides me stop 5 tak pahunchta hai.",
+          "data": {
+            "steps": {
+              "take": {
+                "caption": "Stop {stop} par, {rides} rides ke baad, aakhri company {last}: route {i} dekho."
+              }
+            },
+            "end": {
+              "caption": "Route 3 teesri ride par stop 5 tak pahunchata hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Lagataar do rides ek company ki nahi ho sakti. Search linear kaise rakhoge?",
+        "back": "(stop, aakhri company) par BFS. Har stop par zyada se zyada do alag companies aur har route ek baar. O(n + m + total length)."
+      }
+    }
+  }
+}

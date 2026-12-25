@@ -45,12 +45,43 @@ const COURSES = [
   ["cp-java", "cp", "java", "S9", "S13", "CP in Java", "CP, Java me", "Codeforces 1300 to 2500, contest craft and ICPC, in Java.", "Codeforces 1300 se 2500, contest craft aur ICPC, Java me.", "ai", "dots", "CP · Java"],
 ];
 
+/**
+ * The language tracks and the SQL course (docs/content/LANGUAGE-TRACKS.md, curriculum/sql.json), each the whole of a track of its
+ * own that is not staged: [slug, group, codeLang, track, English title, Hinglish title, English line, Hinglish line, tone, motif, label].
+ * They come after the launch courses, and show once their problems are live.
+ */
+const TRACK_COURSES = [
+  ["learn-c", "lang", "c", "learn-c", "Learn C by solving", "Sawaal hal karke C", "320 problems: the basics, pointers, memory by hand and interview questions, in C.", "320 sawaal: neev, pointers, haath se memory aur interview ke sawaal, C me.", "coin", "lines", "C"],
+  ["learn-cpp", "lang", "cpp", "learn-cpp", "Learn C++ by solving", "Sawaal hal karke C++", "460 problems: the basics, classes, memory, templates and the whole STL.", "460 sawaal: neev, classes, memory, templates aur poora STL.", "coin", "dots", "C++ · STL"],
+  ["learn-java", "lang", "java", "learn-java", "Learn Java by solving", "Sawaal hal karke Java", "470 problems: the basics, OOP, Collections, streams and threads.", "470 sawaal: neev, OOP, Collections, streams aur threads.", "coin", "waves", "Java · Collections"],
+  ["learn-python", "lang", "python", "learn-python", "Learn Python by solving", "Sawaal hal karke Python", "420 problems: the basics, its data types, functions, classes and the standard library.", "420 sawaal: neev, data types, functions, classes aur standard library.", "coin", "grid", "Python"],
+  ["learn-javascript", "lang", "javascript", "learn-javascript", "Learn JavaScript by solving", "Sawaal hal karke JavaScript", "450 problems: the basics, closures, prototypes, promises and interview design.", "450 sawaal: neev, closures, prototypes, promises aur interview design.", "coin", "lines", "JavaScript"],
+  ["interview-patterns", "dsa", null, "plan-interview-patterns", "Coding interview patterns", "Coding interview patterns", "50 patterns, 931 problems: every way an interview asks each one.", "50 patterns, 931 sawaal: interview har pattern ko jitne tareeke se poochta hai.", "ai", "grid", "Patterns"],
+  ["interview-classics", "dsa", null, "interview-classics", "Interview classics", "Interview classics", "298 problems interviews ask again and again, from Roman numerals to sliding puzzles.", "298 sawaal jo interview me baar baar aate hain, Roman numerals se sliding puzzle tak.", "teal", "lines", "Interview"],
+  ["sql", "sql", null, "sql", "SQL, from zero to the top", "SQL, zero se top tak", "220 problems: from your first SELECT to window functions and recursion.", "220 sawaal: pehle SELECT se window functions aur recursion tak.", "teal", "waves", "SQL"],
+  ["maths-for-cp", "maths", null, "maths-for-cp", "Maths for DSA and CP", "DSA aur CP ki maths", "640 problems: from digits and remainders to transforms and generating functions.", "640 sawaal: digits aur remainders se transforms aur generating functions tak.", "ai", "waves", "Maths"],
+  ["learn-numpy", "data", "python", "learn-numpy", "NumPy by solving", "Sawaal hal karke NumPy", "50 problems: arrays, masks, broadcasting, sums along an axis and linear algebra.", "50 sawaal: arrays, masks, broadcasting, axis par sums aur linear algebra.", "teal", "grid", "NumPy"],
+  ["learn-pandas", "data", "python", "learn-pandas", "Pandas by solving", "Sawaal hal karke pandas", "70 problems: tables, cleaning, groupby, merges, pivots and time series.", "70 sawaal: tables, cleaning, groupby, merges, pivots aur time series.", "teal", "dots", "Pandas"],
+  ["concurrency", "systems", null, "concurrency", "Concurrency by solving", "Sawaal hal karke concurrency", "60 problems: threads, locks, queues, pools and async code in Java, C++ and Python.", "60 sawaal: Java, C++ aur Python me threads, locks, queues, pools aur async code.", "pen", "lines", "Threads"],
+  ["learn-shell", "systems", null, "learn-shell", "Shell by solving", "Sawaal hal karke shell", "50 problems: commands, pipes, grep, sed, awk and scripts, in Bash.", "50 sawaal: commands, pipes, grep, sed, awk aur scripts, Bash me.", "pen", "dots", "Bash"],
+];
+
+/** A sheet's levels. */
+const LEVELS = [
+  { tier: 1, label: "Warm-up", difficulties: ["easy"] },
+  { tier: 2, label: "Steady", difficulties: ["medium"] },
+  { tier: 3, label: "Stretch", difficulties: ["hard"] },
+];
+
+/** The study plans (docs/content/STUDY-PLANS.md, curriculum/study-plans.json): a sheet each, filled from the plan's own track. */
+const PLANS = JSON.parse(readFileSync(new URL("../docs/content/curriculum/study-plans.json", import.meta.url), "utf8")).plans;
+
 /** What Aaj and the bare /course follow while a device has opened no course (the catalog's default course). */
 const DEFAULT_COURSE = "track-cpp";
 
 /** The roadmap's steps: [English title, Hinglish title, English line, Hinglish line, cards (course or sheet slugs)]. */
 const STEPS = [
-  ["Start with a language", "Ek bhasha se shuru karo", "C++ or Java from zero: programs, arrays, strings, STL or Collections.", "C++ ya Java shuru se: program, arrays, strings, STL ya Collections.", ["course:cpp", "course:java"]],
+  ["Start with a language", "Ek bhasha se shuru karo", "C, C++, Java, Python or JavaScript from zero: programs, arrays, strings, and the language's own library.", "C, C++, Java, Python ya JavaScript shuru se: program, arrays, strings, aur bhasha ki apni library.", ["course:cpp", "course:java", "course:learn-c", "course:learn-cpp", "course:learn-java", "course:learn-python", "course:learn-javascript"]],
   ["Learn DSA", "DSA seekho", "Array techniques to graphs and DP, then interview rounds.", "Array techniques se graphs aur DP, phir interview rounds.", ["course:dsa-cpp", "course:dsa-java", "sheet:dsa-cp"]],
   ["Compete", "Contest karo", "Codeforces 1300 to 2500, contest craft and ICPC.", "Codeforces 1300 se 2500, contest craft aur ICPC.", ["course:cp-cpp", "course:cp-java"]],
   ["Everything in one", "Sab ek saath", "All 14 stages in one course, in C++ or in Java.", "Saare 14 stage ek course me, C++ ya Java me.", ["course:track-cpp", "course:track-java"]],
@@ -114,6 +145,21 @@ export function launchCatalog(curriculum) {
       nodes.push(node({ id: `${id}-${stage.id.toLowerCase()}`, kind: "section", parentId: id, position, title: stage.en, translations: { "hi-Latn": { title: stage.hg } }, source: { stage: stage.id } }));
     });
   });
+  TRACK_COURSES.forEach(([slug, group, codeLang, track, en, hg, enSub, hgSub, tone, motif, label], i) => {
+    nodes.push(
+      node({
+        id: `course-${slug}`,
+        kind: "course",
+        slug,
+        position: COURSES.length + i,
+        title: en,
+        subtitle: enSub,
+        translations: { "hi-Latn": { title: hg, subtitle: hgSub } },
+        meta: { group, codeLang, tone, motif, label, badge: "new", stats: { minutes: null }, default: false, pinnable: true, faq: [] },
+        source: { type: "track", track, from: null, to: null },
+      }),
+    );
+  });
   nodes.push(
     node({
       id: `sheet-${curriculum.id}`,
@@ -134,16 +180,27 @@ export function launchCatalog(curriculum) {
         default: false,
         pinnable: true,
         faq: [],
-        levels: [
-          { tier: 1, label: "Warm-up", difficulties: ["easy"] },
-          { tier: 2, label: "Steady", difficulties: ["medium"] },
-          { tier: 3, label: "Stretch", difficulties: ["hard"] },
-        ],
+        levels: LEVELS,
         opening: "list",
       },
       source: { type: "track", track: curriculum.id, from: null, to: null },
     }),
   );
+  PLANS.forEach((p, i) => {
+    nodes.push(
+      node({
+        id: `sheet-plan-${p.slug}`,
+        kind: "sheet",
+        slug: p.slug,
+        position: 1 + i,
+        title: p.title,
+        subtitle: p.line,
+        translations: { "hi-Latn": { title: p.title_hg, subtitle: p.line_hg } },
+        meta: { group: p.group, codeLang: p.codeLang, tone: p.tone, motif: p.motif, label: p.label, badge: null, stats: { minutes: null }, default: false, pinnable: true, faq: [], levels: LEVELS, opening: "list" },
+        source: { type: "track", track: `plan-${p.slug}`, from: null, to: null },
+      }),
+    );
+  });
   // The sheet's sections are the stages; their sub-sections, the track's modules placed in each (served, not stored).
   stages.forEach((stage, position) => {
     nodes.push(node({ id: `sheet-${curriculum.id}-${stage.id.toLowerCase()}`, kind: "section", parentId: `sheet-${curriculum.id}`, position, title: stage.en, translations: { "hi-Latn": { title: stage.hg } }, source: { stage: stage.id } }));
@@ -178,8 +235,9 @@ export interface BuiltInCatalog {
 export const BUILT_IN_BY = ${json(BY)};
 
 /**
- * The launch catalog (${curriculum.id} v${curriculum.version}): hub \`learn\`, roadmap \`${curriculum.id}\` with ${STEPS.length} steps, ${COURSES.length} courses
- * (${COURSES.map((c) => c[0]).join(", ")}; default ${DEFAULT_COURSE}) with a section per stage, and the sheet \`${curriculum.id}\` (a section per stage).
+ * The launch catalog (${curriculum.id} v${curriculum.version}): hub \`learn\`, roadmap \`${curriculum.id}\` with ${STEPS.length} steps, ${COURSES.length} courses of it
+ * (${COURSES.map((c) => c[0]).join(", ")}; default ${DEFAULT_COURSE}) with a section per stage, the sheet \`${curriculum.id}\` (a section per stage), and the courses of
+ * tracks of their own: ${TRACK_COURSES.map((c) => c[0]).join(", ")}. Then the study plans, a sheet each (${PLANS.length}).
  */
 export const LAUNCH_CATALOG: BuiltInCatalog = {
   template: ${json(catalog.template)},
@@ -197,7 +255,7 @@ ${catalog.cards.map((c) => `    ${json(c)},`).join("\n")}
  * has read the site's catalog (web catalog-id.ts), small enough to load without the catalog itself.
  */
 export const LAUNCH_COURSES: readonly { readonly slug: string; readonly codeLang: CatalogCodeLang | null }[] = [
-${COURSES.map((c) => `  { slug: ${json(c[0])}, codeLang: ${json(c[2])} },`).join("\n")}
+${[...COURSES, ...TRACK_COURSES].map((c) => `  { slug: ${json(c[0])}, codeLang: ${json(c[2])} },`).join("\n")}
 ];
 `;
 }

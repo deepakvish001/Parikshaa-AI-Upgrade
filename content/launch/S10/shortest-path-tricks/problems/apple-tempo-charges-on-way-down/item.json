@@ -1,0 +1,753 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "apple-tempo-charges-on-way-down",
+  "version": 1,
+  "title": "Charge needed to reach the market",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "graphs",
+      "shortest-path",
+      "heap"
+    ],
+    "patterns": [
+      "potentials",
+      "reverse-dijkstra",
+      "clamped-cost"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an electric goods tempo that charges while it rolls downhill, with our own numbers and tests; reweighting edges by a height potential is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs II and trees",
+      "position": 609
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `m` and `C`. The second line has the `n` heights. Each of the next `m` lines has three integers `u`, `v` and `len`: a road between villages `u` and `v`.",
+  "output_format": "Print `n` integers on one line: the value for villages `1, 2, ..., n`.",
+  "constraints": "- `1 ≤ n ≤ 20000`, `0 ≤ m ≤ 30000`\n- `0 ≤ C ≤ 2·10^9`\n- `0 ≤ h_i ≤ 10^9`\n- `1 ≤ u, v ≤ n`, `u ≠ v`, `1 ≤ len ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 30000
+    },
+    {
+      "name": "capacity",
+      "type": "int64",
+      "min": 0,
+      "max": 2000000000
+    },
+    {
+      "name": "height",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "len",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one village, print 0.",
+    "no_answer": "Print -1 for a village from which village n cannot be reached even with a full battery."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-settle-by-need-once.py"
+      },
+      "expect": "WA",
+      "why": "Takes villages in order of need and never changes a taken village again, which negative costs break."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-carries-negative-need.py"
+      },
+      "expect": "WA",
+      "why": "Adds the costs of the whole route and cuts below zero only at the end, so a late downhill pays for an earlier climb."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-downhill-gives-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Treats a negative cost as zero, so the charge gained downhill is never used."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sweep-all-roads-again.py"
+      },
+      "expect": "TLE",
+      "why": "Sweeps all roads again and again until nothing changes, which takes 20000 sweeps on one long line."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 4 10\n5 9 2 4\n1 2 1\n2 3 2\n3 4 6\n1 4 12\n",
+          "expected": "8 3 8 0\n",
+          "explanation": "Village 3 needs 8 for the last road. From village 2 the road to 3 gains 5 units, so 3 are enough there. Village 1 needs 5 for the road to 2 plus those 3. The road from 1 to 4 costs 11, more than a full battery."
+        },
+        {
+          "input": "3 2 3\n1 1 10\n1 2 1\n2 3 1\n",
+          "expected": "-1 -1 0\n",
+          "explanation": "The climb from village 2 to village 3 costs 10, but the battery holds only 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 0\n5\n",
+          "note": "one village"
+        },
+        {
+          "input": "2 0 100\n0 0\n",
+          "note": "two villages, no road"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 0\n100 1\n1 2 3\n",
+          "note": "empty battery but a steep way down"
+        },
+        {
+          "input": "2 1 1000000000\n0 999999999\n1 2 1\n",
+          "note": "the climb equals the battery exactly"
+        },
+        {
+          "input": "2 1 999999999\n0 999999999\n1 2 1\n",
+          "note": "one unit too little"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3 10\n100 0 9 0\n1 2 1\n2 3 1\n3 4 30\n",
+          "note": "a gain above the full battery is lost before the next climb"
+        },
+        {
+          "input": "3 2 100\n0 50 0\n1 2 1\n2 3 1\n",
+          "note": "the downhill part cannot pay for the climb before it"
+        },
+        {
+          "input": "4 4 20\n5 30 0 5\n1 4 19\n1 2 1\n2 3 1\n3 4 1\n",
+          "note": "a longer road with a descent beats the short one"
+        },
+        {
+          "input": "3 3 50\n40 0 20\n1 2 5\n2 3 4\n1 3 45\n",
+          "note": "a village with larger need but lower height is settled first"
+        },
+        {
+          "input": "2 2 9\n3 3\n1 2 9\n1 2 4\n",
+          "note": "two roads between the same villages"
+        },
+        {
+          "input": "3 1 2000000000\n1 2 3\n1 2 1\n",
+          "note": "village n is alone"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 2000000000\n0 999999999 999999999\n1 2 1\n2 3 1000000000\n",
+          "note": "the largest need, close to two thousand million"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "random",
+          4,
+          5,
+          10
+        ],
+        [
+          2,
+          "random",
+          5,
+          7,
+          10
+        ],
+        [
+          3,
+          "random",
+          6,
+          9,
+          20
+        ],
+        [
+          4,
+          "random",
+          7,
+          11,
+          30
+        ],
+        [
+          5,
+          "flat",
+          5,
+          7,
+          10
+        ],
+        [
+          6,
+          "flat",
+          7,
+          12,
+          6
+        ],
+        [
+          7,
+          "steep",
+          5,
+          7,
+          40
+        ],
+        [
+          8,
+          "steep",
+          6,
+          10,
+          80
+        ],
+        [
+          9,
+          "steep",
+          7,
+          12,
+          100
+        ],
+        [
+          10,
+          "steep",
+          8,
+          12,
+          50
+        ],
+        [
+          11,
+          "tight",
+          6,
+          9,
+          20
+        ],
+        [
+          12,
+          "tight",
+          7,
+          10,
+          40
+        ],
+        [
+          13,
+          "full",
+          6,
+          9,
+          30
+        ],
+        [
+          14,
+          "full",
+          7,
+          8,
+          100
+        ],
+        [
+          15,
+          "cut",
+          6,
+          4,
+          20
+        ],
+        [
+          16,
+          "cut",
+          8,
+          6,
+          20
+        ],
+        [
+          17,
+          "line",
+          6,
+          0,
+          0
+        ],
+        [
+          18,
+          "climb",
+          5,
+          0,
+          7
+        ],
+        [
+          19,
+          "dips",
+          8,
+          0,
+          50
+        ],
+        [
+          20,
+          "dips",
+          9,
+          0,
+          20
+        ],
+        [
+          21,
+          "hub",
+          6,
+          0,
+          30
+        ],
+        [
+          22,
+          "hub",
+          8,
+          0,
+          100
+        ],
+        [
+          23,
+          "big",
+          7,
+          10,
+          1000000000
+        ],
+        [
+          24,
+          "steep",
+          10,
+          20,
+          1000000000
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "random",
+          20000,
+          30000,
+          1000000000
+        ],
+        [
+          32,
+          "steep",
+          20000,
+          30000,
+          1000000000
+        ],
+        [
+          33,
+          "tight",
+          20000,
+          30000,
+          1000000
+        ],
+        [
+          34,
+          "full",
+          20000,
+          30000,
+          1000
+        ],
+        [
+          35,
+          "flat",
+          10000,
+          30000,
+          1000000000
+        ],
+        [
+          36,
+          "cut",
+          20000,
+          15000,
+          1000000000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "line",
+          20000,
+          0,
+          0
+        ],
+        [
+          42,
+          "line",
+          19999,
+          0,
+          0
+        ],
+        [
+          43,
+          "climb",
+          2000,
+          0,
+          500000
+        ],
+        [
+          44,
+          "climb",
+          20000,
+          0,
+          50000
+        ],
+        [
+          45,
+          "dips",
+          20000,
+          0,
+          1000000000
+        ],
+        [
+          46,
+          "dips",
+          19999,
+          0,
+          1000
+        ],
+        [
+          47,
+          "hub",
+          15000,
+          0,
+          500000000
+        ],
+        [
+          48,
+          "steep",
+          2000,
+          30000,
+          1000000000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Forward from one village is wasteful. Ask: if I know the smallest charge needed at v, what is needed at u for the road u to v?",
+    "It is max(0, cost + need of v), and it must not pass C. Costs can be negative, so look for a quantity that never goes down along this step.",
+    "need + height never goes down, because len is positive. So run Dijkstra backwards from village n, ordered by need + height."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m)",
+      "space": "O(n)",
+      "summary": "Start with need 0 at village n and unknown elsewhere, then improve every road again and again until nothing changes."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) log m)",
+      "space": "O(n + m)",
+      "summary": "Work backwards from village n: need of u is max(0, cost + need of v), allowed up to C. Since need + height never goes down, Dijkstra ordered by it settles every village for good."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "apple-tempo-charges-on-way-dow-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Villages are settled backwards from the market in order of need plus height.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "height",
+          "need",
+          "v",
+          "key",
+          "heap"
+        ],
+        "steps": {
+          "settle": {
+            "caption": "Village number {v + 1} is settled with need {need[v]}; its key need plus height is {key}.",
+            "focus": {
+              "layer": "need",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "need",
+            "layer": "array",
+            "label": "charge needed in villages 1..n (the capacity plus 1 means not yet)",
+            "value": "need"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "key"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Edge costs can be negative because of height (len + h_v − h_u, len > 0), and the battery is clamped. Smallest start charge to reach n?",
+    "back": "Go backwards: need_u = max(0, cost + need_v), at most C. need + height never decreases, so Dijkstra from n keyed by need + height works."
+  },
+  "related": [
+    "full-tank-only-truck-fuel",
+    "smallest-toll-cap-within-deadline"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mandi tak pahunchne ke liye kitna charge",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `m` aur `C` hain. Doosri line me `n` unchaiyan hain. Agli `m` lines me se har ek me teen integers `u`, `v` aur `len` hain: gaon `u` aur `v` ke beech ek sadak.",
+      "output_format": "Ek line me `n` integers print karo: gaon `1, 2, ..., n` ki values.",
+      "constraints": "- `1 ≤ n ≤ 20000`, `0 ≤ m ≤ 30000`\n- `0 ≤ C ≤ 2·10^9`\n- `0 ≤ h_i ≤ 10^9`\n- `1 ≤ u, v ≤ n`, `u ≠ v`, `1 ≤ len ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Ek hi gaon ho to 0 print karo.",
+        "no_answer": "Jis gaon se poori battery ke saath bhi gaon n tak nahi pahunch sakte, uske liye -1 print karo."
+      },
+      "hints": [
+        "Har gaon se aage ki taraf chalna fazool hai. Socho: agar v par zaroori charge pata hai, to sadak u se v ke liye u par kitna chahiye?",
+        "Wo max(0, kharcha + need of v) hai, aur C se bada nahi hona chahiye. Kharcha negative ho sakta hai, to aisi cheez dhoondho jo is step par kabhi ghat-ti nahi.",
+        "need + unchai kabhi nahi ghat-ti, kyunki len positive hai. To gaon n se ulta Dijkstra chalao, need + unchai ke order me."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Gaon n par need 0 rakho, baaki unknown, phir har sadak se baar-baar behtar karo jab tak kuch na badle."
+        },
+        {
+          "name": "optimal",
+          "summary": "Gaon n se ulta chalo: u ki need max(0, kharcha + v ki need) hai, C tak allowed. need + unchai kabhi nahi ghat-ti, isliye usi order ka Dijkstra har gaon ko pakka kar deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Gaon 3 ko aakhri sadak ke liye 8 chahiye. Gaon 2 se 3 wali sadak par 5 units milte hain, to wahan 3 kaafi hain. Gaon 1 ko 2 tak ke 5 aur ye 3 chahiye. Sadak 1 se 4 ka kharcha 11 hai, poori battery se zyada."
+            },
+            {
+              "explanation": "Gaon 2 se gaon 3 ki chadhai 10 leti hai, par battery me sirf 3 aate hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "apple-tempo-charges-on-way-dow-run",
+          "alt": "Pehla sample. Gaon mandi se ulta, need plus unchai ke order me pakke hote hain.",
+          "data": {
+            "steps": {
+              "settle": {
+                "caption": "Gaon number {v + 1} need {need[v]} ke saath pakka hua; uski key, need plus unchai, {key} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Unchai ki wajah se edge cost negative ho sakta hai (len + h_v − h_u, len > 0), aur battery clamp hoti hai. n tak sabse kam shuru ka charge?",
+        "back": "Ulta chalo: need_u = max(0, cost + need_v), C tak. need + unchai kabhi nahi ghat-ti, to n se Dijkstra, key need + unchai."
+      }
+    }
+  }
+}

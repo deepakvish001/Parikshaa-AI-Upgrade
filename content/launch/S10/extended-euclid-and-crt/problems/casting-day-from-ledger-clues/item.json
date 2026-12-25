@@ -1,0 +1,714 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "casting-day-from-ledger-clues",
+  "version": 1,
+  "title": "The day the temple bell was cast",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "number-theory",
+      "math"
+    ],
+    "patterns": [
+      "chinese-remainder-theorem",
+      "incremental-merge",
+      "overflow-safe-arithmetic"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a temple ledger that records the casting day only by remainders; merging congruences is classic, here with a range and a report of when the day is settled or the ledger breaks.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Maths III and geometry I",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `N` and `n`. Each of the next `n` lines has `p_i` and `r_i`.",
+  "output_format": "Print the two numbers on one line.",
+  "constraints": "- `1 ≤ N ≤ 10^18`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ p_i ≤ 10^18`\n- `0 ≤ r_i < p_i`",
+  "constraints_structured": [
+    {
+      "name": "N",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000000000
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "p",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000000000
+    },
+    {
+      "name": "r",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000000000,
+      "note": "smaller than its p"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no day fits all the clues, print -1 and the number of the first clue at which no day is left.",
+    "ties": "k is always the smallest number of first clues with the stated property."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stop-at-one-day.py"
+      },
+      "expect": "WA",
+      "why": "Answers as soon as one day is left and never looks at the clues after it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-settled-only-when-divisor-passes.py"
+      },
+      "expect": "WA",
+      "why": "Treats the day as settled only when the combined divisor passes N, although the range can hold one fitting day before that."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-product-in-64-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Builds the candidate day in 64 bits, so it wraps around when the two divisors are large."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cross-out-days.py"
+      },
+      "expect": "TLE",
+      "why": "Crosses out days one by one, which is impossible when N is huge."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "100 5\n4 3\n6 1\n5 2\n7 4\n3 1\n",
+          "expected": "4 67\n",
+          "explanation": "After clue 2 the days are 7, 19, 31, ..., 91. After clue 3 they are 7 and 67. Clue 4 leaves only 67, and clue 5 agrees."
+        },
+        {
+          "input": "50 3\n6 5\n4 3\n9 4\n",
+          "expected": "-1 3\n",
+          "explanation": "The first two clues leave 11, 23, 35 and 47. None of them leaves remainder 4 when divided by 9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1 0\n",
+          "note": "one day and one clue"
+        },
+        {
+          "input": "10 1\n3 1\n",
+          "note": "one clue, several days"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000000000000000000 1\n1 0\n",
+          "note": "the largest range and one clue that says nothing"
+        },
+        {
+          "input": "1000000000000000000 1\n1000000000000000000 0\n",
+          "note": "the largest range and the largest divisor, remainder zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "100 3\n101 7\n2 1\n2 0\n",
+          "note": "one day is left and a later clue breaks it"
+        },
+        {
+          "input": "20 2\n7 6\n5 4\n",
+          "note": "the only candidate lies above N"
+        },
+        {
+          "input": "10 2\n6 5\n2 1\n",
+          "note": "one day fits before the divisor passes N"
+        },
+        {
+          "input": "5 2\n9 7\n2 1\n",
+          "note": "no day in range for the very first clue"
+        },
+        {
+          "input": "1000 4\n4 2\n4 2\n2 0\n6 4\n",
+          "note": "many days remain after repeated clues"
+        },
+        {
+          "input": "1000000 3\n12 5\n18 11\n8 3\n",
+          "note": "a clash found while many days remain"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          3,
+          "every"
+        ]
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "small"
+        ],
+        [
+          2,
+          2,
+          "small"
+        ],
+        [
+          3,
+          3,
+          "small"
+        ],
+        [
+          4,
+          4,
+          "small"
+        ],
+        [
+          5,
+          5,
+          "small"
+        ],
+        [
+          6,
+          6,
+          "small"
+        ],
+        [
+          7,
+          3,
+          "small"
+        ],
+        [
+          8,
+          4,
+          "small"
+        ],
+        [
+          9,
+          5,
+          "small"
+        ],
+        [
+          10,
+          8,
+          "small"
+        ],
+        [
+          11,
+          2,
+          "small"
+        ],
+        [
+          12,
+          3,
+          "small"
+        ],
+        [
+          13,
+          10,
+          "small"
+        ],
+        [
+          14,
+          12,
+          "small"
+        ],
+        [
+          15,
+          2,
+          "small"
+        ],
+        [
+          16,
+          4,
+          "small"
+        ],
+        [
+          17,
+          6,
+          "small"
+        ],
+        [
+          18,
+          3,
+          "small"
+        ],
+        [
+          19,
+          5,
+          "small"
+        ],
+        [
+          20,
+          7,
+          "small"
+        ],
+        [
+          21,
+          9,
+          "small"
+        ],
+        [
+          22,
+          4,
+          "small"
+        ],
+        [
+          23,
+          2,
+          "small"
+        ],
+        [
+          24,
+          3,
+          "small"
+        ],
+        [
+          25,
+          6,
+          "small"
+        ],
+        [
+          26,
+          15,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          "many"
+        ],
+        [
+          32,
+          20000,
+          "divisors"
+        ],
+        [
+          33,
+          500,
+          "divisors"
+        ],
+        [
+          34,
+          20000,
+          "divisors_bad"
+        ],
+        [
+          35,
+          20000,
+          "huge"
+        ],
+        [
+          36,
+          3,
+          "huge"
+        ],
+        [
+          37,
+          20000,
+          "open"
+        ],
+        [
+          38,
+          1000,
+          "many"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          2,
+          "huge"
+        ],
+        [
+          42,
+          2,
+          "outside"
+        ],
+        [
+          43,
+          2,
+          "huge"
+        ],
+        [
+          44,
+          20000,
+          "huge_bad"
+        ],
+        [
+          45,
+          20000,
+          "late"
+        ],
+        [
+          46,
+          2,
+          "outside"
+        ],
+        [
+          47,
+          40,
+          "divisors_bad"
+        ],
+        [
+          48,
+          20000,
+          "divisors"
+        ],
+        [
+          49,
+          2,
+          "wrap"
+        ],
+        [
+          50,
+          2,
+          "wrap"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two clues can be replaced by one clue of the same shape, or by the word \"impossible\". Do it clue after clue.",
+    "The combined divisor grows fast. What can you say once it is larger than `N`?",
+    "When only one day is left, stop combining: keep that day and just test every later clue on it. Multiply in 128 bits or check before you multiply."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(N · n)",
+      "space": "O(n)",
+      "summary": "Take the days from 1 to N one by one and note how many clues from the start each day satisfies."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · log N)",
+      "space": "O(1)",
+      "summary": "Merge the clues into one congruence; as soon as only one day of the range fits, fix that day and only test the remaining clues."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "casting-day-from-ledger-clues-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The clues are combined one by one. After four clues only day 67 is left in 1 to 100, and clue five agrees with it.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "p",
+          "r",
+          "rem",
+          "mod",
+          "day",
+          "only",
+          "k"
+        ],
+        "steps": {
+          "merge": {
+            "caption": "Clue {k} fits. All clues so far say: remainder {rem} when divided by {mod}.",
+            "focus": {
+              "layer": "p",
+              "at": "k - 1"
+            }
+          },
+          "check": {
+            "caption": "Only day {day} is left, so clue {k} is just tested: {day} % {p[k - 1]} must be {r[k - 1]}.",
+            "focus": {
+              "layer": "p",
+              "at": "k - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: four clues settle the day, and the last clue agrees."
+        },
+        "view": [
+          {
+            "id": "p",
+            "layer": "array",
+            "label": "divisors in the clues",
+            "value": "p"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "k",
+              "rem",
+              "mod",
+              "day"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Many remainder clues about a number in 1..N. How do you avoid overflow while merging?",
+    "back": "Merge clue by clue. Once at most one number of the range fits, stop merging and only test later clues on it. The single multiplication before that needs 128 bits or a division check."
+  },
+  "related": [
+    "two-dials-reach-marks-together",
+    "mango-neem-closest-trees"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Temple ki ghanti kis din dhali thi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `N` aur `n` hain. Agli `n` lines me har ek me `p_i` aur `r_i` hain.",
+      "output_format": "Dono numbers ek line me print karo.",
+      "constraints": "- `1 ≤ N ≤ 10^18`\n- `1 ≤ n ≤ 20000`\n- `1 ≤ p_i ≤ 10^18`\n- `0 ≤ r_i < p_i`",
+      "statement_rules": {
+        "output_when_empty": "Jab saare clues par koi din sahi na ho, to -1 aur us pehle clue ka number print karo jahan koi din nahi bachta.",
+        "ties": "k hamesha bataayi gayi shart wali sabse chhoti ginti hai."
+      },
+      "hints": [
+        "Do clues ko usi shakl ke ek clue se, ya \"namumkin\" se, badla ja sakta hai. Ye clue dar clue karo.",
+        "Juda hua divisor tezi se badhta hai. Jab wo `N` se bada ho jaaye to kya keh sakte ho?",
+        "Jab ek hi din bache, jodna band karo: us din ko rakho aur har baad wale clue ko bas uspar check karo. Multiply 128 bit me karo ya pehle check karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "1 se N tak ek ek din lo aur likho ki shuru ke kitne clues wo din maanta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Clues ko ek congruence me jodte jao; jaise hi range me ek hi din bache, use fix karo aur baaki clues sirf check karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Clue 2 ke baad din 7, 19, 31, ..., 91 bachte hain. Clue 3 ke baad 7 aur 67. Clue 4 ke baad sirf 67, aur clue 5 maanta hai."
+            },
+            {
+              "explanation": "Pehle do clues se 11, 23, 35 aur 47 bachte hain. Inme se kisi ko 9 se divide karne par remainder 4 nahi aata."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "casting-day-from-ledger-clues-run",
+          "alt": "Pehla sample. Clues ek ek karke judte hain. Chaar clues ke baad 1 se 100 me sirf din 67 bachta hai, aur paanchva clue usse maanta hai.",
+          "data": {
+            "steps": {
+              "merge": {
+                "caption": "Clue {k} fit hota hai. Ab tak ke saare clues kehte hain: {mod} se divide karne par remainder {rem}."
+              },
+              "check": {
+                "caption": "Sirf din {day} bacha hai, to clue {k} bas check hota hai: {day} % {p[k - 1]} ka {r[k - 1]} hona chahiye."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: chaar clues din tay kar dete hain, aur aakhri clue bhi maanta hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "1..N ke kisi number ke bare me bahut se remainder clues. Jodte waqt overflow se kaise bachoge?",
+        "back": "Clue dar clue jodo. Jab range me zyada se zyada ek number bache, jodna band karo aur baad ke clues sirf us par check karo. Usse pehle wala ek multiply 128 bit ya division check maangta hai."
+      }
+    }
+  }
+}

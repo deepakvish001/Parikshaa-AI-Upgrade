@@ -1,0 +1,713 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "drying-line-turns-and-neighbour-swaps",
+  "version": 1,
+  "title": "The sunny places on the drying line",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "data-structures",
+      "treap"
+    ],
+    "patterns": [
+      "implicit-treap",
+      "parity-split",
+      "run-compression",
+      "lazy-reversal"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of pots drying on a long line in a potters' village, with our own numbers and tests; it uses implicit treaps of compressed runs, kept apart for odd and even places.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. Each of the next `q` lines has three integers: the type, `l` and `r`.",
+  "output_format": "Print the answer of every type 3 action, each on its own line.",
+  "constraints": "- `1 ≤ n ≤ 10^8`\n- `1 ≤ q ≤ 8000`\n- `1 ≤ l ≤ r ≤ n`\n- For type `2`, `r - l + 1` is even.\n- There is at least one action of type `3`.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 8000
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 1,
+      "max": 100000000,
+      "note": "at most r"
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 100000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every input has at least one type 3 action, so the output is never empty."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-even-turn-stays-on-its-side.py"
+      },
+      "expect": "WA",
+      "why": "Reverses the two pieces but never exchanges them, although a turn of even length moves every pot to the other kind of place."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turned-runs-keep-their-direction.py"
+      },
+      "expect": "WA",
+      "why": "Reverses the order of the runs but not the numbers inside a run."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-thirty-two-bit-sums.cpp"
+      },
+      "expect": "WA",
+      "why": "Returns the sum through a 32 bit integer, although sums pass two thousand million."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-flat-list-of-runs.py"
+      },
+      "expect": "TLE",
+      "why": "Keeps the runs in two plain lists and walks them from the start for every cut, which is quadratic in the number of actions."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 5\n3 1 6\n2 1 4\n3 1 6\n1 2 4\n3 2 5\n",
+          "expected": "9\n11\n4\n",
+          "explanation": "At first places 1, 3, 5 hold pots 1, 3, 5: sum 9. The swap gives 2 1 4 3 5 6, so the same places hold 2, 4, 5: sum 11. Turning places 2 to 4 gives 2 3 4 1 5 6, and places 2 and 4 hold 3 and 1: sum 4."
+        },
+        {
+          "input": "5 4\n3 1 5\n2 2 3\n1 1 3\n3 1 5\n",
+          "expected": "9\n8\n",
+          "explanation": "The swap gives 1 3 2 4 5 and the turn gives 2 3 1 4 5. Places 1, 3, 5 then hold 2, 1, 5: sum 8."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n3 1 1\n",
+          "note": "one place"
+        },
+        {
+          "input": "2 2\n2 1 2\n3 1 2\n",
+          "note": "two places, one swap"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 1 3\n3 1 3\n3 2 3\n",
+          "note": "three places, the whole line turned"
+        },
+        {
+          "input": "2000 3\n1 1 2000\n3 1 2000\n3 2 2000\n",
+          "note": "a long line, the largest even turn"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1 1 2\n3 1 1\n",
+          "note": "turn of length two"
+        },
+        {
+          "input": "7 4\n2 2 7\n3 1 7\n3 2 6\n3 4 4\n",
+          "note": "swaps that start on an even place"
+        },
+        {
+          "input": "9 5\n1 1 8\n1 2 6\n3 1 9\n3 2 9\n3 5 5\n",
+          "note": "odd turn inside a turned stretch"
+        },
+        {
+          "input": "10 4\n1 3 10\n1 3 10\n3 1 10\n3 3 9\n",
+          "note": "the same turn twice gives back the start"
+        },
+        {
+          "input": "3 3\n1 2 2\n3 2 2\n3 1 3\n",
+          "note": "one place turned"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000 3\n3 1 1\n1 1 1000\n3 1000 1000\n",
+          "note": "the smallest answers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "tiny",
+          4
+        ],
+        [
+          2,
+          "tiny",
+          4
+        ],
+        [
+          3,
+          "tiny",
+          4
+        ],
+        [
+          4,
+          "any",
+          6
+        ],
+        [
+          5,
+          "any",
+          8
+        ],
+        [
+          6,
+          "any",
+          8
+        ],
+        [
+          7,
+          "any",
+          10
+        ],
+        [
+          8,
+          "any",
+          10
+        ],
+        [
+          9,
+          "any",
+          12
+        ],
+        [
+          10,
+          "any",
+          12
+        ],
+        [
+          11,
+          "any",
+          15
+        ],
+        [
+          12,
+          "any",
+          20
+        ],
+        [
+          13,
+          "any",
+          20
+        ],
+        [
+          14,
+          "any",
+          30
+        ],
+        [
+          15,
+          "any",
+          40
+        ],
+        [
+          16,
+          "turns",
+          6
+        ],
+        [
+          17,
+          "turns",
+          8
+        ],
+        [
+          18,
+          "turns",
+          10
+        ],
+        [
+          19,
+          "turns",
+          15
+        ],
+        [
+          20,
+          "turns",
+          30
+        ],
+        [
+          21,
+          "swaps",
+          6
+        ],
+        [
+          22,
+          "swaps",
+          8
+        ],
+        [
+          23,
+          "swaps",
+          10
+        ],
+        [
+          24,
+          "swaps",
+          15
+        ],
+        [
+          25,
+          "swaps",
+          30
+        ],
+        [
+          26,
+          "any",
+          7
+        ],
+        [
+          27,
+          "any",
+          9
+        ],
+        [
+          28,
+          "any",
+          11
+        ],
+        [
+          29,
+          "turns",
+          7
+        ],
+        [
+          30,
+          "turns",
+          9
+        ],
+        [
+          31,
+          "swaps",
+          7
+        ],
+        [
+          32,
+          "swaps",
+          9
+        ],
+        [
+          33,
+          "any",
+          50
+        ],
+        [
+          34,
+          "any",
+          60
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "cuts",
+          0
+        ],
+        [
+          42,
+          "cuts",
+          0
+        ],
+        [
+          43,
+          "big",
+          0
+        ],
+        [
+          44,
+          "full",
+          0
+        ],
+        [
+          45,
+          "few",
+          0
+        ],
+        [
+          46,
+          "odd",
+          0
+        ],
+        [
+          47,
+          "max",
+          0
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          "cuts",
+          0
+        ],
+        [
+          52,
+          "cuts",
+          0
+        ],
+        [
+          53,
+          "cuts",
+          0
+        ],
+        [
+          54,
+          "big",
+          0
+        ],
+        [
+          55,
+          "big",
+          0
+        ],
+        [
+          56,
+          "full",
+          0
+        ],
+        [
+          57,
+          "full",
+          0
+        ],
+        [
+          58,
+          "odd",
+          0
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`n` is huge and `q` is small. Pots that were never separated can be kept together as one block of numbers.",
+    "Keep the pots at odd places and at even places in two separate sequences. What do the three actions do to these two sequences?",
+    "A swap of neighbours exchanges two equal pieces between the sequences. A turn reverses the two pieces, and also exchanges them when the length is even. Use implicit treaps whose nodes are runs with step `±2`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "Keep the whole line as an array and do every action place by place."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "Two implicit treaps hold the odd and even places as runs of numbers. Each action cuts out one piece from each, reverses or exchanges them, and joins them back."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "drying-line-turns-and-neighbou-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Five actions are applied to the sequences of odd and even places.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "kind",
+          "l",
+          "r",
+          "answers"
+        ],
+        "steps": {
+          "join": {
+            "caption": "Action {kind} on places {l} to {r} is done on both sequences and the pieces are joined again.",
+            "focus": {
+              "layer": "answers",
+              "at": "len(answers)-1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the three sunny sums."
+        },
+        "view": [
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "sums reported so far",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "kind",
+              "l",
+              "r"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Turns and neighbour swaps on a line, sums over every second place. What structure?",
+    "back": "Keep odd and even places in two implicit treaps. Swap exchanges the pieces; turn reverses both and also exchanges them if the length is even. Compress untouched pots into runs. O(q log q)."
+  },
+  "related": [
+    "retiring-room-nearest-wanted-number-queue",
+    "forest-guard-stretches-pieces-and-share",
+    "honey-bonus-total-of-top-third",
+    "water-joints-largest-unbroken-branch"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sukhane wali line ki dhoop wali jagah",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q`. Agli `q` lines me har ek me teen integers: type, `l` aur `r`.",
+      "output_format": "Har type 3 action ka jawab alag line me print karo.",
+      "constraints": "- `1 ≤ n ≤ 10^8`\n- `1 ≤ q ≤ 8000`\n- `1 ≤ l ≤ r ≤ n`\n- Type `2` me `r - l + 1` even hai.\n- Kam se kam ek action type `3` ka hai.",
+      "statement_rules": {
+        "output_when_empty": "Har input me kam se kam ek type 3 action hai, to output kabhi khali nahi hota."
+      },
+      "hints": [
+        "`n` bahut bada hai aur `q` chhota. Jo matke kabhi alag nahi hue, unhe ek number block ki tarah saath rakh sakte ho.",
+        "Odd jagah aur even jagah ke matkon ko do alag sequences me rakho. Teeno actions in dono sequences ke saath kya karte hain?",
+        "Padosi badalna do barabar tukdon ko dono sequences ke beech badalta hai. Palatna dono tukdon ko ulta karta hai, aur length even ho to unhe badalta bhi hai. Implicit treap lagao jiske nodes step `±2` wale runs hon."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poori line ko array rakho aur har action jagah-jagah karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do implicit treaps odd aur even jagahon ko number runs ki tarah rakhte hain. Har action dono se ek tukda kaatta hai, ulta ya adla-badli karta hai aur wapas jodta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shuru me jagah 1, 3, 5 par matke 1, 3, 5 hain: sum 9. Badalne ke baad line 2 1 4 3 5 6 hai, to wahan 2, 4, 5 hain: sum 11. Jagah 2 se 4 palatne par 2 3 4 1 5 6 banta hai, aur jagah 2 aur 4 par 3 aur 1 hain: sum 4."
+            },
+            {
+              "explanation": "Badalne se 1 3 2 4 5 aur palatne se 2 3 1 4 5 banta hai. Tab jagah 1, 3, 5 par 2, 1, 5 hain: sum 8."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "drying-line-turns-and-neighbou-run",
+          "alt": "Pehla sample. Odd aur even jagah ki sequences par paanch actions lagte hain.",
+          "data": {
+            "steps": {
+              "join": {
+                "caption": "Jagah {l} se {r} par action {kind} dono sequences par ho gaya aur tukde wapas jud gaye."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: teeno dhoop wale sums."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Line par palatna aur padosi badalna, har doosri jagah ka sum. Kaunsa structure?",
+        "back": "Odd aur even jagah do implicit treaps me rakho. Swap tukde badalta hai; turn dono ko ulta karta hai aur length even ho to badalta bhi hai. Anchhue matke runs me rakho. O(q log q)."
+      }
+    }
+  }
+}

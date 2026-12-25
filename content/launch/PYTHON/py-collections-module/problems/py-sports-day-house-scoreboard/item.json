@@ -1,0 +1,495 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-sports-day-house-scoreboard",
+  "version": 1,
+  "title": "The sports day scoreboard",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "collections",
+      "dictionaries"
+    ],
+    "patterns": [
+      "defaultdict",
+      "nested-dictionary"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own school sports day story and tests; the classic idea of two-level totals with a lookup that must not add keys.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "The standard library",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Then `n` lines hold `house event points`. Then `q` lines hold `house event`.",
+  "output_format": "The board: one line a house, in alphabetical order, as `house: event=total ...` with events in alphabetical order. Then one number a question. Then the board again, the same way. An empty board prints the single line `no entries`.",
+  "constraints": "- `0 ≤ n ≤ 10000`\n- `0 ≤ q ≤ 5000`\n- `-100 ≤ points ≤ 100`\n- at most `50` different houses and `40` different events\n- house and event names have `1` to `8` lowercase letters",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 5000
+    },
+    {
+      "name": "points",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no entries the board is the line `no entries`, printed both times."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lookup-adds-keys.py"
+      },
+      "expect": "WA",
+      "why": "Reads the total with [] on the nested defaultdict, which adds houses and events to the board."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-entry-wins.py"
+      },
+      "expect": "WA",
+      "why": "Stores the points of the latest entry instead of adding them up."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shared-inner-dict.py"
+      },
+      "expect": "WA",
+      "why": "Every house gets the same inner dictionary, so the houses mix their points."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-penalty-ignored.py"
+      },
+      "expect": "WA",
+      "why": "Adds only positive points and drops the penalties."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2\nred race 10\nblue jump 8\nred race -3\nred race\nblue jump\n",
+          "expected": "blue: jump=8\nred: race=7\n7\n8\nblue: jump=8\nred: race=7\n",
+          "explanation": "Red got 10 in the race and lost 3, so 7. Blue has 8 in the jump."
+        },
+        {
+          "input": "2 1\ngreen relay 5\ngreen relay 5\ngreen relay\n",
+          "expected": "green: relay=10\n10\ngreen: relay=10\n",
+          "explanation": "Two entries for the same house and event are added."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 0\n",
+          "note": "nothing"
+        },
+        {
+          "input": "1 1\na b 5\na b\n",
+          "note": "one entry one question"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 2\nred race\nblue jump\n",
+          "note": "only questions on an empty board"
+        },
+        {
+          "input": "2 2\na x -100\nb y 100\na x\nb y\n",
+          "note": "smallest and largest points"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\nred race 5\nred race -5\nred race\n",
+          "note": "total comes to zero"
+        },
+        {
+          "input": "1 2\nred race 4\nblue race\nred race\n",
+          "note": "unknown house"
+        },
+        {
+          "input": "1 2\nred race 4\nred jump\nred race\n",
+          "note": "known house, unknown event"
+        },
+        {
+          "input": "3 2\nred race 3\nblue race 9\nred jump 2\nred race\nblue race\n",
+          "note": "same event in two houses"
+        },
+        {
+          "input": "2 2\nred blue 1\nblue red 2\nred red\nblue red\n",
+          "note": "a house name used as an event name"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\nz q -1\nz q -2\na q -3\nz q\n",
+          "note": "all penalties"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          3,
+          2,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          4,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          8,
+          4,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          5,
+          5,
+          2,
+          3,
+          "miss"
+        ],
+        [
+          5,
+          6,
+          6,
+          3,
+          2,
+          "miss"
+        ],
+        [
+          6,
+          8,
+          3,
+          2,
+          2,
+          "zero"
+        ],
+        [
+          7,
+          10,
+          4,
+          2,
+          1,
+          "zero"
+        ],
+        [
+          8,
+          9,
+          3,
+          3,
+          3,
+          "neg"
+        ],
+        [
+          9,
+          7,
+          3,
+          1,
+          1,
+          "mix"
+        ],
+        [
+          10,
+          12,
+          5,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          11,
+          0,
+          4,
+          2,
+          2,
+          "mix"
+        ],
+        [
+          12,
+          6,
+          0,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          10,
+          6,
+          2,
+          4,
+          "max"
+        ],
+        [
+          14,
+          7,
+          7,
+          5,
+          5,
+          "miss"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          1000,
+          20,
+          15,
+          "mix"
+        ],
+        [
+          22,
+          5000,
+          2000,
+          50,
+          40,
+          "mix"
+        ],
+        [
+          23,
+          8000,
+          3000,
+          10,
+          10,
+          "zero"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          10000,
+          5000,
+          50,
+          40,
+          "miss"
+        ],
+        [
+          32,
+          10000,
+          5000,
+          1,
+          1,
+          "max"
+        ],
+        [
+          33,
+          10000,
+          5000,
+          50,
+          40,
+          "neg"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each house needs its own dictionary from event to total.",
+    "A `defaultdict` can make another `defaultdict(int)` for a new house: give it a function that builds one.",
+    "In `points_of`, check the keys with `get`, so a missing house or event is not created."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * (h + q))",
+      "space": "O(n)",
+      "summary": "For every board cell and every question, add up the matching entries again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q)",
+      "space": "O(h * e)",
+      "summary": "Use a defaultdict whose missing value is a new defaultdict(int), add each entry, and read with get."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you make a two-level counter with `defaultdict`?",
+    "back": "`defaultdict(lambda: defaultdict(int))`: the outer one needs a function that builds a new inner one each time."
+  },
+  "related": [
+    "py-hostel-room-register",
+    "py-hostel-laundry-missing-clothes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sports day ka scoreboard",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Phir `n` lines mein `house event points`. Phir `q` lines mein `house event`.",
+      "output_format": "Board: har house ki ek line, alphabetical order mein, `house: event=total ...` jisme events bhi alphabetical order mein. Phir har sawaal ka ek number. Phir board dobara, usi tarah. Khali board par ek line `no entries` print hoti hai.",
+      "constraints": "- `0 ≤ n ≤ 10000`\n- `0 ≤ q ≤ 5000`\n- `-100 ≤ points ≤ 100`\n- zyada se zyada `50` alag houses aur `40` alag events\n- house aur event ke naam mein `1` se `8` lowercase letters",
+      "statement_rules": {
+        "output_when_empty": "Koi entry na ho to board ki jagah `no entries` line aati hai, dono baar."
+      },
+      "hints": [
+        "Har house ko event se total wali apni dictionary chahiye.",
+        "`defaultdict` naye house ke liye ek `defaultdict(int)` bana sakta hai: use banane wala function do.",
+        "`points_of` mein `get` se keys check karo, taaki missing house ya event na bane."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Board ke har khaane aur har sawaal ke liye matching entries dobara jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aisa defaultdict lo jiski missing value nayi defaultdict(int) ho, har entry jodo, aur get se padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Red ko race mein 10 mile aur 3 kate, yaani 7. Blue ke jump mein 8 hain."
+            },
+            {
+              "explanation": "Same house aur event ki do entries jud jaati hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`defaultdict` se do level wala counter kaise banate ho?",
+        "back": "`defaultdict(lambda: defaultdict(int))`: bahar wale ko aisa function chahiye jo har baar naya andar wala banaye."
+      }
+    }
+  }
+}

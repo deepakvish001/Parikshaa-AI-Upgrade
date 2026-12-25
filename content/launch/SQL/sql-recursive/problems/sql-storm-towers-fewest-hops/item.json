@@ -1,0 +1,237 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-storm-towers-fewest-hops",
+  "version": 1,
+  "title": "Towers after the storm: fewest hops to a gateway",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "recursive-cte",
+      "graphs"
+    ],
+    "patterns": [
+      "shortest-path",
+      "cycle-guard"
+    ],
+    "extra": [
+      "left-join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "CTEs and recursion",
+      "position": 106
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A telecom company keeps a map of its mobile towers in a hill district. After a storm many links are broken, and the control room wants to know which towers can still reach the network, and through how few links.\n\n**Table** `towers`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `tower_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Names can repeat |\n| `is_gateway` | INTEGER, not null | 1 if the tower is wired to the core network, else 0 |\n\n**Table** `links`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `link_id` | INTEGER, primary key | |\n| `tower_a` | INTEGER, not null | One end of the link |\n| `tower_b` | INTEGER, not null | The other end |\n| `status` | TEXT | `'up'`, `'down'`, or NULL when no report has come in |\n\nA link works **in both directions**, and only when its `status` is `'up'`; NULL counts as not working. The same two towers can have more than one link, links can form loops, and a link may join a tower to itself. There can be several gateways, or none.\n\nA tower's **hops** is the smallest number of working links from it to any gateway. A gateway has hops 0. A tower with no working route to any gateway is **cut off** and its hops is NULL.\n\n**Task:** for every tower return `tower_id`, `name` and `hops`. Order: reachable towers first, by `hops` ascending, then the cut-off towers; inside the same `hops` (and among the cut off) by `tower_id` ascending.",
+  "schema_sql": "CREATE TABLE towers (\n  tower_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  is_gateway INTEGER NOT NULL\n);\nCREATE TABLE links (\n  link_id INTEGER PRIMARY KEY,\n  tower_a INTEGER NOT NULL REFERENCES towers(tower_id),\n  tower_b INTEGER NOT NULL REFERENCES towers(tower_id),\n  status TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO towers VALUES (1, 'Ridge', 1), (2, 'Orchard', 0), (3, 'Temple', 0), (4, 'Bridge', 0), (5, 'School', 0), (6, 'Quarry', 0); INSERT INTO links VALUES (1, 1, 2, 'up'), (2, 2, 3, 'up'), (3, 3, 4, 'up'), (4, 2, 4, 'up'), (5, 4, 5, 'down'), (6, 5, 6, 'up');",
+      "expected": "1\tRidge\t0\n2\tOrchard\t1\n3\tTemple\t2\n4\tBridge\t2\n5\tSchool\tNULL\n6\tQuarry\tNULL\n",
+      "explanation": "Orchard is 1 hop from the gateway Ridge. Temple and Bridge are 2 hops (the loop 2, 3, 4 changes nothing). The link to School is down, so School and Quarry are cut off."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO towers VALUES (10, 'Depot', 1), (20, 'Lake', 0), (30, 'Fort', 0), (40, 'Mill', 0); INSERT INTO links VALUES (1, 10, 30, 'up'), (2, 30, 20, 'up'), (3, 20, 40, 'up'), (4, 10, 30, 'up');",
+      "expected": "10\tDepot\t0\n30\tFort\t1\n20\tLake\t2\n40\tMill\t3\n",
+      "explanation": "Two parallel links join Depot and Fort; they are still one hop. Mill is three hops away."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "null-status",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO towers VALUES (1, 'Tower 1', 1), (2, 'Tower 2', 0), (3, 'Tower 3', 0), (4, 'Tower 4', 0); INSERT INTO links VALUES (1, 1, 2, 'up'), (2, 2, 3, NULL), (3, 3, 4, 'up');"
+    },
+    {
+      "id": "two-gateways",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO towers VALUES (1, 'Tower 1', 1), (2, 'Tower 2', 0), (3, 'Tower 3', 0), (4, 'Tower 4', 0), (5, 'Tower 5', 0), (6, 'Tower 6', 0), (7, 'Tower 7', 1); INSERT INTO links VALUES (1, 1, 2, 'up'), (2, 2, 3, 'up'), (3, 3, 4, 'up'), (4, 4, 5, 'up'), (5, 5, 6, 'up'), (6, 6, 7, 'up');"
+    },
+    {
+      "id": "parallel-and-self",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO towers VALUES (1, 'Tower 1', 1), (2, 'Tower 2', 0), (3, 'Tower 3', 0); INSERT INTO links VALUES (1, 1, 1, 'up'), (2, 1, 2, 'up'), (3, 2, 1, 'up'), (4, 1, 2, 'down'), (5, 2, 2, 'up'), (6, 2, 3, 'up'), (7, 2, 3, 'up');"
+    },
+    {
+      "id": "one-tower",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO towers VALUES (1, 'Tower 1', 1);"
+    },
+    {
+      "id": "no-gateway",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO towers VALUES (1, 'Tower 1', 0), (2, 'Tower 2', 0), (3, 'Tower 3', 0); INSERT INTO links VALUES (1, 1, 2, 'up'), (2, 2, 3, 'up'), (3, 3, 1, 'up');"
+    },
+    {
+      "id": "all-down",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO towers VALUES (1, 'Tower 1', 1), (2, 'Tower 2', 0), (3, 'Tower 3', 0); INSERT INTO links VALUES (1, 1, 2, 'down'), (2, 2, 3, NULL);"
+    },
+    {
+      "id": "reversed-links",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO towers VALUES (1, 'Tower 1', 1), (2, 'Tower 2', 0), (3, 'Tower 3', 0), (4, 'Tower 4', 0); INSERT INTO links VALUES (1, 2, 1, 'up'), (2, 3, 2, 'up'), (3, 4, 3, 'up');"
+    },
+    {
+      "id": "long-chain",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO towers VALUES (1, 'Tower 1', 1), (2, 'Tower 2', 0), (3, 'Tower 3', 0), (4, 'Tower 4', 0), (5, 'Tower 5', 0), (6, 'Tower 6', 0), (7, 'Tower 7', 0), (8, 'Tower 8', 0), (9, 'Tower 9', 0), (10, 'Tower 10', 0), (11, 'Tower 11', 0), (12, 'Tower 12', 0), (13, 'Tower 13', 0), (14, 'Tower 14', 0), (15, 'Tower 15', 0), (16, 'Tower 16', 0), (17, 'Tower 17', 0), (18, 'Tower 18', 0), (19, 'Tower 19', 0), (20, 'Tower 20', 0), (21, 'Tower 21', 0), (22, 'Tower 22', 0), (23, 'Tower 23', 0), (24, 'Tower 24', 0), (25, 'Tower 25', 0), (26, 'Tower 26', 0), (27, 'Tower 27', 0), (28, 'Tower 28', 0), (29, 'Tower 29', 0), (30, 'Tower 30', 0), (31, 'Tower 31', 0), (32, 'Tower 32', 0), (33, 'Tower 33', 0), (34, 'Tower 34', 0), (35, 'Tower 35', 0), (36, 'Tower 36', 0), (37, 'Tower 37', 0), (38, 'Tower 38', 0), (39, 'Tower 39', 0), (40, 'Tower 40', 0); INSERT INTO links VALUES (1, 1, 2, 'up'), (2, 2, 3, 'up'), (3, 3, 4, 'up'), (4, 4, 5, 'up'), (5, 5, 6, 'up'), (6, 6, 7, 'up'), (7, 7, 8, 'up'), (8, 8, 9, 'up'), (9, 9, 10, 'up'), (10, 10, 11, 'up'), (11, 11, 12, 'up'), (12, 12, 13, 'up'), (13, 13, 14, 'up'), (14, 14, 15, 'up'), (15, 15, 16, 'up'), (16, 16, 17, 'up'), (17, 17, 18, 'up'), (18, 18, 19, 'up'), (19, 19, 20, 'up'), (20, 20, 21, 'up'), (21, 21, 22, 'up'), (22, 22, 23, 'up'), (23, 23, 24, 'up'), (24, 24, 25, 'up'), (25, 25, 26, 'up'), (26, 26, 27, 'up'), (27, 27, 28, 'up'), (28, 28, 29, 'up'), (29, 29, 30, 'up'), (30, 30, 31, 'up'), (31, 31, 32, 'up'), (32, 32, 33, 'up'), (33, 33, 34, 'up'), (34, 34, 35, 'up'), (35, 35, 36, 'up'), (36, 36, 37, 'up'), (37, 37, 38, 'up'), (38, 38, 39, 'up'), (39, 39, 40, 'up');"
+    },
+    {
+      "id": "loop-far-side",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO towers VALUES (1, 'Tower 1', 1), (2, 'Tower 2', 0), (3, 'Tower 3', 0), (4, 'Tower 4', 0), (5, 'Tower 5', 0), (6, 'Tower 6', 0); INSERT INTO links VALUES (1, 1, 2, 'up'), (2, 2, 3, 'up'), (3, 3, 4, 'up'), (4, 4, 5, 'up'), (5, 5, 6, 'up'), (6, 6, 1, 'up');"
+    },
+    {
+      "id": "island-loop",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO towers VALUES (1, 'Tower 1', 1), (2, 'Tower 2', 0), (3, 'Tower 3', 0), (4, 'Tower 4', 0), (5, 'Tower 5', 0), (6, 'Tower 6', 0); INSERT INTO links VALUES (1, 1, 2, 'up'), (2, 3, 4, 'up'), (3, 4, 5, 'up'), (4, 5, 3, 'up'), (5, 5, 6, 'down');"
+    },
+    {
+      "id": "mesh-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 70"
+      }
+    },
+    {
+      "id": "mesh-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "47 80"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-from-every-tower.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-one-direction.sql"
+      },
+      "why": "Follows links only from tower_a to tower_b, but a link works both ways."
+    },
+    {
+      "src": {
+        "$file": "wrong-null-is-up.sql"
+      },
+      "why": "Treats a link with no report (NULL status) as working."
+    },
+    {
+      "src": {
+        "$file": "wrong-fixed-depth.sql"
+      },
+      "why": "Stops the walk at three hops, so towers further away look cut off."
+    },
+    {
+      "src": {
+        "$file": "wrong-first-gateway.sql"
+      },
+      "why": "Measures from one gateway only instead of the nearest of all gateways."
+    }
+  ],
+  "starter": "-- tower_id, name, hops for every tower (NULL when cut off).\nSELECT tower_id, name, NULL AS hops\nFROM towers\nORDER BY tower_id;",
+  "hints": [
+    "Draw the first sample and cross out the broken links. Which towers can still walk to the gateway?",
+    "Turn each working link into two one-way edges, then start a recursive CTE from every gateway with hops 0 and add 1 per edge.",
+    "Use `UNION`, stop when `hops` reaches the number of towers, take `MIN(hops)` per tower and `LEFT JOIN` it to `towers`."
+  ],
+  "approaches": [
+    {
+      "name": "Walk from the gateways",
+      "summary": "Start at all gateways together, step along edges with a bounded hop count, and keep the minimum per tower."
+    },
+    {
+      "name": "Walk from every tower",
+      "summary": "Start one walk per tower and record the smallest hop count at which it stands on a gateway; much more rows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 300
+  },
+  "revision_card": {
+    "front": "Undirected graph in a table, with loops. Fewest hops from any of several sources?",
+    "back": "Make edges both ways with UNION. Recursive CTE from all sources at hops 0, UNION, bound hops by the node count, MIN(hops) per node, LEFT JOIN to keep unreachable nodes."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Toofan ke baad towers: gateway tak sabse kam hops",
+      "stem": "Ek telecom company pahadi zile ke mobile towers ka naksha rakhti hai. Toofan ke baad kai links toot gaye hain, aur control room ko jaanna hai ki kaunse towers abhi bhi network tak pahunch sakte hain, aur kitne kam links se.\n\n**Table** `towers`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `tower_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Naam repeat ho sakte hain |\n| `is_gateway` | INTEGER, not null | Tower core network se taar se juda hai to 1, warna 0 |\n\n**Table** `links`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `link_id` | INTEGER, primary key | |\n| `tower_a` | INTEGER, not null | Link ka ek sira |\n| `tower_b` | INTEGER, not null | Doosra sira |\n| `status` | TEXT | `'up'`, `'down'`, ya NULL jab report nahi aayi |\n\nLink **dono dishaon** mein chalta hai, aur tabhi jab uska `status` `'up'` ho; NULL matlab kaam nahi kar raha. Do towers ke beech ek se zyada link ho sakte hain, links loop bana sakte hain, aur koi link tower ko khud se bhi jod sakta hai. Gateways kai ho sakte hain, ya ek bhi nahi.\n\nTower ke **hops** = usse kisi bhi gateway tak kaam karne wale links ki sabse chhoti ginti. Gateway ke hops 0 hain. Jis tower se kisi gateway tak koi kaam karta raasta nahi, woh **cut off** hai aur uske hops NULL hain.\n\n**Task:** har tower ke liye `tower_id`, `name` aur `hops` do. Order: pehle pahunchne wale towers `hops` badhte kram mein, phir cut-off towers; same `hops` ke andar (aur cut off walon mein) `tower_id` badhte kram mein.",
+      "hints": [
+        "Pehla sample banao aur toote links kaat do. Kaunse towers abhi bhi gateway tak ja sakte hain?",
+        "Har chalte link ko do ek-tarfa edges banao, phir har gateway se hops 0 par recursive CTE shuru karo aur har edge par 1 jodo.",
+        "`UNION` lagao, `hops` towers ki ginti tak pahunche to roko, har tower ka `MIN(hops)` lo aur use `towers` se `LEFT JOIN` karo."
+      ],
+      "approaches": [
+        {
+          "name": "Walk from the gateways",
+          "summary": "Saare gateways se ek saath shuru karo, hadd wale hop count ke saath edges par chalo, aur har tower ka minimum rakho."
+        },
+        {
+          "name": "Walk from every tower",
+          "summary": "Har tower se alag walk shuru karo aur gateway par pahunchne ka sabse chhota hop count likho; rows bahut zyada."
+        }
+      ],
+      "revision_card": {
+        "front": "Table mein undirected graph hai, loops ke saath. Kai sources mein se kisi se bhi sabse kam hops?",
+        "back": "UNION se dono taraf ke edges banao. Saare sources se hops 0 par recursive CTE, UNION, hops ko node count se baandho, har node ka MIN(hops), aur LEFT JOIN se na pahunchne wale nodes bachao."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

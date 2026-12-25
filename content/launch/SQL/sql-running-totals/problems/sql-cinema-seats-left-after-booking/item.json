@@ -1,0 +1,205 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-cinema-seats-left-after-booking",
+  "version": 1,
+  "title": "Seats left after every booking",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "window-functions"
+    ],
+    "patterns": [
+      "running-total",
+      "window-frame"
+    ],
+    "extra": [
+      "ties",
+      "join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 201
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A cinema takes advance bookings. The manager wants a log that shows, after **every** booking entry, how many seats of that show were still free.\n\n**Table** `shows`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `show_id` | INTEGER, primary key | |\n| `film` | TEXT, not null | |\n| `hall_seats` | INTEGER, not null | Seats in the hall |\n\n**Table** `bookings`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `booking_id` | INTEGER, primary key | Not always in date order: agents upload late |\n| `show_id` | INTEGER, not null | A show in `shows` |\n| `booked_on` | TEXT, not null | ISO date |\n| `seats` | INTEGER, not null | Seats taken; negative when seats are given back |\n| `agent` | TEXT | NULL for a booking at the counter |\n\nEntries of a show happen in order of `booked_on`; entries with the same date happen in order of `booking_id`.\n\n**Task:** return `show_id`, `booking_id`, `booked_on`, `seats` and `seats_left` (the seats free just after this entry) for every booking entry. Sort by `show_id`, then `booked_on`, then `booking_id`. A show with no entry gives no row.",
+  "schema_sql": "CREATE TABLE shows (\n  show_id INTEGER PRIMARY KEY,\n  film TEXT NOT NULL,\n  hall_seats INTEGER NOT NULL\n);\nCREATE TABLE bookings (\n  booking_id INTEGER PRIMARY KEY,\n  show_id INTEGER NOT NULL,\n  booked_on TEXT NOT NULL,\n  seats INTEGER NOT NULL,\n  agent TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO shows VALUES (1, 'Monsoon Letters', 120), (2, 'The Last Over', 80); INSERT INTO bookings VALUES (1, 1, '2026-12-18', 4, NULL), (2, 1, '2026-12-19', 6, 'QuickSeat'), (3, 1, '2026-12-20', -4, NULL);",
+      "explanation": "Show 1 has 120 seats. After the first entry 116 are free, after the second 110. The third gives 4 seats back, so 114 are free. Show 2 has no entry, so it has no row."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO shows VALUES (1, 'Monsoon Letters', 120), (2, 'The Last Over', 80); INSERT INTO bookings VALUES (7, 2, '2026-12-20', 3, 'QuickSeat'), (8, 2, '2026-12-21', 5, NULL);",
+      "explanation": "Show 2 has 80 seats: 77 are free after 20 December and 72 after 21 December."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "all-counter",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO shows VALUES (1, 'Monsoon Letters', 120), (2, 'The Last Over', 80); INSERT INTO bookings VALUES (1, 1, '2026-12-18', 2, NULL), (2, 1, '2026-12-19', 3, NULL), (3, 2, '2026-12-18', 1, NULL);"
+    },
+    {
+      "id": "same-day-rush",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO shows VALUES (1, 'Monsoon Letters', 120), (2, 'The Last Over', 80); INSERT INTO bookings VALUES (9, 1, '2026-12-20', 5, NULL), (3, 1, '2026-12-20', 7, NULL), (6, 1, '2026-12-20', 1, NULL), (1, 1, '2026-12-21', 2, NULL), (4, 1, '2026-12-19', 8, NULL);"
+    },
+    {
+      "id": "repeat-entries",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO shows VALUES (1, 'Monsoon Letters', 120), (2, 'The Last Over', 80); INSERT INTO bookings VALUES (1, 1, '2026-12-18', 2, 'QuickSeat'), (2, 1, '2026-12-18', 2, 'QuickSeat'), (3, 1, '2026-12-18', 2, 'QuickSeat'), (4, 2, '2026-12-18', 2, 'QuickSeat');"
+    },
+    {
+      "id": "one-entry",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO shows VALUES (1, 'Monsoon Letters', 120), (2, 'The Last Over', 80); INSERT INTO bookings VALUES (5, 2, '2026-12-24', 80, NULL);"
+    },
+    {
+      "id": "returns-and-full-house",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO shows VALUES (1, 'Monsoon Letters', 10), (2, 'The Last Over', 80), (3, 'Paper Boats', 50); INSERT INTO bookings VALUES (1, 1, '2026-12-31', 10, NULL), (2, 1, '2027-01-01', -10, NULL), (3, 1, '2027-01-01', 4, NULL), (4, 2, '2026-12-31', 0, NULL), (5, 2, '2027-01-02', 0, NULL);"
+    },
+    {
+      "id": "late-uploads",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO shows VALUES (1, 'Monsoon Letters', 120), (2, 'The Last Over', 80); INSERT INTO bookings VALUES (1, 1, '2026-12-22', 3, NULL), (2, 2, '2026-12-20', 4, NULL), (3, 1, '2026-12-18', 9, 'QuickSeat'), (4, 2, '2026-12-25', 5, NULL), (5, 1, '2026-12-20', -2, 'QuickSeat'), (6, 2, '2026-12-19', 6, 'QuickSeat');"
+    },
+    {
+      "id": "season",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 40 1500"
+      }
+    },
+    {
+      "id": "blockbuster-week",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 5 2000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-self-join.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-range-frame.sql"
+      },
+      "why": "Orders by date only, so the default RANGE frame gives every entry of a day the end-of-day number."
+    },
+    {
+      "src": {
+        "$file": "wrong-id-order.sql"
+      },
+      "why": "Trusts booking_id as the time order, but late uploads have larger ids and earlier dates."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-partition.sql"
+      },
+      "why": "Without PARTITION BY show_id the seats of all shows are added together."
+    }
+  ],
+  "starter": "-- show_id, booking_id, booked_on, seats, seats_left\n-- Sorted by show_id, booked_on, booking_id.\nSELECT show_id, booking_id, booked_on, seats, 0 AS seats_left\nFROM bookings;",
+  "hints": [
+    "`seats_left` is the hall size minus everything booked for that show up to this entry.",
+    "Add `seats` within one `show_id`, ordered by `booked_on` and then `booking_id`. What happens to two entries of one day if you order by date alone?",
+    "`hall_seats - SUM(seats) OVER (PARTITION BY show_id ORDER BY booked_on, booking_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)` after joining `shows`."
+  ],
+  "approaches": [
+    {
+      "name": "Window SUM with a full tie-break",
+      "summary": "Join the hall size, add seats per show in (date, id) order and subtract."
+    },
+    {
+      "name": "Self-join",
+      "summary": "Pair each entry with itself and every earlier entry of the show, then group and sum."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "A total after every row, when several rows share a date: what must OVER contain?",
+    "back": "PARTITION BY the owner, ORDER BY date plus a unique id, and ROWS up to CURRENT ROW. Date alone makes same-day rows peers."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Har booking ke baad kitni seat bachi",
+      "stem": "Ek cinema advance booking leta hai. Manager ko ek log chahiye jo **har** booking entry ke baad bataye ki us show ki kitni seat abhi khaali thi.\n\n**Table** `shows`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `show_id` | INTEGER, primary key | |\n| `film` | TEXT, not null | |\n| `hall_seats` | INTEGER, not null | Hall ki total seat |\n\n**Table** `bookings`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `booking_id` | INTEGER, primary key | Hamesha date order me nahi: agent der se upload karte hain |\n| `show_id` | INTEGER, not null | `shows` ka ek show |\n| `booked_on` | TEXT, not null | ISO date |\n| `seats` | INTEGER, not null | Li gayi seat; seat wapas hone par negative |\n| `agent` | TEXT | Counter ki booking me NULL |\n\nEk show ki entries `booked_on` ke order me hoti hain; same date wali entries `booking_id` ke order me.\n\n**Task:** har booking entry ke liye `show_id`, `booking_id`, `booked_on`, `seats` aur `seats_left` (is entry ke turant baad khaali seat) return karo. Sort: `show_id`, phir `booked_on`, phir `booking_id`. Jis show ki koi entry nahi, uski koi row nahi.",
+      "hints": [
+        "`seats_left` matlab hall size minus is entry tak us show ki saari booked seat.",
+        "`seats` ko ek `show_id` ke andar jodo, order `booked_on` phir `booking_id`. Sirf date se order karoge to ek din ki do entries ka kya hoga?",
+        "`shows` join karke `hall_seats - SUM(seats) OVER (PARTITION BY show_id ORDER BY booked_on, booking_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)` likho."
+      ],
+      "approaches": [
+        {
+          "name": "Window SUM with a full tie-break",
+          "summary": "Hall size join karo, har show ki seat (date, id) order me jodo aur minus karo."
+        },
+        {
+          "name": "Self-join",
+          "summary": "Har entry ko khud se aur show ki pehle wali entries se jodo, phir group karke sum lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Har row ke baad total chahiye aur kai rows ki date same hai: OVER me kya hona chahiye?",
+        "back": "PARTITION BY owner, ORDER BY date ke saath unique id, aur CURRENT ROW tak ROWS. Sirf date se same din ki rows peers ban jaati hain."
+      }
+    }
+  }
+}

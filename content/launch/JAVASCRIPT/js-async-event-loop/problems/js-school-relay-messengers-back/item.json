@@ -1,0 +1,513 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-school-relay-messengers-back",
+  "version": 1,
+  "title": "Messengers out and back",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "async-await",
+      "event-loop"
+    ],
+    "patterns": [
+      "async-recursion",
+      "microtasks"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of an async function that awaits another async call.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Asynchronous JavaScript",
+      "position": 105
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `h` and `r`. Each of the next `h` lines holds the house name, the number `k` of students, and then `k` pairs: a name and its `wait`.",
+  "output_format": "Everything that is written, one entry a line, in the order in which it happens. A house's last line is its name, then `done`, then the number.",
+  "constraints": "- `1 ≤ h ≤ 100`\n- `0 ≤ r ≤ 40`\n- `1 ≤ k ≤ 8`\n- `0 ≤ wait ≤ 5`\n- names have 1 to 8 small letters; they may repeat",
+  "constraints_structured": [
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 40
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "wait",
+      "type": "int",
+      "min": 0,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one house with one student, so the output is never empty."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-call-before-pause.js"
+      },
+      "expect": "WA",
+      "why": "The next student is called before this one has paused."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-pause-at-least-once.js"
+      },
+      "expect": "WA",
+      "why": "A do-while loop pauses once even for a wait of zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-await-the-return.js"
+      },
+      "expect": "WA",
+      "why": "An extra await on the returned number delays every answer on the way back."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1 2\nred 2 asha 0 ravi 1\n",
+          "expected": "asha out\nravi out\nall sent\nring 1\nring 2\nasha back 1\nred done 2\n",
+          "explanation": "Asha does not pause and calls Ravi at once. Ravi pauses once, then returns `1`. Asha comes back one round later, and the house line one round after that."
+        },
+        {
+          "input": "2 0\nred 2 om 0 jiya 0\nblue 1 neel 1\n",
+          "expected": "om out\njiya out\nneel out\nall sent\nom back 1\nred done 2\nblue done 1\n",
+          "explanation": "Jiya returns at once, but Om still has to wait one round for the number. Neel also pauses one round, so the house lines follow in that order."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\nred 1 om 0\n",
+          "note": "one student, no wait, no bell"
+        },
+        {
+          "input": "1 2\nred 1 om 1\n",
+          "note": "one student who waits"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 40\ngold 8 a 0 b 0 c 0 d 0 e 0 f 0 g 0 h 0\n",
+          "note": "a full line with no waits against a long bell"
+        },
+        {
+          "input": "1 40\ngold 8 a 5 b 5 c 5 d 5 e 5 f 5 g 5 h 5\n",
+          "note": "a full line with the longest waits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 6\nred 2 asha 1 ravi 1\nblue 2 om 1 jiya 1\n",
+          "note": "two lines of equal shape"
+        },
+        {
+          "input": "2 8\nred 4 a 0 b 0 c 0 d 0\nblue 1 om 3\n",
+          "note": "short line beside a deep line without waits"
+        },
+        {
+          "input": "1 6\nred 3 asha 3 ravi 0 om 0\n",
+          "note": "only the first student waits"
+        },
+        {
+          "input": "1 6\nred 3 asha 0 ravi 0 om 3\n",
+          "note": "only the last student waits"
+        },
+        {
+          "input": "2 4\nred 2 om 0 om 1\nred 2 om 1 om 0\n",
+          "note": "repeated names and houses"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 0\nred 1 a 0\nblue 1 b 0\ngold 1 c 0\n",
+          "note": "no out line except the first students, no back line"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          8,
+          "small"
+        ],
+        [
+          4,
+          3,
+          10,
+          "nowait"
+        ],
+        [
+          5,
+          4,
+          4,
+          "single"
+        ],
+        [
+          6,
+          3,
+          8,
+          "pair"
+        ],
+        [
+          7,
+          2,
+          12,
+          "deep"
+        ],
+        [
+          8,
+          3,
+          12,
+          "last-slow"
+        ],
+        [
+          9,
+          3,
+          12,
+          "first-slow"
+        ],
+        [
+          10,
+          4,
+          9,
+          "mix"
+        ],
+        [
+          11,
+          2,
+          0,
+          "small"
+        ],
+        [
+          12,
+          5,
+          15,
+          "mix"
+        ],
+        [
+          13,
+          4,
+          20,
+          "small"
+        ],
+        [
+          14,
+          6,
+          6,
+          "pair"
+        ],
+        [
+          15,
+          2,
+          30,
+          "deep"
+        ],
+        [
+          16,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          17,
+          5,
+          25,
+          "last-slow"
+        ],
+        [
+          18,
+          4,
+          18,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          40,
+          "mix"
+        ],
+        [
+          22,
+          100,
+          40,
+          "deep"
+        ],
+        [
+          23,
+          99,
+          40,
+          "small"
+        ],
+        [
+          24,
+          100,
+          40,
+          "pair"
+        ],
+        [
+          25,
+          100,
+          0,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100,
+          40,
+          "nowait"
+        ],
+        [
+          32,
+          100,
+          40,
+          "last-slow"
+        ],
+        [
+          33,
+          100,
+          40,
+          "first-slow"
+        ],
+        [
+          34,
+          40,
+          30,
+          "nowait"
+        ],
+        [
+          35,
+          20,
+          20,
+          "small"
+        ],
+        [
+          36,
+          8,
+          40,
+          "deep"
+        ],
+        [
+          37,
+          10,
+          16,
+          "pair"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The next student is called only after this one has finished pausing.",
+    "The call of `relay` runs the next student's first line at once; `await` then waits for the number.",
+    "Write it as a recursion with one loop of `await null`, one `if` for the last student, and one `await relay(...)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total waits)",
+      "space": "O(total students)",
+      "summary": "Do all pauses in one loop and then write all the lines going back; the return from each student then takes no round of its own."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total waits)",
+      "space": "O(total students)",
+      "summary": "Recurse: pause, then await the next student's call, then add one to the answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "An async function awaits another async call that returns at once. When does it go on?",
+    "back": "Not at once: the await takes one turn of the microtask queue, so others waiting there run first."
+  },
+  "related": [
+    "js-school-bus-boarding-rollcall",
+    "js-school-notes-that-pass-notes",
+    "js-school-bus-route-minutes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sandesh wale, jaana aur lautna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `h` aur `r` hain. Agli `h` lines mein house ka naam, students ki ginti `k`, aur phir `k` jode: naam aur uska `wait`.",
+      "output_format": "Jo kuch likha jaata hai, har line mein ek entry, jis order mein hota hai. House ki aakhri line mein uska naam, phir `done`, phir number hota hai.",
+      "constraints": "- `1 ≤ h ≤ 100`\n- `0 ≤ r ≤ 40`\n- `1 ≤ k ≤ 8`\n- `0 ≤ wait ≤ 5`\n- naam mein 1 se 8 chhote letters hote hain; wo dohraye ja sakte hain",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek student wala ek house hamesha hota hai, isliye output kabhi khaali nahi hota."
+      },
+      "hints": [
+        "Agla student tabhi call hota hai jab iska rukna poora ho jaaye.",
+        "`relay` ki call agle student ki pehli line turant chalati hai; `await` phir number ka intezaar karta hai.",
+        "Ise recursion ki tarah likho: `await null` ka ek loop, aakhri student ke liye ek `if`, aur ek `await relay(...)`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare rukne ek loop mein karo aur phir lautne ki saari lines likh do; tab har student ke lautne ka apna round nahi hota."
+        },
+        {
+          "name": "optimal",
+          "summary": "Recursion karo: ruko, phir agle student ki call ko await karo, phir jawab mein ek jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Asha rukti nahi aur turant Ravi ko call karti hai. Ravi ek baar rukta hai, phir `1` return karta hai. Asha ek round baad lautti hai, aur house line uske ek round baad."
+            },
+            {
+              "explanation": "Jiya turant return karti hai, phir bhi Om ko number ke liye ek round rukna padta hai. Neel bhi ek round rukta hai, isliye house lines isi order mein aati hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Async function aisi async call ko await kare jo turant return kare, to wo aage kab badhta hai?",
+        "back": "Turant nahi: await microtask queue ki ek baari leta hai, isliye wahan intezaar karne wale pehle chalte hain."
+      }
+    }
+  }
+}

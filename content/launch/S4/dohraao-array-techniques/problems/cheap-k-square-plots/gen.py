@@ -11,6 +11,8 @@
 #   big   - random in 0..10^9
 #   max   - every rent 10^9 (the largest totals)
 #   hi    - random in 9 * 10^8 .. 10^9 (totals pass 2^31 - 1 even for k = 2)
+#   border - random in 5..9, but 0..1 in the last row and the last column (the squares that
+#           fit mostly touch the bottom or right edge)
 # smode (the budget S, from the totals of all k x k squares):
 #   all  - S = 10^18 (every square fits)
 #   max  - S = the largest total (every square fits, exactly)
@@ -45,6 +47,9 @@ elif vmode == "max":
     a = [[V] * m for _ in range(n)]
 elif vmode == "hi":
     a = [[rng.randint(9 * 10**8, V) for _ in range(m)] for _ in range(n)]
+elif vmode == "border":
+    a = [[rng.randint(0, 1) if i == n - 1 or j == m - 1 else rng.randint(5, 9) for j in range(m)]
+         for i in range(n)]
 else:
     raise SystemExit("unknown vmode " + vmode)
 

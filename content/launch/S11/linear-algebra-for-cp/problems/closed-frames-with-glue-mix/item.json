@@ -1,0 +1,769 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "closed-frames-with-glue-mix",
+  "version": 1,
+  "title": "Closed frames with a chosen glue mix",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2150,
+  "tags": {
+    "topics": [
+      "graphs",
+      "bit-manipulation",
+      "math"
+    ],
+    "patterns": [
+      "cycle-space",
+      "xor-basis",
+      "weighted-union-find"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of dowel rods between joints with our own tests; the cycle space of a graph over XOR is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Maths IV and geometry II",
+      "position": 406
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `m` and `q`. Each of the next `m` lines has `u v w`. The last line has the `q` values `t`.",
+  "output_format": "Print `q` integers on one line.",
+  "constraints": "- `1 ≤ n ≤ 30000`, `0 ≤ m ≤ 30000`, `1 ≤ q ≤ 10^4`\n- `1 ≤ u, v ≤ n`\n- `0 ≤ w, t < 2^30`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "rods",
+      "type": "int",
+      "min": 0,
+      "max": 1073741823,
+      "note": "m rows of u v w"
+    },
+    {
+      "name": "asks",
+      "type": "int",
+      "min": 0,
+      "max": 1073741823
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no rods, only t = 0 has a frame (the empty one), so print 1 for it and 0 for other values."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-assumes-one-piece.py"
+      },
+      "expect": "WA",
+      "why": "Counts the independent cycles as m - n + 1, which is wrong when the model is in several pieces or a tree has spare blocks."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-all-cycle-sets.py"
+      },
+      "expect": "WA",
+      "why": "Gives every reachable value all 2 to the number of cycles frames, without dividing by the number of different values."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rods-instead-of-cycles.py"
+      },
+      "expect": "WA",
+      "why": "Builds the basis from the glue mixes of single non-tree rods and leaves out the tree path that closes each cycle."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-basis-per-request.py"
+      },
+      "expect": "TLE",
+      "why": "Collects the cycle mixes and then builds the basis again for every request."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 4 3\n1 2 1\n2 3 2\n3 1 4\n1 2 0\n7 6 5\n",
+          "expected": "1 1 0\n",
+          "explanation": "The two basic cycles have mixes `1^2^4 = 7` and `1`. So the frames have mixes 0, 7, 1 and 6, one frame each, and 5 has none."
+        },
+        {
+          "input": "2 3 2\n1 2 5\n1 2 5\n1 2 5\n0 5\n",
+          "expected": "4 0\n",
+          "explanation": "The frames are the empty set and the three pairs of rods. Each has mix 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 2\n0 3\n",
+          "note": "one block, no rods"
+        },
+        {
+          "input": "1 1 3\n1 1 6\n0 6 1\n",
+          "note": "one loop"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2 2\n1 1 9\n1 1 9\n0 9\n",
+          "note": "two loops with the same mix"
+        },
+        {
+          "input": "2 1 1\n2 2 1073741823\n1073741823\n",
+          "note": "the largest mix on a loop"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 6 3\n1 2 1\n2 3 2\n3 1 3\n4 5 4\n5 6 1\n6 4 1\n0 4 5\n",
+          "note": "two separate pieces"
+        },
+        {
+          "input": "4 3 3\n1 2 1\n2 3 2\n3 4 3\n0 1 3\n",
+          "note": "only a tree"
+        },
+        {
+          "input": "7 3 2\n1 2 1\n2 3 1\n3 1 1\n0 1\n",
+          "note": "blocks without rods beside a cycle"
+        },
+        {
+          "input": "3 3 3\n1 2 8\n2 2 5\n2 3 8\n0 5 8\n",
+          "note": "a loop inside a path"
+        },
+        {
+          "input": "4 5 3\n1 2 1\n3 4 2\n2 4 4\n1 3 8\n1 4 7\n15 0 6\n",
+          "note": "merging two built pieces"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 6 2\n1 2 0\n1 2 0\n1 2 0\n1 2 0\n1 2 0\n1 2 0\n0 1\n",
+          "note": "very many frames of mix zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          3,
+          3,
+          "random"
+        ],
+        [
+          2,
+          2,
+          4,
+          3,
+          "random"
+        ],
+        [
+          3,
+          3,
+          6,
+          4,
+          "random"
+        ],
+        [
+          4,
+          4,
+          8,
+          5,
+          "random"
+        ],
+        [
+          5,
+          5,
+          10,
+          6,
+          "random"
+        ],
+        [
+          6,
+          6,
+          12,
+          6,
+          "random"
+        ],
+        [
+          7,
+          8,
+          12,
+          6,
+          "random"
+        ],
+        [
+          8,
+          4,
+          6,
+          4,
+          "pieces"
+        ],
+        [
+          9,
+          6,
+          10,
+          6,
+          "pieces"
+        ],
+        [
+          10,
+          8,
+          12,
+          8,
+          "pieces"
+        ],
+        [
+          11,
+          4,
+          9,
+          3,
+          "zero"
+        ],
+        [
+          12,
+          7,
+          11,
+          3,
+          "zero"
+        ],
+        [
+          13,
+          3,
+          8,
+          4,
+          "potential"
+        ],
+        [
+          14,
+          6,
+          12,
+          4,
+          "potential"
+        ],
+        [
+          15,
+          4,
+          8,
+          6,
+          "path"
+        ],
+        [
+          16,
+          7,
+          11,
+          8,
+          "path"
+        ],
+        [
+          17,
+          10,
+          12,
+          8,
+          "path"
+        ],
+        [
+          18,
+          4,
+          8,
+          6,
+          "ordered"
+        ],
+        [
+          19,
+          8,
+          12,
+          8,
+          "ordered"
+        ],
+        [
+          20,
+          1,
+          6,
+          4,
+          "loops"
+        ],
+        [
+          21,
+          4,
+          9,
+          4,
+          "loops"
+        ],
+        [
+          22,
+          8,
+          7,
+          4,
+          "tree"
+        ],
+        [
+          23,
+          10,
+          9,
+          4,
+          "tree"
+        ],
+        [
+          24,
+          9,
+          8,
+          4,
+          "random"
+        ],
+        [
+          25,
+          5,
+          12,
+          8,
+          "random"
+        ],
+        [
+          26,
+          10,
+          12,
+          8,
+          "pieces"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          30000,
+          10000,
+          "random"
+        ],
+        [
+          32,
+          1000,
+          30000,
+          10000,
+          "random"
+        ],
+        [
+          33,
+          30000,
+          30000,
+          10000,
+          "pieces"
+        ],
+        [
+          34,
+          6000,
+          30000,
+          10000,
+          "potential"
+        ],
+        [
+          35,
+          30000,
+          29999,
+          10000,
+          "tree"
+        ],
+        [
+          36,
+          100,
+          30000,
+          10000,
+          "zero"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          2,
+          30000,
+          10000,
+          "random"
+        ],
+        [
+          42,
+          15000,
+          30000,
+          10000,
+          "path"
+        ],
+        [
+          43,
+          15000,
+          30000,
+          10000,
+          "ordered"
+        ],
+        [
+          44,
+          30000,
+          30000,
+          10000,
+          "loops"
+        ],
+        [
+          45,
+          30000,
+          30000,
+          10000,
+          "ordered"
+        ],
+        [
+          46,
+          1,
+          30000,
+          10000,
+          "loops"
+        ],
+        [
+          47,
+          30000,
+          30000,
+          10000,
+          "path"
+        ],
+        [
+          48,
+          1000,
+          30000,
+          10000,
+          "pieces"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Build a spanning forest. What does each rod outside it give you?",
+    "Every frame is the XOR of a unique set of the basic cycles, one cycle for each non-forest rod. So there are 2^(m - n + c) frames, where c is the number of connected groups.",
+    "Put the mixes of the basic cycles into a XOR basis of size r. A value outside its span has 0 frames; every value inside has 2^(m - n + c - r)."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^m · (m + n) · q)",
+      "space": "O(n)",
+      "summary": "Try every set of rods, check that every block has an even count and tally the mixes."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) · (α + 30) + q · 30)",
+      "space": "O(n)",
+      "summary": "Find the basic cycle mixes with a union-find that stores XOR to the root, put them in a basis and answer by membership."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "closed-frames-with-glue-mix-run",
+      "kind": "dry-run",
+      "alt": "Two rods join the blocks. The next two rods close cycles with mixes 7 and 1, so every value in their span has one frame.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "u",
+          "v",
+          "w",
+          "mix",
+          "cycles",
+          "parent"
+        ],
+        "steps": {
+          "join": {
+            "caption": "Rod {u}-{v} joins two pieces, with XOR {mix} on the new link.",
+            "focus": {
+              "layer": "parent",
+              "at": "a"
+            }
+          },
+          "cycle": {
+            "caption": "Rod {u}-{v} closes cycle number {cycles} with mix {mix}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'mix'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: two cycle mixes give four different frames."
+        },
+        "view": [
+          {
+            "id": "parent",
+            "layer": "array",
+            "label": "parent of each block in the forest",
+            "value": "parent"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "cycles",
+              "mix"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How many edge sets with all degrees even have XOR weight t?",
+    "back": "Basic cycles from a spanning forest (m - n + c of them). Put their XORs in a basis of rank r. Answer 2^(m-n+c-r) if t is in the span, else 0."
+  },
+  "related": [
+    "repeated-squaring-steps",
+    "divisor-sum-from-factorization"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chune hue glue mix wale band frame",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `m` aur `q` hain. Agli `m` lines me har ek me `u v w`. Aakhri line me `q` values `t`.",
+      "output_format": "Ek line me `q` integers print karo.",
+      "constraints": "- `1 ≤ n ≤ 30000`, `0 ≤ m ≤ 30000`, `1 ≤ q ≤ 10^4`\n- `1 ≤ u, v ≤ n`\n- `0 ≤ w, t < 2^30`",
+      "statement_rules": {
+        "output_when_empty": "Koi rod na ho to sirf t = 0 ka ek frame hai (khaali), uske liye 1 aur baaki values ke liye 0 print karo."
+      },
+      "hints": [
+        "Ek spanning forest banao. Uske bahar ki har rod tumhe kya deti hai?",
+        "Har frame basic cycles ke ek unique set ka XOR hai, har non-forest rod ke liye ek cycle. To 2^(m - n + c) frames hain, jahan c connected groups ki ginti hai.",
+        "Basic cycles ke mixes ko size r ke XOR basis me daalo. Span ke bahar wali value ke 0 frames; andar wali har value ke 2^(m - n + c - r)."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Rods ka har set try karo, check karo har block par ginti even hai aur mixes gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "XOR-to-root wale union-find se basic cycle mixes nikaalo, unhe basis me daalo aur membership se jawab do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do basic cycles ke mixes `1^2^4 = 7` aur `1` hain. To frames ke mixes 0, 7, 1 aur 6 hain, har ek ka ek, aur 5 ka koi nahi."
+            },
+            {
+              "explanation": "Frames khaali set aur rods ki teen jodiyan hain. Sabka mix 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "closed-frames-with-glue-mix-run",
+          "alt": "Do rods blocks ko jodti hain. Agli do mixes 7 aur 1 wale cycles band karti hain, to unke span ki har value ka ek frame hai.",
+          "data": {
+            "steps": {
+              "join": {
+                "caption": "Rod {u}-{v} do tukdon ko jodti hai, naye link par XOR {mix}."
+              },
+              "cycle": {
+                "caption": "Rod {u}-{v} cycle number {cycles} band karti hai, mix {mix}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: do cycle mixes se chaar alag frames."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kitne edge sets jinki saari degrees even hain, XOR weight t rakhte hain?",
+        "back": "Spanning forest se basic cycles (m - n + c). Unke XOR rank r ke basis me daalo. t span me ho to 2^(m-n+c-r), warna 0."
+      }
+    }
+  }
+}

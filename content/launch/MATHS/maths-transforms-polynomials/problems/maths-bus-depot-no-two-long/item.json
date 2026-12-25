@@ -1,0 +1,754 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "maths-bus-depot-no-two-long",
+  "version": 1,
+  "title": "A duty chart with no two long trips in a row",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "generating-functions",
+      "dynamic-programming",
+      "combinatorics"
+    ],
+    "patterns": [
+      "power-series-inverse",
+      "ntt"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a bus depot filling a driver's duty with trips, with our own numbers and tests; the classic idea of inverting a power series, with a rule on neighbouring pieces.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "maths-for-cp",
+      "module": "Transforms",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `t`. The second line has `n` integers `a[1], a[2], ..., a[n]`.",
+  "output_format": "Print `n` integers on one line: the counts for `m = 1, 2, ..., n`.",
+  "constraints": "- `1 ≤ n ≤ 50000`\n- `0 ≤ t ≤ n`\n- `0 ≤ a[L] < 998244353`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 0,
+      "max": 50000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 998244352
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A time m with no duty gets 0. With t = 0 every trip is long, so a duty is a single trip."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-long-trips-may-touch.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses the ordinary rule for rows of pieces, 1 / (1 - all trips), and ignores that two long trips cannot touch."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-duty-cannot-start-long.cpp"
+      },
+      "expect": "WA",
+      "why": "Counts only chains of blocks that begin with a short trip and forgets the optional long trip in front."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-long-starts-at-t.cpp"
+      },
+      "expect": "WA",
+      "why": "Treats a trip of exactly t hours as long, although long means more than t."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-hour-by-hour-table.cpp"
+      },
+      "expect": "TLE",
+      "why": "Fills the table hour by hour and tries every last trip, about 10^9 multiplications with remainders."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 1\n1 1 0 0\n",
+          "expected": "1 2 3 4\n",
+          "explanation": "The trips are one of 1 hour (short) and one of 2 hours (long). For 4 hours the duties are 1111, 112, 121 and 211; 22 is not allowed."
+        },
+        {
+          "input": "3 0\n2 1 1\n",
+          "expected": "2 1 1\n",
+          "explanation": "With t = 0 every trip is long, so no two trips can be joined and only single trips count."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n7\n",
+          "note": "one hour, a short trip"
+        },
+        {
+          "input": "1 0\n7\n",
+          "note": "one hour, a long trip"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 6\n1 1 1 1 1 1\n",
+          "note": "t = n, nothing is long"
+        },
+        {
+          "input": "6 0\n1 2 3 4 5 6\n",
+          "note": "t = 0, everything is long"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 1\n0 1 0 0 0 0\n",
+          "note": "only long trips of 2 hours"
+        },
+        {
+          "input": "6 2\n0 1 0 0 0 0\n",
+          "note": "the trip of exactly t hours is short"
+        },
+        {
+          "input": "5 5\n998244352 998244352 998244352 998244352 998244352\n",
+          "note": "large counts wrap round the modulus"
+        },
+        {
+          "input": "9 1\n1 0 1 0 0 0 0 0 0\n",
+          "note": "one short and one long, long stretch"
+        },
+        {
+          "input": "7 1\n0 0 0 1 0 0 0\n",
+          "note": "nothing fits an odd time"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2\n0 0 0 0 0\n",
+          "note": "every count is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          0,
+          "random"
+        ],
+        [
+          2,
+          2,
+          1,
+          "random"
+        ],
+        [
+          3,
+          3,
+          1,
+          "small"
+        ],
+        [
+          4,
+          4,
+          2,
+          "small"
+        ],
+        [
+          5,
+          5,
+          0,
+          "random"
+        ],
+        [
+          6,
+          5,
+          5,
+          "random"
+        ],
+        [
+          7,
+          6,
+          1,
+          "ones"
+        ],
+        [
+          8,
+          6,
+          2,
+          "random"
+        ],
+        [
+          9,
+          7,
+          3,
+          "small"
+        ],
+        [
+          10,
+          8,
+          1,
+          "random"
+        ],
+        [
+          11,
+          8,
+          4,
+          "sparse"
+        ],
+        [
+          12,
+          9,
+          2,
+          "random"
+        ],
+        [
+          13,
+          9,
+          0,
+          "ones"
+        ],
+        [
+          14,
+          10,
+          3,
+          "edge"
+        ],
+        [
+          15,
+          10,
+          10,
+          "max"
+        ],
+        [
+          16,
+          11,
+          1,
+          "small"
+        ],
+        [
+          17,
+          12,
+          2,
+          "ones"
+        ],
+        [
+          18,
+          12,
+          6,
+          "random"
+        ],
+        [
+          19,
+          8,
+          3,
+          "longonly"
+        ],
+        [
+          20,
+          8,
+          3,
+          "shortonly"
+        ],
+        [
+          21,
+          10,
+          4,
+          "edge"
+        ],
+        [
+          22,
+          12,
+          5,
+          "sparse"
+        ],
+        [
+          23,
+          7,
+          1,
+          "max"
+        ],
+        [
+          24,
+          9,
+          4,
+          "zeros"
+        ],
+        [
+          25,
+          13,
+          1,
+          "small"
+        ],
+        [
+          26,
+          14,
+          7,
+          "random"
+        ],
+        [
+          27,
+          15,
+          2,
+          "random"
+        ],
+        [
+          28,
+          16,
+          8,
+          "small"
+        ],
+        [
+          29,
+          17,
+          3,
+          "edge"
+        ],
+        [
+          30,
+          18,
+          1,
+          "ones"
+        ],
+        [
+          31,
+          20,
+          5,
+          "random"
+        ],
+        [
+          32,
+          24,
+          4,
+          "small"
+        ],
+        [
+          33,
+          30,
+          9,
+          "sparse"
+        ],
+        [
+          34,
+          33,
+          1,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          25000,
+          "random"
+        ],
+        [
+          42,
+          50000,
+          1,
+          "random"
+        ],
+        [
+          43,
+          50000,
+          100,
+          "small"
+        ],
+        [
+          44,
+          50000,
+          16384,
+          "sparse"
+        ],
+        [
+          45,
+          40000,
+          7,
+          "random"
+        ],
+        [
+          46,
+          33000,
+          32000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          50000,
+          50000,
+          "max"
+        ],
+        [
+          52,
+          50000,
+          0,
+          "max"
+        ],
+        [
+          53,
+          50000,
+          1,
+          "max"
+        ],
+        [
+          54,
+          50000,
+          2,
+          "ones"
+        ],
+        [
+          55,
+          50000,
+          25000,
+          "edge"
+        ],
+        [
+          56,
+          50000,
+          49999,
+          "random"
+        ],
+        [
+          57,
+          32768,
+          3,
+          "max"
+        ],
+        [
+          58,
+          49999,
+          700,
+          "longonly"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A duty can be cut into blocks. What can follow a long trip for sure?",
+    "Every long trip except one at the start comes right after a short trip. So the duty is an optional long trip, then pieces \"short, optionally followed by long\".",
+    "With S and L as the series of short and long trips and P = 1 + L, the answer series is P / (1 - S·P). Invert the bottom by Newton's method."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Fill the hours from 1 to n, keeping the number of duties that end in a short trip and in a long trip, and try every last trip."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Every long trip that is not first stands right after a short one. So a duty splits in one way only. It is an optional first long trip, then blocks \"short\" or \"short, long\". With S and L the series of the two kinds and P = 1 + L, a block is S·P, a chain of blocks is 1 / (1 - S·P), and the answer is P / (1 - S·P). The bottom has constant term 1, so Newton's step g ← g·(2 - f·g) doubles the number of correct terms; one NTT product finishes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "maths-bus-depot-no-two-long-run",
+      "kind": "dry-run",
+      "alt": "The first sample. A block is a short trip with or without a long trip after it, so blocks of 1 and 3 hours exist.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "n",
+          "t",
+          "den",
+          "short",
+          "later",
+          "both"
+        ],
+        "steps": {
+          "den": {
+            "caption": "For {i} hours, {both[i]} ways make one block, so the bottom gets minus that at place {i}.",
+            "focus": {
+              "layer": "den",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Dividing 1 + long by this series gives {join($out)}."
+        },
+        "view": [
+          {
+            "id": "den",
+            "layer": "array",
+            "label": "the bottom of the fraction, 1 - short·(1 + long)",
+            "value": "den"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "t"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Pieces in a row, but two \"long\" pieces may not touch. What is the generating function?",
+    "back": "Every long piece except a first one follows a short one: optional long, then blocks short or short+long. F = (1 + L) / (1 - S(1 + L)). Invert by Newton, O(n log n)."
+  },
+  "related": [
+    "maths-hostel-two-friend-gangs",
+    "maths-post-office-one-express"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Duty chart jisme do lambe trip saath nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `t` hain. Doosri line me `n` integers `a[1], a[2], ..., a[n]`.",
+      "output_format": "Ek line me `n` integers print karo: `m = 1, 2, ..., n` ki gintiyan.",
+      "constraints": "- `1 ≤ n ≤ 50000`\n- `0 ≤ t ≤ n`\n- `0 ≤ a[L] < 998244353`",
+      "statement_rules": {
+        "output_when_empty": "Jis time m ki koi duty nahi, uska jawab 0. t = 0 ho to har trip long hai, to duty me ek hi trip hota hai."
+      },
+      "hints": [
+        "Duty ko blocks me kaato. Long trip ke baad pakka kya aa sakta hai?",
+        "Shuru wale ko chhod kar har long trip ek short trip ke theek baad aata hai. To duty hai: ek optional long trip, phir \"short, uske baad chahe to long\" wale tukde.",
+        "S aur L short aur long trips ki series hon aur P = 1 + L, to answer series P / (1 - S·P) hai. Neeche wale hisse ka inverse Newton method se nikalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ghante 1 se n tak bharo, short par khatam hone wali aur long par khatam hone wali duties alag gino, aur har aakhri trip try karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jo long trip pehla nahi hai wo ek short ke theek baad khada hai. To har duty ek hi tareeke se banti hai: optional pehla long trip, phir \"short\" ya \"short, long\" blocks. S aur L dono tarah ki series aur P = 1 + L hon to ek block S·P hai, blocks ki chain 1 / (1 - S·P), aur answer P / (1 - S·P). Neeche ka constant term 1 hai, to Newton step g ← g·(2 - f·g) sahi terms dugne karta hai; aakhir me ek NTT product."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek trip 1 ghante ka (short) aur ek 2 ghante ka (long) hai. 4 ghante ki duties 1111, 112, 121 aur 211 hain; 22 allowed nahi."
+            },
+            {
+              "explanation": "t = 0 me har trip long hai, to do trips jod hi nahi sakte aur sirf akele trips gine jate hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "maths-bus-depot-no-two-long-run",
+          "alt": "Pehla sample. Block ek short trip hai, uske baad long trip ho ya na ho, to 1 aur 3 ghante ke blocks hain.",
+          "data": {
+            "steps": {
+              "den": {
+                "caption": "{i} ghante ka ek block {both[i]} tareekon se banta hai, to neeche wale me jagah {i} par uska minus aata hai."
+              }
+            },
+            "end": {
+              "caption": "1 + long ko is series se bhaag dene par milta hai {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Line me pieces, par do \"long\" pieces saath nahi. Generating function kya hai?",
+        "back": "Pehle ko chhod har long piece ek short ke baad aata hai: optional long, phir short ya short+long blocks. F = (1 + L) / (1 - S(1 + L)). Newton se inverse, O(n log n)."
+      }
+    }
+  }
+}

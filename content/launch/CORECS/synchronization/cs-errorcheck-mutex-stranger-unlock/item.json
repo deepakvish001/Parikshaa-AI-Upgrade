@@ -1,0 +1,87 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-errorcheck-mutex-stranger-unlock",
+  "version": 1,
+  "title": "A stranger tries to unlock a mutex",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-os",
+  "topic": "synchronization",
+  "tags": {
+    "topics": [
+      "synchronization"
+    ],
+    "patterns": [
+      "mutex-ownership"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "This POSIX program uses an error-checking mutex. The headers `<errno.h>`, `<pthread.h>` and `<stdio.h>` are included, and thread creation succeeds. What does it print?\n\n```c\npthread_mutex_t m;\nvoid *other(void *arg) {\n    printf(\"%d \", pthread_mutex_unlock(&m) == EPERM);\n    printf(\"%d\\n\", pthread_mutex_trylock(&m) == EBUSY);\n    return NULL;\n}\nint main(void) {\n    pthread_mutexattr_t a; pthread_t t;\n    pthread_mutexattr_init(&a);\n    pthread_mutexattr_settype(&a, PTHREAD_MUTEX_ERRORCHECK);\n    pthread_mutex_init(&m, &a); pthread_mutex_lock(&m);\n    pthread_create(&t, NULL, other, NULL); pthread_join(t, NULL);\n}\n```",
+  "options": [
+    "1 1",
+    "0 0",
+    "1 0",
+    "0 1"
+  ],
+  "correct": 0,
+  "explanation": "A mutex has an owner: the thread that locked it, here `main`.\n\n1. `other` calls unlock on a mutex it does not own. An error-checking mutex refuses and returns `EPERM`, so the comparison prints 1.\n2. The mutex is therefore still locked by `main`. `trylock` never blocks; on a locked mutex it returns `EBUSY`, so the second print is 1.\n\n\"0 0\" describes a binary semaphore, where any thread may post. \"1 0\" is impossible: a failed unlock changes nothing. \"0 1\" ignores the error check. With a default mutex this unlock would be undefined behaviour, which is why the program asks for the error-checking type.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "treated the mutex like a semaphore that any thread may release"
+    },
+    {
+      "option": 2,
+      "mistake": "thought the failed unlock still left the mutex free"
+    },
+    {
+      "option": 3,
+      "mistake": "thought unlock by a non-owner is silently ignored and returns 0"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "How does a mutex differ from a binary semaphore?",
+    "back": "A mutex has an owner and only that thread may unlock it; any thread may signal a semaphore."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Doosra thread mutex kholne ki koshish kare",
+      "stem": "Ye POSIX program error-checking mutex use karta hai. Headers `<errno.h>`, `<pthread.h>` aur `<stdio.h>` included hain, aur thread ban jata hai. Ye kya print karega?\n\n```c\npthread_mutex_t m;\nvoid *other(void *arg) {\n    printf(\"%d \", pthread_mutex_unlock(&m) == EPERM);\n    printf(\"%d\\n\", pthread_mutex_trylock(&m) == EBUSY);\n    return NULL;\n}\nint main(void) {\n    pthread_mutexattr_t a; pthread_t t;\n    pthread_mutexattr_init(&a);\n    pthread_mutexattr_settype(&a, PTHREAD_MUTEX_ERRORCHECK);\n    pthread_mutex_init(&m, &a); pthread_mutex_lock(&m);\n    pthread_create(&t, NULL, other, NULL); pthread_join(t, NULL);\n}\n```",
+      "options": [
+        "1 1",
+        "0 0",
+        "1 0",
+        "0 1"
+      ],
+      "explanation": "Mutex ka ek owner hota hai: wo thread jisne lock kiya, yahan `main`.\n\n1. `other` aise mutex ko unlock karta hai jo uska nahi. Error-checking mutex mana karta hai aur `EPERM` lautata hai, to comparison 1 print karta hai.\n2. Isliye mutex ab bhi `main` ke paas locked hai. `trylock` kabhi block nahi hota; locked mutex par `EBUSY` lautata hai, to doosra print bhi 1.\n\n\"0 0\" binary semaphore jaisa vyavhaar hai, jahan koi bhi thread post kar sakta hai. \"1 0\" ho nahi sakta: fail hua unlock kuch nahi badalta. \"0 1\" error check ko bhoolta hai. Default mutex par ye unlock undefined behaviour hota, isiliye program error-checking type maangta hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "mutex ko aisa semaphore maana jise koi bhi thread chhod sakta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki fail hone ke baad bhi unlock ne mutex khol diya"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki non-owner ka unlock chupchap ignore hokar 0 lautata hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Mutex aur binary semaphore me farq?",
+        "back": "Mutex ka owner hota hai aur wahi unlock kar sakta hai; semaphore ko koi bhi signal kar sakta hai."
+      }
+    }
+  }
+}

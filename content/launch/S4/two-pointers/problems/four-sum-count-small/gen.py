@@ -13,6 +13,7 @@
 #   rand  - random between the smallest and the largest possible total
 #   exact4 - 4 times the most common weight (with equal: every set of 4 counts)
 #   none  - the total of the 4 smallest weights minus 1 (no set, when that is at least 1)
+#   reuse  - 2 * (w[a] + w[b]) for 2 packets a, b: a solution that uses a packet twice counts a set
 import random
 import sys
 
@@ -53,6 +54,9 @@ elif tmode == "exact4":
     t = 4 * max(set(w), key=w.count)
 elif tmode == "none":
     t = sum(s[:4]) - 1 if n >= 4 else 1
+elif tmode == "reuse":
+    a, b = rng.sample(w, 2)
+    t = 2 * (a + b)
 else:
     raise SystemExit("unknown tmode " + tmode)
 t = max(1, min(4 * V, t))

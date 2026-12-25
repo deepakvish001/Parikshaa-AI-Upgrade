@@ -1,0 +1,737 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "serial-number-ranges-under-station",
+  "version": 1,
+  "title": "Dispatch slips for each feeder branch",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2050,
+  "tags": {
+    "topics": [
+      "trees",
+      "data-structures"
+    ],
+    "patterns": [
+      "lowest-common-ancestor",
+      "euler-tour",
+      "fenwick-tree",
+      "count-adjacent-pairs"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own dispatch slip story and tests; the classic ideas of counting blocks through adjacent pairs, lowest common ancestor and an Euler tour with a Fenwick tree.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "ICPC team practice",
+      "position": 226
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. The second line has `n - 1` integers `par_2 ... par_n` (empty when `n = 1`). The third line has `n` integers: the serial number at stations `1 ... n`. Each of the next `q` lines has three integers: `1 u v` or `2 v 0`.",
+  "output_format": "Print one line: the answers of the events of kind 2 in order, separated by spaces.",
+  "constraints": "- `1 ≤ n ≤ 3·10^4`\n- `1 ≤ q ≤ 3·10^4`\n- `1 ≤ par_v < v`\n- `1 ≤ u, v ≤ n`; in a swap `u` and `v` may be equal\n- there is at least one event of kind 2",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "par",
+      "type": "int",
+      "min": 1,
+      "max": 29999,
+      "note": "smaller than the station"
+    },
+    {
+      "name": "serial",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "all different"
+    },
+    {
+      "name": "kind",
+      "type": "int",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 0,
+      "max": 30000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one event of kind 2, so the output is never empty."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-ignores-the-swaps.cpp"
+      },
+      "expect": "WA",
+      "why": "Builds the points once and never moves them when crates are swapped."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-updates-only-two-pairs.py"
+      },
+      "expect": "WA",
+      "why": "Updates only the pairs that start at the swapped numbers and forgets the pairs that end at them."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-station-of-number-not-updated.cpp"
+      },
+      "expect": "WA",
+      "why": "Swaps the crates but forgets to record which station now holds each of the two numbers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sorts-the-branch-each-time.py"
+      },
+      "expect": "TLE",
+      "why": "Collects and sorts the whole branch for every question, about 900 million steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 4\n1 1 2 2\n3 1 5 2 4\n2 2 0\n1 1 5\n2 2 0\n2 1 0\n",
+          "expected": "2 1 1\n",
+          "explanation": "The branch of 2 is stations 2, 4, 5 with numbers 1, 2, 4: two ranges. After the swap station 5 holds 3, so the numbers are 1, 2, 3: one range. The whole plant is always one range."
+        },
+        {
+          "input": "3 3\n1 1\n2 1 3\n2 2 0\n1 2 3\n2 3 0\n",
+          "expected": "1 1\n",
+          "explanation": "Both questions are about a single station, so each slip has one range."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n\n1\n2 1 0\n",
+          "note": "one station"
+        },
+        {
+          "input": "2 3\n1\n2 1\n2 1 0\n1 1 2\n2 2 0\n",
+          "note": "two stations"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 2\n1 3 2\n2 2 0\n1 2 2\n2 2 0\n",
+          "note": "swap a station with itself"
+        },
+        {
+          "input": "4 4\n1 2 3\n1 2 3 4\n2 3 0\n1 2 3\n2 3 0\n2 2 0\n",
+          "note": "neighbouring numbers are swapped"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3\n1 1 1 1\n1 2 4 3 5\n2 1 0\n2 3 0\n2 5 0\n",
+          "note": "a star where every leaf is alone"
+        },
+        {
+          "input": "5 5\n1 1 2 2\n1 2 3 4 5\n2 2 0\n1 2 3\n2 2 0\n1 4 3\n2 2 0\n",
+          "note": "numbers two apart are swapped"
+        },
+        {
+          "input": "6 5\n1 2 2 1 5\n4 1 2 3 5 6\n2 2 0\n1 3 5\n2 2 0\n2 5 0\n2 1 0\n",
+          "note": "the branch loses and gains a range"
+        },
+        {
+          "input": "4 4\n1 1 1\n1 2 3 4\n1 1 4\n2 4 0\n1 2 3\n2 1 0\n",
+          "note": "the first and the last number move"
+        },
+        {
+          "input": "5 6\n1 2 3 4\n5 1 4 2 3\n1 1 2\n1 3 4\n1 1 5\n1 2 4\n2 3 0\n2 4 0\n",
+          "note": "many swaps before one question"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 2\n1 1 1 1 1\n1 3 5 2 4 6\n2 2 0\n2 3 0\n",
+          "note": "every answer is as large as it can be"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          6,
+          "random"
+        ],
+        [
+          2,
+          4,
+          8,
+          "random"
+        ],
+        [
+          3,
+          5,
+          10,
+          "random"
+        ],
+        [
+          4,
+          6,
+          12,
+          "random"
+        ],
+        [
+          5,
+          7,
+          12,
+          "random"
+        ],
+        [
+          6,
+          8,
+          15,
+          "random"
+        ],
+        [
+          7,
+          9,
+          15,
+          "random"
+        ],
+        [
+          8,
+          10,
+          20,
+          "random"
+        ],
+        [
+          9,
+          5,
+          12,
+          "path"
+        ],
+        [
+          10,
+          7,
+          14,
+          "path"
+        ],
+        [
+          11,
+          5,
+          12,
+          "star"
+        ],
+        [
+          12,
+          8,
+          14,
+          "star"
+        ],
+        [
+          13,
+          7,
+          14,
+          "binary"
+        ],
+        [
+          14,
+          9,
+          18,
+          "binary"
+        ],
+        [
+          15,
+          8,
+          16,
+          "deep"
+        ],
+        [
+          16,
+          10,
+          20,
+          "deep"
+        ],
+        [
+          17,
+          8,
+          16,
+          "comb"
+        ],
+        [
+          18,
+          10,
+          20,
+          "comb"
+        ],
+        [
+          19,
+          4,
+          20,
+          "random"
+        ],
+        [
+          20,
+          6,
+          25,
+          "random"
+        ],
+        [
+          21,
+          12,
+          30,
+          "random"
+        ],
+        [
+          22,
+          15,
+          30,
+          "deep"
+        ],
+        [
+          23,
+          20,
+          40,
+          "random"
+        ],
+        [
+          24,
+          3,
+          15,
+          "star"
+        ],
+        [
+          25,
+          14,
+          30,
+          "random"
+        ],
+        [
+          26,
+          14,
+          30,
+          "comb"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          30000,
+          "random"
+        ],
+        [
+          42,
+          30000,
+          30000,
+          "deep"
+        ],
+        [
+          43,
+          30000,
+          30000,
+          "binary"
+        ],
+        [
+          44,
+          30000,
+          30000,
+          "star"
+        ],
+        [
+          45,
+          30000,
+          30000,
+          "comb"
+        ],
+        [
+          46,
+          20000,
+          30000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          30000,
+          30000,
+          "path"
+        ],
+        [
+          52,
+          30000,
+          30000,
+          "path"
+        ],
+        [
+          53,
+          29999,
+          30000,
+          "path"
+        ],
+        [
+          54,
+          30000,
+          30000,
+          "comb"
+        ],
+        [
+          55,
+          30000,
+          30000,
+          "star"
+        ],
+        [
+          56,
+          30000,
+          30000,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A range ends exactly where the next number is missing. Can you count ranges from pairs of numbers `k`, `k+1`?",
+    "Ranges = size of the branch − number of pairs `(k, k+1)` with both crates inside the branch. A pair is inside exactly when the lowest common station of the two is inside.",
+    "Put a point at that lowest common station for every pair, and sum points over a branch with an Euler tour and a Fenwick tree. A swap moves at most four pairs."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n log n)",
+      "space": "O(n)",
+      "summary": "For each question, collect the serial numbers of the branch, sort them and count the breaks."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n)",
+      "summary": "Keep one point per pair (k, k+1) at the lowest common ancestor of their stations. The answer is the branch size minus the points inside the branch."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "serial-number-ranges-under-sta-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The branch of station 2 starts with two ranges; after the swap of stations 1 and 5 it has one.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "answer",
+          "value",
+          "inside",
+          "u",
+          "v",
+          "size",
+          "a",
+          "b"
+        ],
+        "steps": {
+          "ask": {
+            "caption": "Branch of {u} has {size[u]} crates and {inside} neighbour pairs inside.",
+            "focus": {
+              "layer": "answer",
+              "at": "len(answer) - 1"
+            }
+          },
+          "swap": {
+            "caption": "Stations {u} and {v} exchange numbers {a} and {b}.",
+            "focus": {
+              "layer": "value",
+              "at": "u"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the ranges at each question."
+        },
+        "view": [
+          {
+            "id": "value",
+            "layer": "array",
+            "label": "serial number at each station",
+            "value": "value"
+          },
+          {
+            "id": "answer",
+            "layer": "array",
+            "label": "ranges reported",
+            "value": "answer"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "u"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How many runs of consecutive values does a set have, and how to keep it for every subtree under swaps?",
+    "back": "size − number of pairs (k, k+1) both inside. Put each pair at the LCA; Euler tour + Fenwick; a swap changes at most 4 pairs."
+  },
+  "related": [
+    "packing-belt-model-recall-orders",
+    "transfer-cart-past-cleaning-robot"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har feeder branch ki dispatch slip",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q`. Doosri line me `n - 1` integers `par_2 ... par_n` (`n = 1` ho to khali). Teesri line me `n` integers: stations `1 ... n` ke serial numbers. Agli `q` lines me teen integers: `1 u v` ya `2 v 0`.",
+      "output_format": "Ek line print karo: kind 2 ke jawab kram se, spaces ke saath.",
+      "constraints": "- `1 ≤ n ≤ 3·10^4`\n- `1 ≤ q ≤ 3·10^4`\n- `1 ≤ par_v < v`\n- `1 ≤ u, v ≤ n`; swap me `u` aur `v` barabar ho sakte hain\n- kind 2 ka kam se kam ek event hai",
+      "statement_rules": {
+        "output_when_empty": "Kind 2 ka kam se kam ek event hamesha hota hai, to output kabhi khali nahi hota."
+      },
+      "hints": [
+        "Range wahin khatam hoti hai jahan agla number gayab ho. Kya ranges ko `k`, `k+1` wale jodon se gin sakte ho?",
+        "Ranges = branch ka size − un jodon `(k, k+1)` ki ginti jinke dono crates branch me hain. Jodi andar tabhi hai jab dono ka lowest common station andar ho.",
+        "Har jodi ke liye us lowest common station par ek point rakho, aur Euler tour + Fenwick tree se branch ke points jodo. Ek swap zyada se zyada chaar jodiyan badalta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawal par branch ke serial numbers jama karo, sort karo aur breaks gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har jodi (k, k+1) ka ek point unke stations ke lowest common ancestor par rakho. Jawab branch size minus branch ke andar ke points hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "2 ki branch me stations 2, 4, 5 hain, numbers 1, 2, 4: do ranges. Swap ke baad station 5 par 3 hai, to numbers 1, 2, 3: ek range. Poora plant hamesha ek range hai."
+            },
+            {
+              "explanation": "Dono sawal ek akele station ke hain, to har slip me ek range hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "serial-number-ranges-under-sta-run",
+          "alt": "Pehla sample. Station 2 ki branch me shuru me do ranges hain; stations 1 aur 5 ke swap ke baad ek.",
+          "data": {
+            "steps": {
+              "ask": {
+                "caption": "{u} ki branch me {size[u]} crates hain aur {inside} padosi jodiyan andar hain."
+              },
+              "swap": {
+                "caption": "Stations {u} aur {v} ne numbers {a} aur {b} badle."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har sawal par ranges."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Set me lagataar values ke kitne blocks hain, aur swaps ke saath har subtree ke liye kaise rakhein?",
+        "back": "size − andar wali jodiyan (k, k+1). Har jodi ko LCA par rakho; Euler tour + Fenwick; swap zyada se zyada 4 jodiyan badalta hai."
+      }
+    }
+  }
+}

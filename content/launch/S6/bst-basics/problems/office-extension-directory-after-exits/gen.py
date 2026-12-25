@@ -1,3 +1,5 @@
+# Optional fourth arg: tie = even numbers, leavers top-first (both candidates equally near); all = everyone
+# leaves top-first (answer -1); gone = numbers asked twice and unknown numbers.
 import random
 import sys
 
@@ -41,11 +43,24 @@ def show(val, left, right):
     for i in range(1, len(val)):
         print(val[i], left[i], right[i])
 n, q, kind = A[1], A[2], A[3]
+mode = A[4] if len(A) > 4 else ""
 top = max(20, 2 * n)
-val, left, right = build(sorted(rng.sample(range(1, top), n)), kind)
+keys = sorted(rng.sample(range(1, top), n))
+if mode == "tie":
+    keys = list(range(2, 2 * n + 1, 2))
+val, left, right = build(keys, kind)
 show(val, left, right)
 print(q)
-if kind == "right":
+if mode in ("tie", "all"):
+    order = [1]
+    for u in order:
+        order += [c for c in (left[u], right[u]) if c]
+    print(*[val[u] for u in order[:q]])
+elif mode == "gone":
+    some = rng.sample(val[1:], q // 4)
+    unknown = [rng.randint(top, 2 * top) for _ in range(q - 2 * len(some))]
+    print(*(some + some + unknown))
+elif kind == "right":
     print(*([max(val)] * 1 + [rng.choice(val[1:]) for _ in range(q - 1)]))
 else:
     print(*[rng.choice(val[1:]) if rng.random() < 0.85 else rng.randint(1, top) for _ in range(q)])

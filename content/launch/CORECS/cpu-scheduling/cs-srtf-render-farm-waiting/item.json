@@ -1,0 +1,90 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-srtf-render-farm-waiting",
+  "version": 1,
+  "title": "Preemption on a render machine",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-os",
+  "topic": "cpu-scheduling",
+  "tags": {
+    "topics": [
+      "cpu-scheduling"
+    ],
+    "patterns": [
+      "srtf",
+      "waiting-time",
+      "tie-break"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A render machine with one CPU uses Shortest Remaining Time First. On equal remaining time the running task continues; if no tied task is running, the earlier arrival goes first. Context switches take no time. What is the average waiting time?\n\n| Task | Arrives at (ms) | CPU burst (ms) |\n|---|---|---|\n| A | 0 | 9 |\n| B | 1 | 5 |\n| C | 3 | 2 |\n| D | 4 | 3 |",
+  "options": [
+    "6.5 ms",
+    "4 ms",
+    "1 ms",
+    "8.75 ms"
+  ],
+  "correct": 1,
+  "explanation": "Compare remaining times at each arrival and each finish.\n\n1. A runs 0 to 1. B (5) is shorter than A (8), so B takes over.\n2. At 3, C (2) beats B (3). C runs 3 to 5; D (3), arriving at 4, is longer than C's last 1 ms.\n3. At 5, B and D both need 3. B arrived earlier: 5 to 8, D 8 to 11, A 11 to 19.\n4. Waiting = finish − arrival − burst: A 10, B 2, C 0, D 4. Average = 16 ÷ 4 = **4 ms**.\n\n\"6.5 ms\" lets A run all 9 ms first. \"1 ms\" is the average response time: it misses the time A and B wait after being preempted. \"8.75 ms\" is the average turnaround time.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "never preempted a running task, which is non-preemptive SJF"
+    },
+    {
+      "option": 2,
+      "mistake": "counted only the wait before each task first ran"
+    },
+    {
+      "option": 3,
+      "mistake": "averaged turnaround time instead of waiting time"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\njobs = [(0, 9), (1, 5), (3, 2), (4, 3)]\nleft = [b for _, b in jobs]\nfinish = [0] * len(jobs)\nt, running = 0, None\nwhile any(left):\n    ready = [i for i, (a, _) in enumerate(jobs) if a <= t and left[i]]\n    if ready:\n        running = min(ready, key=lambda i: (left[i], i != running, jobs[i][0]))\n        left[running] -= 1\n        if not left[running]:\n            finish[running] = t + 1\n            running = None\n    t += 1\nwait = sum(f - a - b for f, (a, b) in zip(finish, jobs))\nprint(json.dumps({\"answer\": f\"{wait / len(jobs):g} ms\"}))\n",
+  "revision_card": {
+    "front": "Waiting time under SRTF?",
+    "back": "Finish minus arrival minus burst, so time spent waiting after a preemption is counted too."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Render machine par preemption",
+      "stem": "Ek CPU wali render machine Shortest Remaining Time First use karti hai. Bacha time barabar ho to chal raha task chalta rehta hai; barabar walon me koi chal na raha ho to pehle aaya task chalta hai. Context switch me koi time nahi lagta. Average waiting time kya hai?\n\n| Task | Aane ka time (ms) | CPU burst (ms) |\n|---|---|---|\n| A | 0 | 9 |\n| B | 1 | 5 |\n| C | 3 | 2 |\n| D | 4 | 3 |",
+      "options": [
+        "6.5 ms",
+        "4 ms",
+        "1 ms",
+        "8.75 ms"
+      ],
+      "explanation": "Har arrival aur har finish par bache time ki tulna karo.\n\n1. A 0 se 1 tak. B (5), A (8) se chhota hai, isliye B CPU le leta hai.\n2. 3 par C (2), B (3) se aage hai. C 3 se 5 tak; 4 par aaya D (3), C ke bache 1 ms se lamba hai.\n3. 5 par B aur D dono ko 3 chahiye. B pehle aaya tha: 5 se 8, D 8 se 11, A 11 se 19.\n4. Waiting = finish − arrival − burst: A 10, B 2, C 0, D 4. Average = 16 ÷ 4 = **4 ms**.\n\n\"6.5 ms\" me A pehle poore 9 ms chalta hai. \"1 ms\" average response time hai: preempt hone ke baad A aur B ka intezaar isme chhoot jaata hai. \"8.75 ms\" average turnaround time hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "chalte task ko kabhi preempt nahi kiya, jo non-preemptive SJF hai"
+        },
+        {
+          "option": 2,
+          "mistake": "sirf pehli baar chalne se pehle ka intezaar gina"
+        },
+        {
+          "option": 3,
+          "mistake": "waiting ki jagah turnaround time ka average liya"
+        }
+      ],
+      "revision_card": {
+        "front": "SRTF me waiting time?",
+        "back": "Finish minus arrival minus burst, isse preemption ke baad ka intezaar bhi gina jaata hai."
+      }
+    }
+  }
+}

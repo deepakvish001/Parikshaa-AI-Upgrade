@@ -1,0 +1,26 @@
+import sys
+from io import StringIO
+
+import pandas as pd
+
+
+def look_up(df, a, b, p, q, x):
+    # TODO: return the names by token, the names by line, the amount of token x
+    return df["name"].head(0), df["name"].head(0), 0
+
+
+def main():
+    lines = sys.stdin.read().split("\n")
+    at = 1
+    for _ in range(int(lines[0])):
+        n, a, b, p, q, x = map(int, lines[at].split())
+        text = "\n".join(lines[at + 1:at + 2 + n]) + "\n"
+        at += 2 + n
+        df = pd.read_csv(StringIO(text), index_col="token")
+        by_token, by_line, amount = look_up(df, a, b, p, q, x)
+        print(" ".join(by_token))
+        print(" ".join(by_line))
+        print(amount)
+
+
+main()

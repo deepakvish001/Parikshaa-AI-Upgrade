@@ -1,0 +1,426 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-shop-till-and-safe",
+  "version": 1,
+  "title": "The till with a safe",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1050,
+  "tags": {
+    "topics": [
+      "inheritance",
+      "access-modifiers"
+    ],
+    "patterns": [
+      "protected-members",
+      "method-overriding"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a child class that works on a protected field of its parent.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Inheritance and interfaces",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `opening` and `q`. Each of the next `q` lines is `1 x` (take `x`), `2 x` (pay `x`) or `3 x` (lock, keep `x`).",
+  "output_format": "For every operation one line with `cash safe`; a payment line starts with `yes` or `no`. The last line holds `served`.",
+  "constraints": "- `0 ≤ opening ≤ 1000`\n- `1 ≤ q ≤ 2000`\n- take and pay: `1 ≤ x ≤ 1000`; lock: `0 ≤ x ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "opening",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one operation."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-lock-makes-money.java"
+      },
+      "expect": "WA",
+      "why": "Sets the cash to keep even when there is less than that in the till."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-empties-safe.java"
+      },
+      "expect": "WA",
+      "why": "Brings the whole safe into the cash as soon as the cash is short, even if the payment then fails."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-takes-full-amount.java"
+      },
+      "expect": "WA",
+      "why": "Moves the whole payment out of the safe instead of only the missing part."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "100 3\n1 50\n3 40\n2 30\n",
+          "expected": "150 0\n40 110\nyes 10 110\n2\n",
+          "explanation": "After taking 50 the cash is 150. Locking keeps 40 and moves 110. The payment of 30 comes from the cash alone."
+        },
+        {
+          "input": "20 3\n3 5\n2 12\n2 100\n",
+          "expected": "5 15\nyes 0 8\nno 0 8\n1\n",
+          "explanation": "For 12 the cash of 5 is short by 7, so 7 leaves the safe. Then 100 is more than all the money, so nothing changes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 1\n2 1\n",
+          "note": "empty till cannot pay"
+        },
+        {
+          "input": "0 1\n1 1\n",
+          "note": "one take"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 2\n3 1000000\n2 10\n",
+          "note": "lock keeps more than there is"
+        },
+        {
+          "input": "1000 3\n3 0\n2 1000\n2 1\n",
+          "note": "pay exactly cash and safe together"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "50 3\n3 20\n2 51\n2 50\n",
+          "note": "one more than all the money"
+        },
+        {
+          "input": "100 3\n3 30\n3 30\n3 10\n",
+          "note": "lock twice"
+        },
+        {
+          "input": "5 3\n3 100\n2 6\n2 5\n",
+          "note": "keep above the cash creates nothing"
+        },
+        {
+          "input": "30 3\n3 10\n2 10\n2 20\n",
+          "note": "payment exactly equal to cash"
+        },
+        {
+          "input": "100 4\n3 1\n2 500\n3 0\n2 100\n",
+          "note": "failed payment keeps the safe"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 3\n2 1\n2 1000\n3 0\n",
+          "note": "every payment fails"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "small"
+        ],
+        [
+          2,
+          6,
+          "small"
+        ],
+        [
+          3,
+          8,
+          "mix"
+        ],
+        [
+          4,
+          8,
+          "tight"
+        ],
+        [
+          5,
+          10,
+          "poor"
+        ],
+        [
+          6,
+          10,
+          "rich"
+        ],
+        [
+          7,
+          12,
+          "small"
+        ],
+        [
+          8,
+          7,
+          "mix"
+        ],
+        [
+          9,
+          9,
+          "tight"
+        ],
+        [
+          10,
+          12,
+          "poor"
+        ],
+        [
+          11,
+          8,
+          "rich"
+        ],
+        [
+          12,
+          15,
+          "mix"
+        ],
+        [
+          13,
+          6,
+          "poor"
+        ],
+        [
+          14,
+          14,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "poor"
+        ],
+        [
+          23,
+          1999,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "rich"
+        ],
+        [
+          32,
+          2000,
+          "tight"
+        ],
+        [
+          33,
+          2000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A child can read and write a `protected` field of its parent directly.",
+    "Override `pay`: first decide whether the safe has to help, then let the parent do the paying.",
+    "Move `a - cash` from the safe only when `a > cash` and `a <= cash + safe`; then return `super.pay(a)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Ignore the parent and keep new money and count fields in the child; then two sets of books can disagree."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "The child moves money through the protected field and leaves the paying and counting to the parent."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What can a child class do with a `protected` field of its parent?",
+    "back": "Read and change it directly. A `private` field it could only reach through the parent's methods."
+  },
+  "related": [
+    "java-shop-gift-wrap-bill",
+    "java-shop-parcel-layers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Safe wala galla",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `opening` aur `q` hain. Agli `q` lines `1 x` (`x` lo), `2 x` (`x` do) ya `3 x` (lock, `x` rakho) hain.",
+      "output_format": "Har operation ke liye ek line `cash safe`; payment wali line `yes` ya `no` se shuru hoti hai. Aakhri line mein `served`.",
+      "constraints": "- `0 ≤ opening ≤ 1000`\n- `1 ≤ q ≤ 2000`\n- take and pay: `1 ≤ x ≤ 1000`; lock: `0 ≤ x ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek operation hamesha hota hai."
+      },
+      "hints": [
+        "Child apne parent ke `protected` field ko seedha padh aur badal sakta hai.",
+        "`pay` override karo: pehle tay karo ki safe ko madad karni hai ya nahi, phir paisa parent ko dene do.",
+        "`a - cash` safe se tabhi nikalo jab `a > cash` aur `a <= cash + safe` ho; phir `super.pay(a)` lautao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Parent ko chhodo aur child mein naye paise aur ginti ke fields rakho; phir do hisaab aapas mein alag ho sakte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Child protected field se paisa idhar udhar karta hai, aur dena aur ginna parent par chhodta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "50 lene ke baad cash 150 hai. Lock 40 rakhkar 110 safe mein daalta hai. 30 ka payment sirf cash se hota hai."
+            },
+            {
+              "explanation": "12 ke liye 5 cash mein 7 kam hai, to 7 safe se aata hai. Phir 100 saare paise se zyada hai, isliye kuch nahi badalta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Parent ke `protected` field ke saath child class kya kar sakti hai?",
+        "back": "Seedha padh aur badal sakti hai. `private` field tak wo sirf parent ke methods se pahunchti."
+      }
+    }
+  }
+}

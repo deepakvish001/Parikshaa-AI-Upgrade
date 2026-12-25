@@ -5,6 +5,7 @@
 #        same (every stall at one spot), dup (stalls on 6 spots only),
 #        far (home near one end of the road, stalls packed near both ends: distances near 3 * 10^9).
 # kmode: random (default), small (1..5), large (n-5..n), all (k = n), half (k = n / 2).
+# More mode: twospots (all stalls at h - D and h + D with D large).
 import random
 import sys
 
@@ -44,6 +45,11 @@ elif mode == "far":
 else:
     a = [rng.randint(lo, hi) for _ in range(n)]
 
+if mode == "twospots":
+    # every stall is D to the left or D to the right of home: one big tie in distance, D above 2^30
+    h = rng.randint(-1000, 1000)
+    d = rng.randint(1100000000, 1400000000)
+    a = [h + rng.choice((-d, d)) for _ in range(n)]
 if kmode == "small":
     k = min(n, rng.randint(1, 5))
 elif kmode == "large":

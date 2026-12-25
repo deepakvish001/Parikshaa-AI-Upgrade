@@ -1,0 +1,526 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-sweet-vessels-no-circle-wait",
+  "version": 1,
+  "title": "The halwai's shared vessels",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "deadlock"
+    ],
+    "patterns": [
+      "lock-ordering",
+      "dining-philosophers",
+      "try-finally"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; dining philosophers, changed so that each cook needs two or three vessels listed in any order.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Java",
+      "position": 109
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `m`, `k` and `r`. Each of the next `k` lines describes one cook: the number `c` of vessels, then the `c` vessel numbers as written on the slip, then the minutes of the dish, then `1` if this dish burns every time (else `0`).",
+  "output_format": "- `together yes` if the two chosen cooks cooked at the same time, `together no` if not, `together none` if every two slips share a vessel.\n- For each cook a line `cook i done d burnt b` (cooks numbered from 1).\n- `use` followed by the total minutes of each vessel `0` to `m-1`.\n- `faults f`: dishes run with the wrong vessels in hand.\n- `left h`: vessels still held at the end.",
+  "constraints": "- `3 ≤ m ≤ 8`\n- `1 ≤ k ≤ 6`\n- `1 ≤ r ≤ 3`\n- `2 ≤ c ≤ 3`, the vessels of one slip are different\n- `1 ≤ minutes ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 3,
+      "max": 8
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one cook, so the output is never empty."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-slip-order.java"
+      },
+      "expect": "FAIL",
+      "why": "Takes the vessels in the order written on the slip, so slips that form a circle deadlock."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-sorts-first-two.java"
+      },
+      "expect": "FAIL",
+      "why": "Orders only the first two vessels, the habit from the two-fork puzzle, so a third vessel can still close a circle."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-kitchen-lock.java"
+      },
+      "expect": "WA",
+      "why": "One lock for the whole kitchen never deadlocks but lets only one cook work at a time."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-finally.java"
+      },
+      "expect": "FAIL",
+      "why": "A burnt dish throws past the lines that give the vessels back, so they stay held."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 2 1\n2 0 1 10 0\n2 2 3 5 1\n",
+          "expected": "together yes\ncook 1 done 1 burnt 0\ncook 2 done 0 burnt 1\nuse 10 10 5 5\nfaults 0\nleft 0\n",
+          "explanation": "The two slips share nothing, so both cook together. Cook 2's dish burns, but its vessels are given back."
+        },
+        {
+          "input": "3 2 2\n2 0 1 3 0\n3 0 1 2 4 0\n",
+          "expected": "together none\ncook 1 done 2 burnt 0\ncook 2 done 2 burnt 0\nuse 14 14 8\nfaults 0\nleft 0\n",
+          "explanation": "Both need vessel 0, so there is no pair to try together. Over 2 rounds vessel 0 is used for 2 times 3 plus 2 times 4 minutes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1 1\n2 0 1 1 0\n",
+          "note": "one cook, two vessels"
+        },
+        {
+          "input": "3 1 1\n2 2 0 1 1\n",
+          "note": "one cook whose dish burns"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 6 3\n2 0 1 100 0\n2 1 2 100 0\n2 2 3 100 0\n2 3 4 100 0\n2 4 5 100 0\n2 5 0 100 0\n",
+          "note": "six cooks in a ring of six, three rounds"
+        },
+        {
+          "input": "8 3 3\n3 7 6 5 100 1\n3 6 5 4 100 1\n3 5 4 7 100 1\n",
+          "note": "all slips take three of the last vessels backwards"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 2\n2 0 1 4 0\n2 1 2 5 0\n2 2 0 6 0\n",
+          "note": "three cooks in a circle"
+        },
+        {
+          "input": "5 2 1\n3 3 4 1 7 0\n3 1 2 3 8 0\n",
+          "note": "a third vessel closes the circle"
+        },
+        {
+          "input": "3 2 3\n2 0 1 2 0\n2 1 0 2 0\n",
+          "note": "two cooks with the same vessels in opposite order"
+        },
+        {
+          "input": "4 4 2\n2 0 1 3 1\n2 1 2 3 1\n2 2 3 3 1\n2 3 0 3 1\n",
+          "note": "every dish burns"
+        },
+        {
+          "input": "6 4 1\n2 0 1 1 0\n2 1 2 1 0\n2 2 0 1 0\n2 3 4 1 0\n",
+          "note": "a ring first, a cook outside it last"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 1 1\n2 6 7 1 1\n",
+          "note": "the smallest numbers of every line"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "random",
+          1
+        ],
+        [
+          2,
+          "random",
+          2
+        ],
+        [
+          3,
+          "random",
+          2
+        ],
+        [
+          4,
+          "random",
+          3
+        ],
+        [
+          5,
+          "sorted",
+          2
+        ],
+        [
+          6,
+          "sorted",
+          1
+        ],
+        [
+          7,
+          "clash",
+          2
+        ],
+        [
+          8,
+          "clash",
+          1
+        ],
+        [
+          9,
+          "apart",
+          2
+        ],
+        [
+          10,
+          "apart",
+          1
+        ],
+        [
+          11,
+          "one",
+          3
+        ],
+        [
+          12,
+          "one",
+          1
+        ],
+        [
+          13,
+          "ring",
+          1
+        ],
+        [
+          14,
+          "ring",
+          2
+        ],
+        [
+          15,
+          "three",
+          1
+        ],
+        [
+          16,
+          "three",
+          2
+        ],
+        [
+          17,
+          "ringburn",
+          1
+        ],
+        [
+          18,
+          "random",
+          1
+        ],
+        [
+          19,
+          "random",
+          3
+        ],
+        [
+          20,
+          "clash",
+          3
+        ],
+        [
+          21,
+          "sorted",
+          3
+        ],
+        [
+          22,
+          "apart",
+          3
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "random",
+          3
+        ],
+        [
+          32,
+          "random",
+          3
+        ],
+        [
+          33,
+          "clash",
+          3
+        ],
+        [
+          34,
+          "sorted",
+          3
+        ],
+        [
+          35,
+          "ring",
+          3
+        ],
+        [
+          36,
+          "ringburn",
+          3
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "ring",
+          2
+        ],
+        [
+          42,
+          "ring",
+          3
+        ],
+        [
+          43,
+          "three",
+          2
+        ],
+        [
+          44,
+          "three",
+          3
+        ],
+        [
+          45,
+          "ringburn",
+          2
+        ],
+        [
+          46,
+          "ringburn",
+          3
+        ],
+        [
+          47,
+          "apart",
+          3
+        ],
+        [
+          48,
+          "three",
+          1
+        ],
+        [
+          49,
+          "ring",
+          1
+        ],
+        [
+          50,
+          "ringburn",
+          1
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Picture three cooks, each holding one vessel and waiting for the next cook's. What made that circle possible?",
+    "If every cook takes vessels in one common order, nobody can wait for a smaller one while holding a bigger one.",
+    "Take the vessels of a copy of `need` sorted by number, and give back in a `finally`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r * k * c)",
+      "space": "O(m)",
+      "summary": "One lock for the whole kitchen around taking, cooking and giving back never gets stuck, but then only one cook can cook at a time, which the rules forbid."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r * k * c log c)",
+      "space": "O(c)",
+      "summary": "Every cook takes the vessels in increasing number. A cook who waits then holds only smaller numbers than the awaited one, so the waits can never close into a circle."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Several threads each need more than one lock. How do you make deadlock impossible?",
+    "back": "Give the locks one fixed order (say by number) and let everyone take them in that order; give them back in `finally`."
+  },
+  "related": [
+    "cc-ward-chart-writers-first",
+    "cc-edit-room-crew-closing"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Halwai ke saanjhe bartan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `m`, `k` aur `r` hain. Agli `k` lines mein har cook: bartanon ki ginti `c`, phir parchi ke order mein `c` bartan number, phir dish ke minutes, phir `1` agar ye dish har baar jalti hai (warna `0`).",
+      "output_format": "- `together yes` agar chune hue do cooks ne ek saath pakaya, `together no` agar nahi, `together none` agar har do parchiyon mein common bartan hai.\n- Har cook ke liye line `cook i done d burnt b` (cooks 1 se).\n- `use` ke baad har bartan `0` se `m-1` ke kul minutes.\n- `faults f`: galat bartan haath mein lekar chali dishes.\n- `left h`: ant mein jo bartan abhi bhi pakde hue hain.",
+      "constraints": "- `3 ≤ m ≤ 8`\n- `1 ≤ k ≤ 6`\n- `1 ≤ r ≤ 3`\n- `2 ≤ c ≤ 3`, the vessels of one slip are different\n- `1 ≤ minutes ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek cook hamesha hota hai, isliye output kabhi khaali nahi."
+      },
+      "hints": [
+        "Teen cooks socho, har ek ek bartan pakde aur agle wale ka wait kare. Ye gol chakkar bana kaise?",
+        "Agar har cook ek hi common order mein bartan le, to bada pakad kar chhote ka wait koi nahi kar sakta.",
+        "`need` ki copy ko number se sort karke bartan lo, aur `finally` mein wapas karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poori rasoi ka ek lock kabhi nahi atakta, par tab ek waqt par ek hi cook pakata hai, jo rules ke khilaaf hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har cook badhte number mein bartan leta hai. Wait karne wale ke paas sirf chhote number hote hain, isliye wait ka gol chakkar ban hi nahi sakta."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono parchiyon mein kuch common nahi, to dono saath pakate hain. Cook 2 ki dish jalti hai par bartan wapas ho jaate hain."
+            },
+            {
+              "explanation": "Dono ko bartan 0 chahiye, isliye saath wala koi pair nahi. 2 rounds mein bartan 0 kul 2 guna 3 jod 2 guna 4 minutes chalta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kai threads ko ek se zyada lock chahiye. Deadlock ko namumkin kaise karoge?",
+        "back": "Locks ko ek pakka order do (jaise number se) aur sab usi order mein lein; `finally` mein wapas karo."
+      }
+    }
+  }
+}

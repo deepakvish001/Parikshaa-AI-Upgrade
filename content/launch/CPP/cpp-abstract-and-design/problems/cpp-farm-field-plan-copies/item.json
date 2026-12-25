@@ -1,0 +1,554 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-farm-field-plan-copies",
+  "version": 1,
+  "title": "Field plans inside field plans",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "polymorphism",
+      "smart-pointers"
+    ],
+    "patterns": [
+      "composite",
+      "virtual-clone",
+      "abstract-class"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own farm story and tests; the classic composite design with a virtual clone.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Inheritance and polymorphism",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Plans get numbers 1, 2, 3, ... in the order they are made. Each next line is one of: `rect w h`, `tri a b`, `group` (a new plan), `copy i` (a new plan, a clone of plan `i`), `add g i` (`g` is always a group), `widen i d`, `show i`.",
+  "output_format": "For `show i` print twice the area and the pieces. For an `add` of a plan with 0 pieces print `empty`; for one that would take the group past 200 pieces print `full` (the program does both). Other lines print nothing.",
+  "constraints": "- `1 ≤ q ≤ 600`\n- `1 ≤ w, h, a, b ≤ 1000`\n- `1 ≤ d ≤ 1000`\n- `i` and `g` name plans that exist already",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 600
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no `show` and no refused `add` nothing is printed."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-shallow-copy.cpp"
+      },
+      "expect": "WA",
+      "why": "The copy of a group shares the members, so widening one changes the other."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-empty-clone.cpp"
+      },
+      "expect": "WA",
+      "why": "The clone of a group forgets its members."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-direct-members-only.cpp"
+      },
+      "expect": "WA",
+      "why": "A group inside a group counts as one piece."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-area-remembered.cpp"
+      },
+      "expect": "WA",
+      "why": "The group adds up areas when a member joins and never updates them after widening."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nrect 2 3\ngroup\nadd 2 1\nwiden 1 1\nshow 1\nshow 2\n",
+          "expected": "24 1\n12 1\n",
+          "explanation": "The group holds its own copy of the 2 by 3 rectangle. Widening plan 1 makes it 3 by 4, and the copy in the group does not change."
+        },
+        {
+          "input": "7\ntri 3 4\ngroup\nadd 2 1\nadd 2 2\ncopy 2\nwiden 3 1\nshow 3\n",
+          "expected": "40 2\n",
+          "explanation": "The group adds itself, so it holds two triangles. Its clone is widened: each triangle becomes 4 by 5, so twice the area is 20 + 20."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\ngroup\nshow 1\n",
+          "note": "empty group"
+        },
+        {
+          "input": "2\ntri 1 1\nshow 1\n",
+          "note": "one triangle"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nrect 1000 1000\nwiden 1 1000\nshow 1\n",
+          "note": "largest rectangle widened"
+        },
+        {
+          "input": "12\nrect 1 1\ngroup\nadd 2 1\nadd 2 2\nadd 2 2\nadd 2 2\nadd 2 2\nadd 2 2\nadd 2 2\nadd 2 2\nadd 2 2\nshow 2\n",
+          "note": "doubling until full"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nrect 1 1\ngroup\nadd 2 1\ncopy 2\nwiden 3 5\nshow 2\n",
+          "note": "a clone is widened, the original stays"
+        },
+        {
+          "input": "8\nrect 1 2\ngroup\nadd 2 1\nadd 2 1\ngroup\nadd 3 2\nshow 3\nshow 2\n",
+          "note": "a group inside a group"
+        },
+        {
+          "input": "9\ntri 2 2\ngroup\nadd 2 1\ngroup\nadd 3 2\nwiden 3 3\nshow 3\nshow 2\nshow 1\n",
+          "note": "widen reaches deep"
+        },
+        {
+          "input": "5\ngroup\ngroup\nadd 1 2\nadd 1 1\nshow 1\n",
+          "note": "adding an empty group"
+        },
+        {
+          "input": "8\ngroup\ngroup\nrect 1 1\nadd 1 2\nadd 2 3\nshow 1\nshow 2\nshow 3\n",
+          "note": "inner group changed after it was added"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\ngroup\nrect 1 1\nadd 1 2\n",
+          "note": "nothing to print"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          10,
+          "nest"
+        ],
+        [
+          4,
+          10,
+          "self"
+        ],
+        [
+          5,
+          12,
+          "mix"
+        ],
+        [
+          6,
+          12,
+          "nest"
+        ],
+        [
+          7,
+          15,
+          "self"
+        ],
+        [
+          8,
+          15,
+          "mix"
+        ],
+        [
+          9,
+          18,
+          "nest"
+        ],
+        [
+          10,
+          20,
+          "mix"
+        ],
+        [
+          11,
+          20,
+          "self"
+        ],
+        [
+          12,
+          22,
+          "mix"
+        ],
+        [
+          13,
+          25,
+          "nest"
+        ],
+        [
+          14,
+          25,
+          "self"
+        ],
+        [
+          15,
+          30,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          "nest"
+        ],
+        [
+          17,
+          35,
+          "mix"
+        ],
+        [
+          18,
+          35,
+          "self"
+        ],
+        [
+          19,
+          40,
+          "mix"
+        ],
+        [
+          20,
+          40,
+          "nest"
+        ],
+        [
+          21,
+          12,
+          "big"
+        ],
+        [
+          22,
+          20,
+          "big"
+        ],
+        [
+          23,
+          14,
+          "mix"
+        ],
+        [
+          24,
+          16,
+          "self"
+        ],
+        [
+          25,
+          28,
+          "mix"
+        ],
+        [
+          26,
+          32,
+          "nest"
+        ],
+        [
+          27,
+          9,
+          "mix"
+        ],
+        [
+          28,
+          50,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          600,
+          "mix"
+        ],
+        [
+          32,
+          600,
+          "nest"
+        ],
+        [
+          33,
+          600,
+          "self"
+        ],
+        [
+          34,
+          500,
+          "mix"
+        ],
+        [
+          35,
+          600,
+          "mix"
+        ],
+        [
+          36,
+          400,
+          "nest"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          600,
+          "big"
+        ],
+        [
+          42,
+          600,
+          "big"
+        ],
+        [
+          43,
+          300,
+          "big"
+        ],
+        [
+          44,
+          600,
+          "self"
+        ],
+        [
+          45,
+          600,
+          "nest"
+        ],
+        [
+          46,
+          100,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A group is a `Shape` that holds shapes. Each question to a group is the same question asked to each member.",
+    "Keep `vector<unique_ptr<Shape>>` in `Group` and copy a member with its virtual `clone`.",
+    "`clone` of a group makes a new group and adds a clone of every member. In `add`, finish the clone before you push it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * p)",
+      "space": "O(q * p)",
+      "summary": "Keep every plan as a flat list of pieces and copy the list on each add; the tree is lost but the numbers stay right."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * p)",
+      "space": "O(q * p)",
+      "summary": "A composite of shapes: groups forward each question to members and clone them deeply."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you copy an object when you only have a pointer to its base class?",
+    "back": "Give the base a virtual `clone`; each child returns a copy of its own type, and a container child clones its members too."
+  },
+  "related": [
+    "cpp-shop-bill-offer-chain",
+    "cpp-hospital-night-duty-pay"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Field plan ke andar field plan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Plans ko banne ke order mein 1, 2, 3, ... number milte hain. Har agli line inme se ek hai: `rect w h`, `tri a b`, `group` (naya plan), `copy i` (naya plan, plan `i` ka clone), `add g i` (`g` hamesha group hai), `widen i d`, `show i`.",
+      "output_format": "`show i` ke liye area ka do guna aur pieces print karo. 0 pieces wale plan ke `add` par `empty` print hota hai; jo plan group ko 200 pieces se aage le jaata, uske liye `full` (dono program karta hai). Baaki lines kuch print nahi karti.",
+      "constraints": "- `1 ≤ q ≤ 600`\n- `1 ≤ w, h, a, b ≤ 1000`\n- `1 ≤ d ≤ 1000`\n- `i` and `g` name plans that exist already",
+      "statement_rules": {
+        "output_when_empty": "Koi `show` na ho aur koi `add` mana na ho to kuch print nahi hota."
+      },
+      "hints": [
+        "Group bhi `Shape` hai jo shapes rakhta hai. Group se har sawaal matlab har member se wahi sawaal.",
+        "`Group` mein `vector<unique_ptr<Shape>>` rakho aur member ko uske virtual `clone` se copy karo.",
+        "Group ka `clone` naya group banata hai aur har member ka clone jodta hai. `add` mein pehle clone poora karo, phir push karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har plan ko pieces ki seedhi list rakho aur har add par list copy karo; tree chala jaata hai par numbers sahi rehte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Shapes ka composite: group har sawaal members ko bhejta hai aur unka deep clone banata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Group ke paas 2 by 3 rectangle ki apni copy hai. Plan 1 ko widen karne se wo 3 by 4 hota hai, aur group wali copy nahi badalti."
+            },
+            {
+              "explanation": "Group khud ko add karta hai, to usme do triangles hain. Uska clone widen hota hai: har triangle 4 by 5 ho jaata hai, to area ka do guna 20 + 20 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Base class ka pointer hi ho to object ki copy kaise banaoge?",
+        "back": "Base mein virtual `clone` rakho; har child apne type ki copy deta hai, aur container child apne members ka bhi clone banata hai."
+      }
+    }
+  }
+}

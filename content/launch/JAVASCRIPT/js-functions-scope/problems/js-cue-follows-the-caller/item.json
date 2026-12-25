@@ -1,0 +1,476 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-cue-follows-the-caller",
+  "version": 1,
+  "title": "The cue that remembers who asked",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "functions",
+      "arrow-functions"
+    ],
+    "patterns": [
+      "lexical-this",
+      "rest-parameters"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic difference between the this of a normal function and of an arrow.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Functions in depth",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds the two names, of A and of B. The second holds `q`. Each of the next `q` lines is one of:\n\n- `make who k w1 .. wk`: call `cue` on `who` with `k` words and keep the new function. The functions are numbered 1, 2, 3 and so on.\n- `run h who k w1 .. wk`: call function number `h` on `who` with `k` words.\n- `rename who name`: give actor `who` a new name.\n\n`who` is `A`, `B` or `N`. `N` means a plain call without any actor; `rename` never uses it.",
+  "output_format": "One line for every `run`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ k ≤ 5`\n- names and words have 1 to 8 small letters\n- `h` is the number of a function already made\n- there is at least one `run`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 5
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one `run`. With no words, the line ends right after the colon."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-caller-of-the-result.js"
+      },
+      "expect": "WA",
+      "why": "The returned normal function has its own this, so it names whoever runs it."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-name-read-too-early.js"
+      },
+      "expect": "WA",
+      "why": "The name is copied when the cue is made, so a later rename is missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-grows-the-first-list.js"
+      },
+      "expect": "WA",
+      "why": "The new words are pushed into the saved list, so the next run prints them again."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "ravi meena\n3\nmake A 1 action\nrun 1 B 2 roll camera\nrun 1 N 0\n",
+          "expected": "ravi 1+2: action roll camera\nravi 1+0: action\n",
+          "explanation": "The function was made on A, so it names ravi even when B or nobody runs it. The words of the first run do not stay."
+        },
+        {
+          "input": "om tara\n4\nmake N 0\nmake B 0\nrename B zoya\nrun 2 A 0\n",
+          "expected": "zoya 0+0:\n",
+          "explanation": "Function 2 belongs to B, and B is called zoya at the time of the run. Function 1 is never run."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a b\n2\nmake A 0\nrun 1 A 0\n",
+          "note": "one cue, no words"
+        },
+        {
+          "input": "a b\n2\nmake N 0\nrun 1 A 0\n",
+          "note": "a cue made without an actor"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcdefgh hgfedcba\n2\nmake B 5 a b c d e\nrun 1 B 5 f g h i j\n",
+          "note": "five words both times"
+        },
+        {
+          "input": "abcdefgh abcdefgh\n2\nmake A 1 abcdefgh\nrun 1 N 1 abcdefgh\n",
+          "note": "longest words"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "p q\n4\nmake A 1 go\nrun 1 A 1 now\nrun 1 A 1 now\nrun 1 A 0\n",
+          "note": "same function run again and again"
+        },
+        {
+          "input": "p q\n4\nmake A 0\nrun 1 B 0\nrename A z\nrun 1 B 0\n",
+          "note": "rename between two runs"
+        },
+        {
+          "input": "p q\n3\nmake N 2 x y\nrun 1 A 1 z\nrun 1 B 0\n",
+          "note": "plain cue run by an actor"
+        },
+        {
+          "input": "p q\n4\nmake A 1 a\nmake B 1 b\nrun 2 A 0\nrun 1 B 0\n",
+          "note": "two functions from two actors"
+        },
+        {
+          "input": "p p\n4\nmake A 0\nmake B 0\nrename B r\nrun 1 B 0\n",
+          "note": "both actors with the same name, one renamed"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "n n\n3\nmake N 0\nrun 1 N 0\nrun 1 N 0\n",
+          "note": "every line is the shortest possible"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          6,
+          "rename"
+        ],
+        [
+          4,
+          6,
+          "plain"
+        ],
+        [
+          5,
+          7,
+          "empty"
+        ],
+        [
+          6,
+          7,
+          "reuse"
+        ],
+        [
+          7,
+          8,
+          "long"
+        ],
+        [
+          8,
+          8,
+          "mix"
+        ],
+        [
+          9,
+          9,
+          "rename"
+        ],
+        [
+          10,
+          9,
+          "plain"
+        ],
+        [
+          11,
+          10,
+          "reuse"
+        ],
+        [
+          12,
+          10,
+          "mix"
+        ],
+        [
+          13,
+          6,
+          "empty"
+        ],
+        [
+          14,
+          12,
+          "mix"
+        ],
+        [
+          15,
+          12,
+          "rename"
+        ],
+        [
+          16,
+          8,
+          "reuse"
+        ],
+        [
+          17,
+          5,
+          "long"
+        ],
+        [
+          18,
+          11,
+          "plain"
+        ],
+        [
+          19,
+          9,
+          "mix"
+        ],
+        [
+          20,
+          14,
+          "rename"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "rename"
+        ],
+        [
+          23,
+          2000,
+          "plain"
+        ],
+        [
+          24,
+          1999,
+          "empty"
+        ],
+        [
+          25,
+          1500,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "reuse"
+        ],
+        [
+          32,
+          2000,
+          "rename"
+        ],
+        [
+          33,
+          2000,
+          "long"
+        ],
+        [
+          34,
+          2000,
+          "plain"
+        ],
+        [
+          35,
+          2000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which kind of function takes `this` from its caller, and which keeps the one around it?",
+    "Return an arrow from the method, and read the name inside the arrow.",
+    "Keep the first words with a rest parameter and join them with the new ones into a fresh list."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * w)",
+      "space": "O(q * w)",
+      "summary": "Save this and the first words in two variables and use them inside an ordinary inner function."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * w)",
+      "space": "O(q * w)",
+      "summary": "The method is a normal function and returns an arrow, which keeps the method's this."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What is `this` inside an arrow function returned by a method?",
+    "back": "The `this` of that method call. Calling the arrow on another object does not change it."
+  },
+  "related": [
+    "js-slate-take-number-only-when-missing",
+    "js-replay-the-last-call"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cue jo yaad rakhta hai ki kisne maanga",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein do naam hain, A aur B ke. Doosri mein `q` hai. Agli `q` lines mein se har ek inmein se koi hai:\n\n- `make who k w1 .. wk`: `who` par `cue` ko `k` words ke saath call karo aur naya function rakh lo. Functions ke number 1, 2, 3 aise chalte hain.\n- `run h who k w1 .. wk`: number `h` wale function ko `who` par `k` words ke saath call karo.\n- `rename who name`: actor `who` ko naya naam do.\n\n`who` `A`, `B` ya `N` hai. `N` matlab bina kisi actor ke seedhi call; `rename` mein ye nahi aata.",
+      "output_format": "Har `run` ke liye ek line.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ k ≤ 5`\n- naam aur words mein 1 se 8 small letters hain\n- `h` pehle se bane function ka number hai\n- kam se kam ek `run` hota hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek `run` hamesha hota hai. Words na hon to line colon par khatam hoti hai."
+      },
+      "hints": [
+        "Kaunsa function `this` caller se leta hai, aur kaunsa bahar wala hi rakhta hai?",
+        "Method se arrow return karo, aur naam arrow ke andar padho.",
+        "Pehle words rest parameter mein rakho aur naye words ke saath nayi list mein jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "this aur pehle words do variables mein save karo aur unhe ek normal inner function mein use karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Method normal function hai aur arrow return karta hai, jo method ka this rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Function A par bana tha, isliye B ya koi bhi na chalaye tab bhi ravi ka naam aata hai. Pehle run ke words ruk kar nahi rehte."
+            },
+            {
+              "explanation": "Function 2 B ka hai, aur run ke waqt B ka naam zoya hai. Function 1 kabhi chalta hi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Method se return hue arrow function ke andar `this` kya hota hai?",
+        "back": "Us method call wala `this`. Arrow ko kisi aur object par call karne se wo nahi badalta."
+      }
+    }
+  }
+}

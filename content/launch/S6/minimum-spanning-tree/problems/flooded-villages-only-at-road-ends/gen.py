@@ -28,7 +28,43 @@ def edges(n, m, connected=False, directed=False):
     return out
 
 
+# Args: seed n m conn share top [mode]. share: percent of flooded villages. mode "wetcheap": roads
+# between two flooded villages are almost free; "huge": costs near the top, the total passes 32 bits;
+# "hub": one flooded village has almost free roads to everyone; "lonely": one flooded village has
+# roads only to flooded villages, so the answer is -1
 n, m, conn, share = A[1], A[2], A[3], A[4]
+if len(A) > 6:
+    mode, top = A[6], A[5]
+    flags = [1 if rng.randint(1, 100) <= share else 0 for _ in range(n)]
+    flags[0], flags[1], flags[2] = 1, 1, 0
+    wet = [i + 1 for i in range(n) if flags[i]]
+    dry = [i + 1 for i in range(n) if not flags[i]]
+    rng.shuffle(dry)
+    out = []
+    for i in range(1, len(dry)):
+        out.append((dry[i], dry[rng.randrange(i)], rng.randint(top // 2, top)))
+    for v in wet:
+        if mode == "lonely" and v == 1:
+            out.append((v, wet[1], rng.randint(1, top)))
+        else:
+            out.append((v, rng.choice(dry), rng.randint(top // 2, top)))
+    while len(out) < m:
+        if mode == "wetcheap":
+            u, v = rng.sample(wet, 2)
+            out.append((u, v, rng.randint(1, 5)))
+        elif mode == "hub":
+            out.append((1, rng.randint(2, n), rng.randint(1, 5)))
+        else:
+            u, v = rng.sample(dry, 2)
+            out.append((u, v, rng.randint(top // 2, top)))
+    if mode == "huge":
+        out = [(u, v, top - rng.randrange(10)) for u, v, c in out]
+    rng.shuffle(out)
+    print(n, len(out))
+    print(*flags)
+    for r in out:
+        print(*r)
+    sys.exit()
 es = edges(n, m, conn == 1)
 flags = [1 if rng.randint(1, 100) <= share else 0 for _ in range(n)]
 if conn == 1 and share < 100:

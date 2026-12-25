@@ -1,0 +1,665 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "booth-row-inspection-orders",
+  "version": 1,
+  "title": "Inspection orders along the booth road",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "combinatorics"
+    ],
+    "patterns": [
+      "interval-dp",
+      "rolling-array"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own election duty story with our own tests; counting orders in which an interval grows is a classic idea, here with a time window on every booth.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. Each of the next `n` lines has two integers `a_i` and `b_i`, for booths `1, 2, ..., n`.",
+  "output_format": "Print one integer: the number of valid orders modulo `1000000007`.",
+  "constraints": "- `1 ≤ n ≤ 2500`\n- `1 ≤ a_i ≤ b_i ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2500
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 2500
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 2500,
+      "note": "at least a"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no order is valid, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-deadline-only.py"
+      },
+      "expect": "WA",
+      "why": "Checks only the last hour of each booth and forgets that a booth may not be ready yet."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-start.py"
+      },
+      "expect": "WA",
+      "why": "Lets the observer start at any booth without checking that it is ready in hour 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-remainder.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the counts in 32-bit integers without taking the remainder on the way."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-order-by-search.py"
+      },
+      "expect": "TLE",
+      "why": "Grows the stretch by recursion and tries both sides again each time, about 2 to the power n calls."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n1 3\n1 1\n2 3\n",
+          "expected": "2\n",
+          "explanation": "Booth 2 must come first. Then booths 1 and 3 can follow in either order: `2 1 3` and `2 3 1`."
+        },
+        {
+          "input": "2\n1 1\n1 1\n",
+          "expected": "0\n",
+          "explanation": "Both booths are ready only in hour 1, but only one can be inspected then."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n",
+          "note": "one booth"
+        },
+        {
+          "input": "2\n1 2\n1 2\n",
+          "note": "two booths, both orders work"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 2\n1 1\n",
+          "note": "two booths with one forced order"
+        },
+        {
+          "input": "3\n1 3\n3 3\n1 3\n",
+          "note": "three booths, the middle one must be last and cannot be"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1 1\n2 2\n3 3\n4 4\n5 5\n",
+          "note": "one forced order from left to right"
+        },
+        {
+          "input": "5\n5 5\n4 4\n3 3\n2 2\n1 1\n",
+          "note": "one forced order from right to left"
+        },
+        {
+          "input": "4\n1 4\n3 4\n1 4\n4 4\n",
+          "note": "only the lower limits matter"
+        },
+        {
+          "input": "6\n1 6\n1 6\n1 6\n1 6\n1 6\n1 6\n",
+          "note": "every booth open all the time"
+        },
+        {
+          "input": "4\n1 4\n2 2\n2 2\n1 4\n",
+          "note": "two booths want the same hour"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n1 8\n1 8\n1 8\n1 8\n1 8\n1 8\n1 8\n1 8\n",
+          "note": "every order is valid, the largest the small search can see"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "near"
+        ],
+        [
+          2,
+          4,
+          "near"
+        ],
+        [
+          3,
+          5,
+          "near"
+        ],
+        [
+          4,
+          6,
+          "near"
+        ],
+        [
+          5,
+          7,
+          "near"
+        ],
+        [
+          6,
+          8,
+          "near"
+        ],
+        [
+          7,
+          8,
+          "near"
+        ],
+        [
+          8,
+          4,
+          "exact"
+        ],
+        [
+          9,
+          6,
+          "exact"
+        ],
+        [
+          10,
+          8,
+          "exact"
+        ],
+        [
+          11,
+          5,
+          "broken"
+        ],
+        [
+          12,
+          6,
+          "broken"
+        ],
+        [
+          13,
+          7,
+          "broken"
+        ],
+        [
+          14,
+          8,
+          "broken"
+        ],
+        [
+          15,
+          5,
+          "wide"
+        ],
+        [
+          16,
+          7,
+          "wide"
+        ],
+        [
+          17,
+          8,
+          "wide"
+        ],
+        [
+          18,
+          4,
+          "open"
+        ],
+        [
+          19,
+          7,
+          "open"
+        ],
+        [
+          20,
+          6,
+          "early"
+        ],
+        [
+          21,
+          8,
+          "early"
+        ],
+        [
+          22,
+          5,
+          "late"
+        ],
+        [
+          23,
+          7,
+          "late"
+        ],
+        [
+          24,
+          8,
+          "late"
+        ],
+        [
+          25,
+          4,
+          "chaos"
+        ],
+        [
+          26,
+          5,
+          "chaos"
+        ],
+        [
+          27,
+          7,
+          "middle"
+        ],
+        [
+          28,
+          8,
+          "middle"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          2500,
+          "near"
+        ],
+        [
+          42,
+          2500,
+          "wide"
+        ],
+        [
+          43,
+          2499,
+          "late"
+        ],
+        [
+          44,
+          2000,
+          "early"
+        ],
+        [
+          45,
+          2500,
+          "middle"
+        ],
+        [
+          46,
+          2500,
+          "exact"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          2500,
+          "open"
+        ],
+        [
+          52,
+          2499,
+          "open"
+        ],
+        [
+          53,
+          2500,
+          "early"
+        ],
+        [
+          54,
+          2500,
+          "late"
+        ],
+        [
+          55,
+          2500,
+          "wide"
+        ],
+        [
+          56,
+          100,
+          "open"
+        ],
+        [
+          57,
+          2500,
+          "near"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "After `t` hours, what do the inspected booths look like? Which hour is it when the stretch is from booth `l` to booth `r`?",
+    "The stretch from `l` to `r` was reached by adding booth `l` last, or booth `r` last.",
+    "Keep one value for each stretch, by growing length. The hour of the last booth equals the length, so the window is a single check."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n! · n)",
+      "space": "O(n)",
+      "summary": "Try every order of the booths and check adjacency and the time windows."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Count the ways to build every stretch from the shorter stretch with its left or right booth added last, one length at a time."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "booth-row-inspection-orders-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Single booths give 1, 1, 0. The stretches of two booths give 1 and 1, and the whole road gives 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "length",
+          "left",
+          "right",
+          "ways",
+          "row"
+        ],
+        "steps": {
+          "cell": {
+            "caption": "The stretch of booths {left+1} to {right+1} can be built in {row[left]} ways.",
+            "focus": {
+              "layer": "row",
+              "at": "left"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the whole road can be covered in that many ways."
+        },
+        "view": [
+          {
+            "id": "row",
+            "layer": "array",
+            "label": "ways for the stretch of this length that starts at each booth",
+            "value": "row"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "length",
+              "ways"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "An interval grows by one neighbour per step, and element i has a time window. How do you count the orders?",
+    "back": "Interval DP: the time equals the length. f(l, r) = f(l+1, r) if l fits at time len, plus f(l, r-1) if r fits. O(n^2) time, one row of memory."
+  },
+  "related": [
+    "retiring-room-nearest-wanted-number-queue",
+    "handshakes-big",
+    "forest-guard-stretches-pieces-and-share",
+    "chessboard-squares-big"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Booth road par inspection ke kram",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Agli `n` lines me se har ek me do integers `a_i` aur `b_i` hain, booth `1, 2, ..., n` ke liye.",
+      "output_format": "Ek integer print karo: valid kram ki ginti modulo `1000000007`.",
+      "constraints": "- `1 ≤ n ≤ 2500`\n- `1 ≤ a_i ≤ b_i ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Koi kram valid na ho to 0 print karo."
+      },
+      "hints": [
+        "`t` ghanton ke baad inspect hue booths kaise dikhte hain? Jab hissa booth `l` se `r` tak hai, to kaunsa ghanta hai?",
+        "`l` se `r` wala hissa ya to booth `l` aakhri me jodkar bana, ya booth `r` aakhri me jodkar.",
+        "Badhti length ke hisaab se har hisse ki ek value rakho. Aakhri booth ka ghanta length ke barabar hai, to window ka bas ek check hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Booths ka har kram aazmao, padosi hona aur time window check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har hisse ko usse chhote hisse me baayan ya daayan booth aakhri me jodkar gino, ek-ek length karke."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Booth 2 sabse pehle aana chahiye. Phir booth 1 aur 3 kisi bhi kram me aa sakte hain: `2 1 3` aur `2 3 1`."
+            },
+            {
+              "explanation": "Dono booth sirf ghante 1 me taiyaar hain, par us ghante me ek hi inspect ho sakta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "booth-row-inspection-orders-run",
+          "alt": "Pehla sample. Akele booths se 1, 1, 0 aata hai. Do booths ke hisson se 1 aur 1, aur poori road se 2.",
+          "data": {
+            "steps": {
+              "cell": {
+                "caption": "Booth {left+1} se {right+1} wala hissa {row[left]} tareekon se banta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: poori road itne tareekon se cover hoti hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Interval har step me ek padosi se badhta hai, aur element i ki time window hai. Kram kaise ginoge?",
+        "back": "Interval DP: time = length. f(l, r) = f(l+1, r) agar l time len par fit hai, plus f(l, r-1) agar r fit hai. O(n^2) time, ek row memory."
+      }
+    }
+  }
+}

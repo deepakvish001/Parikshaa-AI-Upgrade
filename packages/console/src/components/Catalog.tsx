@@ -748,7 +748,7 @@ function MetaFields({ kind, meta, onChange, id }: { kind: CatalogKind; meta: Rec
         Chip on the Courses page
         <input value={(meta["group"] as string) ?? ""} list={`${id}-groups`} onChange={(e) => set("group", e.target.value)} maxLength={CATALOG_LIMITS.group} />
         <datalist id={`${id}-groups`}>
-          {["track", "lang", "dsa", "cp", "sheet"].map((g) => (
+          {["track", "lang", "dsa", "cp", "sql", "maths", "data", "systems", "sheet"].map((g) => (
             <option key={g} value={g} />
           ))}
         </datalist>
@@ -759,7 +759,7 @@ function MetaFields({ kind, meta, onChange, id }: { kind: CatalogKind; meta: Rec
           <option value="">Every language</option>
           {CODE_LANGS.map((l) => (
             <option key={l} value={l}>
-              {l === "cpp" ? "C++" : l === "java" ? "Java" : "Python"}
+              {l === "c" ? "C" : l === "cpp" ? "C++" : l === "java" ? "Java" : l === "python" ? "Python" : "JavaScript"}
             </option>
           ))}
         </select>

@@ -1,0 +1,192 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-courier-hubs-above-average",
+  "version": 1,
+  "title": "Which hubs are busier than average?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "subqueries",
+      "grouping"
+    ],
+    "patterns": [
+      "scalar-subquery-in-having"
+    ],
+    "extra": [
+      "null-handling",
+      "empty-groups"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code",
+    "originality": "Written for Parikshaa: our own delivery company story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Subqueries and set operations",
+      "position": 6
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A delivery company will send extra sorting staff to its busy hubs. A hub is **busy** if it holds more parcels than the average hub.\n\n**Tables**\n\n`hubs`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `hub_id` | INTEGER, primary key | |\n| `hub_name` | TEXT, not null | Two hubs can have the same name |\n\n`parcels`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `parcel_id` | INTEGER, primary key | |\n| `hub_id` | INTEGER | The hub holding it now; **NULL** while it is on the road |\n\n**Task:** return `hub_id`, `hub_name`, `parcel_count` for every busy hub. The average is: parcels that are at some hub, divided by the number of **all** hubs, including hubs with no parcel. Parcels with NULL `hub_id` are not counted. A hub must be **strictly above** the average; do not round it. Sort by `parcel_count` descending, then `hub_id` ascending. If no hub is above average, return no rows.",
+  "schema_sql": "CREATE TABLE hubs (\n  hub_id INTEGER PRIMARY KEY,\n  hub_name TEXT NOT NULL\n);\nCREATE TABLE parcels (\n  parcel_id INTEGER PRIMARY KEY,\n  hub_id INTEGER REFERENCES hubs(hub_id)\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO hubs VALUES (1, 'Andheri'), (2, 'Dadar'), (3, 'Thane');\nINSERT INTO parcels VALUES (1, 1), (2, 1), (3, 1), (4, 1), (5, 1), (6, 2), (7, 2), (8, 3), (9, 3);",
+      "explanation": "9 parcels sit at 3 hubs, so the average is 3. Andheri holds 5, which is above it. Dadar and Thane hold 2 each.",
+      "expected": "1\tAndheri\t5\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "on-the-road",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO hubs VALUES (1, 'Vashi'), (2, 'Kurla'), (3, 'Powai');\nINSERT INTO parcels VALUES (1, 1), (2, 1), (3, 1), (4, 2), (5, 2), (6, 3), (7, NULL), (8, NULL), (9, NULL), (10, NULL), (11, NULL), (12, NULL);"
+    },
+    {
+      "id": "tied-hubs",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO hubs VALUES (5, 'Malad'), (2, 'Malad'), (9, 'Borivali'), (4, 'Sion');\nINSERT INTO parcels VALUES (1, 5), (2, 5), (3, 5), (4, 2), (5, 2), (6, 2), (7, 9), (8, 4);"
+    },
+    {
+      "id": "all-equal",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO hubs VALUES (1, 'Wadala'), (2, 'Parel');\nINSERT INTO parcels VALUES (1, 1), (2, 1), (3, 2), (4, 2);"
+    },
+    {
+      "id": "one-hub",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO hubs VALUES (1, 'Colaba');\nINSERT INTO parcels VALUES (1, 1), (2, 1), (3, 1);"
+    },
+    {
+      "id": "idle-hubs",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO hubs VALUES (1, 'Airoli'), (2, 'Belapur'), (3, 'Chembur'), (4, 'Deonar'), (5, 'Mulund');\nINSERT INTO parcels VALUES (1, 1), (2, 1), (3, 1), (4, 1), (5, 1), (6, 1), (7, 2), (8, 2), (9, 2), (10, 2);"
+    },
+    {
+      "id": "fraction-average",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO hubs VALUES (1, 'Juhu'), (2, 'Khar'), (3, 'Matunga'), (4, 'Nerul');\nINSERT INTO parcels VALUES (1, 1), (2, 1), (3, 1), (4, 2), (5, 2), (6, 2), (7, 3), (8, 3), (9, 3), (10, 4), (11, NULL), (12, 4);"
+    },
+    {
+      "id": "big-network",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "13 40 500"
+      }
+    },
+    {
+      "id": "huge-network",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 300 4000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-cte-average.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-average-of-non-empty.sql"
+      },
+      "why": "Averaging the groups of `parcels` leaves out hubs with 0 parcels, so the average is too high."
+    },
+    {
+      "src": {
+        "$file": "wrong-counts-road-parcels.sql"
+      },
+      "why": "`COUNT(*)` also counts parcels on the road, which are at no hub."
+    },
+    {
+      "src": {
+        "$file": "wrong-at-least-average.sql"
+      },
+      "why": "A hub exactly at the average is not above it."
+    }
+  ],
+  "starter": "-- hub_id, hub_name, parcel_count of hubs above the average load.\n-- Sorted by parcel_count descending, then hub_id.\nSELECT hub_id, hub_name, 0 AS parcel_count\nFROM hubs;",
+  "hints": [
+    "You need two things: the count for each hub, and 1 average for the whole network. Which query gives each?",
+    "Check a hub with no parcel: it must pull the average down. Averaging only the groups of `parcels` forgets it.",
+    "`GROUP BY` the hub and use `HAVING COUNT(*) > (SELECT COUNT(hub_id) * 1.0 / (SELECT COUNT(*) FROM hubs) FROM parcels)`."
+  ],
+  "approaches": [
+    {
+      "name": "HAVING with a scalar subquery",
+      "summary": "Count parcels per hub and keep the groups above parcels at hubs divided by all hubs."
+    },
+    {
+      "name": "CTE with all hubs",
+      "summary": "Count every hub with a LEFT JOIN, zeros included, then compare with AVG of those counts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Average se zyada busy hubs kaunse hain?",
+      "stem": "Ek delivery company apne busy hubs par extra sorting staff bhejegi. Hub **busy** tab hai jab uske paas average hub se zyada parcels hon.\n\n**Tables**\n\n`hubs`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `hub_id` | INTEGER, primary key | |\n| `hub_name` | TEXT, not null | Do hubs ka naam same ho sakta hai |\n\n`parcels`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `parcel_id` | INTEGER, primary key | |\n| `hub_id` | INTEGER | Abhi jis hub par hai; raaste mein ho to **NULL** |\n\n**Task:** har busy hub ke liye `hub_id`, `hub_name`, `parcel_count` return karo. Average yeh hai: jo parcels kisi hub par hain, unhe **saare** hubs ki sankhya se divide karo, bina parcel wale hubs bhi gino. NULL `hub_id` wale parcels nahi ginte. Hub average se **strictly upar** hona chahiye; average ko round mat karo. `parcel_count` descending, phir `hub_id` ascending se sort karo. Koi hub average se upar na ho to koi row return mat karo.",
+      "hints": [
+        "Aapko do cheezein chahiye: har hub ki ginti, aur poore network ka 1 average. Kaunsi query kya degi?",
+        "Bina parcel wala hub check karo: usse average neeche aana chahiye. Sirf `parcels` ke groups ka average use bhool jaata hai.",
+        "Hub par `GROUP BY` karo aur `HAVING COUNT(*) > (SELECT COUNT(hub_id) * 1.0 / (SELECT COUNT(*) FROM hubs) FROM parcels)` lagao."
+      ],
+      "approaches": [
+        {
+          "name": "HAVING with a scalar subquery",
+          "summary": "Har hub ke parcels gino aur woh groups rakho jo hubs wale parcels divided by saare hubs se upar hain."
+        },
+        {
+          "name": "CTE with all hubs",
+          "summary": "LEFT JOIN se har hub gino, zero samet, phir un counts ke AVG se compare karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

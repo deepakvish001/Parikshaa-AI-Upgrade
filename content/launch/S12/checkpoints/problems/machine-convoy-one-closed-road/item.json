@@ -1,0 +1,744 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "machine-convoy-one-closed-road",
+  "version": 1,
+  "title": "One road may be closed today",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "graphs",
+      "shortest-paths"
+    ],
+    "patterns": [
+      "replacement-paths",
+      "shortest-path-tree",
+      "dsu-on-tree-path",
+      "minimax-dijkstra"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an election officer carrying voting machines when one road may be blocked, with our own numbers and tests; replacement distances and a worst-case shortest path are classic ideas, combined here.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n m`. Each of the next `m` lines has three integers `u v w`: a road between towns `u` and `v` that takes time `w`.",
+  "output_format": "Print one integer: the guaranteed time, or -1.",
+  "constraints": "- `2 ≤ n ≤ 2·10^4`\n- `1 ≤ m ≤ 4·10^4`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `1 ≤ w ≤ 10^6`\n- there may be several roads between the same two towns",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 20000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "travel time"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If town n cannot be reached at all, or the closed road can cut him off, print -1.",
+    "no_answer": "Print -1 when no plan is sure to reach town n."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-closure-known-at-start.py"
+      },
+      "expect": "WA",
+      "why": "Takes the longest shortest path over all single closed roads, as if he learned about the closed road before leaving."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-the-shortest-route.py"
+      },
+      "expect": "WA",
+      "why": "Fixes the plan to the shortest path and only measures its worst detour, instead of choosing a safer route."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-detour-only-next-town.py"
+      },
+      "expect": "WA",
+      "why": "Computes the detour of a town from its direct neighbours only and misses detours that leave its subtree from deeper down."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-detour-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the sum of a route in 32 bits, which overflows on long roads."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-dijkstra-per-road.py"
+      },
+      "expect": "TLE",
+      "why": "Runs a full Dijkstra for the removed tree road of every town, which is about 20000 runs."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 5\n1 2 1\n2 4 1\n1 3 3\n3 4 3\n3 4 4\n",
+          "expected": "7\n",
+          "explanation": "The shortest route goes through town 2. If road 2-4 is found closed there, he must go back, 8 in all. Through town 3 the worst is finding the road of time 3 closed and using the one of time 4: 3 + 4 = 7."
+        },
+        {
+          "input": "3 2\n1 2 4\n2 3 4\n",
+          "expected": "-1\n",
+          "explanation": "If one of the two roads is closed, town 3 cannot be reached."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1 2 5\n",
+          "note": "one road, it may be closed"
+        },
+        {
+          "input": "2 2\n1 2 3\n1 2 8\n",
+          "note": "two parallel roads"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\n1 2 1\n",
+          "note": "no road reaches the strongroom"
+        },
+        {
+          "input": "2 2\n1 2 1000000\n2 1 1000000\n",
+          "note": "longest roads"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 5\n1 4 30\n1 2 1\n2 4 1\n1 3 5\n3 4 5\n",
+          "note": "the shortest route is risky, a longer one is safer"
+        },
+        {
+          "input": "6 6\n1 2 1\n2 3 1\n3 4 1\n4 6 1\n4 5 1\n5 6 5\n",
+          "note": "a detour leaves from deep inside the subtree"
+        },
+        {
+          "input": "4 4\n1 2 1\n2 3 1\n1 3 1\n3 4 1\n",
+          "note": "the only weak road is at the end"
+        },
+        {
+          "input": "4 4\n1 2 2\n2 4 2\n1 3 2\n3 4 2\n",
+          "note": "two routes of the same length"
+        },
+        {
+          "input": "5 3\n1 5 4\n1 5 6\n2 3 1\n",
+          "note": "a town cut from the strongroom"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 14\n1 2 1000000\n1 2 1000000\n2 3 1000000\n2 3 1000000\n3 4 1000000\n3 4 1000000\n4 5 1000000\n4 5 1000000\n5 6 1000000\n5 6 1000000\n6 7 1000000\n6 7 1000000\n7 8 1000000\n7 8 1000000\n",
+          "note": "very large time"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "random"
+        ],
+        [
+          2,
+          5,
+          "random"
+        ],
+        [
+          3,
+          6,
+          "random"
+        ],
+        [
+          4,
+          7,
+          "random"
+        ],
+        [
+          5,
+          7,
+          "dense"
+        ],
+        [
+          6,
+          6,
+          "dense"
+        ],
+        [
+          7,
+          5,
+          "unit"
+        ],
+        [
+          8,
+          7,
+          "unit"
+        ],
+        [
+          9,
+          6,
+          "sparse"
+        ],
+        [
+          10,
+          7,
+          "sparse"
+        ],
+        [
+          11,
+          4,
+          "ladder"
+        ],
+        [
+          12,
+          5,
+          "ladder"
+        ],
+        [
+          13,
+          6,
+          "ladder"
+        ],
+        [
+          14,
+          7,
+          "ladder"
+        ],
+        [
+          15,
+          5,
+          "trap"
+        ],
+        [
+          16,
+          6,
+          "trap"
+        ],
+        [
+          17,
+          7,
+          "trap"
+        ],
+        [
+          18,
+          4,
+          "loop"
+        ],
+        [
+          19,
+          7,
+          "loop"
+        ],
+        [
+          20,
+          3,
+          "double"
+        ],
+        [
+          21,
+          5,
+          "double"
+        ],
+        [
+          22,
+          7,
+          "double"
+        ],
+        [
+          23,
+          5,
+          "hub"
+        ],
+        [
+          24,
+          7,
+          "hub"
+        ],
+        [
+          25,
+          3,
+          "random"
+        ],
+        [
+          26,
+          7,
+          "random"
+        ],
+        [
+          27,
+          6,
+          "random"
+        ],
+        [
+          28,
+          7,
+          "ladder"
+        ],
+        [
+          29,
+          7,
+          "trap"
+        ],
+        [
+          30,
+          6,
+          "dense"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          "random"
+        ],
+        [
+          32,
+          13000,
+          "dense"
+        ],
+        [
+          33,
+          20000,
+          "unit"
+        ],
+        [
+          34,
+          20000,
+          "ladder"
+        ],
+        [
+          35,
+          20000,
+          "double"
+        ],
+        [
+          36,
+          9000,
+          "hub"
+        ],
+        [
+          37,
+          20000,
+          "sparse"
+        ],
+        [
+          38,
+          20000,
+          "trap"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          20000,
+          "ladder"
+        ],
+        [
+          42,
+          20000,
+          "long"
+        ],
+        [
+          43,
+          20000,
+          "loop"
+        ],
+        [
+          44,
+          20000,
+          "double"
+        ],
+        [
+          45,
+          20000,
+          "trap"
+        ],
+        [
+          46,
+          19999,
+          "long"
+        ],
+        [
+          47,
+          13000,
+          "dense"
+        ],
+        [
+          48,
+          18000,
+          "loop"
+        ],
+        [
+          49,
+          16000,
+          "double"
+        ],
+        [
+          50,
+          20000,
+          "unit"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When he finds a closed road at town `u`, what is the rest of his trip? It is an ordinary shortest path with that road removed.",
+    "From town `u`, only closing the first road of its shortest path to `n` can hurt the most. So one number per town, `detour[u]`, is enough. All of them come from the shortest path tree from `n` and the roads outside it.",
+    "Then run Dijkstra from `n` again, where going from `u` through `v` costs `max(detour[u], w + value[v])`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(paths · n · m)",
+      "space": "O(n + m)",
+      "summary": "Try every route that repeats no town as the plan, and for each town on it check every road that could be found closed there."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m log m)",
+      "space": "O(n + m)",
+      "summary": "Dijkstra from n, then each road outside the tree fixes the detour of the tree path it closes into a cycle, cheapest first, and a second Dijkstra takes the worst case into account."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "machine-convoy-one-closed-road-run",
+      "kind": "dry-run",
+      "alt": "The first sample. First every town gets the length of its detour, then the guaranteed times spread from town 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "n",
+          "a",
+          "x",
+          "y",
+          "detour",
+          "dist",
+          "cost",
+          "value"
+        ],
+        "steps": {
+          "detour": {
+            "caption": "If town {a} finds its usual road closed, it still needs {detour[a]}.",
+            "focus": {
+              "layer": "detour",
+              "at": "a"
+            }
+          },
+          "value": {
+            "caption": "Going through town {x}, town {y} is sure to arrive within {cost}.",
+            "focus": {
+              "layer": "value",
+              "at": "y"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the guaranteed time from town 1."
+        },
+        "view": [
+          {
+            "id": "detour",
+            "layer": "array",
+            "label": "time from each town when its first road of the shortest path is closed (inf = no other way)",
+            "value": "detour"
+          },
+          {
+            "id": "value",
+            "layer": "array",
+            "label": "guaranteed time from each town",
+            "value": "value"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "a",
+              "x"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "One unknown road may be closed and you learn it only at its end. How do you plan the best worst case?",
+    "back": "detour[u] = shortest distance from u without the first road of its shortest path (from the non-tree roads, cheapest first, with DSU). Then Dijkstra from the target with value[u] = min over v of max(detour[u], w + value[v])."
+  },
+  "related": [
+    "full-tank-only-truck-fuel",
+    "trolley-visits-listed-stations-any-end",
+    "keep-shortest-roads-cheapest-upkeep",
+    "whistle-relay-from-many-towers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aaj ek road band ho sakti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n m` hain. Agli `m` lines me teen integers `u v w` hain: towns `u` aur `v` ke beech ki road jisme `w` time lagta hai.",
+      "output_format": "Ek integer print karo: guaranteed time, ya -1.",
+      "constraints": "- `2 ≤ n ≤ 2·10^4`\n- `1 ≤ m ≤ 4·10^4`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- `1 ≤ w ≤ 10^6`\n- do towns ke beech kai roads ho sakti hain",
+      "statement_rules": {
+        "output_when_empty": "Agar town n tak pahunch hi nahi sakte, ya band road use kaat sakti hai, to -1 print karo.",
+        "no_answer": "Jab koi bhi plan town n tak pahunchne ki guarantee na de, to -1 print karo."
+      },
+      "hints": [
+        "Jab use town `u` par band road dikhti hai, to baaki safar kya hai? Us road ko hata kar ek aam shortest path.",
+        "Town `u` se sabse zyada nuksaan `n` tak ke shortest path ki pehli road band hone se hota hai. To har town ka ek number `detour[u]` kaafi hai. Ye saare `n` se bane shortest path tree aur uske bahar ki roads se nikalte hain.",
+        "Phir `n` se Dijkstra dobara chalao, jahan `u` se `v` hote hue jaane ka cost `max(detour[u], w + value[v])` hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har us route ko plan maano jisme koi town repeat na ho, aur uske har town par har wo road check karo jo wahan band mil sakti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "n se Dijkstra, phir tree ke bahar ki har road apne cycle wale tree path ka detour fix karti hai, sabse sasti pehle, aur doosra Dijkstra worst case ko jodta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sabse chhota route town 2 se hai. Wahan road 2-4 band mile to wapas jaana padta hai, total 8. Town 3 ke raaste sabse bura ye hai ki time 3 wali road band ho aur time 4 wali leni pade: 3 + 4 = 7."
+            },
+            {
+              "explanation": "Do me se koi ek road band ho to town 3 tak pahunch nahi sakte."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "machine-convoy-one-closed-road-run",
+          "alt": "Pehla sample. Pehle har town ko uske detour ki length milti hai, phir town 4 se guaranteed times failte hain.",
+          "data": {
+            "steps": {
+              "detour": {
+                "caption": "Town {a} par usual road band mile to bhi {detour[a]} lagega."
+              },
+              "value": {
+                "caption": "Town {x} ke raaste town {y} {cost} ke andar zaroor pahunchta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: town 1 se guaranteed time."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek anjaan road band ho sakti hai aur pata uske end par hi chalta hai. Best worst case ka plan kaise banaoge?",
+        "back": "detour[u] = u se shortest distance bina uske shortest path ki pehli road ke (non-tree roads se, sasti pehle, DSU ke saath). Phir target se Dijkstra: value[u] = v par min of max(detour[u], w + value[v])."
+      }
+    }
+  }
+}

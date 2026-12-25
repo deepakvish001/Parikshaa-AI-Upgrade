@@ -1,0 +1,216 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-food-delivery-second-earning-restaurant-city",
+  "version": 1,
+  "title": "Food delivery: the runner-up restaurant in every city",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "aggregation",
+      "joins"
+    ],
+    "patterns": [
+      "nth-highest-per-group",
+      "keep-all-groups"
+    ],
+    "extra": [
+      "dense-rank"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Interview and top level",
+      "position": 1
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A food delivery app wants to coach the runners-up: in every city, the restaurant or restaurants with the **second-highest** earnings.\n\n**Table** `restaurants`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `restaurant_id` | INTEGER, primary key | |\n| `name` | TEXT, not null, unique | |\n| `city` | TEXT, not null | |\n\n**Table** `orders`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `order_id` | INTEGER, primary key | |\n| `restaurant_id` | INTEGER, not null | Refers to `restaurants` |\n| `amount` | INTEGER, not null | Rupees, 0 or more |\n| `status` | TEXT, not null | `'delivered'`, `'cancelled'` or `'refunded'` |\n\nA restaurant's earnings are the sum of `amount` over its `'delivered'` orders only. A restaurant with no delivered order is not ranked at all (it does not count as earning 0).\n\n\"Second-highest\" means the second-highest **distinct** total in the city: if two restaurants share the top total, the next lower total is the second. All restaurants at that total are listed.\n\n**Task:** return `city`, `restaurant` and `earnings`. Every city that appears in `restaurants` must be in the result: a city with no second total gets exactly one row with `restaurant` and `earnings` as NULL. Sort by `city`, then `restaurant`.",
+  "schema_sql": "CREATE TABLE restaurants (\n  restaurant_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE,\n  city TEXT NOT NULL\n);\nCREATE TABLE orders (\n  order_id INTEGER PRIMARY KEY,\n  restaurant_id INTEGER NOT NULL,\n  amount INTEGER NOT NULL,\n  status TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO restaurants VALUES (1,'Dosa Point','Pune'),(2,'Biryani Box','Pune'),(3,'Chaat Gali','Pune'),(4,'Momo Hut','Pune'),(5,'Thali House','Surat'),(6,'Roll Corner','Surat'); INSERT INTO orders VALUES (1,1,500,'delivered'),(2,1,400,'delivered'),(3,2,600,'delivered'),(4,3,350,'delivered'),(5,3,250,'delivered'),(6,4,200,'delivered'),(7,4,800,'cancelled'),(8,5,300,'delivered'),(9,6,450,'delivered'),(10,6,100,'cancelled');",
+      "expected": "Pune\tBiryani Box\t600\nPune\tChaat Gali\t600\nSurat\tThali House\t300\n",
+      "explanation": "Pune's totals are 900 (Dosa Point), 600, 600 and 200; both restaurants at 600 are second, and Momo Hut's cancelled 800 does not count. In Surat, Thali House is second with 300."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "tie-at-second",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO restaurants VALUES (1,'A','Pune'),(2,'B','Pune'),(3,'C','Pune'),(4,'D','Surat'),(5,'E','Surat'); INSERT INTO orders VALUES (1,1,800,'delivered'),(2,2,500,'delivered'),(3,3,500,'delivered'),(4,4,100,'delivered'),(5,5,900,'delivered');"
+    },
+    {
+      "id": "top-tie",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO restaurants VALUES (1,'A','Pune'),(2,'B','Pune'),(3,'C','Pune'),(4,'D','Pune'); INSERT INTO orders VALUES (1,1,900,'delivered'),(2,2,900,'delivered'),(3,3,700,'delivered'),(4,4,500,'delivered');"
+    },
+    {
+      "id": "all-tied",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO restaurants VALUES (1,'A','Indore'),(2,'B','Indore'),(3,'C','Indore'); INSERT INTO orders VALUES (1,1,300,'delivered'),(2,2,300,'delivered'),(3,3,300,'delivered');"
+    },
+    {
+      "id": "refunds",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO restaurants VALUES (1,'A','Pune'),(2,'B','Pune'),(3,'C','Pune'); INSERT INTO orders VALUES (1,1,900,'delivered'),(2,2,600,'delivered'),(3,3,400,'delivered'),(4,3,500,'refunded');"
+    },
+    {
+      "id": "no-delivery",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO restaurants VALUES (1,'A','Kochi'),(2,'B','Kochi'),(3,'C','Surat'),(4,'D','Surat'); INSERT INTO orders VALUES (1,1,200,'delivered'),(2,2,900,'cancelled'),(3,3,100,'refunded');"
+    },
+    {
+      "id": "zero-amounts",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO restaurants VALUES (1,'A','Jaipur'),(2,'B','Jaipur'),(3,'C','Jaipur'); INSERT INTO orders VALUES (1,1,100,'delivered'),(2,2,0,'delivered'),(3,3,800,'cancelled');"
+    },
+    {
+      "id": "one-restaurant",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO restaurants VALUES (1,'A','Mysuru'); INSERT INTO orders VALUES (1,1,250,'delivered');"
+    },
+    {
+      "id": "no-orders",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO restaurants VALUES (1,'A','Pune'),(2,'B','Surat');"
+    },
+    {
+      "id": "repeat-orders",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO restaurants VALUES (1,'A','Pune'),(2,'B','Pune'),(3,'C','Pune'); INSERT INTO orders VALUES (1,1,200,'delivered'),(2,1,200,'delivered'),(3,2,200,'delivered'),(4,2,200,'delivered'),(5,3,200,'delivered'),(6,3,100,'delivered'),(7,3,100,'delivered');"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-max-below-max.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-rank.sql"
+      },
+      "why": "RANK leaves no position 2 when two restaurants tie at the top."
+    },
+    {
+      "src": {
+        "$file": "wrong-not-cancelled.sql"
+      },
+      "why": "Filters out only cancelled orders, so refunded money is still counted."
+    },
+    {
+      "src": {
+        "$file": "wrong-inner-join.sql"
+      },
+      "why": "Selects only the rows ranked 2, so a city without a second total disappears."
+    },
+    {
+      "src": {
+        "$file": "wrong-zero-earners.sql"
+      },
+      "why": "LEFT JOINs the orders and ranks restaurants with no delivered order as earning 0."
+    }
+  ],
+  "starter": "-- city, restaurant, earnings for the second-highest delivered total of every city.\n-- Sorted by city, restaurant.\nSELECT city, name AS restaurant, 0 AS earnings\nFROM restaurants\nORDER BY city, restaurant;",
+  "hints": [
+    "First get one total per restaurant from `'delivered'` orders. Then ask what \"second\" means when totals tie.",
+    "`DENSE_RANK` partitioned by `city` and ordered by the total, highest first, gives position 2 even when the top is shared.",
+    "Start from the distinct cities and `LEFT JOIN` the rows at position 2, with the position test inside `ON`."
+  ],
+  "approaches": [
+    {
+      "name": "Dense rank, then keep every city",
+      "summary": "Total per restaurant, DENSE_RANK inside each city, and a LEFT JOIN from the city list to position 2."
+    },
+    {
+      "name": "Highest total below the highest",
+      "summary": "Find each city's maximum, then the maximum below it, and LEFT JOIN back to the restaurants at that value."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Food delivery: har city ka runner-up restaurant",
+      "stem": "Food delivery app runners-up ko coach karna chahta hai: har city mein **second-highest** earning wala restaurant (ya restaurants).\n\n**Table** `restaurants`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `restaurant_id` | INTEGER, primary key | |\n| `name` | TEXT, not null, unique | |\n| `city` | TEXT, not null | |\n\n**Table** `orders`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `order_id` | INTEGER, primary key | |\n| `restaurant_id` | INTEGER, not null | `restaurants` ko refer karta hai |\n| `amount` | INTEGER, not null | Rupees, 0 ya zyada |\n| `status` | TEXT, not null | `'delivered'`, `'cancelled'` ya `'refunded'` |\n\nRestaurant ki earnings sirf uske `'delivered'` orders ke `amount` ka sum hai. Jis restaurant ka koi delivered order nahi, wo rank hi nahi hota (use 0 kamane wala nahi maana jaata).\n\n\"Second-highest\" ka matlab city ka doosra sabse bada **alag** total: agar do restaurants top total par barabar hain, to usse neeche wala total second hai. Us total wale saare restaurants list honge.\n\n**Task:** `city`, `restaurant` aur `earnings` return karo. `restaurants` mein aane wali har city result mein honi chahiye: jis city mein second total nahi, uski theek ek row ho jisme `restaurant` aur `earnings` NULL hon. `city`, phir `restaurant` se sort karo.",
+      "hints": [
+        "Pehle `'delivered'` orders se har restaurant ka ek total banao. Phir socho ki tie hone par \"second\" ka matlab kya hai.",
+        "`city` se partition aur total ke descending order wala `DENSE_RANK` top share hone par bhi position 2 deta hai.",
+        "Distinct cities se shuru karo aur position 2 wali rows ko `LEFT JOIN` karo, position ka test `ON` ke andar rakho."
+      ],
+      "approaches": [
+        {
+          "name": "Dense rank, then keep every city",
+          "summary": "Har restaurant ka total, city ke andar DENSE_RANK, aur city list se position 2 par LEFT JOIN."
+        },
+        {
+          "name": "Highest total below the highest",
+          "summary": "Har city ka maximum, phir usse neeche ka maximum, aur us value wale restaurants par wapas LEFT JOIN."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

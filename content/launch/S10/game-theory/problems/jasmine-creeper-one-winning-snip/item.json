@@ -1,0 +1,660 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "jasmine-creeper-one-winning-snip",
+  "version": 1,
+  "title": "The winning snip on the jasmine creeper",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "game-theory",
+      "trees",
+      "bit-manipulation"
+    ],
+    "patterns": [
+      "sprague-grundy",
+      "green-hackenbush",
+      "tree-dp",
+      "rerooting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of two gardeners snipping a creeper, with our own numbers and tests; the value of a rooted tree in a cutting game is a classic idea, and we ask for every winning first cut.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Maths III and geometry I",
+      "position": 408
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. If `n > 1`, the second line has `n - 1` integers `p[2], ..., p[n]`.",
+  "output_format": "Print two integers: the number of winning snips and the smallest winning joint.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ p[i] < i`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 99999,
+      "note": "smaller than the joint"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is no winning snip, print 0 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-looks-only-at-the-parent.cpp"
+      },
+      "expect": "WA",
+      "why": "Snips v whenever that makes its parent's value 0, without following the change up to the root."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-never-gives-up-a-branch.py"
+      },
+      "expect": "WA",
+      "why": "Turns an impossible wanted value into 0 and goes on looking above a joint that must be snipped itself."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-reports-the-last-joint.cpp"
+      },
+      "expect": "WA",
+      "why": "Prints the largest winning joint instead of the smallest."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-recomputes-after-every-snip.py"
+      },
+      "expect": "TLE",
+      "why": "Computes the value of the whole creeper again for every possible snip, which is n squared."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\n1 1 1 1 1 1 2\n",
+          "expected": "1 8\n",
+          "explanation": "Six stems leave the ground. Snipping joint 8 leaves six equal single stems, which the second gardener cannot win: every snip is copied on a twin stem."
+        },
+        {
+          "input": "3\n1 1\n",
+          "expected": "0 0\n",
+          "explanation": "Two equal stems: whatever the first gardener snips, the other snips the second stem."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n",
+          "note": "only the ground"
+        },
+        {
+          "input": "2\n1\n",
+          "note": "a single stem"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 2 3\n",
+          "note": "a short path, only the lowest stem wins"
+        },
+        {
+          "input": "6\n1 1 1 1 1\n",
+          "note": "a star with an odd number of stems, every leaf wins"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1 2 1 4 5\n",
+          "note": "two branches of different lengths"
+        },
+        {
+          "input": "7\n1 1 2 4 4 1\n",
+          "note": "three branches whose values cancel"
+        },
+        {
+          "input": "9\n1 2 3 3 1 6 7 8\n",
+          "note": "the winning snip is deep"
+        },
+        {
+          "input": "7\n1 2 3 4 4 4\n",
+          "note": "a fork at the top of a long stem"
+        },
+        {
+          "input": "7\n1 1 2 3 4 5\n",
+          "note": "twin branches"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\n1 1 1 1 1 1 1 1 1\n",
+          "note": "nine winning snips on a star"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "random"
+        ],
+        [
+          2,
+          6,
+          "random"
+        ],
+        [
+          3,
+          8,
+          "random"
+        ],
+        [
+          4,
+          9,
+          "random"
+        ],
+        [
+          5,
+          10,
+          "random"
+        ],
+        [
+          6,
+          11,
+          "random"
+        ],
+        [
+          7,
+          12,
+          "random"
+        ],
+        [
+          8,
+          9,
+          "deep"
+        ],
+        [
+          9,
+          11,
+          "deep"
+        ],
+        [
+          10,
+          12,
+          "deep"
+        ],
+        [
+          11,
+          8,
+          "binary"
+        ],
+        [
+          12,
+          11,
+          "binary"
+        ],
+        [
+          13,
+          7,
+          "path"
+        ],
+        [
+          14,
+          10,
+          "path"
+        ],
+        [
+          15,
+          8,
+          "star"
+        ],
+        [
+          16,
+          9,
+          "star"
+        ],
+        [
+          17,
+          9,
+          "twins"
+        ],
+        [
+          18,
+          11,
+          "twins"
+        ],
+        [
+          19,
+          12,
+          "twins"
+        ],
+        [
+          20,
+          9,
+          "broom"
+        ],
+        [
+          21,
+          12,
+          "broom"
+        ],
+        [
+          22,
+          10,
+          "comb"
+        ],
+        [
+          23,
+          12,
+          "comb"
+        ],
+        [
+          24,
+          13,
+          "comb"
+        ],
+        [
+          25,
+          12,
+          "random"
+        ],
+        [
+          26,
+          13,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          "random"
+        ],
+        [
+          42,
+          100000,
+          "deep"
+        ],
+        [
+          43,
+          100000,
+          "binary"
+        ],
+        [
+          44,
+          100000,
+          "comb"
+        ],
+        [
+          45,
+          100000,
+          "twins"
+        ],
+        [
+          46,
+          100000,
+          "broom"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          100000,
+          "path"
+        ],
+        [
+          52,
+          99999,
+          "path"
+        ],
+        [
+          53,
+          100000,
+          "star"
+        ],
+        [
+          54,
+          100000,
+          "comb"
+        ],
+        [
+          55,
+          99999,
+          "twins"
+        ],
+        [
+          56,
+          100000,
+          "broom"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Branches that start at one joint are independent games. What is the value of a single stem with a whole tree on top of it?",
+    "A branch is worth the value of the part above its stem, plus 1. The value of a joint is the XOR of the values of its branches.",
+    "Go from the root downwards: if joint p must end with value T, then child v's branch must become g[p] XOR (g[v] + 1) XOR T. Zero means snip v; otherwise v itself must end with that minus 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "exponential",
+      "space": "exponential",
+      "summary": "Search all shapes the creeper can reach, as sets of remaining joints, and test each first snip."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Compute every joint's value bottom-up, then pass down the value each joint would need for the whole creeper to reach 0."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "jasmine-creeper-one-winning-sn-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Joint 1 has value 3. Going down, only snipping joint 8 makes it 0.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "u",
+          "p",
+          "g",
+          "want",
+          "count",
+          "first"
+        ],
+        "steps": {
+          "joint": {
+            "caption": "Joint {v} has value {g[v]}; its parent {u} has value {g[u]} and needs {want[u]}.",
+            "focus": {
+              "layer": "g",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: only the stem of joint 8 wins."
+        },
+        "view": [
+          {
+            "id": "g",
+            "layer": "array",
+            "label": "value of each joint (index 0 is not used)",
+            "value": "g"
+          },
+          {
+            "id": "want",
+            "layer": "array",
+            "label": "value each joint needs (-1 means no snip above it can win)",
+            "value": "want"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "u",
+              "count"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Cutting an edge of a rooted tree removes the subtree. How do you find every winning cut in O(n)?",
+    "back": "g[v] = XOR of (g[c]+1). Root wants 0. Child's branch must become g[u]^(g[v]+1)^want[u]; 0 means cut v, else want[v] = that - 1."
+  },
+  "related": [
+    "closest-xor-pair",
+    "shortest-stretch-or-at-least-k"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chameli ki bel par jeetne wala kaat",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Agar `n > 1` hai to doosri line me `n - 1` integers `p[2], ..., p[n]` hain.",
+      "output_format": "Do integers print karo: jeetne wale kaat ki ginti aur sabse chhota jeetne wala jod.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ p[i] < i`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi jeetne wala kaat nahi hai to 0 0 print karo."
+      },
+      "hints": [
+        "Ek jod se shuru hone wali shaakhayein alag alag games hain. Ek tehni jiske upar poora tree ho, uski value kya hai?",
+        "Shaakha ki value tehni ke upar wale hisse ki value plus 1 hai. Jod ki value uski shaakhaon ki values ka XOR hai.",
+        "Jad se neeche ki taraf chalo: agar jod p ki value T honi chahiye, to bachche v ki shaakha g[p] XOR (g[v] + 1) XOR T banni chahiye. Zero matlab v ko kaato; warna v ki value usse 1 kam honi chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bel ke saare roop, bache jodon ke set ki tarah, search karo aur har pehla kaat jaancho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har jod ki value neeche se upar nikaalo, phir har jod ko chahiye wali value upar se neeche bhejo taaki poori bel 0 ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Zameen se chhe tehniyan nikalti hain. Jod 8 kaatne se chhe ek jaisi tehniyan bachti hain, jahan doosra maali nahi jeet sakta: har kaat ki judwa tehni par nakal ho jaati hai."
+            },
+            {
+              "explanation": "Do ek jaisi tehniyan: pehla maali jo bhi kaate, doosra bachi hui tehni kaat deta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "jasmine-creeper-one-winning-sn-run",
+          "alt": "Pehla sample. Jod 1 ki value 3 hai. Neeche jaate hue sirf jod 8 kaatne se wo 0 hoti hai.",
+          "data": {
+            "steps": {
+              "joint": {
+                "caption": "Jod {v} ki value {g[v]} hai; parent {u} ki value {g[u]} hai aur use {want[u]} chahiye."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sirf jod 8 ki tehni jeetti hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Rooted tree ki edge kaatne se subtree girta hai. Har jeetne wala kaat O(n) me kaise?",
+        "back": "g[v] = (g[c]+1) ka XOR. Root ko 0 chahiye. Bachche ki shaakha g[u]^(g[v]+1)^want[u] banni chahiye; 0 matlab v kaato, warna want[v] = wo - 1."
+      }
+    }
+  }
+}

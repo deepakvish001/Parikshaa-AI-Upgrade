@@ -1,0 +1,196 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-fever-right-now",
+  "version": 1,
+  "title": "Who has a fever right now?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "subqueries"
+    ],
+    "patterns": [
+      "correlated-subquery",
+      "latest-row"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "originality": "Written for Parikshaa: our own hospital story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Subqueries and set operations",
+      "position": 101
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The day doctor is coming to the ward. The nurse needs a list of patients who have a fever **now**: their **latest** temperature is `38.0` or more.\n\n**Tables**\n\n`admissions`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `admission_id` | INTEGER, primary key |  |\n| `patient_name` | TEXT, not null | Names can repeat |\n| `bed` | TEXT, not null | Bed label |\n| `discharged_on` | TEXT | ISO date; **NULL while the patient is still admitted** |\n\n`readings`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `reading_id` | INTEGER, primary key | A later entry has a larger id, but it can be typed in late |\n| `admission_id` | INTEGER, not null | The stay |\n| `taken_at` | TEXT, not null | When it was taken, `'YYYY-MM-DD HH:MM'` |\n| `temp_c` | REAL | Temperature in °C; **NULL when only other vitals were noted** |\n\n**Task:** for each admitted patient (`discharged_on` is NULL), the **latest temperature** is the reading with a non-NULL `temp_c` and the latest `taken_at`. Among readings with the same `taken_at`, the larger `reading_id` wins. For patients whose latest temperature is `38.0` or more, return `admission_id`, `patient_name`, `bed`, `temp_c`, `taken_at` (from that latest reading). A patient with no temperature at all is not listed. Sort by `temp_c` descending, then `admission_id` ascending.",
+  "schema_sql": "CREATE TABLE admissions (\n  admission_id INTEGER PRIMARY KEY,\n  patient_name TEXT NOT NULL,\n  bed TEXT NOT NULL,\n  discharged_on TEXT\n);\nCREATE TABLE readings (\n  reading_id INTEGER PRIMARY KEY,\n  admission_id INTEGER NOT NULL REFERENCES admissions(admission_id),\n  taken_at TEXT NOT NULL,\n  temp_c REAL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO admissions VALUES (1, 'Asha', 'B1', NULL), (2, 'Binu', 'B2', NULL), (3, 'Chand', 'B3', '2026-12-24'), (4, 'Dolly', 'B4', NULL);\nINSERT INTO readings VALUES (1, 1, '2026-12-25 02:00', 37.2), (2, 1, '2026-12-25 06:00', 38.6), (3, 2, '2026-12-25 06:00', 36.9), (4, 3, '2026-12-25 06:00', 39.4), (5, 4, '2026-12-25 02:00', 38.2), (6, 4, '2026-12-25 06:00', 38.0);",
+      "expected": "1\tAsha\tB1\t38.6\t2026-12-25 06:00\n4\tDolly\tB4\t38.0\t2026-12-25 06:00\n",
+      "explanation": "Asha's latest value is 38.6 and Dolly's is exactly 38.0, so both are listed. Binu is at 36.9. Chand has left the hospital."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "thermometer-not-used",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO admissions VALUES (1, 'Esha', 'C1', NULL), (2, 'Fahad', 'C2', NULL), (3, 'Gita', 'C3', NULL);\nINSERT INTO readings VALUES (1, 1, '2026-12-25 02:00', 39.1), (2, 1, '2026-12-25 06:00', NULL), (3, 2, '2026-12-25 06:00', NULL), (4, 3, '2026-12-25 02:00', 37.0), (5, 3, '2026-12-25 06:00', NULL);"
+    },
+    {
+      "id": "same-temperature",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO admissions VALUES (8, 'Hema', 'D1', NULL), (3, 'Hema', 'D2', NULL), (5, 'Irfan', 'D3', NULL);\nINSERT INTO readings VALUES (1, 8, '2026-12-25 06:00', 38.4), (2, 3, '2026-12-25 05:00', 38.4), (3, 5, '2026-12-25 06:00', 38.4);"
+    },
+    {
+      "id": "two-entries-same-minute",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO admissions VALUES (1, 'Jai', 'E1', NULL), (2, 'Kanta', 'E2', NULL);\nINSERT INTO readings VALUES (1, 1, '2026-12-25 06:00', 39.0), (2, 1, '2026-12-25 06:00', 37.4), (3, 2, '2026-12-25 06:00', 37.4), (9, 2, '2026-12-25 06:00', 38.3), (4, 2, '2026-12-25 06:00', 37.4);"
+    },
+    {
+      "id": "no-readings-yet",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO admissions VALUES (1, 'Lalit', 'F1', NULL), (2, 'Mona', 'F2', NULL);\nINSERT INTO readings VALUES (1, 2, '2026-12-25 06:00', 38.1);"
+    },
+    {
+      "id": "fever-gone",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO admissions VALUES (1, 'Nitin', 'G1', NULL), (2, 'Ojas', 'G2', NULL), (3, 'Pia', 'G3', NULL);\nINSERT INTO readings VALUES (1, 1, '2026-12-24 22:00', 39.8), (2, 1, '2026-12-25 06:00', 37.1), (3, 2, '2026-12-25 06:00', 37.9), (4, 3, '2026-12-25 06:00', 36.8);"
+    },
+    {
+      "id": "different-round-times",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO admissions VALUES (1, 'Qasim', 'H1', NULL), (2, 'Rani', 'H2', NULL), (3, 'Sonu', 'H3', '2026-12-25');\nINSERT INTO readings VALUES (1, 1, '2026-12-24 23:59', 38.9), (2, 2, '2026-12-25 00:00', 38.2), (3, 3, '2026-12-25 09:00', 40.0);"
+    },
+    {
+      "id": "late-entry-of-old-reading",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO admissions VALUES (1, 'Tara', 'J1', NULL), (2, 'Umesh', 'J2', NULL);\nINSERT INTO readings VALUES (1, 1, '2026-12-25 06:00', 37.0), (2, 1, '2026-12-25 02:00', 39.0), (3, 2, '2026-12-25 06:00', 38.5), (4, 2, '2026-12-25 02:00', 36.5);"
+    },
+    {
+      "id": "busy-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 150 900"
+      }
+    },
+    {
+      "id": "busy-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 300 1500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-window.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-latest-high-reading.sql"
+      },
+      "why": "It picks the latest reading that was high, so a patient whose fever has gone is still listed."
+    },
+    {
+      "src": {
+        "$file": "wrong-global-latest-time.sql"
+      },
+      "why": "The subquery is not correlated: only readings taken at the newest time of the whole ward survive."
+    },
+    {
+      "src": {
+        "$file": "wrong-null-latest.sql"
+      },
+      "why": "The latest row can have no temperature, and then a patient with a fever disappears."
+    }
+  ],
+  "starter": "-- admission_id, patient_name, bed, temp_c, taken_at\n-- Sorted by temp_c (high first), then admission_id.\nSELECT admission_id, patient_name, bed\nFROM admissions;",
+  "hints": [
+    "Ask one question for each admitted patient: which single reading is their latest temperature?",
+    "A subquery in `WHERE` can use the outer `a.admission_id`, then `ORDER BY` time and `LIMIT 1`.",
+    "Pick the latest non-NULL reading first, and only after that test `temp_c >= 38.0`."
+  ],
+  "approaches": [
+    {
+      "name": "Correlated subquery",
+      "summary": "For each patient, fetch the id of the newest reading with a temperature, then test that row."
+    },
+    {
+      "name": "ROW_NUMBER",
+      "summary": "Number the readings of each patient from newest to oldest and keep number 1."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Abhi kise bukhaar hai?",
+      "stem": "Din ka doctor ward mein aa raha hai. Nurse ko un patients ki list chahiye jinhe **abhi** bukhaar hai, matlab jinka **sabse naya** temperature `38.0` ya usse zyada hai.\n\n**Tables**\n\n`admissions`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `admission_id` | INTEGER, primary key |  |\n| `patient_name` | TEXT, not null | Naam repeat ho sakte hain |\n| `bed` | TEXT, not null | Bed ka label |\n| `discharged_on` | TEXT | ISO date; **patient abhi bharti ho to NULL** |\n\n`readings`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `reading_id` | INTEGER, primary key | Baad ki entry ka id bada hota hai, par wo der se type ho sakti hai |\n| `admission_id` | INTEGER, not null | Kis stay ki reading |\n| `taken_at` | TEXT, not null | Kab li gayi, `'YYYY-MM-DD HH:MM'` |\n| `temp_c` | REAL | Temperature °C mein; **sirf doosre vitals likhe hon to NULL** |\n\n**Task:** har bharti patient (`discharged_on` NULL) ke liye **latest temperature** wo reading hai jisme `temp_c` NULL nahi hai aur `taken_at` sabse baad ka hai. Ek hi `taken_at` wali readings mein bada `reading_id` jeetta hai. Jin patients ka latest temperature `38.0` ya zyada hai unke liye `admission_id`, `patient_name`, `bed`, `temp_c`, `taken_at` return karo (usi latest reading se). Jis patient ka koi temperature hi nahi, wo nahi aata. `temp_c` descending, phir `admission_id` ascending sort karo.",
+      "hints": [
+        "Har bharti patient ke liye ek sawaal pucho: kaunsi ek reading uska latest temperature hai?",
+        "`WHERE` ki subquery bahar wale `a.admission_id` ko use kar sakti hai, phir time par `ORDER BY` aur `LIMIT 1`.",
+        "Pehle latest non-NULL reading chuno, uske baad hi `temp_c >= 38.0` check karo."
+      ],
+      "approaches": [
+        {
+          "name": "Correlated subquery",
+          "summary": "Har patient ke liye temperature wali sabse nayi reading ka id nikalo, phir us row ko test karo."
+        },
+        {
+          "name": "ROW_NUMBER",
+          "summary": "Har patient ki readings ko nayi se purani number do aur number 1 rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

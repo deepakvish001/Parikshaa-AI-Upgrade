@@ -1,0 +1,470 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-two-innings-scorecard",
+  "version": 1,
+  "title": "Two innings, some players missing",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "wrappers",
+      "null-handling"
+    ],
+    "patterns": [
+      "integer-cache",
+      "unboxing",
+      "equals"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic Java trap of comparing Integer objects and unboxing null.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Strings and wrappers",
+      "position": 105
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Then `n` lines follow with two scores each. A `-` alone means the player did not bat.",
+  "output_format": "For every player one line: the word and the total.",
+  "constraints": "- `1 ≤ n ≤ 2000`\n- every score that is present is from `-1000` to `1000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "score",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one player."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-double-equals.java"
+      },
+      "expect": "WA",
+      "why": "Compares two Integer objects with ==, which fails outside the cached range -128 to 127."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-null-is-zero.java"
+      },
+      "expect": "WA",
+      "why": "Treats a missing score as 0, so a player who did not bat looks like a duck."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-checks-only-first.java"
+      },
+      "expect": "RE",
+      "why": "Looks for null only in the first score, so a missing second score is unboxed and crashes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n30 45\n200 200\n- 12\n- -\n",
+          "expected": "UP 75\nSAME 400\nONE 12\nNONE 0\n",
+          "explanation": "The second player has two equal scores of 200. The third batted once, the fourth not at all."
+        },
+        {
+          "input": "3\n50 20\n7 -\n0 0\n",
+          "expected": "DOWN 70\nONE 7\nSAME 0\n",
+          "explanation": "A missing score is not the same as `0`, but two zeros are equal."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n- -\n",
+          "note": "one player, nothing"
+        },
+        {
+          "input": "1\n5 5\n",
+          "note": "one player, two equal"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1000 1000\n-1000 -1000\n",
+          "note": "largest scores"
+        },
+        {
+          "input": "2\n-1000 1000\n1000 -1000\n",
+          "note": "opposite limits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n127 127\n128 128\n127 128\n",
+          "note": "cache upper edge"
+        },
+        {
+          "input": "3\n-128 -128\n-129 -129\n-128 -129\n",
+          "note": "cache lower edge"
+        },
+        {
+          "input": "3\n0 -\n- 0\n0 0\n",
+          "note": "zero against missing"
+        },
+        {
+          "input": "2\n300 -\n-5 -\n",
+          "note": "missing second score"
+        },
+        {
+          "input": "2\n- 300\n- -5\n",
+          "note": "missing first score"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n- -\n- -\n- -\n",
+          "note": "everybody missing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "small"
+        ],
+        [
+          2,
+          4,
+          "small"
+        ],
+        [
+          3,
+          5,
+          "small"
+        ],
+        [
+          4,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          6,
+          "edge"
+        ],
+        [
+          7,
+          7,
+          "edge"
+        ],
+        [
+          8,
+          8,
+          "edge"
+        ],
+        [
+          9,
+          9,
+          "edge"
+        ],
+        [
+          10,
+          5,
+          "tie"
+        ],
+        [
+          11,
+          6,
+          "tie"
+        ],
+        [
+          12,
+          8,
+          "tie"
+        ],
+        [
+          13,
+          10,
+          "tie"
+        ],
+        [
+          14,
+          5,
+          "full"
+        ],
+        [
+          15,
+          7,
+          "full"
+        ],
+        [
+          16,
+          4,
+          "none"
+        ],
+        [
+          17,
+          10,
+          "small"
+        ],
+        [
+          18,
+          12,
+          "mix"
+        ],
+        [
+          19,
+          2,
+          "edge"
+        ],
+        [
+          20,
+          15,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "edge"
+        ],
+        [
+          23,
+          2000,
+          "tie"
+        ],
+        [
+          24,
+          2000,
+          "small"
+        ],
+        [
+          25,
+          1999,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "full"
+        ],
+        [
+          32,
+          2000,
+          "tie"
+        ],
+        [
+          33,
+          2000,
+          "none"
+        ],
+        [
+          34,
+          1500,
+          "full"
+        ],
+        [
+          35,
+          1500,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What happens when Java needs an `int` and finds `null`?",
+    "`==` between two `Integer` objects asks whether they are the same object, not the same number.",
+    "Handle `null` first, then use `a.equals(b)`, and only then compare with `>`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Turn every value into a text and compare the texts, and convert back to numbers for the order."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Check null first, then equals, then compare; in total replace null by 0."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why can == be false for two Integers with the same value, and why can unboxing crash?",
+    "back": "== compares objects; only -128 to 127 are sure to be shared by valueOf. Use equals. Unboxing null throws NullPointerException."
+  },
+  "related": [
+    "java-scorer-sheet-bad-entries",
+    "java-donation-box-limit"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do innings, kuch players gayab",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Phir `n` lines hain, har ek mein do scores. Akela `-` matlab player ne batting nahi ki.",
+      "output_format": "Har player ke liye ek line: word aur total.",
+      "constraints": "- `1 ≤ n ≤ 2000`\n- every score that is present is from `-1000` to `1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek player hamesha hota hai."
+      },
+      "hints": [
+        "Jab Java ko `int` chahiye aur `null` mile to kya hota hai?",
+        "Do `Integer` objects ke beech `==` poochhta hai ki object ek hi hai ya nahi, number nahi.",
+        "Pehle `null` sambhalo, phir `a.equals(b)` use karo, aur uske baad `>` se compare karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har value ko text banao aur text compare karo, aur order ke liye wapas number banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle null check karo, phir equals, phir compare; total mein null ki jagah 0 lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosre player ke dono scores 200 barabar hain. Teesre ne ek baar batting ki, chauthe ne nahi."
+            },
+            {
+              "explanation": "Gayab score `0` jaisa nahi hai, par do zero barabar hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Same value wale do Integers ke liye == false kyun ho sakta hai, aur unboxing crash kyun karti hai?",
+        "back": "== objects compare karta hai; valueOf se sirf -128 se 127 ka share hona pakka hai. equals use karo. null ko unbox karna NullPointerException deta hai."
+      }
+    }
+  }
+}

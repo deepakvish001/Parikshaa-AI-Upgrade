@@ -1,0 +1,423 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-post-office-giant-serial-ledger",
+  "version": 1,
+  "title": "The giant number ledger",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "numbers",
+      "bigint"
+    ],
+    "patterns": [
+      "bigint",
+      "safe-integer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic limit of safe integers in a post office ledger.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Values and strings in depth",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. The second line holds `n` whole numbers, without leading zeros.",
+  "output_format": "The total, the largest entry and the count of unsafe entries, separated by spaces.",
+  "constraints": "- `1 ≤ n ≤ 20000`\n- every entry has at most 30 digits",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one entry."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-plain-numbers.js"
+      },
+      "expect": "WA",
+      "why": "Adds with Number, which rounds large values."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-rounds-before-bigint.js"
+      },
+      "expect": "WA",
+      "why": "Goes through Number first, so the digits are already lost when BigInt is made."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-limit-counted-unsafe.js"
+      },
+      "expect": "WA",
+      "why": "Counts the last safe value itself as unsafe."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-negative-forgotten.js"
+      },
+      "expect": "WA",
+      "why": "Only looks at the upper side of the safe range."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n9007199254740991 2 -5\n",
+          "expected": "9007199254740988 9007199254740991 0\n",
+          "explanation": "The total is exact, the largest is the first entry, and it is still safe."
+        },
+        {
+          "input": "2\n9007199254740993 9007199254740992\n",
+          "expected": "18014398509481985 9007199254740993 2\n",
+          "explanation": "Both entries are above the limit, and a plain number could not even tell them apart."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0\n",
+          "note": "zero"
+        },
+        {
+          "input": "1\n-7\n",
+          "note": "one negative"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n-9007199254740991 -9007199254740992\n",
+          "note": "the limit and one past it"
+        },
+        {
+          "input": "2\n999999999999999999999999999999 999999999999999999999999999999\n",
+          "note": "thirty digits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n-100000000000000000000 -99999999999999999999 -100000000000000000001\n",
+          "note": "largest of negatives"
+        },
+        {
+          "input": "2\n123456789012345678901 -123456789012345678901\n",
+          "note": "cancel to zero"
+        },
+        {
+          "input": "3\n100000000000000000000 1 -100000000000000000000\n",
+          "note": "cancel leaving one"
+        },
+        {
+          "input": "3\n9 10 8\n",
+          "note": "text order is not number order"
+        },
+        {
+          "input": "2\n9007199254740991 -9007199254740991\n",
+          "note": "exactly the limits"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n-999999999999999999999999999999 -999999999999999999999999999999\n",
+          "note": "the total is negative and huge"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "small"
+        ],
+        [
+          2,
+          5,
+          "edge"
+        ],
+        [
+          3,
+          4,
+          "neg"
+        ],
+        [
+          4,
+          6,
+          "cancel"
+        ],
+        [
+          5,
+          8,
+          "mid"
+        ],
+        [
+          6,
+          7,
+          "big"
+        ],
+        [
+          7,
+          2,
+          "edge"
+        ],
+        [
+          8,
+          9,
+          "edge"
+        ],
+        [
+          9,
+          10,
+          "small"
+        ],
+        [
+          10,
+          5,
+          "neg"
+        ],
+        [
+          11,
+          12,
+          "cancel"
+        ],
+        [
+          12,
+          1,
+          "big"
+        ],
+        [
+          13,
+          15,
+          "edge"
+        ],
+        [
+          14,
+          20,
+          "mid"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          "big"
+        ],
+        [
+          22,
+          20000,
+          "mid"
+        ],
+        [
+          23,
+          19999,
+          "neg"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          "edge"
+        ],
+        [
+          32,
+          20000,
+          "cancel"
+        ],
+        [
+          33,
+          20000,
+          "small"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does `Number(\"9007199254740993\")` give? Try it.",
+    "There is another number type that never rounds whole numbers.",
+    "Turn each string straight into a `BigInt`. Add with `0n` as the start, compare with `>`, and compare with `BigInt(Number.MAX_SAFE_INTEGER)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * d)",
+      "space": "O(d)",
+      "summary": "Add the numbers digit by digit as text, keeping the sign apart, and compare them by length and then by digits."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * d)",
+      "space": "O(d)",
+      "summary": "Convert every string with BigInt and do the sum, the maximum and the range test with BigInt values only."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Whole numbers past 2^53 - 1 come as text. How do you keep them exact?",
+    "back": "Turn the text straight into BigInt and never pass through Number."
+  },
+  "related": [
+    "js-kirana-bill-paise-settle",
+    "js-bank-slip-paise-reader"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bade numbers wala ledger",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Doosri line mein `n` poore numbers hain, bina aage ke zeros ke.",
+      "output_format": "Total, sabse badi entry aur unsafe entries ki ginti, spaces se alag.",
+      "constraints": "- `1 ≤ n ≤ 20000`\n- every entry has at most 30 digits",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek entry hamesha hoti hai."
+      },
+      "hints": [
+        "`Number(\"9007199254740993\")` kya deta hai? Try karo.",
+        "Ek aur number type hai jo poore numbers ko kabhi round nahi karta.",
+        "Har string ko seedha `BigInt` banao. `0n` se jodna shuru karo, `>` se compare karo, aur `BigInt(Number.MAX_SAFE_INTEGER)` se tulna karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Numbers ko text ki tarah digit digit jodo, sign alag rakho, aur compare length aur phir digits se karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har string ko BigInt banao aur sum, maximum aur range test sirf BigInt values se karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Total exact hai, sabse badi pehli entry hai, aur wo abhi bhi safe hai."
+            },
+            {
+              "explanation": "Dono entries limit ke upar hain, aur aam number inme farak bhi nahi kar paata."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "2^53 - 1 se bade poore numbers text mein aate hain. Exact kaise rakhoge?",
+        "back": "Text ko seedha BigInt banao, Number se hokar kabhi mat jaao."
+      }
+    }
+  }
+}

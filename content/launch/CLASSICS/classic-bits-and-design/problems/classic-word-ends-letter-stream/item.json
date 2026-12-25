@@ -1,0 +1,742 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "classic-word-ends-letter-stream",
+  "version": 1,
+  "title": "Station codes on the telegraph line",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "strings",
+      "design"
+    ],
+    "patterns": [
+      "reversed-trie",
+      "stream-suffix-match"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a railway telegraph with our own numbers and tests; checking whether a word of a list ends a growing letter stream is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "interview-classics",
+      "module": "Bits and small designs",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `w`. Each of the next `w` lines has one code. The last line has the stream of letters.",
+  "output_format": "Print the string of `0` and `1`, one character for each letter of the stream.",
+  "constraints": "- `1 ≤ w ≤ 2·10^4`\n- Each code has `1` to `50` letters.\n- The lengths of all codes add up to at most `10^5`.\n- The stream has `1` to `10^5` letters.\n- Only lowercase English letters.",
+  "constraints_structured": [
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "word",
+      "type": "string",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "stream",
+      "type": "string",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The stream has at least one letter, so the output is never empty.",
+    "case": "All letters are lowercase."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-walk-forward.py"
+      },
+      "expect": "WA",
+      "why": "Follows one forward path and starts again only when it breaks, so a code that starts inside another attempt is missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forget-after-a-hit.py"
+      },
+      "expect": "WA",
+      "why": "Throws away the received letters after a match, so overlapping codes are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shortest-length-only.py"
+      },
+      "expect": "WA",
+      "why": "Looks back only as many letters as the shortest code has, so longer codes are never found."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-try-every-code.py"
+      },
+      "expect": "TLE",
+      "why": "Tests every code after every letter, about 2 billion checks."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\nup\nac\nxupac\n",
+          "expected": "00101\n",
+          "explanation": "After the third letter, `xup` ends with `up`. After the fifth, `xupac` ends with `ac`."
+        },
+        {
+          "input": "2\npuri\nagra\nagrapuri\n",
+          "expected": "00010001\n",
+          "explanation": "`agra` is complete at the fourth letter and `puri` at the eighth."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na\na\n",
+          "note": "one letter code, one letter, a hit"
+        },
+        {
+          "input": "1\na\nb\n",
+          "note": "one letter, no hit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nababababababababababababababababababababababababac\nbababababababababababababababababababababababababac\n",
+          "note": "a code of 50 letters"
+        },
+        {
+          "input": "1\nabcd\nbcd\n",
+          "note": "code longer than the stream"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nabc\nb\nabcabc\n",
+          "note": "one code inside another"
+        },
+        {
+          "input": "1\naa\naaaaa\n",
+          "note": "overlapping matches of one code"
+        },
+        {
+          "input": "1\naab\naaab\n",
+          "note": "a code starts inside a failed attempt"
+        },
+        {
+          "input": "2\nxy\nabcde\nabcdexyabcde\n",
+          "note": "a shorter and a much longer code"
+        },
+        {
+          "input": "2\ngo\ngo\ngogog\n",
+          "note": "the same code twice"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nz\nzzzzzzzz\n",
+          "note": "every letter is a hit"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          20,
+          "ab",
+          3
+        ],
+        [
+          2,
+          5,
+          30,
+          "ab",
+          4
+        ],
+        [
+          3,
+          2,
+          25,
+          "ab",
+          5
+        ],
+        [
+          4,
+          8,
+          40,
+          "abc",
+          4
+        ],
+        [
+          5,
+          1,
+          30,
+          "ab",
+          6
+        ],
+        [
+          6,
+          10,
+          50,
+          "abc",
+          5
+        ],
+        [
+          7,
+          3,
+          40,
+          "nested",
+          5
+        ],
+        [
+          8,
+          6,
+          40,
+          "planted",
+          5
+        ],
+        [
+          9,
+          4,
+          30,
+          "miss",
+          4
+        ],
+        [
+          10,
+          3,
+          30,
+          "deep",
+          6
+        ],
+        [
+          11,
+          12,
+          60,
+          "abc",
+          3
+        ],
+        [
+          12,
+          5,
+          60,
+          "planted",
+          8
+        ],
+        [
+          13,
+          3,
+          20,
+          "ab",
+          3
+        ],
+        [
+          14,
+          5,
+          30,
+          "ab",
+          4
+        ],
+        [
+          15,
+          2,
+          25,
+          "ab",
+          5
+        ],
+        [
+          16,
+          8,
+          40,
+          "abc",
+          4
+        ],
+        [
+          17,
+          1,
+          30,
+          "ab",
+          6
+        ],
+        [
+          18,
+          10,
+          50,
+          "abc",
+          5
+        ],
+        [
+          19,
+          3,
+          40,
+          "nested",
+          5
+        ],
+        [
+          20,
+          6,
+          40,
+          "planted",
+          5
+        ],
+        [
+          21,
+          4,
+          30,
+          "miss",
+          4
+        ],
+        [
+          22,
+          3,
+          30,
+          "deep",
+          6
+        ],
+        [
+          23,
+          12,
+          60,
+          "abc",
+          3
+        ],
+        [
+          24,
+          5,
+          60,
+          "planted",
+          8
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          25,
+          20000,
+          100000,
+          "random",
+          5
+        ],
+        [
+          26,
+          2000,
+          100000,
+          "ab",
+          50
+        ],
+        [
+          27,
+          1000,
+          100000,
+          "planted",
+          50
+        ],
+        [
+          28,
+          20000,
+          100000,
+          "abc",
+          5
+        ],
+        [
+          29,
+          5000,
+          100000,
+          "planted",
+          20
+        ],
+        [
+          30,
+          20000,
+          100000,
+          "ab",
+          5
+        ],
+        [
+          31,
+          100,
+          100000,
+          "random",
+          3
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          32,
+          20000,
+          100000,
+          "miss",
+          5
+        ],
+        [
+          33,
+          2000,
+          100000,
+          "miss",
+          50
+        ],
+        [
+          34,
+          2000,
+          100000,
+          "deep",
+          50
+        ],
+        [
+          35,
+          3,
+          100000,
+          "nested",
+          49
+        ],
+        [
+          36,
+          20000,
+          100000,
+          "deep",
+          5
+        ],
+        [
+          37,
+          10000,
+          100000,
+          "miss",
+          10
+        ],
+        [
+          38,
+          2000,
+          100000,
+          "random",
+          50
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Testing every code after every letter is too slow. A code that ends here is read most naturally from its last letter.",
+    "Put all codes into one tree of letters, each written backwards.",
+    "After each letter, walk the tree with the newest letter, then the one before it, and so on, until a code ends or there is no branch."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L · total length)",
+      "space": "O(L)",
+      "summary": "After each letter, check for every code whether the received text ends with it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length + L · 50)",
+      "space": "O(total length)",
+      "summary": "Build a trie of the reversed codes; after each letter walk it backwards through the stream, at most 50 steps. An interviewer may next ask for one step per letter, which needs failure links."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "classic-word-ends-letter-strea-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Two codes are stored backwards, then each letter is checked from the newest one back.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "words",
+          "stream",
+          "word",
+          "i",
+          "hit",
+          "marks"
+        ],
+        "steps": {
+          "add": {
+            "caption": "The code {word} goes into the tree backwards.",
+            "focus": {
+              "layer": "vars",
+              "at": "'hit'"
+            }
+          },
+          "letter": {
+            "caption": "After letter {stream[i]} the mark is {hit}.",
+            "focus": {
+              "layer": "list(stream)",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "The marks are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "the letters of the stream",
+            "value": "list(stream)"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "hit"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Letters arrive one at a time. After each, is some word of a list a suffix of the text?",
+    "back": "Trie of the reversed words. Walk it from the newest letter backwards, at most the longest word. O(L) per letter."
+  },
+  "related": [
+    "classic-latest-ten-feed",
+    "classic-search-tree-one-at-a-time"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Telegraph line par station code",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `w`. Agli `w` lines me ek-ek code hai. Aakhri line me letters ki stream hai.",
+      "output_format": "`0` aur `1` ki string print karo, stream ke har letter ke liye ek character.",
+      "constraints": "- `1 ≤ w ≤ 2·10^4`\n- Har code me `1` se `50` letters.\n- Saare codes ki lambai milakar zyada se zyada `10^5`.\n- Stream me `1` se `10^5` letters.\n- Sirf lowercase English letters.",
+      "statement_rules": {
+        "output_when_empty": "Stream me kam se kam ek letter hai, to output khaali nahi hota.",
+        "case": "Saare letters lowercase hain."
+      },
+      "hints": [
+        "Har letter ke baad har code jaanchna bahut slow hai. Yahan khatam hone wale code ko uske aakhri letter se padhna aasaan hai.",
+        "Saare codes ulte likhkar letters ke ek tree me daalo.",
+        "Har letter ke baad sabse naye letter se, phir usse pehle wale se, tree par chalo, jab tak code khatam ho ya raasta na mile."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har letter ke baad har code ke liye dekho ki mila hua text us par khatam hota hai ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ulte codes ka trie banao; har letter ke baad stream me peeche ki taraf chalo, zyada se zyada 50 steps. Interviewer aage har letter par ek step maang sakta hai, uske liye failure links chahiye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teesre letter ke baad `xup`, `up` par khatam hota hai. Paanchve ke baad `xupac`, `ac` par."
+            },
+            {
+              "explanation": "`agra` chauthe letter par poora hota hai aur `puri` aathve par."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "classic-word-ends-letter-strea-run",
+          "alt": "Pehla sample. Do codes ulte rakhe jaate hain, phir har letter par naye se peeche jaancha jaata hai.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "Code {word} ulta karke tree me jaata hai."
+              },
+              "letter": {
+                "caption": "Letter {stream[i]} ke baad mark {hit} hai."
+              }
+            },
+            "end": {
+              "caption": "Marks {join($out)} hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Letters ek-ek aate hain. Har ke baad, kya list ka koi word text ka suffix hai?",
+        "back": "Ulte words ka trie. Sabse naye letter se peeche chalo, zyada se zyada sabse lambe word tak. Har letter O(L)."
+      }
+    }
+  }
+}

@@ -1,0 +1,715 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "one-unbroken-dye-stain",
+  "version": 1,
+  "title": "One unbroken stain of dye",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2350,
+  "tags": {
+    "topics": [
+      "strings",
+      "suffix-automaton",
+      "small-to-large",
+      "segment-tree"
+    ],
+    "patterns": [
+      "suffix-automaton",
+      "dsu-on-tree",
+      "linked-list-deletion",
+      "maximum-gap"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a dye that marks a pattern on a bead strand, with our own numbers and tests; keeping the sorted ends of each automaton state with small-to-large is the classic idea, used here for the largest gap.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs, flows and strings",
+      "position": 207
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has the string `s` of `n` lowercase letters.",
+  "output_format": "Print one integer: the number of different tidy patterns.",
+  "constraints": "- `1 ≤ n ≤ 10^5`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 100000,
+      "note": "n lowercase letters"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The whole strand is always a tidy pattern, so the answer is at least 1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-gaps-only-grow.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the largest gap seen on the way down, but deleting the first or the last end removes a gap."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-state-or-nothing.py"
+      },
+      "expect": "WA",
+      "why": "Tests only the longest pattern of a state and then counts all its patterns, though the short ones can leave clean beads."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-count-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Almost all substrings of a random strand are tidy, about 5 billion, which overflows an int."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sort-again-in-every-state.cpp"
+      },
+      "expect": "TLE",
+      "why": "Sorts the ends of every state from the beginning, which is quadratic when the link tree is one long path."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\naabbab\n",
+          "expected": "13\n",
+          "explanation": "The strand has 16 different patterns. `a` stains beads 1, 2 and 5, `b` stains 3, 4 and 6, and `ab` stains 2, 3, 5 and 6. These three are not tidy. The other 13 occur once."
+        },
+        {
+          "input": "4\nzzzz\n",
+          "expected": "4\n",
+          "explanation": "`z`, `zz`, `zzz` and `zzzz` each stain the whole strand."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na\n",
+          "note": "one bead"
+        },
+        {
+          "input": "2\nab\n",
+          "note": "two different beads"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\naba\n",
+          "note": "one clean bead between two places"
+        },
+        {
+          "input": "4\nabab\n",
+          "note": "two places that only touch"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nabaaba\n",
+          "note": "only the longest pattern of a state is tidy"
+        },
+        {
+          "input": "10\naedabababa\n",
+          "note": "the big gap is at the front and disappears for longer patterns"
+        },
+        {
+          "input": "10\nbabababdeb\n",
+          "note": "the big gap is at the back and disappears for longer patterns"
+        },
+        {
+          "input": "7\nabcxabc\n",
+          "note": "one clean bead between long places"
+        },
+        {
+          "input": "9\naaaabaaaa\n",
+          "note": "two runs of equal beads"
+        },
+        {
+          "input": "11\nabcabcabcxa\n",
+          "note": "three touching copies and a far one"
+        },
+        {
+          "input": "9\nabacabaab\n",
+          "note": "a gap in the middle that grows"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nabcdefg\n",
+          "note": "all patterns occur once"
+        },
+        {
+          "input": "7\naaaaaaa\n",
+          "note": "all patterns stain everything"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "two"
+        ],
+        [
+          2,
+          11,
+          "three"
+        ],
+        [
+          3,
+          18,
+          "same"
+        ],
+        [
+          4,
+          4,
+          "period"
+        ],
+        [
+          5,
+          11,
+          "broken"
+        ],
+        [
+          6,
+          18,
+          "fib"
+        ],
+        [
+          7,
+          4,
+          "two"
+        ],
+        [
+          8,
+          11,
+          "three"
+        ],
+        [
+          9,
+          18,
+          "same"
+        ],
+        [
+          10,
+          4,
+          "period"
+        ],
+        [
+          11,
+          11,
+          "broken"
+        ],
+        [
+          12,
+          18,
+          "fib"
+        ],
+        [
+          1,
+          8,
+          "far"
+        ],
+        [
+          2,
+          15,
+          "runs"
+        ],
+        [
+          3,
+          22,
+          "touch"
+        ],
+        [
+          4,
+          29,
+          "steps"
+        ],
+        [
+          5,
+          13,
+          "mirror"
+        ],
+        [
+          6,
+          20,
+          "far"
+        ],
+        [
+          7,
+          27,
+          "runs"
+        ],
+        [
+          8,
+          11,
+          "touch"
+        ],
+        [
+          9,
+          18,
+          "steps"
+        ],
+        [
+          10,
+          25,
+          "mirror"
+        ],
+        [
+          1,
+          10,
+          "far"
+        ],
+        [
+          2,
+          17,
+          "twice"
+        ],
+        [
+          3,
+          24,
+          "runs"
+        ],
+        [
+          4,
+          31,
+          "deep"
+        ],
+        [
+          5,
+          15,
+          "far"
+        ],
+        [
+          6,
+          22,
+          "twice"
+        ],
+        [
+          7,
+          29,
+          "runs"
+        ],
+        [
+          8,
+          13,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          "two"
+        ],
+        [
+          42,
+          100000,
+          "wide"
+        ],
+        [
+          43,
+          100000,
+          "fib"
+        ],
+        [
+          44,
+          100000,
+          "period"
+        ],
+        [
+          45,
+          99999,
+          "broken"
+        ],
+        [
+          46,
+          100000,
+          "deep"
+        ],
+        [
+          47,
+          100000,
+          "three"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          100000,
+          "same"
+        ],
+        [
+          52,
+          100000,
+          "far"
+        ],
+        [
+          53,
+          100000,
+          "runs"
+        ],
+        [
+          54,
+          100000,
+          "touch"
+        ],
+        [
+          55,
+          100000,
+          "twice"
+        ],
+        [
+          56,
+          100000,
+          "steps"
+        ],
+        [
+          57,
+          100000,
+          "mirror"
+        ],
+        [
+          58,
+          100000,
+          "tail"
+        ],
+        [
+          59,
+          99998,
+          "far"
+        ],
+        [
+          60,
+          65536,
+          "two"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Sort the ends of a pattern's places. What must be true for two neighbouring ends so that no clean bead is left between them?",
+    "A pattern of length `l` is tidy exactly when the largest gap between neighbouring ends is at most `l`. All patterns of one automaton state share the ends, so one gap per state is enough.",
+    "Go down a heavy path of the link tree and delete ends from a sorted linked list. A deletion in the middle joins two gaps, but a deletion at the border removes a gap. So keep the maximum in a structure where a gap can also become smaller, such as a segment tree or a heap with late deletion."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^4) in the worst case",
+      "space": "O(n)",
+      "summary": "Pour the dye of every different substring, mark the beads and check that the stained ones form one run."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log^2 n)",
+      "space": "O(n)",
+      "summary": "For every heavy path of the link tree, put the sorted ends of its top state in a linked list and delete ends on the way down. A maximum structure over the gaps gives the largest gap of each state."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "one-unbroken-dye-stain-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The patterns a, b and ab occur several times and leave a clean bead between two places. The other 13 of the 16 patterns are tidy.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "v",
+          "line",
+          "start",
+          "length",
+          "link",
+          "gap",
+          "shortest",
+          "answer"
+        ],
+        "steps": {
+          "state": {
+            "caption": "Patterns of length {length[link[v]] + 1} to {length[v]} share the same ends. The largest gap that matters is at least {gap}, so only lengths from {shortest} can be tidy. The count is {answer}.",
+            "focus": {
+              "layer": "s",
+              "at": "line[start[v]]"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: patterns that occur once were added directly, they are always tidy."
+        },
+        "view": [
+          {
+            "id": "s",
+            "layer": "array",
+            "label": "the strand (counted from 0)",
+            "value": "s"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "gap",
+              "shortest",
+              "answer"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "For every automaton state you need the largest gap between neighbouring ends. Which direction of the link tree is easy, and what is the trap?",
+    "back": "Go down each heavy path and delete ends from a sorted linked list: O(1) per deletion. Middle deletions join two gaps, but border deletions remove one, so the maximum can also fall. Use a segment tree or a lazy heap."
+  },
+  "related": [
+    "one-bead-in-a-new-colour",
+    "probe-sites-that-bond",
+    "calm-and-stressed-crystal-patterns"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dye ka ek akhand daag",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `n` lowercase letters ki string `s` hai.",
+      "output_format": "Ek integer print karo: alag tidy patterns ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 10^5`",
+      "statement_rules": {
+        "output_when_empty": "Poori strand hamesha ek tidy pattern hai, isliye jawab kam se kam 1 hai."
+      },
+      "hints": [
+        "Pattern ki jagahon ke ends sort karo. Do padosi ends ke liye kya sach hona chahiye taaki beech me koi saaf bead na bache?",
+        "Length `l` ka pattern theek tab tidy hai jab padosi ends ke beech ka sabse bada gap `l` se zyada na ho. Ek automaton state ke saare patterns ke ends same hain, to har state ke liye ek gap kaafi hai.",
+        "Link tree ke heavy path par neeche jao aur sorted linked list se ends delete karo. Beech ka deletion do gaps ko jodta hai, par kinaare ka deletion ek gap hata deta hai. Isliye maximum ko aise structure me rakho jahan gap chhota bhi ho sake, jaise segment tree ya late deletion wala heap."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har alag substring ka dye daalo, beads mark karo aur dekho ki range hue beads ek run banate hain ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Link tree ke har heavy path ke liye top state ke sorted ends linked list me daalo aur neeche jaate hue ends delete karo. Gaps par maximum structure har state ka sabse bada gap deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Strand me 16 alag patterns hain. `a` beads 1, 2 aur 5 rangta hai, `b` 3, 4 aur 6, aur `ab` 2, 3, 5 aur 6. Ye teen tidy nahi hain. Baaki 13 ek hi baar aate hain."
+            },
+            {
+              "explanation": "`z`, `zz`, `zzz` aur `zzzz` me se har ek poori strand rang deta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "one-unbroken-dye-stain-run",
+          "alt": "Pehla sample. Patterns a, b aur ab kai baar aate hain aur do jagahon ke beech saaf bead chhodte hain. 16 me se baaki 13 patterns tidy hain.",
+          "data": {
+            "steps": {
+              "state": {
+                "caption": "Length {length[link[v]] + 1} se {length[v]} ke patterns ke ends same hain. Sabse bada zaroori gap kam se kam {gap} hai, to sirf length {shortest} se tidy ho sakta hai. Ginti {answer} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: ek baar aane wale patterns seedhe jode gaye, wo hamesha tidy hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har automaton state ke liye padosi ends ka sabse bada gap chahiye. Link tree ki kaunsi disha aasaan hai, aur jaal kya hai?",
+        "back": "Har heavy path par neeche jao aur sorted linked list se ends delete karo: har deletion O(1). Beech ke deletions do gaps jodte hain, par kinaare ke deletions ek gap hataate hain, to maximum gir bhi sakta hai. Segment tree ya lazy heap lo."
+      }
+    }
+  }
+}

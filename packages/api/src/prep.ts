@@ -1,6 +1,6 @@
 import { fitsRole, ROLE_SLUGS, type PrepRole } from "./prep-roles.js";
 import { createHash, randomBytes } from "node:crypto";
-import { candidateQuestion, DEFAULT_LEARN_CONFIG, plannerOn, scoreDeterministic, socialProof, type LearnConfig, type OrgId, type TextLanguage } from "@parikshaa/core";
+import { candidateQuestion, DEFAULT_LEARN_CONFIG, isPlanTrack, plannerOn, scoreDeterministic, socialProof, type LearnConfig, type OrgId, type TextLanguage } from "@parikshaa/core";
 import {
   practiceLearner,
   practiceStaff,
@@ -397,7 +397,8 @@ export class PrepService {
   async tracks(site: PracticeSite, learner: Learner | null, reading: ReadingOptions = {}) {
     const want = reading.textLang;
     const state = await this.#state(site, learner);
-    return state.tracks.map((t) => {
+    // Study plans and the company mocks are the catalog's and the timed tests', never a course to pick.
+    return state.tracks.filter((t) => !isPlanTrack(t.slug)).map((t) => {
       const items = this.#items(t, state).flatMap((m) => m.items);
       const shown = want === undefined ? null : localizeTrack(t, want);
       const track = shown?.value ?? t;

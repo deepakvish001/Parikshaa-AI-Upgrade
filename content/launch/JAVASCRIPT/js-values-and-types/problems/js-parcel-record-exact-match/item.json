@@ -1,0 +1,484 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-parcel-record-exact-match",
+  "version": 1,
+  "title": "Do the two parcel records match?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "values",
+      "equality"
+    ],
+    "patterns": [
+      "object-is",
+      "deep-equality",
+      "nan",
+      "bigint"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic interview task of writing your own equality, with our own rules for numbers and big integers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Values and strings in depth",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of pairs. Each pair takes two lines, one value on each. A value is written as words with single spaces:\n\n- `n:x` a number (`n:12`, `n:-0`, `n:NaN`, `n:Infinity`, `n:0.5`), read with `Number`;\n- `b:x` a bigint;\n- `s:x` a string of letters and digits, `x` may be empty;\n- `T`, `F`, `N`, `U` for `true`, `false`, `null`, `undefined`;\n- `A k` followed by `k` values: an array.",
+  "output_format": "One line for every pair: `SAME` or `DIFFERENT`.",
+  "constraints": "- `1 ≤ t ≤ 2000`\n- all values in one test are at most `60000` words together\n- arrays are nested at most `20` deep\n- a whole number has at most `30` digits",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one pair. Two empty arrays match."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-strict-equals.js"
+      },
+      "expect": "WA",
+      "why": "Ends with ===, so NaN does not match NaN and -0 matches 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-through-number.js"
+      },
+      "expect": "WA",
+      "why": "Turns the bigint into a number, which rounds values past 2^53."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-loose-mixed.js"
+      },
+      "expect": "WA",
+      "why": "Uses == for the mixed pair, and -0 == 0n is true."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-no-length-check.js"
+      },
+      "expect": "WA",
+      "why": "Compares only the items of the first array, so a longer second array still matches."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-as-text.js"
+      },
+      "expect": "WA",
+      "why": "Compares String forms, which hides the type."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nA 2 n:NaN s:ab\nA 2 n:NaN s:ab\nn:5\nb:5\nn:0\nn:-0\n",
+          "expected": "SAME\nSAME\nDIFFERENT\n",
+          "explanation": "`NaN` matches `NaN` inside arrays. The number 5 and the bigint 5 have the same value. The two zeros differ."
+        },
+        {
+          "input": "3\ns:5\nn:5\nN\nU\nn:9007199254740992\nb:9007199254740993\n",
+          "expected": "DIFFERENT\nDIFFERENT\nDIFFERENT\n",
+          "explanation": "A string is not a number, `null` is not `undefined`, and the two large values differ by one."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nA 0\nA 0\n",
+          "note": "two empty arrays"
+        },
+        {
+          "input": "1\ns:\nF\n",
+          "note": "empty string and false"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nn:-0\nb:0\nb:0\nn:0\n",
+          "note": "minus zero against bigint zero"
+        },
+        {
+          "input": "1\nA 1 A 1 A 1 A 1 A 1 A 1 A 1 A 1 A 1 A 1 A 1 A 1 A 1 A 1 A 1 A 1 A 1 A 1 A 1 A 1 n:1\nA 1 A 1 A 1 A 1 A 1 A 1 A 1 A 1 A 1 A 1 A 1 A 1 A 1 A 1 A 1 A 1 A 1 A 1 A 1 A 1 b:1\n",
+          "note": "twenty levels"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nA 1 n:1\nA 2 n:1 n:2\nA 2 n:1 n:2\nA 1 n:1\n",
+          "note": "prefix arrays"
+        },
+        {
+          "input": "2\nA 1 n:5\nn:5\nA 0\ns:\n",
+          "note": "array against its only item"
+        },
+        {
+          "input": "3\nn:0.5\nb:0\nn:Infinity\nn:Infinity\nn:Infinity\nb:1\n",
+          "note": "fractions and infinity"
+        },
+        {
+          "input": "3\nn:9007199254740992\nb:9007199254740992\nb:100000000000000000000\nn:100000000000000000000\nn:9007199254740993\nb:9007199254740992\n",
+          "note": "large but equal"
+        },
+        {
+          "input": "3\ns:NaN\nn:NaN\ns:null\nN\nT\ns:true\n",
+          "note": "look alike strings"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nT\nF\nU\nN\nA 1 n:0\nA 1 n:-0\n",
+          "note": "every pair differs"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          "zero"
+        ],
+        [
+          3,
+          10,
+          "big"
+        ],
+        [
+          4,
+          8,
+          "nest"
+        ],
+        [
+          5,
+          12,
+          "mix"
+        ],
+        [
+          6,
+          6,
+          "long"
+        ],
+        [
+          7,
+          4,
+          "wide"
+        ],
+        [
+          8,
+          3,
+          "deep"
+        ],
+        [
+          9,
+          15,
+          "mix"
+        ],
+        [
+          10,
+          15,
+          "nest"
+        ],
+        [
+          11,
+          20,
+          "zero"
+        ],
+        [
+          12,
+          20,
+          "big"
+        ],
+        [
+          13,
+          25,
+          "mix"
+        ],
+        [
+          14,
+          1,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          "nest"
+        ],
+        [
+          16,
+          10,
+          "deep"
+        ],
+        [
+          17,
+          40,
+          "mix"
+        ],
+        [
+          18,
+          12,
+          "wide"
+        ],
+        [
+          19,
+          18,
+          "long"
+        ],
+        [
+          20,
+          50,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "nest"
+        ],
+        [
+          23,
+          1000,
+          "big"
+        ],
+        [
+          24,
+          500,
+          "wide"
+        ],
+        [
+          25,
+          600,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "big"
+        ],
+        [
+          32,
+          2000,
+          "zero"
+        ],
+        [
+          33,
+          2000,
+          "long"
+        ],
+        [
+          34,
+          500,
+          "wide"
+        ],
+        [
+          35,
+          2000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "List which of the rules `===` already follows, and which it breaks.",
+    "Handle arrays first, then the mixed number and bigint case, and leave the rest to one built-in.",
+    "`Object.is` covers numbers, strings, booleans, `null` and `undefined`. For a mixed pair, check `Number.isInteger`, reject `-0`, and compare `BigInt(number) === big`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(size)",
+      "space": "O(depth)",
+      "summary": "Turn both values into one canonical text that writes every type with its own tag, then compare the two texts."
+    },
+    {
+      "name": "optimal",
+      "time": "O(size)",
+      "space": "O(depth)",
+      "summary": "Walk both values together: recurse into arrays, convert the number of a mixed pair to BigInt, and use Object.is for the rest."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Writing your own equality: which four places need care?",
+    "back": "NaN, the two zeros, mixed number and bigint, and arrays including their length."
+  },
+  "related": [
+    "js-weighing-scale-reading-log",
+    "js-post-office-giant-serial-ledger"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya dono parcel records match hain?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, pairs ki ginti. Har pair do lines leta hai, har line mein ek value. Value words mein likhi hai, ek ek space ke saath:\n\n- `n:x` number (`n:12`, `n:-0`, `n:NaN`, `n:Infinity`, `n:0.5`), `Number` se padha jaata hai;\n- `b:x` bigint;\n- `s:x` letters aur digits ki string, `x` khaali ho sakta hai;\n- `T`, `F`, `N`, `U` matlab `true`, `false`, `null`, `undefined`;\n- `A k` aur uske baad `k` values: ek array.",
+      "output_format": "Har pair ke liye ek line: `SAME` ya `DIFFERENT`.",
+      "constraints": "- `1 ≤ t ≤ 2000`\n- ek test ki saari values milkar zyada se zyada `60000` words hain\n- arrays zyada se zyada `20` gehrai tak nested hain\n- poore number mein zyada se zyada `30` digits hain",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek pair hamesha hota hai. Do khaali arrays match hain."
+      },
+      "hints": [
+        "Likho ki `===` kaunse rules pehle se maanta hai aur kaunse todta hai.",
+        "Pehle arrays sambhalo, phir number aur bigint wala mixed case, aur baaki ek built-in par chhodo.",
+        "Numbers, strings, booleans, `null` aur `undefined` ke liye `Object.is` kaafi hai. Mixed pair mein `Number.isInteger` check karo, `-0` reject karo, aur `BigInt(number) === big` compare karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono values ko ek canonical text banao jisme har type ka apna tag ho, phir dono text compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono values par saath chalo: arrays mein recursion, mixed pair ke number ko BigInt banao, aur baaki ke liye Object.is."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Arrays ke andar `NaN` aur `NaN` match hain. Number 5 aur bigint 5 ki value same hai. Dono zero alag hain."
+            },
+            {
+              "explanation": "String number nahi hai, `null` `undefined` nahi hai, aur dono badi values mein ek ka farak hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Apni equality likhte waqt kaunsi chaar jagah dhyaan chahiye?",
+        "back": "NaN, dono zero, mixed number aur bigint, aur arrays unki length ke saath."
+      }
+    }
+  }
+}

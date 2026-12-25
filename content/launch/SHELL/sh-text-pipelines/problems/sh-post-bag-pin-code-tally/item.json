@@ -1,0 +1,422 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-post-bag-pin-code-tally",
+  "version": 1,
+  "title": "Tally of the post bag",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 950,
+  "tags": {
+    "topics": [
+      "shell",
+      "pipes",
+      "uniq"
+    ],
+    "patterns": [
+      "sort-uniq-count",
+      "frequency-table"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a frequency table made with sort and uniq.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "Commands and pipes",
+      "position": 105
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Then `n` lines follow, each with one PIN code of six digits (the first digit is not 0).",
+  "output_format": "One line `code count` for every different code, codes in increasing order. No spaces before the code.",
+  "constraints": "- `0 ≤ n ≤ 20000`\n- `100000 ≤ code ≤ 999999`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 20000
+    },
+    {
+      "name": "code",
+      "type": "int",
+      "min": 100000,
+      "max": 999999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With `n = 0` print nothing."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-no-sort.sh"
+      },
+      "expect": "WA",
+      "why": "uniq only joins equal lines that are neighbours, so a code that comes back later gets a second line."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-repeated-only.sh"
+      },
+      "expect": "WA",
+      "why": "uniq -d together with -c keeps only codes seen more than once, so single letters vanish."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-order-by-count.sh"
+      },
+      "expect": "WA",
+      "why": "Sorting the finished table by the count loses the order of the codes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n560001\n110001\n560001\n560001\n",
+          "expected": "110001 1\n560001 3\n",
+          "explanation": "Three letters go to 560001, one of them apart from the other two, and one letter goes to 110001."
+        },
+        {
+          "input": "3\n700001\n600001\n500001\n",
+          "expected": "500001 1\n600001 1\n700001 1\n",
+          "explanation": "Every code is different, so each has count 1, printed from the smallest code."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\n",
+          "note": "empty bag"
+        },
+        {
+          "input": "1\n100000\n",
+          "note": "one letter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n999999\n100000\n999999\n",
+          "note": "smallest and largest code"
+        },
+        {
+          "input": "2\n999999\n999999\n",
+          "note": "two letters, same code"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n400001\n200001\n300001\n200001\n400001\n",
+          "note": "equal codes far apart"
+        },
+        {
+          "input": "4\n900000\n100001\n900000\n900000\n",
+          "note": "larger count on the larger code"
+        },
+        {
+          "input": "4\n110002\n110001\n110002\n110001\n",
+          "note": "codes that differ in the last digit"
+        },
+        {
+          "input": "4\n111111\n111111\n222222\n333333\n",
+          "note": "already sorted"
+        },
+        {
+          "input": "4\n333333\n222222\n222222\n111111\n",
+          "note": "reverse order"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\n123456\n123456\n123456\n123456\n123456\n123456\n123456\n123456\n123456\n123456\n123456\n100001\n",
+          "note": "a count of two digits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "two"
+        ],
+        [
+          3,
+          5,
+          "same"
+        ],
+        [
+          4,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          7,
+          "few"
+        ],
+        [
+          6,
+          8,
+          "two"
+        ],
+        [
+          7,
+          9,
+          "sorted"
+        ],
+        [
+          8,
+          10,
+          "mix"
+        ],
+        [
+          9,
+          2,
+          "distinct"
+        ],
+        [
+          10,
+          6,
+          "distinct"
+        ],
+        [
+          11,
+          12,
+          "few"
+        ],
+        [
+          12,
+          11,
+          "two"
+        ],
+        [
+          13,
+          15,
+          "mix"
+        ],
+        [
+          14,
+          9,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          "mix"
+        ],
+        [
+          22,
+          20000,
+          "few"
+        ],
+        [
+          23,
+          19999,
+          "sorted"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          "distinct"
+        ],
+        [
+          32,
+          20000,
+          "same"
+        ],
+        [
+          33,
+          20000,
+          "two"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One command counts repeated lines, but only when the equal lines stand next to each other.",
+    "Bring equal codes together first, then count each group.",
+    "The counting command writes the count first, with spaces before it: swap the two fields with `awk`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * d)",
+      "space": "O(d)",
+      "summary": "For each different code, run grep -c over the whole bag; with d different codes the bag is read d times."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort the codes so equal ones touch, count each run with uniq -c, then print code before count."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you count how often each line appears?",
+    "back": "`sort | uniq -c`: sort first, because uniq only compares neighbouring lines."
+  },
+  "related": [
+    "sh-telegrams-on-narrow-tape",
+    "sh-parcels-missing-and-extra",
+    "sh-library-desk-loan-list"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Daak ke thaile ki ginti",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Phir `n` lines hain, har ek mein chhe digits ka ek PIN code (pehla digit 0 nahi hota).",
+      "output_format": "Har alag code ke liye ek line `code count`, codes badhte order mein. Code se pehle koi space nahi.",
+      "constraints": "- `0 ≤ n ≤ 20000`\n- `100000 ≤ code ≤ 999999`",
+      "statement_rules": {
+        "output_when_empty": "`n = 0` ho to kuch print mat karo."
+      },
+      "hints": [
+        "Ek command repeat hui lines ginti hai, par tabhi jab barabar lines saath saath hon.",
+        "Pehle barabar codes ko ek saath lao, phir har group gino.",
+        "Ginne wali command count pehle likhti hai, aage spaces ke saath: `awk` se dono fields ulat do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har alag code ke liye poore thaile par grep -c chalao; d alag codes hon to thaila d baar padha jaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Codes sort karo taaki barabar saath aayen, uniq -c se har group gino, phir code ko count se pehle print karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen letters 560001 jaate hain, unme se ek baaki do se door hai, aur ek letter 110001 jaata hai."
+            },
+            {
+              "explanation": "Har code alag hai, isliye har ek ka count 1 hai, chhote code se shuru."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har line kitni baar aayi, ye kaise ginte ho?",
+        "back": "`sort | uniq -c`: pehle sort, kyunki uniq sirf padosi lines compare karta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "quiz-java-cashback-rate-ternary",
+  "version": 1,
+  "title": "The cashback rate that crashes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "lang-java",
+  "topic": "java-find-the-bug",
+  "tags": {
+    "topics": [
+      "java-find-the-bug"
+    ],
+    "patterns": [
+      "null-unboxing",
+      "ternary-typing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "The method should return `0` for an inactive card. For an active card it should return the tier's rate, or `null` when the tier has no rate (the caller then shows \"not offered\"). The map never stores a `null` value, and `tier` is never `null`.\n\n```java\nstatic Integer rateFor(Map<String, Integer> rates, String tier, boolean active) {\n    Integer rate = active ? rates.get(tier) : 0;\n    return rate;\n}\n```\n\nAn active card with an unlisted tier throws `NullPointerException`. Which replacement for the first line repairs the method for every input?",
+  "options": [
+    "`Integer rate = active ? rates.get(tier) : Integer.valueOf(0);`",
+    "`Integer rate = active ? (Integer) rates.get(tier) : 0;`",
+    "`Integer rate = active ? rates.getOrDefault(tier, 0) : 0;`",
+    "`var rate = active ? rates.get(tier) : (int) Integer.valueOf(0);`"
+  ],
+  "correct": 0,
+  "explanation": "The two branches of `? :` decide the type of the whole expression. One branch is `Integer` and the other is the primitive `0`, so the expression has type `int`. Java therefore unboxes `rates.get(tier)` before it assigns anything, and unboxing `null` throws. The `Integer` on the left comes too late.\n\nWith `Integer.valueOf(0)` both branches are `Integer`, nothing is unboxed, and the `null` reaches the caller.\n\n`(Integer)` changes nothing, since the value already has that type and the other branch is still `int`. `getOrDefault` avoids the crash but answers `0` where `null` was asked for. `(int) Integer.valueOf(0)` is again a primitive, so the expression is still `int`, and `var` just takes that type.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "thought a cast stops the unboxing"
+    },
+    {
+      "option": 2,
+      "mistake": "stopped the crash but returned 0 where null is required"
+    },
+    {
+      "option": 3,
+      "mistake": "thought var lets the expression keep type Integer"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "Type of cond ? integerValue : 0?",
+    "back": "int. The Integer side is unboxed at once, so a null there throws."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Crash karne wala cashback rate",
+      "stem": "Method ko inactive card ke liye `0` dena hai. Active card ke liye tier ka rate, ya tier ka rate na ho to `null` (caller tab \"not offered\" dikhata hai). Map me kabhi `null` value nahi hoti, aur `tier` kabhi `null` nahi hota.\n\n```java\nstatic Integer rateFor(Map<String, Integer> rates, String tier, boolean active) {\n    Integer rate = active ? rates.get(tier) : 0;\n    return rate;\n}\n```\n\nActive card aur list me na hone wale tier par `NullPointerException` aata hai. Pehli line ko kisse badlein ki har input par method theek chale?",
+      "options": [
+        "`Integer rate = active ? rates.get(tier) : Integer.valueOf(0);`",
+        "`Integer rate = active ? (Integer) rates.get(tier) : 0;`",
+        "`Integer rate = active ? rates.getOrDefault(tier, 0) : 0;`",
+        "`var rate = active ? rates.get(tier) : (int) Integer.valueOf(0);`"
+      ],
+      "explanation": "`? :` ke dono branches poore expression ka type tay karte hain. Ek branch `Integer` hai aur doosri primitive `0`, isliye expression ka type `int` hai. To Java assign karne se pehle hi `rates.get(tier)` ko unbox karta hai, aur `null` unbox karne par exception aata hai. Left side ka `Integer` bahut der se aata hai.\n\n`Integer.valueOf(0)` se dono branches `Integer` hain, kuch unbox nahi hota, aur `null` caller tak pahunchta hai.\n\n`(Integer)` se kuch nahi badalta, value ka type pehle se wahi hai aur doosri branch ab bhi `int` hai. `getOrDefault` crash bachata hai par jahan `null` chahiye wahan `0` deta hai. `(int) Integer.valueOf(0)` phir primitive hai, isliye expression ab bhi `int` hai, aur `var` wahi type le leta hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "socha ki cast se unboxing ruk jati hai"
+        },
+        {
+          "option": 2,
+          "mistake": "crash to ruka par jahan null chahiye wahan 0 diya"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki var se expression ka type Integer rehta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "cond ? integerValue : 0 ka type?",
+        "back": "int. Integer wali side turant unbox hoti hai, isliye wahan null ho to exception."
+      }
+    }
+  }
+}

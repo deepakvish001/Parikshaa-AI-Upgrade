@@ -1,0 +1,375 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "np-dry-patches-within-limits",
+  "version": 1,
+  "title": "Bring the plot within limits",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "numpy",
+      "indexing"
+    ],
+    "patterns": [
+      "clip",
+      "views",
+      "boolean-mask"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of limiting values to a range, applied through a view.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-numpy",
+      "module": "Arrays",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`. Each case starts with a line `h w r1 r2 c1 c2 lo hi`, followed by `h` lines of `w` integers.",
+  "output_format": "For every case: a line with the number of changed cells, then `h` lines with the field.",
+  "constraints": "- `1 ≤ t ≤ 1000`\n- `1 ≤ h, w ≤ 200`\n- the sum of `h × w` over all cases is at most `30000`\n- `1 ≤ r1 ≤ r2 ≤ h`, `1 ≤ c1 ≤ c2 ≤ w`\n- `0 ≤ field[i][j], lo, hi ≤ 1000` and `lo ≤ hi`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "lo",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "hi",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The field always has at least one cell, so there is always a grid to print."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-clips-whole-field.py"
+      },
+      "expect": "WA",
+      "why": "Counts inside the plot but clips the whole field, so cells outside the plot change too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rebinds-the-name.py"
+      },
+      "expect": "WA",
+      "why": "Gives the clipped copy the old name; the field itself is never written."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-on-the-limit.py"
+      },
+      "expect": "WA",
+      "why": "Counts after clipping the cells that sit on a limit, which includes cells that already had that value."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3 1 2 2 3 30 60\n40 10 50\n45 70 55\n",
+          "expected": "2\n40 30 50\n45 60 55\n",
+          "explanation": "In columns 2 to 3, the value 10 rises to 30 and 70 drops to 60."
+        },
+        {
+          "input": "1\n3 3 2 2 1 2 20 20\n5 5 5\n5 20 5\n25 25 25\n",
+          "expected": "1\n5 5 5\n20 20 5\n25 25 25\n",
+          "explanation": "Only the first two cells of row 2 are in the plot. One of them already is 20, so one cell changes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 1 1 1 5 9\n0\n",
+          "note": "one cell, too low"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2 1 2 1 2 0 1000\n0 1000\n1000 0\n",
+          "note": "limits 0 and 1000 change nothing"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 3 2 2 2 2 500 600\n0 0 0\n0 999 0\n0 0 0\n",
+          "note": "plot of one cell in the middle, everything else out of range"
+        },
+        {
+          "input": "1\n2 3 1 2 1 3 3 6\n3 6 3\n6 3 6\n",
+          "note": "values exactly on the limits"
+        },
+        {
+          "input": "2\n3 4 3 3 4 4 10 20\n1 1 1 1\n1 1 1 1\n1 1 1 1\n2 2 1 2 2 2 10 20\n30 30\n30 30\n",
+          "note": "the last row and column"
+        },
+        {
+          "input": "1\n2 3 1 2 1 3 7 7\n1 7 9\n7 7 0\n",
+          "note": "lo equals hi over the whole field"
+        },
+        {
+          "input": "1\n1 6 1 1 3 4 100 200\n50 300 50 300 50 300\n",
+          "note": "one long row, plot in the middle"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          5,
+          "all"
+        ],
+        [
+          3,
+          6,
+          3,
+          "same"
+        ],
+        [
+          4,
+          8,
+          3,
+          "onlimit"
+        ],
+        [
+          5,
+          4,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2,
+          120,
+          "big"
+        ],
+        [
+          22,
+          400,
+          15,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100,
+          6,
+          "onlimit"
+        ],
+        [
+          32,
+          200,
+          6,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "A plain slice of rows and columns does not copy: it looks at the same memory as `field`.",
+    "Count the cells outside the range with a boolean mask on that slice, before you change anything.",
+    "`np.clip` returns a new array unless you tell it where to write, with `out=` or by assigning into the slice."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(h * w)",
+      "space": "O(1)",
+      "summary": "Visit every cell of the plot with two loops, fix it if it is out of range and count it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(h * w)",
+      "space": "O(h * w)",
+      "summary": "Take the plot as a view, count the out-of-range cells with a mask, then clip the view in place."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you limit the values of one rectangle of a grid without touching the rest?",
+    "back": "A basic slice is a view; `np.clip(view, lo, hi, out=view)` writes into the original array. Count what is out of range first."
+  },
+  "related": [
+    "np-empty-chosen-ticket-counters",
+    "np-seed-drone-drops"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Plot ko limits ke andar lao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai. Har case `h w r1 r2 c1 c2 lo hi` wali line se shuru hota hai, phir `w` integers wali `h` lines aati hain.",
+      "output_format": "Har case ke liye: badle hue cells ki ginti wali ek line, phir field ki `h` lines.",
+      "constraints": "- `1 ≤ t ≤ 1000`\n- `1 ≤ h, w ≤ 200`\n- saare cases mein `h × w` ka sum `30000` tak\n- `1 ≤ r1 ≤ r2 ≤ h`, `1 ≤ c1 ≤ c2 ≤ w`\n- `0 ≤ field[i][j], lo, hi ≤ 1000` aur `lo ≤ hi`",
+      "statement_rules": {
+        "output_when_empty": "Field mein kam se kam ek cell hamesha hai, isliye grid hamesha print hoti hai."
+      },
+      "hints": [
+        "Rows aur columns ka seedha slice copy nahi karta: wo `field` ki hi memory dekhta hai.",
+        "Kuch badalne se pehle us slice par boolean mask se range ke bahar ke cells gino.",
+        "`np.clip` naya array deta hai jab tak aap `out=` se ya slice mein assign karke na batao ki kahan likhna hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Do loops se plot ka har cell dekho, range ke bahar ho to theek karo aur gin lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Plot ko view ki tarah lo, mask se range ke bahar ke cells gino, phir view ko wahin clip karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Columns 2 se 3 mein 10 badhkar 30 aur 70 ghatkar 60 ho jaata hai."
+            },
+            {
+              "explanation": "Plot mein sirf row 2 ke pehle do cells hain. Ek pehle se 20 hai, to ek hi cell badalta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Grid ke ek rectangle ki values ko baaki chhede bina limit mein kaise laate ho?",
+        "back": "Basic slice ek view hai; `np.clip(view, lo, hi, out=view)` original array mein likhta hai. Bahar wali values pehle gino."
+      }
+    }
+  }
+}

@@ -1,0 +1,466 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-passbook-that-logs-every-touch",
+  "version": 1,
+  "title": "The passbook that notes every touch",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "proxy",
+      "reflect"
+    ],
+    "patterns": [
+      "logging-proxy",
+      "proxy-traps"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own bank counter story and tests; the classic idea of a proxy that logs access.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Advanced JavaScript and interview design",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds the starting `id`, `balance` and `visits`. The second holds `q`. Then `q` operations follow: `get name`, `set name value`, `del name`, `has name` or `pay x` (calls `deposit(x)` on the view). The field `id` cannot be changed or deleted, and `balance` and `visits` can be changed but not deleted.",
+  "output_format": "For every operation one line: the result, then ` | `, then the entries logged by that operation joined with `; `. The result of `get` is the value or `-` if there is none, of `set` and `del` is `ok` or `no`, of `has` is `yes` or `no`, of `pay` is the new balance. The last line shows the real account as `name=value` pairs.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ value ≤ 10^6`\n- `1 ≤ x ≤ 1000`\n- `name` is one of `id`, `balance`, `visits`, `nominee`, `phone`, `branch`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one operation."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-methods-bound-to-account.js"
+      },
+      "expect": "WA",
+      "why": "The method runs on the real account, so what it reads and writes is not logged."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-always-says-ok.js"
+      },
+      "expect": "WA",
+      "why": "The write is logged as ok before the account has answered."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-no-has-trap.js"
+      },
+      "expect": "WA",
+      "why": "Asking with `in` is forwarded without a note."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7 100 2\n4\nget balance\npay 50\nset nominee 3\nhas phone\n",
+          "expected": "100 | get balance\n150 | get deposit; get balance; set balance 150 ok; get visits; set visits 3 ok; get balance\nok | set nominee 3 ok\nno | has phone no\nbalance=150 visits=3 id=7 nominee=3\n",
+          "explanation": "One `pay` is six actions: the method itself is read, then it reads and writes `balance` and `visits` through the view."
+        },
+        {
+          "input": "5 0 0\n3\nset id 9\ndel balance\nget branch\n",
+          "expected": "no | set id 9 no\nno | del balance no\n- | get branch\nbalance=0 visits=0 id=5\n",
+          "explanation": "`id` is locked against writes and `balance` against deletes, so the log ends with `no`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 0\n1\nget id\n",
+          "note": "one read"
+        },
+        {
+          "input": "0 0 0\n1\npay 1\n",
+          "note": "one payment into an empty account"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000000 1000000 0\n3\nget id\nset balance 1000000\npay 1000\n",
+          "note": "largest values"
+        },
+        {
+          "input": "1 1 1\n5\nset phone 0\nhas phone\ndel phone\nhas phone\nget phone\n",
+          "note": "a field that is added, removed and asked for"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9 1 1\n4\nset id 9\ndel id\nget id\nhas id\n",
+          "note": "the locked id in every way"
+        },
+        {
+          "input": "1 10 0\n3\nset balance 0\npay 5\nget visits\n",
+          "note": "a payment after the balance is overwritten"
+        },
+        {
+          "input": "1 1 1\n3\ndel nominee\ndel nominee\nhas nominee\n",
+          "note": "deleting what is not there"
+        },
+        {
+          "input": "1 2 3\n4\ndel visits\nset visits 0\npay 2\ndel balance\n",
+          "note": "the locked counters"
+        },
+        {
+          "input": "1 1 1\n3\nhas balance\nhas visits\nget nominee\n",
+          "note": "the method is on the account"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n3\nhas nominee\nhas phone\nhas branch\n",
+          "note": "every answer is no"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          5,
+          "locked"
+        ],
+        [
+          4,
+          6,
+          "pay"
+        ],
+        [
+          5,
+          7,
+          "has"
+        ],
+        [
+          6,
+          8,
+          "gone"
+        ],
+        [
+          7,
+          8,
+          "mix"
+        ],
+        [
+          8,
+          9,
+          "locked"
+        ],
+        [
+          9,
+          9,
+          "pay"
+        ],
+        [
+          10,
+          10,
+          "has"
+        ],
+        [
+          11,
+          10,
+          "gone"
+        ],
+        [
+          12,
+          11,
+          "mix"
+        ],
+        [
+          13,
+          11,
+          "locked"
+        ],
+        [
+          14,
+          12,
+          "pay"
+        ],
+        [
+          15,
+          12,
+          "gone"
+        ],
+        [
+          16,
+          6,
+          "mix"
+        ],
+        [
+          17,
+          5,
+          "has"
+        ],
+        [
+          18,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "wide"
+        ],
+        [
+          23,
+          1999,
+          "mix"
+        ],
+        [
+          24,
+          2000,
+          "wide"
+        ],
+        [
+          25,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "locked"
+        ],
+        [
+          32,
+          2000,
+          "pay"
+        ],
+        [
+          33,
+          2000,
+          "has"
+        ],
+        [
+          34,
+          2000,
+          "gone"
+        ],
+        [
+          35,
+          1500,
+          "pay"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Four kinds of action, so four different places must notice them.",
+    "A `Proxy` has the traps `get`, `set`, `deleteProperty` and `has`. `Reflect` has a function of the same name for each.",
+    "Call the `Reflect` function first with all the trap's arguments, note its answer in the log, and return it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "A wrapper object with its own get and set functions logs only the calls made to it, not the plain property use inside methods."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Four proxy traps forward the action with Reflect, log what happened and return the true answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you log every read, write, delete and `in` on an object?",
+    "back": "A Proxy with get, set, deleteProperty and has traps; each calls the matching Reflect function and returns its answer."
+  },
+  "related": [
+    "js-parcel-slip-that-checks-writes",
+    "js-scheme-view-with-private-fields"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har touch note karne wali passbook",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein starting `id`, `balance` aur `visits` hain. Doosri mein `q`. Phir `q` operations: `get name`, `set name value`, `del name`, `has name` ya `pay x` (view par `deposit(x)` call). Field `id` na badal sakta hai na delete ho sakta hai, aur `balance` aur `visits` badal sakte hain par delete nahi hote.",
+      "output_format": "Har operation ke liye ek line: result, phir ` | `, phir us operation ki log entries `; ` se jodi hui. `get` ka result value hai ya na ho to `-`, `set` aur `del` ka `ok` ya `no`, `has` ka `yes` ya `no`, `pay` ka naya balance. Aakhri line mein asli account `name=value` jodon mein.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ value ≤ 10^6`\n- `1 ≤ x ≤ 1000`\n- `name` is one of `id`, `balance`, `visits`, `nominee`, `phone`, `branch`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek operation hamesha hota hai."
+      },
+      "hints": [
+        "Chaar tarah ke action hain, to chaar alag jagah unhe pakadna hai.",
+        "`Proxy` ke traps `get`, `set`, `deleteProperty` aur `has` hain. `Reflect` mein har ek ke naam ka function hai.",
+        "Trap ke saare arguments ke saath `Reflect` function call karo, uska jawab log mein likho aur wahi return karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Apne get aur set functions wala wrapper sirf apni calls log karta hai, methods ke andar ki property use nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Chaar proxy traps Reflect se action aage bhejte hain, jo hua use log karte hain aur sachcha jawab return karte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek `pay` mein chhe action hain: pehle method padha jaata hai, phir wo view se `balance` aur `visits` padhta aur likhta hai."
+            },
+            {
+              "explanation": "`id` write ke liye aur `balance` delete ke liye locked hai, isliye log ke ant mein `no` hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Object par har read, write, delete aur `in` kaise log karoge?",
+        "back": "get, set, deleteProperty aur has traps wala Proxy; har trap usi naam ka Reflect function call karke uska jawab return kare."
+      }
+    }
+  }
+}

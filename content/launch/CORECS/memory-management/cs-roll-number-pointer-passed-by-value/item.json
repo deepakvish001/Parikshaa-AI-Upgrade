@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-roll-number-pointer-passed-by-value",
+  "version": 1,
+  "title": "malloc inside a function, pointer still empty",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-os",
+  "topic": "memory-management",
+  "tags": {
+    "topics": [
+      "memory-management"
+    ],
+    "patterns": [
+      "stack-and-heap",
+      "pointers"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "What happens when this program runs? Assume `malloc` succeeds.\n\n```c\n#include <stdio.h>\n#include <stdlib.h>\nstatic void make(int *p) {\n    p = malloc(sizeof *p);\n    *p = 42;\n}\nint main(void) {\n    int *roll = NULL;\n    make(roll);\n    if (roll == NULL) puts(\"empty\");\n    else printf(\"%d\\n\", *roll);\n    return 0;\n}\n```",
+  "options": [
+    "It prints `42` and the heap block is leaked",
+    "It prints `empty` and the block is freed on return",
+    "It prints `empty` and the heap block is leaked",
+    "It crashes because `make` writes through NULL"
+  ],
+  "correct": 2,
+  "explanation": "C passes arguments **by value**. `p` is a copy of `roll` in the stack frame of `make`. Assigning the result of `malloc` to `p` changes only that copy. The 42 is written into the heap block, then `make` returns and `p` disappears.\n\n`roll` is still NULL, so the program prints `empty`. The heap block is still allocated but no pointer to it remains: a **memory leak**.\n\nIt does not print `42`, since `roll` never changed. The block is not freed on return: only `free` releases heap memory in C. There is no crash, because `p` was valid when written. To fix it, pass `int **` or return the pointer.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought changing p inside make changes roll"
+    },
+    {
+      "option": 1,
+      "mistake": "thought heap memory is freed when the function returns, like a local"
+    },
+    {
+      "option": 3,
+      "mistake": "missed that p points to the new block before the write"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "malloc into a pointer parameter: does the caller see it?",
+    "back": "No, the parameter is a copy; return the pointer or pass its address."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Function me malloc, pointer phir bhi khali",
+      "stem": "Ye program chalane par kya hota hai? Maan lo `malloc` safal hota hai.\n\n```c\n#include <stdio.h>\n#include <stdlib.h>\nstatic void make(int *p) {\n    p = malloc(sizeof *p);\n    *p = 42;\n}\nint main(void) {\n    int *roll = NULL;\n    make(roll);\n    if (roll == NULL) puts(\"empty\");\n    else printf(\"%d\\n\", *roll);\n    return 0;\n}\n```",
+      "options": [
+        "`42` chhapta hai aur heap block leak hota hai",
+        "`empty` chhapta hai, block return par free hota hai",
+        "`empty` chhapta hai aur heap block leak hota hai",
+        "Crash, kyunki `make` NULL ke through likhta hai"
+      ],
+      "explanation": "C me arguments **by value** jaate hain. `p`, `make` ke stack frame me `roll` ki copy hai. `malloc` ka result `p` me daalne se sirf wahi copy badalti hai. 42 heap block me likha jata hai, phir `make` return hota hai aur `p` khatam.\n\n`roll` ab bhi NULL hai, isliye program `empty` chhapta hai. Heap block allocated hai par us tak koi pointer nahi bacha: **memory leak**.\n\n`42` nahi chhapta, kyunki `roll` badla hi nahi. Block return par free nahi hota: C me heap memory sirf `free` chhodta hai. Crash nahi hota, kyunki likhte waqt `p` valid tha. Theek karne ke liye `int **` bhejo ya pointer return karo.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki make ke andar p badalne se roll badalta hai"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki local ki tarah heap memory function return par free ho jati hai"
+        },
+        {
+          "option": 3,
+          "mistake": "ye nahi dekha ki likhne se pehle p naye block par point karta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Pointer parameter me malloc: caller ko dikhega?",
+        "back": "Nahi, parameter copy hai; pointer return karo ya uska address bhejo."
+      }
+    }
+  }
+}

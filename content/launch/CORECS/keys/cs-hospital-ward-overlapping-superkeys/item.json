@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-hospital-ward-overlapping-superkeys",
+  "version": 1,
+  "title": "Count superkeys from raw dependencies",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-dbms",
+  "topic": "keys",
+  "tags": {
+    "topics": [
+      "keys"
+    ],
+    "patterns": [
+      "superkey-count",
+      "overlapping-keys"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A hospital table `R(A, B, C, D, E, F)` has `A → C`, `C → A` and `BD → EF`. How many superkeys does `R` have?",
+  "options": [
+    "16",
+    "12",
+    "8",
+    "2"
+  ],
+  "correct": 1,
+  "explanation": "1. `B` and `D` are on no right side, so every key has both. The closure of `BD` is `BDEF`; `A` and `C` are still missing.\n2. Adding `A` gives `C`, and adding `C` gives `A`. So the candidate keys are `ABD` and `BCD`.\n3. Sets containing `ABD`: `C`, `E`, `F` are free, 8 sets.\n4. Sets containing `BCD`: `A`, `E`, `F` are free, 8 sets.\n5. Sets containing both (`ABCD`): `E`, `F` are free, 4 sets.\n6. Total: 8 + 8 − 4 = 12.\n\n\"16\" counts the common sets twice, \"8\" misses one key, and \"2\" is the number of candidate keys.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "added 8 and 8 without removing the overlap"
+    },
+    {
+      "option": 2,
+      "mistake": "found only one of the two candidate keys"
+    },
+    {
+      "option": 3,
+      "mistake": "counted candidate keys instead of superkeys"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\nfrom itertools import combinations\ndef subsets(a):\n    return [frozenset(c) for n in range(len(a)+1) for c in combinations(a,n)]\ndef closure(x,fds):\n    c=set(x)\n    while True:\n        add={a for l,r in fds if set(l)<=c for a in r}-c\n        if not add: return c\n        c|=add\ndef superkeys(attrs,fds):\n    return [s for s in subsets(attrs) if closure(s,fds)==set(attrs)]\ndef candidates(attrs,fds):\n    sk=superkeys(attrs,fds)\n    return [k for k in sk if not any(o<k for o in sk)]\n\nprint(json.dumps({\"answer\":str(len(superkeys(\"ABCDEF\",[(\"A\",\"C\"),(\"C\",\"A\"),(\"BD\",\"EF\")])))}))\n",
+  "revision_card": {
+    "front": "Counting superkeys from dependencies?",
+    "back": "Find all candidate keys first, then take the union of their supersets."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Dependencies se superkeys ginna",
+      "stem": "Hospital ki table `R(A, B, C, D, E, F)` me `A → C`, `C → A` aur `BD → EF` hain. `R` ki kitni superkeys hain?",
+      "options": [
+        "16",
+        "12",
+        "8",
+        "2"
+      ],
+      "explanation": "1. `B` aur `D` kisi right side par nahi, isliye har key me dono hain. `BD` ka closure `BDEF` hai; `A` aur `C` abhi baaki hain.\n2. `A` jodne se `C` milta hai, aur `C` jodne se `A`. To candidate keys `ABD` aur `BCD` hain.\n3. `ABD` wale sets: `C`, `E`, `F` free, 8 sets.\n4. `BCD` wale sets: `A`, `E`, `F` free, 8 sets.\n5. Dono wale (`ABCD`): `E`, `F` free, 4 sets.\n6. Kul: 8 + 8 − 4 = 12.\n\n\"16\" common sets do baar ginta hai, \"8\" ek key chhod deta hai, aur \"2\" candidate keys ki ginti hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "8 aur 8 jode par overlap nahi ghataya"
+        },
+        {
+          "option": 2,
+          "mistake": "do me se sirf ek candidate key mili"
+        },
+        {
+          "option": 3,
+          "mistake": "superkeys ki jagah candidate keys gini"
+        }
+      ],
+      "revision_card": {
+        "front": "Dependencies se superkeys kaise ginein?",
+        "back": "Pehle saari candidate keys, phir unke supersets ka union."
+      }
+    }
+  }
+}

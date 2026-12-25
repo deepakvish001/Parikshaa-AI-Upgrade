@@ -1,0 +1,182 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-hostel-mess-fee-breakup",
+  "version": 1,
+  "title": "Hostel mess: the different fee slips to print",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "select",
+      "expressions",
+      "distinct"
+    ],
+    "patterns": [
+      "computed-distinct"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Reading one table",
+      "position": 8
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "At the end of the month the hostel mess prints fee slips. A slip shows only amounts, so one printed design can be shared by all students with the same amounts. `mess_bills` has one row per student.\n\n| Column | Type | Meaning |\n|---|---|---|\n| `roll_no` | INTEGER, primary key | |\n| `days_eaten` | INTEGER, not null | Days the student ate, can be 0 |\n| `day_rate` | INTEGER, not null | Rupees per day on the student's plan |\n\n**Task:** return the **different** slips, with these columns in this order:\n\n1. `food_charge`: `days_eaten * day_rate`.\n2. `total`: the food charge plus a fixed Rs 150 for the month (everyone pays it).\n3. `instalment`: `total` split into 3 equal parts, as a decimal number rounded to 2 places.\n\nNo two returned rows may be the same. Any order.",
+  "schema_sql": "CREATE TABLE mess_bills (\n  roll_no INTEGER PRIMARY KEY,\n  days_eaten INTEGER NOT NULL,\n  day_rate INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO mess_bills VALUES (1, 30, 90), (2, 30, 90), (3, 24, 100), (4, 0, 90);",
+      "expected": "2700\t2850\t950.0\n2400\t2550\t850.0\n0\t150\t50.0\n",
+      "explanation": "Rolls 1 and 2 have the same amounts, so one slip covers both. Roll 4 ate on no day but still pays the fixed Rs 150."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "thirds",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO mess_bills VALUES (1, 25, 91), (2, 29, 87), (3, 1, 100), (4, 2, 100);"
+    },
+    {
+      "id": "same-money",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO mess_bills VALUES (1, 20, 90), (2, 30, 60), (3, 18, 100), (4, 20, 90), (5, 25, 72);"
+    },
+    {
+      "id": "all-zero",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO mess_bills VALUES (1, 0, 80), (2, 0, 90), (3, 0, 100);"
+    },
+    {
+      "id": "same-days",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO mess_bills VALUES (1, 30, 80), (2, 30, 81), (3, 30, 82), (4, 28, 80);"
+    },
+    {
+      "id": "one-student",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO mess_bills VALUES (7, 31, 95);"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "13 150"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "47 300"
+      }
+    }
+  ],
+  "order_matters": false,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-subquery.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-integer-division.sql"
+      },
+      "why": "total / 3 is a whole-number division, so the paise are gone before ROUND sees them."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-places.sql"
+      },
+      "why": "ROUND with one argument rounds to a whole rupee, not to 2 places."
+    },
+    {
+      "src": {
+        "$file": "wrong-distinct-inputs.sql"
+      },
+      "why": "Removing repeated inputs is not enough: 20 days at 90 and 30 days at 60 give the same slip."
+    }
+  ],
+  "starter": "-- Different slips: food_charge, total, instalment.\nSELECT days_eaten AS food_charge, day_rate AS total, 0 AS instalment\nFROM mess_bills;",
+  "hints": [
+    "Work out each new column from `days_eaten` and `day_rate`, then think about repeated rows.",
+    "`DISTINCT` after `SELECT` compares the whole row of results. To split into 3 parts with paise, divide by a decimal number.",
+    "Use `SELECT DISTINCT` with the three expressions, and write the last one as `ROUND((days_eaten * day_rate + 150) / 3.0, 2)`."
+  ],
+  "approaches": [
+    {
+      "name": "DISTINCT on the results",
+      "summary": "Compute the three columns and let `DISTINCT` remove repeated result rows."
+    },
+    {
+      "name": "Distinct food charge first",
+      "summary": "The whole slip depends only on the food charge, so take distinct food charges in a subquery and build the other columns from it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel mess: print hone wali alag alag fee slips",
+      "stem": "Mahine ke end mein hostel mess fee slips print karta hai. Slip par sirf amounts hote hain, isliye same amounts wale saare students ek hi print design share kar sakte hain. `mess_bills` mein har student ki ek row hai.\n\n| Column | Type | Meaning |\n|---|---|---|\n| `roll_no` | INTEGER, primary key | |\n| `days_eaten` | INTEGER, not null | Kitne din student ne khaya, 0 bhi ho sakta hai |\n| `day_rate` | INTEGER, not null | Student ke plan mein ek din ke rupaye |\n\n**Task:** **alag alag** slips lautao, in columns ke saath, isi order mein:\n\n1. `food_charge`: `days_eaten * day_rate`.\n2. `total`: food charge plus mahine ka fixed Rs 150 (sab dete hain).\n3. `instalment`: `total` ko 3 barabar hisson mein baanto, decimal number, 2 places tak round kiya hua.\n\nKoi do lautayi gayi rows ek jaisi na hon. Order koi bhi chalega.",
+      "hints": [
+        "Har naya column `days_eaten` aur `day_rate` se nikalo, phir repeat hone wali rows ke baare mein socho.",
+        "`SELECT` ke baad `DISTINCT` result ki poori row compare karta hai. Paise ke saath 3 hisse karne ke liye decimal number se divide karo.",
+        "Teen expressions ke saath `SELECT DISTINCT` lagao, aur aakhri ko `ROUND((days_eaten * day_rate + 150) / 3.0, 2)` likho."
+      ],
+      "approaches": [
+        {
+          "name": "DISTINCT on the results",
+          "summary": "Teeno columns nikalo aur `DISTINCT` ko repeat hui result rows hatane do."
+        },
+        {
+          "name": "Distinct food charge first",
+          "summary": "Poori slip sirf food charge par depend karti hai, isliye subquery mein distinct food charges lo aur baaki columns usse banao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

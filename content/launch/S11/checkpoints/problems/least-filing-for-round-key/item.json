@@ -1,0 +1,683 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "least-filing-for-round-key",
+  "version": 1,
+  "title": "The least filing for the round key",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "fft",
+      "math"
+    ],
+    "patterns": [
+      "cyclic-correlation",
+      "split-by-threshold",
+      "convolution"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a locksmith guild fitting a round key blank into a round lock, with our own tests; correlation by a fast convolution is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has the `n` tooth heights `a_0 ... a_{n-1}`. The third line has the `n` hole limits `b_0 ... b_{n-1}`.",
+  "output_format": "Print three integers: the least work, the smallest turn with that work, and the number of turns with that work.",
+  "constraints": "- `1 ≤ n ≤ 60000`\n- `0 ≤ a_j, b_i ≤ 8`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 8
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the key fits at some turn with no filing, the least work is 0.",
+    "ties": "When several turns need the least work, report the smallest of them and how many there are."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-tall-teeth.py"
+      },
+      "expect": "WA",
+      "why": "Counts the teeth that are too tall instead of the height that must be filed off."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-wrap.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only the straight part of the product, so the teeth that come round the circle are not counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-turns-the-other-way.py"
+      },
+      "expect": "WA",
+      "why": "Turns the key in the opposite direction, which gives the right least work at the wrong turn."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-last-of-equal-turns.cpp"
+      },
+      "expect": "WA",
+      "why": "Reports the largest turn among the equally good ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-one-level-short.py"
+      },
+      "expect": "WA",
+      "why": "Uses only the levels 1 to 7, so filing from height 8 is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-turn-by-hand.py"
+      },
+      "expect": "TLE",
+      "why": "Adds up all teeth for every turn, 3.6 billion steps at the limits."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n3 1 2\n1 2 3\n",
+          "expected": "0 1 1\n",
+          "explanation": "At turn 0 the teeth 3, 1, 2 meet the holes 1, 2, 3 and only the first is too tall, by 2. At turn 1 the teeth are 1, 2, 3 and everything fits. At turn 2 they are 2, 3, 1, which needs 1 + 1 = 2."
+        },
+        {
+          "input": "4\n8 0 8 0\n0 8 8 8\n",
+          "expected": "0 1 2\n",
+          "explanation": "The only low hole is hole 0. Turns 1 and 3 put a tooth of height 0 over it, so both need no work, and turn 1 is the smallest."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0\n0\n",
+          "note": "one tooth that fits"
+        },
+        {
+          "input": "1\n8\n0\n",
+          "note": "one tooth that is too tall"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n8 0\n0 8\n",
+          "note": "two teeth, the wrap decides"
+        },
+        {
+          "input": "4\n8 8 8 8\n0 0 0 0\n",
+          "note": "all teeth tallest, all holes lowest"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n2 2 2 2 2\n1 1 1 1 1\n",
+          "note": "all turns equal"
+        },
+        {
+          "input": "4\n8 1 0 1\n1 1 0 0\n",
+          "note": "height matters more than the number of tall teeth"
+        },
+        {
+          "input": "5\n1 2 3 4 5\n5 1 2 3 4\n",
+          "note": "the best turn is the last one"
+        },
+        {
+          "input": "6\n4 0 4 0 4 0\n0 4 0 4 0 4\n",
+          "note": "equal best turns are reported by the smallest"
+        },
+        {
+          "input": "4\n6 0 6 0\n8 3 3 8\n",
+          "note": "spare room in a hole cannot pay for another tooth"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1 1 1 1 1 1\n8 8 8 8 8 8\n",
+          "note": "the key fits at every turn"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "random",
+          2
+        ],
+        [
+          2,
+          "random",
+          3
+        ],
+        [
+          3,
+          "random",
+          4
+        ],
+        [
+          4,
+          "random",
+          5
+        ],
+        [
+          5,
+          "random",
+          7
+        ],
+        [
+          6,
+          "random",
+          9
+        ],
+        [
+          7,
+          "random",
+          16
+        ],
+        [
+          8,
+          "random",
+          17
+        ],
+        [
+          9,
+          "random",
+          33
+        ],
+        [
+          10,
+          "two",
+          6
+        ],
+        [
+          11,
+          "two",
+          12
+        ],
+        [
+          12,
+          "two",
+          25
+        ],
+        [
+          13,
+          "planted",
+          8
+        ],
+        [
+          14,
+          "planted",
+          31
+        ],
+        [
+          15,
+          "near",
+          12
+        ],
+        [
+          16,
+          "near",
+          40
+        ],
+        [
+          17,
+          "period",
+          12
+        ],
+        [
+          18,
+          "period",
+          30
+        ],
+        [
+          19,
+          "fits",
+          10
+        ],
+        [
+          20,
+          "spike",
+          9
+        ],
+        [
+          21,
+          "spike",
+          20
+        ],
+        [
+          22,
+          "blocks",
+          12
+        ],
+        [
+          23,
+          "tall",
+          7
+        ],
+        [
+          24,
+          "random",
+          64
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          "random",
+          60000
+        ],
+        [
+          102,
+          "two",
+          60000
+        ],
+        [
+          103,
+          "planted",
+          60000
+        ],
+        [
+          104,
+          "near",
+          60000
+        ],
+        [
+          105,
+          "period",
+          60000
+        ],
+        [
+          106,
+          "random",
+          32768
+        ],
+        [
+          107,
+          "random",
+          32769
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          "tall",
+          60000
+        ],
+        [
+          202,
+          "fits",
+          60000
+        ],
+        [
+          203,
+          "spike",
+          60000
+        ],
+        [
+          204,
+          "blocks",
+          60000
+        ],
+        [
+          205,
+          "near",
+          59999
+        ],
+        [
+          206,
+          "planted",
+          59999
+        ],
+        [
+          207,
+          "two",
+          59999
+        ],
+        [
+          208,
+          "period",
+          59998
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one height level `v`, a tooth and a hole cost one unit exactly when the tooth is at least `v` and the hole is below `v`.",
+    "So the work of a turn is a sum of at most 8 counts, each between two lists of 0s and 1s.",
+    "Counting matching 1s for every turn at once is a multiplication of two polynomials, with one list reversed. Add the eight products."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "summary": "Try every turn and add up the filing of all n teeth."
+    },
+    {
+      "name": "optimal",
+      "time": "O(8 · n log n)",
+      "space": "O(n)",
+      "summary": "For each level v, correlate the teeth that reach v with the holes below v by one convolution, add the results and fold them into n turns."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "least-filing-for-round-key-run",
+      "kind": "dry-run",
+      "alt": "Eight products, one for each height level, are added. Then the sum is folded into one work value for every turn.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "r",
+          "works"
+        ],
+        "steps": {
+          "level": {
+            "caption": "Level {v}: teeth that reach {v} are multiplied with holes below {v}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'v'"
+            }
+          },
+          "fold": {
+            "caption": "Turn {r} needs {works[r]} units: the straight part plus the part that wraps round.",
+            "focus": {
+              "layer": "works",
+              "at": "r"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the least work, the first such turn and how many turns have it."
+        },
+        "view": [
+          {
+            "id": "works",
+            "layer": "array",
+            "label": "work of each turn, filled after the products",
+            "value": "works"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "r"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Cost of a cyclic shift is the sum of max(0, a - b) with small values. How for all shifts?",
+    "back": "max(0, a - b) is the number of levels v with a >= v > b. For each v, correlate the two 0/1 lists by FFT and add. Fold the result into n shifts."
+  },
+  "related": [
+    "chorus-team-loudness-spread-squares",
+    "practice-recording-total-pitch-gap",
+    "radio-needle-bouncing-station-odds",
+    "relay-huts-hill-edge-counts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gol chaabi ki sabse kam ghisai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me daanton ki `n` heights `a_0 ... a_{n-1}` hain. Teesri line me holes ki `n` limits `b_0 ... b_{n-1}` hain.",
+      "output_format": "Teen integers print karo: sabse kam kaam, us kaam wala sabse chhota turn, aur us kaam wale turns ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 60000`\n- `0 ≤ a_j, b_i ≤ 8`",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi turn par chaabi bina ghise fit ho jaaye, to sabse kam kaam 0 hai.",
+        "ties": "Kai turns ko sabse kam kaam lage to sabse chhota turn aur unki ginti batao."
+      },
+      "hints": [
+        "Ek height level `v` ke liye, daant aur hole ek unit kaam tabhi dete hain jab daant kam se kam `v` ho aur hole `v` se neeche.",
+        "Isliye kisi turn ka kaam zyada se zyada 8 counts ka jod hai, har ek 0 aur 1 ki do lists ke beech.",
+        "Har turn ke liye ek saath matching 1s ginna do polynomials ka multiplication hai, ek list ulti karke. Aathon products jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har turn try karo aur saare n daanton ki ghisai jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har level v ke liye, v tak pahunchne wale daant aur v se neeche wale holes ka ek convolution lo, results jodo aur n turns me fold karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Turn 0 par daant 3, 1, 2 holes 1, 2, 3 se milte hain aur sirf pehla 2 se ooncha hai. Turn 1 par daant 1, 2, 3 hain aur sab fit hai. Turn 2 par 2, 3, 1 hain, jise 1 + 1 = 2 chahiye."
+            },
+            {
+              "explanation": "Sirf hole 0 neecha hai. Turns 1 aur 3 uske upar height 0 ka daant rakhte hain, to dono ko kaam nahi, aur turn 1 sabse chhota hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "least-filing-for-round-key-run",
+          "alt": "Har height level ke aath products jode jaate hain. Phir jod ko har turn ki ek work value me fold kiya jaata hai.",
+          "data": {
+            "steps": {
+              "level": {
+                "caption": "Level {v}: {v} tak pahunchne wale daant, {v} se neeche wale holes se multiply hote hain."
+              },
+              "fold": {
+                "caption": "Turn {r} ko {works[r]} units chahiye: seedha hissa aur ghoom kar aaya hissa."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse kam kaam, pehla aisa turn aur aise turns ki ginti."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Cyclic shift ki cost max(0, a - b) ka jod hai aur values chhoti hain. Saare shifts kaise?",
+        "back": "max(0, a - b) un levels v ki ginti hai jahan a >= v > b. Har v ke liye do 0/1 lists ka FFT correlation lo aur jodo. Result ko n shifts me fold karo."
+      }
+    }
+  }
+}

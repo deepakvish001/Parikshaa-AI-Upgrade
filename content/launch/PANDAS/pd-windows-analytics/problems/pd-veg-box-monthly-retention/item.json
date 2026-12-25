@@ -1,0 +1,380 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-veg-box-monthly-retention",
+  "version": 1,
+  "title": "Who keeps ordering the veg box",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "pandas",
+      "grouping"
+    ],
+    "patterns": [
+      "cohort-analysis",
+      "retention",
+      "pivot"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a cohort retention table, with months not yet reached marked apart from zero.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Groups, joins and shapes",
+      "position": 305
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `n` and `k`, followed by `n` lines `user date`.",
+  "output_format": "For every case print one line per group: `month size` and then the `k` values.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ n`, and the sum of `n` over all cases is at most `20000`\n- `1 ≤ k ≤ 12`\n- `user` is 1 to 8 lowercase letters\n- `date` is a real date from `2023-01-01` to `2026-12-31`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "user",
+      "type": "string"
+    },
+    {
+      "name": "date",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every case has at least one order, so at least one group is printed."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-orders.py"
+      },
+      "expect": "WA",
+      "why": "Every order is counted, so a customer who orders twice in a month counts twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-future-is-zero.py"
+      },
+      "expect": "WA",
+      "why": "Months that have not come yet are shown as 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-row-is-joining.py"
+      },
+      "expect": "WA",
+      "why": "The joining month is read from the customer's first row, but the rows are not in date order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-thirty-day-months.py"
+      },
+      "expect": "WA",
+      "why": "The month offset is taken as whole blocks of 30 days after the first order."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 2\nanu 2024-12-05\nbim 2024-12-20\nanu 2025-01-02\nanu 2025-01-30\nchi 2025-01-15\n",
+          "expected": "2024-12 2 0.5000 NaN\n2025-01 1 NaN NaN\n",
+          "explanation": "`anu` and `bim` joined in December. One of the two ordered in January, even though `anu` ordered twice. February is after the latest order, so it is NaN."
+        },
+        {
+          "input": "1\n3 3\ndip 2024-03-31\nela 2024-05-01\ndip 2024-05-09\n",
+          "expected": "2024-03 1 0.0000 1.0000 NaN\n2024-05 1 NaN NaN NaN\n",
+          "explanation": "April has come but `dip` did not order, so it is 0. May is month 2 for `dip`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\nanu 2023-01-01\n",
+          "note": "one order"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 12\nbim 2026-12-31\nanu 2023-01-01\nanu 2024-01-01\n",
+          "note": "first and last dates, k is 12"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 12\nchi 2024-02-10\nchi 2025-02-10\n",
+          "note": "the same month one year later is month 12"
+        },
+        {
+          "input": "1\n3 2\ndip 2024-01-31\ndip 2024-02-01\nela 2024-03-30\n",
+          "note": "two orders one day apart, in different months"
+        },
+        {
+          "input": "1\n4 2\nela 2025-03-02\nela 2025-02-02\nfia 2025-03-02\nela 2025-01-02\n",
+          "note": "rows newest first"
+        },
+        {
+          "input": "1\n5 1\ngul 2024-06-01\ngul 2024-06-01\ngul 2024-07-02\ngul 2024-07-02\nanu 2024-06-09\n",
+          "note": "many orders in one month"
+        },
+        {
+          "input": "1\n4 3\nanu 2023-11-30\nbim 2024-01-01\nanu 2024-02-29\nbim 2024-02-01\n",
+          "note": "a month in which nobody joined, across a new year"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          12,
+          "one"
+        ],
+        [
+          3,
+          5,
+          12,
+          "gaps"
+        ],
+        [
+          4,
+          6,
+          9,
+          "mix"
+        ],
+        [
+          5,
+          4,
+          14,
+          "heavy"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          1000,
+          "heavy"
+        ],
+        [
+          12,
+          25,
+          600,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "many"
+        ],
+        [
+          22,
+          2,
+          10000,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Turn every date into one number for its month, so that months can be subtracted across years.",
+    "Find each customer's smallest month number, then count different customers for every pair of joining month and offset.",
+    "`unstack` the counts, `reindex` the columns to 1..k with 0, and only then blank out the cells that lie after the latest month."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * k)",
+      "space": "O(n)",
+      "summary": "Keep the set of months of every customer, group the customers by their smallest month and count members for each offset."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n + groups * k)",
+      "summary": "Number the months, take each customer's first one by transform, count unique customer and month pairs, pivot and mask."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What are the steps of a retention table?",
+    "back": "Month number, each customer's first month, distinct customers per (first month, offset), divide by group size, blank the future."
+  },
+  "related": [
+    "pd-tiffin-app-visit-sessions",
+    "pd-snack-app-order-funnel"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Veg box dobara kaun mangata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` aur `k` se shuru hota hai, phir `n` lines `user date`.",
+      "output_format": "Har case mein har group ki ek line print karo: `month size` aur phir `k` values.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ n`, aur saare cases ke `n` ka sum zyada se zyada `20000` hai\n- `1 ≤ k ≤ 12`\n- `user` mein 1 se 8 lowercase letters hain\n- `date` ek asli date hai, `2023-01-01` se `2026-12-31` tak",
+      "statement_rules": {
+        "output_when_empty": "Har case mein kam se kam ek order hai, isliye kam se kam ek group print hota hai."
+      },
+      "hints": [
+        "Har date ko uske month ka ek number banao, taaki saal paar karke bhi mahine ghata sako.",
+        "Har customer ka sabse chhota month number nikalo, phir joining month aur offset ki har jodi ke liye alag customers gino.",
+        "Counts ko `unstack` karo, columns ko 1..k par 0 ke saath `reindex` karo, aur uske baad hi latest month se aage wale cells khali karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har customer ke months ka set rakho, customers ko sabse chhote month se group karo aur har offset ke members gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Months ko number do, transform se har customer ka pehla lo, unique customer-month jodiyan gino, pivot aur mask karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`anu` aur `bim` December mein aaye. Do mein se ek ne January mein order kiya, chahe `anu` ne do baar kiya. February sabse naye order ke baad hai, to NaN."
+            },
+            {
+              "explanation": "April aa chuka hai par `dip` ne order nahi kiya, to 0. `dip` ke liye May month 2 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Retention table ke steps kya hain?",
+        "back": "Month number, har customer ka pehla month, (pehla month, offset) par alag customers, group size se divide, future khali karo."
+      }
+    }
+  }
+}

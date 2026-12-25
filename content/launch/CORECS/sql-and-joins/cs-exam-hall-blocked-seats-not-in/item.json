@@ -1,0 +1,90 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-exam-hall-blocked-seats-not-in",
+  "version": 1,
+  "title": "Free seats found with NOT IN",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "sql-concept",
+  "topic": "sql-and-joins",
+  "tags": {
+    "topics": [
+      "sql-and-joins"
+    ],
+    "patterns": [
+      "null",
+      "not-in",
+      "three-valued-logic"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "An exam hall has all seats in `seats` and unusable ones in `blocked`. One `blocked` entry was saved empty.\n\n`seats`:\n\n| seat |\n|---|\n| 1 |\n| 2 |\n| 3 |\n| 4 |\n| 5 |\n\n`blocked`:\n\n| seat |\n|---|\n| 2 |\n| NULL |\n| 4 |\n\nWhat do these two queries return, in order?\n\n```sql\nSELECT COUNT(*) FROM seats\nWHERE seat IN (SELECT seat FROM blocked);\n\nSELECT COUNT(*) FROM seats\nWHERE seat NOT IN (SELECT seat FROM blocked);\n```",
+  "options": [
+    "2 and 3",
+    "2 and 0",
+    "3 and 2",
+    "0 and 0"
+  ],
+  "correct": 1,
+  "explanation": "The list is (2, NULL, 4).\n\n`seat IN (...)` means `seat = 2 OR seat = NULL OR seat = 4`. For seats 2 and 4 one part is TRUE, so the OR is TRUE. The first count is **2**.\n\n`seat NOT IN (...)` means `seat <> 2 AND seat <> NULL AND seat <> 4`. `seat <> NULL` is always UNKNOWN. For seats 1, 3 and 5 the whole AND is UNKNOWN; for seats 2 and 4 it is FALSE. No row is TRUE, so the second count is **0**.\n\n\"2 and 3\" is what you get only after adding `WHERE seat IS NOT NULL` in the subquery, or by using `NOT EXISTS`.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "ignored the NULL in the NOT IN list as an aggregate would"
+    },
+    {
+      "option": 2,
+      "mistake": "took the NULL entry as matching one more seat"
+    },
+    {
+      "option": 3,
+      "mistake": "thought a NULL in the list spoils IN as well"
+    }
+  ],
+  "time_target_sec": 100,
+  "solver": "import json, sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE seats(seat INT)\")\ndb.executemany(\"INSERT INTO seats VALUES (?)\", [(1,), (2,), (3,), (4,), (5,)])\ndb.execute(\"CREATE TABLE blocked(seat INT)\")\ndb.executemany(\"INSERT INTO blocked VALUES (?)\", [(2,), (None,), (4,)])\na = db.execute(\"\"\"SELECT COUNT(*) FROM seats\nWHERE seat IN (SELECT seat FROM blocked);\"\"\").fetchone()[0]\nb = db.execute(\"\"\"SELECT COUNT(*) FROM seats\nWHERE seat NOT IN (SELECT seat FROM blocked);\"\"\").fetchone()[0]\nanswer = f\"{a} and {b}\"\nprint(json.dumps({\"answer\": answer}))\n",
+  "revision_card": {
+    "front": "NOT IN over a list that contains NULL returns?",
+    "back": "No rows, since no comparison chain can be TRUE."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "NOT IN se khaali seats",
+      "stem": "Ek exam hall ki saari seats `seats` me hain aur kharab seats `blocked` me. `blocked` ki ek entry khaali save ho gayi.\n\n`seats`:\n\n| seat |\n|---|\n| 1 |\n| 2 |\n| 3 |\n| 4 |\n| 5 |\n\n`blocked`:\n\n| seat |\n|---|\n| 2 |\n| NULL |\n| 4 |\n\nYeh do queries kram se kya lautati hain?\n\n```sql\nSELECT COUNT(*) FROM seats\nWHERE seat IN (SELECT seat FROM blocked);\n\nSELECT COUNT(*) FROM seats\nWHERE seat NOT IN (SELECT seat FROM blocked);\n```",
+      "options": [
+        "2 aur 3",
+        "2 aur 0",
+        "3 aur 2",
+        "0 aur 0"
+      ],
+      "explanation": "List hai (2, NULL, 4).\n\n`seat IN (...)` ka matlab hai `seat = 2 OR seat = NULL OR seat = 4`. Seat 2 aur 4 ke liye ek hissa TRUE hai, isliye OR TRUE hai. Pehli ginti **2** hai.\n\n`seat NOT IN (...)` ka matlab hai `seat <> 2 AND seat <> NULL AND seat <> 4`. `seat <> NULL` hamesha UNKNOWN hai. Seat 1, 3 aur 5 ke liye poora AND UNKNOWN hai; seat 2 aur 4 ke liye FALSE. Kisi row par TRUE nahi, isliye doosri ginti **0** hai.\n\n\"2 aur 3\" tabhi aata hai jab subquery me `WHERE seat IS NOT NULL` jodo, ya `NOT EXISTS` use karo.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "aggregate ki tarah NOT IN list ka NULL ignore kar diya"
+        },
+        {
+          "option": 2,
+          "mistake": "maana ki NULL entry ek aur seat se match karti hai"
+        },
+        {
+          "option": 3,
+          "mistake": "socha list ka NULL IN ko bhi bigaad deta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "NULL wali list par NOT IN kya lautata hai?",
+        "back": "Koi row nahi, kyunki condition kabhi TRUE nahi ho sakti."
+      }
+    }
+  }
+}

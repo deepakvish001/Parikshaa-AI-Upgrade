@@ -1,0 +1,813 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "one-lane-tunnel-convoy-bookings-by-direction",
+  "version": 1,
+  "title": "Convoys through the one-lane tunnel",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "binary-search",
+      "sorting"
+    ],
+    "patterns": [
+      "weighted-interval-scheduling",
+      "binary-search-dp",
+      "per-group-prefix-max"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a one-lane hill tunnel with our own numbers and tests; choosing weighted intervals is a classic idea, here with an extra clearing time only when the direction changes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP II",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `gap`. Each of the next `n` lines has four integers `start`, `end`, `pay` and `way` of one booking.",
+  "output_format": "Print one integer: the largest total pay.",
+  "constraints": "- `1 ≤ n ≤ 3·10^4`\n- `0 ≤ gap ≤ 10^8`\n- `0 ≤ start < end ≤ 10^8`\n- `1 ≤ pay ≤ 10^6`\n- `way` is `0` or `1`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "gap",
+      "type": "int",
+      "min": 0,
+      "max": 100000000,
+      "note": "minutes needed when the direction changes"
+    },
+    {
+      "name": "start",
+      "type": "int",
+      "min": 0,
+      "max": 100000000
+    },
+    {
+      "name": "end",
+      "type": "int",
+      "min": 1,
+      "max": 100000000
+    },
+    {
+      "name": "pay",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "way",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one booking exists and every pay is positive, so the answer is positive.",
+    "ties": "A convoy of the same direction may start in the minute the previous one ends."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-gap-for-everyone.cpp"
+      },
+      "expect": "WA",
+      "why": "Waits for the clearing time after every convoy, also after one of the same direction."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-same-way-must-wait-a-minute.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses lower_bound for the same direction, so a convoy cannot start in the minute the previous one ends."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-the-best-plan.cpp"
+      },
+      "expect": "WA",
+      "why": "Remembers only the best plan by each end time and its direction, so it loses a slightly smaller plan that ends in the right direction."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-look-at-every-booking.py"
+      },
+      "expect": "TLE",
+      "why": "Compares every booking with all earlier ones, about 450 million pairs at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 3\n0 4 5 0\n4 8 4 0\n5 9 6 1\n11 14 3 0\n",
+          "expected": "12\n",
+          "explanation": "Take the three uphill bookings: they follow each other with no wait, so 5 + 4 + 3 = 12. The downhill booking starts at 5, too soon after minute 4, and alone it gives only 6."
+        },
+        {
+          "input": "2 10\n0 5 7 1\n10 12 8 0\n",
+          "expected": "8\n",
+          "explanation": "The direction changes, so the second booking would need to start at minute 15 or later. Take only the one that pays 8."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n0 1 1 0\n",
+          "note": "one booking"
+        },
+        {
+          "input": "2 0\n0 10 4 0\n5 15 9 1\n",
+          "note": "two bookings that overlap"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 100000000\n0 1 1000000 1\n1 2 1000000 1\n99999999 100000000 1000000 1\n",
+          "note": "largest times and gap, same direction"
+        },
+        {
+          "input": "2 7\n0 3 5 0\n10 11 6 1\n",
+          "note": "the gap is met exactly"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 7\n0 3 5 0\n9 11 6 1\n",
+          "note": "one minute short of the gap"
+        },
+        {
+          "input": "3 0\n0 5 2 0\n5 9 3 1\n9 12 4 0\n",
+          "note": "touching convoys, opposite ways, gap zero"
+        },
+        {
+          "input": "4 50\n0 10 20 0\n0 12 19 1\n13 20 5 1\n20 30 5 1\n",
+          "note": "the second best plan wins later"
+        },
+        {
+          "input": "5 2\n0 6 3 0\n1 6 9 1\n2 6 4 0\n6 9 5 0\n8 9 5 1\n",
+          "note": "equal end times"
+        },
+        {
+          "input": "4 1\n2 3 8 1\n2 3 8 1\n2 3 8 1\n2 3 8 1\n",
+          "note": "all identical bookings"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 0\n0 1 1000000 0\n1 2 1000000 1\n2 3 1000000 0\n3 4 1000000 1\n4 5 1000000 0\n",
+          "note": "every booking is accepted, a large total"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          100,
+          3,
+          8,
+          "rand"
+        ],
+        [
+          101,
+          10,
+          20,
+          "nogap"
+        ],
+        [
+          102,
+          10,
+          40,
+          "biggap"
+        ],
+        [
+          103,
+          3,
+          8,
+          "huge"
+        ],
+        [
+          104,
+          8,
+          20,
+          "long"
+        ],
+        [
+          105,
+          6,
+          40,
+          "chain"
+        ],
+        [
+          106,
+          8,
+          8,
+          "alternate"
+        ],
+        [
+          107,
+          12,
+          20,
+          "oneway"
+        ],
+        [
+          108,
+          2,
+          40,
+          "rand"
+        ],
+        [
+          109,
+          12,
+          8,
+          "nogap"
+        ],
+        [
+          110,
+          2,
+          20,
+          "biggap"
+        ],
+        [
+          111,
+          2,
+          40,
+          "huge"
+        ],
+        [
+          112,
+          10,
+          8,
+          "long"
+        ],
+        [
+          113,
+          5,
+          20,
+          "chain"
+        ],
+        [
+          114,
+          1,
+          40,
+          "alternate"
+        ],
+        [
+          115,
+          30,
+          8,
+          "oneway"
+        ],
+        [
+          116,
+          30,
+          20,
+          "rand"
+        ],
+        [
+          117,
+          4,
+          40,
+          "nogap"
+        ],
+        [
+          118,
+          6,
+          8,
+          "biggap"
+        ],
+        [
+          119,
+          4,
+          20,
+          "huge"
+        ],
+        [
+          120,
+          5,
+          40,
+          "long"
+        ],
+        [
+          121,
+          4,
+          8,
+          "chain"
+        ],
+        [
+          122,
+          3,
+          20,
+          "alternate"
+        ],
+        [
+          123,
+          3,
+          40,
+          "oneway"
+        ],
+        [
+          124,
+          4,
+          8,
+          "rand"
+        ],
+        [
+          125,
+          6,
+          20,
+          "nogap"
+        ],
+        [
+          126,
+          6,
+          40,
+          "biggap"
+        ],
+        [
+          127,
+          30,
+          8,
+          "huge"
+        ],
+        [
+          128,
+          8,
+          20,
+          "long"
+        ],
+        [
+          129,
+          4,
+          40,
+          "chain"
+        ],
+        [
+          130,
+          8,
+          8,
+          "alternate"
+        ],
+        [
+          131,
+          10,
+          20,
+          "oneway"
+        ],
+        [
+          132,
+          12,
+          40,
+          "rand"
+        ],
+        [
+          133,
+          5,
+          8,
+          "nogap"
+        ],
+        [
+          134,
+          8,
+          20,
+          "biggap"
+        ],
+        [
+          135,
+          3,
+          40,
+          "huge"
+        ],
+        [
+          136,
+          30,
+          8,
+          "long"
+        ],
+        [
+          137,
+          30,
+          20,
+          "chain"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          501,
+          30000,
+          100000000,
+          "rand"
+        ],
+        [
+          502,
+          30000,
+          100000000,
+          "nogap"
+        ],
+        [
+          503,
+          30000,
+          100000000,
+          "biggap"
+        ],
+        [
+          504,
+          30000,
+          100000000,
+          "long"
+        ],
+        [
+          505,
+          30000,
+          100000000,
+          "chain"
+        ],
+        [
+          506,
+          30000,
+          100000000,
+          "alternate"
+        ],
+        [
+          507,
+          30000,
+          100000000,
+          "oneway"
+        ],
+        [
+          508,
+          30000,
+          100000,
+          "rand"
+        ],
+        [
+          509,
+          30000,
+          1000,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          601,
+          30000,
+          100000000,
+          "rand"
+        ],
+        [
+          602,
+          30000,
+          100000000,
+          "chain"
+        ],
+        [
+          603,
+          30000,
+          100000000,
+          "alternate"
+        ],
+        [
+          604,
+          30000,
+          100000000,
+          "huge"
+        ],
+        [
+          605,
+          30000,
+          100000000,
+          "long"
+        ],
+        [
+          606,
+          30000,
+          10,
+          "rand"
+        ],
+        [
+          607,
+          29999,
+          100000000,
+          "oneway"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take the bookings in the order of their end times. What is the best total of a plan whose last convoy is booking i?",
+    "Only the last convoy before booking i matters, and only its end time and direction.",
+    "Keep for each direction the sorted end times and a running maximum. Binary search one list with start[i] and the other with start[i] − gap."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "summary": "Sort by end time, and for every booking look at all earlier ones that may come before it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Process the bookings by end time and keep, per direction, the end times with the running best. Two binary searches give the best plan before each booking."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "one-lane-tunnel-convoy-booking-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The totals by end time are 5, 9, 6 and 12. The answer is 12.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "w",
+          "same",
+          "other",
+          "total",
+          "tops"
+        ],
+        "steps": {
+          "take": {
+            "caption": "Booking {i+1}, direction {w}: {same} from the same direction, {other} from the other, so the total is {total}.",
+            "focus": {
+              "layer": "array1",
+              "at": "len(tops[w])-1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the largest total of all plans."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "best totals so far in this booking's direction",
+            "value": "tops[w]"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "same",
+              "other",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Weighted bookings, and a longer wait when the type changes. Which DP and which structure?",
+    "back": "Sort by end time. Keep, per type, the end times with a running maximum. Query own type with start, other type with start − gap, by binary search. O(n log n)."
+  },
+  "related": [
+    "longest-shelf-of-pots-with-least-glaze",
+    "raise-the-railing-keeping-fixed-posts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek lane wali tunnel ke convoys",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `gap` hain. Agli `n` lines me se har ek me ek booking ke chaar integers `start`, `end`, `pay` aur `way` hain.",
+      "output_format": "Ek integer print karo: sabse bada total pay.",
+      "constraints": "- `1 ≤ n ≤ 3·10^4`\n- `0 ≤ gap ≤ 10^8`\n- `0 ≤ start < end ≤ 10^8`\n- `1 ≤ pay ≤ 10^6`\n- `way` `0` ya `1` hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek booking hai aur har pay positive hai, isliye jawab positive hai.",
+        "ties": "Usi direction ka convoy usi minute shuru ho sakta hai jab pichhla khatam ho."
+      },
+      "hints": [
+        "Bookings ko end time ke kram me lo. Jis plan ka aakhri convoy booking i ho, uska best total kya hai?",
+        "Booking i se pehle sirf aakhri convoy matter karta hai, aur uska bhi sirf end time aur direction.",
+        "Har direction ke liye sorted end times aur chalta maximum rakho. Ek list me start[i] se aur doosri me start[i] − gap se binary search karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "End time se sort karo, aur har booking ke liye un saari pehle wali bookings ko dekho jo uske pehle aa sakti hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Bookings ko end time se process karo aur har direction ke end times aur chalta best rakho. Do binary search se har booking ke pehle ka best plan mil jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teeno uphill bookings lo: ye bina ruke ek ke baad ek chalti hain, to 5 + 4 + 3 = 12. Downhill booking minute 5 par shuru hoti hai, jo minute 4 ke bahut paas hai, aur akele wo sirf 6 deti hai."
+            },
+            {
+              "explanation": "Direction badalti hai, to doosri booking ko minute 15 ya baad me shuru hona padta. Sirf 8 wali lo."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "one-lane-tunnel-convoy-booking-run",
+          "alt": "Pehla sample. End time ke kram me totals 5, 9, 6 aur 12 hain. Jawab 12 hai.",
+          "data": {
+            "steps": {
+              "take": {
+                "caption": "Booking {i+1}, direction {w}: usi direction se {same}, doosri se {other}, to total {total}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: saare plans me sabse bada total."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Pay wali bookings, aur type badalne par zyada intezaar. Kaunsa DP aur kaunsa structure?",
+        "back": "End time se sort karo. Har type ke end times aur chalta maximum rakho. Apne type me start se, doosre me start − gap se binary search. O(n log n)."
+      }
+    }
+  }
+}

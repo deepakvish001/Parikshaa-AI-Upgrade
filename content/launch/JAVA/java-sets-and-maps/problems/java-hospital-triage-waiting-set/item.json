@@ -1,0 +1,556 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-hospital-triage-waiting-set",
+  "version": 1,
+  "title": "The emergency waiting room",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "collections",
+      "sets"
+    ],
+    "patterns": [
+      "treeset",
+      "comparator"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a sorted set with its own comparator whose elements are updated by removing and adding.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Collections in depth",
+      "position": 112
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `add id severity`, `change id severity`, `leave id`, `next` or `gentle s`. No `id` is added twice.",
+  "output_format": "One line for every `next` and `gentle`: an `id` or `none`.",
+  "constraints": "- `1 ≤ q ≤ 70000`\n- `1 ≤ severity, s ≤ 100000`\n- `id` has 1 to 7 lowercase letters or digits and is never `none`.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 70000
+    },
+    {
+      "name": "severity",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "min": 1,
+      "max": 7
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is no `next` and no `gentle`, nothing is printed.",
+    "ties": "Equal severity: the patient added earlier is called first.",
+    "no_answer": "`none` when nobody is waiting or nobody is serious enough."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-severity-only-order.java"
+      },
+      "expect": "WA",
+      "why": "The comparator returns 0 for equal severity, so the set silently drops the second patient."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-edits-inside-the-set.java"
+      },
+      "expect": "WA",
+      "why": "The severity is changed while the patient stays in the set, so the set is no longer in order."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-change-loses-the-place.java"
+      },
+      "expect": "WA",
+      "why": "A changed patient goes to the back of the severity group."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-last-is-newest.java"
+      },
+      "expect": "WA",
+      "why": "last() is the newest of the most serious group, not the one added first."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-scans-everyone.java"
+      },
+      "expect": "TLE",
+      "why": "Each call looks at every waiting patient."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nadd ravi 5\nadd meena 8\nadd john 5\ngentle 4\nnext\nnext\nnext\n",
+          "expected": "ravi\nmeena\njohn\nnone\n",
+          "explanation": "The junior doctor takes severity 5, the lowest that is at least 4, and Ravi was added before John. Then the senior takes Meena, then John, and then nobody is left."
+        },
+        {
+          "input": "6\nadd a 2\nadd b 7\nchange a 7\nleave b\nnext\ngentle 1\n",
+          "expected": "a\nnone\n",
+          "explanation": "A moves up to 7. B goes home, so the senior doctor gets A and the room is then empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nnext\n",
+          "note": "nobody at all"
+        },
+        {
+          "input": "1\nadd a 1\n",
+          "note": "one add only"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nadd big 100000\nadd small 1\ngentle 100000\ngentle 2\ngentle 1\n",
+          "note": "largest severity and s"
+        },
+        {
+          "input": "3\nadd a 3\ngentle 4\ngentle 3\n",
+          "note": "one patient called by gentle"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nadd a 4\nadd b 4\nadd c 4\nnext\ngentle 4\nnext\nnext\n",
+          "note": "all equal severity"
+        },
+        {
+          "input": "6\nadd a 1\nadd b 9\nadd c 9\nchange a 9\nnext\nnext\n",
+          "note": "changed patient keeps the earlier place"
+        },
+        {
+          "input": "6\nadd a 9\nadd b 3\nchange a 3\ngentle 1\ngentle 1\nnext\n",
+          "note": "change down then call gentle"
+        },
+        {
+          "input": "6\nchange x 5\nleave x\nadd y 2\nnext\nchange y 7\nnext\n",
+          "note": "change and leave of unknown or gone ids"
+        },
+        {
+          "input": "6\nadd a 5\nadd b 5\nadd c 5\nleave b\nnext\nnext\n",
+          "note": "leave removes only that patient among equals"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nnext\ngentle 1\nnext\n",
+          "note": "every call is none"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12,
+          "same"
+        ],
+        [
+          2,
+          15,
+          "same"
+        ],
+        [
+          3,
+          20,
+          "two"
+        ],
+        [
+          4,
+          25,
+          "two"
+        ],
+        [
+          5,
+          30,
+          "two"
+        ],
+        [
+          6,
+          30,
+          "few"
+        ],
+        [
+          7,
+          40,
+          "few"
+        ],
+        [
+          8,
+          40,
+          "few"
+        ],
+        [
+          9,
+          50,
+          "few"
+        ],
+        [
+          10,
+          30,
+          "mix"
+        ],
+        [
+          11,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          50,
+          "mix"
+        ],
+        [
+          13,
+          60,
+          "mix"
+        ],
+        [
+          14,
+          60,
+          "few"
+        ],
+        [
+          15,
+          60,
+          "two"
+        ],
+        [
+          16,
+          20,
+          "wide"
+        ],
+        [
+          17,
+          40,
+          "wide"
+        ],
+        [
+          18,
+          8,
+          "same"
+        ],
+        [
+          19,
+          10,
+          "two"
+        ],
+        [
+          20,
+          12,
+          "few"
+        ],
+        [
+          21,
+          80,
+          "few"
+        ],
+        [
+          22,
+          80,
+          "mix"
+        ],
+        [
+          23,
+          45,
+          "same"
+        ],
+        [
+          24,
+          70,
+          "two"
+        ],
+        [
+          25,
+          35,
+          "wide"
+        ],
+        [
+          26,
+          90,
+          "few"
+        ],
+        [
+          27,
+          100,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          45000,
+          "mix"
+        ],
+        [
+          42,
+          45000,
+          "few"
+        ],
+        [
+          43,
+          45000,
+          "same"
+        ],
+        [
+          44,
+          45000,
+          "two"
+        ],
+        [
+          45,
+          40000,
+          "wide"
+        ],
+        [
+          46,
+          45000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          70000,
+          "deep"
+        ],
+        [
+          52,
+          69999,
+          "deep"
+        ],
+        [
+          53,
+          68000,
+          "deep"
+        ],
+        [
+          54,
+          66000,
+          "deep"
+        ],
+        [
+          55,
+          70000,
+          "deep"
+        ],
+        [
+          56,
+          64000,
+          "deep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep the waiting patients sorted by severity and, among equals, by the order they were added.",
+    "A `TreeSet` treats two elements as the same when the comparator returns 0, and it does not notice a field changed inside it.",
+    "To change a severity: remove, edit, add again. For both calls, `ceiling` of a made-up patient with a tiny arrival number finds the first of a severity group."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Keep the patients in a list in arrival order and search all of it on every call."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log n)",
+      "space": "O(n)",
+      "summary": "A TreeSet ordered by severity then arrival number answers both calls with last and ceiling; a map finds a patient by id."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When does a TreeSet treat two objects as one, and how do you change one that is inside?",
+    "back": "When the comparator returns 0, so give it a tie breaker. Remove the object, change it, add it again."
+  },
+  "related": [
+    "java-hospital-medicine-expiry-watch",
+    "java-festival-contest-score-board"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Emergency ka waiting room",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek `add id severity`, `change id severity`, `leave id`, `next` ya `gentle s` hai. Koi `id` do baar add nahi hota.",
+      "output_format": "Har `next` aur `gentle` ke liye ek line: `id` ya `none`.",
+      "constraints": "- `1 ≤ q ≤ 70000`\n- `1 ≤ severity, s ≤ 100000`\n- `id` mein 1 se 7 lowercase letters ya digits hain aur wo kabhi `none` nahi hota.",
+      "statement_rules": {
+        "output_when_empty": "Na `next` ho na `gentle`, to kuch print nahi hota.",
+        "ties": "Barabar severity: pehle add hua patient pehle bulaya jaata hai.",
+        "no_answer": "Koi wait na kar raha ho ya koi itna serious na ho to `none`."
+      },
+      "hints": [
+        "Waiting patients ko severity se sorted rakho, aur barabar mein add hone ke order se.",
+        "`TreeSet` do elements ko ek hi maanta hai jab comparator 0 de, aur andar rakhe object ka field badalna use pata nahi chalta.",
+        "Severity badalne ke liye: remove karo, badlo, phir add karo. Dono calls mein, bahut chhote arrival number wale nakli patient ka `ceiling` kisi severity group ka pehla patient deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Patients ko arrival order mein list mein rakho aur har call par poori list khojo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Severity phir arrival number se sorted TreeSet dono calls ka jawab last aur ceiling se deta hai; map patient ko id se dhundhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Junior doctor severity 5 leta hai, jo kam se kam 4 walon mein sabse kam hai, aur Ravi John se pehle add hua tha. Phir senior Meena ko, phir John ko bulaata hai, aur phir koi nahi bacha."
+            },
+            {
+              "explanation": "A severity 7 par aata hai. B ghar chala jaata hai, isliye senior doctor ko A milta hai aur phir room khaali hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "TreeSet do objects ko ek kab maanta hai, aur andar wale ko kaise badalte hain?",
+        "back": "Jab comparator 0 de, isliye tie breaker do. Object remove karo, badlo, phir add karo."
+      }
+    }
+  }
+}

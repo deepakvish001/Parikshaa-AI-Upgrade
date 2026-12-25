@@ -11,6 +11,8 @@
 #   arith    - an arithmetic progression with small noise: all neighbour gaps nearly equal
 #   bigfirst - small gaps everywhere except a few big ones; greedy "smallest gap first" and overlap counting go wrong
 # order: "shuffle" (default), "sorted" or "reverse": the order in which the altitudes are printed.
+#   shifted  - 1 lonely low satellite, then tight pairs far apart (use p = max, n odd): pairing places 1-2, 3-4, ... fails
+#   zeros    - exactly p altitudes appear twice, all others once (p <= n // 2): the answer is exactly 0
 import random
 import sys
 
@@ -60,6 +62,19 @@ elif hmode == "bigfirst":
         x += rng.choice([1, 2, 3]) if rng.random() < 0.85 else rng.randint(4, 40)
     scale = max(1, (V - 1) // max(1, x))
     h = [min(V, 1 + (v - 1) * scale) for v in h]
+elif hmode == "shifted":
+    pairs = (n - 1) // 2
+    step = max(3, (V - 1) // (pairs + 2))
+    h = [1]
+    for i in range(1, pairs + 1):
+        x = 1 + i * step
+        h += [x, x + rng.randint(0, step // 100)]
+    while len(h) < n:
+        h.append(1 + (pairs + 1) * step)
+    h = [min(V, v) for v in h]
+elif hmode == "zeros":
+    vals = rng.sample(range(1, V + 1), n - p)
+    h = vals + vals[:p]
 else:
     raise SystemExit("unknown hmode " + hmode)
 

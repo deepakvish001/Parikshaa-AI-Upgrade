@@ -1,0 +1,808 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "two-frames-on-the-old-inscription",
+  "version": 1,
+  "title": "Two frames on the old inscription",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2500,
+  "tags": {
+    "topics": [
+      "strings",
+      "suffix-array"
+    ],
+    "patterns": [
+      "suffix-array",
+      "lcp-queries",
+      "harmonic-anchors"
+    ],
+    "extra": [
+      "set-4"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of paper frames on a desert inscription, with our own numbers and tests; suffix arrays and anchor points for each distance are classic tools, joined here for a count of our own.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Timed mixed sets 2200-2500",
+      "position": 19
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line with the string `s` of small letters `a` to `z`.",
+  "output_format": "Print one integer: the number of ways to lay a pair of frames.",
+  "constraints": "- `1 ≤ n ≤ 80000`, where `n` is the length of `s`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 80000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no letter comes twice, there is no way, so print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-same-run-counted-again.cpp"
+      },
+      "expect": "WA",
+      "why": "Steps to the next multiple of d without leaving the run, so a long run is taken away once for every multiple of d inside it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-total-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the number of ways in a 32-bit integer, which overflows as soon as the inscription repeats a lot."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-overflow-hash.cpp"
+      },
+      "expect": "WA",
+      "why": "Compares texts by a polynomial hash that simply overflows 64 bits; two different long texts of the Thue-Morse kind then get the same hash."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-every-pair-by-distance.cpp"
+      },
+      "expect": "TLE",
+      "why": "Walks along the whole row for every distance, which is more than 3 billion steps for 80000 letters."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "tananasin\n",
+          "expected": "8\n",
+          "explanation": "One letter: three pairs of a and three pairs of n. Two letters: an with an, and na with na. The text ana also comes twice, but the two places share a letter. So there are 8 ways."
+        },
+        {
+          "input": "ramarama\n",
+          "expected": "14\n",
+          "explanation": "Length 1 gives 8 ways (six with a, one with r, one with m), length 2 gives 3, length 3 gives 2, and length 4 gives 1: the two halves stand right next to each other."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "q\n",
+          "note": "one letter"
+        },
+        {
+          "input": "zz\n",
+          "note": "two equal letters"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "zzz\n",
+          "note": "three equal letters: the frames of length 2 would share a letter"
+        },
+        {
+          "input": "abcdefghijklmnopqrstuvwxyz\n",
+          "note": "all letters are different"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+          "note": "one long run of a single letter"
+        },
+        {
+          "input": "xabcabcabcx\n",
+          "note": "a run that starts just after a multiple of the distance"
+        },
+        {
+          "input": "abababbabababab\n",
+          "note": "period 2 with a break in the middle"
+        },
+        {
+          "input": "desertxyzkdesert\n",
+          "note": "the same text at both ends only"
+        },
+        {
+          "input": "aabaabaabaab\n",
+          "note": "a square inside a square"
+        },
+        {
+          "input": "abcdefgfedcba\n",
+          "note": "a mirror text has no long equal parts"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "wqjhvbmk\n",
+          "note": "no letter comes twice"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12,
+          "random",
+          2
+        ],
+        [
+          2,
+          12,
+          "random",
+          2
+        ],
+        [
+          3,
+          12,
+          "random",
+          2
+        ],
+        [
+          4,
+          12,
+          "random",
+          2
+        ],
+        [
+          5,
+          30,
+          "random",
+          2
+        ],
+        [
+          6,
+          30,
+          "random",
+          2
+        ],
+        [
+          7,
+          25,
+          "random",
+          3
+        ],
+        [
+          8,
+          25,
+          "random",
+          3
+        ],
+        [
+          9,
+          30,
+          "period",
+          3,
+          4
+        ],
+        [
+          10,
+          30,
+          "period",
+          3,
+          4
+        ],
+        [
+          11,
+          30,
+          "period",
+          3,
+          4
+        ],
+        [
+          12,
+          30,
+          "period",
+          3,
+          4
+        ],
+        [
+          13,
+          40,
+          "broken",
+          2,
+          5,
+          3
+        ],
+        [
+          14,
+          40,
+          "broken",
+          2,
+          5,
+          3
+        ],
+        [
+          15,
+          40,
+          "broken",
+          2,
+          5,
+          3
+        ],
+        [
+          16,
+          40,
+          "broken",
+          2,
+          5,
+          3
+        ],
+        [
+          17,
+          40,
+          "squares",
+          2
+        ],
+        [
+          18,
+          40,
+          "squares",
+          2
+        ],
+        [
+          19,
+          40,
+          "squares",
+          2
+        ],
+        [
+          20,
+          40,
+          "squares",
+          2
+        ],
+        [
+          21,
+          36,
+          "blocks",
+          2,
+          6
+        ],
+        [
+          22,
+          36,
+          "blocks",
+          2,
+          6
+        ],
+        [
+          23,
+          36,
+          "blocks",
+          2,
+          6
+        ],
+        [
+          24,
+          40,
+          "broken",
+          3,
+          7,
+          2
+        ],
+        [
+          25,
+          40,
+          "broken",
+          3,
+          7,
+          2
+        ],
+        [
+          26,
+          40,
+          "broken",
+          3,
+          7,
+          2
+        ],
+        [
+          27,
+          40,
+          "golden",
+          2
+        ],
+        [
+          28,
+          40,
+          "morse",
+          2
+        ],
+        [
+          29,
+          31,
+          "mirror",
+          3
+        ],
+        [
+          30,
+          31,
+          "mirror",
+          3
+        ],
+        [
+          31,
+          24,
+          "squares",
+          3
+        ],
+        [
+          32,
+          24,
+          "squares",
+          3
+        ],
+        [
+          33,
+          24,
+          "squares",
+          3
+        ],
+        [
+          34,
+          24,
+          "squares",
+          3
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          80000,
+          "random",
+          2
+        ],
+        [
+          42,
+          80000,
+          "random",
+          26
+        ],
+        [
+          43,
+          80000,
+          "squares",
+          2
+        ],
+        [
+          44,
+          80000,
+          "squares",
+          3
+        ],
+        [
+          45,
+          80000,
+          "blocks",
+          2,
+          300
+        ],
+        [
+          46,
+          80000,
+          "mirror",
+          2
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          80000,
+          "same",
+          1
+        ],
+        [
+          52,
+          80000,
+          "golden",
+          2
+        ],
+        [
+          53,
+          80000,
+          "morse",
+          2
+        ],
+        [
+          54,
+          80000,
+          "period",
+          26,
+          200
+        ],
+        [
+          55,
+          80000,
+          "broken",
+          2,
+          40,
+          60
+        ],
+        [
+          56,
+          79999,
+          "period",
+          2,
+          2
+        ],
+        [
+          57,
+          80000,
+          "broken",
+          1,
+          1,
+          1
+        ],
+        [
+          58,
+          80000,
+          "blocks",
+          2,
+          3
+        ],
+        [
+          59,
+          65536,
+          "morse",
+          2
+        ],
+        [
+          60,
+          80000,
+          "period",
+          3,
+          26667
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          61,
+          60,
+          "same",
+          1
+        ],
+        [
+          62,
+          60,
+          "golden",
+          2
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2500,
+      "cpp": 2500,
+      "java": 5000,
+      "python": 7500,
+      "javascript": 5000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix the two starting places i < j. Which frame lengths are possible for them?",
+    "The number of lengths is the smaller of j - i and the common start of the texts from i and from j. The sum of all common starts is a standard sum. So count only what is too much: pairs whose common start is longer than their distance.",
+    "For one distance d, look at the places x where s[x] equals s[x + d]. A pair has too much only inside an unbroken run of more than d such places, and such a run must contain a multiple of d."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3)",
+      "space": "O(n)",
+      "summary": "Take every two starting places and grow the frames letter by letter while the texts agree and the frames do not meet."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log^2 n)",
+      "space": "O(n log n)",
+      "summary": "Add up all common starts with a suffix array and a stack. Then, for each distance d, jump over the multiples of d, measure the run of equal letters around each one with O(1) queries, and take away what is longer than d."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "two-frames-on-the-old-inscript-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The common starts of all pairs add up to 9. For distance 2 a run of 3 equal letters is one too long, so one way is taken away. The other distances take nothing. The answer is 8.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "n",
+          "d",
+          "ways",
+          "p"
+        ],
+        "steps": {
+          "distance": {
+            "caption": "Next the distance {d}. The number of ways is {ways} so far; now take away what is too long for this distance.",
+            "focus": {
+              "layer": "s",
+              "at": "d"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: only distance 2 had a run that was too long."
+        },
+        "view": [
+          {
+            "id": "s",
+            "layer": "array",
+            "label": "the inscription",
+            "value": "s"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "d",
+              "ways"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count pairs of equal parts of a string that do not overlap. What is the plan?",
+    "back": "For starts i < j the number of lengths is min(LCP(i, j), j - i). Sum all LCPs with a suffix array and a stack. Take away LCP - d where LCP > d: such runs of s[x] = s[x + d] contain a multiple of d, so check only those. The number of checks is n/1 + n/2 + ... = O(n log n)."
+  },
+  "related": [
+    "wedding-table-exact-ribbons",
+    "boat-nets-current-spoil-least"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Purane shilalekh par do frame",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line me string `s`, jisme `a` se `z` tak ke small letters hain.",
+      "output_format": "Ek integer print karo: frames ka joda rakhne ke tareekon ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 80000`, jahan `n` string `s` ki length hai",
+      "statement_rules": {
+        "output_when_empty": "Agar koi letter do baar nahi aata, to koi tareeka nahi hai, isliye 0 print karo."
+      },
+      "hints": [
+        "Do shuruaati jagah i < j fix karo. Unke liye frame ki kaun si lengths mumkin hain?",
+        "Lengths ki ginti j - i aur i aur j se shuru hone wale texts ke common start me se chhoti wali hai. Saare common starts ka sum ek standard sum hai. Isliye sirf wo gino jo zyada hai: wo pairs jinka common start unki doori se lamba hai.",
+        "Ek doori d ke liye wo jagah x dekho jahan s[x] aur s[x + d] barabar hain. Pair me kuch zyada tabhi hota hai jab wo d se zyada aisi jagahon ke bina toote run me ho, aur aise run me d ka ek multiple zaroor hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har do shuruaati jagah lo aur frames ko letter-dar-letter badhao, jab tak texts milte hain aur frames ek doosre par nahi chadhte."
+        },
+        {
+          "name": "optimal",
+          "summary": "Suffix array aur stack se saare common starts jodo. Phir har doori d ke liye d ke multiples par kood kar chalo, har ek ke around barabar letters ka run O(1) queries se naapo, aur jo d se lamba hai use ghatao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek letter: a ke teen pairs aur n ke teen pairs. Do letters: an ke saath an, aur na ke saath na. Text ana bhi do baar aata hai, par dono jagah ek letter common hai. To kul 8 tareeke hain."
+            },
+            {
+              "explanation": "Length 1 se 8 tareeke (chhe a se, ek r se, ek m se), length 2 se 3, length 3 se 2, aur length 4 se 1: dono aadhe hisse sat kar khade hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "two-frames-on-the-old-inscript-run",
+          "alt": "Pehla sample. Saare pairs ke common starts ka sum 9 hai. Doori 2 ke liye 3 barabar letters ka run ek zyada lamba hai, to ek tareeka ghatta hai. Baaki dooriyan kuch nahi ghataati. Jawab 8 hai.",
+          "data": {
+            "steps": {
+              "distance": {
+                "caption": "Ab doori {d}. Abhi tak {ways} tareeke hain; ab is doori ke liye jo zyada lamba hai use ghatao."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sirf doori 2 me ek run zyada lamba tha."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "String ke barabar hisson ke wo pairs gino jo overlap nahi karte. Plan kya hai?",
+        "back": "Starts i < j ke liye lengths ki ginti min(LCP(i, j), j - i) hai. Suffix array aur stack se saare LCP jodo. Jahan LCP > d ho wahan LCP - d ghatao: s[x] = s[x + d] ke aise runs me d ka ek multiple hota hai, isliye sirf wahi check karo. Checks n/1 + n/2 + ... = O(n log n) hain."
+      }
+    }
+  }
+}

@@ -1,0 +1,701 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "copied-passages-on-a-short-roller",
+  "version": 1,
+  "title": "Copy a passage into a scroll that sheds its start",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2260,
+  "tags": {
+    "topics": [
+      "treap",
+      "persistence",
+      "implicit-treap"
+    ],
+    "patterns": [
+      "persistent-treap",
+      "size-weighted-merge",
+      "copy-paste"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a scribe copying passages into a scroll on a short roller, with our own numbers and tests; copy and paste with a persistent treap is a classic idea, asked here with a capacity that cuts the front.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Advanced data structures",
+      "position": 208
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `q` and `cap`. The second line has `n` integers `a_1, ..., a_n`. Each of the next `q` lines is one work: `1 l r p` or `2 l r`.",
+  "output_format": "For every work of kind `2`, print the total on its own line.",
+  "constraints": "- `1 ≤ n ≤ 10000`\n- `1 ≤ q ≤ 6000`\n- `n ≤ cap ≤ 10^14`\n- `0 ≤ a_i ≤ 9`\n- `1 ≤ l ≤ r ≤ len` and `0 ≤ p ≤ len`, where `len` is the number of signs on the scroll at that moment",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 6000
+    },
+    {
+      "name": "cap",
+      "type": "int64",
+      "min": 1,
+      "max": 100000000000000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 9
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Cannot happen: there is at least one work of kind 2."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-trims-the-end.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the first cap signs and drops the end, although the roller sheds the start."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-small-sum.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the totals of subtrees in 32-bit integers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cuts-passage-after-stitching.py"
+      },
+      "expect": "WA",
+      "why": "Takes the passage from the two halves already cut at p, so places after p are read from the wrong part."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-signs-out.py"
+      },
+      "expect": "TLE",
+      "why": "Keeps every sign in a list and adds the passage sign by sign."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 7 8\n3 1 4 1\n2 1 4\n1 2 3 4\n2 3 6\n1 1 3 0\n2 1 3\n1 1 8 8\n2 1 8\n",
+          "expected": "9\n10\n8\n19\n",
+          "explanation": "The scroll 3 1 4 1 weighs 9. Copying 1 4 to the end gives 3 1 4 1 1 4, where places 3 to 6 weigh 10. Copying 3 1 4 to the front makes 9 signs, so the first is cut off: 1 4 3 1 4 1 1 4. Its first three weigh 8. Copying all of it doubles it, and cutting back to 8 leaves the same signs, weight 19."
+        },
+        {
+          "input": "2 4 2\n5 7\n1 1 1 1\n2 1 1\n1 2 2 0\n2 1 2\n",
+          "expected": "5\n12\n",
+          "explanation": "Copying 5 after the first sign gives 5 5 7, which is cut to 5 7. Copying 7 to the front gives 7 5 7, cut to 5 7 again."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n7\n2 1 1\n",
+          "note": "one sign"
+        },
+        {
+          "input": "1 2 1\n4\n1 1 1 0\n2 1 1\n",
+          "note": "a copy that is cut off at once"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 6\n1 2 3\n1 1 3 3\n2 1 6\n",
+          "note": "the roller is exactly full"
+        },
+        {
+          "input": "2 4 100000000000000\n9 8\n1 1 2 2\n1 1 4 4\n2 1 8\n2 5 8\n",
+          "note": "the largest roller"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3 20\n1 2 3 4\n1 1 4 2\n2 1 4\n2 3 6\n",
+          "note": "the copy lands inside its own passage"
+        },
+        {
+          "input": "3 3 3\n1 2 3\n1 1 2 3\n2 1 1\n2 1 3\n",
+          "note": "the start is shed past the copy"
+        },
+        {
+          "input": "1 6 5\n3\n1 1 1 0\n1 1 2 0\n1 1 4 4\n2 1 5\n2 2 4\n2 5 5\n",
+          "note": "one sign copied many times"
+        },
+        {
+          "input": "5 5 15\n5 0 5 0 1\n1 2 4 0\n1 1 5 8\n2 1 11\n2 4 9\n2 9 11\n",
+          "note": "a copy of a copy"
+        },
+        {
+          "input": "4 3 5\n9 1 1 1\n1 1 2 4\n2 1 1\n2 4 5\n",
+          "note": "front cut after a copy at the end"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 100\n0 0 0\n1 1 3 1\n2 1 6\n",
+          "note": "a total of zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          6,
+          "small"
+        ],
+        [
+          3,
+          3,
+          8,
+          "mid"
+        ],
+        [
+          4,
+          4,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          5,
+          10,
+          "small"
+        ],
+        [
+          6,
+          6,
+          10,
+          "mid"
+        ],
+        [
+          7,
+          7,
+          12,
+          "mix"
+        ],
+        [
+          8,
+          8,
+          12,
+          "small"
+        ],
+        [
+          9,
+          9,
+          14,
+          "mid"
+        ],
+        [
+          10,
+          10,
+          14,
+          "mix"
+        ],
+        [
+          11,
+          2,
+          14,
+          "double"
+        ],
+        [
+          12,
+          3,
+          14,
+          "nines"
+        ],
+        [
+          13,
+          4,
+          16,
+          "mix"
+        ],
+        [
+          14,
+          5,
+          16,
+          "small"
+        ],
+        [
+          15,
+          6,
+          16,
+          "mid"
+        ],
+        [
+          16,
+          12,
+          30,
+          "small"
+        ],
+        [
+          17,
+          14,
+          30,
+          "small"
+        ],
+        [
+          18,
+          8,
+          25,
+          "mid"
+        ],
+        [
+          19,
+          9,
+          25,
+          "mid"
+        ],
+        [
+          20,
+          10,
+          25,
+          "small"
+        ],
+        [
+          21,
+          15,
+          30,
+          "small"
+        ],
+        [
+          22,
+          20,
+          30,
+          "small"
+        ],
+        [
+          23,
+          1,
+          12,
+          "mid"
+        ],
+        [
+          24,
+          2,
+          12,
+          "small"
+        ],
+        [
+          25,
+          30,
+          40,
+          "small"
+        ],
+        [
+          26,
+          40,
+          40,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          10000,
+          6000,
+          "mix"
+        ],
+        [
+          32,
+          10000,
+          6000,
+          "mid"
+        ],
+        [
+          33,
+          10000,
+          6000,
+          "small"
+        ],
+        [
+          34,
+          9999,
+          6000,
+          "mix"
+        ],
+        [
+          35,
+          5000,
+          6000,
+          "mid"
+        ],
+        [
+          36,
+          1,
+          6000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          10000,
+          6000,
+          "double"
+        ],
+        [
+          42,
+          10000,
+          6000,
+          "nines"
+        ],
+        [
+          43,
+          1,
+          6000,
+          "double"
+        ],
+        [
+          44,
+          2,
+          6000,
+          "nines"
+        ],
+        [
+          45,
+          10000,
+          6000,
+          "slow"
+        ],
+        [
+          46,
+          9999,
+          6000,
+          "slow"
+        ],
+        [
+          47,
+          10000,
+          6000,
+          "grow"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 512
+  },
+  "hints": [
+    "Copies can double the scroll again and again, so signs cannot be written out. A copy has to reuse what is already stored.",
+    "Keep a treap that never changes an old node: every split and merge makes new nodes along its path. Then a passage can be joined in without harming the original.",
+    "Copies would repeat fixed priorities. When merging, pick the left root with probability size(left) / (size(left) + size(right))."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · len)",
+      "space": "O(len)",
+      "summary": "Keep the signs in a list, copy slices, cut the front and add a passage in a loop."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q log cap)",
+      "space": "O(n + q log cap)",
+      "summary": "A persistent implicit treap. Splits and merges copy the nodes they pass, a pasted passage shares its nodes, and merge picks the root by size so that copies cannot unbalance it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "copied-passages-on-a-short-rol-run",
+      "kind": "dry-run",
+      "alt": "The first sample: each question adds one total while copies lengthen the scroll.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "answers"
+        ],
+        "steps": {
+          "answer": {
+            "caption": "Work {i + 1} is a question. The total weight is {answers[len(answers) - 1]}.",
+            "focus": {
+              "layer": "answers",
+              "at": "len(answers) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "The totals printed are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "totals so far",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Copy a part of a sequence and paste it elsewhere, many times. How do you avoid writing it out?",
+    "back": "Persistent implicit treap: copy nodes on every split and merge path, so subtrees are shared. Choose the merge root by size ratio, not by stored priority."
+  },
+  "related": [
+    "forest-guard-stretches-pieces-and-share",
+    "retiring-room-nearest-wanted-number-queue"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Scroll me passage copy karo, shuruaat jhadti jaati hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `q` aur `cap` hain. Doosri line me `n` integers `a_1, ..., a_n` hain. Agli `q` lines me ek-ek kaam hai: `1 l r p` ya `2 l r`.",
+      "output_format": "Kind `2` ke har kaam ka total alag line par print karo.",
+      "constraints": "- `1 ≤ n ≤ 10000`\n- `1 ≤ q ≤ 6000`\n- `n ≤ cap ≤ 10^14`\n- `0 ≤ a_i ≤ 9`\n- `1 ≤ l ≤ r ≤ len` aur `0 ≤ p ≤ len`, jahan `len` us waqt scroll par signs ki ginti hai",
+      "statement_rules": {
+        "output_when_empty": "Aisa nahi hota: kind 2 ka kam se kam ek kaam hota hai."
+      },
+      "hints": [
+        "Copies scroll ko baar-baar dugna kar sakti hain, to signs likh kar nahi rakh sakte. Copy ko pehle se rakhi cheez dobara use karni hogi.",
+        "Aisa treap rakho jo purane node ko kabhi na badle: har split aur merge apne raaste par naye node banata hai. Tab passage ko asli bigaade bina joda ja sakta hai.",
+        "Copies se fixed priorities repeat ho jaayengi. Merge karte waqt left root ko size(left) / (size(left) + size(right)) probability se chuno."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Signs ko list me rakho, slices copy karo, aage se kaato aur passage ko loop me jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Persistent implicit treap. Split aur merge raaste ke nodes copy karte hain, chipkaya passage nodes share karta hai, aur merge root ko size se chunta hai taaki copies balance na bigaadein."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Scroll 3 1 4 1 ka weight 9 hai. 1 4 ko end me copy karne par 3 1 4 1 1 4 banta hai, jahan jagah 3 se 6 ka weight 10 hai. 3 1 4 ko aage copy karne par 9 signs hote hain, to pehla kat jaata hai: 1 4 3 1 4 1 1 4. Iske pehle teen ka weight 8 hai. Poora copy karne par dugna hota hai, aur 8 tak kaatne par wahi signs bachte hain, weight 19."
+            },
+            {
+              "explanation": "5 ki copy pehle sign ke baad lagane par 5 5 7 banta hai, jo kat kar 5 7 hota hai. 7 ko aage copy karne par 7 5 7, phir se 5 7."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "copied-passages-on-a-short-rol-run",
+          "alt": "Pehla sample: copies scroll ko lamba karti hain aur har sawaal ek total jodta hai.",
+          "data": {
+            "steps": {
+              "answer": {
+                "caption": "Kaam {i + 1} sawaal hai. Total weight {answers[len(answers) - 1]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hue total {join($out)} hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Sequence ka hissa baar-baar copy karke kahin chipkana hai. Use likhe bina kaise?",
+        "back": "Persistent implicit treap: har split aur merge ke raaste ke nodes copy karo, subtrees share hote hain. Merge ka root stored priority se nahi, size ke anupaat se chuno."
+      }
+    }
+  }
+}

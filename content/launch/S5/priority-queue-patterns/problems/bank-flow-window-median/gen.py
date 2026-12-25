@@ -6,7 +6,11 @@
 #        dup (flows from 3 values only: many equal flows, ties broken by day),
 #        wide (flows are +-maxv with small noise: differences near 2 * 10^9 break a subtracting comparator),
 #        up (flows mostly rising), down (mostly falling): every new flow lands on one side,
-#        zigzag (big and small flows alternate: the halves swap a lot).
+#        zigzag (big and small flows alternate: the halves swap a lot),
+#        waves (an exact triangle wave: every value comes back again and again, expired entries pile up
+#        deep in lazy heaps),
+#        mid (mostly one repeated flow with a few extremes: the value that leaves usually equals the median,
+#        so deleting by value or choosing its side wrongly shows up).
 import random
 import sys
 
@@ -17,6 +21,12 @@ rng = random.Random(seed)
 
 
 def reading(i, n):
+    if mode == "waves":
+        phase = i % 1000
+        return (min(phase, 1000 - phase) - 250) * (maxv // 500)
+    if mode == "mid":
+        r = rng.random()
+        return 7 if r < 0.7 else (maxv if r < 0.85 else -maxv)
     if mode == "dup":
         return rng.choice(vals)
     if mode == "wide":

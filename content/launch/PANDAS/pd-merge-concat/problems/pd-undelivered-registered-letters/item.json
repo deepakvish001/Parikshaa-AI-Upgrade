@@ -1,0 +1,385 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-undelivered-registered-letters",
+  "version": 1,
+  "title": "Letters without a receipt",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "pandas",
+      "pandas-merge",
+      "anti-join"
+    ],
+    "patterns": [
+      "anti-join",
+      "merge-indicator"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own post office story and tests; the classic idea of an anti join on a two-column key.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Groups, joins and shapes",
+      "position": 106
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with a line `b r`. Then come `b` lines `office number sender` and `r` lines `office number`.",
+  "output_format": "For every case print the number of pending letters and then those lines `office number sender`, then the number of strays and then those lines `office number`.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ b ≤ 2000`, `0 ≤ r ≤ 2000`\n- The sum of `b` over all cases, and also of `r`, is at most `10000`\n- `1 ≤ number ≤ 1000000`\n- `office` and `sender` are words of small letters, at most `10` long",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "number",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "office",
+      "type": "string"
+    },
+    {
+      "name": "sender",
+      "type": "string"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When a list is empty, print `0` for it and no lines."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-number-only.py"
+      },
+      "expect": "WA",
+      "why": "Matches on the number alone, so a receipt of one office closes the letter of another."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-column-alone.py"
+      },
+      "expect": "WA",
+      "why": "Checks office and number separately, so a pair counts as received when each part appears somewhere."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repeated-strays.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the repeated scans, so one stray pair is listed several times."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 4\nagra 1 ravi\nkota 1 asha\nagra 2 john\nagra 1\npuri 7\npuri 7\nagra 1\n",
+          "expected": "2\nkota 1 asha\nagra 2 john\n1\npuri 7\n",
+          "explanation": "Only the letter `agra 1` has a receipt. `kota 1` has the same number but another office. The pair `puri 7` was never booked and is listed once."
+        },
+        {
+          "input": "1\n2 2\npuri 5 meena\nbhuj 9 ravi\nbhuj 9\npuri 5\n",
+          "expected": "0\n0\n",
+          "explanation": "Every letter has its receipt and there is no stray."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0\nagra 1 ravi\n",
+          "note": "one letter, no receipt at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2\nkota 1000000 asha\nkota 1000000\nkota 999999\n",
+          "note": "largest number, one matched and one stray"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\nagra 1 ravi\nkota 2 asha\nagra 2\nkota 1\n",
+          "note": "pairs crossed: each office and number appear, but not together"
+        },
+        {
+          "input": "1\n1 5\npuri 1 john\npuri 10\npuri 9\nagra 100\nagra 20\nbhuj 3\n",
+          "note": "strays need ordering by office then number as numbers"
+        },
+        {
+          "input": "1\n2 6\nbhuj 4 meena\nbhuj 5 ravi\nbhuj 4\nbhuj 4\nbhuj 4\npuri 4\npuri 4\npuri 4\n",
+          "note": "the same scan repeated many times"
+        },
+        {
+          "input": "2\n3 0\nkota 3 ravi\nkota 1 asha\nagra 3 john\n1 3\nagra 1 ravi\nkota 1\npuri 1\nbhuj 1\n",
+          "note": "no receipts in one case, all strays in the next"
+        },
+        {
+          "input": "1\n4 1\npuri 8 ravi\nkota 8 ravi\nagra 8 ravi\nbhuj 8 ravi\nagra 8\n",
+          "note": "same sender, same number at four offices"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          6,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          8,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          5,
+          6,
+          8,
+          "all"
+        ],
+        [
+          4,
+          5,
+          8,
+          4,
+          "none"
+        ],
+        [
+          5,
+          5,
+          4,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          5,
+          2000,
+          2000,
+          "big"
+        ],
+        [
+          12,
+          100,
+          100,
+          100,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          5,
+          2000,
+          2000,
+          "bignums"
+        ],
+        [
+          22,
+          50,
+          200,
+          200,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "You need the rows of one table that have no partner in the other, using both columns together.",
+    "A merge with `indicator=True` adds a column `_merge` that says where each row came from.",
+    "Drop repeated receipts, left merge `booked` with them on both columns and keep `left_only`; do the same the other way round for the strays."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(b * r)",
+      "space": "O(b + r)",
+      "summary": "For every booked letter look through all receipts, and the other way round for strays."
+    },
+    {
+      "name": "optimal",
+      "time": "O((b + r) log(b + r))",
+      "space": "O(b + r)",
+      "summary": "Two left merges on both key columns with an indicator, keeping only the rows found on the left alone."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you get the rows of one table that have no match in another?",
+    "back": "Left merge on all key columns with `indicator=True` and keep the rows marked `left_only`. This is an anti join."
+  },
+  "related": [
+    "pd-parcel-train-loading-sheet",
+    "pd-mail-van-next-collection"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bina receipt wali chitthiyan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case ek line `b r` se shuru hota hai. Phir `b` lines `office number sender` aur `r` lines `office number` aati hain.",
+      "output_format": "Har case ke liye pehle pending letters ki ginti aur phir wo lines `office number sender`, uske baad strays ki ginti aur phir wo lines `office number`.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ b ≤ 2000`, `0 ≤ r ≤ 2000`\n- Saare cases mein `b` ka total, aur `r` ka bhi, zyada se zyada `10000`\n- `1 ≤ number ≤ 1000000`\n- `office` aur `sender` small letters ke words hain, zyada se zyada `10` letters ke",
+      "statement_rules": {
+        "output_when_empty": "Koi list khali ho to uske liye `0` print hota hai aur koi line nahi."
+      },
+      "hints": [
+        "Tumhe ek table ki wo rows chahiye jinka doosri mein koi saathi nahi, dono columns ko saath lekar.",
+        "`indicator=True` wala merge ek column `_merge` jodta hai jo batata hai ki row kahan se aayi.",
+        "Dobara wali receipts hatao, `booked` ko unke saath dono columns par left merge karo aur `left_only` rakho; strays ke liye ulti taraf se wahi karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har booked chitthi ke liye saari receipts dekho, aur strays ke liye ulta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono key columns par indicator ke saath do left merge, aur sirf left wali akeli rows rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sirf `agra 1` ki receipt hai. `kota 1` ka number wahi hai par office alag. `puri 7` kabhi book nahi hui aur ek hi baar likhi jaati hai."
+            },
+            {
+              "explanation": "Har chitthi ki receipt hai aur koi stray nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek table ki wo rows kaise nikaalte ho jinka doosri mein match nahi?",
+        "back": "Saare key columns par `indicator=True` ke saath left merge karo aur `left_only` wali rows rakho. Ise anti join kehte hain."
+      }
+    }
+  }
+}

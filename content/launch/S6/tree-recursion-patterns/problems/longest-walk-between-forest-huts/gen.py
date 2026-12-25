@@ -1,6 +1,7 @@
 import random
 import sys
 
+# Args also takes these kinds: lowbend | arms | zig (aimed shapes)
 A = [int(x) if x.lstrip("-").isdigit() else x for x in sys.stdin.readline().split()]
 rng = random.Random(A[0])
 
@@ -49,10 +50,45 @@ def tree(n, kind, lo, hi):
     return level_order(n, kind, vals=vals)
 
 
+def shape(kids, val):
+    # level order of the tree given as {(parent, side): child}, node 0 on top
+    out, queue = [], [0]
+    for u in queue:
+        out.append(-1 if u is None else val[u])
+        if u is not None:
+            queue += [kids.get((u, 0)), kids.get((u, 1))]
+    while out[-1] == -1:
+        out.pop()
+    return out
+
+
+def grow(kids, val, parent, side, v):
+    # hang a new node with value v below parent, return its number
+    val.append(v)
+    kids[(parent, side)] = len(val) - 1
+    return len(val) - 1
+
+
 def show(a):
     print(len(a))
     print(*a)
 
 
 n, kind = A[1], A[2]
+if kind in ("lowbend", "arms", "zig"):
+    val, kids, u = [1], {}, 0
+    if kind == "zig":  # one line that changes side at random
+        for i in range(1, n):
+            u = grow(kids, val, u, rng.randrange(2), rng.randint(1, 10000))
+    else:
+        # two long arms of different length, below a short stem (lowbend) or at the top (arms)
+        for i in range(n // 10 if kind == "lowbend" else 0):
+            u = grow(kids, val, u, 0, rng.randint(1, 10000))
+        rest = n - len(val)
+        for side, length in ((0, rest * 2 // 3), (1, rest - rest * 2 // 3)):
+            w = u
+            for i in range(length):
+                w = grow(kids, val, w, side, rng.randint(1, 10000))
+    show(shape(kids, val))
+    sys.exit()
 show(tree(n, kind, 1, 10000))

@@ -1,0 +1,461 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-window-ticket-counters",
+  "version": 1,
+  "title": "Ticket windows and one cash box",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "functions",
+      "scope"
+    ],
+    "patterns": [
+      "global",
+      "nonlocal"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a shared global total beside a private total in an enclosing function.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Functions in depth",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q` and the fare in the morning. Each of the next `q` lines is `open`, `sell w count` (window `w`, numbered from `1` in order of opening), `fare x` or `close`.",
+  "output_format": "One line for each command. `open` prints `window <number>`. `sell` prints the window's ticket number (or `refused`) and then `cash`. `fare` prints `fare <x>`. `close` prints the money returned and then `cash`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ fare, x ≤ 100`\n- `-100 ≤ count ≤ 100`\n- `w` is an opened window",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "fare",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every command prints a line, so the output is never empty.",
+    "no_answer": "A refund larger than the window's tickets prints `refused` and changes nothing."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-old-fare.py"
+      },
+      "expect": "WA",
+      "why": "The window copies the fare when it opens, so later changes of fare are ignored."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cash-not-reset.py"
+      },
+      "expect": "WA",
+      "why": "Without `global`, the assignment in close_day makes a local variable and the cash box stays full."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-shared-count.py"
+      },
+      "expect": "WA",
+      "why": "All windows share one global ticket number instead of keeping their own."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 10\nopen\nsell 1 4\nclose\n",
+          "expected": "window 1\n4 40\n40 0\n",
+          "explanation": "Four tickets at `10` put `40` in the box. Closing returns `40` and empties it."
+        },
+        {
+          "input": "6 10\nopen\nopen\nsell 1 2\nfare 20\nsell 2 1\nsell 1 -3\n",
+          "expected": "window 1\nwindow 2\n2 20\nfare 20\n1 40\nrefused 40\n",
+          "explanation": "Window `1` sold `2`, window `2` sold `1` at the new fare. Window `1` cannot take back `3`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 5\nclose\n",
+          "note": "only close"
+        },
+        {
+          "input": "1 100\nopen\n",
+          "note": "one window, one command"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 100\nopen\nsell 1 100\nclose\n",
+          "note": "largest sale at the largest fare"
+        },
+        {
+          "input": "3 1\nopen\nsell 1 100\nsell 1 -100\n",
+          "note": "refund exactly everything"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 7\nopen\nsell 1 -1\nsell 1 0\n",
+          "note": "refund on an empty window"
+        },
+        {
+          "input": "5 1\nopen\nfare 50\nsell 1 2\nfare 3\nsell 1 1\n",
+          "note": "fare changes after the window opened"
+        },
+        {
+          "input": "6 4\nopen\nsell 1 5\nclose\nclose\nsell 1 -2\nclose\n",
+          "note": "close twice, then sell again"
+        },
+        {
+          "input": "5 1\nopen\nsell 1 10\nfare 100\nsell 1 -10\nclose\n",
+          "note": "refund at a higher fare makes cash negative"
+        },
+        {
+          "input": "6 9\nopen\nsell 1 3\nopen\nsell 2 -1\nsell 2 2\nsell 1 -3\n",
+          "note": "windows are separate"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 8\nfare 8\nopen\nsell 1 0\nclose\n",
+          "note": "the same fare again, zero sales"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          "fares"
+        ],
+        [
+          3,
+          7,
+          "close"
+        ],
+        [
+          4,
+          8,
+          "one"
+        ],
+        [
+          5,
+          9,
+          "refund"
+        ],
+        [
+          6,
+          10,
+          "big"
+        ],
+        [
+          7,
+          11,
+          "mix"
+        ],
+        [
+          8,
+          12,
+          "fares"
+        ],
+        [
+          9,
+          13,
+          "close"
+        ],
+        [
+          10,
+          14,
+          "one"
+        ],
+        [
+          11,
+          15,
+          "refund"
+        ],
+        [
+          12,
+          16,
+          "big"
+        ],
+        [
+          13,
+          5,
+          "mix"
+        ],
+        [
+          14,
+          6,
+          "fares"
+        ],
+        [
+          15,
+          7,
+          "close"
+        ],
+        [
+          16,
+          8,
+          "one"
+        ],
+        [
+          17,
+          9,
+          "refund"
+        ],
+        [
+          18,
+          10,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          2000,
+          "mix"
+        ],
+        [
+          102,
+          2000,
+          "fares"
+        ],
+        [
+          103,
+          2000,
+          "close"
+        ],
+        [
+          104,
+          2000,
+          "one"
+        ],
+        [
+          105,
+          2000,
+          "refund"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          2000,
+          "fares"
+        ],
+        [
+          202,
+          2000,
+          "refund"
+        ],
+        [
+          203,
+          2000,
+          "close"
+        ],
+        [
+          204,
+          2000,
+          "big"
+        ],
+        [
+          205,
+          2000,
+          "one"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which of your names live in the module, and which live inside `open_window`?",
+    "To assign to an outer name inside a function you have to say which outer name it is.",
+    "Inside `sell` use `nonlocal` for the window's number and `global` for `cash`; `close_day` needs `global` too."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Keep a list of ticket numbers, one for each window, and update it and the cash in the main loop."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Each window keeps its number in the enclosing function (`nonlocal`), while the cash box and fare are module names (`global`)."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When do you need `global` and when `nonlocal`?",
+    "back": "Only when the function assigns to the name: `global` for a module name, `nonlocal` for a name of an enclosing function. Reading needs neither."
+  },
+  "related": [
+    "py-farm-tank-controls",
+    "py-train-announcement-buttons"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ticket windows aur ek cash box",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` aur subah ka fare hai. Agli `q` lines mein se har ek `open`, `sell w count` (window `w`, khulne ke order mein `1` se), `fare x` ya `close` hai.",
+      "output_format": "Har command ke liye ek line. `open` `window <number>` print karta hai. `sell` window ki ticket ginti (ya `refused`) aur phir `cash`. `fare` `fare <x>` print karta hai. `close` return hua paisa aur phir `cash`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ fare, x ≤ 100`\n- `-100 ≤ count ≤ 100`\n- `w` is an opened window",
+      "statement_rules": {
+        "output_when_empty": "Har command ek line print karta hai, isliye output kabhi khali nahi hota.",
+        "no_answer": "Window ki ginti se bada refund `refused` print karta hai aur kuch nahi badalta."
+      },
+      "hints": [
+        "Tumhare kaunse naam module mein rehte hain, aur kaunse `open_window` ke andar?",
+        "Function ke andar bahar wale naam ko assign karna ho to batana padta hai ki kaunsa bahar wala naam hai.",
+        "`sell` ke andar window ki ginti ke liye `nonlocal` aur `cash` ke liye `global` lagao; `close_day` ko bhi `global` chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har window ki ginti ki ek list rakho, aur main loop mein list aur cash update karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har window apni ginti bahar wale function mein rakhti hai (`nonlocal`), jabki cash box aur fare module ke naam hain (`global`)."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`10` wale chaar ticket box mein `40` daalte hain. Close `40` return karta hai aur box khali karta hai."
+            },
+            {
+              "explanation": "Window `1` ne `2` beche, window `2` ne naye fare par `1`. Window `1` `3` wapas nahi le sakti."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`global` kab chahiye aur `nonlocal` kab?",
+        "back": "Sirf tab jab function us naam ko assign kare: module ke naam ke liye `global`, bahar wale function ke naam ke liye `nonlocal`. Padhne ke liye kuch nahi chahiye."
+      }
+    }
+  }
+}

@@ -1,0 +1,537 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-playlist-with-two-way-links",
+  "version": 1,
+  "title": "The shot list with two-way links",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "linked-lists",
+      "pointers",
+      "structs"
+    ],
+    "patterns": [
+      "doubly-linked-list",
+      "relinking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own film set story and tests; the classic doubly linked list with insert, delete and move.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Data structures by hand",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines follow:\n- `A x y`: add a new shot with id `x` after shot `y` (`y = 0`: at the front).\n- `D x`: drop shot `x`.\n- `M x y`: move shot `x` after shot `y` (`y = 0`: to the front).\n- `P`: print the ids of the first and the last shot.\n\nEvery shot named is in the list at that moment, and a new id was never used before.",
+  "output_format": "For every `P` one line with two ids, `0 0` for an empty list. After all lines, the ids from front to back on one line, then from back to front on the next. An empty list prints `empty` on both.",
+  "constraints": "- `1 ≤ q ≤ 30000`\n- `1 ≤ x ≤ 30000`\n- `0 ≤ y ≤ 30000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "y",
+      "type": "int",
+      "min": 0,
+      "max": 30000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list prints `empty` for each direction and `0 0` for `P`."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-no-back-link.c"
+      },
+      "expect": "WA",
+      "why": "The node after the new one still points back past it."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-forgets-tail-on-removal.c"
+      },
+      "expect": "WA",
+      "why": "Removing the last shot leaves tail on the removed node."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-move-onto-itself.c"
+      },
+      "expect": "WA",
+      "why": "Does not handle a move after itself, so the shot drops out of the chain."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-front-goes-to-back.c"
+      },
+      "expect": "WA",
+      "why": "Treats \"at is NULL\" as the end of the list when adding."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nA 1 0\nA 2 1\nA 3 0\nM 3 2\nP\nD 2\n",
+          "expected": "1 3\n1 3\n3 1\n",
+          "explanation": "The list is 1, 2 after two adds, then 3, 1, 2, then 1, 2, 3 after the move. Dropping 2 leaves 1, 3."
+        },
+        {
+          "input": "3\nA 5 0\nD 5\nP\n",
+          "expected": "0 0\nempty\nempty\n",
+          "explanation": "The only shot is dropped, so both ends are gone."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nP\n",
+          "note": "only a print on an empty list"
+        },
+        {
+          "input": "1\nA 1 0\n",
+          "note": "one add"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nA 30000 0\nA 29999 30000\nM 30000 29999\n",
+          "note": "largest ids"
+        },
+        {
+          "input": "5\nA 1 0\nD 1\nP\nA 2 0\nP\n",
+          "note": "empty and fill again"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nA 1 0\nA 2 1\nM 1 1\nM 2 2\n",
+          "note": "move after itself"
+        },
+        {
+          "input": "5\nA 1 0\nA 2 1\nA 3 2\nM 3 0\nP\n",
+          "note": "move the tail to the front"
+        },
+        {
+          "input": "5\nA 1 0\nA 2 1\nA 3 2\nM 1 3\nP\n",
+          "note": "move the head to the back"
+        },
+        {
+          "input": "6\nA 1 0\nA 2 1\nA 3 2\nM 2 1\nM 1 0\nP\n",
+          "note": "move to where it already is"
+        },
+        {
+          "input": "9\nA 1 0\nA 2 1\nA 3 2\nA 4 3\nA 5 4\nD 1\nD 5\nD 3\nP\n",
+          "note": "drop head, tail and middle"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nP\nP\nP\n",
+          "note": "prints only, always empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          10,
+          "mix"
+        ],
+        [
+          4,
+          10,
+          "mix"
+        ],
+        [
+          5,
+          12,
+          "mix"
+        ],
+        [
+          6,
+          12,
+          "mix"
+        ],
+        [
+          7,
+          15,
+          "mix"
+        ],
+        [
+          8,
+          15,
+          "mix"
+        ],
+        [
+          9,
+          18,
+          "mix"
+        ],
+        [
+          10,
+          18,
+          "mix"
+        ],
+        [
+          11,
+          20,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          "mix"
+        ],
+        [
+          13,
+          25,
+          "mix"
+        ],
+        [
+          14,
+          25,
+          "mix"
+        ],
+        [
+          15,
+          9,
+          "moves"
+        ],
+        [
+          16,
+          12,
+          "moves"
+        ],
+        [
+          17,
+          16,
+          "moves"
+        ],
+        [
+          18,
+          9,
+          "drops"
+        ],
+        [
+          19,
+          14,
+          "drops"
+        ],
+        [
+          20,
+          18,
+          "drops"
+        ],
+        [
+          21,
+          10,
+          "build"
+        ],
+        [
+          22,
+          30,
+          "mix"
+        ],
+        [
+          23,
+          30,
+          "moves"
+        ],
+        [
+          24,
+          30,
+          "drops"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          "any"
+        ],
+        [
+          42,
+          30000,
+          "any"
+        ],
+        [
+          43,
+          30000,
+          "moves"
+        ],
+        [
+          44,
+          30000,
+          "drops"
+        ],
+        [
+          45,
+          29999,
+          "any"
+        ],
+        [
+          46,
+          20000,
+          "moves"
+        ],
+        [
+          47,
+          25000,
+          "any"
+        ],
+        [
+          48,
+          30000,
+          "build"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          "moves"
+        ],
+        [
+          32,
+          30000,
+          "moves"
+        ],
+        [
+          33,
+          30000,
+          "drops"
+        ],
+        [
+          34,
+          30000,
+          "build"
+        ],
+        [
+          35,
+          29998,
+          "any"
+        ],
+        [
+          36,
+          30000,
+          "drops"
+        ],
+        [
+          37,
+          100,
+          "moves"
+        ],
+        [
+          38,
+          500,
+          "drops"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Every insert or removal touches up to two neighbours; a missing neighbour means `head` or `tail` changes instead.",
+    "In `insert_after` first find the node that will follow `x`: `l->head` when `at` is `NULL`, else `at->next`.",
+    "A move is a removal followed by an insert, after you handle the case `x == at`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Keep the ids in an array and shift elements for every add, drop and move."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(n)",
+      "summary": "Each operation changes only the pointers around one node, and a move is take_out followed by insert_after."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What must be updated when you link a node into a doubly linked list?",
+    "back": "The node's own `prev` and `next`, the neighbour on each side, and `head` or `tail` when a neighbour is missing."
+  },
+  "related": [
+    "c-strike-out-with-a-pointer-to-pointer",
+    "c-join-two-sorted-chains",
+    "c-ration-queue-front-and-back"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do taraf links wali shot list",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` lines hain:\n- `A x y`: id `x` wala naya shot shot `y` ke baad jodo (`y = 0`: sabse aage).\n- `D x`: shot `x` hata do.\n- `M x y`: shot `x` ko shot `y` ke baad le jao (`y = 0`: sabse aage).\n- `P`: pehle aur aakhri shot ke ids print karo.\n\nJis shot ka naam aata hai wo us waqt list mein hota hai, aur naya id pehle kabhi use nahi hua.",
+      "output_format": "Har `P` ke liye ek line mein do ids, khaali list ho to `0 0`. Saari lines ke baad ek line mein aage se peeche ids, agli line mein peeche se aage. Khaali list dono mein `empty` print karti hai.",
+      "constraints": "- `1 ≤ q ≤ 30000`\n- `1 ≤ x ≤ 30000`\n- `0 ≤ y ≤ 30000`",
+      "statement_rules": {
+        "output_when_empty": "Khaali list har direction ke liye `empty` aur `P` par `0 0` print karti hai."
+      },
+      "hints": [
+        "Har insert ya removal do tak padosiyon ko chhoota hai; padosi na ho to uski jagah `head` ya `tail` badalta hai.",
+        "`insert_after` mein pehle wo node dhoondho jo `x` ke baad aayega: `at` `NULL` ho to `l->head`, warna `at->next`.",
+        "Move matlab pehle nikaalna phir lagaana, `x == at` wala case sambhalne ke baad."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ids array mein rakho aur har add, drop aur move par elements khisakao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har operation sirf ek node ke aas paas ke pointers badalta hai, aur move matlab take_out phir insert_after."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do adds ke baad list 1, 2 hai, phir 3, 1, 2, aur move ke baad 1, 2, 3. 2 hataane par 1, 3 bachta hai."
+            },
+            {
+              "explanation": "Iklauta shot hat jaata hai, isliye dono siron par kuch nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Doubly linked list mein node jodte waqt kya kya update karna padta hai?",
+        "back": "Node ka apna `prev` aur `next`, dono taraf ka padosi, aur padosi na ho to `head` ya `tail`."
+      }
+    }
+  }
+}

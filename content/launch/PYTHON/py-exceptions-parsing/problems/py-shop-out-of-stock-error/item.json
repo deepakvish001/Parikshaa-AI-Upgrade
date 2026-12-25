@@ -1,0 +1,447 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-shop-out-of-stock-error",
+  "version": 1,
+  "title": "The shop's out of stock error",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1050,
+  "tags": {
+    "topics": [
+      "exceptions",
+      "classes"
+    ],
+    "patterns": [
+      "custom-exception",
+      "raise"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of an exception class that carries the details of the failure.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Decorators, contexts and errors",
+      "position": 104
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Then `n` lines `item quantity` give the stock, and `q` lines `item qty` give the orders.",
+  "output_format": "For each order: `ok L` with the quantity left, or the text of the error. Then, for each error in order, `item shortfall`. Last, `errors K`.",
+  "constraints": "- `0 ≤ n ≤ 200`\n- `1 ≤ q ≤ 1000`\n- `0 ≤ quantity ≤ 1000000`\n- `1 ≤ qty ≤ 1000000`\n- `An item has 1 to 8 lowercase letters or digits; items in the stock are distinct`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "qty",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no errors only the order lines and `errors 0` are printed."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shared-on-class.py"
+      },
+      "expect": "WA",
+      "why": "Attributes stored on the class are shared, so every old error shows the last one's details."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-message.py"
+      },
+      "expect": "WA",
+      "why": "Without a message for the base class, str(error) shows the tuple of arguments."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-subtracts-first.py"
+      },
+      "expect": "WA",
+      "why": "The stock is reduced before the check, so a failed order still changes it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1 3\nrice 5\nrice 3\nrice 4\ndal 1\n",
+          "expected": "ok 2\nrice: wanted 4, left 2\ndal: wanted 1, left 0\nrice 2\ndal 1\nerrors 2\n",
+          "explanation": "After the first order 2 of `rice` are left, so 4 cannot be given. `dal` is unknown, so it has 0."
+        },
+        {
+          "input": "2 2\nsoap 4\noil 1\nsoap 4\noil 2\n",
+          "expected": "ok 0\noil: wanted 2, left 1\noil 1\nerrors 1\n",
+          "explanation": "Taking all 4 of `soap` is allowed. `oil` is short by 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 1\ntea 1\n",
+          "note": "no stock at all"
+        },
+        {
+          "input": "1 1\ntea 1\ntea 1\n",
+          "note": "one item, sold out exactly"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\ngold 1000000\ngold 1000000\ngold 1000000\n",
+          "note": "the largest numbers"
+        },
+        {
+          "input": "1 2\nmilk 7\nmilk 8\nmilk 7\n",
+          "note": "one more than the stock"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\na 3\na 9\na 9\na 3\n",
+          "note": "a failed order changes nothing"
+        },
+        {
+          "input": "2 2\na 1\nb 2\na 5\nb 9\n",
+          "note": "two different errors, both kept"
+        },
+        {
+          "input": "1 2\negg 0\negg 1\negg 1\n",
+          "note": "zero stock"
+        },
+        {
+          "input": "1 3\npen 10\npen 2\npen 3\npen 5\n",
+          "note": "never fails"
+        },
+        {
+          "input": "1 4\njam 10\njam 20\njam 4\njam 20\njam 6\n",
+          "note": "same item, errors with different left"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\nx 5\ny 5\nx 1\ny 1\n",
+          "note": "no errors"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          6,
+          "small"
+        ],
+        [
+          4,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          3,
+          8,
+          "few"
+        ],
+        [
+          6,
+          4,
+          8,
+          "ones"
+        ],
+        [
+          7,
+          1,
+          8,
+          "mix"
+        ],
+        [
+          8,
+          0,
+          5,
+          "mix"
+        ],
+        [
+          9,
+          3,
+          6,
+          "empty"
+        ],
+        [
+          10,
+          5,
+          10,
+          "small"
+        ],
+        [
+          11,
+          2,
+          10,
+          "few"
+        ],
+        [
+          12,
+          4,
+          12,
+          "ones"
+        ],
+        [
+          13,
+          5,
+          12,
+          "mix"
+        ],
+        [
+          14,
+          3,
+          10,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          1000,
+          "mix"
+        ],
+        [
+          22,
+          200,
+          1000,
+          "big"
+        ],
+        [
+          23,
+          200,
+          1000,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          200,
+          1000,
+          "ones"
+        ],
+        [
+          32,
+          200,
+          1000,
+          "empty"
+        ],
+        [
+          33,
+          3,
+          1000,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A class that extends `Exception` can have its own `__init__` and attributes.",
+    "Call `super().__init__` with the message, so `str(error)` gives it.",
+    "In `sell`, check the stock first, raise, and only then subtract. Store the details on `self`, not on the class."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(n + q)",
+      "summary": "Keep the stock and a list of failed orders without any exception class."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(n + q)",
+      "summary": "An exception subclass stores the three details on each object, and sell raises it before changing anything."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you make your own exception that carries data?",
+    "back": "Extend Exception, call super().__init__ with a message and store the data on self."
+  },
+  "related": [
+    "py-shop-bill-bad-amounts",
+    "py-exam-sheet-finally-log",
+    "py-farm-yield-register-lookup"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dukaan ka out of stock error",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Phir `n` lines `item quantity` se stock milta hai, aur `q` lines `item qty` se orders.",
+      "output_format": "Har order ke liye: bachi quantity ke saath `ok L`, ya error ka text. Phir har error ke liye order mein `item shortfall`. Aakhir mein `errors K`.",
+      "constraints": "- `0 ≤ n ≤ 200`\n- `1 ≤ q ≤ 1000`\n- `0 ≤ quantity ≤ 1000000`\n- `1 ≤ qty ≤ 1000000`\n- `An item has 1 to 8 lowercase letters or digits; items in the stock are distinct`",
+      "statement_rules": {
+        "output_when_empty": "Koi error na ho to sirf order lines aur `errors 0` print hote hain."
+      },
+      "hints": [
+        "`Exception` ko extend karne wali class ka apna `__init__` aur attributes ho sakte hain.",
+        "Message ke saath `super().__init__` call karo, taaki `str(error)` wahi de.",
+        "`sell` mein pehle stock check karke raise karo, tabhi ghatao. Details `self` par rakho, class par nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bina exception class ke stock aur fail hue orders ki list rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Exception subclass har object par teen details rakhti hai, aur sell kuch badalne se pehle use raise karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle order ke baad `rice` 2 bache, isliye 4 nahi de sakte. `dal` anjaan hai, uska 0 hai."
+            },
+            {
+              "explanation": "`soap` ke saare 4 lena theek hai. `oil` mein 1 kam hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Data le jaane wali apni exception kaise banate ho?",
+        "back": "Exception extend karo, message ke saath super().__init__ call karo aur data self par rakho."
+      }
+    }
+  }
+}

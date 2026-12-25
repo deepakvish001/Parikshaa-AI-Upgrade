@@ -1,0 +1,934 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "smoke-follows-the-strongest-pull",
+  "version": 1,
+  "title": "Where does the smoke stop?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2370,
+  "tags": {
+    "topics": [
+      "trees",
+      "segment-tree"
+    ],
+    "patterns": [
+      "heavy-light-decomposition",
+      "range-add-range-min",
+      "segment-tree-descent",
+      "tournament-tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of smoke that drifts through a mine to the caves with the strongest pull, with our own numbers and tests; cutting a tree into heavy chains is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Data structures together",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. The second line has `n - 1` integers `p_2, p_3, ..., p_n`: cave `i` was dug from cave `p_i`. The third line has `n` integers `a_1, a_2, ..., a_n`. Each of the next `q` lines is `1 u v x`, `2 v x` or `3 v`. At least one line is of kind `3`.",
+  "output_format": "For each line of kind `3`, print one line with the number of the cave in which the smoke stops.",
+  "constraints": "- `2 ≤ n ≤ 6·10^4`\n- `1 ≤ q ≤ 3·10^4`\n- `1 ≤ p_i < i`\n- `-10^9 ≤ a_i ≤ 10^9`\n- `-10^5 ≤ x ≤ 10^5`\n- `1 ≤ u, v ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 60000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 59999,
+      "note": "smaller than the number of the cave"
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -100000,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line of kind 3, so there is always an answer.",
+    "ties": "Among caves with the same largest pull the smoke takes the one with the smallest number.",
+    "no_answer": "From a cave with nothing dug from it the smoke does not move, so the answer is that cave."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-top-of-the-route-forgotten.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds to the leads only inside the route, so the comparison of its highest cave with the other caves dug from the same cave stays old."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-weaker-side-cave-ignored.java"
+      },
+      "expect": "WA",
+      "why": "Repairs the lead only when the best side cave gets stronger, not when it loses pull."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-thirty-two-bit-keys.cpp"
+      },
+      "expect": "WA",
+      "why": "Multiplies the change by n + 1 in 32 bits, which overflows for a large x."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-first-negative-block-only.java"
+      },
+      "expect": "WA",
+      "why": "Goes to the right end of a negative block instead of its first cave with a negative lead."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-follow-cave-by-cave.py"
+      },
+      "expect": "TLE",
+      "why": "Changes and follows every single cave, about two billion steps in a mine that is one long line."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 6\n1 1 2 2 3\n5 4 4 2 3 1\n3 1\n1 4 6 2\n3 1\n2 3 1\n3 1\n3 5\n",
+          "expected": "5\n4\n6\n5\n",
+          "explanation": "From cave 1 the caves 2 and 3 both pull with 4, so the smoke takes 2, and there cave 5 (3) beats cave 4 (2). The route 4, 2, 1, 3, 6 gets 2 more: caves 2 and 3 are equal again, but now cave 4 has 4 and cave 5 has 3. Then the part below cave 3 gets 1 more, so cave 3 (7) beats cave 2 (6), and the smoke ends in cave 6. Nothing was dug from cave 5."
+        },
+        {
+          "input": "3 5\n1 1\n0 1 3\n3 1\n1 2 2 2\n3 1\n2 1 -5\n3 1\n",
+          "expected": "3\n2\n2\n",
+          "explanation": "Cave 3 pulls more at first. Then cave 2 also has the pull 3, and the smaller number wins. When all three caves lose 5, nothing changes for the smoke."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1\n-5 -7\n3 1\n",
+          "note": "two caves in a line"
+        },
+        {
+          "input": "2 2\n1\n0 0\n1 1 2 -3\n3 2\n",
+          "note": "a stick in a cave with nothing dug from it"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n1 1 1\n1000000000 1000000000 -1000000000 999900000\n3 1\n1 4 4 100000\n2 2 -1\n3 1\n",
+          "note": "largest pulls and changes"
+        },
+        {
+          "input": "5 3\n1 1 1 3\n4 4 4 4 4\n3 1\n2 2 -1\n3 1\n",
+          "note": "three equal caves, the smallest number wins"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 4\n1 2 3 2 5 5\n0 0 1 0 2 0 5\n3 1\n1 4 3 2\n3 1\n3 2\n",
+          "note": "the highest cave of the route is in the middle of a line"
+        },
+        {
+          "input": "6 5\n1 1 1 2 2\n0 1 5 4 0 0\n3 1\n1 3 3 -3\n3 1\n1 4 4 -9\n3 1\n",
+          "note": "the best side cave loses pull and another side cave takes over"
+        },
+        {
+          "input": "7 4\n1 2 2 3 3 4\n0 0 3 3 1 2 9\n2 2 -100000\n3 1\n2 4 1\n3 1\n",
+          "note": "a change of a cave and its whole part is no change inside the part"
+        },
+        {
+          "input": "9 3\n1 2 3 4 2 6 7 7\n0 0 1 1 1 2 1 5 4\n3 1\n2 8 -2\n3 1\n",
+          "note": "two turns off the line on the way down"
+        },
+        {
+          "input": "5 5\n1 1 2 2\n0 3 2 1 1\n1 3 5 4\n3 1\n1 3 5 -4\n1 2 2 -2\n3 1\n",
+          "note": "a route change that is taken back"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9 2\n1 2 3 4 5 6 7 8\n9 8 7 6 5 4 3 2 1\n2 5 -9\n3 1\n",
+          "note": "the smoke stops in the last cave of a long line"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          8,
+          "random",
+          "any",
+          3
+        ],
+        [
+          2,
+          4,
+          10,
+          "star",
+          "any",
+          2
+        ],
+        [
+          3,
+          5,
+          12,
+          "random",
+          "ties",
+          1
+        ],
+        [
+          4,
+          6,
+          15,
+          "binary",
+          "ties",
+          1
+        ],
+        [
+          5,
+          6,
+          20,
+          "path",
+          "any",
+          5
+        ],
+        [
+          6,
+          7,
+          20,
+          "random",
+          "any",
+          3
+        ],
+        [
+          7,
+          7,
+          20,
+          "binary",
+          "far",
+          2
+        ],
+        [
+          8,
+          8,
+          25,
+          "deep",
+          "any",
+          4
+        ],
+        [
+          9,
+          8,
+          25,
+          "random",
+          "down",
+          3
+        ],
+        [
+          10,
+          9,
+          25,
+          "comb",
+          "back",
+          4
+        ],
+        [
+          11,
+          10,
+          30,
+          "arms",
+          "line",
+          3
+        ],
+        [
+          12,
+          10,
+          30,
+          "bush",
+          "any",
+          6
+        ],
+        [
+          13,
+          12,
+          40,
+          "random",
+          "ask",
+          8
+        ],
+        [
+          14,
+          12,
+          40,
+          "binary",
+          "back",
+          3
+        ],
+        [
+          15,
+          14,
+          40,
+          "comb",
+          "ties",
+          1
+        ],
+        [
+          16,
+          15,
+          50,
+          "deep",
+          "far",
+          3
+        ],
+        [
+          17,
+          15,
+          60,
+          "random",
+          "any",
+          2
+        ],
+        [
+          18,
+          16,
+          60,
+          "comb",
+          "line",
+          4
+        ],
+        [
+          19,
+          18,
+          60,
+          "star",
+          "down",
+          5
+        ],
+        [
+          20,
+          20,
+          80,
+          "binary",
+          "huge",
+          1
+        ],
+        [
+          21,
+          24,
+          80,
+          "random",
+          "any",
+          100000
+        ],
+        [
+          22,
+          25,
+          90,
+          "comb",
+          "far",
+          5
+        ],
+        [
+          23,
+          30,
+          120,
+          "bush",
+          "ties",
+          1
+        ],
+        [
+          24,
+          30,
+          120,
+          "random",
+          "back",
+          6
+        ],
+        [
+          25,
+          40,
+          150,
+          "binary",
+          "down",
+          9
+        ],
+        [
+          26,
+          40,
+          200,
+          "random",
+          "huge",
+          1
+        ],
+        [
+          27,
+          36,
+          200,
+          "random",
+          "line",
+          9
+        ],
+        [
+          28,
+          40,
+          200,
+          "binary",
+          "ties",
+          1
+        ],
+        [
+          29,
+          50,
+          200,
+          "deep",
+          "back",
+          5
+        ],
+        [
+          30,
+          60,
+          200,
+          "comb",
+          "any",
+          7
+        ],
+        [
+          31,
+          60,
+          300,
+          "bush",
+          "far",
+          4
+        ],
+        [
+          32,
+          70,
+          300,
+          "random",
+          "back",
+          2
+        ],
+        [
+          33,
+          50,
+          300,
+          "deep",
+          "down",
+          2
+        ],
+        [
+          34,
+          64,
+          300,
+          "binary",
+          "far",
+          1
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          42000,
+          30000,
+          "random",
+          "any",
+          90000
+        ],
+        [
+          42,
+          50000,
+          30000,
+          "deep",
+          "any",
+          99
+        ],
+        [
+          43,
+          30000,
+          30000,
+          "binary",
+          "any",
+          900
+        ],
+        [
+          44,
+          54000,
+          30000,
+          "bush",
+          "far",
+          900
+        ],
+        [
+          45,
+          60000,
+          30000,
+          "comb",
+          "far",
+          5
+        ],
+        [
+          46,
+          20000,
+          30000,
+          "random",
+          "huge",
+          1
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          58000,
+          30000,
+          "path",
+          "line",
+          99
+        ],
+        [
+          52,
+          58000,
+          30000,
+          "comb",
+          "line",
+          99
+        ],
+        [
+          53,
+          60000,
+          30000,
+          "arms",
+          "far",
+          99
+        ],
+        [
+          54,
+          30000,
+          30000,
+          "binary",
+          "far",
+          100000
+        ],
+        [
+          55,
+          50000,
+          30000,
+          "star",
+          "any",
+          100000
+        ],
+        [
+          56,
+          54000,
+          30000,
+          "comb",
+          "back",
+          99
+        ],
+        [
+          57,
+          60000,
+          30000,
+          "random",
+          "ties",
+          1
+        ],
+        [
+          58,
+          60000,
+          30000,
+          "deep",
+          "line",
+          9
+        ],
+        [
+          59,
+          30000,
+          30000,
+          "binary",
+          "ties",
+          1
+        ],
+        [
+          60,
+          42000,
+          30000,
+          "comb",
+          "down",
+          90000
+        ],
+        [
+          61,
+          20000,
+          30000,
+          "comb",
+          "huge",
+          1
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Only comparisons between caves dug from the same cave matter. How many of these comparisons can one line of kind 2 change?",
+    "A route enters only a few heavy chains. Inside a chain, store for each cave the lead of the next chain cave over the best of the other caves dug from it. A route adds `x` to a whole range of leads.",
+    "Smoke runs along the chain up to the first cave with a negative lead. Find this cave with a tree of minimums, step to the best side cave, and repeat. Each such step at least halves the part below."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n)",
+      "space": "O(n)",
+      "summary": "Change every cave of the route or of the part below one by one, and follow the smoke cave by cave."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q · log² n)",
+      "space": "O(n)",
+      "summary": "Keep for each cave of a heavy chain the lead of the next chain cave over the best side cave. A route adds to ranges of leads, a part below changes one lead, and the smoke jumps from one negative lead to the next."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "smoke-follows-the-strongest-pu-run",
+      "kind": "dry-run",
+      "alt": "The first sample line by line. A route change and a change of a part below turn the smoke from cave 5 to cave 4 and then to cave 6.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "op",
+          "answers"
+        ],
+        "steps": {
+          "route": {
+            "caption": "The pull on the route from {op[1]} to {op[2]} changes by {op[3]}. Only the leads along this route are touched.",
+            "focus": {
+              "layer": "op",
+              "at": "0"
+            }
+          },
+          "part": {
+            "caption": "The pull below cave {op[1]} changes by {op[2]}. Only cave {op[1]} itself gets a new comparison.",
+            "focus": {
+              "layer": "op",
+              "at": "0"
+            }
+          },
+          "ask": {
+            "caption": "A smoke stick in cave {op[1]}: the smoke stops in cave {answers[-1]}.",
+            "focus": {
+              "layer": "op",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: one cave for each smoke stick."
+        },
+        "view": [
+          {
+            "id": "op",
+            "layer": "array",
+            "label": "the numbers of this line",
+            "value": "op"
+          },
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "where the smoke stops, stick by stick",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "op"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Smoke always goes to the strongest cave below. Pulls change on routes and in parts below. How do you find where it stops?",
+    "back": "Cut into heavy chains and store lead = key of next chain cave − best side key. A route adds to a range of leads, a part below changes one. Jump to the first negative lead, step to the best side cave, repeat: O(log n) chains."
+  },
+  "related": [
+    "longest-test-route-one-old-cable",
+    "coal-thrown-off-the-trolley",
+    "gauge-that-only-turns-up"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dhuaan kis cave me jaakar rukta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Doosri line me `n - 1` integers `p_2, p_3, ..., p_n` hain: cave `i` cave `p_i` se khodi gayi. Teesri line me `n` integers `a_1, a_2, ..., a_n` hain. Agli `q` lines me har ek `1 u v x`, `2 v x` ya `3 v` hai. Kam se kam ek line kind `3` ki hai.",
+      "output_format": "Kind `3` ki har line ke liye ek line me us cave ka number print karo jisme dhuaan rukta hai.",
+      "constraints": "- `2 ≤ n ≤ 6·10^4`\n- `1 ≤ q ≤ 3·10^4`\n- `1 ≤ p_i < i`\n- `-10^9 ≤ a_i ≤ 10^9`\n- `-10^5 ≤ x ≤ 10^5`\n- `1 ≤ u, v ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Kind 3 ki kam se kam ek line hamesha hoti hai, to jawab hamesha hota hai.",
+        "ties": "Barabar sabse bade pull wali caves me dhuaan sabse chhote number wali cave leta hai.",
+        "no_answer": "Jis cave se kuch nahi khoda gaya, wahan dhuaan hilta nahi, to jawab wahi cave hai."
+      },
+      "hints": [
+        "Sirf un caves ki tulna matter karti hai jo ek hi cave se khodi gayi. Kind 2 ki ek line aisi kitni tulnayein badal sakti hai?",
+        "Raasta sirf kuch hi heavy chains me jaata hai. Chain ke andar har cave ke liye chain ki agli cave ki lead store karo, usi cave se khodi gayi baaki caves ke best ke upar. Raasta leads ki ek poori range me `x` jodta hai.",
+        "Dhuaan chain par us pehli cave tak jaata hai jiski lead negative hai. Ye cave minimums ke tree se dhoondo, best side cave me jao, aur dohrao. Aisa har kadam neeche wale hisse ko kam se kam aadha kar deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Raaste ya neeche wale hisse ki har cave ko ek ek karke badlo, aur dhuaan ke saath cave by cave chalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Heavy chain ki har cave ke liye agli chain cave ki lead best side cave ke upar rakho. Raasta leads ki ranges me jodta hai, neeche wala hissa ek hi lead badalta hai, aur dhuaan ek negative lead se agli par koodta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Cave 1 se caves 2 aur 3 dono ka pull 4 hai, to dhuaan 2 leta hai, aur wahan cave 5 (3) cave 4 (2) se jeetti hai. Raaste 4, 2, 1, 3, 6 ko 2 aur milta hai: caves 2 aur 3 phir barabar hain, par ab cave 4 ka 4 hai aur cave 5 ka 3. Phir cave 3 ke neeche wale hisse ko 1 aur milta hai, to cave 3 (7) cave 2 (6) se jeetti hai, aur dhuaan cave 6 me rukta hai. Cave 5 se kuch nahi khoda gaya."
+            },
+            {
+              "explanation": "Pehle cave 3 ka pull zyada hai. Phir cave 2 ka pull bhi 3 ho jaata hai, aur chhota number jeetta hai. Jab teeno caves 5 khoti hain, to dhuaan ke liye kuch nahi badalta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "smoke-follows-the-strongest-pu-run",
+          "alt": "Pehla sample line by line. Raaste ka ek badlaav aur neeche wale hisse ka ek badlaav dhuaan ko cave 5 se cave 4 aur phir cave 6 ki taraf modte hain.",
+          "data": {
+            "steps": {
+              "route": {
+                "caption": "{op[1]} se {op[2]} tak ke raaste ka pull {op[3]} se badalta hai. Sirf is raaste ki leads chhui jaati hain."
+              },
+              "part": {
+                "caption": "Cave {op[1]} ke neeche ka pull {op[2]} se badalta hai. Sirf cave {op[1]} ki apni tulna nayi hoti hai."
+              },
+              "ask": {
+                "caption": "Cave {op[1]} me smoke stick: dhuaan cave {answers[-1]} me rukta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har smoke stick ke liye ek cave."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Dhuaan hamesha neeche ki sabse zyada pull wali cave me jaata hai. Pulls raaston aur neeche wale hisson me badalte hain. Wo kahan rukega?",
+        "back": "Heavy chains kaato aur lead = agli chain cave ki key − best side key store karo. Raasta leads ki range me jodta hai, neeche wala hissa ek hi lead badalta hai. Pehli negative lead par koodo, best side cave me jao, dohrao: O(log n) chains."
+      }
+    }
+  }
+}

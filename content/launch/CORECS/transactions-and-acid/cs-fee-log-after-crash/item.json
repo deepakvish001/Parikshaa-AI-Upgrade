@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-fee-log-after-crash",
+  "version": 1,
+  "title": "Balances after reading the log",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-dbms",
+  "topic": "transactions-and-acid",
+  "tags": {
+    "topics": [
+      "transactions-and-acid"
+    ],
+    "patterns": [
+      "write-ahead-logging",
+      "recovery"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A DBMS uses write-ahead logging with immediate updates and undo-redo recovery. A record <T, X, old, new> means T changed X from old to new. There is no checkpoint, and the system crashes with this log on disk:\n\n```\n<T1 start>\n<T1, A, 500, 400>\n<T2 start>\n<T2, B, 300, 350>\n<T1, C, 200, 300>\n<T1 commit>\n<T2, A, 400, 460>\n```\n\nWhat are A, B and C after recovery?",
+  "options": [
+    "A = 460, B = 350, C = 300",
+    "A = 500, B = 300, C = 200",
+    "A = 400, B = 350, C = 300",
+    "A = 400, B = 300, C = 300"
+  ],
+  "correct": 3,
+  "explanation": "T1 has a commit record, so it is **redone**. T2 has a start record but no commit, so it is **undone**.\n\nRedo T1 going forward: A = 400, C = 300.\n\nUndo T2 going backwards, restoring old values: its change to A goes back from 460 to **400**, and B goes back from 350 to **300**.\n\nSo A = 400, B = 300, C = 300. This holds whatever had reached the data pages before the crash, because the log carries both values.\n\nWhy not the others: **A = 460, B = 350** keeps uncommitted work and breaks atomicity. **A = 500, C = 200** throws away committed work and breaks durability. **B = 350** leaves T2 half undone; all of its changes must go.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "redid every logged change, including those of the uncommitted T2"
+    },
+    {
+      "option": 1,
+      "mistake": "undid every change, including those of the committed T1"
+    },
+    {
+      "option": 2,
+      "mistake": "undid T2's last record only and left its earlier change to B"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\nfrom itertools import product\nlog = [(\"T1\",\"A\",500,400),(\"T2\",\"B\",300,350),(\"T1\",\"C\",200,300),(\"T2\",\"A\",400,460)]\ncommitted = {\"T1\"}\nseen = set()\nfor disk in product((500,400,460), (300,350), (200,300)):\n    db = dict(zip(\"ABC\", disk))\n    for t,x,o,n in log:\n        if t in committed: db[x] = n\n    for t,x,o,n in reversed(log):\n        if t not in committed: db[x] = o\n    seen.add((db[\"A\"], db[\"B\"], db[\"C\"]))\nassert len(seen) == 1\na,b,c = seen.pop()\nprint(json.dumps({\"answer\": f\"A = {a}, B = {b}, C = {c}\"}))\n",
+  "revision_card": {
+    "front": "Undo-redo recovery: who is redone, who undone?",
+    "back": "Redo committed forward; undo uncommitted backward to old values."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Log padhne ke baad balances",
+      "stem": "Ek DBMS immediate updates aur undo-redo recovery ke saath write-ahead logging use karta hai. Record <T, X, old, new> matlab T ne X ko old se new kiya. Koi checkpoint nahi, aur disk par yeh log hote hue system crash hota hai:\n\n```\n<T1 start>\n<T1, A, 500, 400>\n<T2 start>\n<T2, B, 300, 350>\n<T1, C, 200, 300>\n<T1 commit>\n<T2, A, 400, 460>\n```\n\nRecovery ke baad A, B aur C kya honge?",
+      "options": [
+        "A = 460, B = 350, C = 300",
+        "A = 500, B = 300, C = 200",
+        "A = 400, B = 350, C = 300",
+        "A = 400, B = 300, C = 300"
+      ],
+      "explanation": "T1 ka commit record hai, to woh **redo** hota hai. T2 ka start record hai par commit nahi, to woh **undo** hota hai.\n\nT1 ko aage ki taraf redo karo: A = 400, C = 300.\n\nT2 ko peeche ki taraf undo karke purani values rakho: A 460 se wapas **400**, aur B 350 se wapas **300**.\n\nYaani A = 400, B = 300, C = 300. Crash se pehle data pages par kuch bhi pahuncha ho, jawab yahi hai, kyunki log me dono values hain.\n\nBaaki kyun nahi: **A = 460, B = 350** uncommitted kaam rakhta hai aur atomicity todta hai. **A = 500, C = 200** committed kaam phenkta hai aur durability todta hai. **B = 350** T2 ko aadha undo chhodta hai; uske saare changes hatne chahiye.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "uncommitted T2 samet har change redo kiya"
+        },
+        {
+          "option": 1,
+          "mistake": "committed T1 samet har change undo kiya"
+        },
+        {
+          "option": 2,
+          "mistake": "T2 ka sirf aakhri record undo kiya, B wala pehle ka change chhod diya"
+        }
+      ],
+      "revision_card": {
+        "front": "Undo-redo recovery me kaun redo, kaun undo?",
+        "back": "Committed ko aage redo; uncommitted ko peeche purani value tak undo."
+      }
+    }
+  }
+}

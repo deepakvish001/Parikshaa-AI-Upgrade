@@ -1,0 +1,703 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "typist-macro-page-word-count",
+  "version": 1,
+  "title": "Counting a word on a page of macros",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "strings",
+      "kmp",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "kmp-automaton",
+      "composing-transitions"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a typing machine with glued macros, with our own tests; treating a block of text as a function on KMP states is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings II",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `q`. Each of the next `q` lines is `L x` or `C i j`. The last line has the word `p`.",
+  "output_format": "Print the number of appearances modulo `1000000007`.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ i, j < v` for a macro `v` of kind `C`\n- `1 ≤ length of p ≤ 2000`\n- letters are small",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "number of macros"
+    },
+    {
+      "name": "p",
+      "type": "string",
+      "min": 1,
+      "max": 2000,
+      "note": "the word"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the word appears nowhere, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-modulus.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the counts without the modulus, so they overflow once the page repeats the word more than 2^63 times."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-matches-apart-only.py"
+      },
+      "expect": "WA",
+      "why": "Restarts from nothing after a match, so appearances that share letters are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-match-per-join.py"
+      },
+      "expect": "WA",
+      "why": "Adds at most one appearance for all those that cross a join of two macros."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-type-out-the-page.py"
+      },
+      "expect": "TLE",
+      "why": "Reads the page letter by letter, but the page can be astronomically long."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nL a\nL b\nC 1 2\nC 3 3\nC 4 2\nC 5 4\naba\n",
+          "expected": "2\n",
+          "explanation": "The page is `ababbabab`. The word `aba` starts at its 1st and 6th letters."
+        },
+        {
+          "input": "2\nL b\nC 1 1\nab\n",
+          "expected": "0\n",
+          "explanation": "The page is `bb`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nL a\na\n",
+          "note": "one letter, found"
+        },
+        {
+          "input": "1\nL z\na\n",
+          "note": "one letter, not found"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nL a\nL b\nC 1 2\nabab\n",
+          "note": "the word is longer than the page"
+        },
+        {
+          "input": "2\nL a\nC 1 1\naa\n",
+          "note": "the same macro twice"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nL a\nC 1 1\nC 2 2\nC 2 1\nC 3 4\nC 5 1\nL b\na\n",
+          "note": "several matches across one join"
+        },
+        {
+          "input": "4\nL a\nC 1 1\nC 2 2\nC 3 3\naaa\n",
+          "note": "overlapping matches across a join"
+        },
+        {
+          "input": "7\nL a\nL b\nL c\nC 1 2\nC 4 3\nC 5 5\nC 6 4\ncabcab\n",
+          "note": "a match spanning many small macros"
+        },
+        {
+          "input": "4\nL a\nC 1 1\nC 2 2\nL a\na\n",
+          "note": "the last macro is a letter"
+        },
+        {
+          "input": "6\nL a\nL b\nC 1 1\nC 3 3\nL c\nC 2 5\nbc\n",
+          "note": "unused macros are ignored"
+        },
+        {
+          "input": "5\nL a\nL b\nC 1 2\nC 3 3\nC 4 4\nbaba\n",
+          "note": "the word straddles repeated halves"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\nL a\nC 1 1\nC 2 2\nC 3 3\nC 4 4\nC 5 5\nC 6 6\nC 7 7\nC 8 8\nC 9 9\nC 10 10\nC 11 11\naa\n",
+          "note": "a count far above the modulus"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          1,
+          "rand"
+        ],
+        [
+          2,
+          8,
+          2,
+          "rand"
+        ],
+        [
+          3,
+          9,
+          3,
+          "rand"
+        ],
+        [
+          4,
+          10,
+          3,
+          "rand"
+        ],
+        [
+          5,
+          11,
+          4,
+          "rand"
+        ],
+        [
+          6,
+          12,
+          5,
+          "rand"
+        ],
+        [
+          7,
+          8,
+          2,
+          "three"
+        ],
+        [
+          8,
+          10,
+          3,
+          "three"
+        ],
+        [
+          9,
+          11,
+          2,
+          "three"
+        ],
+        [
+          10,
+          8,
+          1,
+          "same"
+        ],
+        [
+          11,
+          10,
+          3,
+          "same"
+        ],
+        [
+          12,
+          11,
+          5,
+          "same"
+        ],
+        [
+          13,
+          10,
+          2,
+          "chain"
+        ],
+        [
+          14,
+          14,
+          3,
+          "chain"
+        ],
+        [
+          15,
+          20,
+          4,
+          "chain"
+        ],
+        [
+          16,
+          30,
+          5,
+          "chain"
+        ],
+        [
+          17,
+          9,
+          2,
+          "fib"
+        ],
+        [
+          18,
+          11,
+          3,
+          "fib"
+        ],
+        [
+          19,
+          13,
+          5,
+          "fib"
+        ],
+        [
+          20,
+          14,
+          7,
+          "fib"
+        ],
+        [
+          21,
+          8,
+          3,
+          "per"
+        ],
+        [
+          22,
+          10,
+          4,
+          "per"
+        ],
+        [
+          23,
+          12,
+          6,
+          "per"
+        ],
+        [
+          24,
+          1,
+          1,
+          "rand"
+        ],
+        [
+          25,
+          12,
+          2,
+          "rand"
+        ],
+        [
+          26,
+          9,
+          7,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          2000,
+          "rand"
+        ],
+        [
+          32,
+          1000,
+          3,
+          "rand"
+        ],
+        [
+          33,
+          1000,
+          7,
+          "three"
+        ],
+        [
+          34,
+          1000,
+          2000,
+          "chain"
+        ],
+        [
+          35,
+          1000,
+          5,
+          "chain"
+        ],
+        [
+          36,
+          1000,
+          2000,
+          "fib"
+        ],
+        [
+          37,
+          1000,
+          6,
+          "per"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1000,
+          1,
+          "same"
+        ],
+        [
+          42,
+          1000,
+          2000,
+          "same"
+        ],
+        [
+          43,
+          1000,
+          2000,
+          "per"
+        ],
+        [
+          44,
+          1000,
+          4,
+          "fib"
+        ],
+        [
+          45,
+          1000,
+          2000,
+          "deep"
+        ],
+        [
+          46,
+          1000,
+          2,
+          "deep"
+        ],
+        [
+          47,
+          999,
+          3,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Read the page with KMP: the only thing you carry from left to right is how many letters of `p` are matched.",
+    "A macro, then, takes an entering state to a leaving state and finds some number of appearances. That depends only on the macro and the entering state.",
+    "For every macro store both values for all `m + 1` entering states; gluing two macros is one lookup after another."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(page length)",
+      "space": "O(page length)",
+      "summary": "Write out the text of every macro as a real string and compare the word at each place of the last one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q·m + 26·m)",
+      "space": "O(q·m)",
+      "summary": "Build the KMP automaton of p. Each macro is a table from entering state to leaving state and matches found; a glued macro composes the two tables."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "typist-macro-page-word-count-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The four glued macros are built one by one; each gets a table over the four entering states of the word aba.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "kind",
+          "end",
+          "found",
+          "p"
+        ],
+        "steps": {
+          "glue": {
+            "caption": "Macro {v} is built: entered with nothing matched, it finds {found[v][0]} places and leaves {end[v][0]} letters matched.",
+            "focus": {
+              "layer": "end[v]",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the page of macro 6 holds the word twice."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "leaving state for each entering state",
+            "value": "end[v]"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you run KMP over a text that is built by gluing blocks and is too long to write?",
+    "back": "Treat each block as a table: entering state to leaving state and matches found. Gluing two blocks composes their tables in O(m)."
+  },
+  "related": [
+    "repeated-squaring-steps",
+    "stretch-product-queries-mod"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Macro wale page me word ginna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `q` hai. Agli `q` lines me har ek `L x` ya `C i j` hai. Aakhri line me word `p` hai.",
+      "output_format": "Appearances ki ginti modulo `1000000007` print karo.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ i, j < v` for a macro `v` of kind `C`\n- `1 ≤ length of p ≤ 2000`\n- letters are small",
+      "statement_rules": {
+        "output_when_empty": "Agar word kahin nahi aata, to 0 print karo."
+      },
+      "hints": [
+        "Page ko KMP se padho: left se right sirf ek cheez saath chalti hai, `p` ke kitne letters match hue.",
+        "To ek macro aane wali state ko jaane wali state me badalta hai aur kuch appearances dhundta hai. Ye sirf macro aur aane wali state par depend karta hai.",
+        "Har macro ke liye saari `m + 1` states ki dono values rakho; do macros jodna ek ke baad doosra lookup hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har macro ka text asli string ki tarah likho aur aakhri wale ki har jagah par word compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "p ka KMP automaton banao. Har macro aane wali state se jaane wali state aur matches ki table hai; juda hua macro dono tables ko compose karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Page `ababbabab` hai. Word `aba` uske 1st aur 6th letter se shuru hota hai."
+            },
+            {
+              "explanation": "Page `bb` hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "typist-macro-page-word-count-run",
+          "alt": "Pehla sample. Chaar jude hue macros ek ek karke bante hain; har ek ko word aba ki chaar states ki table milti hai.",
+          "data": {
+            "steps": {
+              "glue": {
+                "caption": "Macro {v} ban gaya: bina kisi match ke ghusne par {found[v][0]} jagah milti hain aur {end[v][0]} letters matched rehte hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: macro 6 ke page me word do baar hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Blocks jodkar bane, likhne me bahut lambe text par KMP kaise chalayein?",
+        "back": "Har block ko table maano: aane wali state se jaane wali state aur matches. Do blocks jodna unki tables ko O(m) me compose karna hai."
+      }
+    }
+  }
+}

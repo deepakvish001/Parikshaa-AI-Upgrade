@@ -11,6 +11,8 @@
 #   cross  - k blocks like x y y x ...: a letter closes inside the block while x is still open
 #            (catches "cut when the current letter does not appear again")
 #   ones   - k distinct letters each once, then the rest: the first k-1 parts have size 1
+#   nest   - k (at most 13) blocks, each a mirror like a b c b c a with letters nested inside each
+#            other (catches closing a box when the newest letter ends)
 import random
 import string
 import sys
@@ -91,6 +93,21 @@ elif mode == "ones":
     head = pool[:k - 1]
     rest = pool[k - 1:]
     s = "".join(head) + "".join(rng.choice(rest) for _ in range(n - (k - 1)))
+elif mode == "nest":
+    sizes = split_sizes(n, min(k, 8), 6)
+    pool = list(ABC)
+    rng.shuffle(pool)
+    per = 26 // len(sizes)
+    parts = []
+    for j, size in enumerate(sizes):
+        ls = pool[j * per:(j + 1) * per][:3]
+        if size < 2 * len(ls):
+            parts.append(block(ls, size, "blocks"))
+            continue
+        # a b c <only c> c b a
+        inner = ls[-1]
+        parts.append("".join(ls) + inner * (size - 2 * len(ls)) + "".join(reversed(ls)))
+    s = "".join(parts)
 else:
     raise SystemExit("unknown mode " + mode)
 

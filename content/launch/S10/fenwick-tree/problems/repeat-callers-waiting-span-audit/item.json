@@ -1,0 +1,712 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "repeat-callers-waiting-span-audit",
+  "version": 1,
+  "title": "How long each house kept calling",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "fenwick-tree",
+      "offline-queries"
+    ],
+    "patterns": [
+      "fenwick-tree",
+      "offline-by-right-end",
+      "consecutive-occurrence-gaps"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a complaint register at an electricity board, with our own numbers and tests; offline range queries with a prefix-sum tree are a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Range query structures",
+      "position": 109
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. The second line has `n` integers, the house numbers in register order. Each of the next `q` lines has `l` and `r`.",
+  "output_format": "Print the `q` answers on one line, separated by spaces.",
+  "constraints": "- `1 ≤ n, q ≤ 5·10^4`\n- `1 ≤ house number ≤ 10^5`\n- `1 ≤ l ≤ r ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "log",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "house number"
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An audit where no house calls twice has answer 0. Print it like any other answer."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gap-stored-at-right-end.py"
+      },
+      "expect": "WA",
+      "why": "Stores each gap at the later call, so a gap whose earlier call is before l is still counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-audits-after-whole-register.py"
+      },
+      "expect": "WA",
+      "why": "Reads the whole register before answering, so gaps that end after r are counted too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-audit-per-right-end.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only one audit for each right end, so other audits with the same r are never answered."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-every-audit.py"
+      },
+      "expect": "TLE",
+      "why": "Walks the whole part for every audit, about 2.5 billion steps at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7 4\n4 2 4 4 2 7 4\n1 7\n2 5\n3 4\n5 6\n",
+          "expected": "9 4 1 0\n",
+          "explanation": "In the whole register house 4 spans 7 - 1 = 6 and house 2 spans 5 - 2 = 3, so 9. In entries 2 to 5, house 2 spans 3 and house 4 spans 4 - 3 = 1. Entries 5 to 6 have no repeated house."
+        },
+        {
+          "input": "4 2\n9 9 9 9\n1 4\n2 3\n",
+          "expected": "3 1\n",
+          "explanation": "Only house 9 calls. Its span is 4 - 1 = 3 in the whole register and 3 - 2 = 1 in entries 2 to 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5\n1 1\n",
+          "note": "one entry"
+        },
+        {
+          "input": "2 2\n7 7\n1 2\n2 2\n",
+          "note": "two calls of one house"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n100000 1 100000\n1 3\n1 2\n",
+          "note": "largest house number"
+        },
+        {
+          "input": "2 1\n1 2\n1 2\n",
+          "note": "two different houses"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3\n3 3 1 3 1\n2 5\n3 5\n4 5\n",
+          "note": "the earlier call is just outside the audit"
+        },
+        {
+          "input": "6 2\n1 2 1 2 1 2\n1 4\n2 5\n",
+          "note": "the later call is just outside the audit"
+        },
+        {
+          "input": "6 3\n1 2 3 3 2 1\n1 6\n2 5\n3 4\n",
+          "note": "nested spans"
+        },
+        {
+          "input": "4 3\n5 6 5 6\n1 4\n1 4\n1 4\n",
+          "note": "same audit asked many times"
+        },
+        {
+          "input": "6 4\n2 2 8 8 2 8\n1 6\n1 5\n1 3\n1 1\n",
+          "note": "audits given with r going down"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3\n1 2 3 4 5\n1 5\n2 4\n3 3\n",
+          "note": "every audit is 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          6,
+          "few"
+        ],
+        [
+          2,
+          6,
+          8,
+          "few"
+        ],
+        [
+          3,
+          8,
+          10,
+          "two"
+        ],
+        [
+          4,
+          10,
+          12,
+          "rand"
+        ],
+        [
+          5,
+          12,
+          15,
+          "one"
+        ],
+        [
+          6,
+          9,
+          10,
+          "distinct"
+        ],
+        [
+          7,
+          14,
+          20,
+          "halves"
+        ],
+        [
+          8,
+          16,
+          20,
+          "few"
+        ],
+        [
+          9,
+          18,
+          25,
+          "rand"
+        ],
+        [
+          10,
+          20,
+          25,
+          "two"
+        ],
+        [
+          11,
+          7,
+          9,
+          "rand"
+        ],
+        [
+          12,
+          11,
+          14,
+          "few"
+        ],
+        [
+          13,
+          13,
+          16,
+          "rand"
+        ],
+        [
+          14,
+          15,
+          18,
+          "halves"
+        ],
+        [
+          15,
+          17,
+          20,
+          "one"
+        ],
+        [
+          16,
+          19,
+          22,
+          "few"
+        ],
+        [
+          17,
+          21,
+          25,
+          "rand"
+        ],
+        [
+          18,
+          23,
+          30,
+          "few"
+        ],
+        [
+          19,
+          25,
+          30,
+          "two"
+        ],
+        [
+          20,
+          30,
+          40,
+          "rand"
+        ],
+        [
+          21,
+          35,
+          40,
+          "few"
+        ],
+        [
+          22,
+          40,
+          50,
+          "halves"
+        ],
+        [
+          23,
+          3,
+          5,
+          "two"
+        ],
+        [
+          24,
+          5,
+          8,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          50000,
+          "rand"
+        ],
+        [
+          42,
+          50000,
+          50000,
+          "few"
+        ],
+        [
+          43,
+          40000,
+          40000,
+          "two"
+        ],
+        [
+          44,
+          30000,
+          50000,
+          "rand"
+        ],
+        [
+          45,
+          50000,
+          1000,
+          "few"
+        ],
+        [
+          46,
+          45000,
+          50000,
+          "halves"
+        ],
+        [
+          47,
+          50000,
+          50000,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          50000,
+          50000,
+          "halves"
+        ],
+        [
+          52,
+          49999,
+          50000,
+          "halves"
+        ],
+        [
+          53,
+          50000,
+          50000,
+          "one"
+        ],
+        [
+          54,
+          50000,
+          50000,
+          "distinct"
+        ],
+        [
+          55,
+          50000,
+          49999,
+          "halves"
+        ],
+        [
+          56,
+          50000,
+          50000,
+          "few"
+        ],
+        [
+          57,
+          48000,
+          50000,
+          "two"
+        ],
+        [
+          58,
+          50000,
+          50000,
+          "rand"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at one house with calls at positions 2, 5 and 9. Can its span be written using only neighbouring calls?",
+    "The span is (5 - 2) + (9 - 5). So each pair of neighbouring calls of one house is worth their distance, and it counts only when both lie inside `l..r`.",
+    "Answer the audits in order of `r`. When a call at `i` has an earlier call at `p`, add `i - p` at position `p`. Then ask for the sum of positions from `l` to the end."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "For every audit, walk from l to r, remember the first position of each house, and add the distance from it at each new call of the house."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n + q)",
+      "summary": "Split every span into gaps between neighbouring calls. Sweep r from left to right, store each gap at its left end in a Fenwick tree, and read a suffix sum for each audit."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "repeat-callers-waiting-span-au-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Four pairs of neighbouring calls are found, with gaps 2, 1, 3 and 3. Each audit adds the gaps that lie fully inside it.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "house",
+          "p",
+          "gap",
+          "total"
+        ],
+        "steps": {
+          "gap": {
+            "caption": "Call {i} is from house {house}, which last called at {p}. The gap {gap} is stored at position {p}. Sum of all gaps so far: {total + 0}.",
+            "focus": {
+              "layer": "tree",
+              "at": "p"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the sums of the gaps that lie fully inside each audit."
+        },
+        "view": [
+          {
+            "id": "tree",
+            "layer": "array",
+            "label": "Fenwick tree over register positions (index 0 is not used)",
+            "value": "tree"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Sum, over every value in l..r, of (last position - first position). How?",
+    "back": "Break each span into gaps between neighbouring equal values. A gap (p, i) counts when l <= p and i <= r. Sweep r, add i - p at p, take the suffix sum from l."
+  },
+  "related": [
+    "stock-days-queries",
+    "surcharge-orders-house-audit",
+    "min-flips-sorted-signal"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunsa ghar kitni der tak call karta raha",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Doosri line me `n` integers hain, register ke kram me ghar ke numbers. Agli `q` lines me se har ek me `l` aur `r` hain.",
+      "output_format": "`q` jawab ek line me, space se alag, print karo.",
+      "constraints": "- `1 ≤ n, q ≤ 5·10^4`\n- `1 ≤ house number ≤ 10^5`\n- `1 ≤ l ≤ r ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Jis audit me koi ghar do baar call nahi karta, uska jawab 0 hai. Use baaki jawabon ki tarah print karo."
+      },
+      "hints": [
+        "Ek ghar lo jiske calls position 2, 5 aur 9 par hain. Kya uska span sirf padosi calls se likha ja sakta hai?",
+        "Span (5 - 2) + (9 - 5) hai. To ek ghar ke padosi calls ka har pair apni doori ke barabar keemat rakhta hai, aur tabhi ginta hai jab dono `l..r` ke andar hon.",
+        "Audits ko `r` ke kram me jawab do. Jab `i` wale call se pehle `p` par call tha, to position `p` par `i - p` jodo. Phir `l` se end tak ka sum poochho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har audit ke liye l se r tak chalo, har ghar ki pehli position yaad rakho, aur har call par uski doori se span update karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har span ko padosi calls ke gaps me todo. r ko left se right chalao, har gap uske left end par Fenwick tree me rakho, aur har audit ke liye suffix sum padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Poore register me ghar 4 ka span 7 - 1 = 6 aur ghar 2 ka 5 - 2 = 3, yaani 9. Entries 2 se 5 me ghar 2 ka span 3 aur ghar 4 ka 4 - 3 = 1. Entries 5 se 6 me koi ghar dobara nahi."
+            },
+            {
+              "explanation": "Sirf ghar 9 call karta hai. Poore register me uska span 4 - 1 = 3 hai aur entries 2 se 3 me 3 - 2 = 1."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "repeat-callers-waiting-span-au-run",
+          "alt": "Pehla sample. Padosi calls ke chaar pair milte hain, gaps 2, 1, 3 aur 3. Har audit apne andar poore aane wale gaps jodta hai.",
+          "data": {
+            "steps": {
+              "gap": {
+                "caption": "Call {i} ghar {house} ka hai, jisne pichhli baar {p} par call kiya tha. Gap {gap} position {p} par rakha jata hai. Ab tak saare gaps ka sum: {total + 0}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har audit ke andar poori tarah aane wale gaps ke sum."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "l..r ki har value ke (aakhri position - pehli position) ka sum. Kaise?",
+        "back": "Har span ko barabar values ke padosi gaps me todo. Gap (p, i) tab ginta hai jab l <= p aur i <= r. r chalao, p par i - p jodo, l se suffix sum lo."
+      }
+    }
+  }
+}

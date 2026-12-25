@@ -15,6 +15,10 @@
 #   all     - a cousin on every chair
 #   one     - exactly 1 cousin
 #   gappy   - few cousins, far apart, with long empty gaps between the first and the last
+#   decoy   - one long solid run of cousins, and elsewhere a longer stretch with a few holes that holds more
+#             cousins (catches gathering everyone around the longest run)
+#   seam    - a solid block of cousins that starts exactly on chair n and goes on from chair 1: only that 1
+#             block gives 0 (catches a wrap loop that stops 1 start early)
 import random
 import sys
 
@@ -71,6 +75,19 @@ elif mode == "gappy":
     a = [0] * n
     for i in rng.sample(range(n), max(1, min(n, rng.randint(2, 6)))):
         a[i] = 1
+elif mode == "decoy":
+    a = [0] * n
+    run = max(2, n // 10)
+    for i in range(run):
+        a[i] = 1
+    st = n // 2
+    for i in range(st, min(n, st + 3 * run)):
+        a[i] = 0 if (i - st) % 10 == 9 else 1
+elif mode == "seam":
+    a = [0] * n
+    g = max(2, n // 3)
+    for i in range(g):
+        a[(n - 1 + i) % n] = 1
 else:
     raise SystemExit("unknown mode " + mode)
 

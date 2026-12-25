@@ -1,11 +1,11 @@
-import { isTextLanguage, type OrgId, type TextLanguage } from "@parikshaa/core";
+import { isTextLanguage, type OrgId, type StageTestKind, type TextLanguage } from "@parikshaa/core";
 import type { LearnStageTestsStore, StageTestDraft } from "@parikshaa/store";
 import { knownModules } from "./content-bundle.js";
 import { CURRICULA } from "./content/curricula.js";
 import type { ManifestTrack } from "./content/types.js";
 
 /**
- * A manifest's timed tests (`tracks[].checkpoints`, CONTENT-FORMAT §3) as the site keeps them (P44; migration 0116).
+ * A manifest's timed tests and practice contests (`tracks[].checkpoints`, CONTENT-FORMAT §3) as the site keeps them (P44; migrations 0116, 0119).
  * Written once the items are live: a test needs its track and every problem of its sets on the site, each reserved. One
  * that lacks any is left out whole, and said so: a test with half its problems would be another test.
  *
@@ -21,6 +21,8 @@ export interface StageTestsWritten {
   /** Closed: the manifest speaks for their module and names them no more. Absent when there are none. */
   readonly retired?: readonly string[];
 }
+
+const named = (c: { readonly id: string; readonly kind?: StageTestKind }) => `${c.kind === "contest" ? "practice contest" : "stage test"} ${c.id}`;
 
 /** How many of a test's slugs a warning names; the rest are counted. */
 const NAMED = 5;
@@ -53,7 +55,7 @@ export async function saveStageTests(store: LearnStageTestsStore, orgId: OrgId, 
     const order = stages.flatMap((s) => s.modules.map((x) => ({ slug: x.slug, stage: s.id })));
     for (const [i, c] of track.checkpoints!.entries()) {
       const before = places.find((p) => p.id === c.id);
-      const leave = (why: string) => warnings.push(`stage test ${c.id} is left out: ${why}${before === undefined ? "" : before.whole ? " (it stays as it was before)" : " (it is closed until then)"}`);
+      const leave = (why: string) => warnings.push(`${named(c)} is left out: ${why}${before === undefined ? "" : before.whole ? " (it stays as it was before)" : " (it is closed until then)"}`);
       if (trackId === undefined) {
         leave(`the track ${track.slug} is not on the site yet`);
         continue;
@@ -81,6 +83,7 @@ export async function saveStageTests(store: LearnStageTestsStore, orgId: OrgId, 
       );
       drafts.push({
         id: c.id,
+        kind: c.kind ?? "test",
         trackId,
         afterModule: c.after_module,
         stage: at >= 0 ? order[at]!.stage : null,
@@ -95,6 +98,6 @@ export async function saveStageTests(store: LearnStageTestsStore, orgId: OrgId, 
     }
   }
   const { newer, retired } = await store.saveTests(orgId, drafts, { at, retire });
-  for (const id of newer) warnings.push(`stage test ${id} is left as it is: a newer upload has said what it is`);
+  for (const id of newer) warnings.push(`${named(drafts.find((d) => d.id === id) ?? { id })} is left as it is: a newer upload has said what it is`);
   return { saved: drafts.map((d) => d.id).filter((id) => !newer.includes(id)), warnings, ...(retired.length === 0 ? {} : { retired }) };
 }

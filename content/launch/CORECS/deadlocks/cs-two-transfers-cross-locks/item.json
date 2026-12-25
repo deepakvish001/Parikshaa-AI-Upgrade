@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-two-transfers-cross-locks",
+  "version": 1,
+  "title": "Two money transfers that freeze",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-os",
+  "topic": "deadlocks",
+  "tags": {
+    "topics": [
+      "deadlocks"
+    ],
+    "patterns": [
+      "lock-ordering",
+      "circular-wait"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "This C++17 function is called at the same time by two threads, one as `transfer(x, y, 50)` and the other as `transfer(y, x, 20)`. The program sometimes hangs. Which change removes the deadlock?\n\n```cpp\nstruct Account { int id; long bal; std::mutex m; };\n\nvoid transfer(Account& from, Account& to, long amt) {\n    std::lock_guard<std::mutex> a(from.m);\n    std::lock_guard<std::mutex> b(to.m);\n    from.bal -= amt;\n    to.bal += amt;\n}\n```",
+  "options": [
+    "Unlock the two mutexes in reverse order",
+    "Use std::recursive_mutex for each account",
+    "Always lock the smaller id's mutex first",
+    "Sleep briefly between the two lock lines"
+  ],
+  "correct": 2,
+  "explanation": "The first thread locks x and then wants y; the second locks y and then wants x. Each can hold one lock and wait for the other: a circular wait. If both threads follow one global order, here the smaller id first, then both go for the same mutex first. The loser waits while holding nothing, so no cycle can form. `std::scoped_lock lk(from.m, to.m);` is another standard fix.\n\n\"Unlock the two mutexes in reverse order\" changes nothing, as lock_guard objects are already destroyed in reverse order. \"Use std::recursive_mutex for each account\" does not let one thread take a mutex another holds. \"Sleep briefly between the two lock lines\" makes the hang more likely.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought the order of release matters, though lock_guard already reverses it"
+    },
+    {
+      "option": 1,
+      "mistake": "a recursive mutex only helps one thread locking the same mutex again"
+    },
+    {
+      "option": 3,
+      "mistake": "a delay changes timing and leaves the cycle possible"
+    }
+  ],
+  "time_target_sec": 75,
+  "revision_card": {
+    "front": "Two locks taken in opposite orders: the fix?",
+    "back": "One global lock order (or std::scoped_lock), which breaks circular wait."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Do money transfer jo atak jaate hain",
+      "stem": "Is C++17 function ko do threads ek saath call karte hain, ek `transfer(x, y, 50)` aur doosra `transfer(y, x, 20)`. Program kabhi-kabhi atak jaata hai. Kaunsa badlaav deadlock hata dega?\n\n```cpp\nstruct Account { int id; long bal; std::mutex m; };\n\nvoid transfer(Account& from, Account& to, long amt) {\n    std::lock_guard<std::mutex> a(from.m);\n    std::lock_guard<std::mutex> b(to.m);\n    from.bal -= amt;\n    to.bal += amt;\n}\n```",
+      "options": [
+        "Dono mutex ulte order me unlock karo",
+        "Har account me std::recursive_mutex lagao",
+        "Hamesha chhote id wala mutex pehle lock karo",
+        "Dono lock lines ke beech thoda sleep karo"
+      ],
+      "explanation": "Pehla thread x lock karke y maangta hai; doosra y lock karke x maangta hai. Dono ek lock pakad kar doosre ka wait kar sakte hain: circular wait. Agar dono ek hi global order maanein, yahan chhota id pehle, to dono pehle ek hi mutex ke liye jaate hain. Jo haarta hai wo kuch pakde bina wait karta hai, isliye cycle nahi ban sakti. `std::scoped_lock lk(from.m, to.m);` bhi ek standard fix hai.\n\n\"Unlock the two mutexes in reverse order\" se kuch nahi badalta, lock_guard pehle hi ulte order me destroy hote hain. \"Use std::recursive_mutex for each account\" se doosre thread ka mutex nahi milta. \"Sleep briefly between the two lock lines\" se hang aur zyada hoga.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "release ka order zaroori samjha, jabki lock_guard pehle hi ulta chhodta hai"
+        },
+        {
+          "option": 1,
+          "mistake": "recursive mutex sirf usi thread ko dobara lock karne deta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "delay sirf timing badalta hai, cycle ab bhi ban sakti hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Do lock ulte order me liye gaye: fix?",
+        "back": "Ek global lock order (ya std::scoped_lock), jo circular wait todta hai."
+      }
+    }
+  }
+}

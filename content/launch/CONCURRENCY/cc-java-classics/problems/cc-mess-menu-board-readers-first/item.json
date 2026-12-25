@@ -1,0 +1,453 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-mess-menu-board-readers-first",
+  "version": 1,
+  "title": "The mess menu board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "concurrency"
+    ],
+    "patterns": [
+      "readers-writers",
+      "wait-notify"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hostel story and tests; the classic readers and writers idea with a readers first rule.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Java",
+      "position": 104
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one event: `R+` (a reader arrives), `W+` (a writer arrives), `R-` (one reader at the board leaves) or `W-` (the writer at the board leaves).",
+  "output_format": "After each event, one line with four numbers: readers at the board, writers at the board, readers waiting, writers waiting.",
+  "constraints": "- `1 ≤ q ≤ 40`\n- `R-` comes only when a reader is at the board, and `W-` only when a writer is.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one event, so at least one line is printed."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-writer-goes-first.java"
+      },
+      "expect": "WA",
+      "why": "A new reader is held back while a writer waits, which is the writer first rule and not the one asked."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-reader-at-a-time.java"
+      },
+      "expect": "WA",
+      "why": "A reader also waits while another reader is at the board, so readers never read together."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-wakes-only-one.java"
+      },
+      "expect": "WA",
+      "why": "The leaving writer wakes one thread only, so the other waiting readers sleep on."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nR+\nW+\nR-\nW-\n",
+          "expected": "1 0 0 0\n1 0 0 1\n0 1 0 0\n0 0 0 0\n",
+          "explanation": "The reader walks in. The writer must wait for him, then gets the board alone when he leaves."
+        },
+        {
+          "input": "6\nW+\nR+\nW+\nR+\nW-\nR-\n",
+          "expected": "0 1 0 0\n0 1 1 0\n0 1 1 1\n0 1 2 1\n2 0 0 1\n1 0 0 1\n",
+          "explanation": "When the first writer leaves, both waiting readers enter before the second writer. That writer still waits while one reader stays."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nR+\n",
+          "note": "one reader"
+        },
+        {
+          "input": "1\nW+\n",
+          "note": "one writer"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nR+\nR+\nR+\nR+\nR-\nR-\nR-\nR-\n",
+          "note": "many readers together, then all leave"
+        },
+        {
+          "input": "7\nW+\nW+\nW+\nW-\nW-\nW-\nR+\n",
+          "note": "writers queue one behind another"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nR+\nW+\nR+\n",
+          "note": "a new reader passes a waiting writer"
+        },
+        {
+          "input": "5\nW+\nR+\nR+\nR+\nW-\n",
+          "note": "several readers wait behind a writer"
+        },
+        {
+          "input": "7\nW+\nW+\nW+\nR+\nR+\nW-\nR-\n",
+          "note": "readers before writers that came earlier"
+        },
+        {
+          "input": "7\nR+\nR+\nW+\nR-\nR+\nR-\nR-\n",
+          "note": "the writer enters only after the last reader"
+        },
+        {
+          "input": "9\nR+\nW+\nR-\nR+\nR+\nW-\nR-\nR-\nR+\n",
+          "note": "readers again while the second writer writes"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nW+\nW-\nR+\nR-\n",
+          "note": "nobody is left at the end"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          6,
+          "mix"
+        ],
+        [
+          4,
+          7,
+          "writers"
+        ],
+        [
+          5,
+          8,
+          "writers"
+        ],
+        [
+          6,
+          6,
+          "readers"
+        ],
+        [
+          7,
+          8,
+          "queue"
+        ],
+        [
+          8,
+          10,
+          "queue"
+        ],
+        [
+          9,
+          9,
+          "churn"
+        ],
+        [
+          10,
+          10,
+          "mix"
+        ],
+        [
+          11,
+          11,
+          "churn"
+        ],
+        [
+          12,
+          12,
+          "mix"
+        ],
+        [
+          13,
+          12,
+          "queue"
+        ],
+        [
+          14,
+          7,
+          "mix"
+        ],
+        [
+          15,
+          9,
+          "writers"
+        ],
+        [
+          16,
+          10,
+          "churn"
+        ],
+        [
+          17,
+          8,
+          "mix"
+        ],
+        [
+          18,
+          12,
+          "writers"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          40,
+          "mix"
+        ],
+        [
+          22,
+          40,
+          "queue"
+        ],
+        [
+          23,
+          40,
+          "churn"
+        ],
+        [
+          24,
+          39,
+          "writers"
+        ],
+        [
+          25,
+          40,
+          "readers"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          "queue"
+        ],
+        [
+          32,
+          40,
+          "queue"
+        ],
+        [
+          33,
+          40,
+          "mix"
+        ],
+        [
+          34,
+          40,
+          "churn"
+        ],
+        [
+          35,
+          40,
+          "writers"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must the board remember? Think about who is inside and also who is standing outside.",
+    "Keep a count of readers inside, a flag for a writer inside, and a count of waiting readers. Wait in a `while` loop.",
+    "A writer waits while someone writes, someone reads, or a reader waits. Wake everybody when the writer leaves or the last reader leaves."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Let only one person at the board at a time with one lock; it is safe but readers can no longer read together."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Count readers inside and readers waiting, keep a writer flag, wait in a loop and wake everybody when the board frees up."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you let many readers in together but keep a writer alone, with readers first?",
+    "back": "Count readers inside and readers waiting, keep a writer flag; a writer waits for all three to be clear; use `while` and `notifyAll()`."
+  },
+  "related": [
+    "cc-hostel-barber-and-bench",
+    "cc-nets-open-for-three"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mess ka menu board",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek event hai: `R+` (ek reader aata hai), `W+` (ek writer aata hai), `R-` (board par khada ek reader jaata hai) ya `W-` (board par khada writer jaata hai).",
+      "output_format": "Har event ke baad ek line mein chaar numbers: board par readers, board par writers, wait karte readers, wait karte writers.",
+      "constraints": "- `1 ≤ q ≤ 40`\n- `R-` tabhi aata hai jab board par koi reader ho, aur `W-` tabhi jab writer ho.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek event hota hai, isliye kam se kam ek line print hoti hai."
+      },
+      "hints": [
+        "Board ko kya yaad rakhna hoga? Andar kaun hai aur bahar kaun khada hai, dono socho.",
+        "Andar ke readers ki ginti, andar writer ka flag, aur wait karte readers ki ginti rakho. Wait `while` loop mein karo.",
+        "Writer tab tak wait kare jab tak koi likh raha, padh raha ya koi reader wait kar raha ho. Writer ya aakhri reader jaaye to sabko jagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek hi lock se board par ek baar mein ek insaan bhejo; safe hai par readers saath nahi padh paate."
+        },
+        {
+          "name": "optimal",
+          "summary": "Andar ke aur wait karte readers gino, writer ka flag rakho, loop mein wait karo aur board khaali hone par sabko jagao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Reader andar jaata hai. Writer ko uska wait karna padta hai, phir uske jaane par board akele milta hai."
+            },
+            {
+              "explanation": "Pehla writer jaata hai to dono wait karte readers doosre writer se pehle andar jaate hain. Ek reader bacha hai, isliye writer abhi wait karta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Bahut readers saath aur writer akela, readers pehle: kaise karoge?",
+        "back": "Andar aur wait karte readers gino, writer ka flag rakho; writer teeno saaf hone tak wait kare; `while` aur `notifyAll()` use karo."
+      }
+    }
+  }
+}

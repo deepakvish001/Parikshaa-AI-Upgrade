@@ -1,0 +1,463 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-route-fare-step-chain",
+  "version": 1,
+  "title": "The fare counter's rule chain",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "higher-order-functions",
+      "functions"
+    ],
+    "patterns": [
+      "function-composition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of passing functions around and joining them into one.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Functions in depth",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Then `n` lines follow, each with a kind and `x`. Then `q` lines follow, each with `l`, `r` and `price`: use rules `l` to `r`. If `l = r + 1` the slice is empty.",
+  "output_format": "For every question one line: the final price, then the price seen by the program's counting function at the end of the same chain (it is the same number).",
+  "constraints": "- `1 ≤ n ≤ 500`\n- `1 ≤ q ≤ 1000`\n- `-1000 ≤ x ≤ 1000` for `add`, `0 ≤ x ≤ 1000` for `atmost` and `atleast`, `1 ≤ x ≤ 1000` for `round`\n- `0 ≤ price ≤ 100000`\n- `1 ≤ l ≤ r + 1 ≤ n + 1`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 1,
+      "max": 501
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 500
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one question; an empty slice still prints its line."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-last-rule-first.js"
+      },
+      "expect": "WA",
+      "why": "The rules are applied from the last to the first, but order changes the result."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-original-price.js"
+      },
+      "expect": "WA",
+      "why": "Every rule gets the starting price, so only the last one has any effect."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-round-nearest.js"
+      },
+      "expect": "WA",
+      "why": "`round` goes to the nearest multiple, which can be below the price."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3\nadd 5\nround 10\natmost 40\n1 3 12\n2 2 31\n1 0 7\n",
+          "expected": "20 20\n40 40\n7 7\n",
+          "explanation": "12 plus 5 is 17, rounded up to 20, and 20 is not above 40. 31 rounds up to 40. The empty slice leaves 7."
+        },
+        {
+          "input": "2 2\natleast 50\nadd -8\n1 2 20\n2 1 99\n",
+          "expected": "42 42\n99 99\n",
+          "explanation": "20 is raised to 50 and then 8 is taken off. The second slice is empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nadd 0\n1 1 0\n",
+          "note": "one rule, one question"
+        },
+        {
+          "input": "1 1\natmost 0\n2 1 5\n",
+          "note": "one rule, empty slice"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nadd 1000\n1 1 100000\n",
+          "note": "largest price and add"
+        },
+        {
+          "input": "2 1\nadd -1000\nadd -1000\n1 2 0\n",
+          "note": "price goes below zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\nadd 10\natmost 15\n1 2 8\n2 2 8\n",
+          "note": "order of add and atmost matters"
+        },
+        {
+          "input": "1 3\nround 7\n1 1 14\n1 1 0\n1 1 15\n",
+          "note": "exact multiple stays"
+        },
+        {
+          "input": "2 1\nadd -25\nround 10\n1 2 2\n",
+          "note": "round after a negative price"
+        },
+        {
+          "input": "2 2\natleast 100\natmost 60\n1 2 1\n1 1 500\n",
+          "note": "atleast then atmost"
+        },
+        {
+          "input": "3 2\nround 4\nadd 1\nround 4\n1 3 5\n1 3 5\n",
+          "note": "the same slice twice"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\nadd 1\nadd 2\n1 0 3\n2 1 4\n3 2 5\n",
+          "note": "every slice empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          3,
+          "small"
+        ],
+        [
+          2,
+          2,
+          4,
+          "small"
+        ],
+        [
+          3,
+          3,
+          5,
+          "small"
+        ],
+        [
+          4,
+          4,
+          6,
+          "rounds"
+        ],
+        [
+          5,
+          5,
+          6,
+          "rounds"
+        ],
+        [
+          6,
+          3,
+          5,
+          "empty"
+        ],
+        [
+          7,
+          5,
+          8,
+          "full"
+        ],
+        [
+          8,
+          6,
+          8,
+          "small"
+        ],
+        [
+          9,
+          4,
+          6,
+          "adds"
+        ],
+        [
+          10,
+          7,
+          9,
+          "mix"
+        ],
+        [
+          11,
+          6,
+          10,
+          "small"
+        ],
+        [
+          12,
+          8,
+          8,
+          "rounds"
+        ],
+        [
+          13,
+          2,
+          9,
+          "full"
+        ],
+        [
+          14,
+          9,
+          9,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          1000,
+          "mix"
+        ],
+        [
+          22,
+          500,
+          1000,
+          "full"
+        ],
+        [
+          23,
+          500,
+          1000,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          500,
+          1000,
+          "full"
+        ],
+        [
+          32,
+          500,
+          1000,
+          "rounds"
+        ],
+        [
+          33,
+          500,
+          1000,
+          "adds"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A function can be returned from a function and stored in an array like any other value.",
+    "`makeRule` returns a different small function for each kind; `chain` returns a function that runs a loop when it is called.",
+    "Inside the returned function start with `p` and replace it by `rule(p)` for each rule in order."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Store kind and x, and for every question work out each rule with a chain of if statements."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Each rule is a small function; the chain is one function that calls them in turn on the running price."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you join a list of one-argument functions into one function?",
+    "back": "Return a new function that starts with its argument and feeds it through each function in order."
+  },
+  "related": [
+    "js-platform-bay-callers",
+    "js-luggage-load-sheet"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Fare counter ki rule chain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Phir `n` lines hain, har ek mein kind aur `x`. Phir `q` lines hain, har ek mein `l`, `r` aur `price`: rules `l` se `r` tak use karo. Agar `l = r + 1` ho to slice khali hai.",
+      "output_format": "Har sawaal ke liye ek line: aakhri price, phir wo price jo usi chain ke ant mein program ke counting function ne dekhi (number wahi hota hai).",
+      "constraints": "- `1 ≤ n ≤ 500`\n- `1 ≤ q ≤ 1000`\n- `-1000 ≤ x ≤ 1000` for `add`, `0 ≤ x ≤ 1000` for `atmost` and `atleast`, `1 ≤ x ≤ 1000` for `round`\n- `0 ≤ price ≤ 100000`\n- `1 ≤ l ≤ r + 1 ≤ n + 1`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sawaal hamesha hota hai; khali slice bhi apni line print karta hai."
+      },
+      "hints": [
+        "Function ko function se return kiya ja sakta hai aur kisi bhi value ki tarah array mein rakha ja sakta hai.",
+        "`makeRule` har kind ke liye alag chhota function return karta hai; `chain` aisa function return karta hai jo call hone par loop chalata hai.",
+        "Return hone wale function ke andar `p` se shuru karo aur har rule ke liye order mein use `rule(p)` se badlo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Kind aur x store karo, aur har sawaal ke liye har rule ko if statements se nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har rule ek chhota function hai; chain ek function hai jo unhe running price par baari baari call karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "12 plus 5 hai 17, upar round karke 20, aur 20 40 se zyada nahi. 31 upar round hokar 40. Khali slice 7 ko waisa hi chhodta hai."
+            },
+            {
+              "explanation": "20 ko badha kar 50 kiya jaata hai aur phir 8 ghatate hain. Doosra slice khali hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek argument wale functions ki list ko ek function mein kaise jodte ho?",
+        "back": "Naya function return karo jo apne argument se shuru kare aur use har function se order mein guzaare."
+      }
+    }
+  }
+}

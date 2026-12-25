@@ -63,7 +63,18 @@ test("no hidden test's input reaches a signed-out reader", async ({ page }) => {
   expect(leaks).toEqual([]);
 });
 
-test("S6–S12 are planned, not live: their lessons do not open", async ({ page }) => {
+test("a problem kept for a stage test or a contest does not open", async ({ page }) => {
+  await onSite(page);
+  const kept = pick(readRepo().reserved, 60, random);
+  const opened = (
+    await pool(kept, CONCURRENCY, async (p) => ({ p, got: await fetchIn(page, api(`/problems/${encodeURIComponent(p.slug)}`)) }))
+  ).filter(({ got }) => got.status !== 404);
+  metric("reservedChecked", kept.length);
+  if (opened.length > 0) finding(`Reserved problems that answered:\n${sample(opened.map(({ p, got }) => `${got.status} ${p.stage} ${p.slug}`))}`);
+  expect(opened.map(({ p, got }) => `${got.status} ${p.slug}`)).toEqual([]);
+});
+
+test("a chapter whose lesson is not written yet does not open", async ({ page }) => {
   await onSite(page);
   const later = laterChapters();
   const opened = (

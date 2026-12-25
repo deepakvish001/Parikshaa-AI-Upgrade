@@ -1,0 +1,695 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "classic-signboard-letter-squares",
+  "version": 1,
+  "title": "Letter squares for the station board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "backtracking",
+      "strings",
+      "binary-search"
+    ],
+    "patterns": [
+      "word-squares",
+      "prefix-search",
+      "backtracking-with-pruning"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a railway station tile board, with our own words and tests; listing word squares is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "interview-classics",
+      "module": "Listing and boards",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `L`. Each of the next `n` lines has one word of `L` lowercase letters.",
+  "output_format": "First print the number of letter squares. Then print each square on its own line as its `L` rows, separated by single spaces.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ L ≤ 6`\n- the words are different and use only `a` to `z`\n- there are at most `3000` letter squares",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "words",
+      "type": "string",
+      "min": 1,
+      "max": 6
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no letter square can be made, print only 0.",
+    "ties": "Squares are ordered by their first row, then by the second row, and so on. No two squares have all rows equal."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-word-once.py"
+      },
+      "expect": "WA",
+      "why": "Never uses a word in two rows, although the statement allows it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-first-letter.cpp"
+      },
+      "expect": "WA",
+      "why": "Forces only the first letter of the next row from the first row, so later columns can disagree."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-input-order.cpp"
+      },
+      "expect": "WA",
+      "why": "Sorts nothing at the start, so the squares come out in the wrong order and the binary search misses words."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-try-all-rows.py"
+      },
+      "expect": "TLE",
+      "why": "Picks all L rows first and checks the columns only at the end, which is up to 1000 to the power of 6 boards."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 3\nten\nbat\nate\ntea\n",
+          "expected": "2\nbat ate tea\nbat ate ten\n",
+          "explanation": "With `bat` on top, row 2 must begin with `a`, so it is `ate`. Row 3 must begin with `te`, so `tea` and `ten` both work. No other first row leads to a full square."
+        },
+        {
+          "input": "2 2\nab\ncd\n",
+          "expected": "0\n",
+          "explanation": "Both first rows need a second row that begins with their second letter, `b` or `d`, and no word does."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nq\n",
+          "note": "one word of one letter"
+        },
+        {
+          "input": "1 2\nab\n",
+          "note": "one word that is not a square by itself"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\nc\na\nb\n",
+          "note": "every one letter word, each is a square"
+        },
+        {
+          "input": "1 6\naaaaaa\n",
+          "note": "one word repeated in every row"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\nab\nba\n",
+          "note": "a word used twice and another once"
+        },
+        {
+          "input": "4 2\nbb\nab\nba\naa\n",
+          "note": "all four words of two letters"
+        },
+        {
+          "input": "4 3\nten\ntea\nbat\nate\n",
+          "note": "the input comes in reverse order"
+        },
+        {
+          "input": "5 4\nabcd\nbefg\ncfhi\ndgij\nbezz\n",
+          "note": "a word shares the start but not the letters needed"
+        },
+        {
+          "input": "6 3\nzzz\nyyy\nbit\nice\nten\naab\n",
+          "note": "the only square is far from the first words"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 3\naaa\naab\naba\nabb\nbaa\nbab\nbba\nbbb\n",
+          "note": "every word over two letters of length three"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          2,
+          "two"
+        ],
+        [
+          2,
+          6,
+          2,
+          "two"
+        ],
+        [
+          3,
+          8,
+          3,
+          "two"
+        ],
+        [
+          4,
+          7,
+          3,
+          "planted"
+        ],
+        [
+          5,
+          8,
+          4,
+          "planted"
+        ],
+        [
+          6,
+          6,
+          3,
+          "planted"
+        ],
+        [
+          7,
+          8,
+          3,
+          "mixed"
+        ],
+        [
+          8,
+          7,
+          4,
+          "mixed"
+        ],
+        [
+          9,
+          5,
+          4,
+          "two"
+        ],
+        [
+          10,
+          8,
+          2,
+          "three"
+        ],
+        [
+          11,
+          6,
+          3,
+          "three"
+        ],
+        [
+          12,
+          8,
+          3,
+          "few"
+        ],
+        [
+          13,
+          5,
+          1,
+          "wide"
+        ],
+        [
+          14,
+          8,
+          1,
+          "wide"
+        ],
+        [
+          15,
+          6,
+          4,
+          "planted"
+        ],
+        [
+          16,
+          8,
+          4,
+          "mixed"
+        ],
+        [
+          17,
+          4,
+          5,
+          "planted"
+        ],
+        [
+          18,
+          5,
+          5,
+          "mixed"
+        ],
+        [
+          19,
+          7,
+          3,
+          "two"
+        ],
+        [
+          20,
+          6,
+          2,
+          "wide"
+        ],
+        [
+          21,
+          8,
+          3,
+          "planted"
+        ],
+        [
+          22,
+          5,
+          3,
+          "nosquare"
+        ],
+        [
+          23,
+          8,
+          4,
+          "nosquare"
+        ],
+        [
+          24,
+          3,
+          6,
+          "planted"
+        ],
+        [
+          25,
+          8,
+          2,
+          "few"
+        ],
+        [
+          26,
+          8,
+          3,
+          "three"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1000,
+          4,
+          "planted"
+        ],
+        [
+          42,
+          1000,
+          5,
+          "planted"
+        ],
+        [
+          43,
+          1000,
+          6,
+          "planted"
+        ],
+        [
+          44,
+          800,
+          4,
+          "mixed"
+        ],
+        [
+          45,
+          1000,
+          4,
+          "few"
+        ],
+        [
+          46,
+          500,
+          3,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          1000,
+          6,
+          "nosquare"
+        ],
+        [
+          52,
+          1000,
+          5,
+          "nosquare"
+        ],
+        [
+          53,
+          1000,
+          5,
+          "mixed"
+        ],
+        [
+          54,
+          1000,
+          6,
+          "planted"
+        ],
+        [
+          55,
+          1000,
+          4,
+          "wide"
+        ],
+        [
+          56,
+          1000,
+          5,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fill the board row by row. When the first `k` rows are fixed, what do they already say about row `k + 1`?",
+    "Its first `k` letters are forced: they are the letters of column `k + 1` read from the rows above.",
+    "Sort the words. The words with a given beginning are next to each other, so binary search for the first one and try them in order."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^L · L^2)",
+      "space": "O(L)",
+      "summary": "Try every way to pick one word for each of the L rows and keep the picks that read the same by columns."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n + nodes · (L + log n))",
+      "space": "O(n)",
+      "summary": "Fill rows one by one. The letters already written in the column give the beginning of the next row, and binary search on the sorted words finds all words with it. An interviewer may next ask for a trie or a prefix map."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "classic-signboard-letter-squar-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Rows are placed one by one in dictionary order. Two boards are completed, bat ate tea and bat ate ten.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "words",
+          "rows",
+          "found",
+          "k",
+          "begin"
+        ],
+        "steps": {
+          "put": {
+            "caption": "Row {k + 1} must begin with \"{begin}\". The word {rows[k]} fits, so it is placed and we go one row down.",
+            "focus": {
+              "layer": "rows",
+              "at": "len(rows) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the two letter squares that start with bat."
+        },
+        "view": [
+          {
+            "id": "rows",
+            "layer": "stack",
+            "label": "rows on the board so far",
+            "value": "rows"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "k",
+              "begin"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you build a word square row by row, and what does the next row have to start with?",
+    "back": "After k rows, row k+1 must begin with the k letters of column k+1 above it. Look up words by that prefix (sorted list, map or trie) and backtrack."
+  },
+  "related": [
+    "classic-shelf-code-word-rank",
+    "classic-reading-room-tablet-dot-locks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Station board ke letter squares",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `L` hain. Agli `n` lines me se har ek me `L` lowercase letters ka ek word hai.",
+      "output_format": "Pehle letter squares ki ginti print karo. Phir har square apni line par uski `L` rows ke roop me, ek ek space se alag.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ L ≤ 6`\n- saare words alag hain aur sirf `a` se `z` tak ke letters hain\n- zyada se zyada `3000` letter squares hote hain",
+      "statement_rules": {
+        "output_when_empty": "Agar koi letter square nahi banta, to sirf 0 print karo.",
+        "ties": "Squares pehli row se order hote hain, phir doosri row se, aur aise aage. Kinhi do squares ki saari rows barabar nahi hoti."
+      },
+      "hints": [
+        "Board ko row by row bharo. Pehli `k` rows tay hone par row `k + 1` ke baare me kya pehle se pata hai?",
+        "Uske pehle `k` letters forced hain: ye column `k + 1` ke letters hain jo upar ki rows se padhe jaate hain.",
+        "Words sort karo. Ek beginning wale words saath saath hote hain, to binary search se pehla dhundo aur unhe order me try karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "L rows ke liye har tarah se words chuno aur wahi rakho jo columns se bhi same padhe jaayein."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rows ek ek karke bharo. Column me likhe letters agli row ki beginning dete hain, aur sorted words par binary search se uske saare words milte hain. Interviewer aage trie ya prefix map pooch sakta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Upar `bat` ho to row 2 `a` se shuru honi chahiye, to `ate`. Row 3 `te` se, to `tea` aur `ten` dono chalte hain. Kisi aur pehli row se poora square nahi banta."
+            },
+            {
+              "explanation": "Dono pehli rows ko doosri row chahiye jo unke doosre letter `b` ya `d` se shuru ho, aur aisa koi word nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "classic-signboard-letter-squar-run",
+          "alt": "Pehla sample. Rows dictionary order me ek ek karke rakhi jaati hain. Do board poore hote hain, bat ate tea aur bat ate ten.",
+          "data": {
+            "steps": {
+              "put": {
+                "caption": "Row {k + 1} \"{begin}\" se shuru honi chahiye. Word {rows[k]} fit hota hai, use rakho aur agli row par jao."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: bat se shuru hone wale do letter squares."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Word square row by row kaise banaoge, aur agli row kis se shuru honi chahiye?",
+        "back": "k rows ke baad row k+1 column k+1 ke upar wale k letters se shuru honi chahiye. Us prefix ke words dhundo (sorted list, map ya trie) aur backtrack karo."
+      }
+    }
+  }
+}

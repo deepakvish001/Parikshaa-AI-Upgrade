@@ -1,0 +1,961 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "ad-screen-deals-in-every-branch",
+  "version": 1,
+  "title": "Ad screen deals in every branch",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2465,
+  "tags": {
+    "topics": [
+      "graphs",
+      "max-flow",
+      "min-cut",
+      "trees"
+    ],
+    "patterns": [
+      "closure-as-greedy-flow",
+      "small-to-large",
+      "nearest-end-first"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of ad screens on metro lines with our own numbers and tests; the best closed set by a minimum cut is a classic idea, here solved for every subtree by one greedy flow.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs, flows and strings",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `m`. If `n > 1`, the second line has `n - 1` integers `parent_2, ..., parent_n`; each `parent_i` is smaller than `i`. The next line has `n` integers `c_1, ..., c_n`. Then `m` lines follow, each with `v u p`.",
+  "output_format": "Print `n` integers in one line: the largest profits for the branches of stations `1, 2, ..., n`.",
+  "constraints": "- `1 ≤ n, m ≤ 30000`\n- `1 ≤ parent_i < i`\n- `0 ≤ c_i ≤ 10^6`\n- `1 ≤ p ≤ 10^6`\n- `1 ≤ u ≤ v ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "parent",
+      "type": "int",
+      "min": 1,
+      "max": 29999,
+      "note": "smaller than its own station"
+    },
+    {
+      "name": "cost",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "on the way from v to station 1, or v itself"
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no choice of screens makes a profit in a branch, the manager buys nothing and the profit is 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-biggest-payment-first.py"
+      },
+      "expect": "WA",
+      "why": "Lets a station pay the deal with the biggest payment first, so a deal that ends soon can lose its last chance to get money and the flow is too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-farthest-end-first.cpp"
+      },
+      "expect": "WA",
+      "why": "Pays the deals that end nearest to the centre first. Those deals could still wait for later stations, the others could not."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-deal-for-each-station.java"
+      },
+      "expect": "WA",
+      "why": "A station gives money to only one deal and throws away the rest of its cost, though the rest should go to the next deal."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-add-deals-one-by-one.py"
+      },
+      "expect": "WA",
+      "why": "Signs a deal only when it pays for its own missing stations at that moment. Two deals that lose alone but win together are never signed."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-profits-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the profits in an int, but 30000 deals of 10^6 rupees pass 2^31 - 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-always-moves-the-lower-heap.cpp"
+      },
+      "expect": "TLE",
+      "why": "Always moves the deals of the lower station one by one into the next station's heap. On one long line every deal is moved at every station."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 5\n1 1 2 4 3\n3 6 5 4 1 2\n2 1 10\n5 4 6\n2 1 9\n3 3 11\n6 3 7\n",
+          "expected": "22 1 11 1 0 0\n",
+          "explanation": "In branch 3, screens in stations 3 and 6 cost 7 and two deals pay 18, so the profit is 11. In branch 2 only stations 4 and 5 are used: 6 - 5 = 1. In branch 1, stations 1 and 2 cost 9 more and bring 10 + 9 more, so 11 + 1 + 10 = 22."
+        },
+        {
+          "input": "4 3\n1 2 2\n6 1 5 2\n2 1 8\n2 1 12\n4 4 5\n",
+          "expected": "16 3 0 3\n",
+          "explanation": "Branches 2 and 4 use only station 4 and earn 5 - 2 = 3. In branch 1, stations 1 and 2 cost 7 and two deals pay 20, so the profit is 3 + 13 = 16."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n3\n1 1 5\n",
+          "note": "one station, one deal that pays"
+        },
+        {
+          "input": "1 1\n5\n1 1 3\n",
+          "note": "one station, the deal pays less than the screens"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1\n2 3\n2 1 5\n",
+          "note": "two stations, the deal pays exactly its cost"
+        },
+        {
+          "input": "3 2\n1 1\n0 0 0\n2 1 4\n3 3 1000000\n",
+          "note": "all screens are free"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n1 1\n6 1 1\n2 1 5\n3 1 5\n",
+          "note": "two deals lose alone and win together"
+        },
+        {
+          "input": "5 3\n1 2 2 2\n4 5 1 1 1\n3 1 4\n4 1 4\n5 1 5\n",
+          "note": "three deals share the way to the centre"
+        },
+        {
+          "input": "3 3\n1 2\n4 4 4\n3 1 5\n3 1 5\n3 1 5\n",
+          "note": "the same deal three times"
+        },
+        {
+          "input": "3 2\n1 2\n5 0 5\n3 3 5\n3 1 5\n",
+          "note": "the deal that ends soon must be paid first"
+        },
+        {
+          "input": "3 3\n1 2\n0 0 9\n3 3 2\n3 2 3\n3 1 9\n",
+          "note": "the rest of a station's cost goes to the next deal"
+        },
+        {
+          "input": "3 2\n1 2\n0 3 3\n3 1 9\n3 2 5\n",
+          "note": "a deal over the centre cannot be used by the lower manager"
+        },
+        {
+          "input": "4 3\n1 2 3\n6 1 1 4\n4 1 9\n4 4 3\n4 3 2\n",
+          "note": "big payment that ends far, small payment that ends soon"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n1 2 3\n0 0 0 0\n4 1 1000000\n3 1 1000000\n2 1 1000000\n4 4 1000000\n",
+          "note": "the largest profits on a short line"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          5,
+          4,
+          9,
+          "random",
+          "any"
+        ],
+        [
+          2,
+          5,
+          8,
+          6,
+          9,
+          "random",
+          "any"
+        ],
+        [
+          3,
+          6,
+          10,
+          8,
+          10,
+          "random",
+          "any"
+        ],
+        [
+          4,
+          7,
+          12,
+          9,
+          10,
+          "random",
+          "any"
+        ],
+        [
+          5,
+          8,
+          14,
+          12,
+          12,
+          "random",
+          "any"
+        ],
+        [
+          6,
+          9,
+          16,
+          14,
+          12,
+          "random",
+          "any"
+        ],
+        [
+          7,
+          10,
+          18,
+          15,
+          12,
+          "random",
+          "any"
+        ],
+        [
+          8,
+          10,
+          25,
+          25,
+          12,
+          "random",
+          "any"
+        ],
+        [
+          9,
+          5,
+          8,
+          8,
+          9,
+          "path",
+          "any"
+        ],
+        [
+          10,
+          7,
+          12,
+          12,
+          9,
+          "path",
+          "any"
+        ],
+        [
+          11,
+          9,
+          18,
+          20,
+          12,
+          "path",
+          "any"
+        ],
+        [
+          12,
+          10,
+          24,
+          30,
+          15,
+          "path",
+          "any"
+        ],
+        [
+          13,
+          8,
+          12,
+          9,
+          12,
+          "path",
+          "last"
+        ],
+        [
+          14,
+          10,
+          20,
+          20,
+          12,
+          "path",
+          "last"
+        ],
+        [
+          15,
+          10,
+          16,
+          12,
+          20,
+          "deep",
+          "split"
+        ],
+        [
+          16,
+          9,
+          18,
+          15,
+          15,
+          "path",
+          "split"
+        ],
+        [
+          17,
+          8,
+          12,
+          8,
+          9,
+          "star",
+          "any"
+        ],
+        [
+          18,
+          10,
+          20,
+          9,
+          9,
+          "star",
+          "centre"
+        ],
+        [
+          19,
+          10,
+          14,
+          6,
+          15,
+          "binary",
+          "centre"
+        ],
+        [
+          20,
+          9,
+          14,
+          10,
+          15,
+          "binary",
+          "any"
+        ],
+        [
+          21,
+          10,
+          18,
+          14,
+          15,
+          "comb",
+          "any"
+        ],
+        [
+          22,
+          10,
+          16,
+          9,
+          9,
+          "comb",
+          "centre"
+        ],
+        [
+          23,
+          10,
+          18,
+          20,
+          12,
+          "legs",
+          "any"
+        ],
+        [
+          24,
+          9,
+          12,
+          8,
+          8,
+          "random",
+          "own"
+        ],
+        [
+          25,
+          10,
+          20,
+          12,
+          14,
+          "random",
+          "short"
+        ],
+        [
+          26,
+          10,
+          12,
+          0,
+          9,
+          "random",
+          "any"
+        ],
+        [
+          27,
+          10,
+          6,
+          30,
+          9,
+          "random",
+          "any"
+        ],
+        [
+          28,
+          6,
+          20,
+          3,
+          1,
+          "random",
+          "any"
+        ],
+        [
+          29,
+          10,
+          24,
+          24,
+          20,
+          "deep",
+          "any"
+        ],
+        [
+          30,
+          10,
+          30,
+          40,
+          15,
+          "comb",
+          "split"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          30000,
+          1000000,
+          1000000,
+          "random",
+          "any"
+        ],
+        [
+          42,
+          30000,
+          30000,
+          1000,
+          1000000,
+          "random",
+          "any"
+        ],
+        [
+          43,
+          30000,
+          30000,
+          1000000,
+          1000000,
+          "binary",
+          "any"
+        ],
+        [
+          44,
+          30000,
+          30000,
+          200000,
+          1000000,
+          "deep",
+          "any"
+        ],
+        [
+          45,
+          30000,
+          30000,
+          1000000,
+          1000000,
+          "star",
+          "any"
+        ],
+        [
+          46,
+          30000,
+          30000,
+          500000,
+          1000000,
+          "random",
+          "short"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          30000,
+          30000,
+          0,
+          1000000,
+          "path",
+          "all"
+        ],
+        [
+          52,
+          30000,
+          30000,
+          60,
+          1000000,
+          "path",
+          "last"
+        ],
+        [
+          53,
+          29000,
+          29000,
+          1000000,
+          1000000,
+          "path",
+          "any"
+        ],
+        [
+          54,
+          29000,
+          29000,
+          1000000,
+          1000000,
+          "path",
+          "split"
+        ],
+        [
+          55,
+          30000,
+          30000,
+          300,
+          1000000,
+          "comb",
+          "centre"
+        ],
+        [
+          56,
+          30000,
+          30000,
+          1000,
+          1000000,
+          "legs",
+          "centre"
+        ],
+        [
+          57,
+          30000,
+          30000,
+          3000,
+          1000000,
+          "legs",
+          "split"
+        ],
+        [
+          58,
+          30000,
+          30000,
+          1000000,
+          1,
+          "comb",
+          "any"
+        ],
+        [
+          59,
+          200,
+          30000,
+          1000000,
+          1000000,
+          "path",
+          "any"
+        ],
+        [
+          60,
+          30000,
+          200,
+          10,
+          1000000,
+          "path",
+          "centre"
+        ],
+        [
+          61,
+          1,
+          30000,
+          1000000,
+          1000000,
+          "path",
+          "own"
+        ],
+        [
+          62,
+          29999,
+          30000,
+          100000,
+          1000000,
+          "comb",
+          "split"
+        ],
+        [
+          63,
+          30000,
+          30000,
+          400000,
+          1000000,
+          "path",
+          "short"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one manager, the profit lost is a minimum cut: for each deal give up its payment, or pay for all its stations. What does a flow mean here?",
+    "In the flow, each station has `c_i` rupees and gives them to deals that need it. The deals keep what is left of their payments. That sum is the answer.",
+    "Go from the far stations towards the centre. Which waiting deal should a station pay first, so that no deal misses its last chance?"
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n · (n + m))",
+      "space": "O(n + m)",
+      "summary": "For every station, try every set of stations inside its branch and add up the deals that are finished."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) · log^2 m)",
+      "space": "O(n + m)",
+      "summary": "Move from the far stations to the centre with a heap of waiting deals. Each station pays its cost to the deals whose last station is nearest; what a deal still has after its last station is profit."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "ad-screen-deals-in-every-branc-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The stations are handled from 6 down to 1. The deals ending at station 3 keep 11, the deal ending at station 4 keeps 1, and at station 1 another 10 is kept, so branch 1 has profit 22.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "cost",
+          "kept",
+          "best",
+          "left"
+        ],
+        "steps": {
+          "station": {
+            "caption": "Station {x} pays up to {cost[x]} to the waiting deals, and {left} is not needed. Deals that end here keep {kept}. With the branches below, its profit is {best[x]}.",
+            "focus": {
+              "layer": "best",
+              "at": "x"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the best profit of every branch."
+        },
+        "view": [
+          {
+            "id": "best",
+            "layer": "array",
+            "label": "best profit of each branch (index 0 is not used)",
+            "value": "best"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "kept",
+              "left"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A deal pays if every station on a way up the tree is built. How do you get the best profit of every subtree without a flow network?",
+    "back": "Profit = what the deals keep in a maximum flow from stations to deals. Go bottom-up with a mergeable heap; each station pays the deal whose top end is nearest. A deal's rest after its top end adds to that subtree and all above it."
+  },
+  "related": [
+    "best-plan-if-this-station-must-open",
+    "last-trains-after-the-final",
+    "flyover-plans-for-every-grant"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har branch ke ad screen deals",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `m` hain. Agar `n > 1` hai, to doosri line me `n - 1` integers `parent_2, ..., parent_n` hain; har `parent_i`, `i` se chhota hai. Agli line me `n` integers `c_1, ..., c_n` hain. Phir `m` lines aati hain, har ek me `v u p`.",
+      "output_format": "Ek line me `n` integers print karo: stations `1, 2, ..., n` ki branches ke sabse bade profits.",
+      "constraints": "- `1 ≤ n, m ≤ 30000`\n- `1 ≤ parent_i < i`\n- `0 ≤ c_i ≤ 10^6`\n- `1 ≤ p ≤ 10^6`\n- `1 ≤ u ≤ v ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Agar branch me screens ka koi bhi plan profit nahi deta, to manager kuch nahi kharidta aur profit 0 hai."
+      },
+      "hints": [
+        "Ek manager ke liye khoya hua profit ek minimum cut hai: har deal ka paisa chhodo, ya uske saare stations ka kharch do. Yahan flow ka matlab kya hai?",
+        "Flow me har station ke paas `c_i` rupaye hain, aur wo unhe un deals ko deta hai jinhe uski zaroorat hai. Deals ke paas payment ka jo hissa bachta hai, uska jod hi jawab hai.",
+        "Door ke stations se centre ki taraf chalo. Station ko pehle kaunsi waiting deal ko dena chahiye, taaki kisi deal ka aakhri mauka na nikle?"
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har station ke liye uski branch ke stations ka har set try karo aur jo deals poori hui unka paisa jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Door ke stations se centre ki taraf waiting deals ka heap lekar chalo. Har station apna kharch pehle unhi deals ko deta hai jinka aakhri station sabse paas hai; aakhri station ke baad deal ke paas jo bachta hai wahi profit hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Branch 3 me stations 3 aur 6 ki screens 7 me lagti hain aur do deals 18 deti hain, to profit 11 hai. Branch 2 me sirf stations 4 aur 5 kaam aate hain: 6 - 5 = 1. Branch 1 me stations 1 aur 2 ka 9 aur lagta hai aur 10 + 9 aur milte hain, to 11 + 1 + 10 = 22."
+            },
+            {
+              "explanation": "Branches 2 aur 4 sirf station 4 use karti hain aur 5 - 2 = 3 kamati hain. Branch 1 me stations 1 aur 2 ka kharch 7 hai aur do deals 20 deti hain, to profit 3 + 13 = 16 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "ad-screen-deals-in-every-branc-run",
+          "alt": "Pehla sample. Stations 6 se 1 tak dekhe jaate hain. Station 3 par khatam hone wali deals ke paas 11 bachta hai, station 4 wali ke paas 1, aur station 1 par 10 aur, to branch 1 ka profit 22 hai.",
+          "data": {
+            "steps": {
+              "station": {
+                "caption": "Station {x} waiting deals ko {cost[x]} tak deta hai, aur {left} ki zaroorat nahi padti. Yahan khatam hone wali deals ke paas {kept} bachta hai. Neeche ki branches ke saath iska profit {best[x]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har branch ka sabse bada profit."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Deal tab paisa deti hai jab tree me upar jaate raaste ka har station bana ho. Flow network ke bina har subtree ka best profit kaise nikaaloge?",
+        "back": "Profit = stations se deals tak ke maximum flow me deals ke paas jo bachta hai. Neeche se upar mergeable heap ke saath chalo; har station us deal ko deta hai jiska upar wala end sabse paas hai. End ke baad deal ka bacha hissa us subtree aur uske upar sab me judta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,994 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "first-pipe-to-a-flooded-cave",
+  "version": 1,
+  "title": "When does the first pipe reach water?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2440,
+  "tags": {
+    "topics": [
+      "trees",
+      "segment-tree"
+    ],
+    "patterns": [
+      "centroid-decomposition",
+      "segment-tree-merge",
+      "heap-lazy-deletion",
+      "closest-pair"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of pump crews with pipes of limited length in a flooded mine, with our own numbers and tests; splitting a tree at its centres is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Data structures together",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. The second line has `n - 1` integers `p_2, p_3, ..., p_n`: cave `i` was dug from cave `p_i`. Each of the next `q` lines is `1 v a r`, `2 v`, `3 v` or `4 v`.",
+  "output_format": "Print `q` lines: after each thing that happens, the smallest minute or `-1`.",
+  "constraints": "- `2 ≤ n ≤ 5·10^4`\n- `1 ≤ q ≤ 3·10^4`\n- `1 ≤ p_i < i`\n- `1 ≤ v ≤ n`\n- `0 ≤ a ≤ 10^9`\n- `0 ≤ r ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 50000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 49999,
+      "note": "smaller than the number of the cave"
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line, so there is always an answer.",
+    "no_answer": "Print -1 when there is no crew, no flooded cave, or no crew whose pipe is long enough."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-short-pipe-at-the-centre.cpp"
+      },
+      "expect": "WA",
+      "why": "Puts a crew whose pipe does not even reach the centre at pipe length 0 there, so it can pump in the centre itself."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-old-crew-removed.java"
+      },
+      "expect": "WA",
+      "why": "Removes only one crew that went home from the top of a heap, but another one can lie directly under it."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-crew-for-each-length.java"
+      },
+      "expect": "WA",
+      "why": "Keeps only the newest crew for each pipe length at a centre, so a slower crew hides a quicker one."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-left-and-right-mixed-up.cpp"
+      },
+      "expect": "WA",
+      "why": "Joins the quickest crew of the whole block with the nearest flooded cave of the whole block and forgets that the pipe may be too short."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-crew-to-every-cave.py"
+      },
+      "expect": "TLE",
+      "why": "Measures all ways from crews to flooded caves again after every line."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 7\n1 1 2 2 3\n1 4 2 2\n3 6\n3 1\n1 3 5 1\n4 1\n2 3\n4 6\n",
+          "expected": "-1\n-1\n4\n4\n6\n-1\n-1\n",
+          "explanation": "The crew in cave 4 needs 2 minutes and has a pipe for 2 tunnels. Cave 6 is 4 tunnels away, too far. Cave 1 is 2 tunnels away: minute 4. The crew in cave 3 could reach cave 1 or cave 6 at minute 6, which is later. When cave 1 is dry, only this crew can reach water, in cave 6. After it leaves, nobody can."
+        },
+        {
+          "input": "2 5\n1\n1 1 0 0\n3 2\n3 1\n1 2 1000000000 2\n4 1\n",
+          "expected": "-1\n-1\n0\n0\n1000000000\n",
+          "explanation": "The crew in cave 1 has no pipe to the next cave, but it can pump in its own cave at minute 0. When cave 1 is dry, only the slow crew in cave 2 is left, in its own flooded cave."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1\n3 2\n",
+          "note": "only water"
+        },
+        {
+          "input": "2 2\n1\n3 1\n1 1 3 0\n",
+          "note": "a crew in the flooded cave"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 5\n1 2 3 4\n3 5\n1 1 0 4\n2 1\n1 1 0 3\n4 5\n",
+          "note": "the pipe is just long enough, then one tunnel too short"
+        },
+        {
+          "input": "4 2\n1 2 3\n1 1 1000000000 4\n3 4\n",
+          "note": "largest minute over the longest way"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 6\n1 2 3 4 5 6\n1 3 0 1\n1 1 9 7\n3 6\n3 5\n3 4\n4 4\n",
+          "note": "a quick crew with a short pipe and a slow crew with a long one"
+        },
+        {
+          "input": "6 7\n1 1 1 1 1\n3 6\n1 2 1 5\n1 3 2 5\n1 4 3 5\n2 3\n2 2\n2 4\n",
+          "note": "two quicker crews with the same pipe go home one after the other"
+        },
+        {
+          "input": "7 5\n1 2 3 4 5 6\n1 1 0 2\n3 4\n3 3\n4 3\n1 7 5 3\n",
+          "note": "a pipe that does not reach the middle of the mine"
+        },
+        {
+          "input": "4 6\n1 2 2\n3 4\n1 3 5 2\n2 3\n1 3 1 1\n2 3\n1 3 7 4\n",
+          "note": "the same cave gets a new crew with other numbers"
+        },
+        {
+          "input": "8 5\n1 2 3 3 1 6 6\n1 4 2 2\n3 5\n1 7 2 2\n3 8\n4 5\n",
+          "note": "water in the same branch as the crew"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 6\n1 1 1 1\n3 2\n1 3 0 1\n1 4 0 1\n1 1 0 0\n3 5\n4 2\n",
+          "note": "no pipe is ever long enough"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          10,
+          "random",
+          "any",
+          3,
+          3
+        ],
+        [
+          2,
+          4,
+          12,
+          "star",
+          "any",
+          3,
+          2
+        ],
+        [
+          3,
+          5,
+          15,
+          "random",
+          "any",
+          5,
+          3
+        ],
+        [
+          4,
+          6,
+          15,
+          "binary",
+          "any",
+          4,
+          2
+        ],
+        [
+          5,
+          6,
+          20,
+          "path",
+          "any",
+          3,
+          3
+        ],
+        [
+          6,
+          7,
+          20,
+          "random",
+          "few",
+          5,
+          3
+        ],
+        [
+          7,
+          7,
+          20,
+          "binary",
+          "ends",
+          3,
+          4
+        ],
+        [
+          8,
+          8,
+          25,
+          "deep",
+          "any",
+          3,
+          3
+        ],
+        [
+          9,
+          8,
+          25,
+          "random",
+          "few",
+          9,
+          2
+        ],
+        [
+          10,
+          9,
+          25,
+          "comb",
+          "any",
+          4,
+          4
+        ],
+        [
+          11,
+          10,
+          30,
+          "arms",
+          "ends",
+          5,
+          9
+        ],
+        [
+          12,
+          10,
+          30,
+          "bush",
+          "any",
+          6,
+          3
+        ],
+        [
+          13,
+          12,
+          40,
+          "random",
+          "grow",
+          8,
+          3
+        ],
+        [
+          14,
+          12,
+          40,
+          "binary",
+          "few",
+          3,
+          4
+        ],
+        [
+          15,
+          14,
+          40,
+          "path",
+          "ends",
+          5,
+          9
+        ],
+        [
+          16,
+          15,
+          50,
+          "deep",
+          "any",
+          9,
+          4
+        ],
+        [
+          17,
+          15,
+          60,
+          "random",
+          "stack",
+          90,
+          3
+        ],
+        [
+          18,
+          16,
+          60,
+          "comb",
+          "rare",
+          9,
+          5
+        ],
+        [
+          19,
+          18,
+          60,
+          "star",
+          "few",
+          5,
+          2
+        ],
+        [
+          20,
+          20,
+          80,
+          "binary",
+          "any",
+          5,
+          3
+        ],
+        [
+          21,
+          24,
+          80,
+          "random",
+          "any",
+          1000000000,
+          5
+        ],
+        [
+          22,
+          25,
+          90,
+          "path",
+          "rare",
+          9,
+          6
+        ],
+        [
+          23,
+          30,
+          100,
+          "bush",
+          "any",
+          9,
+          3
+        ],
+        [
+          24,
+          30,
+          100,
+          "random",
+          "water",
+          9,
+          4
+        ],
+        [
+          25,
+          40,
+          100,
+          "binary",
+          "rare",
+          9,
+          4
+        ],
+        [
+          26,
+          40,
+          100,
+          "random",
+          "stack",
+          200,
+          5
+        ],
+        [
+          27,
+          36,
+          100,
+          "path",
+          "rare",
+          20,
+          9
+        ],
+        [
+          28,
+          40,
+          100,
+          "comb",
+          "few",
+          9,
+          20
+        ],
+        [
+          29,
+          50,
+          120,
+          "deep",
+          "rare",
+          9,
+          5
+        ],
+        [
+          30,
+          40,
+          120,
+          "star",
+          "stack",
+          300,
+          2
+        ],
+        [
+          31,
+          40,
+          120,
+          "random",
+          "rare",
+          0,
+          2
+        ],
+        [
+          32,
+          50,
+          120,
+          "path",
+          "stack",
+          200,
+          50
+        ],
+        [
+          33,
+          50,
+          120,
+          "arms",
+          "rare",
+          30,
+          6
+        ],
+        [
+          34,
+          30,
+          90,
+          "path",
+          "blink",
+          9,
+          30
+        ],
+        [
+          35,
+          40,
+          90,
+          "random",
+          "blink",
+          9,
+          4
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          30000,
+          "random",
+          "any",
+          99,
+          50000
+        ],
+        [
+          42,
+          50000,
+          30000,
+          "deep",
+          "any",
+          9999,
+          200
+        ],
+        [
+          43,
+          50000,
+          30000,
+          "binary",
+          "any",
+          99,
+          12
+        ],
+        [
+          44,
+          50000,
+          30000,
+          "bush",
+          "any",
+          9999,
+          50
+        ],
+        [
+          45,
+          50000,
+          30000,
+          "comb",
+          "any",
+          9999,
+          50000
+        ],
+        [
+          46,
+          50000,
+          30000,
+          "random",
+          "rare",
+          1000000000,
+          9
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          50000,
+          30000,
+          "path",
+          "any",
+          9999,
+          50000
+        ],
+        [
+          52,
+          50000,
+          30000,
+          "path",
+          "ends",
+          9999,
+          50000
+        ],
+        [
+          53,
+          50000,
+          30000,
+          "path",
+          "stack",
+          100000,
+          50000
+        ],
+        [
+          54,
+          50000,
+          30000,
+          "star",
+          "stack",
+          100000,
+          2
+        ],
+        [
+          55,
+          50000,
+          30000,
+          "arms",
+          "rare",
+          99999,
+          25000
+        ],
+        [
+          56,
+          50000,
+          30000,
+          "path",
+          "few",
+          9999,
+          50000
+        ],
+        [
+          57,
+          50000,
+          30000,
+          "random",
+          "grow",
+          1000000000,
+          50000
+        ],
+        [
+          58,
+          50000,
+          30000,
+          "binary",
+          "stack",
+          100000,
+          50000
+        ],
+        [
+          59,
+          50000,
+          30000,
+          "path",
+          "rare",
+          0,
+          5
+        ],
+        [
+          60,
+          50000,
+          30000,
+          "comb",
+          "water",
+          99999,
+          9999
+        ],
+        [
+          61,
+          50000,
+          30000,
+          "binary",
+          "rare",
+          9,
+          6
+        ],
+        [
+          62,
+          50000,
+          30000,
+          "path",
+          "blink",
+          99999,
+          50000
+        ],
+        [
+          63,
+          50000,
+          30000,
+          "random",
+          "blink",
+          99,
+          50000
+        ],
+        [
+          64,
+          50000,
+          30000,
+          "arms",
+          "blink",
+          99999,
+          40000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix one cave `c` and look only at pipes that go through `c`. What do you need to know about a crew, and what about a flooded cave?",
+    "If you measure a way through `c` that does not really need `c`, it only gets longer. Can such a detour ever make the answer too small?",
+    "Use the centres of the split tree as `c`. Put flooded caves at their distance and crews at the pipe length left at `c`. A tree over these numbers can join \"a flooded cave on the left, a crew on the right\"."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q³ · n)",
+      "space": "O(n + q)",
+      "summary": "After each line measure the way from every crew to every flooded cave."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · log n + q · log² n)",
+      "space": "O((n + q) · log n)",
+      "summary": "Split the mine at centres. Each centre keeps a segment tree by distance: flooded caves at their distance, crews at the pipe length left at the centre. A block joins the nearest flooded cave of its left half with the quickest crew of its right half."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "first-pipe-to-a-flooded-cave-run",
+      "kind": "dry-run",
+      "alt": "The first sample line by line. Crews come and go, caves are flooded and dry up, and the smallest minute is shown after each line.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "op",
+          "answers",
+          "t"
+        ],
+        "steps": {
+          "line": {
+            "caption": "After the line {join(op)} the quickest pipe reaches water at minute {answers[-1]} (-1: no pipe can).",
+            "focus": {
+              "layer": "op",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: one answer after each line."
+        },
+        "view": [
+          {
+            "id": "op",
+            "layer": "array",
+            "label": "the numbers of this line",
+            "value": "op"
+          },
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "the smallest minute after each line",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "t"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Crews (ready time a, reach r) and flooded nodes come and go in a tree. After each change, what is the smallest a + distance with distance ≤ r?",
+    "back": "Centroid tree. At centre c a crew has cost a + d and index r − d, a flooded node has cost and index d. A pair is valid when index of node ≤ index of crew. Same-side pairs only get longer, so they do no harm. Segment tree by index, best = wet(left) + crew(right)."
+  },
+  "related": [
+    "whistle-relay-from-many-towers",
+    "rescue-crews-with-delays-meet",
+    "gas-puffs-that-reached-a-cave"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pehla pipe paani tak kab pahunchega",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Doosri line me `n - 1` integers `p_2, p_3, ..., p_n` hain: cave `i` cave `p_i` se khodi gayi. Agli `q` lines me har ek `1 v a r`, `2 v`, `3 v` ya `4 v` hai.",
+      "output_format": "`q` lines print karo: har cheez ke baad sabse chhota minute ya `-1`.",
+      "constraints": "- `2 ≤ n ≤ 5·10^4`\n- `1 ≤ q ≤ 3·10^4`\n- `1 ≤ p_i < i`\n- `1 ≤ v ≤ n`\n- `0 ≤ a ≤ 10^9`\n- `0 ≤ r ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek line hamesha hoti hai, to jawab hamesha hota hai.",
+        "no_answer": "Jab koi crew nahi, koi flooded cave nahi, ya kisi crew ka pipe kaafi lamba nahi, to -1 print karo."
+      },
+      "hints": [
+        "Ek cave `c` fix karo aur sirf un pipes ko dekho jo `c` se guzarte hain. Crew ke baare me kya jaanna hai, aur flooded cave ke baare me kya?",
+        "Agar tum `c` se hokar aisa raasta naapo jise `c` ki zaroorat hi nahi, to wo sirf lamba hota hai. Kya aisa ghuma hua raasta kabhi jawab ko bahut chhota kar sakta hai?",
+        "`c` ke liye split tree ke centres lo. Flooded caves ko unki distance par rakho aur crews ko `c` par bache pipe ki length par. In numbers par ek tree \"left me flooded cave, right me crew\" jod sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har line ke baad har crew se har flooded cave tak ka raasta naapo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Mine ko centres par todo. Har centre distance ke hisaab se ek segment tree rakhta hai: flooded caves apni distance par, crews centre par bache pipe ki length par. Ek block apne left half ki sabse paas ki flooded cave ko right half ki sabse tez crew se jodta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Cave 4 ki crew ko 2 minutes chahiye aur uska pipe 2 tunnels ka hai. Cave 6 4 tunnels door hai, bahut door. Cave 1 2 tunnels door hai: minute 4. Cave 3 ki crew cave 1 ya cave 6 tak minute 6 par pahunch sakti hai, jo baad me hai. Jab cave 1 sookh jaati hai, to sirf yahi crew paani tak pahunchti hai, cave 6 me. Uske jaane ke baad koi nahi."
+            },
+            {
+              "explanation": "Cave 1 ki crew ke paas agli cave tak ka pipe nahi hai, par wo apni cave me minute 0 par pump kar sakti hai. Jab cave 1 sookh jaati hai, to sirf cave 2 ki dheemi crew bachti hai, apni hi flooded cave me."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "first-pipe-to-a-flooded-cave-run",
+          "alt": "Pehla sample line by line. Crews aati jaati hain, caves flooded hoti hain aur sookhti hain, aur har line ke baad sabse chhota minute dikhta hai.",
+          "data": {
+            "steps": {
+              "line": {
+                "caption": "Line {join(op)} ke baad sabse tez pipe minute {answers[-1]} par paani tak pahunchta hai (-1: koi pipe nahi pahunchta)."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har line ke baad ek jawab."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tree me crews (ready time a, pahunch r) aur flooded nodes aate jaate hain. Har badlaav ke baad distance ≤ r ke saath sabse chhota a + distance kya hai?",
+        "back": "Centroid tree. Centre c par crew ka cost a + d aur index r − d hai, flooded node ka cost aur index d hai. Jodi tab sahi hai jab node ka index ≤ crew ka index ho. Ek hi side ki jodi sirf lambi hoti hai, to nuksaan nahi. Index par segment tree, best = wet(left) + crew(right)."
+      }
+    }
+  }
+}

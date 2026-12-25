@@ -1,0 +1,576 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-farm-field-strip-windows",
+  "version": 1,
+  "title": "Strips of one field",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "typed-arrays",
+      "proxy"
+    ],
+    "patterns": [
+      "shared-buffer-views",
+      "reflect",
+      "clamping"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic ideas of views that share memory and of negative indexes through a proxy.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Advanced JavaScript and interview design",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. The program opens strip `1` over the whole field of `n` plots. Then `q` commands: `SUB h a b` and `COPY h` make the next strip number; `SET h k x`, `GET h k`, `HAS h k`, `WATER h x`, `SHOW h`, `TAG h` and `LAND` work on what exists.",
+  "output_format": "`SUB` and `COPY` print the new strip's length. `SET` prints the plot's new value, or `OUT`. `GET` prints the value or `NONE`. `HAS` prints `YES` or `NO`. `WATER` prints `OK`. `SHOW` prints the values of the strip separated by spaces, or `EMPTY`. `TAG` prints the `toString` text. `LAND` prints the bytes of the whole field.",
+  "constraints": "- `1 ≤ n ≤ 50`\n- `1 ≤ q ≤ 2000`\n- `-200 ≤ k, a, b ≤ 200`\n- `-1000 ≤ x ≤ 1000`, a multiple of `0.5`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": -200,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one command."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-sub-copies-the-land.js"
+      },
+      "expect": "WA",
+      "why": "Builds a smaller strip with slice, so changes in it never reach the field."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-copy-shares-the-land.js"
+      },
+      "expect": "WA",
+      "why": "Uses subarray for copy, so the copy and the old strip change together."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-outside-write-is-silent.js"
+      },
+      "expect": "WA",
+      "why": "Answers true for a write outside the strip, so no TypeError reaches the caller."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-in-forgets-negatives.js"
+      },
+      "expect": "WA",
+      "why": "Has no has trap, so a negative index is never found by the in operator."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 6\nSUB 1 1 3\nWATER 2 100\nSET 2 -1 300\nLAND\nSET 2 2 9\nGET 1 -2\n",
+          "expected": "2\nOK\n255\n0 100 255 0\nOUT\n255\n",
+          "explanation": "Strip `2` is plots `1` and `2` of the field. Watering it shows on the field. Its `-1` is plot `2`, where `300` stops at `255`. Its plot `2` does not exist."
+        },
+        {
+          "input": "3 7\nCOPY 1\nWATER 2 2.5\nSHOW 2\nSHOW 1\nHAS 2 -3\nHAS 2 3\nTAG 2\n",
+          "expected": "3\nOK\n2 2 2\n0 0 0\nYES\nNO\n[object Strip]\n",
+          "explanation": "The copy has its own land. `0 + 2.5` rounds to the even `2`. `-3` is the first of three plots, and `3` is past the end."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nSHOW 1\n",
+          "note": "one plot, one look"
+        },
+        {
+          "input": "1 2\nSET 1 1 5\nLAND\n",
+          "note": "one write outside"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 6\nSET 1 0 255\nWATER 1 1\nSET 1 0 -1000\nWATER 1 1000\nGET 1 -1\nLAND\n",
+          "note": "ends of the range of values"
+        },
+        {
+          "input": "3 9\nGET 1 -3\nGET 1 -4\nGET 1 2\nGET 1 3\nHAS 1 -4\nHAS 1 200\nSET 1 -200 1\nSET 1 -3 7\nLAND\n",
+          "note": "ends of the index range"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 7\nSUB 1 2 1\nSHOW 2\nGET 2 0\nHAS 2 -1\nSET 2 0 4\nWATER 2 9\nLAND\n",
+          "note": "empty strip"
+        },
+        {
+          "input": "6 6\nSUB 1 1 -1\nSUB 2 1 -1\nWATER 3 7\nLAND\nSHOW 2\nSHOW 3\n",
+          "note": "strip of a strip shares the field"
+        },
+        {
+          "input": "3 8\nSET 1 0 5\nCOPY 1\nSET 2 1 6\nSET 1 2 7\nSHOW 1\nSHOW 2\nSUB 2 0 2\nLAND\n",
+          "note": "copy is separate both ways"
+        },
+        {
+          "input": "4 8\nSET 1 0 0.5\nSET 1 1 1.5\nSET 1 2 2.5\nSET 1 3 254.5\nWATER 1 0.5\nSHOW 1\nWATER 1 -0.5\nLAND\n",
+          "note": "halves to even"
+        },
+        {
+          "input": "2 5\nSUB 1 0 1\nSET 2 1 50\nSET 2 -2 60\nLAND\nGET 1 1\n",
+          "note": "a failed write changes nothing"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\nSUB 1 5 9\nSHOW 2\nTAG 2\n",
+          "note": "nothing in the strip"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          12,
+          "edge"
+        ],
+        [
+          3,
+          4,
+          14,
+          "half"
+        ],
+        [
+          4,
+          5,
+          16,
+          "big"
+        ],
+        [
+          5,
+          6,
+          20,
+          "views"
+        ],
+        [
+          6,
+          2,
+          10,
+          "mix"
+        ],
+        [
+          7,
+          4,
+          15,
+          "edge"
+        ],
+        [
+          8,
+          5,
+          18,
+          "half"
+        ],
+        [
+          9,
+          3,
+          12,
+          "big"
+        ],
+        [
+          10,
+          8,
+          25,
+          "views"
+        ],
+        [
+          11,
+          6,
+          20,
+          "mix"
+        ],
+        [
+          12,
+          2,
+          14,
+          "edge"
+        ],
+        [
+          13,
+          4,
+          22,
+          "half"
+        ],
+        [
+          14,
+          7,
+          25,
+          "views"
+        ],
+        [
+          15,
+          5,
+          20,
+          "mix"
+        ],
+        [
+          16,
+          1,
+          10,
+          "edge"
+        ],
+        [
+          17,
+          8,
+          30,
+          "views"
+        ],
+        [
+          18,
+          3,
+          18,
+          "big"
+        ],
+        [
+          19,
+          6,
+          24,
+          "edge"
+        ],
+        [
+          20,
+          5,
+          15,
+          "mix"
+        ],
+        [
+          21,
+          4,
+          20,
+          "views"
+        ],
+        [
+          22,
+          7,
+          30,
+          "half"
+        ],
+        [
+          51,
+          3,
+          16,
+          "mix"
+        ],
+        [
+          52,
+          5,
+          24,
+          "edge"
+        ],
+        [
+          53,
+          9,
+          11,
+          "views"
+        ],
+        [
+          54,
+          4,
+          28,
+          "half"
+        ],
+        [
+          55,
+          2,
+          19,
+          "big"
+        ],
+        [
+          56,
+          6,
+          30,
+          "views"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          2000,
+          "mix"
+        ],
+        [
+          32,
+          50,
+          2000,
+          "edge"
+        ],
+        [
+          33,
+          50,
+          2000,
+          "half"
+        ],
+        [
+          34,
+          50,
+          2000,
+          "big"
+        ],
+        [
+          35,
+          50,
+          2000,
+          "views"
+        ],
+        [
+          36,
+          40,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50,
+          2000,
+          "views"
+        ],
+        [
+          42,
+          3,
+          2000,
+          "edge"
+        ],
+        [
+          43,
+          50,
+          2000,
+          "views"
+        ],
+        [
+          44,
+          4,
+          2000,
+          "half"
+        ],
+        [
+          45,
+          5,
+          2000,
+          "big"
+        ],
+        [
+          46,
+          2,
+          2000,
+          "views"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A typed array made on a buffer is already a window; `subarray` makes a smaller window and `slice` makes a copy.",
+    "Wrap the window in a `Proxy`, because a typed array knows nothing about negative indexes.",
+    "A property name reaches the trap as a string: test for a whole number, shift negatives by the length, and handle `get`, `set` and `has`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(q * n)",
+      "summary": "Keep for every strip a list of the field and its positions, and change the field through those positions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n)",
+      "space": "O(q * n)",
+      "summary": "Each strip is a proxy over a Uint8ClampedArray view; sub uses subarray and copy uses slice."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What is the difference between `subarray` and `slice` on a typed array?",
+    "back": "`subarray` is a window on the same buffer, so writes are shared; `slice` copies into a new buffer."
+  },
+  "related": [
+    "js-film-slate-record-bytes",
+    "js-farm-crate-sealed-view"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek khet ki pattiyan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Program `n` plots wale poore khet par strip `1` kholta hai. Phir `q` commands: `SUB h a b` aur `COPY h` agla strip number banate hain; `SET h k x`, `GET h k`, `HAS h k`, `WATER h x`, `SHOW h`, `TAG h` aur `LAND` jo hai us par kaam karte hain.",
+      "output_format": "`SUB` aur `COPY` nayi strip ki length print karte hain. `SET` plot ki nayi value print karta hai, ya `OUT`. `GET` value ya `NONE` print karta hai. `HAS` `YES` ya `NO` print karta hai. `WATER` `OK` print karta hai. `SHOW` strip ki values spaces se alag print karta hai, ya `EMPTY`. `TAG` `toString` wala text print karta hai. `LAND` poore khet ke bytes print karta hai.",
+      "constraints": "- `1 ≤ n ≤ 50`\n- `1 ≤ q ≤ 2000`\n- `-200 ≤ k, a, b ≤ 200`\n- `-1000 ≤ x ≤ 1000`, a multiple of `0.5`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command hamesha hoti hai."
+      },
+      "hints": [
+        "Buffer par bana typed array pehle se hi khidki hai; `subarray` chhoti khidki banata hai aur `slice` copy.",
+        "Khidki ko `Proxy` mein lapeto, kyunki typed array negative index nahi jaanta.",
+        "Property name trap tak string ban kar pahunchta hai: whole number check karo, negative ko length se khiskao, aur `get`, `set`, `has` sambhalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har strip ke liye zameen aur uski positions rakho, aur unhi positions se zameen badlo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har strip Uint8ClampedArray view par ek proxy hai; sub subarray se aur copy slice se banta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Strip `2` khet ke plot `1` aur `2` hain. Use paani dena khet par dikhta hai. Uska `-1` plot `2` hai, jahan `300` `255` par ruk jaata hai. Uska plot `2` hai hi nahi."
+            },
+            {
+              "explanation": "Copy ki apni zameen hai. `0 + 2.5` even `2` par round hota hai. `-3` teen plots mein pehla hai, aur `3` ant ke baahar hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Typed array par `subarray` aur `slice` mein kya farak hai?",
+        "back": "`subarray` usi buffer par khidki hai, to writes share hote hain; `slice` naye buffer mein copy karta hai."
+      }
+    }
+  }
+}

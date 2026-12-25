@@ -1,0 +1,87 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-pipe-reader-that-never-sees-the-end",
+  "version": 1,
+  "title": "The reader that never stops",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-os",
+  "topic": "processes-and-threads",
+  "tags": {
+    "topics": [
+      "processes-and-threads"
+    ],
+    "patterns": [
+      "ipc-pipe"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "On a POSIX system every call below succeeds. What is the behaviour of this program?\n\n```c\n#include <sys/wait.h>\n#include <unistd.h>\nint main(void) {\n    int fd[2]; char c;\n    pipe(fd);\n    if (fork() == 0) {\n        while (read(fd[0], &c, 1) > 0) write(1, &c, 1);\n        _exit(0);\n    }\n    write(fd[1], \"ok\", 2);\n    close(fd[1]);\n    wait(NULL);\n    return 0;\n}\n```",
+  "options": [
+    "It prints `ok` and then ends normally",
+    "It prints nothing and then never ends",
+    "It prints `ok` and then never ends",
+    "It prints `ok` and the child gets `SIGPIPE`"
+  ],
+  "correct": 2,
+  "explanation": "`read()` on a pipe returns 0 (end of file) only when **every** descriptor for the write end is closed, in all processes. After `fork()` the child also holds `fd[1]`, and it never closes it.\n\n1. The parent writes two bytes; the child reads and prints them.\n2. The parent closes its `fd[1]`, but the child's own copy stays open.\n3. The child blocks in `read()` for ever, and the parent blocks in `wait()`.\n\nThe fix is `close(fd[1])` at the start of the child. \"It prints `ok` and then ends normally\" needs that fix. \"It prints nothing and then never ends\" is wrong because data already written can be read at once. `SIGPIPE` is sent to a **writer** when no read end is open.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought the parent's close alone ends the pipe"
+    },
+    {
+      "option": 1,
+      "mistake": "thought bytes stay stuck until every writer closes"
+    },
+    {
+      "option": 3,
+      "mistake": "applied SIGPIPE to the reading side"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "When does read() on a pipe return 0?",
+    "back": "Only when all write-end descriptors in all processes are closed."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Reader jo kabhi rukta nahi",
+      "stem": "POSIX system par neeche ki har call safal hoti hai. Is program ka behaviour kya hai?\n\n```c\n#include <sys/wait.h>\n#include <unistd.h>\nint main(void) {\n    int fd[2]; char c;\n    pipe(fd);\n    if (fork() == 0) {\n        while (read(fd[0], &c, 1) > 0) write(1, &c, 1);\n        _exit(0);\n    }\n    write(fd[1], \"ok\", 2);\n    close(fd[1]);\n    wait(NULL);\n    return 0;\n}\n```",
+      "options": [
+        "`ok` print karta hai aur phir normally khatam hota hai",
+        "Kuch print nahi karta aur kabhi khatam nahi hota",
+        "`ok` print karta hai aur phir kabhi khatam nahi hota",
+        "`ok` print karta hai aur child ko `SIGPIPE` milta hai"
+      ],
+      "explanation": "Pipe par `read()` 0 (end of file) tabhi return karta hai jab write end ke **saare** descriptors, saare processes me, band hon. `fork()` ke baad child ke paas bhi `fd[1]` hai, aur wo use kabhi band nahi karta.\n\n1. Parent do bytes likhta hai; child unhe padh kar print karta hai.\n2. Parent apna `fd[1]` band karta hai, par child ki apni copy khuli rehti hai.\n3. Child `read()` me hamesha ke liye block ho jata hai, aur parent `wait()` me.\n\nIlaaj hai child ke shuru me `close(fd[1])`. \"`ok` print karta hai aur phir normally khatam hota hai\" ke liye ye ilaaj chahiye. \"Kuch print nahi karta aur kabhi khatam nahi hota\" galat hai kyunki likha hua data turant padha ja sakta hai. `SIGPIPE` **writer** ko milta hai jab koi read end khula na ho.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki sirf parent ke close se pipe khatam ho jata hai"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki sab writers ke close hone tak bytes atke rehte hain"
+        },
+        {
+          "option": 3,
+          "mistake": "SIGPIPE ko padhne wale side par laga diya"
+        }
+      ],
+      "revision_card": {
+        "front": "Pipe par read() 0 kab return karta hai?",
+        "back": "Jab saare processes me write end ke saare descriptors band hon."
+      }
+    }
+  }
+}

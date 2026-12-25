@@ -119,7 +119,7 @@ export interface SetDetail {
 }
 
 /** The content kit's core CS sections (docs/content/schema/mcq.schema.json): a question's first tag. */
-const CS_SECTIONS = ["cs-dbms", "cs-os", "cs-cn", "cs-oop", "sql-concept"];
+const CS_SECTIONS = ["cs-dbms", "cs-os", "cs-cn", "cs-oop", "sql-concept", "dsa-concept"];
 const checkable = (kind: string) => kind === "mcq" || kind === "numeric";
 /** A finished paper shows its pictures, its solutions' among them; a running one the statement's only. Never open addresses: the question may be one learners have not seen. */
 const paperMedia = (done: boolean) => (use: MediaUse): MediaAccess => (use.hidden !== null || use.tier !== "public" || use.lockedWith === "lesson" || (use.lockedWith === "editorial" && !done) ? null : "signed");

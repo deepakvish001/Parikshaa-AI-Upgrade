@@ -1,0 +1,220 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-travel-guide-languages",
+  "version": 1,
+  "title": "Which guide can lead which tour?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "subqueries"
+    ],
+    "patterns": [
+      "not-exists",
+      "relational-division"
+    ],
+    "extra": [
+      "correlated-subquery",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "originality": "Written for Parikshaa: our own travel agency story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Subqueries and set operations",
+      "position": 105
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A travel agency sends one guide with every tour group. A guide may lead a tour only if the guide knows **every** language the tour needs, each at its `min_level` or higher.\n\n**Tables**\n\n| Table | Column | Type | Meaning |\n|---|---|---|---|\n| `tours` | `tour_id` | INTEGER, primary key | |\n| `tours` | `title` | TEXT, not null | |\n| `tour_needs` | `tour_id` | INTEGER, not null | The tour |\n| `tour_needs` | `language` | TEXT, not null | A language the group needs |\n| `tour_needs` | `min_level` | INTEGER, not null | Lowest level accepted, 1 to 5 |\n| `guides` | `guide_id` | INTEGER, primary key | |\n| `guides` | `name` | TEXT, not null | Names can repeat |\n| `guide_skills` | `guide_id` | INTEGER, not null | The guide |\n| `guide_skills` | `language` | TEXT, not null | A language |\n| `guide_skills` | `level` | INTEGER | Test result, 1 to 5; **NULL while the result is awaited** |\n\nRules:\n- A guide can have several rows for one language (re-tests). One row with a high enough `level` is enough.\n- A NULL `level` never satisfies a need.\n- A tour can list the same language twice with different `min_level` values. All rows must be met.\n- **A tour with no rows in `tour_needs` can be led by every guide.**\n\n**Task:** return `tour_id` and `guide_id` for every allowed pair, each pair once. Sort by `tour_id`, then `guide_id`, both ascending. If there are no tours or no guides, return no rows.",
+  "schema_sql": "CREATE TABLE tours (\n  tour_id INTEGER PRIMARY KEY,\n  title TEXT NOT NULL\n);\nCREATE TABLE tour_needs (\n  tour_id INTEGER NOT NULL REFERENCES tours(tour_id),\n  language TEXT NOT NULL,\n  min_level INTEGER NOT NULL\n);\nCREATE TABLE guides (\n  guide_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL\n);\nCREATE TABLE guide_skills (\n  guide_id INTEGER NOT NULL REFERENCES guides(guide_id),\n  language TEXT NOT NULL,\n  level INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO tours VALUES (1,'Jaipur Forts'),(2,'Goa Beaches');\nINSERT INTO tour_needs VALUES (1,'French',3),(1,'English',4),(2,'Russian',2);\nINSERT INTO guides VALUES (11,'Asha'),(12,'Bilal'),(13,'Chitra');\nINSERT INTO guide_skills VALUES (11,'French',4),(11,'English',5),(12,'Russian',3),(13,'French',3),(13,'English',4),(13,'Russian',2);",
+      "expected": "1\t11\n1\t13\n2\t12\n2\t13\n",
+      "explanation": "Asha has French 4 and English 5, so she covers tour 1. Chitra meets French 3 and English 4 exactly, and Russian 2, so she covers both tours. Bilal knows only Russian, so he covers tour 2."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-guides",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO tours VALUES (1,'Kochi Walk'),(2,'Agra Day');\nINSERT INTO tour_needs VALUES (1,'German',2);"
+    },
+    {
+      "id": "no-needs",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO tours VALUES (1,'Hampi Ruins'),(2,'Mysore Lights');\nINSERT INTO tour_needs VALUES (2,'Kannada',1);\nINSERT INTO guides VALUES (5,'Deb'),(6,'Esha');\nINSERT INTO guide_skills VALUES (5,'Kannada',2);"
+    },
+    {
+      "id": "nobody-has-skills",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO tours VALUES (1,'Ooty Hills'),(2,'Free Day');\nINSERT INTO tour_needs VALUES (1,'Tamil',1);\nINSERT INTO guides VALUES (3,'Farid'),(4,'Gita');"
+    },
+    {
+      "id": "pending-result",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO tours VALUES (1,'Varanasi Ghats');\nINSERT INTO tour_needs VALUES (1,'Japanese',1);\nINSERT INTO guides VALUES (1,'Hari'),(2,'Indu'),(3,'Jai');\nINSERT INTO guide_skills VALUES (1,'Japanese',NULL),(2,'Japanese',NULL),(2,'Japanese',1),(3,'English',5);"
+    },
+    {
+      "id": "exact-and-below",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO tours VALUES (1,'Udaipur Lakes');\nINSERT INTO tour_needs VALUES (1,'Spanish',3),(1,'English',3);\nINSERT INTO guides VALUES (1,'Kiran'),(2,'Kiran'),(3,'Lata');\nINSERT INTO guide_skills VALUES (1,'Spanish',3),(1,'English',3),(2,'Spanish',2),(2,'English',5),(3,'Spanish',5),(3,'English',2);"
+    },
+    {
+      "id": "retests",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO tours VALUES (1,'Delhi Food'),(2,'Amritsar');\nINSERT INTO tour_needs VALUES (1,'French',2),(1,'Italian',2),(2,'French',2),(2,'French',4);\nINSERT INTO guides VALUES (7,'Mona'),(8,'Nitin'),(9,'Omar');\nINSERT INTO guide_skills VALUES (7,'French',3),(7,'French',4),(8,'French',3),(8,'Italian',2),(9,'French',1),(9,'French',5),(9,'Italian',4),(9,'Italian',4);"
+    },
+    {
+      "id": "one-of-three",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO tours VALUES (4,'Ladakh Road');\nINSERT INTO tour_needs VALUES (4,'Hindi',3),(4,'English',3),(4,'German',3);\nINSERT INTO guides VALUES (1,'Pema'),(2,'Ravi'),(3,'Sana');\nINSERT INTO guide_skills VALUES (1,'German',5),(2,'Hindi',5),(2,'English',5),(3,'Hindi',3),(3,'English',3),(3,'German',3);"
+    },
+    {
+      "id": "extra-languages",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO tours VALUES (9,'Rann Utsav'),(3,'Kutch Craft');\nINSERT INTO tour_needs VALUES (9,'Arabic',2);\nINSERT INTO guides VALUES (20,'Tara'),(10,'Uma');\nINSERT INTO guide_skills VALUES (20,'Arabic',2),(20,'Hindi',5),(20,'French',5),(10,'Hindi',5),(10,'French',5);"
+    },
+    {
+      "id": "many-small",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 8 15"
+      }
+    },
+    {
+      "id": "many-large",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 40 60"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-except.sql"
+    },
+    {
+      "$file": "alt-count.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-inner-count.sql"
+      },
+      "why": "Counting matched languages with inner joins loses tours that need nothing, and counts a language as met when only its easier row is met."
+    },
+    {
+      "src": {
+        "$file": "wrong-row-count.sql"
+      },
+      "why": "Compares row counts, so re-test rows are counted twice and can hide or fake a missing language."
+    },
+    {
+      "src": {
+        "$file": "wrong-ignores-level.sql"
+      },
+      "why": "Checks that the language is listed but not the level, so low and awaited results pass."
+    },
+    {
+      "src": {
+        "$file": "wrong-any-language.sql"
+      },
+      "why": "Says \"for some language\" where the task says \"for every language\"."
+    }
+  ],
+  "starter": "-- tour_id, guide_id for every allowed pair.\n-- Sorted by tour_id, then guide_id.\nSELECT tour_id, NULL AS guide_id\nFROM tours\nORDER BY tour_id;",
+  "hints": [
+    "Turn \"the guide has every needed language\" around: there is **no** needed language that the guide lacks.",
+    "Start from every possible pair with `tours CROSS JOIN guides`, then throw out pairs that have at least one unmet need.",
+    "Use `NOT EXISTS (need of this tour AND NOT EXISTS (skill of this guide, same language, level >= min_level))`."
+  ],
+  "approaches": [
+    {
+      "name": "Double NOT EXISTS",
+      "summary": "Keep a pair when no need of the tour is left unmet by the guide."
+    },
+    {
+      "name": "Subtract the failures",
+      "summary": "All pairs `EXCEPT` the pairs that have a missing skill."
+    },
+    {
+      "name": "Count the unmet needs",
+      "summary": "Mark every need of every pair as met or not, then keep pairs with 0 unmet."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunsa guide kaunsa tour le ja sakta hai?",
+      "stem": "Ek travel agency har tour group ke saath ek guide bhejti hai. Guide ek tour tabhi le ja sakta hai jab use tour ki **har** language aati ho, har ek `min_level` ya usse upar ke level par.\n\n**Tables**\n\n| Table | Column | Type | Matlab |\n|---|---|---|---|\n| `tours` | `tour_id` | INTEGER, primary key | |\n| `tours` | `title` | TEXT, not null | |\n| `tour_needs` | `tour_id` | INTEGER, not null | Tour |\n| `tour_needs` | `language` | TEXT, not null | Group ko chahiye wali language |\n| `tour_needs` | `min_level` | INTEGER, not null | Kam se kam level, 1 se 5 |\n| `guides` | `guide_id` | INTEGER, primary key | |\n| `guides` | `name` | TEXT, not null | Naam repeat ho sakte hain |\n| `guide_skills` | `guide_id` | INTEGER, not null | Guide |\n| `guide_skills` | `language` | TEXT, not null | Language |\n| `guide_skills` | `level` | INTEGER | Test result, 1 se 5; **result aane tak NULL** |\n\nRules:\n- Ek guide ki ek language ke liye kai rows ho sakti hain (re-test). Ek row me `level` kaafi ho to bas.\n- NULL `level` kabhi koi need poori nahi karta.\n- Ek tour ek hi language ko do baar alag `min_level` ke saath likh sakta hai. Saari rows poori honi chahiye.\n- **Jis tour ki `tour_needs` me koi row nahi hai, use har guide le ja sakta hai.**\n\n**Task:** har allowed pair ke liye `tour_id` aur `guide_id` do, har pair ek hi baar. Pehle `tour_id`, phir `guide_id` se ascending sort karo. Tour ya guide hi na ho to koi row nahi.",
+      "hints": [
+        "\"Guide ko har zaroori language aati hai\" ko ulta bolo: aisi **koi** zaroori language nahi jo guide ko na aati ho.",
+        "Pehle `tours CROSS JOIN guides` se saare possible pair lo, phir wo pair hatao jinme kam se kam ek need adhuri hai.",
+        "Likho `NOT EXISTS (need of this tour AND NOT EXISTS (skill of this guide, same language, level >= min_level))`."
+      ],
+      "approaches": [
+        {
+          "name": "Double NOT EXISTS",
+          "summary": "Pair tab rakho jab tour ki koi need guide se chhooti na ho."
+        },
+        {
+          "name": "Subtract the failures",
+          "summary": "Saare pair me se `EXCEPT` karke missing skill wale pair hatao."
+        },
+        {
+          "name": "Count the unmet needs",
+          "summary": "Har pair ki har need ko met ya unmet mark karo, phir 0 unmet wale pair rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

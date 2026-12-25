@@ -1,0 +1,431 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-donation-box-limit",
+  "version": 1,
+  "title": "The donation box that refuses",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "integer-overflow",
+      "exceptions"
+    ],
+    "patterns": [
+      "add-exact",
+      "multiply-exact"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of detecting int overflow before keeping a result.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Strings and wrappers",
+      "position": 104
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds the starting balance and `n`. Then `n` lines follow, each with `c` and `v`.",
+  "output_format": "For every entry one line: `OK` or `NO`, then the balance.",
+  "constraints": "- `-2147483648 ≤ start, v ≤ 2147483647`\n- `0 ≤ c ≤ 100000`\n- `1 ≤ n ≤ 2000`",
+  "constraints_structured": [
+    {
+      "name": "start",
+      "type": "int",
+      "min": -2147483648,
+      "max": 2147483647
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": -2147483648,
+      "max": 2147483647
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one entry."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-plain-int.java"
+      },
+      "expect": "WA",
+      "why": "Uses plain int arithmetic, which wraps around and never refuses."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-only-upper-limit.java"
+      },
+      "expect": "WA",
+      "why": "Checks only the largest int and forgets the smallest."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-checks-only-final.java"
+      },
+      "expect": "WA",
+      "why": "Checks only the new balance, so a too big coupon total is accepted when the balance brings it back."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2147483000 3\n1 600\n1 700\n2 -100\n",
+          "expected": "OK 2147483600\nNO 2147483600\nOK 2147483400\n",
+          "explanation": "The second entry would pass the largest `int`, so the balance stays."
+        },
+        {
+          "input": "-2000000000 2\n100000 30000\n1 -200000000\n",
+          "expected": "NO -2000000000\nNO -2000000000\n",
+          "explanation": "`100000 * 30000` does not fit in an `int`. The second entry would pass the smallest `int`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 1\n0 0\n",
+          "note": "one empty entry"
+        },
+        {
+          "input": "0 1\n3 10\n",
+          "note": "one normal entry"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2147483646 2\n1 1\n1 1\n",
+          "note": "exactly the largest and one more"
+        },
+        {
+          "input": "-2147483647 2\n1 -1\n1 -1\n",
+          "note": "exactly the smallest and one more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "-1000000000 1\n2 1100000000\n",
+          "note": "product too big but sum would fit"
+        },
+        {
+          "input": "0 2\n1 -2147483648\n1 -1\n",
+          "note": "smallest value times one"
+        },
+        {
+          "input": "5 1\n0 2147483647\n",
+          "note": "zero coupons of a huge value"
+        },
+        {
+          "input": "2147483647 3\n1 1\n1 -1\n1 1\n",
+          "note": "refused then accepted"
+        },
+        {
+          "input": "0 2\n1 2147483647\n2 -1073741824\n",
+          "note": "product just fits"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 3\n100000 100000\n100000 -100000\n3 1000000000\n",
+          "note": "every entry refused"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small"
+        ],
+        [
+          2,
+          5,
+          "small"
+        ],
+        [
+          3,
+          6,
+          "small"
+        ],
+        [
+          4,
+          5,
+          "edge"
+        ],
+        [
+          5,
+          6,
+          "edge"
+        ],
+        [
+          6,
+          7,
+          "edge"
+        ],
+        [
+          7,
+          8,
+          "edge"
+        ],
+        [
+          8,
+          9,
+          "edge"
+        ],
+        [
+          9,
+          5,
+          "prod"
+        ],
+        [
+          10,
+          6,
+          "prod"
+        ],
+        [
+          11,
+          7,
+          "prod"
+        ],
+        [
+          12,
+          8,
+          "norm"
+        ],
+        [
+          13,
+          10,
+          "edge"
+        ],
+        [
+          14,
+          4,
+          "prod"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "norm"
+        ],
+        [
+          22,
+          2000,
+          "edge"
+        ],
+        [
+          23,
+          2000,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "prod"
+        ],
+        [
+          32,
+          2000,
+          "edge"
+        ],
+        [
+          33,
+          2000,
+          "norm"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Java does not complain when an `int` overflows: the value silently wraps around.",
+    "Java has methods in `Math` that throw an exception on overflow.",
+    "Compute `Math.addExact(box[0], Math.multiplyExact(c, v))` inside `try`, and catch `ArithmeticException`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Compute both results in long and compare each with the smallest and largest int."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "multiplyExact and addExact throw on overflow, so catch that and keep the old balance."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you find out that an int calculation overflowed?",
+    "back": "Use Math.addExact and Math.multiplyExact. They throw ArithmeticException, while + and * silently wrap."
+  },
+  "related": [
+    "java-scorer-sheet-bad-entries",
+    "java-mess-cycle-past-days"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mana karne wala donation box",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein shuruaati balance aur `n` hain. Phir `n` lines hain, har ek mein `c` aur `v`.",
+      "output_format": "Har entry ke liye ek line: `OK` ya `NO`, phir balance.",
+      "constraints": "- `-2147483648 ≤ start, v ≤ 2147483647`\n- `0 ≤ c ≤ 100000`\n- `1 ≤ n ≤ 2000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek entry hamesha hoti hai."
+      },
+      "hints": [
+        "`int` overflow hone par Java kuch nahi bolta: value chupchaap ghoom jaati hai.",
+        "`Math` mein aise methods hain jo overflow par exception throw karte hain.",
+        "`try` ke andar `Math.addExact(box[0], Math.multiplyExact(c, v))` nikalo, aur `ArithmeticException` catch karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono results long mein nikalo aur har ek ko sabse chhote aur sabse bade int se compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "multiplyExact aur addExact overflow par throw karte hain, use catch karo aur purana balance rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosri entry sabse bade `int` se aage jaati, isliye balance waisa hi rehta hai."
+            },
+            {
+              "explanation": "`100000 * 30000` `int` mein nahi aata. Doosri entry sabse chhote `int` se neeche jaati."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kaise pata chale ki int calculation overflow hua?",
+        "back": "Math.addExact aur Math.multiplyExact use karo. Wo ArithmeticException throw karte hain, jabki + aur * chupchaap ghoom jaate hain."
+      }
+    }
+  }
+}

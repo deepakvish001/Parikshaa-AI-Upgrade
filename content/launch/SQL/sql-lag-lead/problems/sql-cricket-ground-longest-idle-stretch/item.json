@@ -1,0 +1,219 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-cricket-ground-longest-idle-stretch",
+  "version": 1,
+  "title": "Longest quiet stretch at every cricket ground",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "dates"
+    ],
+    "patterns": [
+      "gaps-between-events",
+      "top-n-per-group"
+    ],
+    "extra": [
+      "julianday",
+      "sentinel-rows",
+      "ties"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own cricket ground scheduling story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 108
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A cricket league wants to plan pitch repairs: for every ground, the longest stretch of the season with no match.\n\n**Tables**\n\n`season` (exactly one row)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `starts_on` | TEXT, not null | First day of the season, ISO date |\n| `ends_on` | TEXT, not null | Last day of the season |\n\n`grounds`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `ground` | TEXT, primary key | |\n| `city` | TEXT | NULL if not recorded |\n\n`matches`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `match_id` | INTEGER, primary key | |\n| `ground` | TEXT, not null | |\n| `played_on` | TEXT, not null | ISO date; may fall outside the season (old or future fixtures) |\n\nA **quiet stretch** is a run of consecutive season days with no match at that ground. It may begin on the first day of the season or end on its last day. Two matches can share a day.\n\n**Task:** for every ground return `ground`, `idle_days` (the length of its longest quiet stretch), `idle_from` and `idle_to` (its first and last day). If several stretches are longest, take the earliest. A ground with a match on every season day has `idle_days` 0 and NULL dates. Sort by `idle_days` from highest to lowest, then `ground`.",
+  "schema_sql": "CREATE TABLE season (\n  starts_on TEXT NOT NULL,\n  ends_on TEXT NOT NULL\n);\nCREATE TABLE grounds (\n  ground TEXT PRIMARY KEY,\n  city TEXT\n);\nCREATE TABLE matches (\n  match_id INTEGER PRIMARY KEY,\n  ground TEXT NOT NULL REFERENCES grounds(ground),\n  played_on TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO season VALUES ('2026-11-01', '2026-11-30');\nINSERT INTO grounds VALUES ('Lakeside', 'Pune'), ('Old Fort', 'Nashik');\nINSERT INTO matches VALUES (1, 'Lakeside', '2026-11-03'), (2, 'Lakeside', '2026-11-08'), (3, 'Lakeside', '2026-11-21'), (4, 'Lakeside', '2026-11-28'), (10, 'Old Fort', '2026-11-06'), (11, 'Old Fort', '2026-11-22');",
+      "explanation": "Lakeside is free on 1–2, 4–7, 9–20, 22–27 and 29–30 November: the longest is 9–20 (12 days). Old Fort's longest is 7–21 (15 days)."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO season VALUES ('2026-12-01', '2026-12-10');\nINSERT INTO grounds VALUES ('Riverbank', 'Surat');\nINSERT INTO matches VALUES (1, 'Riverbank', '2026-12-02'), (2, 'Riverbank', '2026-12-03'), (3, 'Riverbank', '2026-12-09');",
+      "explanation": "Free days are 1, 4 to 8 and 10 December. The longest stretch is 4–8, 5 days."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-match-at-all",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO season VALUES ('2026-11-01', '2026-11-30');\nINSERT INTO grounds VALUES ('Blank', NULL), ('Busy', NULL), ('Edge', NULL);\nINSERT INTO matches VALUES (1, 'Busy', '2026-11-15'), (2, 'Edge', '2026-11-30');"
+    },
+    {
+      "id": "equal-stretches",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO season VALUES ('2026-11-01', '2026-11-30');\nINSERT INTO grounds VALUES ('Twin', 'Pune'), ('Trio', 'Pune');\nINSERT INTO matches VALUES (1, 'Twin', '2026-11-01'), (2, 'Twin', '2026-11-11'), (3, 'Twin', '2026-11-21'), (10, 'Trio', '2026-11-10'), (11, 'Trio', '2026-11-20');"
+    },
+    {
+      "id": "double-headers",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO season VALUES ('2026-11-01', '2026-11-07');\nINSERT INTO grounds VALUES ('Twice', 'Pune'), ('Full', 'Pune');\nINSERT INTO matches VALUES (1, 'Twice', '2026-11-04'), (2, 'Twice', '2026-11-04'), (3, 'Twice', '2026-11-04'), (10, 'Full', '2026-11-01'), (11, 'Full', '2026-11-02'), (12, 'Full', '2026-11-03'), (13, 'Full', '2026-11-03'), (14, 'Full', '2026-11-04'), (15, 'Full', '2026-11-05'), (16, 'Full', '2026-11-06'), (17, 'Full', '2026-11-07');"
+    },
+    {
+      "id": "no-grounds-used",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO season VALUES ('2026-11-01', '2026-11-30');\nINSERT INTO grounds VALUES ('Lonely', 'Pune');"
+    },
+    {
+      "id": "quiet-at-the-ends",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO season VALUES ('2026-11-01', '2026-11-30');\nINSERT INTO grounds VALUES ('Late', 'Pune'), ('Early', 'Pune');\nINSERT INTO matches VALUES (1, 'Late', '2026-11-20'), (2, 'Late', '2026-11-22'), (3, 'Late', '2026-11-25'), (4, 'Late', '2026-11-28'), (5, 'Late', '2026-11-30'), (10, 'Early', '2026-11-01'), (11, 'Early', '2026-11-03'), (12, 'Early', '2026-11-05'), (13, 'Early', '2026-11-07'), (14, 'Early', '2026-11-09');"
+    },
+    {
+      "id": "outside-season",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO season VALUES ('2026-11-01', '2026-11-30');\nINSERT INTO grounds VALUES ('Recycled', 'Pune');\nINSERT INTO matches VALUES (1, 'Recycled', '2026-10-31'), (2, 'Recycled', '2026-11-12'), (3, 'Recycled', '2026-12-01'), (4, 'Recycled', '2025-11-20'), (5, 'Recycled', '2026-11-18');"
+    },
+    {
+      "id": "leap-and-year",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO season VALUES ('2027-12-25', '2028-03-02');\nINSERT INTO grounds VALUES ('Winter', 'Pune');\nINSERT INTO matches VALUES (1, 'Winter', '2027-12-31'), (2, 'Winter', '2028-02-27'), (3, 'Winter', '2028-03-01');"
+    },
+    {
+      "id": "busy-season",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 80 90 40"
+      }
+    },
+    {
+      "id": "many-grounds",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "9 400 180 12"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-calendar-days.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-edge-off-by-one.sql"
+      },
+      "why": "Puts the edge marks on the first and last season days, so stretches touching an edge are 1 day short."
+    },
+    {
+      "src": {
+        "$file": "wrong-between-matches-only.sql"
+      },
+      "why": "Measures only between two matches, forgetting the start and end of the season."
+    },
+    {
+      "src": {
+        "$file": "wrong-all-fixtures.sql"
+      },
+      "why": "Keeps fixtures outside the season, so gaps run past the season's edges."
+    },
+    {
+      "src": {
+        "$file": "wrong-marks-from-matches.sql"
+      },
+      "why": "Builds the edge marks only for grounds that appear in matches, so an unused ground disappears."
+    }
+  ],
+  "starter": "-- ground, idle_days, idle_from, idle_to.\n-- Longest first, then ground name.\nSELECT ground, 0 AS idle_days, NULL AS idle_from, NULL AS idle_to\nFROM grounds\nORDER BY ground;",
+  "hints": [
+    "Between two match days the quiet stretch is easy. What about the days before the first match and after the last one?",
+    "Pretend each ground had a match the day before the season and another the day after it. Now every stretch lies between two neighbouring marks.",
+    "`UNION ALL` those marks with the in-season matches, use `LEAD`, subtract 1 from the day difference, and keep the top row per ground."
+  ],
+  "approaches": [
+    {
+      "name": "Edge marks and next date",
+      "summary": "Add one mark just outside each end of the season per ground, measure the gap to the next mark, keep the longest."
+    },
+    {
+      "name": "Calendar of free days",
+      "summary": "Build every season day per ground, drop match days, group consecutive free days and pick the longest run."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "Longest gap between events inside a period, edges included: the trick?",
+    "back": "Add sentinel events at start - 1 and end + 1, then LEAD to the next event. Free days = date difference - 1. Entities with no event get the whole period."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Har cricket ground ka sabse lamba khaali daur",
+      "stem": "Ek cricket league pitch repair plan karna chahti hai: har ground ke liye season ka sabse lamba daur jab koi match nahi.\n\n**Tables**\n\n`season` (exactly ek row)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `starts_on` | TEXT, not null | Season ka pehla din, ISO date |\n| `ends_on` | TEXT, not null | Season ka aakhri din |\n\n`grounds`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `ground` | TEXT, primary key | |\n| `city` | TEXT | Record na ho to NULL |\n\n`matches`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `match_id` | INTEGER, primary key | |\n| `ground` | TEXT, not null | |\n| `played_on` | TEXT, not null | ISO date; season ke bahar bhi ho sakti hai (purane ya aage ke fixtures) |\n\n**Quiet stretch** matlab season ke lagataar din jab us ground par koi match nahi. Yeh season ke pehle din se shuru ya aakhri din par khatam ho sakta hai. Do matches ek hi din ho sakte hain.\n\n**Task:** har ground ke liye `ground`, `idle_days` (sabse lambe quiet stretch ki length), `idle_from` aur `idle_to` (uska pehla aur aakhri din) lautao. Kai stretches sabse lambe hon to sabse pehla lo. Jis ground par season ke har din match ho, uska `idle_days` 0 aur dates NULL. `idle_days` zyada se kam, phir `ground` se sort karo.",
+      "hints": [
+        "Do match dinon ke beech ka quiet stretch aasaan hai. Pehle match se pehle aur aakhri ke baad wale dinon ka kya?",
+        "Maan lo har ground par season se ek din pehle aur ek din baad bhi match tha. Ab har stretch do padosi marks ke beech hai.",
+        "In marks ko season ke andar wale matches se `UNION ALL` karo, `LEAD` lagao, din ke difference se 1 ghatao, aur har ground ki top row rakho."
+      ],
+      "approaches": [
+        {
+          "name": "Edge marks and next date",
+          "summary": "Har ground ke liye season ke dono siron ke theek bahar ek mark jodo, agle mark tak ka gap naapo, sabse lamba rakho."
+        },
+        {
+          "name": "Calendar of free days",
+          "summary": "Har ground ke season ke saare din banao, match wale hatao, lagataar free dinon ko group karo aur sabse lamba run chuno."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Ek period ke andar events ke beech sabse lamba gap, edges samet: trick kya hai?",
+        "back": "start - 1 aur end + 1 par sentinel events jodo, phir LEAD se agla event lo. Free din = date difference - 1. Bina event wali entity ko poora period milta hai."
+      }
+    }
+  }
+}

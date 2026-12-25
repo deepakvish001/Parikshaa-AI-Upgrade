@@ -1,0 +1,506 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-two-umpires-own-scorebooks",
+  "version": 1,
+  "title": "Every umpire keeps a private count",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "threading"
+    ],
+    "patterns": [
+      "thread-local",
+      "per-thread-state"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of data that each thread sees for itself.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Python",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `s` (seats) and `q`. Then `q` lines follow, each starting with a letter and a seat. `a seat book runs` adds, `u seat book` undoes, `c seat book` clears, `s seat book` only shows. `n seat` means a new umpire takes the seat. `book` is 1 or 2.",
+  "output_format": "For every line except `n`, what `line()` gives the umpire of that seat for that book after the step. For an `n` line, `new <seat>`.",
+  "constraints": "- `1 ≤ s ≤ 6`\n- `1 ≤ q ≤ 1000`\n- `1 ≤ seat ≤ s`\n- `1 ≤ book ≤ 2`\n- `0 ≤ runs ≤ 6`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "seat",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "book",
+      "type": "int",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "name": "runs",
+      "type": "int",
+      "min": 0,
+      "max": 6
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keyed-by-thread-name.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the balls in a dict by thread name, so a new umpire on the same seat sees the old balls."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-local-for-all-books.py"
+      },
+      "expect": "WA",
+      "why": "The local object is shared by both scorebooks, so the two matches mix."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-list-for-all-threads.py"
+      },
+      "expect": "WA",
+      "why": "Every thread gets a reference to the one list made in __init__, so umpires see each other's balls."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1 4\na 1 1 4\na 1 1 6\nu 1 1\ns 1 1\n",
+          "expected": "1 4\n2 10\n1 4\n1 4\n",
+          "explanation": "One umpire writes 4 and 6, then takes back the 6."
+        },
+        {
+          "input": "2 5\na 1 1 2\na 2 1 3\ns 1 1\nn 1\ns 1 1\n",
+          "expected": "1 2\n1 3\n1 2\nnew 1\n0 0\n",
+          "explanation": "The two umpires see only their own ball. The newcomer on seat 1 sees nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\ns 1 1\n",
+          "note": "show an empty book"
+        },
+        {
+          "input": "1 2\nu 1 2\na 1 2 0\n",
+          "note": "undo on an empty book"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 3\na 6 2 6\ns 6 2\ns 1 2\n",
+          "note": "the last seat"
+        },
+        {
+          "input": "1 4\na 1 1 6\na 1 1 6\na 1 1 6\nc 1 1\n",
+          "note": "the biggest ball many times"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4\na 1 1 4\na 1 2 1\nu 1 1\ns 1 2\n",
+          "note": "two books of one umpire"
+        },
+        {
+          "input": "2 5\na 1 1 4\na 2 1 6\nu 1 1\ns 2 1\ns 1 1\n",
+          "note": "two umpires, one book"
+        },
+        {
+          "input": "1 5\na 1 1 3\nn 1\na 1 1 2\nn 1\ns 1 1\n",
+          "note": "a newcomer on a used seat"
+        },
+        {
+          "input": "2 5\na 1 2 5\na 2 2 1\nn 1\ns 2 2\ns 1 2\n",
+          "note": "a change of one seat keeps the other"
+        },
+        {
+          "input": "2 4\na 1 1 2\na 2 1 2\nc 1 1\ns 2 1\n",
+          "note": "clear is only for the caller"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\nn 1\nn 2\nn 3\n",
+          "note": "only newcomers"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          10,
+          "change"
+        ],
+        [
+          4,
+          1,
+          10,
+          "undo"
+        ],
+        [
+          5,
+          3,
+          12,
+          "clear"
+        ],
+        [
+          6,
+          2,
+          12,
+          "adds"
+        ],
+        [
+          7,
+          1,
+          12,
+          "change"
+        ],
+        [
+          8,
+          3,
+          12,
+          "mix"
+        ],
+        [
+          9,
+          2,
+          10,
+          "onebook"
+        ],
+        [
+          10,
+          4,
+          12,
+          "change"
+        ],
+        [
+          11,
+          1,
+          9,
+          "mix"
+        ],
+        [
+          12,
+          2,
+          11,
+          "undo"
+        ],
+        [
+          13,
+          3,
+          10,
+          "adds"
+        ],
+        [
+          14,
+          1,
+          12,
+          "clear"
+        ],
+        [
+          15,
+          6,
+          12,
+          "mix"
+        ],
+        [
+          16,
+          2,
+          12,
+          "change"
+        ],
+        [
+          17,
+          4,
+          12,
+          "onebook"
+        ],
+        [
+          18,
+          2,
+          7,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          6,
+          1000,
+          "mix"
+        ],
+        [
+          22,
+          6,
+          1000,
+          "adds"
+        ],
+        [
+          23,
+          3,
+          1000,
+          "undo"
+        ],
+        [
+          24,
+          6,
+          1000,
+          "change"
+        ],
+        [
+          25,
+          1,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          1000,
+          "change"
+        ],
+        [
+          32,
+          6,
+          1000,
+          "onebook"
+        ],
+        [
+          33,
+          2,
+          1000,
+          "clear"
+        ],
+        [
+          34,
+          6,
+          1000,
+          "adds"
+        ],
+        [
+          35,
+          2,
+          1000,
+          "change"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One object can show different data to different threads.",
+    "`threading.local()` gives such an object. Make one for each scorebook, inside `__init__`.",
+    "An attribute set in `__init__` exists only for the thread that ran it, so create the list on first use, with `hasattr`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Without threads, keep a list of balls for each pair of seat and book, and drop both lists of a seat when its umpire changes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Each book owns a `threading.local`, and each thread creates its own list the first time it uses the book."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does `threading.local` give you, and where do you set the first value?",
+    "back": "An object whose attributes are separate for every thread; set the first value on first use in each thread, not once in `__init__`."
+  },
+  "related": [
+    "cc-coach-inspection-report-in-order",
+    "cc-platforms-for-long-trains"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har umpire ki apni ginti",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `s` (seats) aur `q` hain. Phir `q` lines, har ek letter aur seat se shuru hoti hai. `a seat book runs` jodta hai, `u seat book` undo, `c seat book` clear, `s seat book` sirf dikhata hai. `n seat` matlab naya umpire seat leta hai. `book` 1 ya 2 hai.",
+      "output_format": "`n` ke alawa har line ke liye, step ke baad us seat ke umpire ko us book ka `line()` kya deta hai. `n` line ke liye `new <seat>`.",
+      "constraints": "- `1 ≤ s ≤ 6`\n- `1 ≤ q ≤ 1000`\n- `1 ≤ seat ≤ s`\n- `1 ≤ book ≤ 2`\n- `0 ≤ runs ≤ 6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek line hamesha hoti hai."
+      },
+      "hints": [
+        "Ek object alag alag threads ko alag data dikha sakta hai.",
+        "`threading.local()` aisa object deta hai. Har scorebook ke liye ek `__init__` mein banao.",
+        "`__init__` mein set kiya attribute sirf us thread ke liye hota hai jisne use chalaya, isliye list pehli baar use par `hasattr` se banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Threads ke bina seat aur book ke har jode ki balls ki list rakho, aur umpire badalne par us seat ki dono lists hata do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har book ka apna `threading.local` hai, aur har thread pehli baar use karte waqt apni list banata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek umpire 4 aur 6 likhta hai, phir 6 wapas leta hai."
+            },
+            {
+              "explanation": "Dono umpires sirf apni ball dekhte hain. Seat 1 ka naya umpire kuch nahi dekhta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`threading.local` kya deta hai, aur pehli value kahan set karte ho?",
+        "back": "Aisa object jiske attributes har thread ke alag hote hain; pehli value har thread mein pehle use par set karo, `__init__` mein ek baar nahi."
+      }
+    }
+  }
+}

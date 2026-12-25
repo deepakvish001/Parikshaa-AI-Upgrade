@@ -1,0 +1,446 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-patient-card-in-bits",
+  "version": 1,
+  "title": "The patient card in one number",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "bit-fields",
+      "bitwise"
+    ],
+    "patterns": [
+      "bit-fields",
+      "bit-packing",
+      "masks"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of packing small fields into one integer.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Structs and memory",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds the starting code and `q`. Then `q` lines follow: a letter and a number `v`. `A v` adds `v` to the age, `W v` sets the ward to `v`, `D v` adds `v` to the drips, `I v` flips `icu` (ignore `v`), `O v` flips `oxygen` (ignore `v`).",
+  "output_format": "First the unpacked starting card, then one line after every change. A line holds `age ward icu oxygen drips code`.",
+  "constraints": "- `0 ≤ code ≤ 65535`\n- `1 ≤ q ≤ 2000`\n- `0 ≤ v ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "code",
+      "type": "int",
+      "min": 0,
+      "max": 65535
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one change."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-plain-members.c"
+      },
+      "expect": "WA",
+      "why": "Declares normal unsigned members, so values are not cut to the width of the field."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-swapped-flags.c"
+      },
+      "expect": "WA",
+      "why": "Puts oxygen in bit 11 and icu in bit 12."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-short-age-mask.c"
+      },
+      "expect": "WA",
+      "why": "Keeps only six bits of the age while unpacking."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "58025 2\nD 1\nA 90\n",
+          "expected": "41 5 0 0 7 58025\n41 5 0 0 0 681\n3 5 0 0 0 643\n",
+          "explanation": "The code holds age 41, ward 5 and 7 drips. One more drip wraps the 3 bit field to 0. Age 41 plus 90 is 131, which leaves 3 in 7 bits."
+        },
+        {
+          "input": "0 3\nI 0\nO 0\nW 20\n",
+          "expected": "0 0 0 0 0 0\n0 0 1 0 0 2048\n0 0 1 1 0 6144\n0 4 1 1 0 6656\n",
+          "explanation": "The two flags set bits 11 and 12. Ward 20 does not fit in 4 bits and becomes 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 1\nA 0\n",
+          "note": "empty card"
+        },
+        {
+          "input": "0 1\nI 0\n",
+          "note": "one flag"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "65535 2\nA 0\nD 0\n",
+          "note": "every bit set"
+        },
+        {
+          "input": "0 3\nA 128\nW 16\nD 8\n",
+          "note": "one past each limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "64 1\nA 63\n",
+          "note": "only the highest age bit"
+        },
+        {
+          "input": "127 1\nA 1\n",
+          "note": "age wraps by one"
+        },
+        {
+          "input": "4096 4\nO 0\nO 0\nI 0\nI 0\n",
+          "note": "flip twice"
+        },
+        {
+          "input": "12345 3\nA 1000\nW 1000\nD 1000\n",
+          "note": "largest additions"
+        },
+        {
+          "input": "4096 1\nA 1\n",
+          "note": "only oxygen"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7777 3\nA 0\nD 0\nA 128\n",
+          "note": "nothing changes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          0,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          -1,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          -1,
+          8,
+          "A"
+        ],
+        [
+          4,
+          -1,
+          8,
+          "D"
+        ],
+        [
+          5,
+          -1,
+          8,
+          "W"
+        ],
+        [
+          6,
+          65535,
+          8,
+          "mix"
+        ],
+        [
+          7,
+          -1,
+          8,
+          "flip"
+        ],
+        [
+          8,
+          -1,
+          10,
+          "big"
+        ],
+        [
+          9,
+          2048,
+          10,
+          "mix"
+        ],
+        [
+          10,
+          -1,
+          10,
+          "big"
+        ],
+        [
+          11,
+          -1,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          -1,
+          12,
+          "mix"
+        ],
+        [
+          13,
+          100,
+          15,
+          "big"
+        ],
+        [
+          14,
+          -1,
+          20,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          -1,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          -1,
+          2000,
+          "big"
+        ],
+        [
+          23,
+          -1,
+          1999,
+          "flip"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          65535,
+          2000,
+          "A"
+        ],
+        [
+          32,
+          0,
+          2000,
+          "D"
+        ],
+        [
+          33,
+          -1,
+          2000,
+          "W"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A bit field is written as `unsigned name : width;` inside the struct.",
+    "To pack, shift each member to its first bit and join them with `|`.",
+    "To unpack, shift the code right to the first bit of a field and keep as many low bits as its width."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Keep five plain integers and take a remainder by 128, 16, 2 or 8 after every change."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Unsigned bit fields cut the extra bits on their own; shifts and masks move between the fields and the code."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What happens when a value too large is stored in an unsigned bit field of width w?",
+    "back": "Only the lowest w bits stay, so the value is taken modulo 2 to the power w. The order of bit fields in memory is not fixed, so pack with shifts."
+  },
+  "related": [
+    "c-hospital-bed-state-board",
+    "c-lost-and-found-claim-slips"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek number mein patient card",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein shuru ka code aur `q` hain. Phir `q` lines: ek letter aur ek number `v`. `A v` age mein `v` jodta hai, `W v` ward ko `v` set karta hai, `D v` drips mein `v` jodta hai, `I v` `icu` ko flip karta hai (`v` ignore karo), `O v` `oxygen` ko flip karta hai (`v` ignore karo).",
+      "output_format": "Pehle shuru ka unpack kiya card, phir har badlav ke baad ek line. Line mein `age ward icu oxygen drips code` hote hain.",
+      "constraints": "- `0 ≤ code ≤ 65535`\n- `1 ≤ q ≤ 2000`\n- `0 ≤ v ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek badlav hamesha hota hai."
+      },
+      "hints": [
+        "Bit field struct ke andar `unsigned name : width;` likha jaata hai.",
+        "Pack karne ke liye har member ko uske pehle bit tak shift karo aur `|` se jodo.",
+        "Unpack ke liye code ko field ke pehle bit tak right shift karo aur utne neeche ke bits rakho jitni width hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Paanch normal integers rakho aur har badlav ke baad 128, 16, 2 ya 8 se remainder lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Unsigned bit fields extra bits khud kaat dete hain; shift aur mask fields aur code ke beech le jaate hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Code mein age 41, ward 5 aur 7 drips hain. Ek aur drip se 3 bit field 0 ho jaata hai. Age 41 plus 90 131 hai, jiske 7 bits mein 3 bachta hai."
+            },
+            {
+              "explanation": "Dono flags bits 11 aur 12 set karte hain. Ward 20 4 bits mein nahi aata aur 4 ban jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "w width ke unsigned bit field mein badi value rakhne par kya hota hai?",
+        "back": "Sirf neeche ke w bits bachte hain, yaani value 2 ki power w se modulo hoti hai. Memory mein bit fields ka order tay nahi hai, isliye pack shift se karo."
+      }
+    }
+  }
+}

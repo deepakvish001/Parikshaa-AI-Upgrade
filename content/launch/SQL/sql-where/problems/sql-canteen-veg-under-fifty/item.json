@@ -1,0 +1,166 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-canteen-veg-under-fifty",
+  "version": 1,
+  "title": "Canteen: veg food under fifty rupees",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "filtering"
+    ],
+    "patterns": [
+      "where-and"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Filtering and NULL",
+      "position": 2
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Meera eats only vegetarian food (no egg) and has less than 50 rupees. Show what she can buy.\n\n**Table** `menu`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `item_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Two counters may sell the same item |\n| `food_type` | TEXT, not null | `'veg'`, `'egg'` or `'non-veg'` |\n| `price` | INTEGER, not null | Rupees |\n\n**Task:** return `name` and `price` of items that are `'veg'` **and** cost less than 50, in any order. Each matching row of the table gives one row.",
+  "schema_sql": "CREATE TABLE menu (\n  item_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  food_type TEXT NOT NULL,\n  price INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO menu VALUES (1, 'Poha', 'veg', 25), (2, 'Thali', 'veg', 90), (3, 'Chicken Puff', 'non-veg', 30), (4, 'Tea', 'veg', 10);",
+      "expected": "Poha\t25\nTea\t10\n",
+      "explanation": "Thali is too costly and Chicken Puff is not veg. Poha and Tea pass both tests."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "price-line",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO menu VALUES (1, 'Dosa', 'veg', 50), (2, 'Idli', 'veg', 49), (3, 'Uttapam', 'veg', 50), (4, 'Vada', 'veg', 51);"
+    },
+    {
+      "id": "egg-items",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO menu VALUES (1, 'Egg Roll', 'egg', 40), (2, 'Omelette', 'egg', 30), (3, 'Maggi', 'veg', 35), (4, 'Fish Fry', 'non-veg', 45);"
+    },
+    {
+      "id": "two-counters",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO menu VALUES (1, 'Tea', 'veg', 10), (2, 'Tea', 'veg', 10), (3, 'Samosa', 'veg', 15), (4, 'Samosa', 'veg', 18);"
+    },
+    {
+      "id": "nothing-fits",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO menu VALUES (1, 'Paneer Rice', 'veg', 80), (2, 'Egg Bhurji', 'egg', 45), (3, 'Kebab', 'non-veg', 40);"
+    },
+    {
+      "id": "many-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "13 250"
+      }
+    },
+    {
+      "id": "many-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "37 700"
+      }
+    }
+  ],
+  "order_matters": false,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-swapped.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-up-to-fifty.sql"
+      },
+      "why": "An item of exactly 50 is not under 50."
+    },
+    {
+      "src": {
+        "$file": "wrong-not-non-veg.sql"
+      },
+      "why": "Egg items are not non-veg, but they are not veg either."
+    },
+    {
+      "src": {
+        "$file": "wrong-distinct.sql"
+      },
+      "why": "The same item at two counters must give two rows."
+    }
+  ],
+  "starter": "-- name and price of veg items under 50 rupees.\nSELECT name, price\nFROM menu;",
+  "hints": [
+    "There are two conditions. Should a row pass one of them or both?",
+    "Join the tests with `AND`. Put the text `'veg'` in single quotes.",
+    "`WHERE food_type = 'veg' AND price < 50`."
+  ],
+  "approaches": [
+    {
+      "name": "Two conditions with AND",
+      "summary": "Keep rows that are veg and cost less than 50."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Canteen: pachaas rupaye se kam ka veg khana",
+      "stem": "Meera sirf vegetarian khana khati hai (egg nahi) aur uske paas 50 rupaye se kam hain. Dikhao wo kya khareed sakti hai.\n\n**Table** `menu`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `item_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Do counters same item bech sakte hain |\n| `food_type` | TEXT, not null | `'veg'`, `'egg'` ya `'non-veg'` |\n| `price` | INTEGER, not null | Rupaye |\n\n**Kaam:** un items ka `name` aur `price` lautao jo `'veg'` hain **aur** 50 se kam ke hain, kisi bhi order me. Table ki har matching row se ek row aayegi.",
+      "hints": [
+        "Do conditions hain. Row ko ek pass karni hai ya dono?",
+        "Tests ko `AND` se jodo. Text `'veg'` single quotes me likho.",
+        "`WHERE food_type = 'veg' AND price < 50`."
+      ],
+      "approaches": [
+        {
+          "name": "Two conditions with AND",
+          "summary": "Wo rows rakho jo veg hain aur 50 se kam ki hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

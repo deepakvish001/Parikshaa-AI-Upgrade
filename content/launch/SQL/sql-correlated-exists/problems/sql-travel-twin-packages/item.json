@@ -1,0 +1,222 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-travel-twin-packages",
+  "version": 1,
+  "title": "Twin packages: the same cities under two names",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "subqueries"
+    ],
+    "patterns": [
+      "not-exists",
+      "set-equality",
+      "relational-division"
+    ],
+    "extra": [
+      "self-join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "originality": "Written for Parikshaa: our own travel agency story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Subqueries and set operations",
+      "position": 106
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A travel agency has collected many tour packages over the years. Some of them visit the same cities under different names. The manager wants to merge these **twins**.\n\n**Tables**\n\n`packages`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `package_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Names can repeat |\n\n`package_stops`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `stop_id` | INTEGER, primary key | Not in route order |\n| `package_id` | INTEGER, not null | The package |\n| `city` | TEXT, not null | A city on the route |\n\nTwo packages are twins when they visit **exactly the same set of cities**: every city of one is in the other, and the reverse.\n\nRules:\n- The order of stops does not matter.\n- A city can appear more than once in one package (arrive, leave, return). Repeats do not matter.\n- **Packages with no stops at all are twins of each other.** They are not twins of a package that has stops.\n\n**Task:** return `first_id` and `second_id` for every twin pair, with `first_id < second_id`, each pair once. Sort by `first_id`, then `second_id`, both ascending. If no pair exists, return no rows.",
+  "schema_sql": "CREATE TABLE packages (\n  package_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL\n);\nCREATE TABLE package_stops (\n  stop_id INTEGER PRIMARY KEY,\n  package_id INTEGER NOT NULL REFERENCES packages(package_id),\n  city TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO packages VALUES (1,'Desert Loop'),(2,'Royal Trail'),(3,'Coast Hop'),(4,'Quick Desert');\nINSERT INTO package_stops VALUES (1,1,'Jaipur'),(2,1,'Jodhpur'),(3,1,'Jaisalmer'),(4,2,'Jaipur'),(5,2,'Jodhpur'),(6,2,'Jaisalmer'),(7,3,'Goa'),(8,3,'Gokarna'),(9,4,'Jaisalmer');",
+      "expected": "1\t2\n",
+      "explanation": "Desert Loop and Royal Trail visit Jaipur, Jodhpur and Jaisalmer, so (1, 2) is a pair. Quick Desert visits only Jaisalmer, which is part of those routes but not the whole set."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO packages VALUES (10,'Hill Start'),(11,'Hill Finish'),(12,'Tea Trail');\nINSERT INTO package_stops VALUES (1,10,'Munnar'),(2,10,'Thekkady'),(3,11,'Munnar'),(4,11,'Thekkady'),(5,12,'Ooty');",
+      "expected": "10\t11\n",
+      "explanation": "Hill Start and Hill Finish both visit Munnar and Thekkady. Tea Trail visits another city."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "single-package",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO packages VALUES (1,'Lone Route');\nINSERT INTO package_stops VALUES (1,1,'Leh');"
+    },
+    {
+      "id": "no-stops",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO packages VALUES (1,'Blank A'),(2,'Planned'),(3,'Blank B'),(4,'Blank C');\nINSERT INTO package_stops VALUES (1,2,'Puri');"
+    },
+    {
+      "id": "shuffled-order",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO packages VALUES (5,'North'),(2,'North'),(8,'North');\nINSERT INTO package_stops VALUES (9,5,'Agra'),(3,5,'Delhi'),(7,5,'Mathura'),(1,2,'Delhi'),(2,2,'Agra'),(4,2,'Mathura'),(5,8,'Mathura'),(6,8,'Delhi'),(8,8,'Agra');"
+    },
+    {
+      "id": "repeat-cities",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO packages VALUES (1,'Round'),(2,'Straight'),(3,'Thrice');\nINSERT INTO package_stops VALUES (1,1,'Kochi'),(2,1,'Alleppey'),(3,1,'Kochi'),(4,2,'Kochi'),(5,2,'Alleppey'),(6,3,'Alleppey'),(7,3,'Alleppey'),(8,3,'Alleppey');"
+    },
+    {
+      "id": "same-row-count",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO packages VALUES (1,'Twice Goa'),(2,'Goa Pune'),(3,'Pune Goa Pune');\nINSERT INTO package_stops VALUES (1,1,'Goa'),(2,1,'Goa'),(3,2,'Goa'),(4,2,'Pune'),(5,3,'Pune'),(6,3,'Goa'),(7,3,'Pune');"
+    },
+    {
+      "id": "subset-both-ways",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO packages VALUES (1,'Big'),(2,'Small'),(3,'Other'),(4,'Big Again');\nINSERT INTO package_stops VALUES (1,1,'Surat'),(2,1,'Vadodara'),(3,2,'Surat'),(4,3,'Surat'),(5,3,'Rajkot'),(6,4,'Vadodara'),(7,4,'Surat');"
+    },
+    {
+      "id": "different-ends",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO packages VALUES (1,'East'),(2,'West'),(3,'Empty');\nINSERT INTO package_stops VALUES (1,1,'Patna'),(2,1,'Gaya'),(3,2,'Patna'),(4,2,'Ranchi');"
+    },
+    {
+      "id": "many-small",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 40"
+      }
+    },
+    {
+      "id": "many-large",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "77 160"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-except.sql"
+    },
+    {
+      "$file": "alt-signature.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-one-direction.sql"
+      },
+      "why": "Checks only that the first package is inside the second, so a smaller route is called a twin of a bigger one."
+    },
+    {
+      "src": {
+        "$file": "wrong-inner-join.sql"
+      },
+      "why": "Starts from shared cities, so two packages with no stops never appear."
+    },
+    {
+      "src": {
+        "$file": "wrong-stop-count.sql"
+      },
+      "why": "Counts stop rows instead of different cities, so repeated cities break both the match and the mismatch."
+    },
+    {
+      "src": {
+        "$file": "wrong-concat-unsorted.sql"
+      },
+      "why": "Glues the cities in stored order with repeats, so the same set in another order looks different."
+    }
+  ],
+  "starter": "-- first_id, second_id for every pair of twin packages.\n-- Sorted by first_id, then second_id.\nSELECT package_id AS first_id, package_id AS second_id\nFROM packages\nORDER BY first_id;",
+  "hints": [
+    "Two sets are equal when each one is inside the other.",
+    "\"A is inside B\" means: there is no city of A that is missing from B.",
+    "Pair the packages with `a.package_id < b.package_id`, then use two `NOT EXISTS` checks, one for each direction."
+  ],
+  "approaches": [
+    {
+      "name": "Two-way NOT EXISTS",
+      "summary": "No city of either package may be missing from the other."
+    },
+    {
+      "name": "EXCEPT both ways",
+      "summary": "Both set differences must be empty."
+    },
+    {
+      "name": "Route signature",
+      "summary": "Build one sorted, distinct city string per package and join equal strings."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Twin packages: ek hi cities, do naam",
+      "stem": "Ek travel agency ne saalon me bahut saare tour packages bana liye hain. Kuch packages alag naam se wahi cities ghumate hain. Manager in **twins** ko merge karna chahta hai.\n\n**Tables**\n\n`packages`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `package_id` | INTEGER, primary key | |\n| `name` | TEXT, not null | Naam repeat ho sakte hain |\n\n`package_stops`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `stop_id` | INTEGER, primary key | Route order me nahi |\n| `package_id` | INTEGER, not null | Package |\n| `city` | TEXT, not null | Route ki ek city |\n\nDo packages twins tab hain jab wo **bilkul wahi cities ka set** ghumate hain: ek ki har city dusre me ho, aur ulta bhi.\n\nRules:\n- Stops ka order matter nahi karta.\n- Ek package me ek city ek se zyada baar aa sakti hai (aana, jaana, wapas aana). Repeat se fark nahi padta.\n- **Jin packages me ek bhi stop nahi, wo aapas me twins hain.** Stops wale package ke twin wo nahi hain.\n\n**Task:** har twin pair ke liye `first_id` aur `second_id` do, `first_id < second_id`, har pair ek baar. Pehle `first_id`, phir `second_id` se ascending sort karo. Koi pair na ho to koi row nahi.",
+      "hints": [
+        "Do sets barabar tab hain jab dono ek dusre ke andar hon.",
+        "\"A, B ke andar hai\" ka matlab: A ki aisi koi city nahi jo B me na ho.",
+        "Packages ko `a.package_id < b.package_id` se pair karo, phir har direction ke liye ek, do `NOT EXISTS` check lagao."
+      ],
+      "approaches": [
+        {
+          "name": "Two-way NOT EXISTS",
+          "summary": "Kisi bhi package ki koi city dusre se missing nahi honi chahiye."
+        },
+        {
+          "name": "EXCEPT both ways",
+          "summary": "Dono taraf ka set difference khaali hona chahiye."
+        },
+        {
+          "name": "Route signature",
+          "summary": "Har package ki sorted, distinct cities ki ek string banao aur barabar strings join karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

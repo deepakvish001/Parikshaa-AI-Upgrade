@@ -1,0 +1,667 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "kho-kho-match-log-spells",
+  "version": 1,
+  "title": "Cutting the Match Log",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "bit-manipulation",
+      "trie"
+    ],
+    "patterns": [
+      "binary-trie",
+      "prefix-xor",
+      "dp-with-best-and-count"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own kho-kho scorer's story with our own numbers and tests; prefix XOR with a binary trie holding dynamic programming values is a classic technique.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `K`. The second line has the `n` numbers.",
+  "output_format": "Print two integers: the largest number of spells and the number of ways modulo `1000000007`.",
+  "constraints": "- `1 ≤ n ≤ 50000`\n- `0 ≤ K < 2^30`\n- `0 ≤ a[i] < 2^30`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 0,
+      "max": 1073741823
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1073741823,
+      "note": "one number per turn"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the log cannot be cut at all, print 0 0.",
+    "no_answer": "If no cut makes every spell reach K, print 0 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-strictly-more.cpp"
+      },
+      "expect": "WA",
+      "why": "Wants the energy to be strictly larger than K, so it forgets the branch equal to K."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cut-as-early-as-possible.py"
+      },
+      "expect": "WA",
+      "why": "Cuts as soon as the running XOR reaches K, which is not always best and counts only one way."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-counts-every-cut.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the sum of ways over all cuts, not only over the cuts with the most spells."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-look-back-each-time.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every earlier cut place for every turn, more than a billion steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 3\n5 1 4 2\n",
+          "expected": "2 2\n",
+          "explanation": "Three spells are impossible. With two spells, [5] [1 4 2] has energies 5 and 7, and [5 1] [4 2] has 4 and 6. The cut [5 1 4] [2] fails, because 2 is below 3."
+        },
+        {
+          "input": "2 4\n3 3\n",
+          "expected": "0 0\n",
+          "explanation": "The spells 3 and 3 are too weak, and the whole log has energy 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 5\n5\n",
+          "note": "one turn that is enough"
+        },
+        {
+          "input": "1 5\n4\n",
+          "note": "one turn that is too weak"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 0\n0 0 0 0 0\n",
+          "note": "K is zero, every turn alone"
+        },
+        {
+          "input": "3 7\n7 7 7\n",
+          "note": "energy exactly K"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\n1 2 4\n",
+          "note": "only the whole log works"
+        },
+        {
+          "input": "3 2\n2 1 3\n",
+          "note": "early cut leaves a bad tail"
+        },
+        {
+          "input": "4 4\n4 5 1 2\n",
+          "note": "more spells by cutting later"
+        },
+        {
+          "input": "5 3\n1 2 0 3 3\n",
+          "note": "a longer prefix fails but a later one works again"
+        },
+        {
+          "input": "8 1\n1 1 1 0 0 1 1 1\n",
+          "note": "many ways of equal size"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "16 1\n1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 1\n",
+          "note": "many spells and many ways at once"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "tiny"
+        ],
+        [
+          2,
+          3,
+          "tiny"
+        ],
+        [
+          3,
+          4,
+          "tiny"
+        ],
+        [
+          4,
+          5,
+          "tiny"
+        ],
+        [
+          5,
+          6,
+          "tiny"
+        ],
+        [
+          6,
+          7,
+          "tiny"
+        ],
+        [
+          7,
+          8,
+          "bits"
+        ],
+        [
+          8,
+          9,
+          "bits"
+        ],
+        [
+          9,
+          10,
+          "bits"
+        ],
+        [
+          10,
+          11,
+          "bits"
+        ],
+        [
+          11,
+          6,
+          "exact"
+        ],
+        [
+          12,
+          8,
+          "exact"
+        ],
+        [
+          13,
+          10,
+          "exact"
+        ],
+        [
+          14,
+          12,
+          "exact"
+        ],
+        [
+          15,
+          8,
+          "ties"
+        ],
+        [
+          16,
+          10,
+          "ties"
+        ],
+        [
+          17,
+          12,
+          "ties"
+        ],
+        [
+          18,
+          12,
+          "tiny"
+        ],
+        [
+          19,
+          9,
+          "free"
+        ],
+        [
+          20,
+          10,
+          "low"
+        ],
+        [
+          21,
+          12,
+          "mid"
+        ],
+        [
+          22,
+          8,
+          "high"
+        ],
+        [
+          23,
+          6,
+          "none"
+        ],
+        [
+          24,
+          12,
+          "zeros"
+        ],
+        [
+          25,
+          7,
+          "full"
+        ],
+        [
+          26,
+          11,
+          "ties"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "tiny"
+        ],
+        [
+          42,
+          50000,
+          "low"
+        ],
+        [
+          43,
+          50000,
+          "mid"
+        ],
+        [
+          44,
+          50000,
+          "exact"
+        ],
+        [
+          45,
+          50000,
+          "ties"
+        ],
+        [
+          46,
+          40000,
+          "high"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          50000,
+          "free"
+        ],
+        [
+          52,
+          50000,
+          "bits"
+        ],
+        [
+          53,
+          50000,
+          "zeros"
+        ],
+        [
+          54,
+          50000,
+          "full"
+        ],
+        [
+          55,
+          50000,
+          "low"
+        ],
+        [
+          56,
+          50000,
+          "none"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Let P be the XOR of a prefix. What is the energy of the turns from j+1 to i?",
+    "The best answer for prefix i comes from earlier prefixes j with P[j] xor P[i] at least K. You need the largest count among them and how many ways give it.",
+    "Store every earlier P in a tree of bits, and keep in each node the largest count below it with its number of ways. Walk P[i] against K and combine whole branches."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n)",
+      "space": "O(n)",
+      "summary": "Try every set of cut places, check every spell and keep the largest count and how often it appears."
+    },
+    {
+      "name": "optimal",
+      "time": "O(30 · n)",
+      "space": "O(30 · n)",
+      "summary": "A dynamic programme over prefixes, where a tree of prefix XOR bits returns the best count and its ways among all earlier prefixes that give energy at least K."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "kho-kho-match-log-spells-run",
+      "kind": "dry-run",
+      "alt": "The numbers 5, 1, 4, 2 with K = 3. The best count grows to 2, with 2 ways at the end.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "i",
+          "x",
+          "prefix",
+          "count",
+          "ways"
+        ],
+        "steps": {
+          "take": {
+            "caption": "Prefix XOR is {prefix}. The best cut of the log so far has {count} spell(s), in {ways} way(s).",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            }
+          },
+          "none": {
+            "caption": "Prefix XOR is {prefix}. No cut of the log so far works.",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the largest number of spells and the number of ways."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "the numbers of the turns",
+            "value": "a"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "prefix",
+              "count",
+              "ways"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Cut an array into the most pieces, each with XOR at least K, and count the ways. How?",
+    "back": "DP over prefix XORs; a binary trie of earlier prefixes keeps (best count, ways) in every node. Query all partners with P xor Q >= K in 30 steps."
+  },
+  "related": [
+    "lantern-dial-k-soft-lights",
+    "rangoli-k-brightest-diya-pairs",
+    "sweet-box-hampers-with-clash",
+    "cracker-string-burn-time-budget"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Match log ko spells me kaatna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `K`. Doosri line me `n` numbers.",
+      "output_format": "Do integers print karo: spells ki sabse badi ginti aur tareekon ki ginti modulo `1000000007`.",
+      "constraints": "- `1 ≤ n ≤ 50000`\n- `0 ≤ K < 2^30`\n- `0 ≤ a[i] < 2^30`",
+      "statement_rules": {
+        "output_when_empty": "Agar log ko kaata hi nahi ja sakta, to 0 0 print karo.",
+        "no_answer": "Agar kisi bhi cut me har spell K tak nahi pahunchta, to 0 0 print karo."
+      },
+      "hints": [
+        "P ko prefix ka XOR maano. Turns j+1 se i tak ki energy kya hai?",
+        "Prefix i ka best jawab un pehle ke prefixes j se aata hai jahan P[j] xor P[i] kam se kam K ho. Unme sabse badi ginti aur uske tareeke chahiye.",
+        "Har pehle P ko bits ke ped me rakho, aur har node me neeche ki sabse badi ginti uske tareekon ke saath. P[i] ko K ke saath chalao aur poori branches jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Cut ki har jagah ke set try karo, har spell check karo aur sabse badi ginti aur wo kitni baar aayi rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Prefixes par dynamic programme, jahan prefix XOR bits ka ped un sab pehle ke prefixes me best ginti aur tareeke deta hai jinse energy kam se kam K ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen spells impossible hain. Do spells me [5] [1 4 2] ki energies 5 aur 7, aur [5 1] [4 2] ki 4 aur 6. [5 1 4] [2] fail hai, kyunki 2, 3 se chhota hai."
+            },
+            {
+              "explanation": "Spell 3 aur 3 bahut kamzor hain, aur poore log ki energy 0 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "kho-kho-match-log-spells-run",
+          "alt": "Numbers 5, 1, 4, 2 aur K = 3. Best ginti 2 tak badhti hai, ant me 2 tareeke.",
+          "data": {
+            "steps": {
+              "take": {
+                "caption": "Prefix XOR {prefix} hai. Ab tak ke log ka best cut {count} spell ka hai, {ways} tareeke se."
+              },
+              "none": {
+                "caption": "Prefix XOR {prefix} hai. Ab tak ke log ka koi cut kaam nahi karta."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: spells ki sabse badi ginti aur tareeke."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Array ko sabse zyada tukdon me kaato, har tukde ka XOR kam se kam K, aur tareeke gino. Kaise?",
+        "back": "Prefix XOR par DP; pehle ke prefixes ki binary trie har node me (best ginti, tareeke) rakhti hai. P xor Q >= K wale saare partners 30 steps me."
+      }
+    }
+  }
+}

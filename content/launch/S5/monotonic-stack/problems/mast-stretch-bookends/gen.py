@@ -1,6 +1,8 @@
 # Args: seed n maxh [mode]. Prints one test: n mast heights (1 <= h <= maxh).
 # mode: random (default), equal, few (values 1..3), inc, dec, blocks (runs of equal values),
-#       walls (equal tall masts with random lower ones between), valley, spikes (a few very tall masts).
+#       walls (equal tall masts with random lower ones between), valley, spikes (a few very tall masts),
+#       mirror (falling, then the same heights rising: each pair is matched across a deep stack), saw (rising
+#       teeth of the heights 1..1000).
 import random
 import sys
 
@@ -22,6 +24,11 @@ elif mode == "blocks":
     while len(h) < n:
         h += [rng.randint(1, maxh)] * rng.randint(1, 30)
     h = h[:n]
+elif mode == "mirror":
+    half = sorted(rng.sample(range(1, maxh + 1), n // 2), reverse=True)
+    h = half + half[::-1] + [maxh] * (n - 2 * len(half))
+elif mode == "saw":
+    h = [i % min(1000, maxh) + 1 for i in range(n)]
 elif mode == "walls":
     top = maxh
     h = [top if rng.random() < 0.2 else rng.randint(1, max(1, top - 1)) for _ in range(n)]

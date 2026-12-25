@@ -1,0 +1,445 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-water-tank-level-gauge",
+  "version": 1,
+  "title": "The hostel water tank",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "classes"
+    ],
+    "patterns": [
+      "accessors",
+      "getters-setters"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of getters and setters that keep a value inside its range.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Prototypes and classes",
+      "position": 104
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `cap` and `q`. Then `q` lines follow, each a command and a number: `set v` (`level = v`), `pour v` (`level += v`), `free v` (`free = v`) or `fake v` (`percent = v`).",
+  "output_format": "After every command print four numbers: `level`, `free`, `percent` and `changes`.",
+  "constraints": "- `1 ≤ cap ≤ 1000000`\n- `1 ≤ q ≤ 5000`\n- `-2000000 ≤ v ≤ 2000000`",
+  "constraints_structured": [
+    {
+      "name": "cap",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": -2000000,
+      "max": 2000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one command, so there is always output."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-only-upper-limit.js"
+      },
+      "expect": "WA",
+      "why": "The setter stops an overflow but lets the level go below zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-counts-every-set.js"
+      },
+      "expect": "WA",
+      "why": "Counts every set, also one that leaves the level as it was."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-rounds-nearest.js"
+      },
+      "expect": "WA",
+      "why": "Rounds the percent to the nearest number and not down."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "200 4\nset 50\npour 500\nfree 30\nfake 7\n",
+          "expected": "50 150 25 1\n200 0 100 2\n170 30 85 3\n170 30 85 3\n",
+          "explanation": "Pouring 500 stops at 200. Setting `free` to 30 leaves 170. Writing to `percent` does nothing."
+        },
+        {
+          "input": "3 3\nset -4\nset 2\nset 2\n",
+          "expected": "0 3 0 0\n2 1 66 1\n2 1 66 1\n",
+          "explanation": "Setting a negative value on an empty tank changes nothing, and `2 * 100 / 3` rounds down to 66."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nset 1\n",
+          "note": "capacity one, one set"
+        },
+        {
+          "input": "1 1\nfake 100\n",
+          "note": "a fake write first"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000000 4\nset 2000000\nset -2000000\nfree -2000000\nfree 2000000\n",
+          "note": "the largest capacity and values"
+        },
+        {
+          "input": "1000000 2\nset 999999\npour 1\n",
+          "note": "one litre below full"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 3\nset 5\nfree 100\nfree 100\n",
+          "note": "free larger than the capacity"
+        },
+        {
+          "input": "10 2\nfree -1\nfree 0\n",
+          "note": "negative free fills the tank"
+        },
+        {
+          "input": "10 3\npour 0\npour -5\npour 5\n",
+          "note": "pour zero and pour negative on empty"
+        },
+        {
+          "input": "7 3\nset 2\nset 5\nset 6\n",
+          "note": "percent that would round up"
+        },
+        {
+          "input": "8 4\nset 3\nfree 5\nset 3\nfree 8\n",
+          "note": "the same value by both names"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 4\nset 0\npour -9\nfree 5\nfake 3\n",
+          "note": "nothing ever changes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          7,
+          10,
+          "wild"
+        ],
+        [
+          4,
+          10,
+          12,
+          "same"
+        ],
+        [
+          5,
+          6,
+          12,
+          "mix"
+        ],
+        [
+          6,
+          9,
+          15,
+          "pour"
+        ],
+        [
+          7,
+          13,
+          15,
+          "mix"
+        ],
+        [
+          8,
+          3,
+          20,
+          "same"
+        ],
+        [
+          9,
+          7,
+          20,
+          "wild"
+        ],
+        [
+          10,
+          100,
+          20,
+          "mix"
+        ],
+        [
+          11,
+          11,
+          25,
+          "pour"
+        ],
+        [
+          12,
+          1,
+          15,
+          "wild"
+        ],
+        [
+          13,
+          999,
+          25,
+          "mix"
+        ],
+        [
+          14,
+          30,
+          30,
+          "pour"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000000,
+          5000,
+          "mix"
+        ],
+        [
+          22,
+          999983,
+          5000,
+          "pour"
+        ],
+        [
+          23,
+          7,
+          5000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000000,
+          5000,
+          "wild"
+        ],
+        [
+          32,
+          3,
+          5000,
+          "same"
+        ],
+        [
+          33,
+          999999,
+          5000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "How can a line like `tank.level = 90` run your code?",
+    "Store the water in one private field and write `get` and `set` for it.",
+    "`free` and `percent` need no storage of their own: compute them from the level, and let the `free` setter use the `level` setter."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Store level, free and percent as three fields and remember to repair all of them after every command."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "One private field holds the level; the setter clamps it and the getters compute the rest on demand."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What are getters and setters for?",
+    "back": "A property read or written like plain data that runs your code, so you can keep limits or compute the value when asked."
+  },
+  "related": [
+    "js-mess-wallet-hidden-money",
+    "js-hosteller-fee-on-top"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel ki paani ki tanki",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `cap` aur `q` hain. Phir `q` lines hain, har ek mein command aur number: `set v` (`level = v`), `pour v` (`level += v`), `free v` (`free = v`) ya `fake v` (`percent = v`).",
+      "output_format": "Har command ke baad chaar numbers print karo: `level`, `free`, `percent` aur `changes`.",
+      "constraints": "- `1 ≤ cap ≤ 1000000`\n- `1 ≤ q ≤ 5000`\n- `-2000000 ≤ v ≤ 2000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command hoti hai, isliye output hamesha hota hai."
+      },
+      "hints": [
+        "`tank.level = 90` jaisi line tumhara code kaise chala sakti hai?",
+        "Paani ek private field mein rakho aur uske liye `get` aur `set` likho.",
+        "`free` aur `percent` ko apni storage nahi chahiye: level se nikalo, aur `free` setter ko `level` setter use karne do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "level, free aur percent teen fields mein rakho aur har command ke baad teeno theek karna yaad rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek private field level rakhta hai; setter use limit mein laata hai aur getters baaki cheezein maangne par nikalte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "500 daalne par level 200 par rukta hai. `free` ko 30 karne par 170 bachta hai. `percent` par likhne se kuch nahi hota."
+            },
+            {
+              "explanation": "Khaali tanki par negative value set karne se kuch nahi badalta, aur `2 * 100 / 3` neeche round hokar 66 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Getters aur setters kis kaam ke hain?",
+        "back": "Property jo simple data jaisi padhi ya likhi jaati hai par tumhara code chalati hai, jisse limit lagao ya value maangne par nikalo."
+      }
+    }
+  }
+}

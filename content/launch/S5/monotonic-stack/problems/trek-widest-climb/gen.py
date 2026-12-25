@@ -1,7 +1,8 @@
 # Args: seed t n maxa [mode]. Prints one test: t treks, each with n checkpoints (1 <= a <= maxa).
 # mode: random (default), dec (strictly falling: answer 0), equal (all the same: answer n - 1), few (values 1..3),
 #       inc (rising), late (falling, then one high point at the very end), early (a low first point, then high ones),
-#       mixed (random lengths 1..n), saw (falling teeth).
+#       mixed (random lengths 1..n), saw (falling teeth),
+#       lowlast (random, but the lowest point is next to the end: the best start is not the lowest one).
 import random
 import sys
 
@@ -28,6 +29,10 @@ def one(m):
     if mode == "early":
         a = [rng.randint(1, maxa) for _ in range(m)]
         a[0] = 1
+        return a
+    if mode == "lowlast":
+        a = [rng.randint(min(2, maxa), maxa) for _ in range(m)]
+        a[max(0, m - 2)] = 1
         return a
     if mode == "saw":
         a = []

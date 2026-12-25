@@ -1,0 +1,438 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-hostel-locker-tag-final",
+  "version": 1,
+  "title": "The locker tag that never changes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "final",
+      "classes"
+    ],
+    "patterns": [
+      "final-fields",
+      "immutability",
+      "defensive-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of an immutable object with a defensive copy of an array.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Classes and objects",
+      "position": 104
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines holds one command. `T` is always a tag that already exists, and `i` is a valid position in it.",
+  "output_format": "One line for every command: the new tag's number for `make` and `fix`; the owner followed by the codes, separated by spaces, for `show`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ k ≤ 8`\n- `0 ≤ i < k`\n- `-1000000000 ≤ c, v ≤ 1000000000`\n- `1 ≤ length of NAME ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 0,
+      "max": 7
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    },
+    {
+      "name": "NAME",
+      "type": "string",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The first command is always `make`, so something is always printed."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-copy.java"
+      },
+      "expect": "WA",
+      "why": "The tag keeps the array from outside, and `final` does not stop the program from overwriting its numbers."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-changes-old-tag.java"
+      },
+      "expect": "WA",
+      "why": "`withCode` writes into the old tag's array before making the new tag, so the old tag changes too."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-static-owner.java"
+      },
+      "expect": "WA",
+      "why": "The owner is stored in one static field, so every tag shows the name of the latest one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nmake asha 3 4 5 6\nfix 1 0 9\nshow 1\nshow 2\n",
+          "expected": "1\n2\nasha 4 5 6\nasha 9 5 6\n",
+          "explanation": "Tag `2` is a corrected copy of tag `1`. Position `0` holds `9` only in the new tag."
+        },
+        {
+          "input": "3\nmake ravi 2 1 2\nmake meena 2 7 8\nshow 1\n",
+          "expected": "1\n2\nravi 1 2\n",
+          "explanation": "The program reuses one array for both tags, yet tag `1` still shows its own codes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nmake a 1 0\n",
+          "note": "one tag"
+        },
+        {
+          "input": "2\nmake a 1 -5\nshow 1\n",
+          "note": "one tag shown"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nmake abcdefghij 8 -1000000000 1000000000 0 0 0 0 0 1\nfix 1 7 -1000000000\nshow 1\nshow 2\n",
+          "note": "eight codes and extremes"
+        },
+        {
+          "input": "3\nmake ravi 3 1 2 3\nfix 1 2 2000\nshow 2\n",
+          "note": "fix the last position"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nmake asha 2 1 1\nmake ravi 2 9 9\nshow 1\nshow 2\n",
+          "note": "same size reuses the array"
+        },
+        {
+          "input": "6\nmake tara 2 1 2\nfix 1 0 3\nfix 2 1 4\nshow 1\nshow 2\nshow 3\n",
+          "note": "chain of fixes"
+        },
+        {
+          "input": "4\nmake kabir 2 5 5\nfix 1 0 5\nshow 1\nshow 2\n",
+          "note": "fix with the same value"
+        },
+        {
+          "input": "6\nmake meena 2 0 0\nfix 1 0 1\nfix 1 1 2\nshow 1\nshow 2\nshow 3\n",
+          "note": "two fixes of one tag"
+        },
+        {
+          "input": "5\nmake a 1 1\nmake b 2 2 2\nmake c 1 3\nshow 1\nshow 2\n",
+          "note": "different sizes"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nmake z 3 0 -1 0\nfix 1 1 0\nshow 2\n",
+          "note": "zeros and negatives only"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          "small"
+        ],
+        [
+          3,
+          9,
+          "makes"
+        ],
+        [
+          4,
+          9,
+          "fixes"
+        ],
+        [
+          5,
+          10,
+          "shows"
+        ],
+        [
+          6,
+          10,
+          "one"
+        ],
+        [
+          7,
+          11,
+          "huge"
+        ],
+        [
+          8,
+          11,
+          "mix"
+        ],
+        [
+          9,
+          12,
+          "small"
+        ],
+        [
+          10,
+          12,
+          "makes"
+        ],
+        [
+          11,
+          13,
+          "fixes"
+        ],
+        [
+          12,
+          13,
+          "shows"
+        ],
+        [
+          13,
+          14,
+          "one"
+        ],
+        [
+          14,
+          15,
+          "huge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "huge"
+        ],
+        [
+          22,
+          2000,
+          "mix"
+        ],
+        [
+          23,
+          2000,
+          "makes"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "fixes"
+        ],
+        [
+          32,
+          2000,
+          "shows"
+        ],
+        [
+          33,
+          1999,
+          "huge"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A `final` array field cannot point to another array. Can the numbers inside it still change?",
+    "The tag must own its own copy of the codes, not the array that came from outside.",
+    "Copy with `codes.clone()` in the constructor; in `withCode`, clone again, change the clone and build a new tag from it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * k)",
+      "space": "O(q * k)",
+      "summary": "Store every tag as its own list, copied element by element whenever it is made."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * k)",
+      "space": "O(q * k)",
+      "summary": "Clone the array on the way in, and clone again before changing anything for a new tag."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Does a `final` array field stop the numbers inside from changing?",
+    "back": "No. `final` fixes which array the field points to. To keep the contents safe, copy the array on the way in and never hand it out."
+  },
+  "related": [
+    "java-hostel-one-object-per-room",
+    "java-hostel-gate-pass-serials"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Locker tag jo kabhi nahi badalta",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein ek ek command hai. `T` hamesha pehle se bana hua tag hota hai, aur `i` usme ek valid position.",
+      "output_format": "Har command ke liye ek line: `make` aur `fix` par naye tag ka number; `show` par owner aur uske baad codes, space se alag.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ k ≤ 8`\n- `0 ≤ i < k`\n- `-1000000000 ≤ c, v ≤ 1000000000`\n- `1 ≤ length of NAME ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Pehli command hamesha `make` hoti hai, isliye kuch na kuch print hota hi hai."
+      },
+      "hints": [
+        "`final` array field kisi doosre array ko point nahi kar sakta. Kya uske andar ke numbers phir bhi badal sakte hain?",
+        "Tag ke paas codes ki apni copy honi chahiye, bahar se aaya array nahi.",
+        "Constructor mein `codes.clone()` se copy lo; `withCode` mein phir clone karo, clone badlo aur usse naya tag banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har tag ko apni alag list mein rakho, banate waqt ek ek element copy karke."
+        },
+        {
+          "name": "optimal",
+          "summary": "Array andar aate waqt clone karo, aur naye tag ke liye kuch badalne se pehle phir clone karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Tag `2` tag `1` ki theek ki hui copy hai. Position `0` par `9` sirf naye tag mein hai."
+            },
+            {
+              "explanation": "Program dono tags ke liye ek hi array use karta hai, phir bhi tag `1` apne codes dikhata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kya `final` array field andar ke numbers ko badalne se rokta hai?",
+        "back": "Nahi. `final` sirf tay karta hai ki field kis array ko point kare. Contents bachane ke liye array andar aate waqt copy karo aur bahar mat do."
+      }
+    }
+  }
+}

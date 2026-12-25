@@ -1,0 +1,480 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-parcel-shelf-weight-questions",
+  "version": 1,
+  "title": "Questions about the parcel shelf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "binary-search",
+      "sorted-list"
+    ],
+    "patterns": [
+      "bisect",
+      "insort"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own post office story and tests; the classic idea of keeping a sorted list and counting a range in it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "The standard library",
+      "position": 205
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines holds a room `r` and then one of `put w`, `take w`, `between low high`, `lighter w`.",
+  "output_format": "For `take` print `yes` or `no`; for `between` and `lighter` print the number. `put` prints nothing.",
+  "constraints": "- `1 ≤ q ≤ 60000`\n- `0 ≤ r ≤ 1`\n- `1 ≤ w, low, high ≤ 10^6` and `low ≤ high`\n- At least one line prints something.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "low",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "high",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "On an empty shelf the counts are `0` and `take` prints `no`.",
+    "ties": "Several parcels may have the same weight; `take` removes only one."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-high-end-left-out.py"
+      },
+      "expect": "WA",
+      "why": "bisect_left at the upper end does not count parcels of weight high."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-takes-the-neighbour.py"
+      },
+      "expect": "WA",
+      "why": "take removes whatever stands at the found place without checking that it has weight w."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-checks-every-parcel.py"
+      },
+      "expect": "TLE",
+      "why": "Looking at every parcel for each question is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n0 put 50\n0 put 20\n0 put 50\n0 between 20 50\n0 lighter 50\n0 take 30\n",
+          "expected": "3\n1\nno\n",
+          "explanation": "All three parcels lie from 20 to 50, only one is lighter than 50, and there is no parcel of 30."
+        },
+        {
+          "input": "5\n1 put 7\n1 take 7\n1 take 7\n0 between 1 9\n1 lighter 9\n",
+          "expected": "yes\nno\n0\n0\n",
+          "explanation": "The only parcel is taken once; after that both rooms are empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 lighter 5\n",
+          "note": "question on an empty shelf"
+        },
+        {
+          "input": "1\n1 take 1\n",
+          "note": "take from empty"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n0 put 1\n0 put 1000000\n0 between 1 1000000\n0 lighter 1000000\n0 lighter 1\n",
+          "note": "extreme weights"
+        },
+        {
+          "input": "4\n0 put 4\n0 put 4\n0 between 4 4\n0 between 5 5\n",
+          "note": "low equals high"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n0 put 3\n0 take 9\n0 take 1\n0 between 1 9\n",
+          "note": "take heavier than all"
+        },
+        {
+          "input": "5\n0 put 8\n0 put 8\n0 put 8\n0 take 8\n0 between 8 8\n",
+          "note": "take removes one copy only"
+        },
+        {
+          "input": "5\n0 put 10\n0 put 30\n0 take 20\n0 lighter 31\n0 take 30\n",
+          "note": "take a missing middle weight"
+        },
+        {
+          "input": "5\n0 put 5\n1 take 5\n1 between 1 10\n0 take 5\n0 take 5\n",
+          "note": "rooms are separate"
+        },
+        {
+          "input": "6\n0 put 9\n0 put 6\n0 put 3\n0 lighter 6\n0 between 4 9\n0 between 3 6\n",
+          "note": "puts in falling order"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n0 take 2\n1 take 2\n0 take 3\n",
+          "note": "only refusals"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "few"
+        ],
+        [
+          2,
+          10,
+          "one"
+        ],
+        [
+          3,
+          12,
+          "few"
+        ],
+        [
+          4,
+          14,
+          "mix"
+        ],
+        [
+          5,
+          15,
+          "few"
+        ],
+        [
+          6,
+          16,
+          "one"
+        ],
+        [
+          7,
+          18,
+          "few"
+        ],
+        [
+          8,
+          20,
+          "rising"
+        ],
+        [
+          9,
+          20,
+          "falling"
+        ],
+        [
+          10,
+          22,
+          "heavy"
+        ],
+        [
+          11,
+          25,
+          "few"
+        ],
+        [
+          12,
+          25,
+          "mix"
+        ],
+        [
+          13,
+          28,
+          "one"
+        ],
+        [
+          14,
+          30,
+          "few"
+        ],
+        [
+          15,
+          30,
+          "heavy"
+        ],
+        [
+          16,
+          35,
+          "few"
+        ],
+        [
+          17,
+          40,
+          "one"
+        ],
+        [
+          18,
+          40,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60000,
+          "mix"
+        ],
+        [
+          22,
+          60000,
+          "few"
+        ],
+        [
+          23,
+          60000,
+          "one"
+        ],
+        [
+          24,
+          60000,
+          "rising"
+        ],
+        [
+          25,
+          60000,
+          "falling"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60000,
+          "heavy"
+        ],
+        [
+          32,
+          59999,
+          "heavy"
+        ],
+        [
+          33,
+          58000,
+          "heavy"
+        ],
+        [
+          34,
+          56000,
+          "heavy"
+        ],
+        [
+          35,
+          60000,
+          "heavy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If the weights were kept in order, where would the ones between `low` and `high` lie?",
+    "`bisect.insort` adds a value to a sorted list and keeps it sorted.",
+    "The count is `bisect_right(a, high) - bisect_left(a, low)`; for `take`, check the value at `bisect_left(a, w)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Keep the weights in any order and check every one of them for each question."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q^2) for moving items, O(q log q) comparisons",
+      "space": "O(q)",
+      "summary": "A sorted list kept with insort, and bisect_left and bisect_right to find the two ends of a range."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you count the values from `low` to `high` in a sorted list?",
+    "back": "`bisect_right(a, high) - bisect_left(a, low)`; `bisect_left` stands before equal values, `bisect_right` after them."
+  },
+  "related": [
+    "py-postage-price-on-any-day",
+    "py-casualty-ward-next-patient"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Parcel shelf ke sawaal",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek mein room `r` aur phir `put w`, `take w`, `between low high`, `lighter w` mein se ek.",
+      "output_format": "`take` par `yes` ya `no` print karo; `between` aur `lighter` par number. `put` kuch print nahi karta.",
+      "constraints": "- `1 ≤ q ≤ 60000`\n- `0 ≤ r ≤ 1`\n- `1 ≤ w, low, high ≤ 10^6` aur `low ≤ high`\n- Kam se kam ek line kuch print karti hai.",
+      "statement_rules": {
+        "output_when_empty": "Khali shelf par ginti `0` hai aur `take` `no` print karta hai.",
+        "ties": "Kai parcels ka weight same ho sakta hai; `take` sirf ek hataata hai."
+      },
+      "hints": [
+        "Agar weights order mein hote, to `low` se `high` wale kahan hote?",
+        "`bisect.insort` sorted list mein value daalta hai aur use sorted rakhta hai.",
+        "Ginti `bisect_right(a, high) - bisect_left(a, low)` hai; `take` ke liye `bisect_left(a, w)` par value check karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Weights kisi bhi order mein rakho aur har sawaal ke liye sabko check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "insort se sorted list, aur range ke dono sire bisect_left aur bisect_right se."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teeno parcels 20 se 50 ke beech hain, sirf ek 50 se halka hai, aur 30 ka koi parcel nahi."
+            },
+            {
+              "explanation": "Akela parcel ek baar liya jaata hai; uske baad dono rooms khali hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Sorted list mein `low` se `high` tak ki values kaise ginein?",
+        "back": "`bisect_right(a, high) - bisect_left(a, low)`; `bisect_left` barabar values se pehle, `bisect_right` unke baad."
+      }
+    }
+  }
+}

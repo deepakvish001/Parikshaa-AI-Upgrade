@@ -3,7 +3,9 @@
 #   random (default); plus (mostly positive: long sums, 64-bit totals);
 #   minus (every earning negative: the answer is the single best stop);
 #   wrap (good stops at both ends of the list, bad ones in the middle: the best stretch wraps);
-#   steps (earnings that rise slowly, so the best stretch is as long as allowed).
+#   steps (earnings that rise slowly, so the best stretch is as long as allowed);
+#   island (one block of good stops longer than k, placed across the end of the list, with losing
+#   stops elsewhere: forgetting the limit k, or the wrap, gives a different total).
 import random
 import sys
 
@@ -24,6 +26,11 @@ elif mode == "wrap":
             a.append(rng.randint(max(lo, hi // 2), hi))
         else:
             a.append(rng.randint(lo, min(hi, lo // 2)))
+elif mode == "island":
+    size = min(n, k + max(1, k // 2))
+    a = [rng.randint(lo, min(hi, -1)) for _ in range(n)]
+    for i in range(n - size // 2, n - size // 2 + size):
+        a[i % n] = rng.randint(max(1, hi // 2), hi)
 elif mode == "steps":
     a = [rng.randint(max(lo, 0), hi) if rng.random() < 0.7 else rng.randint(lo, 0) for _ in range(n)]
 else:

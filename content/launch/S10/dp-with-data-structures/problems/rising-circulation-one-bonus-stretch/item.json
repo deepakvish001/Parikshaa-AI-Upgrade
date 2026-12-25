@@ -1,0 +1,708 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "rising-circulation-one-bonus-stretch",
+  "version": 1,
+  "title": "The longest rising run of days after one bonus",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2150,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "fenwick-tree"
+    ],
+    "patterns": [
+      "longest-increasing-subsequence",
+      "phase-states",
+      "fenwick-prefix-max",
+      "coordinate-compression"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a newspaper that may add free copies to one stretch of days; the classic idea is the longest increasing subsequence, with one block shifted.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP II",
+      "position": 413
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `d`. The second line has `a[1..n]`.",
+  "output_format": "Print one integer, the largest number of days.",
+  "constraints": "- `1 ≤ n ≤ 8 · 10^4`\n- `-10^9 ≤ d ≤ 10^9`\n- `1 ≤ a[i] ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "d",
+      "type": "int64",
+      "min": -1000000000,
+      "max": 1000000000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one day, so the answer is at least 1.",
+    "ties": "Equal sales never count as increasing."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-stretch-keeps-old-value.cpp"
+      },
+      "expect": "WA",
+      "why": "Remembers a day inside the stretch under its old sales, so the next day compares with the wrong number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stretch-never-ends.py"
+      },
+      "expect": "WA",
+      "why": "Has no state for the days after the stretch, so the stretch always runs to the last day."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-equal-counts-as-rise.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes values up to and including the current one, so equal sales are chained."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-day-follows-itself.py"
+      },
+      "expect": "WA",
+      "why": "Stores the first state before computing the second, so a day can be picked after itself when d is positive."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-stretch-again.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every stretch and recomputes the whole chain, which is far too slow."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 10\n4 6 1 2 9\n",
+          "expected": "5\n",
+          "explanation": "Add 10 to days 3 to 5: the sales become 4, 6, 11, 12, 19. All five days rise."
+        },
+        {
+          "input": "4 -3\n5 8 9 6\n",
+          "expected": "3\n",
+          "explanation": "Days with sales 5, 8, 9 already rise. No single stretch lowered by 3 lets the fourth day join."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 5\n7\n",
+          "note": "one day"
+        },
+        {
+          "input": "2 1\n3 3\n",
+          "note": "two equal days, a bonus separates them"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 0\n1 3 2 4 3\n",
+          "note": "d is zero"
+        },
+        {
+          "input": "4 1000000000\n1000000000 1000000000 1 1\n",
+          "note": "largest values and largest bonus"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 -100\n50 60 1 2 3\n",
+          "note": "negative d lowers the early days"
+        },
+        {
+          "input": "7 10\n1 2 3 1 2 20 21\n",
+          "note": "the stretch must end before the last day"
+        },
+        {
+          "input": "6 4\n9 9 9 9 9 9\n",
+          "note": "all equal with positive d"
+        },
+        {
+          "input": "4 2\n3 1 3 5\n",
+          "note": "equal values after the shift do not count"
+        },
+        {
+          "input": "6 -1\n1 2 3 4 5 6\n",
+          "note": "the best chain ignores the bonus"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 -50\n60 61 62 4 5 6 70 71 72 73\n",
+          "note": "every one of ten days can be picked"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          2,
+          "tiny"
+        ],
+        [
+          2,
+          6,
+          -2,
+          "tiny"
+        ],
+        [
+          3,
+          7,
+          1,
+          "tiny"
+        ],
+        [
+          4,
+          8,
+          -1,
+          "tiny"
+        ],
+        [
+          5,
+          9,
+          3,
+          "tiny"
+        ],
+        [
+          6,
+          9,
+          -3,
+          "tiny"
+        ],
+        [
+          7,
+          8,
+          0,
+          "tiny"
+        ],
+        [
+          8,
+          9,
+          10,
+          "dip"
+        ],
+        [
+          9,
+          10,
+          -10,
+          "dip"
+        ],
+        [
+          10,
+          9,
+          4,
+          "dip"
+        ],
+        [
+          11,
+          7,
+          -4,
+          "dip"
+        ],
+        [
+          12,
+          8,
+          100,
+          "down"
+        ],
+        [
+          13,
+          8,
+          -100,
+          "down"
+        ],
+        [
+          14,
+          9,
+          5,
+          "up"
+        ],
+        [
+          15,
+          9,
+          -5,
+          "up"
+        ],
+        [
+          16,
+          6,
+          1,
+          "same"
+        ],
+        [
+          17,
+          6,
+          -1,
+          "same"
+        ],
+        [
+          18,
+          10,
+          500000000,
+          "any"
+        ],
+        [
+          19,
+          10,
+          -500000000,
+          "any"
+        ],
+        [
+          20,
+          9,
+          900,
+          "big"
+        ],
+        [
+          21,
+          9,
+          -900,
+          "big"
+        ],
+        [
+          22,
+          3,
+          2,
+          "tiny"
+        ],
+        [
+          23,
+          2,
+          -7,
+          "any"
+        ],
+        [
+          24,
+          1,
+          0,
+          "any"
+        ],
+        [
+          25,
+          10,
+          2,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          80000,
+          500000000,
+          "any"
+        ],
+        [
+          32,
+          80000,
+          -500000000,
+          "any"
+        ],
+        [
+          33,
+          80000,
+          3,
+          "tiny"
+        ],
+        [
+          34,
+          80000,
+          700,
+          "big"
+        ],
+        [
+          35,
+          80000,
+          40000,
+          "up"
+        ],
+        [
+          36,
+          80000,
+          -40000,
+          "down"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          80000,
+          1000000000,
+          "down"
+        ],
+        [
+          42,
+          80000,
+          30000,
+          "dip"
+        ],
+        [
+          43,
+          80000,
+          -30000,
+          "dip"
+        ],
+        [
+          44,
+          80000,
+          1,
+          "up"
+        ],
+        [
+          45,
+          80000,
+          1,
+          "same"
+        ],
+        [
+          46,
+          80000,
+          1000000000,
+          "any"
+        ],
+        [
+          47,
+          79999,
+          -1000000000,
+          "any"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Walk along the picked days. They are first before the stretch, then inside it, then after it.",
+    "Keep three best lengths for a chain ending at day `i`, one for each of the three parts. Inside the stretch the day's value is `a[i] + d`.",
+    "Each of the three needs a prefix maximum over earlier values: use three Fenwick trees on the compressed values."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n³ log n)",
+      "space": "O(n)",
+      "summary": "Try every stretch, add d to it and find the longest increasing subsequence again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Three states (before, inside, after the stretch), each a Fenwick tree of best lengths indexed by the value the day has in that state."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "rising-circulation-one-bonus-s-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Every day gets three lengths, and the largest one seen is the answer.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "value",
+          "d",
+          "first",
+          "second",
+          "third",
+          "answer"
+        ],
+        "steps": {
+          "day": {
+            "caption": "Sales {value}: the best chain ending here is {first} before the stretch, {second} inside it, {third} after it.",
+            "focus": {
+              "layer": "vars",
+              "at": "'value'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "sales of the days",
+            "value": "a"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "value",
+              "first",
+              "second",
+              "third",
+              "answer"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Longest increasing subsequence when you may add d to one block. What are the states?",
+    "back": "Three phases: before the block, inside (value a+d), after. Each is a prefix-max Fenwick tree keyed by the value in that phase; inside follows before or inside, after follows inside or after. O(n log n)."
+  },
+  "related": [
+    "campsite-hops-within-a-gain-range",
+    "raise-the-railing-keeping-fixed-posts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek bonus ke baad sabse lambi badhti chain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `d` hain. Doosri line me `a[1..n]`.",
+      "output_format": "Ek integer print karo, sabse zyada dinon ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 8 · 10^4`\n- `-10^9 ≤ d ≤ 10^9`\n- `1 ≤ a[i] ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek din hota hai, isliye jawab kam se kam 1 hai.",
+        "ties": "Barabar bikri kabhi badhti nahi maani jaati."
+      },
+      "hints": [
+        "Chune hue dinon par chalo. Pehle wo tukde se pehle hote hain, phir andar, phir baad me.",
+        "Din `i` par khatam chain ke liye teen best length rakho, har hisse ke liye ek. Tukde ke andar din ki value `a[i] + d` hoti hai.",
+        "Teeno ko pichhli values par prefix maximum chahiye: compressed values par teen Fenwick trees lagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har tukda try karo, usme d jodo aur longest increasing subsequence dobara nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teen states (tukde se pehle, andar, baad me), har ek best length ka Fenwick tree, us value par jo us state me din ki hoti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 3 se 5 me 10 jodo: bikri 4, 6, 11, 12, 19 ho jaati hai. Paanchon din badhte hain."
+            },
+            {
+              "explanation": "5, 8, 9 wale din pehle se badhte hain. 3 ghatane wala koi ek tukda chauthe din ko nahi jod paata."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "rising-circulation-one-bonus-s-run",
+          "alt": "Pehla sample. Har din ko teen lengths milti hain, sabse badi jawab hai.",
+          "data": {
+            "steps": {
+              "day": {
+                "caption": "Bikri {value}: yahan khatam best chain tukde se pehle {first}, andar {second}, baad me {third}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek block me d jod sakte ho, tab longest increasing subsequence. States kya hain?",
+        "back": "Teen phase: block se pehle, andar (value a+d), baad me. Har phase ek prefix-max Fenwick tree, us phase ki value par; andar wala pehle ya andar ke baad aata hai, baad wala andar ya baad ke. O(n log n)."
+      }
+    }
+  }
+}

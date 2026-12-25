@@ -1,0 +1,500 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-mess-thali-counter-waiting",
+  "version": 1,
+  "title": "Waiting at the thali counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "threading"
+    ],
+    "patterns": [
+      "condition-variable",
+      "notify-all",
+      "waiting-loop"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic bounded resource where callers wait for enough items.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Python",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `A k` (the cook adds `k` thalis) or `T k` (a new student wants `k` thalis). Students are numbered `1, 2, 3, …` in the order of their `T` lines.",
+  "output_format": "For each line of input, one line: the number of thalis left on the counter after it, then the numbers of the students who got their thalis because of it, in the order they got them.",
+  "constraints": "- `1 ≤ q ≤ 100`\n- `1 ≤ k ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If nobody is served by a line, only the number of thalis left is printed."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-if-instead-of-while.py"
+      },
+      "expect": "WA",
+      "why": "A woken student does not check again and takes thalis that are not there."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-notify-one.py"
+      },
+      "expect": "WA",
+      "why": "Only the longest sleeper is woken, so a later student who fits keeps sleeping."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-waits-only-for-empty.py"
+      },
+      "expect": "WA",
+      "why": "The student waits only while the counter is empty and then takes more than is there."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nT 2\nA 1\nA 3\nT 1\n",
+          "expected": "0\n1\n2 1\n1 2\n",
+          "explanation": "Student `1` wants `2` and sleeps. One thali is not enough. After `A 3` there are `4`, student `1` takes `2`. Student `2` takes `1` at once."
+        },
+        {
+          "input": "4\nT 5\nT 2\nA 2\nA 5\n",
+          "expected": "0\n0\n0 2\n0 1\n",
+          "explanation": "After `A 2`, student `1` still needs more, but student `2` fits and is served."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nT 1\n",
+          "note": "one student who never gets food"
+        },
+        {
+          "input": "1\nA 100\n",
+          "note": "the cook alone"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nA 100\nT 100\n",
+          "note": "exactly enough"
+        },
+        {
+          "input": "3\nT 100\nA 99\nA 1\n",
+          "note": "one short"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nT 4\nA 2\nA 2\n",
+          "note": "woken but not enough"
+        },
+        {
+          "input": "4\nT 9\nT 1\nA 1\nA 9\n",
+          "note": "later small student overtakes"
+        },
+        {
+          "input": "5\nT 1\nT 2\nT 3\nA 6\nA 1\n",
+          "note": "one add serves many"
+        },
+        {
+          "input": "4\nT 3\nT 3\nA 3\nA 3\n",
+          "note": "first of two takes all, second sleeps again"
+        },
+        {
+          "input": "6\nT 8\nT 8\nT 8\nT 2\nA 2\nA 8\n",
+          "note": "notify reaches beyond the first two"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nT 50\nT 60\nA 10\nA 10\n",
+          "note": "nobody is ever served"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          3,
+          "starve"
+        ],
+        [
+          3,
+          5,
+          4,
+          "takersfirst"
+        ],
+        [
+          4,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          5,
+          6,
+          5,
+          "bigfirst"
+        ],
+        [
+          6,
+          7,
+          4,
+          "starve"
+        ],
+        [
+          7,
+          8,
+          5,
+          "mix"
+        ],
+        [
+          8,
+          8,
+          6,
+          "takersfirst"
+        ],
+        [
+          9,
+          9,
+          4,
+          "bigfirst"
+        ],
+        [
+          10,
+          10,
+          3,
+          "mix"
+        ],
+        [
+          11,
+          10,
+          8,
+          "starve"
+        ],
+        [
+          12,
+          5,
+          2,
+          "cookfirst"
+        ],
+        [
+          13,
+          12,
+          6,
+          "mix"
+        ],
+        [
+          14,
+          12,
+          9,
+          "bigfirst"
+        ],
+        [
+          15,
+          7,
+          7,
+          "takersfirst"
+        ],
+        [
+          16,
+          9,
+          5,
+          "mix"
+        ],
+        [
+          17,
+          11,
+          4,
+          "starve"
+        ],
+        [
+          18,
+          8,
+          3,
+          "cookfirst"
+        ],
+        [
+          19,
+          12,
+          5,
+          "mix"
+        ],
+        [
+          20,
+          10,
+          10,
+          "bigfirst"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          100,
+          "mix"
+        ],
+        [
+          22,
+          100,
+          20,
+          "starve"
+        ],
+        [
+          23,
+          100,
+          10,
+          "takersfirst"
+        ],
+        [
+          24,
+          90,
+          100,
+          "bigfirst"
+        ],
+        [
+          25,
+          100,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100,
+          100,
+          "bigfirst"
+        ],
+        [
+          32,
+          100,
+          100,
+          "takersfirst"
+        ],
+        [
+          33,
+          100,
+          30,
+          "starve"
+        ],
+        [
+          34,
+          100,
+          100,
+          "cookfirst"
+        ],
+        [
+          35,
+          100,
+          3,
+          "takersfirst"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A woken student has no promise that enough thalis are there. What must it do first?",
+    "One `add` can satisfy a later student even when an earlier one still needs more.",
+    "Wait inside a `while` loop (or use `wait_for`), and wake everyone with `notify_all` after adding."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Keep the sleeping students in a list; after each add, walk the list in order and serve everyone who fits."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "take waits in a loop until the count is large enough; add changes the count and wakes all sleepers to check again."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What is the safe way to wait on a `threading.Condition`?",
+    "back": "Hold the condition, wait in a `while` loop on the real rule, and use `notify_all` when different waiters need different things."
+  },
+  "related": [
+    "cc-mess-bill-batch-and-visitor",
+    "cc-mess-orders-cooks-and-queue"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Thali counter par intezaar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek `A k` (cook `k` thaliyan rakhta hai) ya `T k` (naya student `k` thaliyan chahta hai) hai. Students ko unki `T` lines ke order mein `1, 2, 3, …` number milta hai.",
+      "output_format": "Input ki har line ke liye ek line: uske baad counter par bachi thaliyan, phir un students ke numbers jinhe iski wajah se thali mili, jis order mein mili.",
+      "constraints": "- `1 ≤ q ≤ 100`\n- `1 ≤ k ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi line se kisi ko thali nahi milti, to sirf bachi thaliyon ki ginti print hoti hai."
+      },
+      "hints": [
+        "Jaage hue student ko koi guarantee nahi ki thaliyan kaafi hain. Use sabse pehle kya karna chahiye?",
+        "Ek `add` baad wale student ka kaam bana sakta hai, chahe pehle wale ko abhi aur chahiye.",
+        "`while` loop ke andar wait karo (ya `wait_for`), aur add ke baad `notify_all` se sabko jagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Soye students ki list rakho; har add ke baad order mein dekho aur jiska kaam banta hai use thali do."
+        },
+        {
+          "name": "optimal",
+          "summary": "take loop mein tab tak rukta hai jab tak ginti kaafi na ho; add ginti badal kar sab soye threads ko dobara check karne ke liye jagata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Student `1` ko `2` chahiye, wo so jaata hai. Ek thali kaafi nahi. `A 3` ke baad `4` hain, student `1` `2` leta hai. Student `2` turant `1` leta hai."
+            },
+            {
+              "explanation": "`A 2` ke baad student `1` ko abhi aur chahiye, par student `2` ka kaam ban jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`threading.Condition` par safe wait ka tareeka kya hai?",
+        "back": "Condition pakdo, asli shart par `while` loop mein wait karo, aur alag alag waiters ki alag zaroorat ho to `notify_all` karo."
+      }
+    }
+  }
+}

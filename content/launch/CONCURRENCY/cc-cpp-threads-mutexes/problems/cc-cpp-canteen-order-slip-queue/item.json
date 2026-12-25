@@ -1,0 +1,543 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-cpp-canteen-order-slip-queue",
+  "version": 1,
+  "title": "The order slip queue of the canteen",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "condition-variable",
+      "queue"
+    ],
+    "patterns": [
+      "thread-safe-queue",
+      "producer-consumer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a queue shared by threads, where taking from an empty queue waits.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in C++",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines follow: `1 x` is `push(x)`, `2` is `pop()` (only when the queue has a slip), `3` is `tryPop`. The next line holds `c` and `p`, and the last line holds `p` new slip numbers. The `p` slips are shared out among the `c` cooks as evenly as possible.",
+  "output_format": "First one line for every `2` and `3`: the slip, or `empty`. Then `left` followed by the slips still in the queue, front first. Then `cooked` followed by the slips the cooks got, sorted. Last `order ok` if every cook got the slips in the order they were pushed, else `order broken`.",
+  "constraints": "- `0 ≤ q ≤ 100`\n- `1 ≤ c ≤ 6`\n- `1 ≤ p ≤ 100`\n- `1 ≤ slip ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "slip",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With nothing left in the queue, the line holds only the word `left`."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-newest-first.cpp"
+      },
+      "expect": "WA",
+      "why": "The newest slip is taken first, as from a stack."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-waits-only-once.cpp"
+      },
+      "expect": "WA",
+      "why": "pop checks with if, so a false wake-up sends the cook away without a slip."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-push-without-notify.cpp"
+      },
+      "expect": "WA",
+      "why": "push never wakes anyone, so a sleeping cook sleeps for ever."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n1 4\n1 7\n2\n3\n3\n2 3\n50 60 70\n",
+          "expected": "4\n7\nempty\nleft\ncooked 50 60 70\norder ok\n",
+          "explanation": "Slip 4 went in first and comes out first; then 7, then nothing. The two cooks get all three new slips."
+        },
+        {
+          "input": "2\n1 9\n1 8\n1 1\n3\n",
+          "expected": "left 9 8\ncooked 3\norder ok\n",
+          "explanation": "Nothing is taken in the script, so both old slips are left; the one cook gets the new slip 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\n1 1\n3\n",
+          "note": "smallest of all"
+        },
+        {
+          "input": "0\n1 1\n5\n",
+          "note": "one slip for one cook"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\n6 6\n1 2 3 4 5 6\n",
+          "note": "six cooks six slips"
+        },
+        {
+          "input": "1\n3\n6 2\n1000 1\n",
+          "note": "more cooks than slips"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3\n3\n2 2\n4 4\n",
+          "note": "tryPop on empty twice"
+        },
+        {
+          "input": "4\n1 1\n1 2\n1 3\n2\n1 2\n7 8\n",
+          "note": "front stays first"
+        },
+        {
+          "input": "6\n1 10\n1 20\n1 30\n2\n2\n2\n3 1\n9\n",
+          "note": "fill then drain"
+        },
+        {
+          "input": "3\n1 5\n1 5\n2\n3 6\n5 5 5 5 5 5\n",
+          "note": "equal slips"
+        },
+        {
+          "input": "0\n1 6\n6 5 4 3 2 1\n",
+          "note": "one cook many slips"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 3\n1 2\n1 1\n4 1\n8\n",
+          "note": "many left"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          1,
+          1,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          2,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          5,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          6,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          5,
+          7,
+          1,
+          5,
+          "same"
+        ],
+        [
+          6,
+          8,
+          2,
+          6,
+          "mix"
+        ],
+        [
+          7,
+          9,
+          3,
+          7,
+          "mix"
+        ],
+        [
+          8,
+          3,
+          4,
+          8,
+          "mix"
+        ],
+        [
+          9,
+          4,
+          1,
+          9,
+          "mix"
+        ],
+        [
+          10,
+          5,
+          2,
+          1,
+          "same"
+        ],
+        [
+          11,
+          6,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          12,
+          7,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          8,
+          1,
+          4,
+          "mix"
+        ],
+        [
+          14,
+          9,
+          2,
+          5,
+          "mix"
+        ],
+        [
+          15,
+          3,
+          3,
+          6,
+          "same"
+        ],
+        [
+          16,
+          4,
+          4,
+          7,
+          "mix"
+        ],
+        [
+          17,
+          5,
+          1,
+          8,
+          "mix"
+        ],
+        [
+          18,
+          6,
+          2,
+          9,
+          "mix"
+        ],
+        [
+          19,
+          7,
+          3,
+          1,
+          "mix"
+        ],
+        [
+          20,
+          8,
+          4,
+          2,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          6,
+          100,
+          "mix"
+        ],
+        [
+          22,
+          100,
+          5,
+          99,
+          "mix"
+        ],
+        [
+          23,
+          100,
+          6,
+          100,
+          "fill"
+        ],
+        [
+          24,
+          100,
+          4,
+          100,
+          "same"
+        ],
+        [
+          25,
+          100,
+          6,
+          97,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          26,
+          100,
+          6,
+          100,
+          "dry"
+        ],
+        [
+          27,
+          100,
+          1,
+          100,
+          "mix"
+        ],
+        [
+          28,
+          0,
+          6,
+          100,
+          "mix"
+        ],
+        [
+          29,
+          0,
+          6,
+          6,
+          "mix"
+        ],
+        [
+          30,
+          100,
+          2,
+          2,
+          "fill"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 2000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Two cooks must not take one slip, and a cook must not take from an empty queue.",
+    "Guard the queue with one mutex; `pop` sleeps on a condition variable while the queue is empty.",
+    "Wait with the predicate \"not empty\", and notify after every `push`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q + p)",
+      "space": "O(1)",
+      "summary": "Let pop ask tryPop again and again until it succeeds; correct but a waiting cook keeps the processor busy."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q + p)",
+      "space": "O(q + p)",
+      "summary": "A deque under a mutex; push notifies, pop waits until the deque is not empty."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a blocking queue need?",
+    "back": "One mutex, one condition variable, pop waiting with the predicate \"not empty\", and a notify after every push."
+  },
+  "related": [
+    "cc-cpp-hostel-washing-machine-turns",
+    "cc-cpp-mess-plate-counter-lock"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Canteen ki order slip queue",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` lines: `1 x` matlab `push(x)`, `2` matlab `pop()` (sirf jab queue mein slip ho), `3` matlab `tryPop`. Agli line mein `c` aur `p`, aur aakhri line mein `p` naye slip numbers. `p` slips `c` cooks mein jitna ho sake barabar baanti jaati hain.",
+      "output_format": "Pehle har `2` aur `3` ki ek line: slip, ya `empty`. Phir `left` aur queue mein bachi slips, aage wali pehle. Phir `cooked` aur cooks ko mili slips, sorted. Aakhir mein `order ok` agar har cook ko slips push ke order mein mili, warna `order broken`.",
+      "constraints": "- `0 ≤ q ≤ 100`\n- `1 ≤ c ≤ 6`\n- `1 ≤ p ≤ 100`\n- `1 ≤ slip ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Queue mein kuch na bacha ho to line mein sirf `left` likha hota hai."
+      },
+      "hints": [
+        "Do cooks ek slip na lein, aur koi cook khaali queue se na nikaale.",
+        "Queue ko ek mutex se guard karo; queue khaali ho to `pop` condition variable par soye.",
+        "Predicate \"khaali nahi\" ke saath wait karo, aur har `push` ke baad notify karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "pop baar baar tryPop se pooche jab tak slip na mile; sahi hai par wait karta cook processor ko busy rakhta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Mutex ke andar ek deque; push notify karta hai, pop deque khaali na hone tak wait karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Slip 4 pehle gayi to pehle nikli; phir 7, phir kuch nahi. Do cooks ko teeno nayi slips milti hain."
+            },
+            {
+              "explanation": "Script mein kuch nahi nikala, isliye dono purani slips bachi hain; ek cook ko nayi slip 3 milti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Blocking queue ko kya chahiye?",
+        "back": "Ek mutex, ek condition variable, \"khaali nahi\" predicate ke saath wait karta pop, aur har push ke baad notify."
+      }
+    }
+  }
+}

@@ -1,3 +1,5 @@
+# Args: seed n kind. kind: random, full (complete tree), left or right (one chain), zig (chain with random sides),
+# comb (long spine, every spine person has two children), mixed (spine with one or two children).
 import random
 import sys
 
@@ -8,6 +10,7 @@ n, kind = A[1], A[2]
 L = [0] * (n + 1)
 R = [0] * (n + 1)
 free = [(1, 0), (1, 1)]
+spine = 1
 for v in range(2, n + 1):
     if kind == "left":
         p, s = v - 1, 0
@@ -15,6 +18,17 @@ for v in range(2, n + 1):
         p, s = v - 1, 1
     elif kind == "full":
         p, s = v // 2, v % 2
+    elif kind == "zig":
+        p, s = v - 1, rng.randrange(2)
+    elif kind == "comb":
+        p = max(1, v - 2 - v % 2)
+        s = 1 - v % 2
+    elif kind == "mixed":
+        p = spine
+        if rng.randrange(2) and not L[spine]:
+            s = 0
+        else:
+            s, spine = 1, v
     else:
         k = rng.randrange(len(free))
         free[k], free[-1] = free[-1], free[k]

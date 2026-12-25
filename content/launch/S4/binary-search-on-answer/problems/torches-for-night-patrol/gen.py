@@ -15,6 +15,7 @@
 #   near   - g close to m (m - 3 .. m + 2, at least 1): the edge between 0 and a positive answer
 #   over   - g > m: the answer is 0
 #   mix    - a mix of 1, m, m + 1 and random values in 1..G
+#   whale  - 50 batteries of charge C, the rest tiny: with g around 50 the big ones are capped by T
 import random
 import sys
 
@@ -41,6 +42,8 @@ def charge():
         return rng.randint(1, max(1, C // 100))
     if cmode == "steps":
         return rng.choice([C, max(1, C // 2), max(1, C // 10), 1])
+    if cmode == "whale":
+        return rng.randint(1, max(1, min(100, C)))
     if cmode == "tiny":
         return rng.randint(1, 3)
     raise SystemExit("unknown cmode " + cmode)
@@ -49,6 +52,9 @@ def charge():
 c = [charge() for _ in range(m)]
 if cmode == "skew":
     c[rng.randrange(m)] = C
+if cmode == "whale":
+    for i in rng.sample(range(m), min(50, m)):
+        c[i] = C
 
 
 def guards():

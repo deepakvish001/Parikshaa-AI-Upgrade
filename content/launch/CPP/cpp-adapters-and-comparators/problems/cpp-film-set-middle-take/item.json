@@ -1,0 +1,525 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-film-set-middle-take",
+  "version": 1,
+  "title": "The director's middle take",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "priority-queue"
+    ],
+    "patterns": [
+      "two-heaps",
+      "lazy-deletion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the two-heaps median idea with removal and re-rating by id instead of a window.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "The STL in depth",
+      "position": 210
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `S rating`, `X take` (scrap) or `R take rating`.",
+  "output_format": "After each line print the number of the middle take.",
+  "constraints": "- `1 ≤ q ≤ 30000`\n- `1 ≤ take ≤ 30000`\n- `0 ≤ rating ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "take",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "rating",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print `-1` when no take is kept.",
+    "ties": "Equal ratings: the smaller take number comes first."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-upper-middle.cpp"
+      },
+      "expect": "WA",
+      "why": "For an even number of takes it shows the later of the two middle takes."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-newer-first-on-ties.cpp"
+      },
+      "expect": "WA",
+      "why": "Puts the larger take number first when two ratings are equal."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-rating-as-version.cpp"
+      },
+      "expect": "WA",
+      "why": "Calls an entry alive when its rating is the current one, so an old entry revives after a rating returns."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-moves-without-cleaning.cpp"
+      },
+      "expect": "WA",
+      "why": "Balances without cleaning the tops first, so a dead entry can be moved and counted as a live take."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nS 7\nS 3\nS 7\nX 2\nR 1 9\n",
+          "expected": "1\n2\n1\n1\n3\n",
+          "explanation": "The line is takes 2, 1, 3 after three shots, so take 1 is in the middle. With ratings 9 for take 1 and 7 for take 3, the lower of the two is take 3."
+        },
+        {
+          "input": "3\nS 5\nX 1\nX 1\n",
+          "expected": "1\n-1\n-1\n",
+          "explanation": "After the only take is scrapped nothing is left; scrapping it again does nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nX 1\n",
+          "note": "scrap before any shot"
+        },
+        {
+          "input": "1\nS 0\n",
+          "note": "one take with rating zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nS 1000000000\nS 0\nS 1000000000\n",
+          "note": "largest and smallest rating"
+        },
+        {
+          "input": "3\nS 4\nX 30000\nR 30000 1\n",
+          "note": "a take number far past the last shot"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nS 2\nS 2\nS 2\nS 2\nX 2\nX 1\nR 3 2\n",
+          "note": "all ratings equal"
+        },
+        {
+          "input": "9\nS 1\nS 5\nS 9\nR 2 8\nR 2 5\nR 2 20\nR 2 5\nX 2\nX 1\n",
+          "note": "rating changes and returns"
+        },
+        {
+          "input": "5\nS 3\nX 1\nR 1 4\nS 6\nS 2\n",
+          "note": "empty then used again"
+        },
+        {
+          "input": "9\nS 1\nS 2\nS 3\nS 4\nS 5\nX 3\nX 2\nX 4\nX 1\n",
+          "note": "scrap the middle again and again"
+        },
+        {
+          "input": "8\nS 4\nS 4\nS 4\nR 1 4\nR 1 4\nR 2 4\nX 1\nX 2\n",
+          "note": "the same rating given again"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nX 2\nR 1 5\nX 3\n",
+          "note": "every answer is -1"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          "flat"
+        ],
+        [
+          3,
+          17,
+          "two"
+        ],
+        [
+          4,
+          43,
+          "scrap"
+        ],
+        [
+          5,
+          8,
+          "rate"
+        ],
+        [
+          6,
+          15,
+          "old"
+        ],
+        [
+          7,
+          46,
+          "wide"
+        ],
+        [
+          8,
+          6,
+          "high"
+        ],
+        [
+          9,
+          13,
+          "mix"
+        ],
+        [
+          10,
+          49,
+          "flat"
+        ],
+        [
+          11,
+          4,
+          "two"
+        ],
+        [
+          12,
+          11,
+          "scrap"
+        ],
+        [
+          13,
+          52,
+          "rate"
+        ],
+        [
+          14,
+          25,
+          "old"
+        ],
+        [
+          15,
+          9,
+          "wide"
+        ],
+        [
+          16,
+          55,
+          "high"
+        ],
+        [
+          17,
+          23,
+          "mix"
+        ],
+        [
+          18,
+          7,
+          "flat"
+        ],
+        [
+          19,
+          58,
+          "two"
+        ],
+        [
+          20,
+          21,
+          "scrap"
+        ],
+        [
+          21,
+          5,
+          "rate"
+        ],
+        [
+          22,
+          61,
+          "old"
+        ],
+        [
+          23,
+          19,
+          "wide"
+        ],
+        [
+          24,
+          3,
+          "high"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          30000,
+          "mix"
+        ],
+        [
+          102,
+          29999,
+          "wide"
+        ],
+        [
+          103,
+          29998,
+          "scrap"
+        ],
+        [
+          104,
+          29997,
+          "rate"
+        ],
+        [
+          105,
+          29996,
+          "flat"
+        ],
+        [
+          106,
+          29995,
+          "two"
+        ],
+        [
+          107,
+          29994,
+          "high"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          30000,
+          "flat"
+        ],
+        [
+          202,
+          30000,
+          "scrap"
+        ],
+        [
+          203,
+          30000,
+          "rate"
+        ],
+        [
+          204,
+          30000,
+          "old"
+        ],
+        [
+          205,
+          30000,
+          "big"
+        ],
+        [
+          206,
+          30000,
+          "two"
+        ],
+        [
+          207,
+          30000,
+          "high"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Split the line into a lower half and an upper half; the middle take ends the lower half.",
+    "A scrapped or re-rated take cannot be pulled out of a heap. Leave its old entry and note that it is dead.",
+    "Keep your own count of live takes in each half, and clean a heap's top before you read or move it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n log n)",
+      "space": "O(n)",
+      "summary": "After every line, sort the kept takes and read the middle one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "Two heaps with live counts; stale entries carry an old version and are dropped when they reach a top."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you keep a median when items are removed or changed?",
+    "back": "Two heaps with their own live counts, a version number per item, and dead tops cleaned before every read or move."
+  },
+  "related": [
+    "cpp-cricket-selection-top-third",
+    "cpp-hospital-ward-next-patient"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Director ka beech wala take",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein `S rating`, `X take` (scrap) ya `R take rating` hota hai.",
+      "output_format": "Har line ke baad beech wale take ka number print karo.",
+      "constraints": "- `1 ≤ q ≤ 30000`\n- `1 ≤ take ≤ 30000`\n- `0 ≤ rating ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Koi take na bacha ho to `-1` print karo.",
+        "ties": "Barabar rating: chhota take number pehle."
+      },
+      "hints": [
+        "Line ko neeche wale aadhe aur upar wale aadhe mein baanto; beech wala take neeche wale aadhe ka aakhri hai.",
+        "Scrap ya re-rate hua take heap se kheench kar nahi nikal sakta. Uski purani entry chhod do aur likh lo ki wo dead hai.",
+        "Har aadhe ke live takes ki apni ginti rakho, aur heap ka top padhne ya move karne se pehle saaf karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har line ke baad rakhe hue takes sort karo aur beech wala padho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Live ginti wale do heaps; stale entries purana version rakhti hain aur top par aane par hata di jaati hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen shots ke baad line takes 2, 1, 3 hai, to take 1 beech mein hai. Jab take 1 ki rating 9 aur take 3 ki 7 ho, to dono mein neeche wala take 3 hai."
+            },
+            {
+              "explanation": "Akela take scrap hone ke baad kuch nahi bachta; dobara scrap karna kuch nahi karta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Items hatte ya badalte hon to median kaise rakhte ho?",
+        "back": "Apni live ginti wale do heaps, har item ka version number, aur har read ya move se pehle dead tops saaf karo."
+      }
+    }
+  }
+}

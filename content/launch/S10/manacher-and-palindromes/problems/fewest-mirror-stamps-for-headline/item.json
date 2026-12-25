@@ -1,0 +1,697 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "fewest-mirror-stamps-for-headline",
+  "version": 1,
+  "title": "Fewest mirror stamps for the headline",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "strings",
+      "greedy"
+    ],
+    "patterns": [
+      "manacher",
+      "interval-cover",
+      "greedy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a printing press with symmetric stamps, with our own tests; covering a line with intervals is classic, here the intervals come from palindromes with a width limit.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings II",
+      "position": 204
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has the string `s`. The second line has the integer `w`.",
+  "output_format": "Print one integer: the fewest stampings.",
+  "constraints": "- `1 ≤ |s| ≤ 10^5`\n- `1 ≤ w ≤ |s|`\n- `s` has only lowercase English letters",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "not more than the length of s"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always an answer, because a single letter is a mirror stamp; the answer is between 1 and the length of s."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-start-exactly-there.cpp"
+      },
+      "expect": "WA",
+      "why": "Always starts the next stamp at the first unprinted letter, so it never uses a stamp that overlaps printed letters."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cut-ignores-parity.py"
+      },
+      "expect": "WA",
+      "why": "Cuts a long palindrome to exactly w letters even when its centre only allows the other parity."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-width.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses the longest palindrome of each centre without the width limit of a stamp."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-too-wide-centres-dropped.py"
+      },
+      "expect": "WA",
+      "why": "Throws away a centre whose longest palindrome is wider than w instead of cutting it from both ends."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-grow-from-every-centre.cpp"
+      },
+      "expect": "TLE",
+      "why": "Grows every centre from zero, which is quadratic on a headline with long palindromes everywhere."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "abcbc\n3\n",
+          "expected": "3\n",
+          "explanation": "Stamp `a`, then `bcb` over letters 2 to 4, then `cbc` over letters 3 to 5. Two stampings cannot reach all five letters."
+        },
+        {
+          "input": "xxxxx\n2\n",
+          "expected": "3\n",
+          "explanation": "Stamps are at most 2 wide, so 5 letters need at least 3 stampings: `xx`, `xx` and `x`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "k\n1\n",
+          "note": "one letter"
+        },
+        {
+          "input": "ab\n2\n",
+          "note": "two different letters"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcba\n5\n",
+          "note": "one wide stamp for everything"
+        },
+        {
+          "input": "aaaaaa\n1\n",
+          "note": "width one: every letter alone"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aaabaaa\n4\n",
+          "note": "odd palindrome cut to an even width keeps parity"
+        },
+        {
+          "input": "abccba\n5\n",
+          "note": "even palindrome cut to an odd width"
+        },
+        {
+          "input": "abaxaba\n3\n",
+          "note": "overlap saves a stamp"
+        },
+        {
+          "input": "xabaab\n4\n",
+          "note": "the best stamp starts before the unprinted letter"
+        },
+        {
+          "input": "abcdcbae\n3\n",
+          "note": "centre wider than w must be cut, not dropped"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcdefghijklmnopqrstuvwxyz\n26\n",
+          "note": "the answer equals the length"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          7,
+          "two",
+          "any"
+        ],
+        [
+          2,
+          9,
+          "block",
+          3
+        ],
+        [
+          3,
+          10,
+          "pals",
+          4
+        ],
+        [
+          4,
+          12,
+          "two",
+          2
+        ],
+        [
+          5,
+          7,
+          "two",
+          "any"
+        ],
+        [
+          6,
+          9,
+          "block",
+          3
+        ],
+        [
+          7,
+          14,
+          "pals",
+          "any"
+        ],
+        [
+          8,
+          15,
+          "block",
+          5
+        ],
+        [
+          9,
+          13,
+          "two",
+          3
+        ],
+        [
+          10,
+          16,
+          "pals",
+          5
+        ],
+        [
+          11,
+          14,
+          "pals",
+          "any"
+        ],
+        [
+          12,
+          15,
+          "block",
+          5
+        ],
+        [
+          13,
+          9,
+          "same",
+          "any"
+        ],
+        [
+          14,
+          11,
+          "alt",
+          4
+        ],
+        [
+          15,
+          10,
+          "spike",
+          3
+        ],
+        [
+          16,
+          9,
+          "distinct",
+          "any"
+        ],
+        [
+          17,
+          24,
+          "block",
+          5
+        ],
+        [
+          18,
+          28,
+          "pals",
+          7
+        ],
+        [
+          19,
+          24,
+          "block",
+          5
+        ],
+        [
+          20,
+          28,
+          "pals",
+          7
+        ],
+        [
+          21,
+          30,
+          "two",
+          "full"
+        ],
+        [
+          22,
+          26,
+          "spike",
+          "half"
+        ],
+        [
+          101,
+          19,
+          "two",
+          "any"
+        ],
+        [
+          102,
+          21,
+          "pals",
+          6
+        ],
+        [
+          103,
+          17,
+          "block",
+          "full"
+        ],
+        [
+          104,
+          23,
+          "two",
+          4
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          23,
+          100000,
+          "two",
+          5
+        ],
+        [
+          24,
+          100000,
+          "pals",
+          4
+        ],
+        [
+          25,
+          99999,
+          "block",
+          5
+        ],
+        [
+          26,
+          100000,
+          "pals",
+          "full"
+        ],
+        [
+          27,
+          100000,
+          "distinct",
+          "full"
+        ],
+        [
+          28,
+          100000,
+          "two",
+          2
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          29,
+          100000,
+          "same",
+          "full"
+        ],
+        [
+          30,
+          99999,
+          "same",
+          "half"
+        ],
+        [
+          31,
+          100000,
+          "alt",
+          "full"
+        ],
+        [
+          32,
+          100000,
+          "spike",
+          "full"
+        ],
+        [
+          33,
+          100000,
+          "same",
+          1
+        ],
+        [
+          34,
+          99999,
+          "alt",
+          2
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Print from left to right. Among all stamps that cover the first unprinted letter, which one helps the most?",
+    "Only the right end matters. For every centre, only its widest allowed stamp is needed.",
+    "Cut each centre's longest palindrome to at most w keeping its parity, note the farthest end for each start, then jump greedily."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 · w)",
+      "space": "O(n)",
+      "summary": "Try every block of at most w letters that is a palindrome, and compute the fewest stamps to print each prefix."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Take the widest allowed palindrome of every centre, then repeatedly pick, among those starting no later than the first unprinted letter, the one reaching farthest."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "fewest-mirror-stamps-for-headl-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Every centre records how far its widest allowed stamp reaches, and greedy jumps over these reaches need 3 stamps.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "width",
+          "start",
+          "reach"
+        ],
+        "steps": {
+          "centre": {
+            "caption": "Centre {i}: its widest stamp has {width} letters and starts at {start}.",
+            "focus": {
+              "layer": "reach",
+              "at": "start"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the fewest stampings after the greedy jumps."
+        },
+        "view": [
+          {
+            "id": "reach",
+            "layer": "array",
+            "label": "farthest end of a stamp starting at each box",
+            "value": "reach"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "width",
+              "start"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Cover a string with the fewest palindromic substrings of length at most w, overlaps allowed.",
+    "back": "Only the widest allowed palindrome of each centre matters (cut keeping parity). It is then interval covering: greedy farthest reach. O(n)."
+  },
+  "related": [
+    "stretch-product-queries-mod",
+    "duplicate-segments-count",
+    "busiest-box-on-lottery-strip"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Headline ke liye sabse kam mirror stamps",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me string `s`. Doosri line me integer `w`.",
+      "output_format": "Ek integer print karo: sabse kam stampings.",
+      "constraints": "- `1 ≤ |s| ≤ 10^5`\n- `1 ≤ w ≤ |s|`\n- `s` me sirf lowercase English letters hain",
+      "statement_rules": {
+        "output_when_empty": "Answer hamesha hota hai, kyunki akela letter bhi mirror stamp hai; answer 1 se lekar s ki length tak hota hai."
+      },
+      "hints": [
+        "Left se right chhapo. Pehle bina chhape letter ko cover karne wale saare stamps me se sabse kaam ka kaunsa hai?",
+        "Sirf daaya sira matter karta hai. Har centre ka sirf sabse chauda allowed stamp chahiye.",
+        "Har centre ke sabse lambe palindrome ko parity rakhte hue w tak kaato, har start ke liye sabse door ka end likho, phir greedy se aage badho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Zyada se zyada w letters ka har palindrome block try karo, aur har prefix chhapne ke kam se kam stamps nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har centre ka sabse chauda allowed palindrome lo, phir baar-baar pehle bina chhape letter tak shuru hone walon me se sabse door pahunchne wala chuno."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle `a`, phir letters 2 se 4 par `bcb`, phir letters 3 se 5 par `cbc`. Do stampings se paanchon letters nahi chhapte."
+            },
+            {
+              "explanation": "Stamp zyada se zyada 2 wide hai, to 5 letters ko kam se kam 3 stampings chahiye: `xx`, `xx` aur `x`."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "fewest-mirror-stamps-for-headl-run",
+          "alt": "Pehla sample. Har centre likhta hai ki uska sabse chauda allowed stamp kahan tak jaata hai, aur in par greedy jumps se 3 stamps lagte hain.",
+          "data": {
+            "steps": {
+              "centre": {
+                "caption": "Centre {i}: sabse chauda stamp {width} letters ka hai aur {start} se shuru hota hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: greedy jumps ke baad sabse kam stampings."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "String ko length w tak ke sabse kam palindrome substrings se cover karo, overlap allowed.",
+        "back": "Har centre ka sirf sabse chauda allowed palindrome chahiye (parity rakhte hue kaato). Phir ye interval cover hai: sabse door wala greedy. O(n)."
+      }
+    }
+  }
+}

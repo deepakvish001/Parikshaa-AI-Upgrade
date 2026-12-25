@@ -1,0 +1,30 @@
+const words = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean);
+let at = 0;
+const next = () => words[at++];
+const HOLE = Symbol("hole");
+
+function partial(fn, ...preset) {
+  // TODO: your code here
+  return (...later) => [];
+}
+
+const made = [(...args) => args];
+const q = Number(next());
+const out = [];
+for (let i = 0; i < q; i++) {
+  const type = next();
+  const j = Number(next());
+  const k = Number(next());
+  const items = [];
+  for (let t = 0; t < k; t++) {
+    const word = next();
+    items.push(word === "_" ? HOLE : Number(word));
+  }
+  if (type === "B") {
+    made.push(partial(made[j], ...items));
+  } else {
+    const got = made[j](...items);
+    out.push(got.length === 0 ? "-" : got.map((a) => (a === undefined ? "x" : String(a))).join(" "));
+  }
+}
+console.log(out.join("\n"));

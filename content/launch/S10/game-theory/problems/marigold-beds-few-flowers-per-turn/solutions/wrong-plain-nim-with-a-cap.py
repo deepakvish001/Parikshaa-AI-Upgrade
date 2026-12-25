@@ -1,0 +1,26 @@
+import sys
+
+
+def winning_plucks(k, a):
+    # a[i] is the number of flowers in bed i. Return (count, smallest).
+    total = 0
+    for x in a:
+        total ^= x
+    count, least = 0, 0
+    for x in a:
+        r = x - (x ^ total)
+        if r <= 0 or r > k:
+            continue
+        count += 1
+        if least == 0 or r < least:
+            least = r
+    return count, least
+
+
+def main():
+    data = sys.stdin.read().split()
+    k = int(data[1])
+    print(*winning_plucks(k, [int(x) for x in data[2:]]))
+
+
+main()

@@ -1,0 +1,499 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-film-prop-trunks-walk",
+  "version": 1,
+  "title": "Trunks inside trunks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "generators",
+      "recursion"
+    ],
+    "patterns": [
+      "yield-from",
+      "lazy-recursion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of walking a nested structure with a recursive generator, with a count of containers opened.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Iterators and generators",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds the outer trunk as words separated by spaces: `(` starts a trunk, `)` ends it, and a number is the price of a prop. The second line holds `q`. The third line holds `q` numbers `k`.",
+  "output_format": "For every request one line: the count taken, their sum, the trunks opened.",
+  "constraints": "- The first line has from `2` to `100000` words.\n- At most `100` trunks are inside one another.\n- `1 ≤ price ≤ 1000`\n- `1 ≤ q ≤ 1000`\n- `0 ≤ k ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A trunk may be empty; a request that gets nothing prints `0 0` and the opened count."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-packs-a-list-first.py"
+      },
+      "expect": "WA",
+      "why": "Unpacks every trunk into a list before giving the first price, so all trunks are opened at once."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-one-level.py"
+      },
+      "expect": "WA",
+      "why": "Looks one trunk deep and silently skips trunks inside that."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slices-its-queue.py"
+      },
+      "expect": "TLE",
+      "why": "Removes the front of a long waiting list by copying the whole list every time."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "( 5 ( 2 3 ) 4 )\n3\n1 2 5\n",
+          "expected": "1 5 1\n2 5 2\n1 4 2\n",
+          "explanation": "The first price needs only the outer trunk. The next two need the small one. Then only 4 is left."
+        },
+        {
+          "input": "( ( ) 7 )\n2\n0 3\n",
+          "expected": "0 0 0\n1 7 2\n",
+          "explanation": "A request for 0 opens nothing. The empty trunk is still opened on the way to 7."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "( )\n1\n1\n",
+          "note": "an empty outer trunk"
+        },
+        {
+          "input": "( 8 )\n2\n1 1\n",
+          "note": "one prop"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "( 1000 1000 1000 )\n2\n100000 100000\n",
+          "note": "one hundred prices of the top value, more asked"
+        },
+        {
+          "input": "( ( 1 ) )\n3\n0 0 0\n",
+          "note": "nothing asked"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "( 1 ( 2 ( 3 ) 4 ) 5 )\n5\n1 1 1 1 1\n",
+          "note": "three levels"
+        },
+        {
+          "input": "( ( ) ( ( ) ) ( ) )\n1\n1\n",
+          "note": "only empty trunks"
+        },
+        {
+          "input": "( 9 ( 1 ) )\n1\n1\n",
+          "note": "the prop sits before a trunk that must stay shut"
+        },
+        {
+          "input": "( ( ( ( ( 6 ) ) ) ) )\n1\n1\n",
+          "note": "deep chain"
+        },
+        {
+          "input": "( ( 1 2 ) ( 3 4 ) ( 5 ) )\n4\n2 1 1 9\n",
+          "note": "trunks side by side"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "( 2 )\n4\n5 5 0 1\n",
+          "note": "the walk has ended, more requests"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          15,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          12,
+          4,
+          "deep"
+        ],
+        [
+          4,
+          10,
+          6,
+          "empty"
+        ],
+        [
+          5,
+          6,
+          4,
+          "flat"
+        ],
+        [
+          6,
+          20,
+          8,
+          "mix"
+        ],
+        [
+          7,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          8,
+          15,
+          5,
+          "mix"
+        ],
+        [
+          9,
+          12,
+          4,
+          "deep"
+        ],
+        [
+          10,
+          10,
+          6,
+          "empty"
+        ],
+        [
+          11,
+          6,
+          4,
+          "flat"
+        ],
+        [
+          12,
+          20,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          14,
+          15,
+          5,
+          "mix"
+        ],
+        [
+          15,
+          12,
+          4,
+          "deep"
+        ],
+        [
+          16,
+          10,
+          6,
+          "empty"
+        ],
+        [
+          17,
+          6,
+          4,
+          "flat"
+        ],
+        [
+          18,
+          20,
+          8,
+          "mix"
+        ],
+        [
+          19,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          20,
+          15,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          90000,
+          500,
+          "mix"
+        ],
+        [
+          102,
+          90000,
+          500,
+          "deep"
+        ],
+        [
+          103,
+          90000,
+          1000,
+          "flat"
+        ],
+        [
+          104,
+          90000,
+          500,
+          "mix"
+        ],
+        [
+          105,
+          90000,
+          500,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          1000,
+          "wide"
+        ],
+        [
+          202,
+          100000,
+          500,
+          "wide"
+        ],
+        [
+          203,
+          99000,
+          800,
+          "wide"
+        ],
+        [
+          204,
+          100000,
+          1000,
+          "wide"
+        ],
+        [
+          205,
+          100000,
+          500,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A small trunk is the same problem again, only smaller.",
+    "A generator can hand over the whole walk of another generator in one statement.",
+    "For each thing in the contents: if it is a `Trunk`, `yield from` the walk of it, else `yield` it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total words * depth)",
+      "space": "O(depth)",
+      "summary": "Keep your own stack of opened trunks with a position in each, and pull one price at a time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total words * depth)",
+      "space": "O(depth)",
+      "summary": "A recursive generator yields its own props and delegates each inner trunk with yield from, so it pauses anywhere."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does a generator walk a structure nested to any depth?",
+    "back": "It yields the plain items and uses yield from on itself for each inner container; it stays lazy at every level."
+  },
+  "related": [
+    "py-film-reel-exact-cuts",
+    "py-orchard-walkers-with-peek"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Trunk ke andar trunk",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein bahari trunk, space se alag words mein: `(` trunk shuru karta hai, `)` khatam, aur number ek prop ka daam hai. Doosri line mein `q`. Teesri line mein `q` numbers `k`.",
+      "output_format": "Har request ke liye ek line: kitne mile, unka sum, khule trunks.",
+      "constraints": "- Pehli line mein `2` se `100000` words.\n- Zyada se zyada `100` trunk ek ke andar ek.\n- `1 ≤ price ≤ 1000`\n- `1 ≤ q ≤ 1000`\n- `0 ≤ k ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Trunk khaali ho sakta hai; kuch na mile to `0 0` aur khuli ginti print hoti hai."
+      },
+      "hints": [
+        "Chhota trunk wahi problem hai, bas chhoti.",
+        "Ek generator doosre generator ka poora walk ek statement mein aage de sakta hai.",
+        "Contents ki har cheez ke liye: `Trunk` ho to uska walk `yield from` karo, warna `yield` karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Khule trunks ka apna stack rakho, har ek mein position, aur ek ek daam nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Recursive generator apne props yield karta hai aur har andar wale trunk ko yield from se deta hai, isliye kahin bhi ruk sakta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle daam ke liye sirf bahari trunk chahiye. Agle do ke liye chhota wala. Phir sirf 4 bacha."
+            },
+            {
+              "explanation": "0 ki request kuch nahi kholti. 7 tak pahunchte hue khaali trunk bhi khulta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kisi bhi gehrai wale structure par generator kaise chalta hai?",
+        "back": "Saade items yield karta hai aur har andar wale container ke liye khud par yield from lagata hai; har level par lazy rehta hai."
+      }
+    }
+  }
+}

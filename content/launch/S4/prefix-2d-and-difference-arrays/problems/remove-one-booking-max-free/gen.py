@@ -13,6 +13,9 @@
 #   nested   - each booking inside the one before it
 #   chain    - long overlapping bookings plus 1 short booking fully under another one, so the
 #              shortest booking is the one that costs 0 (catches subtracting the length)
+#   bridge   - pairs of bookings that touch, each with days of its own, plus 1 short booking across one
+#              such joint: the 2 together cover it, but no single booking contains it, so it costs 0
+#              (catches looking only for a booking inside another one). Needs n >= 3 and D >= 20 * n
 import random
 import sys
 
@@ -71,6 +74,19 @@ elif mode == "chain":
         books.append(span(1, D, rng.randint(max(1, D // 4), max(1, D // 2))))
     big = books[0] if books else (1, D)
     books.append(span(big[0], big[1], rng.randint(1, max(1, (big[1] - big[0] + 1) // 10))))
+    rng.shuffle(books)
+elif mode == "bridge":
+    pairs = (n - 1) // 2
+    step = D // pairs
+    joints = []
+    for p in range(pairs):
+        s = p * step + 1
+        cut = s + rng.randint(8, step - 10)
+        books.append((s, cut))
+        books.append((cut + 1, s + step - 2))
+        joints.append(cut)
+    cut = rng.choice(joints)
+    books.append((cut - 2, cut + 3))
     rng.shuffle(books)
 else:
     raise SystemExit("unknown mode " + mode)

@@ -1,0 +1,507 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-triangle-of-fixture-points",
+  "version": 1,
+  "title": "Fixture points in a triangle",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "dynamic-memory",
+      "two-dimensional-arrays"
+    ],
+    "patterns": [
+      "triangular-table",
+      "pointer-to-pointer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of storing a symmetric table as rows of growing length.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Structs and memory",
+      "position": 204
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Then `q` lines follow. `1 a b v` adds `v` points to the fixture of `a` and `b`. `2 a b` asks for that fixture. `3 a` asks for the total of team `a`. `4 i` wipes row `i`, that is the fixtures of team `i` with teams `0` to `i`. Teams are numbered from `0`.",
+  "output_format": "One line for every query of kind `2` or `3`. After all queries, one line with the totals of all `n` teams.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 20000`\n- `0 ≤ a, b, i < n`\n- `-1000 ≤ v ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The line of all totals is always printed."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-own-row-only.c"
+      },
+      "expect": "WA",
+      "why": "The total reads only the team's own row and misses the later teams."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-practice-twice.c"
+      },
+      "expect": "WA",
+      "why": "The column walk starts at row `a`, so the practice points are counted twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-last-team-missed.c"
+      },
+      "expect": "WA",
+      "why": "The column walk stops one row early."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 5\n1 0 2 3\n1 2 1 4\n1 1 1 5\n2 2 0\n3 1\n",
+          "expected": "3\n9\n3 9 7\n",
+          "explanation": "The fixture 2 with 0 is the same as 0 with 2, so it holds 3. Team 1 has 4 against team 2 and 5 in practice."
+        },
+        {
+          "input": "3 4\n1 0 1 6\n1 2 1 2\n4 1\n3 1\n",
+          "expected": "2\n0 2 2\n",
+          "explanation": "Wiping row 1 removes the fixtures of team 1 with teams 0 and 1. The fixture with team 2 lives in row 2 and stays."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n3 0\n",
+          "note": "one team, nothing played"
+        },
+        {
+          "input": "1 3\n1 0 0 -7\n2 0 0\n3 0\n",
+          "note": "one team with practice points"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3\n1 4 0 1000\n2 0 4\n3 4\n",
+          "note": "first and last team"
+        },
+        {
+          "input": "4 3\n1 3 3 -1000\n2 3 3\n3 3\n",
+          "note": "the last practice box"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\n1 0 1 5\n1 1 0 6\n2 0 1\n3 0\n",
+          "note": "both orders add to one box"
+        },
+        {
+          "input": "3 4\n1 2 0 9\n1 0 2 -9\n2 2 0\n3 2\n",
+          "note": "points that cancel"
+        },
+        {
+          "input": "3 5\n1 1 0 4\n4 1\n2 1 0\n1 0 1 2\n3 1\n",
+          "note": "wipe then add again"
+        },
+        {
+          "input": "3 4\n1 2 0 1\n1 2 1 2\n4 2\n3 0\n",
+          "note": "wipe the last row"
+        },
+        {
+          "input": "3 4\n1 0 0 8\n1 1 0 3\n4 0\n3 0\n",
+          "note": "wipe row zero keeps the others"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1\n1 1 2 0\n",
+          "note": "every total is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          10,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          12,
+          "wipe"
+        ],
+        [
+          5,
+          5,
+          12,
+          "totals"
+        ],
+        [
+          6,
+          6,
+          15,
+          "self"
+        ],
+        [
+          7,
+          4,
+          10,
+          "max"
+        ],
+        [
+          8,
+          4,
+          10,
+          "min"
+        ],
+        [
+          9,
+          7,
+          20,
+          "mix"
+        ],
+        [
+          10,
+          7,
+          20,
+          "wipe"
+        ],
+        [
+          11,
+          3,
+          15,
+          "wipe"
+        ],
+        [
+          12,
+          8,
+          25,
+          "totals"
+        ],
+        [
+          13,
+          2,
+          12,
+          "self"
+        ],
+        [
+          14,
+          5,
+          15,
+          "low"
+        ],
+        [
+          15,
+          5,
+          15,
+          "high"
+        ],
+        [
+          16,
+          6,
+          30,
+          "mix"
+        ],
+        [
+          17,
+          9,
+          30,
+          "mix"
+        ],
+        [
+          18,
+          10,
+          30,
+          "wipe"
+        ],
+        [
+          19,
+          8,
+          20,
+          "totals"
+        ],
+        [
+          20,
+          10,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          20000,
+          "mix"
+        ],
+        [
+          22,
+          1000,
+          20000,
+          "wipe"
+        ],
+        [
+          23,
+          999,
+          20000,
+          "mix"
+        ],
+        [
+          24,
+          500,
+          20000,
+          "totals"
+        ],
+        [
+          25,
+          1000,
+          20000,
+          "self"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          20000,
+          "totals"
+        ],
+        [
+          32,
+          1000,
+          20000,
+          "low"
+        ],
+        [
+          33,
+          1000,
+          20000,
+          "high"
+        ],
+        [
+          34,
+          1000,
+          20000,
+          "max"
+        ],
+        [
+          35,
+          1000,
+          20000,
+          "min"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Row `i` only reaches partner `i`, so which of the two teams must pick the row?",
+    "The larger team number is the row and the smaller one is the place in it.",
+    "For a total, walk the team's own row and then column `a` of every row below it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n^2)",
+      "space": "O(n^2)",
+      "summary": "For a total walk the whole triangle and add every number whose row or column is the team."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n)",
+      "space": "O(n^2)",
+      "summary": "The larger team is the row; a total is the team's row plus its column in the later rows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you store a symmetric table once, in rows of different lengths?",
+    "back": "Give row `i` exactly `i + 1` numbers and use the larger index as the row, the smaller as the column."
+  },
+  "related": [
+    "c-seat-rows-each-allocated-apart",
+    "c-mess-chart-in-one-block",
+    "c-growing-list-of-guest-names"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Triangle mein fixture points",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Phir `q` lines hain. `1 a b v` `a` aur `b` ke fixture mein `v` points jodta hai. `2 a b` wo fixture poochta hai. `3 a` team `a` ka total poochta hai. `4 i` row `i` mitata hai, yaani team `i` ke teams `0` se `i` tak wale fixtures. Teams `0` se gini jaati hain.",
+      "output_format": "Kind `2` ya `3` ki har query ke liye ek line. Saari queries ke baad ek line mein saari `n` teams ke totals.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 20000`\n- `0 ≤ a, b, i < n`\n- `-1000 ≤ v ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Saare totals wali line hamesha print hoti hai."
+      },
+      "hints": [
+        "Row `i` sirf partner `i` tak jaati hai, to dono teams mein se row kaun chunega?",
+        "Bada team number row hai aur chhota usme jagah.",
+        "Total ke liye team ki apni row chalo, phir uske neeche wali har row ka column `a`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Total ke liye poora triangle chalo aur har wo number jodo jiski row ya column wo team hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Badi team row hai; total team ki row aur baad wali rows mein uska column hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Fixture 2 aur 0 wahi hai jo 0 aur 2, to usme 3 hai. Team 1 ke 4 points team 2 ke saath aur 5 practice ke hain."
+            },
+            {
+              "explanation": "Row 1 mitane se team 1 ke teams 0 aur 1 wale fixtures jaate hain. Team 2 wala fixture row 2 mein hai aur bacha rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Symmetric table ko alag lambai wali rows mein ek hi baar kaise rakhte ho?",
+        "back": "Row `i` ko theek `i + 1` numbers do, aur bade index ko row, chhote ko column banao."
+      }
+    }
+  }
+}

@@ -19,6 +19,7 @@
 #   emptyA - the A stretch is always empty
 #   emptyB - the B stretch is always empty
 #   even   - random stretches whose total count is even (the lower middle matters)
+#   late   - both stretches lie in the second half of their shelf (a search that forgets l1 or l2 fails)
 import random
 import sys
 
@@ -67,6 +68,9 @@ def stretch(size, kind):
     if kind == "empty":
         l = rng.randint(1, size + 1)
         return l, l - 1
+    if kind == "late":
+        l = rng.randint(size // 2 + 1, size)
+        return l, rng.randint(l, size)
     if kind == "big":
         length = rng.randint((size + 1) // 2, size)
     elif kind == "one":
@@ -101,6 +105,9 @@ for _ in range(q):
         else:
             l2, r2 = stretch(m, "one")
             l1, r1 = stretch(n, rng.choice(["one", "empty"]))
+    elif qmode == "late":
+        l1, r1 = stretch(n, "late")
+        l2, r2 = stretch(m, "late")
     elif qmode == "emptyA":
         l1, r1 = stretch(n, "empty")
         l2, r2 = stretch(m, "rand")

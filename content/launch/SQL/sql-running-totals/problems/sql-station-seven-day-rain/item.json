@@ -1,0 +1,219 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-station-seven-day-rain",
+  "version": 1,
+  "title": "Flood watch: rain in the last 7 days",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "dates"
+    ],
+    "patterns": [
+      "moving-window",
+      "pre-aggregation"
+    ],
+    "extra": [
+      "range-frame",
+      "julianday",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Window functions",
+      "position": 206
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A district flood desk watches how much rain each weather station has caught **in the last 7 calendar days**.\n\n**Table** `gauge_log`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `log_id` | INTEGER, primary key | |\n| `station` | TEXT, not null | Station name |\n| `log_day` | TEXT, not null | ISO date of the reading |\n| `rain_mm` | INTEGER | Rain in mm; **NULL if the gauge could not be read** |\n\nA station can send several readings on one day, and on some days it sends none.\n\n**Task:** return one row for every station and every day on which that station has at least one row, with columns `station`, `log_day`, `day_rain`, `rain_7d` and `days_logged`.\n\n- `day_rain` is the total of that day's readings. A NULL reading counts as 0.\n- `rain_7d` is the total rain of that station from 6 days before `log_day` up to `log_day`, both included.\n- `days_logged` is the number of different days in that 7-day period that have at least one row (even if all its readings are NULL).\n\nSort by `station`, then `log_day`.",
+  "schema_sql": "CREATE TABLE gauge_log (\n  log_id INTEGER PRIMARY KEY,\n  station TEXT NOT NULL,\n  log_day TEXT NOT NULL,\n  rain_mm INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO gauge_log VALUES (1, 'Kaveri Ghat', '2027-07-01', 20), (2, 'Kaveri Ghat', '2027-07-02', 35), (3, 'Kaveri Ghat', '2027-07-02', 5), (4, 'Kaveri Ghat', '2027-07-04', 10), (5, 'Kaveri Ghat', '2027-07-07', 50);",
+      "explanation": "2 July has 2 readings, so its `day_rain` is 40 and it counts as 1 day. On 7 July the period is 1 to 7 July: 20 + 40 + 10 + 50 = 120 over 4 logged days. 3, 5 and 6 July have no rows and add nothing."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO gauge_log VALUES (1, 'Hill Top', '2027-08-10', NULL), (2, 'Hill Top', '2027-08-10', 15), (3, 'Lake View', '2027-08-10', 8), (4, 'Lake View', '2027-08-12', 0);",
+      "explanation": "Hill Top's unread gauge counts as 0, so the day has 15. Lake View's 12 August has 0 rain but is still a logged day. Each station is counted on its own."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unread",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO gauge_log VALUES (1, 'A', '2027-07-01', NULL), (2, 'A', '2027-07-01', NULL), (3, 'A', '2027-07-02', NULL), (4, 'A', '2027-07-03', 4), (5, 'B', '2027-07-01', NULL), (6, 'B', '2027-07-09', NULL);"
+    },
+    {
+      "id": "same-day",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO gauge_log VALUES (1, 'A', '2027-07-01', 10), (2, 'B', '2027-07-01', 10), (3, 'A', '2027-07-01', 10), (4, 'A', '2027-07-07', 1), (5, 'B', '2027-07-07', 1), (6, 'A', '2027-07-07', 1);"
+    },
+    {
+      "id": "repeated",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO gauge_log VALUES (1, 'A', '2027-07-05', 7), (2, 'A', '2027-07-05', 7), (3, 'A', '2027-07-05', 7), (4, 'A', '2027-07-05', 7), (5, 'A', '2027-07-06', 7), (6, 'A', '2027-07-06', 7), (7, 'A', '2027-07-06', 7), (8, 'A', '2027-07-11', 7);"
+    },
+    {
+      "id": "one-row",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO gauge_log VALUES (1, 'Solo', '2027-07-15', 33);"
+    },
+    {
+      "id": "year-end",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO gauge_log VALUES (1, 'A', '2027-12-27', 5), (2, 'A', '2027-12-31', 6), (3, 'A', '2028-01-01', 7), (4, 'A', '2028-01-02', 8), (5, 'A', '2028-01-03', 9);"
+    },
+    {
+      "id": "leap-day",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO gauge_log VALUES (1, 'A', '2028-02-23', 100), (2, 'A', '2028-02-28', 1), (3, 'A', '2028-02-29', 2), (4, 'A', '2028-03-01', 3), (5, 'A', '2028-03-05', 4), (6, 'A', '2028-03-06', 5);"
+    },
+    {
+      "id": "wide-gaps",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO gauge_log VALUES (1, 'A', '2027-06-01', 1), (2, 'A', '2027-06-08', 2), (3, 'A', '2027-06-15', 3), (4, 'A', '2027-06-21', 4), (5, 'B', '2027-06-02', 0), (6, 'B', '2027-06-03', 0);"
+    },
+    {
+      "id": "monsoon",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 20 120"
+      }
+    },
+    {
+      "id": "long-season",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "29 4 500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-self-join.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-rows-frame.sql"
+      },
+      "why": "ROWS counts 7 logged days, not 7 calendar days, so missing days pull in old rain."
+    },
+    {
+      "src": {
+        "$file": "wrong-eight-days.sql"
+      },
+      "why": "7 PRECEDING covers 8 calendar days."
+    },
+    {
+      "src": {
+        "$file": "wrong-day-of-month.sql"
+      },
+      "why": "Uses the day of the month, so the 7-day window is cut at every month start."
+    },
+    {
+      "src": {
+        "$file": "wrong-null-day.sql"
+      },
+      "why": "A day whose readings are all NULL shows NULL instead of 0."
+    }
+  ],
+  "starter": "-- station, log_day, day_rain, rain_7d, days_logged.\nSELECT station, log_day, 0 AS day_rain, 0 AS rain_7d, 0 AS days_logged\nFROM gauge_log\nORDER BY station, log_day;",
+  "hints": [
+    "\"Last 7 days\" is about the calendar, not about the last 7 rows.",
+    "First make one row per `station` and `log_day`. Then add over a window that looks back by a distance, not by a number of rows.",
+    "Order each station by `julianday(log_day)` and use `RANGE BETWEEN 6 PRECEDING AND CURRENT ROW` for both `SUM` and `COUNT(*)`."
+  ],
+  "approaches": [
+    {
+      "name": "Daily totals, then RANGE",
+      "summary": "Collapse to one row per station and day, then use a RANGE frame on the Julian day number. O(N log N)."
+    },
+    {
+      "name": "Self-join on a date range",
+      "summary": "Join each day to the days of the same station from 6 days back, then group."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "Total over the last 7 calendar days when some days have no row?",
+    "back": "One row per day first, then SUM OVER (PARTITION BY key ORDER BY julianday(day) RANGE BETWEEN 6 PRECEDING AND CURRENT ROW). ROWS counts rows, not days."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Flood watch: pichhle 7 din ki baarish",
+      "stem": "Ek district flood desk dekhta hai ki har weather station ne **pichhle 7 calendar dino me** kitni baarish pakdi.\n\n**Table** `gauge_log`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `log_id` | INTEGER, primary key | |\n| `station` | TEXT, not null | Station ka naam |\n| `log_day` | TEXT, not null | Reading ki ISO date |\n| `rain_mm` | INTEGER | Baarish mm me; **gauge padha nahi ja saka to NULL** |\n\nEk station ek din me kai readings bhej sakta hai, aur kuch din ek bhi nahi bhejta.\n\n**Task:** har station aur har us din ke liye ek row do jis din us station ki kam se kam ek row hai, columns `station`, `log_day`, `day_rain`, `rain_7d` aur `days_logged`.\n\n- `day_rain` us din ki readings ka total hai. NULL reading 0 gini jati hai.\n- `rain_7d` us station ki `log_day` se 6 din pehle se `log_day` tak ki total baarish hai, dono din shamil.\n- `days_logged` us 7 din ke period me aise alag dino ki ginti hai jinki kam se kam ek row hai (chahe uski saari readings NULL hon).\n\n`station`, phir `log_day` se sort karo.",
+      "hints": [
+        "\"Pichhle 7 din\" calendar ki baat hai, pichhli 7 rows ki nahi.",
+        "Pehle har `station` aur `log_day` ki ek row banao. Phir aisi window par jodo jo doori se peeche dekhti hai, rows ki ginti se nahi.",
+        "Har station ko `julianday(log_day)` se order karo aur `SUM` aur `COUNT(*)` dono ke liye `RANGE BETWEEN 6 PRECEDING AND CURRENT ROW` lagao."
+      ],
+      "approaches": [
+        {
+          "name": "Daily totals, then RANGE",
+          "summary": "Har station aur din ki ek row banao, phir Julian day number par RANGE frame lagao. O(N log N)."
+        },
+        {
+          "name": "Self-join on a date range",
+          "summary": "Har din ko usi station ke 6 din peeche tak ke dino se join karo, phir group karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Pichhle 7 calendar dino ka total, jab kuch dino ki row hi nahi?",
+        "back": "Pehle har din ki ek row, phir SUM OVER (PARTITION BY key ORDER BY julianday(day) RANGE BETWEEN 6 PRECEDING AND CURRENT ROW). ROWS rows ginta hai, din nahi."
+      }
+    }
+  }
+}

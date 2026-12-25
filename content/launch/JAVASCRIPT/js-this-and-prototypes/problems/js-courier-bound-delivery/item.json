@@ -1,0 +1,536 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-courier-bound-delivery",
+  "version": 1,
+  "title": "Who carries the parcel",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "this-keyword",
+      "bind"
+    ],
+    "patterns": [
+      "own-bind",
+      "new-binding",
+      "explicit-binding",
+      "method-call"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic exercise of a bind that also behaves rightly under new.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Prototypes and classes",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `a` and `q`, the second `a` courier names. Function `0` is `Delivery`; couriers are numbered from 0. Then `q` lines, where `k` is followed by `k` items:\n- `bind f c k items` : make a new function from function `f` and courier `c`; it gets the next number\n- `plain f k items` : call function `f` on its own\n- `method c f k items` : store `f` as `run` on courier `c` and call `c.run(...)`\n- `call c f k items` : `f.call(courier c, ...)`\n- `new f k items` : `new f(...)`; a fresh object joins the couriers as the next number, named `n` plus that number",
+  "output_format": "Every line except `bind` prints one line. A call prints `name count load`: who was `this`, how many parcels it has carried in all, and this load joined by `+` (`-` if empty). A call with no `this` prints `nobody` and the load. `new` prints `new index count load courier`, or `depot` when the first item is `depot`, because then `Delivery` returns the depot object.",
+  "constraints": "- `1 ≤ a ≤ 10`\n- `1 ≤ q ≤ 1000`\n- `0 ≤ k ≤ 4`\n- at most 20 `bind` lines; items are lowercase words of at most 5 letters\n- there is at least one line that prints",
+  "constraints_structured": [
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 4
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one printing line."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-new-is-ignored.js"
+      },
+      "expect": "WA",
+      "why": "It applies ctx even under new, so the new object stays empty."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-caller-wins.js"
+      },
+      "expect": "WA",
+      "why": "`this || ctx` lets a method call or call replace the bound courier."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-preset-lost-under-new.js"
+      },
+      "expect": "WA",
+      "why": "Under new it forwards only the later items."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-guess-new-by-instanceof.js"
+      },
+      "expect": "WA",
+      "why": "A method call on an object made by new looks like new, so its this is kept."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 4\nasha ravi\nbind 0 0 1 box\nmethod 1 1 1 pen\nplain 1 0\nnew 1 1 bag\n",
+          "expected": "asha 2 box+pen\nasha 3 box\nnew 2 2 box+bag courier\n",
+          "explanation": "Function 1 is bound to asha, so even as ravi's method it loads asha. `new` ignores asha and fills a fresh object."
+        },
+        {
+          "input": "1 5\nmeena\nplain 0 1 cup\ncall 0 0 1 map\nnew 0 2 ink jar\nmethod 1 0 0\nnew 0 1 depot\n",
+          "expected": "nobody cup\nmeena 1 map\nnew 1 2 ink+jar courier\nn1 2 -\ndepot\n",
+          "explanation": "The unbound function shows all four ways: no `this`, `call`, `new`, and a method call on the new object."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\na\nplain 0 0\n",
+          "note": "one plain call"
+        },
+        {
+          "input": "1 1\na\nnew 0 0\n",
+          "note": "one new with nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\na b\nbind 0 1 4 q w e r\ncall 0 1 4 q w e r\nnew 1 4 q w e r\n",
+          "note": "four items everywhere"
+        },
+        {
+          "input": "10 3\na b c d e f g h i j\nbind 0 9 0\nmethod 0 1 1 x\nmethod 9 1 1 y\n",
+          "note": "ten couriers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 5\nasha ravi\nbind 0 0 1 x\nbind 1 1 1 y\nplain 2 1 z\ncall 1 2 0\nnew 2 1 z\n",
+          "note": "bound twice, the first courier stays"
+        },
+        {
+          "input": "1 4\na\nbind 0 0 1 depot\nnew 1 0\nplain 1 0\nnew 0 0\n",
+          "note": "depot through a bound function"
+        },
+        {
+          "input": "1 5\na\nnew 0 1 x\nbind 0 0 0\nmethod 1 1 1 y\ncall 1 1 0\nmethod 1 0 0\n",
+          "note": "method on an object made by new"
+        },
+        {
+          "input": "1 5\na\nbind 0 0 1 x\nplain 1 0\nmethod 0 0 2 y z\ncall 0 1 0\nplain 0 0\n",
+          "note": "same courier counts grow across ways"
+        },
+        {
+          "input": "1 5\na\nbind 0 0 1 x\nbind 1 0 1 y\nbind 2 0 1 z\nnew 3 1 w\nmethod 1 0 0\n",
+          "note": "new through a triple bind"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\na\nplain 0 0\nplain 0 4 a b c d\n",
+          "note": "nobody with nothing and with much"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          8,
+          "mix"
+        ],
+        [
+          4,
+          10,
+          "chain"
+        ],
+        [
+          5,
+          12,
+          "chain"
+        ],
+        [
+          6,
+          15,
+          "chain"
+        ],
+        [
+          7,
+          8,
+          "made"
+        ],
+        [
+          8,
+          12,
+          "made"
+        ],
+        [
+          9,
+          18,
+          "made"
+        ],
+        [
+          10,
+          8,
+          "depot"
+        ],
+        [
+          11,
+          12,
+          "depot"
+        ],
+        [
+          12,
+          14,
+          "long"
+        ],
+        [
+          13,
+          20,
+          "long"
+        ],
+        [
+          14,
+          20,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          "mix"
+        ],
+        [
+          16,
+          30,
+          "chain"
+        ],
+        [
+          17,
+          30,
+          "made"
+        ],
+        [
+          18,
+          25,
+          "depot"
+        ],
+        [
+          19,
+          5,
+          "mix"
+        ],
+        [
+          20,
+          7,
+          "made"
+        ],
+        [
+          21,
+          9,
+          "chain"
+        ],
+        [
+          22,
+          40,
+          "mix"
+        ],
+        [
+          23,
+          40,
+          "made"
+        ],
+        [
+          24,
+          16,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          "mix"
+        ],
+        [
+          32,
+          1000,
+          "chain"
+        ],
+        [
+          33,
+          1000,
+          "made"
+        ],
+        [
+          34,
+          1000,
+          "depot"
+        ],
+        [
+          35,
+          999,
+          "long"
+        ],
+        [
+          36,
+          800,
+          "mix"
+        ],
+        [
+          37,
+          1000,
+          "long"
+        ],
+        [
+          38,
+          900,
+          "chain"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1000,
+          "chain"
+        ],
+        [
+          42,
+          1000,
+          "chain"
+        ],
+        [
+          43,
+          1000,
+          "made"
+        ],
+        [
+          44,
+          1000,
+          "made"
+        ],
+        [
+          45,
+          1000,
+          "depot"
+        ],
+        [
+          46,
+          1000,
+          "long"
+        ],
+        [
+          47,
+          600,
+          "made"
+        ],
+        [
+          48,
+          600,
+          "chain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Inside an ordinary function, `new.target` is set only when it was called with `new`.",
+    "Return a normal `function`, not an arrow: an arrow cannot be used with `new`.",
+    "With `new`, build with `new fn(...preset, ...later)`; otherwise `fn.apply(ctx, ...)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * p)",
+      "space": "O(p)",
+      "summary": "Always call `fn.apply(ctx, ...)`; `p` is the number of preset items. It is right for every call except `new`."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * p)",
+      "space": "O(p)",
+      "summary": "Return a function that asks `new.target`: construct with `fn` under `new`, apply `fn` to `ctx` otherwise, with the joined arguments."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Which `this` wins: plain, method, `call`/`bind`, or `new`?",
+    "back": "`new` beats `bind`, `bind` beats `call` and the method call, and a plain call in strict mode has `undefined`."
+  },
+  "related": [
+    "js-toy-factory-own-new",
+    "js-orchestra-family-check"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Parcel kaun le jaata hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `a` aur `q`, doosri mein `a` couriers ke naam. Function `0` `Delivery` hai; couriers 0 se ginte hain. Phir `q` lines, jahan `k` ke baad `k` items hain:\n- `bind f c k items` : function `f` aur courier `c` se naya function banao; use agla number milta hai\n- `plain f k items` : function `f` ko akele call karo\n- `method c f k items` : `f` ko courier `c` par `run` banakar rakho aur `c.run(...)` call karo\n- `call c f k items` : `f.call(courier c, ...)`\n- `new f k items` : `new f(...)`; naya object agle number ke saath couriers mein judta hai, naam `n` aur wo number",
+      "output_format": "`bind` ko chhod kar har line ek line print karti hai. Call `name count load` print karta hai: `this` kaun tha, usne kul kitne parcels uthaye, aur ye load `+` se juda (`-` agar khaali). Bina `this` wala call `nobody` aur load print karta hai. `new` `new index count load courier` print karta hai, ya `depot` jab pehla item `depot` ho, kyunki tab `Delivery` depot object return karta hai.",
+      "constraints": "- `1 ≤ a ≤ 10`\n- `1 ≤ q ≤ 1000`\n- `0 ≤ k ≤ 4`\n- zyada se zyada 20 `bind` lines; items zyada se zyada 5 letters ke lowercase words hain\n- kam se kam ek line print karne wali hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek printing line hamesha hoti hai."
+      },
+      "hints": [
+        "Aam function ke andar `new.target` tabhi set hota hai jab use `new` se call kiya ho.",
+        "Arrow nahi, normal `function` lautao: arrow par `new` nahi lagta.",
+        "`new` ho to `new fn(...preset, ...later)` se banao; warna `fn.apply(ctx, ...)`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Hamesha `fn.apply(ctx, ...)` call karo; `p` preset items ki ginti hai. `new` ko chhod har call par sahi hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aisa function lautao jo `new.target` poochta hai: `new` ho to `fn` se construct, warna joined arguments ke saath `fn` ko `ctx` par apply."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Function 1 asha se bound hai, isliye ravi ka method banne par bhi asha load hoti hai. `new` asha ko ignore karke naya object bharta hai."
+            },
+            {
+              "explanation": "Unbound function chaaron tareeke dikhata hai: koi `this` nahi, `call`, `new`, aur naye object par method call."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kaunsa `this` jeetta hai: seedha call, method, `call`/`bind`, ya `new`?",
+        "back": "`new` `bind` se upar, `bind` `call` aur method call se upar, aur strict mode mein seedha call `undefined` deta hai."
+      }
+    }
+  }
+}

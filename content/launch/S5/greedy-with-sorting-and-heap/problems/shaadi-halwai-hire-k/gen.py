@@ -5,7 +5,8 @@
 #        late (the cheapest halwais arrive last: hiring the k cheapest fails),
 #        key (fees fall as the arrival day grows, so rent * a + c is nearly the same for everyone:
 #             sorting by rent * a + c fails),
-#        same (many halwais arrive on the same day).
+#        same (many halwais arrive on the same day),
+#        dear (every fee near maxc: with a large k the sum of fees is far past 2^31).
 import random
 import sys
 
@@ -33,6 +34,8 @@ for _ in range(t):
     elif mode == "same":
         days = [rng.randint(1, maxa) for _ in range(3)]
         hs = [(rng.choice(days), rng.randint(0, maxc)) for _ in range(n)]
+    elif mode == "dear":
+        hs = [(rng.randint(1, maxa), rng.randint(maxc * 9 // 10, maxc)) for _ in range(n)]
     else:
         hs = [(rng.randint(1, maxa), rng.randint(0, maxc)) for _ in range(n)]
     rng.shuffle(hs)

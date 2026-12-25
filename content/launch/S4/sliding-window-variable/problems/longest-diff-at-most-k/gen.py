@@ -16,6 +16,7 @@
 #             spike inside breaks it
 #   big     - uniform in -50000..50000
 #   extreme - only -50000 and 50000
+#   fall    - readings only go down, evenly from R to 0 (the window must follow its highest reading)
 import random
 import sys
 
@@ -68,6 +69,8 @@ elif vmode == "big":
     t = [rng.randint(-M, M) for _ in range(n)]
 elif vmode == "extreme":
     t = [rng.choice([-M, M]) for _ in range(n)]
+elif vmode == "fall":
+    t = [R - i * (R + 1) // n for i in range(n)]
 else:
     raise SystemExit("unknown vmode " + vmode)
 

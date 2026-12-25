@@ -37,9 +37,35 @@ export function TestRow({ row, running, course }: { readonly row: StageTestRow; 
   );
 }
 
-function Running({ running }: { readonly running: Ahead<StageTestRunning> }) {
+export function Running({ running }: { readonly running: Ahead<StageTestRunning> }) {
   const left = useLeft(running);
   return <span className="lst-tag lst-t-on">{left === 0 ? "Time is up" : `Running, ${leftWords(left)}`}</span>;
+}
+
+/** A practice contest or a company-style mock, as one line. Its name goes to its own page, where it can be taken again; the button to what is next: start it, go on, or the last result. */
+export function ContestRow({ row, running }: { readonly row: StageTestRow; readonly running: Ahead<StageTestRunning> | null }) {
+  const [to, next] = running !== null ? [attemptPath(running.attemptId), "Go on"] : row.last !== null ? [attemptPath(row.last.attemptId), "See result"] : [testPath(row.id), "Start"];
+  return (
+    <li className={`lst-row lpc-row${running === null ? "" : " lst-is-on"}`}>
+      <span className="lst-row-ic" aria-hidden="true">
+        <Timer />
+      </span>
+      <span className="lst-row-main">
+        <ScreenLink to={testPath(row.id)}>
+          <b data-content lang={langOf(row.textLanguage)}>
+            {row.title}
+          </b>
+        </ScreenLink>{" "}
+        <span className="lst-meta">
+          {minutesWords(row.minutes)} · {plural(row.problems, "problem")}
+        </span>
+      </span>
+      {running !== null ? <Running running={running} /> : row.best === null ? null : <span className="lst-tag">{`Best ${row.best.solved} of ${row.best.total}`}</span>}
+      <ScreenLink to={to} className={`ln-btn ln-btn-sm${running === null ? "" : " ln-btn-pri"}`} label={`${next}: ${row.title}`}>
+        {next}
+      </ScreenLink>
+    </li>
+  );
 }
 
 /** At a stage's end on a course's page: its tests. */
@@ -85,10 +111,10 @@ export function TestRunning() {
 function RunningLine({ test }: { readonly test: KeptTest }) {
   const left = useLeft({ endsAt: new Date(test.endsAt).toISOString() });
   return (
-    <section className="ln-notice ln-notice-info lst-line" aria-label="Your stage test">
+    <section className="ln-notice ln-notice-info lst-line" aria-label={test.kind === "contest" ? "Your contest" : "Your stage test"}>
       <Timer aria-hidden="true" />
       <p className="ln-grow">
-        {left === 0 ? "Your stage test is over: " : "Test running: "}
+        {test.kind === "contest" ? (left === 0 ? "Your contest is over: " : "Contest running: ") : left === 0 ? "Your stage test is over: " : "Test running: "}
         <b data-content>{test.title}</b>
         {left === 0 ? null : (
           <>
@@ -101,7 +127,7 @@ function RunningLine({ test }: { readonly test: KeptTest }) {
         )}
       </p>
       <ScreenLink to={attemptPath(test.id)} className="ln-btn ln-btn-sm">
-        {left === 0 ? "See the result" : "Back to the test"}
+        {left === 0 ? "See the result" : `Back to the ${test.kind}`}
       </ScreenLink>
     </section>
   );

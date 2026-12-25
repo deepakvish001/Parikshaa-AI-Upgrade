@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-marksheet-fetch-last-ack",
+  "version": 1,
+  "title": "The very last ACK of a short session",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-cn",
+  "topic": "tcp-and-udp",
+  "tags": {
+    "topics": [
+      "tcp-and-udp"
+    ],
+    "patterns": [
+      "sequence-numbers",
+      "fin"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A client opens a TCP connection with initial sequence number 4999; the server's is 8999. The client sends 300 bytes, and the server replies with 1200 bytes. All data is acknowledged. The client then sends a FIN, and the server acknowledges it and sends its own FIN. No segment is lost, and neither FIN carries data. What are the numbers in the client's final ACK?",
+  "options": [
+    "seq = 5300, ack = 10200",
+    "seq = 5301, ack = 10201",
+    "seq = 5299, ack = 10199",
+    "seq = 5301, ack = 10200"
+  ],
+  "correct": 1,
+  "explanation": "SYN and FIN each use one sequence number; a pure ACK uses none. On the client side, the SYN is 4999, the 300 data bytes are 5000 to 5299, and the FIN is 5300. So the next number the client can use, in its final ACK, is 5301. On the server side, the SYN is 8999, the 1200 bytes are 9000 to 10199, and the FIN is 10200. The client expects 10201 next, so that is the acknowledgement number.\n\n\"seq = 5300, ack = 10200\" leaves both FINs without a number, so they could not be acknowledged or resent reliably. \"seq = 5299, ack = 10199\" also forgets the SYNs and gives the last data bytes. \"seq = 5301, ack = 10200\" does not confirm the server's FIN, so the server would send it again.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "did not give either FIN a sequence number"
+    },
+    {
+      "option": 2,
+      "mistake": "gave no number to the SYNs or the FINs"
+    },
+    {
+      "option": 3,
+      "mistake": "counted the client's FIN but not the server's"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json\ndef after(isn, data):\n    stream = [\"SYN\"] + [\"byte\"] * data + [\"FIN\"]\n    n = isn\n    for _ in stream:\n        n += 1\n    return n\nprint(json.dumps({\"answer\": f\"seq = {after(4999, 300)}, ack = {after(8999, 1200)}\"}))\n",
+  "revision_card": {
+    "front": "Which TCP flags use up a sequence number?",
+    "back": "SYN and FIN, one each. A pure ACK uses none."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhote session ka sabse aakhri ACK",
+      "stem": "Client initial sequence number 4999 se TCP connection kholta hai; server ka 8999 hai. Client 300 bytes bhejta hai aur server 1200 bytes se jawab deta hai. Saara data acknowledge ho jaata hai. Phir client FIN bhejta hai, aur server use acknowledge karke apna FIN bhejta hai. Koi segment nahi khota, aur kisi FIN me data nahi. Client ke aakhri ACK me kaunse numbers honge?",
+      "options": [
+        "seq = 5300, ack = 10200",
+        "seq = 5301, ack = 10201",
+        "seq = 5299, ack = 10199",
+        "seq = 5301, ack = 10200"
+      ],
+      "explanation": "SYN aur FIN ek-ek sequence number lete hain; khaali ACK koi nahi leta. Client side par SYN 4999 hai, 300 data bytes 5000 se 5299 tak, aur FIN 5300. To aakhri ACK me client ka agla number 5301 hai. Server side par SYN 8999 hai, 1200 bytes 9000 se 10199 tak, aur FIN 10200. Client ab 10201 ka intezaar karta hai, to wahi acknowledgement number hai.\n\n\"seq = 5300, ack = 10200\" dono FINs ko bina number chhodta hai, to unhe bharose se acknowledge ya dobara bheja nahi ja sakta. \"seq = 5299, ack = 10199\" SYNs bhi bhool jaata hai aur aakhri data bytes deta hai. \"seq = 5301, ack = 10200\" server ke FIN ko confirm nahi karta, to server use dobara bhejta.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "kisi bhi FIN ko sequence number nahi diya"
+        },
+        {
+          "option": 2,
+          "mistake": "na SYNs ko number diya na FINs ko"
+        },
+        {
+          "option": 3,
+          "mistake": "client ka FIN gina par server ka nahi"
+        }
+      ],
+      "revision_card": {
+        "front": "Kaunse TCP flags sequence number lete hain?",
+        "back": "SYN aur FIN, ek-ek. Khaali ACK koi nahi leta."
+      }
+    }
+  }
+}

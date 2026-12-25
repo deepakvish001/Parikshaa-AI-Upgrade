@@ -1,0 +1,806 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "hops-the-metro-map-can-drop",
+  "version": 1,
+  "title": "Hops the metro map can drop",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2290,
+  "tags": {
+    "topics": [
+      "graphs",
+      "topological-sort",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "transitive-reduction",
+      "chain-decomposition",
+      "dag-reachability"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a crowded metro map, with our own numbers and tests; it uses the classic transitive reduction of an acyclic graph together with a split into a few chains.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs, flows and strings",
+      "position": 104
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`, `k` and `m`. Each of the next `k` lines describes one metro line: first `len`, the number of its stations, then these stations in travel order. Each of the last `m` lines has two integers `u` and `v`: a walkway from station `u` to station `v`.",
+  "output_format": "Print one integer: the largest number of arrows that can be dropped.",
+  "constraints": "- `1 ≤ n ≤ 40000`\n- `1 ≤ k ≤ min(n, 20)`\n- `0 ≤ m ≤ 50000`\n- `1 ≤ len`, and the `len` values add up to `n`\n- `1 ≤ u, v ≤ n`, `u ≠ v`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 50000
+    },
+    {
+      "name": "len",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no arrow can be dropped, or there is no arrow at all, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-arrows-in-input-order.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the arrows out of a station as they come in the input, so a detour through an arrow that comes later is missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-short-detours-only.cpp"
+      },
+      "expect": "WA",
+      "why": "Looks one arrow ahead only, so it misses a detour that changes to other lines more than once."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-line-arrows-must-stay.cpp"
+      },
+      "expect": "WA",
+      "why": "Drops only walkways and never an arrow of a line, although walkways can make a line arrow spare too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-search-for-each-arrow.py"
+      },
+      "expect": "TLE",
+      "why": "Runs a full search for every single arrow, which is billions of steps for 90000 arrows."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 2 4\n3 1 2 3\n3 4 5 6\n1 4\n1 5\n5 3\n4 3\n",
+          "expected": "2\n",
+          "explanation": "The arrow 1 to 5 can go, because 1 to 4 to 5 is left. The arrow 4 to 3 can go, because 4 to 5 to 3 is left. Each of the other 6 arrows is the only way between its two stations."
+        },
+        {
+          "input": "5 2 3\n2 2 1\n3 3 4 5\n2 4\n1 5\n3 1\n",
+          "expected": "0\n",
+          "explanation": "No arrow has a detour. For example, from 3 you can go to 4 and to 1, and neither of them leads to the other."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 0\n1 1\n",
+          "note": "one station, no arrow"
+        },
+        {
+          "input": "3 1 0\n3 3 1 2\n",
+          "note": "one line, no walkway"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4 0\n1 1\n1 2\n1 3\n1 4\n",
+          "note": "every station is its own line and nothing joins them"
+        },
+        {
+          "input": "4 1 1\n4 1 2 3 4\n1 4\n",
+          "note": "one line with the longest walkway"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 2\n2 1 2\n1 3\n1 3\n3 2\n",
+          "note": "a line arrow is spare: 1 to 2 can go by station 3"
+        },
+        {
+          "input": "5 5 5\n1 1\n1 2\n1 3\n1 4\n1 5\n1 5\n1 2\n2 3\n3 4\n4 5\n",
+          "note": "the walkway from 1 to 5 comes first in the input, its detour later"
+        },
+        {
+          "input": "6 3 4\n2 1 2\n2 3 4\n2 5 6\n1 6\n2 3\n4 5\n1 3\n",
+          "note": "a detour that changes lines three times"
+        },
+        {
+          "input": "4 1 3\n4 2 4 1 3\n2 1\n2 3\n4 3\n",
+          "note": "all pairs on one line of four: only the line itself stays"
+        },
+        {
+          "input": "4 2 2\n2 1 2\n2 3 4\n1 4\n1 3\n",
+          "note": "the earlier station of the line is not reachable, so a later one does not help"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 5 10\n1 5\n1 4\n1 3\n1 2\n1 1\n5 1\n5 2\n5 3\n5 4\n4 1\n4 2\n4 3\n3 1\n3 2\n2 1\n",
+          "note": "every station is its own line, all arrows between 5 stations"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          2,
+          3,
+          4,
+          0
+        ],
+        [
+          2,
+          5,
+          2,
+          4,
+          5,
+          0
+        ],
+        [
+          3,
+          5,
+          5,
+          6,
+          5,
+          0
+        ],
+        [
+          4,
+          6,
+          3,
+          6,
+          6,
+          0
+        ],
+        [
+          5,
+          6,
+          6,
+          9,
+          6,
+          0
+        ],
+        [
+          6,
+          6,
+          1,
+          5,
+          6,
+          0
+        ],
+        [
+          7,
+          7,
+          2,
+          8,
+          7,
+          50
+        ],
+        [
+          8,
+          7,
+          3,
+          8,
+          3,
+          0
+        ],
+        [
+          9,
+          8,
+          4,
+          8,
+          8,
+          0
+        ],
+        [
+          10,
+          8,
+          8,
+          14,
+          8,
+          0
+        ],
+        [
+          11,
+          8,
+          2,
+          12,
+          4,
+          80
+        ],
+        [
+          12,
+          9,
+          3,
+          9,
+          9,
+          0
+        ],
+        [
+          13,
+          9,
+          9,
+          20,
+          9,
+          0
+        ],
+        [
+          14,
+          10,
+          4,
+          12,
+          5,
+          0
+        ],
+        [
+          15,
+          10,
+          2,
+          10,
+          10,
+          90
+        ],
+        [
+          16,
+          12,
+          5,
+          16,
+          4,
+          0
+        ],
+        [
+          17,
+          12,
+          12,
+          30,
+          12,
+          0
+        ],
+        [
+          18,
+          14,
+          6,
+          20,
+          6,
+          0
+        ],
+        [
+          19,
+          15,
+          3,
+          18,
+          15,
+          40
+        ],
+        [
+          20,
+          16,
+          16,
+          30,
+          6,
+          0
+        ],
+        [
+          21,
+          18,
+          6,
+          24,
+          9,
+          0
+        ],
+        [
+          22,
+          20,
+          5,
+          30,
+          5,
+          0
+        ],
+        [
+          23,
+          25,
+          10,
+          40,
+          25,
+          0
+        ],
+        [
+          24,
+          30,
+          20,
+          50,
+          8,
+          0
+        ],
+        [
+          25,
+          30,
+          4,
+          45,
+          30,
+          60
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          20,
+          50000,
+          40000,
+          0
+        ],
+        [
+          32,
+          40000,
+          20,
+          50000,
+          100,
+          0
+        ],
+        [
+          33,
+          40000,
+          10,
+          50000,
+          1000,
+          0
+        ],
+        [
+          34,
+          40000,
+          3,
+          50000,
+          40000,
+          0
+        ],
+        [
+          35,
+          40000,
+          20,
+          50000,
+          30,
+          50
+        ],
+        [
+          36,
+          39999,
+          20,
+          50000,
+          40000,
+          95
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40000,
+          20,
+          50000,
+          5,
+          0
+        ],
+        [
+          42,
+          40000,
+          20,
+          50000,
+          12,
+          0
+        ],
+        [
+          43,
+          40000,
+          1,
+          50000,
+          40000,
+          0
+        ],
+        [
+          44,
+          40000,
+          20,
+          20000,
+          25,
+          0
+        ],
+        [
+          45,
+          40000,
+          2,
+          50000,
+          3,
+          0
+        ],
+        [
+          46,
+          40000,
+          20,
+          0,
+          1,
+          0
+        ],
+        [
+          47,
+          40000,
+          15,
+          50000,
+          50,
+          0
+        ],
+        [
+          48,
+          400,
+          20,
+          9000,
+          400,
+          0
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "When can the single arrow from `u` to `v` go? Can dropping one such arrow ever make another one necessary, when no way leads back?",
+    "An arrow `u` to `v` is spare exactly when another arrow out of `u` leads to a station that still reaches `v`. You need a fast test for \"reaches\".",
+    "For each station keep, for each line, the earliest station of that line it can reach. Take the arrows out of `u` in travel order of their ends, so every possible detour is already known."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((n + m)^2)",
+      "space": "O(n + m)",
+      "summary": "Take the arrows one by one. Drop an arrow for good if its end can still be reached from its start without it."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) · k)",
+      "space": "O(n · k + m)",
+      "summary": "Go backwards in travel order and keep, for each station and line, the earliest reachable position. An arrow is spare if its end is already reached through an arrow taken before it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "hops-the-metro-map-can-drop-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Station 1 reaches 5 through 4, and station 4 reaches 3 through 5. These two arrows are spare, the other six are needed.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "u",
+          "v",
+          "mine",
+          "known",
+          "place",
+          "line",
+          "spare"
+        ],
+        "steps": {
+          "arrow": {
+            "caption": "Arrow {u} to {v}: station {v} has place {place[v]} on line index {line[v]}. The arrows of {u} taken before reach place {known} there (7: nothing).",
+            "focus": {
+              "layer": "mine",
+              "at": "line[v]"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: only the arrows 1 to 5 and 4 to 3 have a detour."
+        },
+        "view": [
+          {
+            "id": "place",
+            "layer": "array",
+            "label": "place of each station on its line, from 0 (index 0 is not used)",
+            "value": "place"
+          },
+          {
+            "id": "mine",
+            "layer": "array",
+            "label": "earliest place that u reaches on each line so far (7 means none)",
+            "value": "mine"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "u",
+              "v",
+              "known",
+              "spare"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A DAG is covered by k chains. How do you count the edges of its transitive reduction in O((n + m) · k)?",
+    "back": "first[u][i] = earliest place on chain i that u reaches. Process vertices backwards; take the out-edges of u in topological order of their ends. Edge u → v is spare if first[u][chain(v)] ≤ place(v) already holds. In a DAG all spare edges can go together."
+  },
+  "related": [
+    "two-trains-fewest-shared-stations",
+    "earliest-and-latest-gate-turn",
+    "longest-rule-list-that-works"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Metro map se kaun se hops hat sakte hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n`, `k` aur `m` hain. Agli `k` lines me se har ek me ek metro line hai: pehle `len`, uske stations ki ginti, phir travel order me wo stations. Aakhri `m` lines me se har ek me do integers `u` aur `v` hain: station `u` se station `v` ka walkway.",
+      "output_format": "Ek integer print karo: zyada se zyada kitne arrows hataye ja sakte hain.",
+      "constraints": "- `1 ≤ n ≤ 40000`\n- `1 ≤ k ≤ min(n, 20)`\n- `0 ≤ m ≤ 50000`\n- `1 ≤ len`, aur saare `len` ka sum `n` hai\n- `1 ≤ u, v ≤ n`, `u ≠ v`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi arrow nahi hat sakta, ya koi arrow hai hi nahi, to 0 print karo."
+      },
+      "hints": [
+        "`u` se `v` ka akela arrow kab hat sakta hai? Jab koi raasta wapas nahi aata, to kya ek aisa arrow hatane se koi doosra zaroori ban sakta hai?",
+        "Arrow `u` se `v` tabhi faltu hai jab `u` ka koi doosra arrow aise station par le jaaye jo ab bhi `v` tak pahunchta hai. Tumhe \"pahunchta hai\" ka tez test chahiye.",
+        "Har station ke liye, har line ka sabse pehla station rakho jahan tak wo pahunch sakta hai. `u` ke arrows ko unke ends ke travel order me lo, taaki har possible detour pehle se pata ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Arrows ko ek ek karke lo. Agar arrow ke bina bhi uske start se uske end tak pahunch sakte ho, to use hamesha ke liye hata do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Travel order me peeche se chalo aur har station aur har line ke liye sabse pehli reachable position rakho. Arrow faltu hai agar uska end pehle liye gaye kisi arrow se hi mil jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Arrow 1 se 5 hat sakta hai, kyunki 1 se 4 se 5 bacha hai. Arrow 4 se 3 hat sakta hai, kyunki 4 se 5 se 3 bacha hai. Baaki 6 arrows me se har ek apne do stations ke beech akela raasta hai."
+            },
+            {
+              "explanation": "Kisi arrow ka detour nahi hai. Jaise 3 se tum 4 aur 1 par ja sakte ho, aur dono me se koi doosre tak nahi le jaata."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "hops-the-metro-map-can-drop-run",
+          "alt": "Pehla sample. Station 1, 4 se hokar 5 tak pahunchta hai, aur station 4, 5 se hokar 3 tak. Ye do arrows faltu hain, baaki chhe zaroori hain.",
+          "data": {
+            "steps": {
+              "arrow": {
+                "caption": "Arrow {u} se {v}: station {v} line index {line[v]} par place {place[v]} par hai. {u} ke pehle liye gaye arrows wahan place {known} tak pahunchte hain (7: kuch nahi)."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sirf arrows 1 se 5 aur 4 se 3 ka detour hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "DAG k chains se dhaka hai. Transitive reduction ke edges O((n + m) · k) me kaise ginoge?",
+        "back": "first[u][i] = chain i par sabse pehli place jahan u pahunchta hai. Vertices peeche se lo; u ke out-edges ko unke ends ke topological order me lo. Edge u → v faltu hai agar first[u][chain(v)] ≤ place(v) pehle se sach hai. DAG me saare faltu edges ek saath hat sakte hain."
+      }
+    }
+  }
+}

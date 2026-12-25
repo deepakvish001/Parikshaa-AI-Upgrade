@@ -1,0 +1,472 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-tally-around-old-register",
+  "version": 1,
+  "title": "Count the tries, keep the register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "design",
+      "classes"
+    ],
+    "patterns": [
+      "composition",
+      "wrapper"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of wrapping an object instead of inheriting from its class.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Inheritance and interfaces",
+      "position": 104
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `m` and `q`. The second line holds the `m` rolls already in the register (they may repeat; the line is empty when `m` is 0). Each of the next `q` lines is `add roll`, `many k` followed by `k` rolls, or `remove roll`.",
+  "output_format": "One line a command: the result (`yes` or `no` for `add` and `remove`, the number added for `many`), then `size()`, `tries()` and `old.size()`.",
+  "constraints": "- `0 ≤ m ≤ 1000`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ k ≤ 10`\n- `1 ≤ roll ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "roll",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one command."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-counts-only-accepted.java"
+      },
+      "expect": "WA",
+      "why": "A refused roll is not counted as a try."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-copies-the-register.java"
+      },
+      "expect": "WA",
+      "why": "Copies the rolls into a new register, so the old object never sees the changes."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-many-is-one-try.java"
+      },
+      "expect": "WA",
+      "why": "A whole array given to addAll is counted as a single try."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 3\n4 9\nadd 5\nmany 2 6 7\nremove 4\n",
+          "expected": "yes 3 1 3\n2 5 3 5\nyes 4 3 4\n",
+          "explanation": "Rolls 4 and 9 were there before, so they are not tries. Then one roll and two rolls are offered."
+        },
+        {
+          "input": "1 3\n8\nadd 8\nmany 2 1 1\nremove 3\n",
+          "expected": "no 1 1 1\n1 2 3 2\nno 2 3 2\n",
+          "explanation": "Refused rolls count as tries too. Removing is never a try."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 1\n\nremove 1\n",
+          "note": "empty register, one remove"
+        },
+        {
+          "input": "0 1\n\nadd 1\n",
+          "note": "empty register, one add"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n1 1000\nadd 1000\nremove 1\nmany 1 1\n",
+          "note": "smallest and largest rolls"
+        },
+        {
+          "input": "0 1\n\nmany 10 1 2 3 4 5 6 7 8 9 10\n",
+          "note": "ten rolls at once"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 3\n\nadd 7\nadd 7\nadd 7\n",
+          "note": "same roll again and again"
+        },
+        {
+          "input": "0 1\n\nmany 4 2 2 2 2\n",
+          "note": "repeats inside one array"
+        },
+        {
+          "input": "3 2\n5 5 5\nremove 5\nremove 5\n",
+          "note": "repeats among the old rolls"
+        },
+        {
+          "input": "1 3\n6\nremove 6\nadd 6\nadd 6\n",
+          "note": "remove then add again"
+        },
+        {
+          "input": "2 3\n1 2\nremove 1\nremove 2\nremove 2\n",
+          "note": "only removes"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\n3\nadd 3\nmany 2 3 3\nadd 3\n",
+          "note": "nothing is ever accepted"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          0,
+          4,
+          "mix",
+          5
+        ],
+        [
+          2,
+          2,
+          5,
+          "mix",
+          5
+        ],
+        [
+          3,
+          3,
+          6,
+          "adds",
+          4
+        ],
+        [
+          4,
+          4,
+          7,
+          "many",
+          6
+        ],
+        [
+          5,
+          5,
+          8,
+          "removes",
+          6
+        ],
+        [
+          6,
+          3,
+          9,
+          "same",
+          4
+        ],
+        [
+          7,
+          0,
+          6,
+          "many",
+          3
+        ],
+        [
+          8,
+          6,
+          10,
+          "mix",
+          8
+        ],
+        [
+          9,
+          1,
+          5,
+          "adds",
+          2
+        ],
+        [
+          10,
+          8,
+          12,
+          "removes",
+          8
+        ],
+        [
+          11,
+          2,
+          8,
+          "same",
+          3
+        ],
+        [
+          12,
+          5,
+          9,
+          "mix",
+          4
+        ],
+        [
+          13,
+          0,
+          3,
+          "removes",
+          3
+        ],
+        [
+          14,
+          7,
+          14,
+          "mix",
+          10
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          2000,
+          "mix",
+          1000
+        ],
+        [
+          22,
+          1000,
+          2000,
+          "many",
+          1000
+        ],
+        [
+          23,
+          500,
+          1999,
+          "removes",
+          1000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          2000,
+          "same",
+          1000
+        ],
+        [
+          32,
+          0,
+          2000,
+          "many",
+          30
+        ],
+        [
+          33,
+          1000,
+          2000,
+          "adds",
+          1000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Should your class be a `Register`, or should it hold one?",
+    "Keep the given object in a field and pass every call on to it.",
+    "Count before you pass on: one try in `add`, and as many as the array is long in `addAll`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total rolls)",
+      "space": "O(m + q)",
+      "summary": "Keep a second set of your own beside a counter and copy every change into it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total rolls)",
+      "space": "O(1) extra",
+      "summary": "Hold the old register in a field, forward each call and count the offered rolls."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When should a class hold an object instead of extending its class?",
+    "back": "When you must add behaviour to an existing object without depending on how its methods call each other."
+  },
+  "related": [
+    "java-mess-plan-default-bill",
+    "java-prefect-with-two-duties",
+    "java-judge-rule-can-change"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Tries gino, register wahi rakho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `m` aur `q` hain. Doosri line mein register mein pehle se daale gaye `m` rolls hain (dohraaye ja sakte hain; `m` 0 ho to line khaali hai). Agli `q` lines mein har ek `add roll`, `many k` aur `k` rolls, ya `remove roll` hai.",
+      "output_format": "Har command ki ek line: result (`add` aur `remove` ke liye `yes` ya `no`, `many` ke liye jude rolls ki ginti), phir `size()`, `tries()` aur `old.size()`.",
+      "constraints": "- `0 ≤ m ≤ 1000`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ k ≤ 10`\n- `1 ≤ roll ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command hamesha hoti hai."
+      },
+      "hints": [
+        "Aapki class khud `Register` ho, ya ek object apne paas rakhe?",
+        "Diya hua object ek field mein rakho aur har call usko aage do.",
+        "Aage dene se pehle gino: `add` mein ek try, aur `addAll` mein array ki length jitni."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Counter ke saath apna doosra set rakho aur har badlav usmein bhi copy karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Purana register ek field mein rakho, har call aage do aur diye gaye rolls gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Rolls 4 aur 9 pehle se the, isliye wo tries nahi hain. Phir ek roll aur do rolls diye gaye."
+            },
+            {
+              "explanation": "Mana kiye gaye rolls bhi tries hain. Remove kabhi try nahi hota."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Class ko extend karne ki jagah object apne paas kab rakhein?",
+        "back": "Jab pehle se bane object mein behaviour jodna ho aur uske methods ek doosre ko kaise call karte hain us par depend na karna ho."
+      }
+    }
+  }
+}

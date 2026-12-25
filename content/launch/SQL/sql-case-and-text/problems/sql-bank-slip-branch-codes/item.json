@@ -1,0 +1,199 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-bank-slip-branch-codes",
+  "version": 1,
+  "title": "Deposit slips typed every which way",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "strings",
+      "grouping"
+    ],
+    "patterns": [
+      "text-cleaning"
+    ],
+    "extra": [
+      "null-handling",
+      "trim"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Text, dates and CASE",
+      "position": 2
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Tellers at Nadi Cooperative Bank type the branch code of every cash deposit slip by hand. Some type it in small letters, some add spaces before or after it, and some leave it out.\n\n**Table** `slips`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `slip_id` | INTEGER, primary key | |\n| `branch_code` | TEXT | As typed; may be NULL or only spaces |\n| `amount` | INTEGER, not null | Rupees deposited |\n\nThe **clean code** is the typed code without the spaces at both ends, in capital letters. If the typed code is NULL, empty or only spaces, the clean code is `'UNKNOWN'`.\n\n**Task:** return `code` (the clean code), `slips` (number of slips) and `total` (sum of `amount`), one row per clean code. Sort by `code` ascending. No slips means no rows.",
+  "schema_sql": "CREATE TABLE slips (\n  slip_id INTEGER PRIMARY KEY,\n  branch_code TEXT,\n  amount INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO slips VALUES (1, 'ND01', 500), (2, '  nd02', 1200), (3, NULL, 300), (4, 'ND01', 700);",
+      "explanation": "'  nd02' cleans to ND02. The slip with no code goes to UNKNOWN. ND01 has two slips worth 1200."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO slips VALUES (1, ' nd07', 100), (2, 'ND03', 900), (3, 'ND03', 100);",
+      "explanation": "ND03 has two slips and ' nd07' becomes ND07."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-code",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO slips VALUES (1, NULL, 100), (2, '', 200), (3, '   ', 300), (4, 'ND01', 50);"
+    },
+    {
+      "id": "many-spellings",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO slips VALUES (1, 'ND01', 10), (2, 'nd01', 20), (3, 'Nd01', 30), (4, 'ND01 ', 40), (5, ' nd01 ', 50), (6, 'ND01', 60);"
+    },
+    {
+      "id": "trailing-spaces",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO slips VALUES (1, 'ND04 ', 100), (2, 'ND04', 100), (3, 'nd05   ', 0), (4, '  ', 0);"
+    },
+    {
+      "id": "same-totals",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO slips VALUES (1, 'nd09', 500), (2, 'ND08', 500), (3, 'ND10', 500), (4, 'ND02', 500);"
+    },
+    {
+      "id": "one-slip",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO slips VALUES (1, '  ', 1);"
+    },
+    {
+      "id": "counter-week",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 500"
+      }
+    },
+    {
+      "id": "counter-year",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "99 2500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-cte.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-group-raw.sql"
+      },
+      "why": "Groups by the typed text, so one branch comes out as several rows."
+    },
+    {
+      "src": {
+        "$file": "wrong-leading-only.sql"
+      },
+      "why": "Removes only the leading spaces; a trailing space makes a different code."
+    },
+    {
+      "src": {
+        "$file": "wrong-blank-code.sql"
+      },
+      "why": "A code of only spaces is not NULL, so it becomes its own empty-named group."
+    }
+  ],
+  "starter": "-- code, slips, total: one row per clean branch code.\nSELECT branch_code AS code, COUNT(*) AS slips, 0 AS total\nFROM slips\nGROUP BY branch_code;",
+  "hints": [
+    "Two slips belong together when their codes look the same after cleaning, not as they were typed.",
+    "`TRIM` removes spaces from both ends and `UPPER` makes capitals. A string of only spaces trims to `''`, which `NULLIF` can turn into NULL.",
+    "Build `COALESCE(NULLIF(UPPER(TRIM(branch_code)), ''), 'UNKNOWN')` and group by that expression, not by the raw column."
+  ],
+  "approaches": [
+    {
+      "name": "Group by the cleaned text",
+      "summary": "Clean the code with TRIM, UPPER, NULLIF and COALESCE, then group by the cleaned value."
+    },
+    {
+      "name": "Clean first in a CTE",
+      "summary": "A CTE produces the clean code per slip; the outer query does a plain GROUP BY."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "Hand-typed codes differ in case and spaces. How do you total them per real code?",
+    "back": "Clean inside the query (TRIM, then UPPER; NULLIF for blank; COALESCE for the fallback) and group by the cleaned expression, never by the raw column."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Har tarah se type ki gayi deposit slips",
+      "stem": "Nadi Cooperative Bank ke teller har cash deposit slip ka branch code haath se type karte hain. Koi chhote letters mein likhta hai, koi aage ya peeche space daal deta hai, aur koi code chhod hi deta hai.\n\n**Table** `slips`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `slip_id` | INTEGER, primary key | |\n| `branch_code` | TEXT | Jaisa type hua; NULL ya sirf spaces ho sakta hai |\n| `amount` | INTEGER, not null | Jama kiye gaye rupaye |\n\n**Clean code** matlab type kiya hua code, dono siron ke spaces hata kar, capital letters mein. Agar type kiya code NULL, khaali ya sirf spaces hai, to clean code `'UNKNOWN'` hai.\n\n**Kaam:** har clean code ki ek row return karo: `code` (clean code), `slips` (slips ki ginti) aur `total` (`amount` ka sum). `code` ke ascending order mein sort karo. Slips nahi to rows nahi.",
+      "hints": [
+        "Do slips ek saath tab hain jab unke codes safai ke baad ek jaise dikhein, na ki jaise type hue.",
+        "`TRIM` dono siron se spaces hatata hai aur `UPPER` capital banata hai. Sirf spaces wali string trim hokar `''` banti hai, jise `NULLIF` NULL bana sakta hai.",
+        "`COALESCE(NULLIF(UPPER(TRIM(branch_code)), ''), 'UNKNOWN')` banao aur isi expression par group karo, raw column par nahi."
+      ],
+      "approaches": [
+        {
+          "name": "Group by the cleaned text",
+          "summary": "Code ko TRIM, UPPER, NULLIF aur COALESCE se saaf karo, phir saaf value par group karo."
+        },
+        {
+          "name": "Clean first in a CTE",
+          "summary": "CTE har slip ka clean code banata hai; bahar wali query seedha GROUP BY karti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Haath se type kiye codes mein case aur spaces alag hain. Har asli code ka total kaise nikaloge?",
+        "back": "Query ke andar hi saaf karo (TRIM, phir UPPER; blank ke liye NULLIF; fallback ke liye COALESCE) aur saaf expression par group karo, raw column par kabhi nahi."
+      }
+    }
+  }
+}

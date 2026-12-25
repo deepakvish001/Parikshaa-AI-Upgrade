@@ -1,0 +1,717 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "concert-order-same-raga-neighbours",
+  "version": 1,
+  "title": "Neighbours from the same raga",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "combinatorics",
+      "math",
+      "polynomials"
+    ],
+    "patterns": [
+      "convolution",
+      "ntt",
+      "divide-and-conquer",
+      "binomial-inversion",
+      "exponential-generating-function"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of ordering the ragas of a concert; counting arrangements of a multiset by the number of equal adjacent pairs combines two classic ideas, asked for every count at once, with our own tests.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Maths IV and geometry II",
+      "position": 309
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `r`. The second line has `r` integers `c[i]`.",
+  "output_format": "Print `n` integers on one line: the counts for `K = 0, 1, ..., n−1`, modulo `998244353`.",
+  "constraints": "- `1 ≤ r`\n- `1 ≤ c[i]`\n- `n = c[1] + ... + c[r] ≤ 50000`",
+  "constraints_structured": [
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the sum of all c[i] is at most 50000"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one song, so at least one number is printed. A programme of one song has 0 repeats."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-chosen-repeats-as-exact.py"
+      },
+      "expect": "WA",
+      "why": "Prints the number of arrangements with j chosen repeats as if it were the number with exactly j."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-signs-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Adds all the terms of the inversion with a plus sign."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-any-positions-cut.py"
+      },
+      "expect": "WA",
+      "why": "Chooses the block sizes with C(c, b) instead of C(c−1, b−1), so it cuts where no cut is possible."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-blocks-without-factorial.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that the blocks of one raga look alike, and counts their orders as different."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-raga-at-a-time.py"
+      },
+      "expect": "TLE",
+      "why": "Multiplies the raga polynomials into one growing product, which is quadratic when there are many ragas."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n2 1 1\n",
+          "expected": "6 6 0 0\n",
+          "explanation": "There are 12 programmes in all. In 6 of them the two songs of the first raga stand together, giving 1 repeat."
+        },
+        {
+          "input": "1\n3\n",
+          "expected": "0 0 1\n",
+          "explanation": "With one raga there is one programme, and both neighbouring pairs repeat."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n",
+          "note": "one song"
+        },
+        {
+          "input": "2\n1 1\n",
+          "note": "two songs of different ragas"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n10\n",
+          "note": "one raga with many songs"
+        },
+        {
+          "input": "6\n1 1 1 1 1 1\n",
+          "note": "every song its own raga"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3 3\n",
+          "note": "two equal ragas"
+        },
+        {
+          "input": "2\n6 1\n",
+          "note": "one raga much bigger than the other"
+        },
+        {
+          "input": "3\n2 2 2\n",
+          "note": "three pairs"
+        },
+        {
+          "input": "5\n1 1 5 1 1\n",
+          "note": "big raga in the middle"
+        },
+        {
+          "input": "4\n1 2 3 4\n",
+          "note": "sizes in increasing order"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7\n",
+          "note": "all but the largest count are zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "random"
+        ],
+        [
+          2,
+          4,
+          "random"
+        ],
+        [
+          3,
+          5,
+          "ones"
+        ],
+        [
+          4,
+          6,
+          "pairs"
+        ],
+        [
+          5,
+          7,
+          "two"
+        ],
+        [
+          6,
+          8,
+          "random"
+        ],
+        [
+          7,
+          9,
+          "big"
+        ],
+        [
+          8,
+          7,
+          "single"
+        ],
+        [
+          9,
+          8,
+          "bigfirst"
+        ],
+        [
+          10,
+          9,
+          "random"
+        ],
+        [
+          11,
+          10,
+          "random"
+        ],
+        [
+          12,
+          2,
+          "random"
+        ],
+        [
+          13,
+          4,
+          "random"
+        ],
+        [
+          14,
+          5,
+          "ones"
+        ],
+        [
+          15,
+          6,
+          "pairs"
+        ],
+        [
+          16,
+          7,
+          "two"
+        ],
+        [
+          17,
+          8,
+          "random"
+        ],
+        [
+          18,
+          9,
+          "big"
+        ],
+        [
+          19,
+          7,
+          "single"
+        ],
+        [
+          20,
+          8,
+          "bigfirst"
+        ],
+        [
+          21,
+          9,
+          "random"
+        ],
+        [
+          22,
+          10,
+          "random"
+        ],
+        [
+          23,
+          2,
+          "random"
+        ],
+        [
+          24,
+          4,
+          "random"
+        ],
+        [
+          25,
+          5,
+          "ones"
+        ],
+        [
+          26,
+          6,
+          "pairs"
+        ],
+        [
+          27,
+          7,
+          "two"
+        ],
+        [
+          28,
+          8,
+          "random"
+        ],
+        [
+          29,
+          9,
+          "big"
+        ],
+        [
+          30,
+          7,
+          "single"
+        ],
+        [
+          31,
+          8,
+          "bigfirst"
+        ],
+        [
+          32,
+          9,
+          "random"
+        ],
+        [
+          33,
+          10,
+          "random"
+        ],
+        [
+          34,
+          2,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          50000,
+          "random"
+        ],
+        [
+          102,
+          50000,
+          "random"
+        ],
+        [
+          103,
+          40000,
+          "pairs"
+        ],
+        [
+          104,
+          50000,
+          "roots"
+        ],
+        [
+          105,
+          50000,
+          "two"
+        ],
+        [
+          106,
+          33333,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          50000,
+          "ones"
+        ],
+        [
+          202,
+          50000,
+          "single"
+        ],
+        [
+          203,
+          50000,
+          "big"
+        ],
+        [
+          204,
+          50000,
+          "bigfirst"
+        ],
+        [
+          205,
+          50000,
+          "pairs"
+        ],
+        [
+          206,
+          50000,
+          "roots"
+        ],
+        [
+          207,
+          49999,
+          "ones"
+        ],
+        [
+          208,
+          50000,
+          "two"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Cut a programme into blocks: each block is a run of the same raga. But it is hard to force two neighbouring blocks to differ, so do not force it.",
+    "Cut raga i into b pieces in C(c−1, b−1) ways and arrange all B pieces freely, pieces of one raga looking alike. Such an arrangement glues n − B chosen repeats.",
+    "Multiply the r small polynomials in x^b / b! by halves. A programme with K repeats is counted C(K, j) times among those with j chosen repeats; invert that with one more convolution."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(number of states · r)",
+      "space": "O(number of states)",
+      "summary": "Build the programme song by song, remembering how many songs of each raga are left and the last raga used."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log² n)",
+      "space": "O(n)",
+      "summary": "Multiply one polynomial per raga by divide and conquer to count block arrangements, then remove the overcounting with a binomial inversion done as one convolution."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "concert-order-same-raga-neighb-run",
+      "kind": "dry-run",
+      "alt": "The first sample, ragas with 2, 1 and 1 songs. The counts for 0 to 3 repeats are filled one by one.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "counts",
+          "n",
+          "blocks",
+          "k",
+          "answer"
+        ],
+        "steps": {
+          "invert": {
+            "caption": "Exactly {k} repeats: after removing the larger cases {answer[k]} programmes remain.",
+            "focus": {
+              "layer": "answer",
+              "at": "k"
+            }
+          }
+        },
+        "end": {
+          "caption": "The counts are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "blocks",
+            "layer": "array",
+            "label": "ways for each number of blocks, before multiplying by B!",
+            "value": "blocks"
+          },
+          {
+            "id": "answer",
+            "layer": "array",
+            "label": "programmes with exactly K repeats",
+            "value": "answer"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "k",
+              "n"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count arrangements of a multiset with exactly K adjacent equal pairs, for every K.",
+    "back": "Cut each colour into b blocks (C(c−1,b−1) ways) and arrange blocks freely: multiply Σ C(·)x^b/b! by divide and conquer. This counts chosen equal pairs; invert with C(j,K) signs by one convolution. O(n log² n)."
+  },
+  "related": [
+    "chorus-team-loudness-spread-squares",
+    "relay-huts-hill-edge-counts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek hi raga ke padosi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `r` hai. Doosri line me `r` integers `c[i]` hain.",
+      "output_format": "Ek line me `n` integers print karo: `K = 0, 1, ..., n−1` ki gintiyaan, modulo `998244353`.",
+      "constraints": "- `1 ≤ r`\n- `1 ≤ c[i]`\n- `n = c[1] + ... + c[r] ≤ 50000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek gaana hai, to kam se kam ek number print hota hai. Ek gaane ke programme me 0 repeats hain."
+      },
+      "hints": [
+        "Programme ko blocks me kaato: har block ek hi raga ka lagataar hissa hai. Par do padosi blocks ko alag rakhna mushkil hai, to unhe majboor mat karo.",
+        "Raga i ko C(c−1, b−1) tarah se b tukdon me kaato aur saare B tukde khule rakho, ek raga ke tukde ek jaise. Aisa arrangement n − B chune hue repeats chipkata hai.",
+        "r chhote polynomials (x^b / b! wale) ko aadha-aadha karke multiply karo. K repeats wala programme j chune repeats walon me C(K, j) baar ginta hai; ek aur convolution se ulta karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Programme gaana dar gaana banao, yaad rakhte hue ki har raga ke kitne gaane bache hain aur pichla raga kaunsa tha."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har raga ka ek polynomial divide and conquer se multiply karke block arrangements gino, phir ek convolution wale binomial inversion se zyada ginti hatao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Kul 12 programmes hain. Unme se 6 me pehle raga ke dono gaane saath hain, yaani 1 repeat."
+            },
+            {
+              "explanation": "Ek hi raga ho to ek programme hai, aur dono padosi jodiyaan repeat hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "concert-order-same-raga-neighb-run",
+          "alt": "Pehla sample, 2, 1 aur 1 gaano wale raga. 0 se 3 repeats ki gintiyaan ek ek karke bharti hain.",
+          "data": {
+            "steps": {
+              "invert": {
+                "caption": "Theek {k} repeats: bade cases hatane ke baad {answer[k]} programmes bachte hain."
+              }
+            },
+            "end": {
+              "caption": "Gintiyaan {join($out)} hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Multiset ke wo arrangements gino jinme theek K padosi jodiyaan barabar hon, har K ke liye.",
+        "back": "Har colour ko b blocks me kaato (C(c−1,b−1) tarike) aur blocks khule rakho: Σ C(·)x^b/b! ko divide and conquer se multiply karo. Ye chune hue barabar jode ginta hai; C(j,K) wale signs se ek convolution me ulta karo. O(n log² n)."
+      }
+    }
+  }
+}

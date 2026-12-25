@@ -1,0 +1,201 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-meter-rest-day-average",
+  "version": 1,
+  "title": "Does the meter run faster on rest days?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "dates",
+      "aggregation"
+    ],
+    "patterns": [
+      "conditional-aggregation"
+    ],
+    "extra": [
+      "strftime",
+      "weekday",
+      "exists",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own electricity meter story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Text, dates and CASE",
+      "position": 107
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "An electricity board wants to know whether homes use more power when people are off work.\n\n**Tables**\n\n`readings` (primary key `(meter_no, read_date)`)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `meter_no` | TEXT, not null | Meter number |\n| `read_date` | TEXT, not null | ISO date |\n| `units` | INTEGER | Units used that day; NULL if the meter was not read |\n\n`holidays` (primary key `(holiday_date, occasion)`)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `holiday_date` | TEXT, not null | ISO date |\n| `occasion` | TEXT, not null | Why it is a holiday. One date may have more than one. |\n\nA **rest day** is a Saturday, a Sunday, or a date found in `holidays`. Every other day is a **working day**.\n\n**Task:** for every meter in `readings`, return `meter_no`, `working_avg` (average `units` over its working days) and `rest_avg` (average over its rest days), both rounded to 2 decimals.\n\n- Days with NULL `units` are left out of both averages.\n- If a meter has no known reading for one kind of day, that column is NULL.\n\nSort by `meter_no`.",
+  "schema_sql": "CREATE TABLE readings (\n  meter_no TEXT NOT NULL,\n  read_date TEXT NOT NULL,\n  units INTEGER,\n  PRIMARY KEY (meter_no, read_date)\n);\nCREATE TABLE holidays (\n  holiday_date TEXT NOT NULL,\n  occasion TEXT NOT NULL,\n  PRIMARY KEY (holiday_date, occasion)\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO readings VALUES ('MTR-11', '2026-11-06', 8), ('MTR-11', '2026-11-07', 14), ('MTR-11', '2026-11-08', 16), ('MTR-11', '2026-11-09', 10), ('MTR-11', '2026-11-10', 12), ('MTR-27', '2026-11-09', 5), ('MTR-27', '2026-11-10', 7), ('MTR-27', '2026-11-11', 7);\nINSERT INTO holidays VALUES ('2026-11-10', 'Founders Day');",
+      "explanation": "For MTR-11, 7 and 8 November are a Saturday and a Sunday, and 10 November is a holiday: rest days 14, 16 and 12 give 14.0. Working days 8 and 10 give 9.0. MTR-27 has rest day 10 November only (7 units); its working days 9 and 11 November average 6.0.",
+      "expected": "MTR-11\t9.0\t14.0\nMTR-27\t6.0\t7.0\n"
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "one-date-two-occasions",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO readings VALUES ('MTR-40', '2026-11-02', 6), ('MTR-40', '2026-11-03', 20), ('MTR-40', '2026-11-04', 12), ('MTR-40', '2026-11-07', 10);\nINSERT INTO holidays VALUES ('2026-11-03', 'Harvest Fair'), ('2026-11-03', 'Local Poll'), ('2026-11-07', 'Lamp Festival'), ('2026-11-04', 'City Day'), ('2026-11-04', 'Union Day');"
+    },
+    {
+      "id": "uneven-averages",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO readings VALUES ('MTR-51', '2026-11-02', 4), ('MTR-51', '2026-11-03', 4), ('MTR-51', '2026-11-04', 5), ('MTR-51', '2026-11-07', 0), ('MTR-51', '2026-11-08', 0), ('MTR-51', '2026-11-14', 7);"
+    },
+    {
+      "id": "unread-meter",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO readings VALUES ('MTR-60', '2026-11-02', NULL), ('MTR-60', '2026-11-03', 9), ('MTR-60', '2026-11-07', 12), ('MTR-60', '2026-11-08', NULL), ('MTR-61', '2026-11-02', NULL), ('MTR-61', '2026-11-08', NULL);"
+    },
+    {
+      "id": "only-one-kind",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO readings VALUES ('MTR-70', '2026-11-07', 11), ('MTR-70', '2026-11-08', 13), ('MTR-71', '2026-11-04', 3);\nINSERT INTO holidays VALUES ('2026-12-25', 'Winter Holiday');"
+    },
+    {
+      "id": "equal-use",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO readings VALUES ('MTR-82', '2026-11-06', 10), ('MTR-82', '2026-11-08', 10), ('MTR-81', '2026-11-06', 10), ('MTR-81', '2026-11-08', 10);"
+    },
+    {
+      "id": "new-year-and-leap",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO readings VALUES ('MTR-90', '2026-12-31', 7), ('MTR-90', '2027-01-01', 15), ('MTR-90', '2027-01-03', 11), ('MTR-90', '2028-02-28', 5), ('MTR-90', '2028-02-29', 6), ('MTR-90', '2028-03-05', 20);\nINSERT INTO holidays VALUES ('2027-01-01', 'New Year'), ('2027-01-03', 'Temple Fair');"
+    },
+    {
+      "id": "colony",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 80 120"
+      }
+    },
+    {
+      "id": "two-towns",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 40 250"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-union-rest-dates.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-join-copies-readings.sql"
+      },
+      "why": "Joins to holidays, so a reading on a date with two occasions is copied and weighs twice."
+    },
+    {
+      "src": {
+        "$file": "wrong-integer-average.sql"
+      },
+      "why": "Divides an integer sum by an integer count, which drops the decimals."
+    },
+    {
+      "src": {
+        "$file": "wrong-unread-as-zero.sql"
+      },
+      "why": "Turns unread meters into 0 units and lowers the average."
+    }
+  ],
+  "starter": "-- meter_no, working_avg, rest_avg (2 decimals), sorted by meter_no.\nSELECT meter_no, 0 AS working_avg, 0 AS rest_avg\nFROM readings\nGROUP BY meter_no\nORDER BY meter_no;",
+  "hints": [
+    "First decide for each reading whether its date is a rest day. What are the two ways a date can be one?",
+    "`strftime('%w', read_date)` gives `'0'` for Sunday and `'6'` for Saturday. Check `holidays` with `EXISTS`, so a date with two occasions is not counted twice.",
+    "Group by `meter_no` and use `AVG(CASE WHEN ... THEN units END)` once for each kind of day."
+  ],
+  "approaches": [
+    {
+      "name": "Tag then average",
+      "summary": "Mark each reading as rest or working using the weekday and `EXISTS`, then take two conditional averages."
+    },
+    {
+      "name": "One set of rest dates",
+      "summary": "`UNION` holidays with weekend dates, `LEFT JOIN` that set and divide sums by counts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How do you treat weekends and holidays as rest days without double counting?",
+    "back": "strftime('%w') gives text '0' (Sunday) to '6' (Saturday). Test holidays with EXISTS (or a DISTINCT set), then AVG(CASE ...) with no ELSE."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya rest days par meter tez chalta hai?",
+      "stem": "Bijli board jaanna chahta hai ki jab log kaam par nahi jaate tab ghar zyada bijli use karte hain ya nahi.\n\n**Tables**\n\n`readings` (primary key `(meter_no, read_date)`)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `meter_no` | TEXT, not null | Meter number |\n| `read_date` | TEXT, not null | ISO date |\n| `units` | INTEGER | Us din use hue units; meter padha nahi gaya to NULL |\n\n`holidays` (primary key `(holiday_date, occasion)`)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `holiday_date` | TEXT, not null | ISO date |\n| `occasion` | TEXT, not null | Holiday ki wajah. Ek date ki ek se zyada ho sakti hain. |\n\n**Rest day** matlab Saturday, Sunday, ya `holidays` mein mili date. Baaki har din **working day** hai.\n\n**Task:** `readings` ke har meter ke liye `meter_no`, `working_avg` (uske working days par `units` ka average) aur `rest_avg` (rest days par average) lautao, dono 2 decimals tak round.\n\n- NULL `units` wale din dono averages se bahar rehte hain.\n- Kisi meter ki ek type ke din ki koi known reading na ho to woh column NULL hai.\n\n`meter_no` se sort karo.",
+      "hints": [
+        "Pehle har reading ke liye tay karo ki uski date rest day hai ya nahi. Date kin do tareekon se rest day banti hai?",
+        "`strftime('%w', read_date)` Sunday ke liye `'0'` aur Saturday ke liye `'6'` deta hai. `holidays` ko `EXISTS` se check karo, taaki do occasions wali date do baar na gine.",
+        "`meter_no` se group karo aur har type ke din ke liye ek baar `AVG(CASE WHEN ... THEN units END)` lagao."
+      ],
+      "approaches": [
+        {
+          "name": "Tag then average",
+          "summary": "Weekday aur `EXISTS` se har reading par rest ya working ka nishaan lagao, phir do conditional averages lo."
+        },
+        {
+          "name": "One set of rest dates",
+          "summary": "Holidays aur weekend dates ko `UNION` karo, us set ko `LEFT JOIN` karo aur sums ko counts se divide karo."
+        }
+      ],
+      "revision_card": {
+        "front": "Weekends aur holidays ko rest day maano, par double counting ke bina. Kaise?",
+        "back": "strftime('%w') text deta hai, '0' (Sunday) se '6' (Saturday). Holidays ko EXISTS (ya DISTINCT set) se check karo, phir bina ELSE wala AVG(CASE ...)."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

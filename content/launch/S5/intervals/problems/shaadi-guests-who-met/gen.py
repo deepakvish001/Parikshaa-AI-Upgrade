@@ -6,6 +6,10 @@
 #   crowd   almost everyone is in the hall around the middle minute (huge pair count)
 #   same    every guest has the same stay (every pair meets)
 #   nested  stays inside each other
+#   tie     two equal crowds that never meet each other; the LATER one in time is first in the register
+#           (every guest ties for the most, so guest 1 must win)
+#   span    one guest stays all the time, in the middle of the register; the others are short and far apart
+#           (the long stay meets many guests that are not next to it in sorted order)
 #   mix     random, with some copies of earlier stays and some stays that touch earlier ones
 import random
 import sys
@@ -45,6 +49,14 @@ elif mode == "nested":
     for _ in range(n):
         d = rng.randint(0, maxt // 2 - 1)
         g.append((d, maxt - d))
+elif mode == "tie":
+    half, mid = n // 2, maxt // 2
+    g = [(mid, maxt)] * half + [(0, mid)] * half
+elif mode == "span":
+    for _ in range(n - 1):
+        a = rng.randint(0, maxt - 3)
+        g.append((a, a + rng.randint(1, 3)))
+    g.insert(rng.randint(n // 3, 2 * n // 3), (0, maxt))
 elif mode == "mix":
     for _ in range(n):
         r = rng.random()

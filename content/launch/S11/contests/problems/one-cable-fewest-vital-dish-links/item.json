@@ -1,0 +1,739 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "one-cable-fewest-vital-dish-links",
+  "version": 1,
+  "title": "One spare cable for the dish network",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "graphs",
+      "trees"
+    ],
+    "patterns": [
+      "bridges",
+      "low-link",
+      "tree-diameter"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a satellite ground station network, with our own numbers and tests; finding links whose failure splits a graph is a classic idea, and only links that split the dishes count here.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `m` and `k`. The second line has `k` different room numbers, the dish rooms. Each of the next `m` lines has two different integers `u` and `v`: a cable between these rooms.",
+  "output_format": "Print one integer: the smallest number of vital cables.",
+  "constraints": "- `2 ≤ n ≤ 5*10^4`\n- `n - 1 ≤ m ≤ 6*10^4`\n- `1 ≤ k ≤ n`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- all rooms are connected",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 50000
+    },
+    {
+      "name": "dish",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "the dish rooms"
+    },
+    {
+      "name": "edges",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "pairs u, v"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no cable is vital (for example when there is only one dish), print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-longest-path-over-all-bridges.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the longest path over every bridge, including bridges with no dish behind them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-bridge-is-vital.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the dishes and treats every bridge as vital."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-parent-room-skipped.cpp"
+      },
+      "expect": "WA",
+      "why": "Skips the parent room instead of the one cable used to arrive, so two parallel cables look like a bridge."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-one-side-checked.py"
+      },
+      "expect": "WA",
+      "why": "Calls a bridge vital when the lower side has a dish, without checking the other side."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-try-every-cable.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every new cable and cuts every old one, which is far too slow for 50000 rooms."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 6 3\n3 5 6\n1 2\n2 3\n3 1\n2 4\n4 5\n1 6\n",
+          "expected": "0\n",
+          "explanation": "The cables 2-4, 4-5 and 1-6 are vital now. A new cable from room 5 to room 6 closes a loop through all three."
+        },
+        {
+          "input": "5 4 4\n2 3 4 5\n1 2\n1 3\n1 4\n1 5\n",
+          "expected": "2\n",
+          "explanation": "All four cables are vital. One new cable, say from room 2 to room 3, removes two of them."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 1\n2\n1 2\n",
+          "note": "two rooms, one dish"
+        },
+        {
+          "input": "2 1 2\n1 2\n1 2\n",
+          "note": "two rooms, two dishes, one cable"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 2\n1 2\n1 2\n2 1\n",
+          "note": "a double cable is never vital"
+        },
+        {
+          "input": "3 3 3\n1 2 3\n1 2\n2 3\n3 1\n",
+          "note": "triangle with all dishes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 5 2\n1 2\n1 2\n1 3\n3 4\n4 5\n5 6\n",
+          "note": "long arm without a dish"
+        },
+        {
+          "input": "7 6 2\n3 5\n1 2\n2 3\n3 4\n4 5\n5 6\n6 7\n",
+          "note": "dishes in the middle of a path"
+        },
+        {
+          "input": "4 4 2\n1 4\n1 2\n2 3\n3 2\n3 4\n",
+          "note": "parallel cable in a chain"
+        },
+        {
+          "input": "6 7 2\n1 6\n1 2\n2 3\n3 1\n3 4\n4 5\n5 6\n6 4\n",
+          "note": "two loops joined by one cable"
+        },
+        {
+          "input": "7 6 3\n3 5 7\n1 2\n2 3\n1 4\n4 5\n1 6\n6 7\n",
+          "note": "three arms with dishes at the tips"
+        },
+        {
+          "input": "4 6 3\n2 3 4\n1 2\n2 1\n1 3\n3 1\n1 4\n4 1\n",
+          "note": "three arms, every cable doubled: nothing is vital"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9 8 8\n2 3 4 5 6 7 8 9\n1 2\n1 3\n1 4\n1 5\n1 6\n1 7\n1 8\n1 9\n",
+          "note": "a star with all leaves as dishes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "random"
+        ],
+        [
+          2,
+          3,
+          "doubled",
+          "two"
+        ],
+        [
+          3,
+          4,
+          "path",
+          "few"
+        ],
+        [
+          4,
+          5,
+          "star",
+          "all"
+        ],
+        [
+          5,
+          6,
+          "random",
+          "two"
+        ],
+        [
+          6,
+          7,
+          "broom",
+          "few"
+        ],
+        [
+          7,
+          8,
+          "lure"
+        ],
+        [
+          8,
+          9,
+          "lure"
+        ],
+        [
+          9,
+          8,
+          "doubled",
+          "few"
+        ],
+        [
+          10,
+          9,
+          "blocks",
+          "few"
+        ],
+        [
+          11,
+          9,
+          "dense",
+          "half"
+        ],
+        [
+          12,
+          7,
+          "cycle",
+          "two"
+        ],
+        [
+          13,
+          9,
+          "random",
+          "few"
+        ],
+        [
+          14,
+          8,
+          "deep",
+          "few"
+        ],
+        [
+          15,
+          9,
+          "plain",
+          "all"
+        ],
+        [
+          16,
+          6,
+          "pathends"
+        ],
+        [
+          17,
+          9,
+          "broom",
+          "two"
+        ],
+        [
+          18,
+          8,
+          "blocks",
+          "two"
+        ],
+        [
+          19,
+          9,
+          "random",
+          "half"
+        ],
+        [
+          20,
+          7,
+          "doubled",
+          "all"
+        ],
+        [
+          21,
+          9,
+          "deep",
+          "two"
+        ],
+        [
+          22,
+          9,
+          "star",
+          "few"
+        ],
+        [
+          23,
+          9,
+          "blocks",
+          "all"
+        ],
+        [
+          24,
+          8,
+          "random",
+          "all"
+        ],
+        [
+          25,
+          9,
+          "lure"
+        ],
+        [
+          26,
+          9,
+          "doubled",
+          "two"
+        ],
+        [
+          27,
+          6,
+          "dstar",
+          "all"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "random"
+        ],
+        [
+          42,
+          50000,
+          "random",
+          "two"
+        ],
+        [
+          43,
+          50000,
+          "blocks",
+          "few"
+        ],
+        [
+          44,
+          40000,
+          "deep",
+          "half"
+        ],
+        [
+          45,
+          30000,
+          "dense",
+          "few"
+        ],
+        [
+          46,
+          50000,
+          "broom",
+          "few"
+        ],
+        [
+          47,
+          45000,
+          "blocks",
+          "half"
+        ],
+        [
+          48,
+          50000,
+          "random",
+          "all"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          50000,
+          "path",
+          "all"
+        ],
+        [
+          52,
+          50000,
+          "pathends"
+        ],
+        [
+          53,
+          50000,
+          "star",
+          "all"
+        ],
+        [
+          54,
+          50000,
+          "lure"
+        ],
+        [
+          55,
+          30000,
+          "doubled",
+          "few"
+        ],
+        [
+          56,
+          50000,
+          "cycle",
+          "all"
+        ],
+        [
+          57,
+          50000,
+          "deep",
+          "two"
+        ],
+        [
+          58,
+          50000,
+          "broom",
+          "all"
+        ],
+        [
+          59,
+          30000,
+          "dstar",
+          "all"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which cables can never be vital, whatever the dishes are?",
+    "A cable on a loop is never vital. A cable that is not on any loop is vital only if there are dishes on both of its sides. A new cable makes one loop.",
+    "Give each vital cable length 1 and every other cable length 0 in a DFS tree. The new cable should close the longest path."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 · m · (n + m))",
+      "space": "O(n + m)",
+      "summary": "Try every new cable, then cut every old cable one at a time and check that all dishes still reach each other."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m)",
+      "space": "O(n + m)",
+      "summary": "One DFS finds the bridges and the dishes below each one. In the DFS tree, a vital bridge has length 1; subtract the longest path from the number of vital bridges."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "one-cable-fewest-vital-dish-li-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The DFS returns cable by cable, marks the vital ones and keeps the longest chain of them.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "p",
+          "w",
+          "total",
+          "longest",
+          "below",
+          "far"
+        ],
+        "steps": {
+          "up": {
+            "caption": "Room {x} returns to room {p}. This cable has weight {w}; there are {total} vital cables before adding it.",
+            "focus": {
+              "layer": "below",
+              "at": "x"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the vital cables left after closing the longest chain."
+        },
+        "view": [
+          {
+            "id": "below",
+            "layer": "array",
+            "label": "dishes under each room (index 0 is not used)",
+            "value": "below"
+          },
+          {
+            "id": "far",
+            "layer": "array",
+            "label": "longest vital chain going down from each room",
+            "value": "far"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "total",
+              "longest"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Only links that separate special vertices matter. You may add one edge. How many such links remain?",
+    "back": "A bridge matters if both sides hold a special vertex. Those bridges form paths in the bridge tree; one new edge removes the longest one. Answer = count - diameter."
+  },
+  "related": [
+    "shared-trench-from-any-substation",
+    "headworks-site-with-least-relining",
+    "longest-test-route-one-old-cable",
+    "close-one-lane-to-end-every-loop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dish network ke liye ek extra cable",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `m` aur `k` hain. Doosri line me `k` alag room numbers hain, dish wale rooms. Agli `m` lines me har ek me do alag integers `u` aur `v` hain: in rooms ke beech ek cable.",
+      "output_format": "Ek integer print karo: vital cables ki sabse chhoti ginti.",
+      "constraints": "- `2 ≤ n ≤ 5*10^4`\n- `n - 1 ≤ m ≤ 6*10^4`\n- `1 ≤ k ≤ n`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- saare rooms connected hain",
+      "statement_rules": {
+        "output_when_empty": "Agar koi cable vital nahi (jaise sirf ek dish ho), to 0 print karo."
+      },
+      "hints": [
+        "Kaun si cables kabhi vital nahi ho sakti, dishes kahin bhi hon?",
+        "Kisi loop wali cable kabhi vital nahi hoti. Jo cable kisi loop me nahi, wo tabhi vital hai jab uske dono taraf dish ho. Nayi cable ek loop banati hai.",
+        "DFS tree me har vital cable ko length 1 aur baaki ko length 0 do. Nayi cable ko sabse lambe path ko band karna chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har nayi cable try karo, phir har purani cable ko ek ek karke kaato aur dekho ki saari dishes abhi bhi judi hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek DFS se bridges aur har bridge ke neeche ki dishes milti hain. DFS tree me vital bridge ki length 1 hai; vital bridges ki ginti me se sabse lamba path ghatao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Abhi cables 2-4, 4-5 aur 1-6 vital hain. Room 5 se room 6 tak nayi cable teeno ko ek loop me le aati hai."
+            },
+            {
+              "explanation": "Chaaron cables vital hain. Ek nayi cable, jaise room 2 se room 3 tak, unme se do hata deti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "one-cable-fewest-vital-dish-li-run",
+          "alt": "Pehla sample. DFS ek ek cable se lautta hai, vital cables mark karta hai aur unki sabse lambi chain rakhta hai.",
+          "data": {
+            "steps": {
+              "up": {
+                "caption": "Room {x} se room {p} par lautte hain. Is cable ka weight {w} hai; ise jodne se pehle {total} vital cables hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse lambi chain band karne ke baad bachi vital cables."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Sirf wahi links matter karte hain jo special vertices ko alag karte hain. Ek edge jod sakte ho. Kitne aise links bachenge?",
+        "back": "Bridge tab matter karta hai jab dono taraf special vertex ho. Ek nayi edge bridge tree ka sabse lamba aisa path hata deti hai. Jawab = ginti - diameter."
+      }
+    }
+  }
+}

@@ -1,0 +1,512 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-mess-bill-json-report",
+  "version": 1,
+  "title": "The mess bill report",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "json",
+      "javascript"
+    ],
+    "patterns": [
+      "replacer",
+      "to-json"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own mess story and tests; the classic idea of shaping JSON output with toJSON and a replacer.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Collections, iterators and errors",
+      "position": 207
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `h`, then `h` hidden keys. The second line holds `n` and the total in paise. Then `n` lines, one a student: `name room phone due fine note m` followed by `m` meal names, then `p` followed by `p` payments. `due`, `fine` and payments are paise. A `note` of `-` means the note is `undefined`.",
+  "output_format": "One line: the JSON text. The object is `{students, total}`, and each student has `name, room, phone, due, fine, note, meals, paid` in this order.",
+  "constraints": "- `0 ≤ h ≤ 10`\n- `0 ≤ n ≤ 500`\n- `0 ≤ m ≤ 6`, `0 ≤ p ≤ 6`\n- `0 ≤` any amount `≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "h",
+      "type": "int",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 500
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 6
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 6
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no students the array is `[]`."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-instanceof-value.js"
+      },
+      "expect": "WA",
+      "why": "The replacer sees what toJSON returned, a string, so the zero check on value never matches."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-no-padding.js"
+      },
+      "expect": "WA",
+      "why": "Paise below ten lose their leading zero."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-unsorted-set.js"
+      },
+      "expect": "WA",
+      "why": "It writes the set in insertion order."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1 phone\n2 505\nasha 12 99999 405 0 - 2 tea lunch 2 0 100\nravi 7 88888 0 250 late 0 0\n",
+          "expected": "{\"students\":[{\"name\":\"asha\",\"room\":12,\"due\":\"Rs 4.05\",\"meals\":[\"lunch\",\"tea\"],\"paid\":[null,\"Rs 1.00\"]},{\"name\":\"ravi\",\"room\":7,\"fine\":\"Rs 2.50\",\"note\":\"late\",\"meals\":[],\"paid\":[]}],\"total\":\"Rs 5.05\"}\n",
+          "explanation": "Phones are hidden, zero money disappears (or becomes `null` in the array) and the meals are sorted."
+        },
+        {
+          "input": "2 room meals\n1 0\nneha 3 12345 100 100 ok 1 tea 1 50\n",
+          "expected": "{\"students\":[{\"name\":\"neha\",\"phone\":\"12345\",\"due\":\"Rs 1.00\",\"fine\":\"Rs 1.00\",\"note\":\"ok\",\"paid\":[\"Rs 0.50\"]}]}\n",
+          "explanation": "The total is zero, so the key `total` is not written."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\n0 0\n",
+          "note": "no students, zero total"
+        },
+        {
+          "input": "0\n0 1\n",
+          "note": "no students, one paisa"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\n1 1000000\na 0 1 1000000 999999 - 0 1 1000000\n",
+          "note": "largest amounts"
+        },
+        {
+          "input": "0\n1 7\nb 99 22 7 70 z 6 tea lunch dinner snack brunch curd 6 0 1 9 10 99 100\n",
+          "note": "six meals and six payments"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 students\n1 500\na 1 2 3 4 x 0 0\n",
+          "note": "hide the whole list"
+        },
+        {
+          "input": "1 total\n1 500\na 1 2 3 4 x 0 0\n",
+          "note": "hide the total"
+        },
+        {
+          "input": "0\n1 0\na 1 2 0 0 - 4 tea tea curd tea 0\n",
+          "note": "repeated meals"
+        },
+        {
+          "input": "0\n1 0\na 1 2 0 0 - 0 3 0 0 0\n",
+          "note": "payments all zero"
+        },
+        {
+          "input": "8 name room phone due fine note meals paid\n2 0\na 1 2 3 4 x 1 tea 1 5\nb 1 2 3 4 - 0 0\n",
+          "note": "every student key hidden"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 due fine paid\n2 0\na 1 2 3 4 - 0 2 1 2\nb 1 2 0 0 - 0 0\n",
+          "note": "hide money fields only"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          2,
+          "small"
+        ],
+        [
+          3,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          2,
+          4,
+          "small"
+        ],
+        [
+          5,
+          4,
+          3,
+          "zero"
+        ],
+        [
+          6,
+          3,
+          6,
+          "full"
+        ],
+        [
+          7,
+          2,
+          2,
+          "hideall"
+        ],
+        [
+          8,
+          3,
+          3,
+          "root"
+        ],
+        [
+          9,
+          4,
+          2,
+          "mix"
+        ],
+        [
+          10,
+          1,
+          6,
+          "full"
+        ],
+        [
+          11,
+          5,
+          3,
+          "small"
+        ],
+        [
+          12,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          6,
+          2,
+          "zero"
+        ],
+        [
+          14,
+          2,
+          5,
+          "hideall"
+        ],
+        [
+          15,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          4,
+          4,
+          "small"
+        ],
+        [
+          17,
+          1,
+          1,
+          "mix"
+        ],
+        [
+          18,
+          6,
+          6,
+          "mix"
+        ],
+        [
+          19,
+          3,
+          3,
+          "hideall"
+        ],
+        [
+          20,
+          4,
+          6,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          6,
+          "mix"
+        ],
+        [
+          22,
+          500,
+          4,
+          "mix"
+        ],
+        [
+          23,
+          499,
+          6,
+          "small"
+        ],
+        [
+          24,
+          400,
+          6,
+          "full"
+        ],
+        [
+          25,
+          500,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          500,
+          6,
+          "small"
+        ],
+        [
+          32,
+          500,
+          6,
+          "zero"
+        ],
+        [
+          33,
+          500,
+          6,
+          "full"
+        ],
+        [
+          34,
+          500,
+          6,
+          "hideall"
+        ],
+        [
+          35,
+          500,
+          6,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`JSON.stringify` takes a second argument: a function called for every key and value.",
+    "Returning `undefined` from that function removes the property. `toJSON` runs before the function sees the value.",
+    "To know that a value was a `Money`, look at `this[key]`, not at `value`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(size)",
+      "space": "O(size)",
+      "summary": "Copy the whole object by hand, deleting and rewriting fields, then stringify the copy; every new field needs more code."
+    },
+    {
+      "name": "optimal",
+      "time": "O(size)",
+      "space": "O(size)",
+      "summary": "toJSON formats money, and one replacer handles hidden keys, zero money through this[key], and sets."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In what order do `toJSON` and the replacer run?",
+    "back": "`toJSON` first, then the replacer gets its result; `this[key]` still holds the original object."
+  },
+  "related": [
+    "js-post-office-parcel-error-trail",
+    "js-hostel-wiring-safe-print"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mess ke bill ki report",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `h` aur phir `h` hidden keys hain. Doosri line mein `n` aur total paise mein. Phir `n` lines, har student ki ek: `name room phone due fine note m`, uske baad `m` meal names, phir `p` aur `p` payments. `due`, `fine` aur payments paise mein hain. `note` `-` ho to note `undefined` hai.",
+      "output_format": "Ek line: JSON text. Object `{students, total}` hai, aur har student mein `name, room, phone, due, fine, note, meals, paid` isi order mein hain.",
+      "constraints": "- `0 ≤ h ≤ 10`\n- `0 ≤ n ≤ 500`\n- `0 ≤ m ≤ 6`, `0 ≤ p ≤ 6`\n- `0 ≤` any amount `≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Koi student na ho to array `[]` hai."
+      },
+      "hints": [
+        "`JSON.stringify` doosra argument leta hai: ek function jo har key aur value par chalta hai.",
+        "Us function se `undefined` return karne par property hat jaati hai. `toJSON` function ke value dekhne se pehle chalta hai.",
+        "Value `Money` thi ye jaanne ke liye `value` nahi, `this[key]` dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poora object haath se copy karo, fields hatao aur badlo, phir copy ko stringify karo; har naye field par naya code chahiye."
+        },
+        {
+          "name": "optimal",
+          "summary": "toJSON paise ko format karta hai, aur ek replacer hidden keys, this[key] se zero money, aur sets sambhalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Phones hidden hain, zero money gayab hota hai (array mein `null`), aur meals sorted hain."
+            },
+            {
+              "explanation": "Total zero hai, isliye key `total` nahi likhi jaati."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`toJSON` aur replacer kis order mein chalte hain?",
+        "back": "Pehle `toJSON`, phir replacer ko uska result milta hai; `this[key]` mein original object rehta hai."
+      }
+    }
+  }
+}

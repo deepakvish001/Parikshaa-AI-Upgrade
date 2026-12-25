@@ -13,6 +13,7 @@ import { A, fill } from "./text.ts";
 import { langOf, servedIn, shownIn, useTextLang, type TextLang } from "./text-lang.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { QuestionFigures, RichSourcesProvider, RichText, sourcesOf } from "./visuals.tsx";
+import { tagWords } from "./tag-words.ts";
 import "./learn-aptitude.css";
 
 /**
@@ -116,10 +117,16 @@ const SECTION_NAMES: Readonly<Record<string, Tri>> = {
   "cs-lld": ["Low-level design"],
   "sd-hld": ["High-level design"],
   "sql-concept": ["SQL"],
-  "dsa-concept": ["DSA"],
+  "dsa-concept": ["Data structures and complexity"],
+  "lang-c": ["Read the code: C"],
+  "lang-cpp": ["Read the code: C++"],
+  "lang-java": ["Read the code: Java"],
+  "lang-python": ["Read the code: Python"],
+  "lang-javascript": ["Read the code: JavaScript"],
 };
-/** Aptitude's own sections first, in this order; the rest as the site has them. */
-const FIRST = ["aptitude-quant", "aptitude-logical", "aptitude-verbal"];
+/** Aptitude's own sections first, then reading code, then core CS, in this order; the rest as the site has them. */
+const FIRST = ["aptitude-quant", "aptitude-logical", "aptitude-verbal", "lang-c", "lang-cpp", "lang-java", "lang-python", "lang-javascript", "cs-os", "cs-dbms", "sql-concept", "cs-cn", "cs-oop", "dsa-concept"];
+const LEVEL = { easy: 0, medium: 1, hard: 2 } as const;
 /** A section's icon and tone: the mock's (Sigma pen, Brain ai, BookText teal); any other section a list. */
 const SECTION_LOOK: Readonly<Record<string, readonly [LearnIcon, string]>> = {
   "aptitude-quant": [Sigma, "pen"],
@@ -174,6 +181,8 @@ export interface AptSection {
 
 export const isChoiceProblem = (p: ProblemSummary): boolean => p.kind === "mcq" || p.kind === "numeric";
 
+export { tagWords };
+
 const slugify = (text: string) =>
   text
     .toLowerCase()
@@ -182,16 +191,7 @@ const slugify = (text: string) =>
     .slice(0, 120)
     .replace(/-+$/, "");
 
-/** Names said by their letters. */
-const SHORT = new Set(["dsa", "sql", "dbms", "os", "cn", "oop", "oops", "hr", "bfs", "dfs", "dp", "bst", "stl", "gcd", "lcm", "lru", "io", "ai", "cs"]);
-/** A tag as words: `time-and-work` → "Time and work"; a name already in words stays as it is. */
-export function tagWords(tag: string): string {
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(tag)) return tag;
-  const words = tag.split("-").map((w) => (SHORT.has(w) ? w.toUpperCase() : w)).join(" ");
-  return words.charAt(0).toUpperCase() + words.slice(1);
-}
-
-/** The site's choice and number problems by section (the first tag) and topic (the second, else the first), in the site's order. */
+/** The site's choice and number problems by section (the first tag) and topic (the second, else the first), in the site's order; a topic's own from easy to hard. */
 export function aptitudeOf(all: readonly ProblemSummary[]): readonly AptSection[] {
   const sections = new Map<string, Map<string, { name: string; problems: ProblemSummary[] }>>();
   for (const p of all.filter(isChoiceProblem)) {
@@ -206,7 +206,7 @@ export function aptitudeOf(all: readonly ProblemSummary[]): readonly AptSection[
   }
   const rank = (id: string) => (FIRST.includes(id) ? FIRST.indexOf(id) : FIRST.length + (id === "" ? 1 : 0));
   return [...sections.entries()]
-    .map(([id, topics]) => ({ id, topics: [...topics.entries()].map(([slug, t]) => ({ slug, name: t.name, problems: t.problems })) }))
+    .map(([id, topics]) => ({ id, topics: [...topics.entries()].map(([slug, t]) => ({ slug, name: t.name, problems: t.problems.sort((a, b) => LEVEL[a.difficulty] - LEVEL[b.difficulty]) })) }))
     .sort((a, b) => rank(a.id) - rank(b.id));
 }
 

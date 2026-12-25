@@ -1,0 +1,195 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-sports-day-best-and-worst",
+  "version": 1,
+  "title": "Sports day: the fastest and slowest 100 m",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "aggregation"
+    ],
+    "patterns": [
+      "min-max"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Counting and grouping",
+      "position": 4
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The sports teacher wants a summary of the **100 m race**.\n\n**Table** `results`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `result_id` | INTEGER, primary key | |\n| `athlete` | TEXT, not null | |\n| `event` | TEXT, not null | `'100 m'`, `'200 m'`, `'1000 m'`, ... |\n| `time_seconds` | REAL | **NULL if the runner did not finish** |\n\n**Task:** for `event` `'100 m'` only, return exactly one row with `best_time` (the fastest, that is the smallest time), `worst_time` (the slowest finishing time) and `no_time` (runners with no time). If nobody finished, `best_time` and `worst_time` are NULL. With no runners, `no_time` is 0.",
+  "schema_sql": "CREATE TABLE results (\n  result_id INTEGER PRIMARY KEY,\n  athlete TEXT NOT NULL,\n  event TEXT NOT NULL,\n  time_seconds REAL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO results VALUES (1, 'Arun', '100 m', 12.8), (2, 'Bela', '100 m', NULL), (3, 'Chand', '100 m', 13.5), (4, 'Dia', '100 m', 12.1), (5, 'Arun', '200 m', 27.4);",
+      "expected": "12.1\t13.5\t1\n",
+      "explanation": "Among the 100 m runners the smallest time is 12.1 and the largest is 13.5. Bela has no time. Arun's 200 m run is another event."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "nobody-finished",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO results VALUES (1, 'Esha', '100 m', NULL), (2, 'Farhan', '100 m', NULL), (3, 'Gauri', '200 m', 28.1);"
+    },
+    {
+      "id": "same-time",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO results VALUES (1, 'Hari', '100 m', 12.5), (2, 'Isha', '100 m', 12.5), (3, 'Jai', '100 m', 12.5);"
+    },
+    {
+      "id": "same-athlete",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO results VALUES (1, 'Kavi', '100 m', 13.2), (2, 'Kavi', '100 m', 13.2), (3, 'Kavi', '100 m', NULL), (4, 'Kavi', '100 m', NULL);"
+    },
+    {
+      "id": "one-runner",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO results VALUES (1, 'Lila', '100 m', 14.0);"
+    },
+    {
+      "id": "long-race",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO results VALUES (1, 'Manu', '100 m', 12.9), (2, 'Nia', '1000 m', 191.5), (3, 'Om', '1000 m', NULL), (4, 'Pia', '100 m', 15.2);"
+    },
+    {
+      "id": "no-100m",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO results VALUES (1, 'Qasim', '200 m', 26.0), (2, 'Rekha', '1000 m', 205.3);"
+    },
+    {
+      "id": "very-slow",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO results VALUES (1, 'Sunny', '100 m', 101.4), (2, 'Tara', '100 m', 130.0), (3, 'Uday', '100 m', NULL);"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "13 700"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "29 1800"
+      }
+    }
+  ],
+  "order_matters": false,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-sum.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-zero-when-none.sql"
+      },
+      "why": "Shows a time of 0 seconds when nobody finished; the answer is NULL."
+    },
+    {
+      "src": {
+        "$file": "wrong-sentinel.sql"
+      },
+      "why": "The made-up 100 seconds becomes the best time when nobody finished, or beats slower real times."
+    },
+    {
+      "src": {
+        "$file": "wrong-like.sql"
+      },
+      "why": "'100%' also matches '1000 m'."
+    }
+  ],
+  "starter": "-- One row for the 100 m: best_time, worst_time, no_time.\nSELECT 0 AS best_time, 0 AS worst_time, 0 AS no_time;",
+  "hints": [
+    "In a race, is the best time the biggest number or the smallest?",
+    "`MIN` and `MAX` already skip NULL. There is no need to replace it.",
+    "Filter with `event = '100 m'`, and count runners without a time as `COUNT(*) - COUNT(time_seconds)`."
+  ],
+  "approaches": [
+    {
+      "name": "MIN and MAX",
+      "summary": "Filter the event and let `MIN` and `MAX` ignore the missing times."
+    },
+    {
+      "name": "Sum a test",
+      "summary": "Count the runners without a time by summing `time_seconds IS NULL`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Sports day: sabse tez aur sabse dheemi 100 m",
+      "stem": "Sports teacher ko **100 m race** ka saaransh chahiye.\n\n**Table** `results`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `result_id` | INTEGER, primary key | |\n| `athlete` | TEXT, not null | |\n| `event` | TEXT, not null | `'100 m'`, `'200 m'`, `'1000 m'`, ... |\n| `time_seconds` | REAL | **runner ne race poori nahi ki to NULL** |\n\n**Kaam:** sirf `event` `'100 m'` ke liye theek ek row lautao jisme `best_time` (sabse tez, yaani sabse chhota time), `worst_time` (poori karne walon ka sabse dheema time) aur `no_time` (bina time wale runners) ho. Kisi ne race poori nahi ki to `best_time` aur `worst_time` NULL. Koi runner hi na ho to `no_time` 0.",
+      "hints": [
+        "Race me best time sabse bada number hota hai ya sabse chhota?",
+        "`MIN` aur `MAX` NULL ko pehle se chhod dete hain. Use badalne ki zaroorat nahi.",
+        "`event = '100 m'` se filter karo, aur bina time wale runners `COUNT(*) - COUNT(time_seconds)` se gino."
+      ],
+      "approaches": [
+        {
+          "name": "MIN and MAX",
+          "summary": "Event filter karo aur gayab times ko `MIN` aur `MAX` par chhod do."
+        },
+        {
+          "name": "Sum a test",
+          "summary": "`time_seconds IS NULL` ka sum karke bina time wale runners gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

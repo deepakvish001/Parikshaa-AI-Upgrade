@@ -1,0 +1,454 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-pharmacy-slip-tidy-up",
+  "version": 1,
+  "title": "The pharmacy slip",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "sed",
+      "regular-expressions"
+    ],
+    "patterns": [
+      "multiple-commands",
+      "word-boundaries"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a chain of small sed edits where order matters.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "grep, sed and awk",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The lines of the slip. They may be empty or hold only spaces.",
+  "output_format": "The cleaned lines. If none is left, print nothing.",
+  "constraints": "- `1 ≤ lines ≤ 3000`\n- `0 ≤ length of a line ≤ 80`\n- Printable ASCII; no tabs.",
+  "constraints_structured": [
+    {
+      "name": "lines",
+      "type": "string",
+      "min": 1,
+      "max": 3000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no line is left, print nothing."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-empty-before-trim.sh"
+      },
+      "expect": "WA",
+      "why": "Empty lines are dropped before trimming, so a line of spaces survives as an empty line in the output."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-inside-words-too.sh"
+      },
+      "expect": "WA",
+      "why": "Without word edges the letters OD and BD are replaced inside longer words."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-comment-only-in-column-one.sh"
+      },
+      "expect": "WA",
+      "why": "A comment that begins after some spaces is not dropped."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "# call the family\nDolo   650  BD\n\nORS OD after food\n",
+          "expected": "Dolo 650 twice a day\nORS once a day after food\n",
+          "explanation": "The comment and the empty line are dropped, spaces are squeezed, and the two short words are written in full."
+        },
+        {
+          "input": "CODE BLUE drill OD\nZinc (BD) #2\n",
+          "expected": "CODE BLUE drill once a day\nZinc (twice a day) #2\n",
+          "explanation": "`OD` inside `CODE` stays. A bracket is not a letter, so `BD` is a whole word. The later `#` is text."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "tab\n",
+          "note": "one plain word"
+        },
+        {
+          "input": "OD\n",
+          "note": "one short word"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "OD OD OD OD OD OD OD OD OD OD OD OD OD OD OD OD OD OD OD OD OD OD OD OD OD OD BD\n",
+          "note": "a line of 80 characters"
+        },
+        {
+          "input": "a                                                                              b\n",
+          "note": "longest run of spaces"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "   # private\n#also private\nkept # not private\n",
+          "note": "comment after spaces"
+        },
+        {
+          "input": "start\n   \n \nend\n",
+          "note": "lines of spaces"
+        },
+        {
+          "input": "BODY CODE ABD ODD OD_1 2BD\n",
+          "note": "letters inside words"
+        },
+        {
+          "input": "OD BD OD OD\nBD,BD-OD\n",
+          "note": "neighbouring short words"
+        },
+        {
+          "input": "od bd Od\n(OD).BD!\n",
+          "note": "small letters and signs"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "# a\n   \n  # b\n",
+          "note": "nothing is left"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          157,
+          "mix",
+          1
+        ],
+        [
+          158,
+          "mix",
+          2
+        ],
+        [
+          159,
+          "mix",
+          3
+        ],
+        [
+          160,
+          "mix",
+          3
+        ],
+        [
+          161,
+          "mix",
+          4
+        ],
+        [
+          162,
+          "mix",
+          5
+        ],
+        [
+          163,
+          "mix",
+          6
+        ],
+        [
+          164,
+          "blank",
+          2
+        ],
+        [
+          165,
+          "blank",
+          3
+        ],
+        [
+          166,
+          "blank",
+          4
+        ],
+        [
+          167,
+          "blank",
+          6
+        ],
+        [
+          168,
+          "blank",
+          8
+        ],
+        [
+          169,
+          "comment",
+          2
+        ],
+        [
+          170,
+          "comment",
+          3
+        ],
+        [
+          171,
+          "comment",
+          4
+        ],
+        [
+          172,
+          "comment",
+          5
+        ],
+        [
+          173,
+          "comment",
+          6
+        ],
+        [
+          174,
+          "comment",
+          8
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          175,
+          "mix",
+          1000
+        ],
+        [
+          176,
+          "mix",
+          1800
+        ],
+        [
+          177,
+          "blank",
+          1500
+        ],
+        [
+          178,
+          "comment",
+          1500
+        ],
+        [
+          179,
+          "mix",
+          2500
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          180,
+          "mix",
+          3000
+        ],
+        [
+          181,
+          "blank",
+          3000
+        ],
+        [
+          182,
+          "comment",
+          3000
+        ],
+        [
+          183,
+          "blank",
+          2000
+        ],
+        [
+          184,
+          "comment",
+          2000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One `sed` can carry many commands, each in its own `-e`; every line passes through them in order.",
+    "Think about the order: a line of spaces becomes empty only after it is trimmed.",
+    "`\\b` marks the edge of a word, so `\\bOD\\b` leaves `CODE` alone."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total length)",
+      "space": "O(n)",
+      "summary": "Run one `sed` for every rule and join them with pipes; right if the order is right, but it starts many programs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length)",
+      "space": "O(1)",
+      "summary": "One `sed` with the commands in the right order: drop comments, squeeze and trim spaces, drop empty lines, replace whole words."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you give `sed` several commands, and why does order matter?",
+    "back": "Use one `-e` for each. A line passes through them in turn, so trim first and only then delete `^$`. `\\b` marks a word edge."
+  },
+  "related": [
+    "sh-night-report-draft-removal",
+    "sh-discharge-register-name-date-swap"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pharmacy ki parchi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Parchi ki lines. Wo khaali ho sakti hain ya sirf spaces wali.",
+      "output_format": "Saaf ki hui lines. Koi na bache to kuch print mat karo.",
+      "constraints": "- `1 ≤ lines ≤ 3000`\n- `0 ≤ length of a line ≤ 80`\n- Printable ASCII; tabs nahi.",
+      "statement_rules": {
+        "output_when_empty": "Jab koi line na bache to kuch print mat karo."
+      },
+      "hints": [
+        "Ek `sed` kai commands le sakta hai, har ek apne `-e` mein; har line unse order mein guzarti hai.",
+        "Order socho: spaces wali line trim hone ke baad hi khaali hoti hai.",
+        "`\\b` word ka kinara batata hai, isliye `\\bOD\\b` `CODE` ko nahi chhedta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har rule ke liye alag `sed` chalao aur pipe se jodo; order sahi ho to sahi hai, par kai programs shuru hote hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sahi order wale commands ka ek `sed`: comments hatao, spaces dabao aur trim karo, khaali lines hatao, poore words badlo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Comment aur khaali line hatti hain, spaces dabte hain, aur dono chhote words poore likhe jaate hain."
+            },
+            {
+              "explanation": "`CODE` ke andar ka `OD` waisa hi rehta hai. Bracket letter nahi, to `BD` poora word hai. Baad wala `#` text hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`sed` ko kai commands kaise dete hain, aur order kyon zaroori hai?",
+        "back": "Har command ke liye ek `-e`. Line unse bari bari guzarti hai, to pehle trim karo phir `^$` hatao. `\\b` word ka kinara hai."
+      }
+    }
+  }
+}

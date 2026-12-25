@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-deferred-log-four-items",
+  "version": 1,
+  "title": "Four items under deferred modification",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-dbms",
+  "topic": "recovery-and-logs",
+  "tags": {
+    "topics": [
+      "recovery-and-logs"
+    ],
+    "patterns": [
+      "log-trace",
+      "deferred-modification"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A database uses **deferred modification**: a transaction's writes are logged as `<T, item, new value>` and are applied to the database only after `<T commit>` is logged. Before the log below, A = 10, B = 20, C = 30, D = 40. The system crashes after the last record, and all records shown are on stable storage.\n\n```\n<T1 start>\n<T1, A, 15>\n<T1 commit>\n<T2 start>\n<T2, B, 25>\n<T3 start>\n<T3, C, 35>\n<T2, D, 45>\n<T3 commit>\n```\n\nWhat are A, B, C, D after recovery?",
+  "options": [
+    "A=15, B=25, C=35, D=45",
+    "A=15, B=20, C=30, D=40",
+    "A=10, B=20, C=30, D=40",
+    "A=15, B=20, C=35, D=40"
+  ],
+  "correct": 3,
+  "explanation": "Under deferred modification, recovery only **redoes** transactions that have a commit record. Scan for commits: T1 and T3 committed, T2 did not.\n\n1. Redo T1: A = 15.\n2. Redo T3: C = 35.\n3. Ignore T2: its writes never touched the database, so B stays 20 and D stays 40. No undo is needed.\n\n\"A=15, B=25, C=35, D=45\" applies T2, which never committed. \"A=15, B=20, C=30, D=40\" misses the commit of T3 at the end of the log. \"A=10, B=20, C=30, D=40\" throws away committed work and breaks durability.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "redid the uncommitted T2 as well"
+    },
+    {
+      "option": 1,
+      "mistake": "stopped at the first commit and missed that T3 committed"
+    },
+    {
+      "option": 2,
+      "mistake": "thought nothing reaches the database after a crash"
+    }
+  ],
+  "time_target_sec": 80,
+  "solver": "import json\ndb = {\"A\": 10, \"B\": 20, \"C\": 30, \"D\": 40}\nlog = [(\"T1\", \"start\"), (\"T1\", \"A\", 15), (\"T1\", \"commit\"), (\"T2\", \"start\"), (\"T2\", \"B\", 25), (\"T3\", \"start\"), (\"T3\", \"C\", 35), (\"T2\", \"D\", 45), (\"T3\", \"commit\")]\ndone = {r[0] for r in log if r[1] == \"commit\"}\nfor r in log:\n    if len(r) == 3 and r[0] in done:\n        db[r[1]] = r[2]\nprint(json.dumps({\"answer\": \", \".join(f\"{k}={v}\" for k, v in db.items())}))\n",
+  "revision_card": {
+    "front": "Recovery under deferred modification?",
+    "back": "Redo committed transactions; ignore the rest. No undo."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Deferred modification me chaar items",
+      "stem": "Ek database **deferred modification** use karta hai: transaction ke writes `<T, item, new value>` ke roop me log hote hain aur `<T commit>` log hone ke baad hi database par lagte hain. Neeche wale log se pehle A = 10, B = 20, C = 30, D = 40 the. Aakhri record ke baad system crash hota hai, aur dikhaye saare records stable storage par hain.\n\n```\n<T1 start>\n<T1, A, 15>\n<T1 commit>\n<T2 start>\n<T2, B, 25>\n<T3 start>\n<T3, C, 35>\n<T2, D, 45>\n<T3 commit>\n```\n\nRecovery ke baad A, B, C, D kya honge?",
+      "options": [
+        "A=15, B=25, C=35, D=45",
+        "A=15, B=20, C=30, D=40",
+        "A=10, B=20, C=30, D=40",
+        "A=15, B=20, C=35, D=40"
+      ],
+      "explanation": "Deferred modification me recovery sirf un transactions ko **redo** karti hai jinka commit record hai. Commits dhoondho: T1 aur T3 commit hue, T2 nahi.\n\n1. T1 redo: A = 15.\n2. T3 redo: C = 35.\n3. T2 chhod do: uske writes database tak gaye hi nahi, to B 20 aur D 40 rehte hain. Undo ki zaroorat nahi.\n\n\"A=15, B=25, C=35, D=45\" T2 ko lagata hai, jo commit hua hi nahi. \"A=15, B=20, C=30, D=40\" log ke aakhir wala T3 commit chhod deta hai. \"A=10, B=20, C=30, D=40\" committed kaam phenk deta hai aur durability todta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "uncommitted T2 ko bhi redo kar diya"
+        },
+        {
+          "option": 1,
+          "mistake": "pehle commit par ruk gaye aur T3 ka commit chhod diya"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki crash ke baad database me kuch nahi jata"
+        }
+      ],
+      "revision_card": {
+        "front": "Deferred modification me recovery?",
+        "back": "Committed transactions redo karo; baaki chhod do. Undo nahi."
+      }
+    }
+  }
+}

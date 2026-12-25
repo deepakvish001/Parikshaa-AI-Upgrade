@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-five-alerts-while-signal-blocked",
+  "version": 1,
+  "title": "Five signals behind a blocked door",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-os",
+  "topic": "processes-and-threads",
+  "tags": {
+    "topics": [
+      "processes-and-threads"
+    ],
+    "patterns": [
+      "signals"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "On Linux, a process installs a handler for `SIGUSR1` and then blocks that signal. While it is blocked, another process sends `SIGUSR1` to it 5 times with `kill()`, all successfully. No other `SIGUSR1` arrives. The process then unblocks the signal. How many times does the handler run?",
+  "options": [
+    "5",
+    "0",
+    "2",
+    "1"
+  ],
+  "correct": 3,
+  "explanation": "Blocking a signal does not discard it: it is kept as **pending**. For a standard signal such as `SIGUSR1`, Linux records only whether it is pending or not, not how many times it was sent.\n\n1. The first `kill()` marks `SIGUSR1` pending.\n2. The next four find it already pending and add nothing.\n3. On unblocking, it is delivered once.\n\n\"5\" would be true for real-time signals (from `SIGRTMIN`), which are queued. \"0\" confuses blocking with ignoring: an ignored signal is discarded, a blocked one waits. \"2\" has no basis, since there is no second slot for a standard signal.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought standard signals wait in a queue"
+    },
+    {
+      "option": 1,
+      "mistake": "thought a blocked signal is thrown away"
+    },
+    {
+      "option": 2,
+      "mistake": "thought one is pending and one more is queued behind it"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\npending = set()\nfor _ in range(5):\n    pending.add(\"SIGUSR1\")\nruns = 0\nwhile pending:\n    pending.pop()\n    runs += 1\nprint(json.dumps({\"answer\": str(runs)}))\n",
+  "revision_card": {
+    "front": "Same standard signal sent many times while blocked?",
+    "back": "Pending is a single flag, so it is delivered once. Real-time signals are queued."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Band darwaze ke peeche paanch signals",
+      "stem": "Linux par ek process `SIGUSR1` ka handler lagata hai aur phir us signal ko block karta hai. Block rehte hue doosra process `kill()` se use 5 baar `SIGUSR1` bhejta hai, har baar safal. Aur koi `SIGUSR1` nahi aata. Phir process signal ko unblock karta hai. Handler kitni baar chalta hai?",
+      "options": [
+        "5",
+        "0",
+        "2",
+        "1"
+      ],
+      "explanation": "Signal ko block karne se wo phenka nahi jata: wo **pending** rehta hai. `SIGUSR1` jaise standard signal ke liye Linux sirf ye yaad rakhta hai ki wo pending hai ya nahi, ye nahi ki kitni baar bheja gaya.\n\n1. Pehla `kill()` `SIGUSR1` ko pending mark karta hai.\n2. Agle chaar use pehle se pending paate hain aur kuch nahi jodte.\n3. Unblock karne par wo ek baar deliver hota hai.\n\n\"5\" real-time signals (`SIGRTMIN` se) ke liye sahi hota, jo queue hote hain. \"0\" block aur ignore ko mila deta hai: ignored signal phenka jata hai, blocked wait karta hai. \"2\" ka koi aadhar nahi, standard signal ke liye doosri jagah hoti hi nahi.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki standard signals queue me lagte hain"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki blocked signal phenk diya jata hai"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki ek pending hai aur ek uske peeche queue me"
+        }
+      ],
+      "revision_card": {
+        "front": "Block rehte hue wahi standard signal kai baar aaye to?",
+        "back": "Pending ek hi flag hai, ek baar deliver hota hai. Real-time signals queue hote hain."
+      }
+    }
+  }
+}

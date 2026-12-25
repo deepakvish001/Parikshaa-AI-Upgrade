@@ -1,0 +1,227 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-food-app-order-campaign-last-touch",
+  "version": 1,
+  "title": "Food app: which campaign gets the order?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "dates",
+      "joins"
+    ],
+    "patterns": [
+      "sessionisation",
+      "attribution"
+    ],
+    "extra": [
+      "last-touch",
+      "row-number"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Analyst patterns",
+      "position": 107
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A food delivery app wants to know which campaign, if any, should get the credit for each order.\n\n**Table** `app_events`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `event_id` | INTEGER, primary key | |\n| `user_id` | INTEGER, not null | |\n| `happened_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'`, one time zone |\n| `kind` | TEXT, not null | `'touch'` (user tapped a campaign link), `'view'` or `'order'` |\n| `campaign` | TEXT | Campaign name on a touch. NULL on views and orders, and on an untracked touch |\n\n**Sessions.** Order one user's events by `happened_at`, then `event_id`. A new session starts at the user's first event and whenever the gap from the previous event is **more than 30 minutes**. Every kind of event counts. `session_no` is 1, 2, 3, ... for each user.\n\n**Credit.** An order can be credited only to a touch of the same user with a non-NULL `campaign`, happening **at or before** the order's time (the same second counts, whatever the `event_id`), that is either:\n\n- in the same session as the order (however old), or\n- at most 24 hours before the order (exactly 24 hours counts).\n\nAmong those, the **latest** touch wins; for the same second, the larger `event_id`. One touch may get credit for many orders.\n\n**Task:** one row per order with `event_id` (of the order), `user_id`, `session_no` (the order's session), `campaign` (the winner, or NULL) and `credit`: `'same_session'` if the winning touch is in the order's session, `'last_24h'` if it is in an earlier one, `'none'` if there is no winner. Sort by `event_id`.",
+  "schema_sql": "CREATE TABLE app_events (\n  event_id INTEGER PRIMARY KEY,\n  user_id INTEGER NOT NULL,\n  happened_at TEXT NOT NULL,\n  kind TEXT NOT NULL,\n  campaign TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO app_events VALUES (1, 1, '2026-03-02 10:00:00', 'touch', 'biryani_push'), (2, 1, '2026-03-02 10:05:00', 'view', NULL), (3, 1, '2026-03-02 10:12:00', 'order', NULL), (4, 1, '2026-03-02 20:00:00', 'order', NULL), (5, 1, '2026-03-05 09:00:00', 'order', NULL), (6, 2, '2026-03-02 13:00:00', 'order', NULL);",
+      "expected": "3\t1\t1\tbiryani_push\tsame_session\n4\t1\t2\tbiryani_push\tlast_24h\n5\t1\t3\tNULL\tnone\n6\t2\t1\tNULL\tnone\n",
+      "explanation": "Order 3 is 12 minutes after the push, in the same session. Order 4 starts a second session, but the push is within 24 hours. Order 5 is three days later, and user 2 never saw a campaign."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO app_events VALUES (1, 7, '2026-03-10 08:00:00', 'touch', 'breakfast_mail'), (2, 7, '2026-03-11 09:00:00', 'order', NULL), (3, 7, '2026-03-11 12:00:00', 'touch', 'lunch_push'), (4, 7, '2026-03-11 12:10:00', 'order', NULL);",
+      "expected": "2\t7\t2\tNULL\tnone\n4\t7\t3\tlunch_push\tsame_session\n",
+      "explanation": "Order 2 comes 25 hours after the mail, in a later session, so it gets nothing. Order 4 follows the lunch push inside one session."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "untracked-links",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO app_events VALUES (1, 1, '2026-03-01 10:00:00', 'touch', 'ads_reel'), (2, 1, '2026-03-01 11:00:00', 'touch', NULL), (3, 1, '2026-03-01 11:05:00', 'order', NULL), (4, 2, '2026-03-01 11:00:00', 'touch', NULL), (5, 2, '2026-03-01 11:05:00', 'order', NULL);"
+    },
+    {
+      "id": "same-second",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO app_events VALUES (1, 1, '2026-03-03 10:00:00', 'touch', 'alpha'), (2, 1, '2026-03-03 10:00:00', 'touch', 'zulu'), (3, 1, '2026-03-03 10:00:00', 'order', NULL), (4, 2, '2026-03-03 10:00:00', 'order', NULL), (5, 2, '2026-03-03 10:00:00', 'touch', 'late_row');"
+    },
+    {
+      "id": "two-orders-one-touch",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO app_events VALUES (1, 1, '2026-03-04 09:00:00', 'touch', 'combo'), (2, 1, '2026-03-04 09:01:00', 'order', NULL), (3, 1, '2026-03-04 09:02:00', 'order', NULL), (4, 1, '2026-03-04 09:02:00', 'order', NULL);"
+    },
+    {
+      "id": "no-orders",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO app_events VALUES (1, 1, '2026-03-04 09:00:00', 'touch', 'combo'), (2, 2, '2026-03-04 09:01:00', 'view', NULL);"
+    },
+    {
+      "id": "exact-24-hours",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO app_events VALUES (1, 1, '2026-02-28 23:00:00', 'touch', 'month_end'), (2, 1, '2026-03-01 23:00:00', 'order', NULL), (3, 2, '2026-02-28 23:00:00', 'touch', 'month_end'), (4, 2, '2026-03-01 23:00:01', 'order', NULL);"
+    },
+    {
+      "id": "half-hour-gaps",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO app_events VALUES (1, 1, '2026-03-06 09:00:00', 'touch', 'chain'), (2, 1, '2026-03-06 09:30:00', 'view', NULL), (3, 1, '2026-03-06 10:00:00', 'view', NULL), (4, 1, '2026-03-06 10:30:00', 'order', NULL), (5, 1, '2026-03-06 11:00:01', 'order', NULL), (6, 2, '2026-03-06 10:00:00', 'order', NULL), (7, 2, '2026-03-06 10:05:00', 'touch', 'after_order');"
+    },
+    {
+      "id": "marathon-session",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO app_events VALUES (1, 1, '2026-03-07 08:00:00', 'touch', 'all_day'); WITH RECURSIVE s(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM s WHERE i < 60) INSERT INTO app_events SELECT i + 1, 1, datetime('2026-03-07 08:00:00', '+' || (i * 29) || ' minutes'), 'view', NULL FROM s; INSERT INTO app_events VALUES (62, 1, '2026-03-08 13:20:00', 'order', NULL);"
+    },
+    {
+      "id": "busy-week",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "21 120 3000"
+      }
+    },
+    {
+      "id": "busy-month",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "22 40 4000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-correlated-pick.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-session-as-30-minutes.sql"
+      },
+      "why": "Calls a touch same_session only when it is within 30 minutes of the order, though a session is a chain of gaps."
+    },
+    {
+      "src": {
+        "$file": "wrong-gap-exactly-30.sql"
+      },
+      "why": "Starts a new session at a gap of exactly 30 minutes."
+    },
+    {
+      "src": {
+        "$file": "wrong-strict-24h.sql"
+      },
+      "why": "Drops a touch that is exactly 24 hours old."
+    },
+    {
+      "src": {
+        "$file": "wrong-untracked-wins.sql"
+      },
+      "why": "Lets an untracked touch with a NULL campaign override an earlier named one."
+    },
+    {
+      "src": {
+        "$file": "wrong-tie-by-name.sql"
+      },
+      "why": "Breaks a same-second tie by campaign name instead of the larger event_id."
+    }
+  ],
+  "starter": "-- event_id, user_id, session_no, campaign, credit: one row per order, sorted by event_id.\nSELECT event_id, user_id, 1 AS session_no, campaign, 'none' AS credit\nFROM app_events\nWHERE kind = 'order'\nORDER BY event_id;",
+  "hints": [
+    "First give every event a session number; only then look for the touch.",
+    "Flag a session start with LAG on the seconds, take a running SUM of the flags, then LEFT JOIN each order to earlier touches of the same user.",
+    "The join allows a touch if it shares the session or is at most 86400 seconds older. ROW_NUMBER ordered by time DESC, event_id DESC keeps one."
+  ],
+  "approaches": [
+    {
+      "name": "Join and rank",
+      "summary": "Number sessions, join each order to all eligible touches and keep the first by ROW_NUMBER."
+    },
+    {
+      "name": "Correlated pick",
+      "summary": "For each order, a subquery with ORDER BY and LIMIT 1 finds the winning touch."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "revision_card": {
+    "front": "Last-touch attribution within a session or 24h: how?",
+    "back": "Number sessions (LAG gap + running SUM). LEFT JOIN each order to non-NULL touches at or before it that share the session or are within 86400 s; ROW_NUMBER by time DESC, id DESC."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Food app: order ka credit kis campaign ko?",
+      "stem": "Ek food delivery app jaanna chahta hai ki har order ka credit kis campaign ko mile, agar kisi ko mile.\n\n**Table** `app_events`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `event_id` | INTEGER, primary key | |\n| `user_id` | INTEGER, not null | |\n| `happened_at` | TEXT, not null | `'YYYY-MM-DD HH:MM:SS'`, ek hi time zone |\n| `kind` | TEXT, not null | `'touch'` (user ne campaign link tap kiya), `'view'` ya `'order'` |\n| `campaign` | TEXT | Touch par campaign ka naam. Views aur orders par NULL, aur untracked touch par bhi |\n\n**Sessions.** Ek user ke events ko `happened_at`, phir `event_id` se order karo. Naya session user ke pehle event par shuru hota hai aur jab bhi pichhle event se gap **30 minute se zyada** ho. Har kind ka event ginta hai. `session_no` har user ke liye 1, 2, 3, ... hai.\n\n**Credit.** Order ka credit sirf usi user ke aise touch ko mil sakta hai jiska `campaign` NULL nahi, jo order ke time **par ya usse pehle** hua ho (same second ginta hai, `event_id` kuch bhi ho), aur jo ya to:\n\n- order wale session mein ho (kitna bhi purana), ya\n- order se zyada se zyada 24 ghante pehle ka ho (theek 24 ghante ginta hai).\n\nInme se **sabse latest** touch jeetta hai; same second par bada `event_id`. Ek touch ko kai orders ka credit mil sakta hai.\n\n**Task:** har order ki ek row: `event_id` (order ka), `user_id`, `session_no` (order ka session), `campaign` (winner, ya NULL) aur `credit`: `'same_session'` agar winning touch order ke session mein hai, `'last_24h'` agar pehle wale mein, `'none'` agar koi winner nahi. `event_id` se sort karo.",
+      "hints": [
+        "Pehle har event ko session number do; uske baad touch dhoondho.",
+        "Seconds par LAG se session start flag karo, flags ka running SUM lo, phir har order ko usi user ke pehle ke touches se LEFT JOIN karo.",
+        "Join us touch ko allow karta hai jo same session mein ho ya zyada se zyada 86400 seconds purana ho. ROW_NUMBER, time DESC, event_id DESC se ek rakhta hai."
+      ],
+      "approaches": [
+        {
+          "name": "Join and rank",
+          "summary": "Sessions number karo, har order ko saare eligible touches se join karo aur ROW_NUMBER se pehla rakho."
+        },
+        {
+          "name": "Correlated pick",
+          "summary": "Har order ke liye ORDER BY aur LIMIT 1 wali subquery winning touch dhoondhti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Session ya 24h ke andar last-touch attribution: kaise?",
+        "back": "Sessions number karo (LAG gap + running SUM). Har order ko pehle ya usi time ke non-NULL touches se LEFT JOIN karo jo same session mein hon ya 86400 s ke andar; ROW_NUMBER time DESC, id DESC."
+      }
+    }
+  }
+}

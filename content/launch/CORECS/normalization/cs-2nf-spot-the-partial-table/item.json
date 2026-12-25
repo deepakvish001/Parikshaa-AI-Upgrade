@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-2nf-spot-the-partial-table",
+  "version": 1,
+  "title": "Which table fails 2NF",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-dbms",
+  "topic": "normalization",
+  "tags": {
+    "topics": [
+      "normalization"
+    ],
+    "patterns": [
+      "second-normal-form"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "Four tables have the columns A, B, C, D, hold only single values, and differ only in their dependencies. Which set of dependencies gives a table that is **not** in 2NF?",
+  "options": [
+    "AB → C,  C → D",
+    "AB → CD,  C → A",
+    "AB → C,  AB → D",
+    "AB → C,  B → D"
+  ],
+  "correct": 3,
+  "explanation": "A table fails 2NF when a **non-prime** column (one in no candidate key) depends on a proper part of a candidate key.\n\nIn \"AB → C, B → D\" the only candidate key is AB. D is non-prime and B alone fixes it, so D is partially dependent.\n\n- \"AB → C, C → D\": D hangs on C, and C is not a part of the key AB. That is a transitive dependency, which 2NF allows.\n- \"AB → CD, C → A\": the candidate keys are AB and BC. C is part of a key, but what it fixes, A, is prime. D needs a whole key.\n- \"AB → C, AB → D\": every dependency starts from the whole key.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "D depends on the key through C, which is transitive, not partial"
+    },
+    {
+      "option": 1,
+      "mistake": "C → A gives a prime attribute, which 2NF does not restrict"
+    },
+    {
+      "option": 2,
+      "mistake": "both columns need the whole key AB"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json, itertools\ndef parse(s):\n    return [(frozenset(l.replace(\" \", \"\")), frozenset(r.replace(\" \", \"\"))) for l, r in (f.split(\"->\") for f in s.split(\";\"))]\ndef subsets(a, lo=1):\n    return [frozenset(c) for n in range(lo, len(a) + 1) for c in itertools.combinations(sorted(a), n)]\ndef clo(x, F):\n    c = set(x)\n    while True:\n        add = set().union(*[r for l, r in F if l <= c]) - c\n        if not add:\n            return frozenset(c)\n        c |= add\ndef keys(R, F):\n    sup = [s for s in subsets(R) if clo(s, F) >= set(R)]\n    return [s for s in sup if not any(t < s for t in sup)]\ndef is2nf(F):\n    ks = keys(\"ABCD\", F)\n    prime = set().union(*ks)\n    return not any(clo(p, F) - prime - p for k in ks for p in subsets(k) if p < k)\nopts = {\"AB → C,  B → D\": \"AB->C;B->D\", \"AB → C,  C → D\": \"AB->C;C->D\", \"AB → CD,  C → A\": \"AB->CD;C->A\", \"AB → C,  AB → D\": \"AB->C;AB->D\"}\nbad = [t for t, s in opts.items() if not is2nf(parse(s))]\nassert len(bad) == 1\nprint(json.dumps({\"answer\": bad[0]}))\n",
+  "revision_card": {
+    "front": "What breaks 2NF?",
+    "back": "A non-prime attribute that depends on a proper part of a candidate key."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunsi table 2NF fail karti hai",
+      "stem": "Chaar tables me columns A, B, C, D hain, sab values single hain, aur sirf dependencies alag hain. Kis dependency set wali table 2NF me **nahin** hai?",
+      "options": [
+        "AB → C,  C → D",
+        "AB → CD,  C → A",
+        "AB → C,  AB → D",
+        "AB → C,  B → D"
+      ],
+      "explanation": "Table 2NF tab fail hoti hai jab koi **non-prime** column (jo kisi candidate key me nahin) candidate key ke ek hisse par depend kare.\n\n\"AB → C, B → D\" me sirf AB candidate key hai. D non-prime hai aur akela B use tay kar deta hai, to D partially dependent hai.\n\n- \"AB → C, C → D\": D, C par tika hai, aur C key AB ka hissa nahin. Yeh transitive dependency hai, jo 2NF me chalti hai.\n- \"AB → CD, C → A\": candidate keys AB aur BC hain. C ek key ka hissa hai, par jo woh deta hai, A, woh prime hai. D ko poori key chahiye.\n- \"AB → C, AB → D\": har dependency poori key se shuru hoti hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "D key par C ke through depend karta hai, jo transitive hai, partial nahin"
+        },
+        {
+          "option": 1,
+          "mistake": "C → A ek prime attribute deta hai, jis par 2NF rok nahin lagata"
+        },
+        {
+          "option": 2,
+          "mistake": "dono columns ko poori key AB chahiye"
+        }
+      ],
+      "revision_card": {
+        "front": "2NF kab tootta hai?",
+        "back": "Jab non-prime attribute candidate key ke ek hisse par depend kare."
+      }
+    }
+  }
+}

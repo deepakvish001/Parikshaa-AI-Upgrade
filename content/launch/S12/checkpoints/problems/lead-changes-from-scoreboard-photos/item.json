@@ -1,0 +1,666 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lead-changes-from-scoreboard-photos",
+  "version": 1,
+  "title": "Lead changes from scoreboard photos",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "greedy",
+      "sorting",
+      "ad-hoc"
+    ],
+    "patterns": [
+      "sort-snapshots",
+      "greedy-with-two-states"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a panchayat election scoreboard; rebuilding a two-player score from snapshots is a classic idea, here asked as the largest number of lead changes from unordered photos.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. Each of the next `n` lines has two integers `a[i]` and `b[i]`.",
+  "output_format": "Print one integer: the largest possible number of lead changes, or `-1`.",
+  "constraints": "- `1 ≤ n ≤ 2 · 10^4`\n- `0 ≤ a[i], b[i] ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000,
+      "note": "votes of A in a photo"
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000,
+      "note": "votes of B in a photo"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every photo shows 0 - 0, print 0.",
+    "no_answer": "Print -1 when the photos cannot all belong to one counting.",
+    "ties": "A tie is not a lead. It keeps the previous leader in memory."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-photos-taken-as-given.py"
+      },
+      "expect": "WA",
+      "why": "Uses the photos in the order they are given instead of sorting them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-a-leads-first.py"
+      },
+      "expect": "WA",
+      "why": "Assumes A is the first to lead whenever nobody has led yet, though B first can leave a better state."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-swing-per-pair.cpp"
+      },
+      "expect": "WA",
+      "why": "Counts only whole pairs of swings and loses the last single swing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leader-forgotten-at-a-tie.py"
+      },
+      "expect": "WA",
+      "why": "Treats every photo with a tie as a fresh start with no previous leader."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-swing-by-swing.py"
+      },
+      "expect": "TLE",
+      "why": "Counts the swings one at a time, which is hundreds of millions of steps for large votes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4 3\n1 1\n",
+          "expected": "3\n",
+          "explanation": "Sorted, the photos are 1 - 1 then 4 - 3. Up to 1 - 1 one candidate leads once, say B. The 5 later ballots can go A, B, B, A, A: A takes the lead at 2 - 1, B at 2 - 3 and A at 4 - 3, which is 3 changes."
+        },
+        {
+          "input": "2\n3 0\n1 2\n",
+          "expected": "-1\n",
+          "explanation": "The photo with total 3 shows 3 - 0 and also 1 - 2. One counting passes through only one board with 3 votes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 0\n",
+          "note": "only the empty board"
+        },
+        {
+          "input": "1\n1 0\n",
+          "note": "one ballot"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n",
+          "note": "a tie after two ballots: the first leader is free and nothing changes"
+        },
+        {
+          "input": "1\n1000000000 1000000000\n",
+          "note": "the largest votes in one photo"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 4\n1 1\n",
+          "note": "first leader choice matters later"
+        },
+        {
+          "input": "3\n2 2\n2 2\n2 2\n",
+          "note": "same photo three times"
+        },
+        {
+          "input": "2\n5 1\n3 6\n",
+          "note": "votes of one side go down between photos"
+        },
+        {
+          "input": "3\n1 0\n1 1\n1 2\n",
+          "note": "the leader is remembered through a tie photo"
+        },
+        {
+          "input": "2\n10 0\n20 0\n",
+          "note": "a landslide with no change possible"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n0 2\n1 1\n",
+          "note": "the photos contradict each other"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "walk",
+          6
+        ],
+        [
+          2,
+          3,
+          "walk",
+          8
+        ],
+        [
+          3,
+          3,
+          "shuffle",
+          10
+        ],
+        [
+          4,
+          4,
+          "walk",
+          12
+        ],
+        [
+          5,
+          3,
+          "bad",
+          8
+        ],
+        [
+          6,
+          4,
+          "bad",
+          10
+        ],
+        [
+          7,
+          3,
+          "tied",
+          10
+        ],
+        [
+          8,
+          5,
+          "tied",
+          14
+        ],
+        [
+          9,
+          3,
+          "swing",
+          12
+        ],
+        [
+          10,
+          5,
+          "swing",
+          16
+        ],
+        [
+          11,
+          1,
+          "walk",
+          15
+        ],
+        [
+          12,
+          2,
+          "swing",
+          9
+        ],
+        [
+          13,
+          6,
+          "walk",
+          18
+        ],
+        [
+          14,
+          4,
+          "swing",
+          11
+        ],
+        [
+          15,
+          2,
+          "tied",
+          7
+        ],
+        [
+          16,
+          8,
+          "walk",
+          20
+        ],
+        [
+          17,
+          3,
+          "bad",
+          14
+        ],
+        [
+          18,
+          2,
+          "walk",
+          11
+        ],
+        [
+          19,
+          5,
+          "walk",
+          9
+        ],
+        [
+          20,
+          2,
+          "swing",
+          5
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          "walk",
+          100000
+        ],
+        [
+          22,
+          20000,
+          "swing",
+          1000000
+        ],
+        [
+          23,
+          20000,
+          "pairs"
+        ],
+        [
+          24,
+          20000,
+          "far"
+        ],
+        [
+          25,
+          20000,
+          "tied",
+          500000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          "onegap",
+          0
+        ],
+        [
+          32,
+          2,
+          "onegap",
+          1
+        ],
+        [
+          33,
+          20000,
+          "far"
+        ],
+        [
+          34,
+          20000,
+          "pairs"
+        ],
+        [
+          35,
+          3,
+          "any"
+        ],
+        [
+          36,
+          20000,
+          "onegap",
+          5
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Votes never go down. What does that say about the order in which the photos were taken?",
+    "Between two photos you know how many ballots each side got, but not their order. Count how many times the lead can swing with that budget.",
+    "Keep, for each possible last leader, the best count so far. The first swing costs as many ballots as reaching one vote ahead; every later swing costs 2."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(A · B), A and B are the final votes",
+      "space": "O(A · B)",
+      "summary": "Walk over every scoreboard value one ballot at a time, keep the best count for each last leader, and allow only the boards that the photos permit."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort the photos by total votes, then handle each gap with a formula for the most swings, keeping the best result for each possible last leader."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "lead-changes-from-scoreboard-p-run",
+      "kind": "dry-run",
+      "alt": "The photos are sorted, then each gap updates the best count for each possible last leader.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "b",
+          "photos",
+          "best",
+          "up",
+          "down",
+          "k",
+          "end"
+        ],
+        "steps": {
+          "gap": {
+            "caption": "This gap gives A {up} ballots and B {down}. From this start the lead can change {k} times, ending with leader {end}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'k'"
+            }
+          }
+        },
+        "end": {
+          "caption": "The answer is the larger of the counts kept for the two leaders."
+        },
+        "view": [
+          {
+            "id": "photos",
+            "layer": "array",
+            "label": "photos sorted by total votes",
+            "value": "photos"
+          },
+          {
+            "id": "best",
+            "layer": "map",
+            "label": "best count for each last leader (1 is A, -1 is B)",
+            "value": "best"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "up",
+              "down",
+              "k"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Scores only grow by 1, snapshots are unordered. How do you count the most lead changes?",
+    "back": "Sort by total, check both scores never fall, and per gap count swings (first costs |margin + last|, later ones cost 2). Keep the best per last leader. O(n log n)."
+  },
+  "related": [
+    "retiring-room-nearest-wanted-number-queue",
+    "handshakes-big",
+    "forest-guard-stretches-pieces-and-share",
+    "chessboard-squares-big"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Scoreboard photos se lead badalne ki ginti",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Agli `n` lines me se har ek me do integers `a[i]` aur `b[i]` hain.",
+      "output_format": "Ek integer print karo: lead changes ki sabse badi mumkin ginti, ya `-1`.",
+      "constraints": "- `1 ≤ n ≤ 2 · 10^4`\n- `0 ≤ a[i], b[i] ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Agar har photo me 0 - 0 hai, to 0 print karo.",
+        "no_answer": "Jab saari photos ek hi counting ki nahi ho sakti, to -1 print karo.",
+        "ties": "Tie koi lead nahi hai. Pichla leader yaad rehta hai."
+      },
+      "hints": [
+        "Votes kabhi kam nahi hote. Isse photos ke order ke baare me kya pata chalta hai?",
+        "Do photos ke beech tumhe pata hai ki har side ko kitni ballots mili, par unka order nahi. Gino ki is budget me lead kitni baar palat sakti hai.",
+        "Har mumkin aakhri leader ke liye ab tak ki sabse badi ginti rakho. Pehla palatna utni ballots leta hai jitni ek vote aage jaane me lagti hain; uske baad har palatna 2."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har scoreboard value par ek-ek ballot chalo, har aakhri leader ke liye best ginti rakho, aur sirf wahi boards lo jo photos allow karti hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Photos ko kul votes se sort karo, phir har gap ko sabse zyada palatne ke formula se nipatao, har mumkin aakhri leader ka best rakhte hue."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sort karne par photos 1 - 1 phir 4 - 3 hain. 1 - 1 tak ek candidate ek baar lead leta hai, maano B. Baaki 5 ballots A, B, B, A, A ho sakti hain: A 2 - 1 par, B 2 - 3 par aur A 4 - 3 par lead leta hai, yaani 3 changes."
+            },
+            {
+              "explanation": "Total 3 wali photos me 3 - 0 bhi hai aur 1 - 2 bhi. Ek counting 3 votes wale sirf ek board se guzarti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "lead-changes-from-scoreboard-p-run",
+          "alt": "Photos sort hoti hain, phir har gap har mumkin aakhri leader ki best ginti update karta hai.",
+          "data": {
+            "steps": {
+              "gap": {
+                "caption": "Is gap me A ko {up} aur B ko {down} ballots milti hain. Is start se lead {k} baar badal sakti hai, aakhri leader {end}."
+              }
+            },
+            "end": {
+              "caption": "Jawab dono leaders ki rakhi hui ginti me se badi wali hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Scores sirf 1 se badhte hain, snapshots bina order ke hain. Sabse zyada lead changes kaise gino?",
+        "back": "Total se sort karo, dono score kabhi na ghatein ye check karo, har gap me swings gino (pehla |margin + last|, baaki 2). Har aakhri leader ka best rakho. O(n log n)."
+      }
+    }
+  }
+}

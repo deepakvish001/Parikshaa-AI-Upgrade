@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { forLanguage, inLanguageQuiz } from "./code-language.ts";
 
@@ -161,7 +161,7 @@ describe("the launch lessons (content/launch)", () => {
       ])
       .join("\n\n");
   const lessons = walk(join(ROOT, "content/launch"))
-    .filter((path) => path.endsWith(join("lesson", "item.json")))
+    .filter((path) => basename(dirname(path)) === "lesson" && basename(path) === "item.json")
     .map((path) => ({ path, item: resolve(JSON.parse(readFileSync(path, "utf8")), dirname(path)) as { readonly sections: readonly Section[] } }));
   const count = (md: string, lang: "cpp" | "java") => md.split("\n").filter((line) => line.trim() === `\`\`\`${lang}`).length;
 
@@ -172,5 +172,19 @@ describe("the launch lessons (content/launch)", () => {
       return (["cpp", "java"] as const).flatMap((lang) => (count(forLanguage(md, lang), lang) < count(md, lang) ? [`${path.slice(ROOT.length + 1)} in ${lang}`] : []));
     });
     expect(lost).toEqual([]);
+  });
+});
+
+describe("a course in C or in Python", () => {
+  const refs = ["c", "cpp", "java", "python", "javascript"].map((l) => `\`\`\`${l}\n// ${l}\n\`\`\``).join("\n\n");
+  it("shows its own reference of the five, and leaves a lone block of another language", () => {
+    expect(forLanguage(`## The code\n\n${refs}\n`, "python").match(/```[a-z]+/g)).toEqual(["```python"]);
+    expect(forLanguage(`## The code\n\n${refs}\n`, "c").match(/```[a-z]+/g)).toEqual(["```c"]);
+    expect(forLanguage("## Slow\n\n```python\nx = 1\n```\n", "c")).toContain("```python");
+  });
+  it("leaves out a quiz question that speaks of C++ or Java alone", () => {
+    expect(inLanguageQuiz({ stem: "In C++, what does `cout << 1` print?" }, "c")).toBe(false);
+    expect(inLanguageQuiz({ stem: "In C, what does `printf` return?" }, "c")).toBe(true);
+    expect(inLanguageQuiz({ stem: "What is 7 % 2?" }, "python")).toBe(true);
   });
 });

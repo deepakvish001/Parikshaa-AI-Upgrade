@@ -1,0 +1,181 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-hostel-distinct-room-pairs",
+  "version": 1,
+  "title": "Hostel: which rooms are in use?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "select",
+      "distinct"
+    ],
+    "patterns": [
+      "distinct",
+      "multi-column"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Reading one table",
+      "position": 5
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Before the fumigation, the hostel caretaker needs a list of rooms where somebody lives.\n\n**Table**\n\n`residents`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `resident_id` | INTEGER, primary key | One per resident |\n| `name` | TEXT, not null |  |\n| `block` | TEXT, not null | Block letter |\n| `room_no` | INTEGER, not null | Room number inside the block |\n\nEvery block has its own room numbers: room 101 in block `A` and room 101 in block `B` are different rooms.\n\n**Task:** return `block` and `room_no` of every room that has at least one resident, **each room exactly once**. Any order.",
+  "schema_sql": "CREATE TABLE residents (\n  resident_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  block TEXT NOT NULL,\n  room_no INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO residents VALUES (1, 'Asha', 'A', 101), (2, 'Bani', 'A', 101), (3, 'Chitra', 'B', 204), (4, 'Devi', 'C', 310), (5, 'Esha', 'C', 310);",
+      "explanation": "Room 101 of block A has two residents but is listed once, and so is room 310 of block C."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "same-number-two-blocks",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO residents VALUES (1, 'Farah', 'A', 101), (2, 'Gita', 'B', 101), (3, 'Hema', 'C', 101);"
+    },
+    {
+      "id": "same-block-many-rooms",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO residents VALUES (1, 'Indu', 'A', 101), (2, 'Jaya', 'A', 102), (3, 'Kamla', 'A', 103), (4, 'Lata', 'A', 102);"
+    },
+    {
+      "id": "full-room",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO residents VALUES (1, 'Mala', 'D', 5), (2, 'Nita', 'D', 5), (3, 'Mala', 'D', 5), (4, 'Rani', 'D', 5);"
+    },
+    {
+      "id": "one-resident",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO residents VALUES (9, 'Sita', 'E', 12);"
+    },
+    {
+      "id": "crossed-pairs",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO residents VALUES (1, 'Tara', 'A', 1), (2, 'Uma', 'A', 2), (3, 'Vani', 'B', 1), (4, 'Yami', 'B', 2), (5, 'Zoya', 'B', 2);"
+    },
+    {
+      "id": "big-hostel",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "9 400 4 30"
+      }
+    },
+    {
+      "id": "huge-hostel",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "14 1500 6 90"
+      }
+    }
+  ],
+  "order_matters": false,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-group-by.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-group-by-room.sql"
+      },
+      "why": "Grouping only by room number merges room 101 of one block with room 101 of another."
+    },
+    {
+      "src": {
+        "$file": "wrong-group-by-block.sql"
+      },
+      "why": "Grouping only by block keeps one room per block."
+    },
+    {
+      "src": {
+        "$file": "wrong-limit.sql"
+      },
+      "why": "A LIMIT left in the query cuts the list at 10 rooms."
+    }
+  ],
+  "starter": "-- block, then room_no; each room once.\nSELECT block, room_no\nFROM residents;",
+  "hints": [
+    "The table has one row per person, but the caretaker counts rooms. What tells two rooms apart?",
+    "A room is known by two values together. `DISTINCT` looks at all the selected columns as one unit.",
+    "Write `SELECT DISTINCT`, then `block, room_no`, then `FROM residents`."
+  ],
+  "approaches": [
+    {
+      "name": "DISTINCT on two columns",
+      "summary": "Select the block and the room number together and keep each pair once."
+    },
+    {
+      "name": "Group by both",
+      "summary": "Make one group for every block and room pair."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel: kaunse rooms use me hain?",
+      "stem": "Fumigation se pehle hostel caretaker ko un rooms ki list chahiye jahan koi rehta hai.\n\n**Table**\n\n`residents`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `resident_id` | INTEGER, primary key | Har resident ka alag |\n| `name` | TEXT, not null |  |\n| `block` | TEXT, not null | Block ka letter |\n| `room_no` | INTEGER, not null | Block ke andar room number |\n\nHar block ke apne room numbers hain: block `A` ka room 101 aur block `B` ka room 101 alag rooms hain.\n\n**Task:** har us room ka `block` aur `room_no` do jisme kam se kam ek resident hai, **har room theek ek baar**. Order koi bhi chalega.",
+      "hints": [
+        "Table me har insaan ki ek row hai, par caretaker rooms ginta hai. Do rooms me fark kis se pata chalta hai?",
+        "Room do values se saath me pehchana jaata hai. `DISTINCT` saare selected columns ko ek unit ki tarah dekhta hai.",
+        "`SELECT DISTINCT` likho, phir `block, room_no`, phir `FROM residents`."
+      ],
+      "approaches": [
+        {
+          "name": "DISTINCT on two columns",
+          "summary": "Block aur room number saath select karo aur har jodi ek baar rakho."
+        },
+        {
+          "name": "Group by both",
+          "summary": "Har block aur room ki jodi ka ek group banao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

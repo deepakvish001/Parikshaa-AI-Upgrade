@@ -1,0 +1,487 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-railway-best-value-keeper",
+  "version": 1,
+  "title": "The station record boards",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "templates"
+    ],
+    "patterns": [
+      "class-templates",
+      "default-template-arguments",
+      "comparators"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own railway story and tests; the classic idea of a running best with a comparator that has a default.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Templates",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `target` (the platform passengers are standing at) and `q`. Each of the next `q` lines is one of:\n\n- `1 m`: departure minute `m` goes to the board of the earliest departure.\n- `2 f`: fare `f` goes to the board of the highest fare.\n- `3 s`: station name `s` goes to the board of the first name in dictionary order.\n- `4 id d`: train `id` with delay `d` goes to the board of the most delayed train.\n- `5 p`: platform `p` goes to the board of the platform nearest to `target`.\n- `6 m`: copy the departure board, add `m` to the copy, and print both.",
+  "output_format": "For operations `1` to `5`: the best of that board (for a train its `id`) and its `changes()`. For operation `6`: the best of the copy, then the best of the original.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `-10^9 ≤ m ≤ 10^9`\n- `-10^18 ≤ f ≤ 10^18`\n- `s` has `1` to `12` lowercase letters\n- `1 ≤ id ≤ 10^6`, `-1000 ≤ d ≤ 1000`\n- `-1000 ≤ p, target ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "target",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    },
+    {
+      "name": "f",
+      "type": "int64",
+      "min": -1000000000000000000,
+      "max": 1000000000000000000
+    },
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 12
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Operation `6` on an empty departure board prints `m` for the copy and `none` for the original.",
+    "ties": "An item that is only as good as the best does not replace it."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-ties-replace.cpp"
+      },
+      "expect": "WA",
+      "why": "An item that only ties with the best still replaces it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-fresh-comparator.cpp"
+      },
+      "expect": "WA",
+      "why": "A new comparator is made at each call, so the one with the target is never used."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-starts-from-zero.cpp"
+      },
+      "expect": "WA",
+      "why": "The board starts with a default value as its best, so items that do not beat it are lost."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 5\n1 30\n1 45\n4 101 10\n4 102 10\n6 20\n",
+          "expected": "30 1\n30 1\n101 1\n101 1\n20 30\n",
+          "explanation": "Minute 45 is not earlier than 30. Train 102 only ties with train 101. The copy takes 20, and the original board still shows 30."
+        },
+        {
+          "input": "5 4\n5 9\n5 3\n5 7\n2 -50\n",
+          "expected": "9 1\n3 2\n3 2\n-50 1\n",
+          "explanation": "Platform 9 is 4 away from 5 and platform 3 is 2 away, so 3 wins; 7 only ties. The first fare is the best even though it is negative."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 1\n1 5\n",
+          "note": "one departure"
+        },
+        {
+          "input": "0 1\n6 -7\n",
+          "note": "copy of an empty board"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 4\n1 1000000000\n1 -1000000000\n2 -1000000000000000000\n2 1000000000000000000\n",
+          "note": "extreme departures and fares"
+        },
+        {
+          "input": "-1000 3\n5 1000\n5 -1000\n5 -999\n",
+          "note": "extreme platforms"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 5\n1 50\n2 -9\n4 7 -3\n5 500\n1 60\n",
+          "note": "first items that do not beat zero"
+        },
+        {
+          "input": "3 8\n1 2\n1 2\n3 ab\n3 ab\n4 1 0\n4 2 0\n5 1\n5 5\n",
+          "note": "ties everywhere"
+        },
+        {
+          "input": "900 3\n5 10\n5 890\n5 0\n",
+          "note": "platform target far from zero"
+        },
+        {
+          "input": "0 5\n1 10\n6 1\n6 99\n1 5\n6 6\n",
+          "note": "copies leave the original alone"
+        },
+        {
+          "input": "0 4\n3 pune\n3 pun\n3 punea\n3 agra\n",
+          "note": "prefixes in names"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 4\n1 -5\n1 -5\n1 0\n1 3\n",
+          "note": "nothing changes after the first"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "small"
+        ],
+        [
+          2,
+          8,
+          "small"
+        ],
+        [
+          3,
+          10,
+          "small"
+        ],
+        [
+          4,
+          12,
+          "small"
+        ],
+        [
+          5,
+          8,
+          "ties"
+        ],
+        [
+          6,
+          10,
+          "ties"
+        ],
+        [
+          7,
+          12,
+          "ties"
+        ],
+        [
+          8,
+          14,
+          "ties"
+        ],
+        [
+          9,
+          9,
+          "any"
+        ],
+        [
+          10,
+          10,
+          "any"
+        ],
+        [
+          11,
+          11,
+          "positive"
+        ],
+        [
+          12,
+          12,
+          "positive"
+        ],
+        [
+          13,
+          10,
+          "negative"
+        ],
+        [
+          14,
+          8,
+          "copy"
+        ],
+        [
+          15,
+          9,
+          "copy"
+        ],
+        [
+          16,
+          7,
+          "platform"
+        ],
+        [
+          17,
+          9,
+          "platform"
+        ],
+        [
+          18,
+          8,
+          "extreme"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "any"
+        ],
+        [
+          22,
+          2000,
+          "small"
+        ],
+        [
+          23,
+          1999,
+          "extreme"
+        ],
+        [
+          24,
+          2000,
+          "positive"
+        ],
+        [
+          25,
+          2000,
+          "negative"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "ties"
+        ],
+        [
+          32,
+          2000,
+          "platform"
+        ],
+        [
+          33,
+          2000,
+          "copy"
+        ],
+        [
+          34,
+          2000,
+          "positive"
+        ],
+        [
+          35,
+          2000,
+          "train"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A template parameter can have a default: `class Compare = std::less<T>`.",
+    "Keep a `bool` that says whether anything was added; there is no safe starting value for every type.",
+    "Store the comparator object given to the constructor and call that one, not a new `Compare()`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Keep every item and scan the whole list each time the best is asked for."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Each board stores one item and compares it with the new one by its own comparator object."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you give a class template a default comparator that the user can change?",
+    "back": "`template <class T, class Compare = std::less<T>>`; keep a `Compare` member set by the constructor and call that object."
+  },
+  "related": [
+    "cpp-diwali-diya-triangle-constants",
+    "cpp-library-pages-by-type",
+    "cpp-hostel-token-stamp-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Station ke record boards",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `target` (platform jahan yatri khade hain) aur `q` hain. Agli `q` lines mein se har ek:\n\n- `1 m`: departure minute `m` sabse jaldi departure wale board par jaata hai.\n- `2 f`: kiraya `f` sabse mehnge kiraye wale board par jaata hai.\n- `3 s`: station naam `s` dictionary order mein pehle naam wale board par jaata hai.\n- `4 id d`: delay `d` wali train `id` sabse late train wale board par jaati hai.\n- `5 p`: platform `p` `target` ke sabse paas wale platform ke board par jaata hai.\n- `6 m`: departure board ki copy banao, copy mein `m` jodo, aur dono print karo.",
+      "output_format": "Operation `1` se `5` ke liye: us board ka best (train ke liye uska `id`) aur uska `changes()`. Operation `6` ke liye: copy ka best, phir original ka best.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `-10^9 ≤ m ≤ 10^9`\n- `-10^18 ≤ f ≤ 10^18`\n- `s` mein `1` se `12` lowercase letters\n- `1 ≤ id ≤ 10^6`, `-1000 ≤ d ≤ 1000`\n- `-1000 ≤ p, target ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Khaali departure board par operation `6` copy ke liye `m` aur original ke liye `none` print karta hai.",
+        "ties": "Jo item best ke bas barabar hai wo use replace nahi karta."
+      },
+      "hints": [
+        "Template parameter ka default ho sakta hai: `class Compare = std::less<T>`.",
+        "Ek `bool` rakho jo bataye ki kuch add hua ya nahi; har type ke liye koi safe shuruati value nahi hoti.",
+        "Constructor mein mila comparator object rakho aur usi ko call karo, naya `Compare()` nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har item rakho aur jab bhi best poochha jaaye poori list scan karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har board ek item rakhta hai aur naye item se apne comparator object se tulna karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Minute 45, 30 se pehle nahi hai. Train 102, train 101 ke sirf barabar hai. Copy 20 le leti hai, aur original board ab bhi 30 dikhata hai."
+            },
+            {
+              "explanation": "Platform 9, 5 se 4 door hai aur platform 3 sirf 2, isliye 3 jeetta hai; 7 bas barabar hai. Pehla kiraya negative hokar bhi best hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Class template ko badla ja sakne wala default comparator kaise dete ho?",
+        "back": "`template <class T, class Compare = std::less<T>>`; constructor se set hone wala `Compare` member rakho aur usi object ko call karo."
+      }
+    }
+  }
+}

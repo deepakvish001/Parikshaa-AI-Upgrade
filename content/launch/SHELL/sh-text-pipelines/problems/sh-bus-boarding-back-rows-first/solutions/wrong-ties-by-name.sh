@@ -1,0 +1,11 @@
+#!/bin/bash
+export LC_ALL=C
+
+boarding_order() {
+    sort -k2,2nr | nl -w1 -s' '
+}
+
+read -r n
+echo "Boarding"
+head -n "$n" | boarding_order
+echo "Doors closed"

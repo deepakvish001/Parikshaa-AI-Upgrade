@@ -52,6 +52,8 @@ const stageTests = () => import("./LearnStageTests.tsx");
 const StageTests = page("stage-tests", stageTests, (m) => m.StageTests);
 /** A problem of a test's attempt: the shell draws it as a focus screen, as it does any problem's workspace. */
 export const TestWorkspace = page("stage-tests", stageTests, (m) => m.TestWorkspace);
+// ---- Study plans ----
+const StudyPlans = page("study-plans", () => import("./LearnStudyPlans.tsx"), (m) => m.StudyPlans);
 // ---- end lanes ----
 knowChunks(chunks);
 
@@ -86,6 +88,8 @@ const PAGES: Readonly<Record<string, (sub: string | null) => ReactNode>> = {
   "hall-of-fame": (sub) => <HallOfFame sub={sub} />,
   // ---- Stage tests ----
   "stage-tests": (sub) => <StageTests sub={sub} />,
+  // ---- Study plans ----
+  "study-plans": () => <StudyPlans />,
   // ---- end lanes ----
 };
 

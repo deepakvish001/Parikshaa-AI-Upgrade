@@ -1,0 +1,693 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "tihai-endings-with-equal-breaths",
+  "version": 1,
+  "title": "Thrice-sung lines with equal breaths",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "strings",
+      "suffix-array",
+      "sparse-table"
+    ],
+    "patterns": [
+      "suffix-array",
+      "lcp-array",
+      "checkpoints-every-length",
+      "forward-and-backward-lcp"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a singer's thrice-repeated closing line with our own numbers and tests; counting repeats with checkpoints is a classic idea, here three copies with a fixed gap are counted.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings III",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has the integer `g`. The second line has the string `s`.",
+  "output_format": "Print one integer: the number of triples.",
+  "constraints": "- `1 ≤ |s| ≤ 8·10^4`\n- `0 ≤ g ≤ 8·10^4`\n- `s` has only lowercase English letters",
+  "constraints_structured": [
+    {
+      "name": "g",
+      "type": "int",
+      "min": 0,
+      "max": 80000
+    },
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 80000,
+      "note": "lowercase letters"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no triple fits or matches, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-counts-the-checkpoint-twice.cpp"
+      },
+      "expect": "WA",
+      "why": "Lets a start reach back a full length before the checkpoint, so a long repeat is counted at two checkpoints."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-back-on-two-copies-only.py"
+      },
+      "expect": "WA",
+      "why": "Takes the backward match from the first and second copy only, and forgets the third."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-looks-ahead-on-two-copies-only.py"
+      },
+      "expect": "WA",
+      "why": "Takes the forward match from the first and second copy only, and forgets the third."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-run-counter-for-each-length.py"
+      },
+      "expect": "TLE",
+      "why": "Scans the whole string once for every length, which is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\nntaktaktakm\n",
+          "expected": "2\n",
+          "explanation": "With `g = 1`, the line `ta` at places 2, 5 and 8 is one triple. The line `ak` at places 3, 6 and 9 is the other."
+        },
+        {
+          "input": "0\ngagagam\n",
+          "expected": "1\n",
+          "explanation": "Without a breath, only `ga` `ga` `ga` from place 1 works."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\na\n",
+          "note": "one beat"
+        },
+        {
+          "input": "0\naaa\n",
+          "note": "three equal beats, no gap"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\naaaaaaaaaaa\n",
+          "note": "the gap leaves no room"
+        },
+        {
+          "input": "3\nrexyzreuvwre\n",
+          "note": "exactly one triple fills the whole string"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\naaaaaaaaaaaaaaa\n",
+          "note": "many overlapping triples"
+        },
+        {
+          "input": "2\nsagappsagappsagb\n",
+          "note": "the third copy differs in the last beat"
+        },
+        {
+          "input": "1\nkomalxkomalxtomal\n",
+          "note": "the third copy differs in the first beat"
+        },
+        {
+          "input": "2\nabcabcabcabcabc\n",
+          "note": "a period that is longer than the line"
+        },
+        {
+          "input": "0\ntintinsin\n",
+          "note": "copies match twice but not thrice"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\nbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n",
+          "note": "the largest number of triples for a short string"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          9,
+          0,
+          "two"
+        ],
+        [
+          2,
+          12,
+          0,
+          "two"
+        ],
+        [
+          3,
+          15,
+          1,
+          "two"
+        ],
+        [
+          4,
+          20,
+          2,
+          "two"
+        ],
+        [
+          5,
+          30,
+          0,
+          "two"
+        ],
+        [
+          6,
+          30,
+          3,
+          "two"
+        ],
+        [
+          7,
+          25,
+          0,
+          "all"
+        ],
+        [
+          8,
+          25,
+          2,
+          "all"
+        ],
+        [
+          9,
+          30,
+          0,
+          "period"
+        ],
+        [
+          10,
+          30,
+          1,
+          "period"
+        ],
+        [
+          11,
+          30,
+          4,
+          "period"
+        ],
+        [
+          12,
+          30,
+          0,
+          "planted"
+        ],
+        [
+          13,
+          40,
+          2,
+          "planted"
+        ],
+        [
+          14,
+          40,
+          5,
+          "planted"
+        ],
+        [
+          15,
+          30,
+          0,
+          "near"
+        ],
+        [
+          16,
+          40,
+          2,
+          "near"
+        ],
+        [
+          17,
+          50,
+          1,
+          "near"
+        ],
+        [
+          18,
+          40,
+          0,
+          "long"
+        ],
+        [
+          19,
+          40,
+          4,
+          "long"
+        ],
+        [
+          20,
+          24,
+          1,
+          "three"
+        ],
+        [
+          21,
+          60,
+          2,
+          "two"
+        ],
+        [
+          22,
+          10,
+          40,
+          "two"
+        ],
+        [
+          23,
+          50,
+          0,
+          "three"
+        ],
+        [
+          24,
+          45,
+          3,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          80000,
+          0,
+          "two"
+        ],
+        [
+          32,
+          80000,
+          7,
+          "two"
+        ],
+        [
+          33,
+          80000,
+          3,
+          "planted"
+        ],
+        [
+          34,
+          80000,
+          100,
+          "near"
+        ],
+        [
+          35,
+          80000,
+          0,
+          "long"
+        ],
+        [
+          36,
+          80000,
+          1000,
+          "long"
+        ],
+        [
+          37,
+          80000,
+          5,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          80000,
+          0,
+          "all"
+        ],
+        [
+          42,
+          80000,
+          1,
+          "all"
+        ],
+        [
+          43,
+          80000,
+          0,
+          "period"
+        ],
+        [
+          44,
+          80000,
+          2,
+          "period"
+        ],
+        [
+          45,
+          80000,
+          10,
+          "planted"
+        ],
+        [
+          46,
+          79999,
+          0,
+          "near"
+        ],
+        [
+          47,
+          80000,
+          0,
+          "two"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix the length `L`. The three copies start `L + g` apart. Do you have to try every start?",
+    "Every block of `L` beats holds exactly one position that is a multiple of `L`. Count each triple at that position of its first copy.",
+    "At a multiple `c`, look how far the three places `c`, `c+d`, `c+2d` agree forward and backward. The valid starts form one interval."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3)",
+      "space": "O(n)",
+      "summary": "Try every length and every start, and compare the three copies."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n log n)",
+      "summary": "For each length use checkpoints at its multiples, and LCP queries on the string and on its reverse to get the interval of starts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "tihai-endings-with-equal-breat-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For each length, only the places that are multiples of the length are checked.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "g",
+          "size",
+          "d",
+          "c",
+          "a",
+          "b",
+          "total"
+        ],
+        "steps": {
+          "check": {
+            "caption": "Length {size}: compare places {c}, {a} and {b}. Triples so far: {total}.",
+            "focus": {
+              "layer": "s",
+              "at": "c"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "s",
+            "layer": "array",
+            "label": "the performance",
+            "value": "s"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "size",
+              "c",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you count positions where a block of length L repeats at distance d, for all L, in O(n log n)?",
+    "back": "Put checkpoints at multiples of L. Every block of length L holds exactly one. At each, ask common extension forward and backward (LCP on s and reversed s); the valid starts form one interval of length at most L."
+  },
+  "related": [
+    "duplicate-segments-count",
+    "pair-sum-count-anti-hash"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Barabar saans wali teen baar gaayi lines",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me integer `g` hai. Doosri line me string `s`.",
+      "output_format": "Ek integer print karo: triples ki ginti.",
+      "constraints": "- `1 ≤ |s| ≤ 8·10^4`\n- `0 ≤ g ≤ 8·10^4`\n- `s` me sirf chhote English letters hain",
+      "statement_rules": {
+        "output_when_empty": "Koi triple fit na ho ya match na kare to 0 print karo."
+      },
+      "hints": [
+        "Length `L` tay karo. Teeno copies `L + g` ki doori par shuru hoti hain. Kya har start try karna zaroori hai?",
+        "`L` beats ke har block me theek ek position `L` ka multiple hoti hai. Har triple ko uski pehli copy ki usi position par gino.",
+        "Multiple `c` par dekho ki `c`, `c+d`, `c+2d` aage aur peeche kitni door tak milte hain. Valid starts ek interval banate hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har length aur har start try karo, aur teeno copies compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har length ke multiples par checkpoints rakho, aur string aur uske ulte par LCP queries se starts ka interval nikaalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`g = 1` ke saath, jagah 2, 5 aur 8 par line `ta` ek triple hai. Jagah 3, 6 aur 9 par line `ak` doosra hai."
+            },
+            {
+              "explanation": "Bina saans ke sirf jagah 1 se `ga` `ga` `ga` chalta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "tihai-endings-with-equal-breat-run",
+          "alt": "Pehla sample. Har length ke liye sirf wahi jagahein dekhi jaati hain jo length ke multiples hain.",
+          "data": {
+            "steps": {
+              "check": {
+                "caption": "Length {size}: jagah {c}, {a} aur {b} compare karo. Ab tak triples: {total}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har L ke liye wo jagahein kaise ginoge jahan length L ka block d doori par dohraata hai, O(n log n) me?",
+        "back": "L ke multiples par checkpoints rakho. Length L ke har block me theek ek hota hai. Har ek par aage aur peeche common extension poochho (s aur ulte s par LCP); valid starts length L tak ka ek interval hain."
+      }
+    }
+  }
+}

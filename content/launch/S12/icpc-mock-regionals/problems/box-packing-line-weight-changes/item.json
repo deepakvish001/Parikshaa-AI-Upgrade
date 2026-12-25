@@ -1,0 +1,794 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "box-packing-line-weight-changes",
+  "version": 1,
+  "title": "Boxes at the packing arm",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "data-structures",
+      "segment-tree"
+    ],
+    "patterns": [
+      "segment-tree-of-transitions",
+      "function-composition",
+      "segment-tree-descent"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own packing arm story, queries and tests; the classic idea of storing in a segment tree what each segment does to a small state.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "ICPC team practice",
+      "position": 232
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`, `q` and `C`. The second line has `w_1 ... w_n`. Each of the next `q` lines has three integers: `1 p x`, `2 l r` or `3 l k`.",
+  "output_format": "Print one line: the answers of the queries of kinds 2 and 3 in order, separated by spaces.",
+  "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `1 ≤ q ≤ 3·10^4`\n- `1 ≤ C ≤ 10`\n- `1 ≤ w_i, x ≤ C`\n- `1 ≤ l ≤ r ≤ n`, `1 ≤ p ≤ n`, `1 ≤ k ≤ n`\n- there is at least one query of kind 2 or 3",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "C",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "name": "kind",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always a query of kind 2 or 3, so the output is never empty.",
+    "no_answer": "For a query of kind 3, print -1 if the run uses fewer than k boxes."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-every-node-starts-empty.cpp"
+      },
+      "expect": "WA",
+      "why": "Joins two nodes as if the second half always began with no open box."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-right-nodes-in-wrong-order.cpp"
+      },
+      "expect": "WA",
+      "why": "Applies the right-side nodes of a range in the order they were collected, although the order of packing matters."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-by-total-weight.py"
+      },
+      "expect": "WA",
+      "why": "Takes the total weight of the range divided by C, as if parts could be split between boxes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stops-one-box-late.py"
+      },
+      "expect": "WA",
+      "why": "Looks for the place where more than k boxes are open, which is the start of the next box."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walks-every-part.py"
+      },
+      "expect": "TLE",
+      "why": "Packs part by part for every query, about 1.5 billion steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 5 5\n3 2 4 1 2\n2 1 5\n3 1 3\n1 2 3\n2 1 5\n3 2 5\n",
+          "expected": "3 5 4 -1\n",
+          "explanation": "At first the boxes are (3,2), (4,1), (2): 3 boxes, and box 3 starts at part 5. After the change they are (3), (3), (4,1), (2): 4 boxes. A run from part 2 uses only 3, so there is no box 5."
+        },
+        {
+          "input": "3 2 4\n2 2 2\n2 2 3\n3 2 1\n",
+          "expected": "1 2\n",
+          "explanation": "A run from part 2 puts 2 and 2 into one box, and part 2 is the first of box 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n1\n2 1 1\n",
+          "note": "one part"
+        },
+        {
+          "input": "2 1 5\n2 3\n3 1 2\n",
+          "note": "a box number that does not exist"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3 1\n1 1 1 1\n2 1 4\n3 2 3\n3 2 4\n",
+          "note": "capacity one"
+        },
+        {
+          "input": "4 3 10\n10 10 10 10\n2 2 4\n3 1 4\n3 4 2\n",
+          "note": "every part fills a box"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 4 6\n3 3 4 2 4 2\n2 1 6\n2 2 6\n3 2 2\n3 3 3\n",
+          "note": "packing depends on where the run starts"
+        },
+        {
+          "input": "4 4 5\n3 3 2 3\n2 1 4\n1 2 2\n2 1 4\n3 1 2\n",
+          "note": "a change joins two boxes"
+        },
+        {
+          "input": "5 3 4\n2 2 2 2 2\n3 1 3\n3 1 4\n3 2 2\n",
+          "note": "the box number is the last one and one past it"
+        },
+        {
+          "input": "3 5 3\n1 1 1\n1 2 3\n2 1 3\n1 2 1\n2 1 3\n3 1 2\n",
+          "note": "the same part changes twice"
+        },
+        {
+          "input": "8 4 5\n1 4 2 2 2 3 1 4\n2 2 7\n2 3 8\n3 2 3\n2 4 4\n",
+          "note": "a range inside the line with uneven blocks"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 10\n1 1 1\n3 1 2\n3 2 2\n3 3 3\n",
+          "note": "every answer is -1"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          8,
+          "rand"
+        ],
+        [
+          2,
+          6,
+          10,
+          "rand"
+        ],
+        [
+          3,
+          7,
+          10,
+          "rand"
+        ],
+        [
+          4,
+          8,
+          12,
+          "rand"
+        ],
+        [
+          5,
+          9,
+          12,
+          "rand"
+        ],
+        [
+          6,
+          10,
+          15,
+          "rand"
+        ],
+        [
+          7,
+          11,
+          15,
+          "rand"
+        ],
+        [
+          8,
+          12,
+          20,
+          "rand"
+        ],
+        [
+          9,
+          13,
+          20,
+          "rand"
+        ],
+        [
+          10,
+          16,
+          20,
+          "rand"
+        ],
+        [
+          11,
+          17,
+          25,
+          "rand"
+        ],
+        [
+          12,
+          8,
+          15,
+          "half"
+        ],
+        [
+          13,
+          12,
+          20,
+          "half"
+        ],
+        [
+          14,
+          16,
+          20,
+          "half"
+        ],
+        [
+          15,
+          7,
+          12,
+          "rand"
+        ],
+        [
+          16,
+          9,
+          16,
+          "rand"
+        ],
+        [
+          17,
+          15,
+          25,
+          "rand"
+        ],
+        [
+          18,
+          20,
+          30,
+          "rand"
+        ],
+        [
+          19,
+          25,
+          30,
+          "rand"
+        ],
+        [
+          20,
+          32,
+          30,
+          "rand"
+        ],
+        [
+          21,
+          33,
+          30,
+          "rand"
+        ],
+        [
+          22,
+          10,
+          14,
+          "rand"
+        ],
+        [
+          23,
+          6,
+          14,
+          "rand"
+        ],
+        [
+          24,
+          12,
+          14,
+          "half"
+        ],
+        [
+          25,
+          14,
+          20,
+          "rand"
+        ],
+        [
+          26,
+          4,
+          10,
+          "rand"
+        ],
+        [
+          27,
+          3,
+          8,
+          "rand"
+        ],
+        [
+          28,
+          18,
+          24,
+          "half"
+        ],
+        [
+          29,
+          21,
+          24,
+          "rand"
+        ],
+        [
+          30,
+          24,
+          24,
+          "rand"
+        ],
+        [
+          31,
+          15,
+          30,
+          "half"
+        ],
+        [
+          32,
+          19,
+          30,
+          "rand"
+        ],
+        [
+          33,
+          11,
+          30,
+          "half"
+        ],
+        [
+          34,
+          26,
+          30,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          30000,
+          "big"
+        ],
+        [
+          42,
+          50000,
+          30000,
+          "big"
+        ],
+        [
+          43,
+          50000,
+          30000,
+          "heavy"
+        ],
+        [
+          44,
+          50000,
+          30000,
+          "half"
+        ],
+        [
+          45,
+          50000,
+          30000,
+          "rand"
+        ],
+        [
+          46,
+          30000,
+          30000,
+          "sparse"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          50000,
+          30000,
+          "long"
+        ],
+        [
+          52,
+          50000,
+          30000,
+          "long"
+        ],
+        [
+          53,
+          50000,
+          30000,
+          "long"
+        ],
+        [
+          54,
+          49999,
+          30000,
+          "long"
+        ],
+        [
+          55,
+          50000,
+          30000,
+          "heavy"
+        ],
+        [
+          56,
+          50000,
+          30000,
+          "sparse"
+        ],
+        [
+          57,
+          50000,
+          30000,
+          "light"
+        ],
+        [
+          58,
+          50000,
+          30000,
+          "half"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What is all that a part of the line needs to know about the parts before it?",
+    "Only the weight already in the open box: one of `C + 1` values. For each value, a segment can tell how many new boxes it opens and what the open weight is at its end.",
+    "Keep that table in every segment tree node; two nodes join in `O(C)`. A query carries one value through `O(log n)` nodes, and for kind 3 you walk down to the box."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "Walk over the parts one by one for every query and count the boxes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · C + q · (C · log n))",
+      "space": "O(n · C)",
+      "summary": "Each node stores, for every open weight 0..C, the boxes it opens and the open weight after it. Queries push one state through the nodes of the range."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "box-packing-line-weight-change-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Three questions are answered, then part 2 gets weight 3 and two more questions are answered.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "w",
+          "kind",
+          "a",
+          "b",
+          "answer"
+        ],
+        "steps": {
+          "query": {
+            "caption": "Query of kind {kind} with {a} and {b}. A change rebuilds one path of the tree; a question carries the open weight through a few nodes.",
+            "focus": {
+              "layer": "w",
+              "at": "a - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the four answers."
+        },
+        "view": [
+          {
+            "id": "w",
+            "layer": "array",
+            "label": "weights",
+            "value": "w"
+          },
+          {
+            "id": "answer",
+            "layer": "array",
+            "label": "answers so far",
+            "value": "answer"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "kind",
+              "a",
+              "b"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Greedy packing of parts into boxes of capacity C ≤ 10, with weight updates and range questions. What goes into a segment tree node?",
+    "back": "For every incoming load 0..C: boxes opened and outgoing load. Children compose left then right. Descend to find the k-th box."
+  },
+  "related": [
+    "serial-number-ranges-under-station",
+    "single-press-rush-fee-orders"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Packing arm ke boxes",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n`, `q` aur `C`. Doosri line me `w_1 ... w_n`. Agli `q` lines me teen integers: `1 p x`, `2 l r` ya `3 l k`.",
+      "output_format": "Ek line print karo: kind 2 aur 3 ki queries ke jawab kram se, spaces ke saath.",
+      "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `1 ≤ q ≤ 3·10^4`\n- `1 ≤ C ≤ 10`\n- `1 ≤ w_i, x ≤ C`\n- `1 ≤ l ≤ r ≤ n`, `1 ≤ p ≤ n`, `1 ≤ k ≤ n`\n- kind 2 ya 3 ki kam se kam ek query hai",
+      "statement_rules": {
+        "output_when_empty": "Kind 2 ya 3 ki query hamesha hoti hai, to output kabhi khali nahi hota.",
+        "no_answer": "Kind 3 ki query me run k se kam boxes use kare to -1 print karo."
+      },
+      "hints": [
+        "Line ke ek hisse ko apne se pehle wale parts ke baare me bas kya jaanna zaroori hai?",
+        "Sirf khule box ka weight: `C + 1` values me se ek. Har value ke liye ek segment bata sakta hai ki wo kitne naye boxes kholta hai aur end me khula weight kya hai.",
+        "Har segment tree node me ye table rakho; do nodes `O(C)` me judte hain. Query ek value ko `O(log n)` nodes se le jati hai, aur kind 3 me box tak neeche utro."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har query par parts ko ek-ek karke chalo aur boxes gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har node har khule weight 0..C ke liye naye boxes aur baad ka khula weight rakhta hai. Query ek state ko range ke nodes se le jati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shuru me boxes (3,2), (4,1), (2) hain: 3 boxes, aur box 3 part 5 se shuru hota hai. Badlav ke baad (3), (3), (4,1), (2): 4 boxes. Part 2 se run sirf 3 use karta hai, to box 5 nahi."
+            },
+            {
+              "explanation": "Part 2 se run 2 aur 2 ko ek box me daalta hai, aur box 1 ka pehla part 2 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "box-packing-line-weight-change-run",
+          "alt": "Pehla sample. Sawalon ke jawab diye jate hain, part 2 ka weight 3 hota hai aur phir aage ke jawab.",
+          "data": {
+            "steps": {
+              "query": {
+                "caption": "Kind {kind} query, {a} aur {b}. Badlav tree ka ek path banata hai; sawal khule weight ko kuch nodes se le jata hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: chaar jawab."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "C ≤ 10 wale boxes me greedy packing, weight updates aur range sawal. Segment tree node me kya?",
+        "back": "Har aane wale load 0..C ke liye: khule boxes aur jane wala load. Children left phir right compose hote hain. k-th box ke liye descend."
+      }
+    }
+  }
+}

@@ -1,0 +1,393 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-cricket-season-star-batters",
+  "version": 1,
+  "title": "Stars of the big seasons",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "pandas",
+      "groupby"
+    ],
+    "patterns": [
+      "top-n-per-group",
+      "share-of-group",
+      "transform",
+      "several-keys"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic ideas of filtering groups, share of a group and top n of each group.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Groups, joins and shapes",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case starts with `n`, `T` and `k`, then `n` lines `season team player runs`.",
+  "output_format": "For every case, one line `season team player runs share` for each chosen player, with `share` printed with 2 digits after the point (`\"%.2f\"`). If no squad is kept, print `NONE`.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ n ≤ 3000`, at most `12000` rows in one input\n- `1 ≤ T ≤ 1000000`\n- `1 ≤ k ≤ 3000`\n- `2000 ≤ season ≤ 2100`\n- `0 ≤ runs ≤ 200`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "season",
+      "type": "int",
+      "min": 2000,
+      "max": 2100
+    },
+    {
+      "name": "runs",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print NONE when no squad reaches T.",
+    "ties": "Equal runs inside a squad are ordered by player name."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-share-of-top-only.py"
+      },
+      "expect": "WA",
+      "why": "The share is divided by the sum of the chosen players, not by the whole squad."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-total-over-all-seasons.py"
+      },
+      "expect": "WA",
+      "why": "The total is taken by team alone, so all its seasons are mixed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ranks-single-innings.py"
+      },
+      "expect": "WA",
+      "why": "Takes the top k innings of a squad without first adding the innings of each player."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-all-ties.py"
+      },
+      "expect": "WA",
+      "why": "A rank with method min keeps every player tied at place k, more than k in all."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n6 80 2\n2025 Lions Ravi 30\n2025 Lions Amit 50\n2025 Lions Ravi 40\n2025 Lions Sonu 30\n2025 Kites Meena 60\n2024 Lions Ravi 90\n",
+          "expected": "2024 Lions Ravi 90 100.00\n2025 Lions Ravi 70 46.67\n2025 Lions Amit 50 33.33\n",
+          "explanation": "Lions of 2025 total 150; Ravi has 70 and Amit 50. Kites total 60, below 80. Lions of 2024 are a separate squad with 90."
+        },
+        {
+          "input": "1\n2 100 1\n2025 Aces Jai 40\n2025 Aces Isha 40\n",
+          "expected": "NONE\n",
+          "explanation": "The only squad totals 80, below 100."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n2000 Aces Jai 1\n",
+          "note": "one innings"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 200 3000\n2100 Aces Jai 200\n1 1000000 3000\n2100 Aces Jai 200\n",
+          "note": "largest season, score, T and k"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 100 5\n2025 Kites A 60\n2025 Kites B 40\n2 101 5\n2025 Kites A 60\n2025 Kites B 40\n",
+          "note": "total exactly T, and one below"
+        },
+        {
+          "input": "1\n4 1 2\n2025 Lions Sonu 10\n2025 Lions Ravi 10\n2025 Lions Amit 10\n2025 Lions Bela 20\n",
+          "note": "ties at place k, names decide"
+        },
+        {
+          "input": "1\n4 1 1\n2025 Lions Ravi 50\n2025 Kites Ravi 70\n2025 Lions Amit 60\n2025 Kites Amit 10\n",
+          "note": "a player who moved in the middle of a season"
+        },
+        {
+          "input": "1\n5 1 1\n2025 Aces Big 90\n2025 Aces Small 40\n2025 Aces Small 40\n2025 Aces Small 40\n2025 Aces Other 5\n",
+          "note": "many small innings beat one big one"
+        },
+        {
+          "input": "1\n3 100 3\n2023 Royals A 60\n2024 Royals A 60\n2025 Royals B 100\n",
+          "note": "one team, small seasons that only together reach T"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          30,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          30,
+          12,
+          "ties"
+        ],
+        [
+          3,
+          30,
+          12,
+          "oneseason"
+        ],
+        [
+          4,
+          40,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          40,
+          15,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          40,
+          300,
+          "full"
+        ],
+        [
+          22,
+          4,
+          3000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50,
+          200,
+          "ties"
+        ],
+        [
+          32,
+          50,
+          200,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "First you need one row per player per squad. Which keys is that?",
+    "`transform(\"sum\")` puts the squad total on every player's row without losing rows.",
+    "Total first, then filter, then sort, then `head(k)` per squad; the share uses the total from before the cut."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * s)",
+      "space": "O(n)",
+      "summary": "For every squad, walk over all rows, add the runs of each player in a dictionary, sort them and take the first k."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sum by season, team and player, attach the squad total with transform, filter, sort and keep the first k of every squad."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you get the top k of each group together with each one's share of the whole group?",
+    "back": "Attach the group total with `transform` before cutting, then sort and take `groupby(...).head(k)`."
+  },
+  "related": [
+    "pd-cricket-bowlers-better-than-team",
+    "pd-cricket-debut-and-latest-innings"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bade season ke stars",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n`, `T` aur `k` se shuru hota hai, phir `n` lines `season team player runs`.",
+      "output_format": "Har case ke liye, har chune gaye player ki ek line `season team player runs share`, `share` point ke baad 2 digits ke saath (`\"%.2f\"`). Koi squad na bache to `NONE` print karo.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ n ≤ 3000`, at most `12000` rows in one input\n- `1 ≤ T ≤ 1000000`\n- `1 ≤ k ≤ 3000`\n- `2000 ≤ season ≤ 2100`\n- `0 ≤ runs ≤ 200`",
+      "statement_rules": {
+        "output_when_empty": "Jab koi squad T tak na pahunche to NONE print karo.",
+        "ties": "Squad ke andar barabar runs player name se order hote hain."
+      },
+      "hints": [
+        "Pehle har squad mein har player ki ek row chahiye. Iske liye kaunsi keys hongi?",
+        "`transform(\"sum\")` squad total ko har player ki row par rakh deta hai, rows kam kiye bina.",
+        "Pehle total, phir filter, phir sort, phir har squad ka `head(k)`; share cut se pehle wale total se banta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har squad ke liye saari rows par chalo, har player ke runs dictionary mein jodo, sort karo aur pehle k lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Season, team aur player par sum karo, transform se squad total jodo, filter karo, sort karo aur har squad ke pehle k rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "2025 ke Lions ka total 150 hai; Ravi ke 70 aur Amit ke 50. Kites ka total 60, jo 80 se kam hai. 2024 ke Lions alag squad hain, total 90."
+            },
+            {
+              "explanation": "Akele squad ka total 80 hai, jo 100 se kam hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har group ke top k aur har ek ka poore group mein share kaise nikalte ho?",
+        "back": "Cut karne se pehle `transform` se group total jodo, phir sort karke `groupby(...).head(k)` lo."
+      }
+    }
+  }
+}

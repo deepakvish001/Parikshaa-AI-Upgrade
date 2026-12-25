@@ -1,3 +1,8 @@
+"""Args: seed n m top mode
+mode: mix (short random runs, set sizes 2..top), alt (series 1 and 2 take turns),
+      one (only series 1), nest (sets inside sets),
+      mirror (one long chain of removals), tall (removals on top of a tall cart).
+"""
 import random
 import sys
 
@@ -14,6 +19,17 @@ if mode == "alt":
     m = 2
     need = [top] * m
     books = [1 + i % 2 for i in range(n)]
+elif mode == "mirror":
+    # 1 2 ... m m ... 2 1 with sets of two: the cart empties one set after another
+    m = n // 2
+    need = [2] * m
+    books = list(range(1, m + 1)) + list(range(m, 0, -1))
+    n = len(books)
+elif mode == "tall":
+    # a tall cart of single books, then many sets lifted from its top
+    m = n // 2 + 1
+    need = [2] * m
+    books = list(range(1, n // 2 + 1)) + [m] * (n - n // 2)
 elif mode == "one":
     need = [top] * m
     books = [1] * n

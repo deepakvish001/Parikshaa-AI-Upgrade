@@ -1,0 +1,588 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-film-shots-before-the-bell",
+  "version": 1,
+  "title": "Shots before the sunset bell",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "asyncio"
+    ],
+    "patterns": [
+      "semaphore",
+      "cancellation",
+      "events",
+      "bounded-concurrency"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic interview design of limited concurrency with failures and a deadline given as an event.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Python",
+      "position": 108
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, `k` and `t`, the time of the bell (`0`: already set before the call; `-1`: it never rings). Then `n` lines follow, shot `0` first: `d`, the time the take needs, `f`, which is `1` if the take is spoiled, and `v`, the number it returns.",
+  "output_format": "`entries` followed by your list, then `peak P` (most takes at once), then `busy B end E`: cameras still in use when your function returned, and the clock at that moment. If the program cannot go on, it prints `STUCK`.",
+  "constraints": "- `0 ≤ n ≤ 300`\n- `1 ≤ k ≤ 300`\n- `-1 ≤ t ≤ 3000`\n- `1 ≤ d ≤ 9`\n- `0 ≤ f ≤ 1`\n- `1 ≤ v ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 300
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": -1,
+      "max": 3000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 9
+    },
+    {
+      "name": "f",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no shots the list is empty."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-returns-too-soon.py"
+      },
+      "expect": "WA",
+      "why": "Cancels the tasks but does not await them, so cameras are still busy on return."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cancels-only-running.py"
+      },
+      "expect": "WA",
+      "why": "Cancels only the started shots, so waiting shots take the freed cameras after the bell."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-waits-for-the-bell.py"
+      },
+      "expect": "WA",
+      "why": "Waits for the bell first, so a finished day without a bell never returns."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ignores-set-bell.py"
+      },
+      "expect": "WA",
+      "why": "Does not look at the bell before starting, so shots start although it has already rung."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 2 3\n2 0 10\n5 0 20\n4 0 30\n1 0 40\n",
+          "expected": "entries 10 cut cut never\npeak 2\nbusy 0 end 3\n",
+          "explanation": "Shots 0 and 1 start at time 0. At time 2 shot 0 is done and shot 2 starts. The bell at time 3 cuts shots 1 and 2; shot 3 never starts."
+        },
+        {
+          "input": "2 1 -1\n3 1 5\n2 0 6\n",
+          "expected": "entries spoiled 6\npeak 1\nbusy 0 end 5\n",
+          "explanation": "The bell never rings. Shot 0 is spoiled, shot 1 still runs after it, and the function returns at time 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 1 -1\n",
+          "note": "no shots, no bell"
+        },
+        {
+          "input": "1 1 9\n2 0 7\n",
+          "note": "one shot, one camera, bell long after"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 0\n1 0 1\n1 0 2\n1 0 3\n",
+          "note": "bell already rung"
+        },
+        {
+          "input": "1 1 4\n4 0 8\n",
+          "note": "the take ends exactly at the bell"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1 2\n2 0 1\n2 0 2\n2 0 3\n",
+          "note": "the next shot starts at the bell's moment and is cut"
+        },
+        {
+          "input": "4 2 -1\n1 1 1\n2 1 2\n3 1 3\n1 1 4\n",
+          "note": "every take spoiled"
+        },
+        {
+          "input": "3 9 5\n3 0 1\n5 0 2\n8 0 3\n",
+          "note": "more cameras than shots, one cut"
+        },
+        {
+          "input": "5 2 1\n1 0 1\n9 0 2\n1 0 3\n1 0 4\n1 0 5\n",
+          "note": "bell at time one"
+        },
+        {
+          "input": "4 4 7\n2 0 1\n2 0 2\n2 0 3\n2 1 4\n",
+          "note": "all end together before the bell"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 0\n9 0 1\n9 1 2\n",
+          "note": "nothing ever starts"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          2,
+          "mid"
+        ],
+        [
+          2,
+          4,
+          2,
+          "mid"
+        ],
+        [
+          3,
+          5,
+          2,
+          "never"
+        ],
+        [
+          4,
+          5,
+          3,
+          "late"
+        ],
+        [
+          5,
+          6,
+          2,
+          "exact"
+        ],
+        [
+          6,
+          6,
+          1,
+          "mid"
+        ],
+        [
+          7,
+          7,
+          3,
+          "now"
+        ],
+        [
+          8,
+          4,
+          2,
+          "spoiled"
+        ],
+        [
+          9,
+          8,
+          2,
+          "first"
+        ],
+        [
+          10,
+          8,
+          3,
+          "mid"
+        ],
+        [
+          11,
+          3,
+          5,
+          "exact"
+        ],
+        [
+          12,
+          9,
+          4,
+          "mid"
+        ],
+        [
+          13,
+          6,
+          2,
+          "same"
+        ],
+        [
+          14,
+          10,
+          3,
+          "late"
+        ],
+        [
+          15,
+          7,
+          1,
+          "exact"
+        ],
+        [
+          16,
+          10,
+          2,
+          "mid"
+        ],
+        [
+          17,
+          5,
+          1,
+          "never"
+        ],
+        [
+          18,
+          12,
+          4,
+          "mid"
+        ],
+        [
+          19,
+          1,
+          1,
+          "mid"
+        ],
+        [
+          20,
+          6,
+          6,
+          "first"
+        ],
+        [
+          21,
+          9,
+          2,
+          "mid"
+        ],
+        [
+          22,
+          11,
+          5,
+          "exact"
+        ],
+        [
+          23,
+          4,
+          1,
+          "now"
+        ],
+        [
+          24,
+          12,
+          3,
+          "never"
+        ],
+        [
+          25,
+          8,
+          8,
+          "mid"
+        ],
+        [
+          26,
+          10,
+          4,
+          "mid"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          300,
+          7,
+          "never"
+        ],
+        [
+          32,
+          300,
+          1,
+          "late"
+        ],
+        [
+          33,
+          300,
+          20,
+          "mid"
+        ],
+        [
+          34,
+          300,
+          299,
+          "mid"
+        ],
+        [
+          35,
+          299,
+          3,
+          "exact"
+        ],
+        [
+          36,
+          300,
+          2,
+          "mid"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          300,
+          1,
+          "mid"
+        ],
+        [
+          42,
+          300,
+          150,
+          "first"
+        ],
+        [
+          43,
+          300,
+          300,
+          "first"
+        ],
+        [
+          44,
+          300,
+          10,
+          "spoiled"
+        ],
+        [
+          45,
+          300,
+          5,
+          "now"
+        ],
+        [
+          46,
+          300,
+          13,
+          "same"
+        ],
+        [
+          47,
+          300,
+          50,
+          "late"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fill the list with `\"never\"` first, and change an entry when the shot really starts.",
+    "You must wait for two things and act on the first: all shot tasks, or `bell.wait()`.",
+    "Use a semaphore, `asyncio.wait(..., return_when=asyncio.FIRST_COMPLETED)`, then cancel every task and await them all with `return_exceptions=True`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * k)",
+      "space": "O(n + k)",
+      "summary": "Work out each start from the camera that is free first, then compare it and the end with the bell's time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Tasks share a semaphore; wait for the first of all tasks done or the bell, cancel the rest and await them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Work is limited to k at once and must stop when an event is set. How do you end it cleanly?",
+    "back": "Wait for the first of \"all done\" or `event.wait()`, cancel every task (waiting ones too), then await them so their cleanup finishes."
+  },
+  "related": [
+    "cc-library-scanners-k-at-once",
+    "cc-library-return-trolley-helpers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sunset bell se pehle shots",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n`, `k` aur `t` yaani bell ka time hai (`0`: call se pehle hi set; `-1`: kabhi nahi bajti). Phir `n` lines, pehle shot `0`: `d` (take ka time), `f` (take kharab ho to `1`) aur `v` (jo number wo return karta hai).",
+      "output_format": "`entries` ke baad tumhari list, phir `peak P` (ek saath sabse zyada takes), phir `busy B end E`: function return hote waqt kitne cameras use mein the, aur us waqt clock. Program aage na badh sake to wo `STUCK` print karta hai.",
+      "constraints": "- `0 ≤ n ≤ 300`\n- `1 ≤ k ≤ 300`\n- `-1 ≤ t ≤ 3000`\n- `1 ≤ d ≤ 9`\n- `0 ≤ f ≤ 1`\n- `1 ≤ v ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Koi shot na ho to list khaali hai."
+      },
+      "hints": [
+        "Pehle list ko `\"never\"` se bharo, aur entry tab badlo jab shot sach mein shuru ho.",
+        "Do cheezon ka wait karna hai aur jo pehle ho us par chalna hai: saare shot tasks, ya `bell.wait()`.",
+        "Semaphore use karo, `asyncio.wait(..., return_when=asyncio.FIRST_COMPLETED)`, phir har task cancel karo aur sabko `return_exceptions=True` ke saath await karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har shot ka start sabse pehle free hone wale camera se nikaalo, phir start aur end ko bell ke time se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Tasks ek semaphore share karte hain; sab tasks khatam ya bell mein se pehle ka wait karo, baaki cancel karke await karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shots 0 aur 1 time 0 par shuru hote hain. Time 2 par shot 0 ho jaata hai aur shot 2 shuru hota hai. Time 3 ki bell shots 1 aur 2 kaat deti hai; shot 3 shuru hi nahi hota."
+            },
+            {
+              "explanation": "Bell kabhi nahi bajti. Shot 0 kharab hota hai, uske baad bhi shot 1 chalta hai, aur function time 5 par return hota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kaam ek saath k tak hai aur event set hote hi rukna hai. Saaf tareeke se kaise khatam karoge?",
+        "back": "\"Sab ho gaya\" aur `event.wait()` mein se pehle ka wait karo, har task cancel karo (waiting wale bhi), phir unhe await karo taaki safai poori ho."
+      }
+    }
+  }
+}

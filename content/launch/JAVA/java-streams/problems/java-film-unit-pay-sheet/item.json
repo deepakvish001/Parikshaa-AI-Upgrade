@@ -1,0 +1,547 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-film-unit-pay-sheet",
+  "version": 1,
+  "title": "The film unit pay sheet",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "streams",
+      "collectors"
+    ],
+    "patterns": [
+      "to-map-merge",
+      "tree-map"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of merging rows that share a key into one record kept in key order.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Lambdas and streams",
+      "position": 112
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Each of the next `n` lines holds a name, a scene number and a pay.",
+  "output_format": "One line per name, in increasing order of name: the name, `first`, `last`, `days`, `total`.",
+  "constraints": "- `1 ≤ n ≤ 30000`\n- a name has `1` to `8` lowercase letters\n- `1 ≤ scene ≤ 1000`\n- `0 ≤ pay ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "scene",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "pay",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one row, so at least one line is printed."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no_merge.java"
+      },
+      "expect": "RE",
+      "why": "Uses toMap without a merge function, which throws IllegalStateException as soon as a name repeats."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-smallest_scene.java"
+      },
+      "expect": "WA",
+      "why": "Takes the smallest and largest scene number instead of the first and last row."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int_total.java"
+      },
+      "expect": "WA",
+      "why": "Adds the pay as an int, which wraps around for a busy worker."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-filter_per_name.java"
+      },
+      "expect": "TLE",
+      "why": "Scans the whole list once for every distinct name, which is quadratic when names are many."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nsita 9 500\narun 3 400\nsita 2 300\nsita 5 0\n",
+          "expected": "arun 3 3 1 400\nsita 9 5 3 800\n",
+          "explanation": "sita has three rows; the first is scene 9 and the last is scene 5. arun comes first by name."
+        },
+        {
+          "input": "2\nom 1 10\nbala 2 20\n",
+          "expected": "bala 2 2 1 20\nom 1 1 1 10\n",
+          "explanation": "With one row each, first and last are the same scene."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na 1 0\n",
+          "note": "one row, no pay"
+        },
+        {
+          "input": "1\nzzzzzzzz 1000 1000000000\n",
+          "note": "one row, largest values"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nravi 1 1000000000\nravi 2 1000000000\nravi 3 1000000000\n",
+          "note": "one name, total beyond int"
+        },
+        {
+          "input": "2\nk 1000 1\nk 1 1\n",
+          "note": "smallest and largest scene in reverse"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nram 1 1\nr 2 2\nrama 3 3\nra 4 4\n",
+          "note": "names that are prefixes"
+        },
+        {
+          "input": "3\ntara 5 1\ntara 1 1\ntara 6 1\n",
+          "note": "the middle scene is the smallest"
+        },
+        {
+          "input": "3\nx 4 7\nx 4 7\nx 4 7\n",
+          "note": "identical rows"
+        },
+        {
+          "input": "5\nb 1 1\na 2 2\nb 3 3\na 4 4\nb 5 5\n",
+          "note": "names by turns"
+        },
+        {
+          "input": "3\nc 3 1\nb 2 1\na 1 1\n",
+          "note": "input already in reverse name order"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\np 1 0\nq 2 0\np 3 0\n",
+          "note": "everyone unpaid"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          6,
+          "mix"
+        ],
+        [
+          4,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          10,
+          "mix"
+        ],
+        [
+          6,
+          12,
+          "mix"
+        ],
+        [
+          7,
+          5,
+          "few"
+        ],
+        [
+          8,
+          8,
+          "few"
+        ],
+        [
+          9,
+          10,
+          "few"
+        ],
+        [
+          10,
+          14,
+          "few"
+        ],
+        [
+          11,
+          3,
+          "one"
+        ],
+        [
+          12,
+          6,
+          "one"
+        ],
+        [
+          13,
+          4,
+          "distinct"
+        ],
+        [
+          14,
+          9,
+          "distinct"
+        ],
+        [
+          15,
+          12,
+          "down"
+        ],
+        [
+          16,
+          7,
+          "down"
+        ],
+        [
+          17,
+          8,
+          "rich"
+        ],
+        [
+          18,
+          12,
+          "rich"
+        ],
+        [
+          19,
+          1,
+          "mix"
+        ],
+        [
+          20,
+          2,
+          "few"
+        ],
+        [
+          21,
+          15,
+          "mix"
+        ],
+        [
+          22,
+          18,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          "mix",
+          "nobrute"
+        ],
+        [
+          32,
+          30000,
+          "few",
+          "nobrute"
+        ],
+        [
+          33,
+          30000,
+          "one",
+          "nobrute"
+        ],
+        [
+          34,
+          30000,
+          "down",
+          "nobrute"
+        ],
+        [
+          35,
+          29999,
+          "rich",
+          "nobrute"
+        ],
+        [
+          36,
+          20000,
+          "mix",
+          "nobrute"
+        ],
+        [
+          37,
+          30000,
+          "distinct",
+          "nobrute"
+        ],
+        [
+          38,
+          25000,
+          "few",
+          "nobrute"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          "distinct"
+        ],
+        [
+          42,
+          30000,
+          "distinct"
+        ],
+        [
+          43,
+          29999,
+          "distinct"
+        ],
+        [
+          44,
+          30000,
+          "one"
+        ],
+        [
+          45,
+          30000,
+          "rich"
+        ],
+        [
+          46,
+          30000,
+          "distinct"
+        ],
+        [
+          47,
+          29000,
+          "distinct"
+        ],
+        [
+          48,
+          30000,
+          "down"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A collector can build a map straight from the rows. Think about what happens when two rows have the same name.",
+    "Turn each row into a card of one day, then say how two cards of one name join into one.",
+    "`Collectors.toMap` takes four things: the key, the value, the merge of an earlier and a later card, and `TreeMap::new`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * n)",
+      "space": "O(n)",
+      "summary": "For every distinct name, scan all the rows again and pick out its rows."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Collect with toMap into a TreeMap and merge the two cards of one name."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does `Collectors.toMap` do when two elements give the same key?",
+    "back": "Without a merge function it throws `IllegalStateException`; with one it joins the earlier and the later value, and a fourth argument such as `TreeMap::new` chooses the map."
+  },
+  "related": [
+    "java-screen-test-call-log",
+    "java-goods-yard-crowd-limit"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Film unit ki pay sheet",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Agli `n` lines mein har ek par naam, scene number aur pay hai.",
+      "output_format": "Har naam ki ek line, naam ke badhte order mein: naam, `first`, `last`, `days`, `total`.",
+      "constraints": "- `1 ≤ n ≤ 30000`\n- a name has `1` to `8` lowercase letters\n- `1 ≤ scene ≤ 1000`\n- `0 ≤ pay ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek row hamesha hoti hai, isliye kam se kam ek line print hoti hai."
+      },
+      "hints": [
+        "Collector seedha rows se map bana sakta hai. Socho jab do rows ka naam same ho to kya hoga.",
+        "Har row ko ek din ka card banao, phir batao ki ek naam ke do cards ek kaise bante hain.",
+        "`Collectors.toMap` chaar cheezein leta hai: key, value, pehle aur baad wale card ka merge, aur `TreeMap::new`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har alag naam ke liye saari rows dobara scan karo aur uski rows nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "toMap se TreeMap mein collect karo aur ek naam ke do cards merge karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "sita ki teen rows hain; pehli scene 9 aur aakhri scene 5. Naam ke order mein arun pehle aata hai."
+            },
+            {
+              "explanation": "Har ek ki ek hi row hai, isliye first aur last same scene hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`Collectors.toMap` mein do elements ki key same ho to kya hota hai?",
+        "back": "Merge function ke bina wo `IllegalStateException` throw karta hai; merge ho to pehli aur baad wali value jodta hai, aur `TreeMap::new` jaisa chautha argument map chunta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,500 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-kiosk-buttons-keep-owner",
+  "version": 1,
+  "title": "Buttons of the ticket kiosk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "classes",
+      "this"
+    ],
+    "patterns": [
+      "bound-methods",
+      "super-method"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a method that loses this when taken off its object.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Prototypes and classes",
+      "position": 109
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Then `n` lines: `type name seats`, where `type` is `K` (Kiosk) or `P` (Premium). Then `q` lines: `take i m` (saves method `m` of kiosk `i` as the next button, numbered from 1), `press b k`, `borrow b i k` (button `b` called with `call` on kiosk `i`), `direct i m k`, `each i c k1 ... kc` (`[k1, ..., kc].map(kiosk.sell)`). `m` is `sell`, `refund` or `report`; `report` ignores `k`.",
+  "output_format": "`press`, `borrow` and `direct` print the returned text. `each` prints the `c` texts joined by `; `. `take` prints nothing.",
+  "constraints": "- `1 ≤ n ≤ 50`\n- `1 ≤ q ≤ 2000`\n- `0 ≤ seats ≤ 1000`\n- `1 ≤ k ≤ 1000`, `1 ≤ c ≤ 5`\n- a button is used only after it is taken",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every operation is `take`, nothing is printed."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-not-bound.js"
+      },
+      "expect": "RE",
+      "why": "Leaves the methods unbound, so a button called alone has no this."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-arrow-fields.js"
+      },
+      "expect": "WA",
+      "why": "An arrow field for sell hides the override of the subclass."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-binds-base-method.js"
+      },
+      "expect": "WA",
+      "why": "Binds Kiosk.prototype.sell by name, so the Premium override is skipped."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 5\nK east 10\nK west 5\ntake 1 sell\npress 1 4\nborrow 1 2 3\ndirect 2 report 1\ntake 1 report\n",
+          "expected": "sold 4 left 6\nsold 3 left 3\nwest sold 0 left 5\n",
+          "explanation": "The button belongs to `east`, so even the borrowed call sells from `east`. `west` is untouched."
+        },
+        {
+          "input": "1 4\nP gate 6\ntake 1 sell\npress 1 2\neach 1 2 3 2\ndirect 1 report 1\n",
+          "expected": "VIP sold 2 left 4\nVIP sold 3 left 1; VIP only 1 left\ngate sold 5 left 1\n",
+          "explanation": "The Premium button and `map` both use the overridden `sell`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nK a 0\ntake 1 sell\n",
+          "note": "only a take"
+        },
+        {
+          "input": "1 1\nK a 0\ndirect 1 sell 1\n",
+          "note": "nothing to sell"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\nK a 1000\ndirect 1 sell 1000\ndirect 1 sell 1\ndirect 1 refund 1000\n",
+          "note": "sell all, then one more"
+        },
+        {
+          "input": "1 3\nP a 5\ntake 1 refund\npress 1 1\ndirect 1 report 1\n",
+          "note": "refund before any sale"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\nK a 5\nP b 5\ntake 1 sell\nborrow 1 2 2\ndirect 2 report 1\n",
+          "note": "a button of one kiosk borrowed by a premium one"
+        },
+        {
+          "input": "2 3\nK a 5\nP b 5\ntake 2 sell\nborrow 1 1 2\ndirect 1 report 1\n",
+          "note": "a premium button borrowed by a plain one"
+        },
+        {
+          "input": "2 4\nK a 9\nK a 9\ntake 2 report\ntake 1 sell\npress 2 4\npress 1 1\n",
+          "note": "two kiosks of the same name"
+        },
+        {
+          "input": "1 2\nK a 7\neach 1 3 3 3 3\ndirect 1 report 1\n",
+          "note": "map on a plain kiosk"
+        },
+        {
+          "input": "1 5\nK a 9\ntake 1 report\ntake 1 refund\ndirect 1 sell 4\npress 2 2\npress 1 1\n",
+          "note": "report and refund buttons pressed later"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4\nP a 0\ntake 1 sell\npress 1 1\npress 1 1\npress 1 1\n",
+          "note": "the same answer again and again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          10,
+          "vip"
+        ],
+        [
+          4,
+          3,
+          10,
+          "plain"
+        ],
+        [
+          5,
+          2,
+          12,
+          "mix"
+        ],
+        [
+          6,
+          1,
+          12,
+          "empty"
+        ],
+        [
+          7,
+          3,
+          12,
+          "big"
+        ],
+        [
+          8,
+          4,
+          15,
+          "mix"
+        ],
+        [
+          9,
+          2,
+          15,
+          "vip"
+        ],
+        [
+          10,
+          1,
+          15,
+          "plain"
+        ],
+        [
+          11,
+          3,
+          20,
+          "mix"
+        ],
+        [
+          12,
+          2,
+          20,
+          "mix"
+        ],
+        [
+          13,
+          4,
+          20,
+          "vip"
+        ],
+        [
+          14,
+          5,
+          20,
+          "big"
+        ],
+        [
+          15,
+          2,
+          25,
+          "mix"
+        ],
+        [
+          16,
+          3,
+          25,
+          "empty"
+        ],
+        [
+          17,
+          3,
+          30,
+          "mix"
+        ],
+        [
+          18,
+          2,
+          30,
+          "vip"
+        ],
+        [
+          19,
+          6,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          50,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          50,
+          2000,
+          "vip"
+        ],
+        [
+          23,
+          50,
+          2000,
+          "plain"
+        ],
+        [
+          24,
+          50,
+          2000,
+          "big"
+        ],
+        [
+          25,
+          50,
+          2000,
+          "empty"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          2000,
+          "vip"
+        ],
+        [
+          32,
+          2,
+          2000,
+          "mix"
+        ],
+        [
+          33,
+          1,
+          2000,
+          "plain"
+        ],
+        [
+          34,
+          3,
+          2000,
+          "big"
+        ],
+        [
+          35,
+          50,
+          1800,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A method read without calling it forgets its object: `this` is decided at the call.",
+    "The constructor can replace each method on the object with a copy bound to `this`.",
+    "Write `this.sell = this.sell.bind(this)`: it binds whatever `sell` this object really has, also the override."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(n + q)",
+      "summary": "Make every button by hand as `(k) => kiosk.sell(k)` at each place; the program here takes the method itself."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(n)",
+      "summary": "Bind each method once in the constructor, so the object carries its own bound copies."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A method is stored in a variable and called later. What is `this`, and how do you keep the object?",
+    "back": "`this` is lost. Bind in the constructor with `this.m = this.m.bind(this)`; this also keeps subclass overrides."
+  },
+  "related": [
+    "js-station-vehicle-mixins",
+    "js-depot-buses-built-in-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ticket kiosk ke buttons",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q`. Phir `n` lines: `type name seats`, jahan `type` `K` (Kiosk) ya `P` (Premium) hai. Phir `q` lines: `take i m` (kiosk `i` ka method `m` agle button ki tarah rakhta hai, number 1 se), `press b k`, `borrow b i k` (button `b` ko `call` se kiosk `i` par chalao), `direct i m k`, `each i c k1 ... kc` (`[k1, ..., kc].map(kiosk.sell)`). `m` `sell`, `refund` ya `report` hai; `report` `k` ko ignore karta hai.",
+      "output_format": "`press`, `borrow` aur `direct` lautaya gaya text print karte hain. `each` `c` texts ko `; ` se jod kar. `take` kuch print nahi karta.",
+      "constraints": "- `1 ≤ n ≤ 50`\n- `1 ≤ q ≤ 2000`\n- `0 ≤ seats ≤ 1000`\n- `1 ≤ k ≤ 1000`, `1 ≤ c ≤ 5`\n- a button is used only after it is taken",
+      "statement_rules": {
+        "output_when_empty": "Agar har operation `take` hai to kuch print nahi hota."
+      },
+      "hints": [
+        "Bina call kiye padha method apna object bhool jaata hai: `this` call ke waqt tay hota hai.",
+        "Constructor har method ko object par `this` se bound copy se badal sakta hai.",
+        "`this.sell = this.sell.bind(this)` likho: ye wahi `sell` bind karta hai jo is object ka asli hai, override bhi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har jagah button haath se `(k) => kiosk.sell(k)` banao; yahan program method ko hi utha leta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har method ko constructor mein ek baar bind karo, to object apni bound copies rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Button `east` ka hai, to borrow wali call bhi `east` se hi bechti hai. `west` ko kuch nahi hua."
+            },
+            {
+              "explanation": "Premium ka button aur `map` dono override wala `sell` use karte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Method variable mein rakh kar baad mein call kiya. `this` kya hai, aur object kaise bachayein?",
+        "back": "`this` kho jaata hai. Constructor mein `this.m = this.m.bind(this)` se bind karo; subclass ka override bhi bacha rehta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-library-desk-lru-versus-optimal",
+  "version": 1,
+  "title": "LRU against optimal on one string",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-os",
+  "topic": "paging-and-virtual-memory",
+  "tags": {
+    "topics": [
+      "paging-and-virtual-memory"
+    ],
+    "patterns": [
+      "lru",
+      "optimal"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A library desk program gets 3 frames, empty at the start. Its page references are 2, 6, 9, 1, 6, 2, 4, 6, 2, 9, 1, 4. Counting every fault, how many faults do LRU and the optimal policy cause?",
+  "options": [
+    "LRU 10, optimal 7",
+    "LRU 3, optimal 5",
+    "LRU 7, optimal 7",
+    "LRU 9, optimal 7"
+  ],
+  "correct": 3,
+  "explanation": "**LRU** looks back and evicts the page used longest ago. After loading 2, 6, 9: 1 evicts 2; 6 hits; 2 evicts 9; 4 evicts 1; 6 and 2 hit; 9 evicts 4; 1 evicts 6; 4 evicts 2. Faults: **9**.\n\n**Optimal** looks ahead and evicts the page needed farthest in the future. After 2, 6, 9: 1 evicts 9; 6 and 2 hit; 4 evicts 1; 6 and 2 hit; 9 evicts 6 or 2, neither used again; 1 evicts the other; 4 hits. Faults: **7**.\n\n10 LRU faults is the FIFO count for this string. 3 and 5 are the numbers of hits, not faults. LRU 7 comes from evicting the most recently used page, which is the reverse of LRU.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "did not refresh a page's place on a hit, so ran FIFO for LRU"
+    },
+    {
+      "option": 1,
+      "mistake": "counted the hits instead of the faults"
+    },
+    {
+      "option": 2,
+      "mistake": "in the LRU run evicted the page used most recently, not least recently"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\ndef faults(refs, n, policy):\n    mem, count = [], 0\n    for i, p in enumerate(refs):\n        if p in mem:\n            if policy == \"lru\":\n                mem.remove(p)\n                mem.append(p)\n            continue\n        count += 1\n        if len(mem) == n:\n            if policy == \"opt\":\n                rest = refs[i + 1:]\n                mem.remove(max(mem, key=lambda x: rest.index(x) if x in rest else len(refs)))\n            else:\n                mem.pop(0)\n        mem.append(p)\n    return count\nr = [2, 6, 9, 1, 6, 2, 4, 6, 2, 9, 1, 4]\na, b = faults(r, 3, \"lru\"), faults(r, 3, \"opt\")\nassert faults(r, 3, \"fifo\") == 10\nmru, wrong_runs = [], 0\nfor p in r:\n    if p in mru:\n        mru.remove(p)\n    else:\n        wrong_runs += 1\n        if len(mru) == 3:\n            mru.pop()\n    mru.append(p)\nassert wrong_runs == 7\nprint(json.dumps({\"answer\": f\"LRU {a}, optimal {b}\"}))\n",
+  "revision_card": {
+    "front": "LRU looks which way, and optimal?",
+    "back": "LRU at the past use, optimal at the next future use."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek hi string par LRU aur optimal",
+      "stem": "Ek library desk program ko 3 frames milte hain, shuru me khaali. Page references hain 2, 6, 9, 1, 6, 2, 4, 6, 2, 9, 1, 4. Har fault ginte hue LRU aur optimal policy me kitne faults hote hain?",
+      "options": [
+        "LRU 10, optimal 7",
+        "LRU 3, optimal 5",
+        "LRU 7, optimal 7",
+        "LRU 9, optimal 7"
+      ],
+      "explanation": "**LRU** peeche dekhta hai aur sabse der se use na hua page nikalta hai. 2, 6, 9 load hone ke baad: 1, 2 ko nikalta hai; 6 hit; 2, 9 ko; 4, 1 ko; 6 aur 2 hit; 9, 4 ko; 1, 6 ko; 4, 2 ko. Faults: **9**.\n\n**Optimal** aage dekhta hai aur woh page nikalta hai jiski zaroorat sabse door hai. 2, 6, 9 ke baad: 1, 9 ko nikalta hai; 6 aur 2 hit; 4, 1 ko; 6 aur 2 hit; 9, 6 ya 2 ko, dono dobara nahi aate; 1 doosre ko; 4 hit. Faults: **7**.\n\nLRU ke 10 faults is string ka FIFO count hai. 3 aur 5 hits ki ginti hai, faults ki nahi. LRU 7 tab aata hai jab sabse abhi use hua page nikalo, jo LRU ka ulta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "hit par page ki jagah taaza nahi ki, yaani LRU ki jagah FIFO chalaya"
+        },
+        {
+          "option": 1,
+          "mistake": "faults ki jagah hits gin liye"
+        },
+        {
+          "option": 2,
+          "mistake": "LRU me sabse der wale ki jagah sabse abhi use hua page nikala"
+        }
+      ],
+      "revision_card": {
+        "front": "LRU kidhar dekhta hai, aur optimal?",
+        "back": "LRU pichhle use ko, optimal agle aane wale use ko."
+      }
+    }
+  }
+}

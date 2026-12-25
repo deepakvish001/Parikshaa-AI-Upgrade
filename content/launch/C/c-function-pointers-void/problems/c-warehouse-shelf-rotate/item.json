@@ -1,0 +1,494 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-warehouse-shelf-rotate",
+  "version": 1,
+  "title": "Turning the warehouse shelf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "void-pointers"
+    ],
+    "patterns": [
+      "generic-swap",
+      "element-size",
+      "memcpy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of rotating an array, done with void pointers for any element size.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Functions, preprocessor and interview set",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. The second line holds `n` weights. The next `n` lines hold a crate each: its code and quantity. Then `q` lines follow: a letter `W` (weights) or `C` (crates), then `l`, `r` and `k`.",
+  "output_format": "One line for every turn: the weight at place `l`, or the crate at place `l` as `code:qty`. Then one line with all weights and one line with all crates as `code:qty`.",
+  "constraints": "- `1 ≤ n ≤ 2000`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ l ≤ r ≤ n`\n- `0 ≤ k ≤ 1000000000`\n- `-1000000000 ≤ weight, qty ≤ 1000000000`\n- `code` has 1 to 11 lowercase letters",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one turn."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-one-step-at-a-time.c"
+      },
+      "expect": "TLE",
+      "why": "Turns the segment one step at a time, k % n times, so a long segment costs n times more."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-turns-the-other-way.c"
+      },
+      "expect": "WA",
+      "why": "Reverses all items first, which turns the segment to the right."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-eight-bytes-only.c"
+      },
+      "expect": "WA",
+      "why": "The swap assumes an item is never larger than 8 bytes, so a crate is only half exchanged."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 2\n10 20 30 40\ntea 5\noil 2\nrice 9\nsalt 1\nW 1 4 1\nW 2 4 2\n",
+          "expected": "20\n10\n20 10 30 40\ntea:5 oil:2 rice:9 salt:1\n",
+          "explanation": "One step left on all four gives 20 30 40 10. Then places 2 to 4 (30 40 10) turn by 2 and become 10 30 40, so the row is 20 10 30 40."
+        },
+        {
+          "input": "3 1\n1 2 3\nsoap 4\ndal 7\njaggery 100\nC 1 3 5\n",
+          "expected": "jaggery:100\n1 2 3\njaggery:100 soap:4 dal:7\n",
+          "explanation": "Five is the same as two steps for three places, so jaggery comes to the front with its quantity."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n7\npen 1\nW 1 1 1000000000\n",
+          "note": "one place, big k"
+        },
+        {
+          "input": "1 1\n-7\nabcdefghijk 3\nC 1 1 0\n",
+          "note": "one crate, k zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1000000000 -1000000000\nabcdefghijk 1000000000\nkjihgfedcba -1000000000\nW 1 2 999999999\nC 1 2 1000000000\n",
+          "note": "extreme values and longest codes"
+        },
+        {
+          "input": "3 2\n1 2 3\na 1\nb 2\nc 3\nW 3 3 5\nC 3 3 1\n",
+          "note": "only the last place"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n1 2 3 4\na 1\nb 2\nc 3\nd 4\nW 1 4 4\nC 2 4 3\n",
+          "note": "k equal to the length"
+        },
+        {
+          "input": "4 1\n1 2 3 4\na 1\nb 2\nc 3\nd 4\nC 1 4 5\n",
+          "note": "k one more than the length"
+        },
+        {
+          "input": "3 1\n1 2 3\nabcdefghij 1\nabcdefghik 2\nabcdefghil 3\nC 1 3 1\n",
+          "note": "long codes that differ late"
+        },
+        {
+          "input": "3 2\n5 5 5\nx 1\nx 2\nx 3\nC 1 3 2\nW 1 3 1\n",
+          "note": "same codes, different quantities"
+        },
+        {
+          "input": "5 2\n1 2 3 4 5\na 1\nb 2\nc 3\nd 4\ne 5\nW 2 5 1\nW 2 5 3\n",
+          "note": "turns that undo each other"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n0 0 0\na 0\na 0\na 0\nW 1 3 1\nW 1 3 2\nW 2 3 1\n",
+          "note": "every line the same"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          5,
+          6,
+          "full"
+        ],
+        [
+          4,
+          6,
+          6,
+          "ints"
+        ],
+        [
+          5,
+          6,
+          6,
+          "crates"
+        ],
+        [
+          6,
+          2,
+          6,
+          "big"
+        ],
+        [
+          7,
+          7,
+          7,
+          "tail"
+        ],
+        [
+          8,
+          8,
+          8,
+          "few"
+        ],
+        [
+          9,
+          9,
+          5,
+          "mix"
+        ],
+        [
+          10,
+          5,
+          9,
+          "full"
+        ],
+        [
+          11,
+          6,
+          9,
+          "crates"
+        ],
+        [
+          12,
+          7,
+          9,
+          "few"
+        ],
+        [
+          13,
+          8,
+          8,
+          "tail"
+        ],
+        [
+          14,
+          4,
+          9,
+          "big"
+        ],
+        [
+          15,
+          9,
+          9,
+          "mix"
+        ],
+        [
+          16,
+          10,
+          10,
+          "crates"
+        ],
+        [
+          17,
+          3,
+          9,
+          "ints"
+        ],
+        [
+          18,
+          10,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          500,
+          "big"
+        ],
+        [
+          23,
+          1999,
+          800,
+          "few"
+        ],
+        [
+          24,
+          2000,
+          600,
+          "tail"
+        ],
+        [
+          25,
+          1500,
+          1500,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          2000,
+          "long"
+        ],
+        [
+          32,
+          1999,
+          2000,
+          "long"
+        ],
+        [
+          33,
+          2000,
+          1500,
+          "long"
+        ],
+        [
+          34,
+          1800,
+          2000,
+          "long"
+        ],
+        [
+          35,
+          2000,
+          1200,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A `void *` cannot be stepped. Turn it into `unsigned char *` and move by `size` bytes for each item.",
+    "Turning by `k` is the same as turning by `k % n`, and you do not need to move one step at a time.",
+    "Reverse the first `k % n` items, reverse the rest, then reverse all of them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n * n)",
+      "space": "O(1)",
+      "summary": "Move the whole segment one step to the left, and repeat that k % n times."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n)",
+      "space": "O(1)",
+      "summary": "Three reversals turn the segment, and each swap moves bytes one by one so any item size works."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does a C function work on items of any type?",
+    "back": "Take `void *` and the item size; step with `unsigned char *` by `size` bytes and move items byte by byte."
+  },
+  "related": [
+    "c-post-office-find-every-match",
+    "c-shop-two-stack-counter"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Warehouse ki shelf ghumana",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Doosri line mein `n` weights hain. Agli `n` lines mein ek ek crate hai: code aur quantity. Phir `q` lines hain: letter `W` (weights) ya `C` (crates), phir `l`, `r` aur `k`.",
+      "output_format": "Har turn ke liye ek line: jagah `l` ka weight, ya jagah `l` ka crate `code:qty` ki tarah. Phir ek line mein saare weights aur ek line mein saare crates `code:qty` ki tarah.",
+      "constraints": "- `1 ≤ n ≤ 2000`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ l ≤ r ≤ n`\n- `0 ≤ k ≤ 1000000000`\n- `-1000000000 ≤ weight, qty ≤ 1000000000`\n- `code` has 1 to 11 lowercase letters",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek turn hamesha hota hai."
+      },
+      "hints": [
+        "`void *` par aage nahi badh sakte. Use `unsigned char *` banao aur har item ke liye `size` bytes chalo.",
+        "`k` se ghumana `k % n` se ghumane jaisa hi hai, aur ek ek step chalne ki zaroorat nahi.",
+        "Pehle `k % n` items ulto, baaki ulto, phir sab ulto."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poore segment ko ek step left khiskao, aur ye k % n baar dohrao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teen reversals segment ghuma dete hain, aur har swap ek ek byte badalta hai isliye har item size chalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chaaron par ek step left se 20 30 40 10 milta hai. Phir jagah 2 se 4 (30 40 10) do se ghoomti hai aur 10 30 40 ban jaati hai, to row 20 10 30 40 hai."
+            },
+            {
+              "explanation": "Teen jagah ke liye paanch ka matlab do step hai, isliye jaggery apni quantity ke saath aage aata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "C function kisi bhi type ke items par kaise kaam karta hai?",
+        "back": "`void *` aur item ka size lo; `unsigned char *` se `size` bytes chalo aur items byte by byte hilao."
+      }
+    }
+  }
+}

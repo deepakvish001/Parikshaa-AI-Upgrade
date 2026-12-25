@@ -1,0 +1,585 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "payment-blocks-never-equal-neighbours",
+  "version": 1,
+  "title": "Gateway blocks that never match in length",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "combinatorics"
+    ],
+    "patterns": [
+      "counting-dp",
+      "last-block-state"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of routing payments through gateways, with our own tests; counting run-length sequences by DP is classic, the rule that neighbouring runs differ in length is our change.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line with four integers `n`, `k`, `lo` and `hi`.",
+  "output_format": "Print one integer: the number of accepted plans modulo `1000000007`.",
+  "constraints": "- `1 ≤ n ≤ 3000`\n- `1 ≤ k ≤ 10^6`\n- `1 ≤ lo ≤ hi ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "lo",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "hi",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no plan is accepted, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-negative-remainder.cpp"
+      },
+      "expect": "WA",
+      "why": "Subtracts two reduced values without adding the modulus, so the result can go negative."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-product-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Multiplies by k - 1 in 32-bit integers, which overflows before the modulus."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-try-every-previous-length.py"
+      },
+      "expect": "TLE",
+      "why": "For each new block loops over all earlier lengths, a cubic algorithm."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-try-every-previous-length.cpp"
+      },
+      "expect": "TLE",
+      "why": "The same cubic loop over all earlier lengths in C++, about 4.5 billion steps at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 2 1 3\n",
+          "expected": "6\n",
+          "explanation": "The block lengths can be (1,3), (3,1) or (1,2,1). Each has 2 choices for the first gateway and 1 for every later block, so 2 + 2 + 2 = 6."
+        },
+        {
+          "input": "3 3 2 3\n",
+          "expected": "3\n",
+          "explanation": "Only one block of 3 works, because a block needs at least 2 payments. There are 3 gateways to choose."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1 1\n",
+          "note": "one payment, one gateway"
+        },
+        {
+          "input": "1 1000000 1 1\n",
+          "note": "one payment, many gateways"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3000 1 1 3000\n",
+          "note": "only one gateway, one block"
+        },
+        {
+          "input": "3000 1 1 2999\n",
+          "note": "only one gateway and blocks too short"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 5 5 5\n",
+          "note": "equal lengths only, two blocks forbidden"
+        },
+        {
+          "input": "9 3 1 2\n",
+          "note": "blocks of length 1 and 2 must alternate"
+        },
+        {
+          "input": "7 4 4 6\n",
+          "note": "no plan is possible"
+        },
+        {
+          "input": "8 4 8 8\n",
+          "note": "whole plan as one block"
+        },
+        {
+          "input": "6 2 3 3\n",
+          "note": "two equal halves are forbidden"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 4 1 8\n",
+          "note": "many gateways and every length allowed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "small"
+        ],
+        [
+          2,
+          "small"
+        ],
+        [
+          3,
+          "small"
+        ],
+        [
+          4,
+          "small"
+        ],
+        [
+          5,
+          "small"
+        ],
+        [
+          6,
+          "small"
+        ],
+        [
+          7,
+          "small"
+        ],
+        [
+          8,
+          "small"
+        ],
+        [
+          9,
+          "small"
+        ],
+        [
+          10,
+          "small"
+        ],
+        [
+          11,
+          "tight"
+        ],
+        [
+          12,
+          "tight"
+        ],
+        [
+          13,
+          "tight"
+        ],
+        [
+          14,
+          "tight"
+        ],
+        [
+          15,
+          "tight"
+        ],
+        [
+          16,
+          "tight"
+        ],
+        [
+          17,
+          "small"
+        ],
+        [
+          18,
+          "tight"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          "large"
+        ],
+        [
+          22,
+          "large"
+        ],
+        [
+          23,
+          "large"
+        ],
+        [
+          24,
+          "narrow"
+        ],
+        [
+          25,
+          "narrow"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "full"
+        ],
+        [
+          32,
+          "full"
+        ],
+        [
+          33,
+          "two"
+        ],
+        [
+          34,
+          "full"
+        ],
+        [
+          35,
+          "narrow"
+        ],
+        [
+          36,
+          "whole"
+        ],
+        [
+          37,
+          "max"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 512
+  },
+  "hints": [
+    "Build the plan block by block. What must you remember about the last block?",
+    "Only its length: a new block may have any other length and any of the k − 1 other gateways.",
+    "Keep ways[i][len] and the total for each i. The new block of length len takes the total at i − len minus the entry with the same length."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k^n · n)",
+      "space": "O(n)",
+      "summary": "List every one of the k^n plans, cut it into blocks and check the two rules."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · (hi − lo + 1))",
+      "space": "O(n^2)",
+      "summary": "Count by the length of the last block; the previous total minus the same length gives the allowed earlier plans."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "payment-blocks-never-equal-nei-run",
+      "kind": "dry-run",
+      "alt": "The totals are filled from left to right, one block length at a time.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "size",
+          "now",
+          "total"
+        ],
+        "steps": {
+          "add": {
+            "caption": "{i} payments ending in a block of {size}: {now} plans, so total[{i}] is {total[i]}.",
+            "focus": {
+              "layer": "total",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "The last entry of the table is the answer."
+        },
+        "view": [
+          {
+            "id": "total",
+            "layer": "array",
+            "label": "accepted plans for each number of payments",
+            "value": "total"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "size",
+              "now"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count sequences where neighbouring runs have different lengths.",
+    "back": "State = (positions used, length of last run). ways[i][l] = (total[i−l] − ways[i−l][l]) · (k − 1), or k if l = i. Add mod after subtracting. O(n²)."
+  },
+  "related": [
+    "bridge-jobs-earliest-finish-day",
+    "bangle-string-two-run-limits",
+    "cricket-kth-batting-chain",
+    "dosa-tawa-batches-gas"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gateway blocks jinki lambai padosi jaisi nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line me chaar integers `n`, `k`, `lo` aur `hi`.",
+      "output_format": "Ek integer print karo: manzoor plans ki ginti modulo `1000000007`.",
+      "constraints": "- `1 ≤ n ≤ 3000`\n- `1 ≤ k ≤ 10^6`\n- `1 ≤ lo ≤ hi ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi plan manzoor nahi, to 0 print karo."
+      },
+      "hints": [
+        "Plan ko block dar block banao. Pichhle block ke baare me kya yaad rakhna padega?",
+        "Sirf uski lambai: naya block koi aur lambai aur baaki k − 1 gateways me se koi bhi le sakta hai.",
+        "ways[i][len] aur har i ka total rakho. len lambai ka naya block i − len ke total me se usi lambai wali entry ghataata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare k^n plans banao, har ek ko blocks me kaato aur dono niyam check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aakhri block ki lambai se gino; pichhle total me se usi lambai ko ghata kar allowed plans milte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Block lambaiyan (1,3), (3,1) ya (1,2,1) ho sakti hain. Har ek me pehle gateway ke 2 aur baad ke har block ka 1 option hai, to 2 + 2 + 2 = 6."
+            },
+            {
+              "explanation": "Sirf 3 ka ek block chalta hai, kyunki block me kam se kam 2 payments chahiye. 3 gateways me se chuno."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "payment-blocks-never-equal-nei-run",
+          "alt": "Totals baayein se daayein bharte hain, ek baar me ek block lambai.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "{i} payments, aakhri block {size}: {now} plans, to total[{i}] {total[i]} hai."
+              }
+            },
+            "end": {
+              "caption": "Table ki aakhri entry jawab hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Padosi runs ki lambai alag ho, aise sequences kaise ginoge?",
+        "back": "State = (kitni positions, aakhri run ki lambai). ways[i][l] = (total[i−l] − ways[i−l][l]) · (k − 1), l = i ho to k. Ghatane ke baad mod jodo. O(n²)."
+      }
+    }
+  }
+}

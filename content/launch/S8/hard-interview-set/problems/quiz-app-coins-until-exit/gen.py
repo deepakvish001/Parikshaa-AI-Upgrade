@@ -10,6 +10,45 @@ def arr(n, lo, hi):
 
 
 n, mode = A[1], A[2]
+# Args: seed n mode. Modes: small, big, ring, chain, zero (no screen holds coins), trap (a rich
+# loop with no Finish beside a poor path to one), island (rich screens with a Finish that
+# screen 1 cannot reach), loops (a line of three-screen loops, Finish on the middle of the
+# last one), ladder (many ways forward, two screens at a time)
+if mode in ("zero", "trap", "island", "loops", "ladder"):
+    coin = arr(n, 9 * 10**5, 10**6)
+    links = []
+    half = n // 2
+    if mode == "zero":
+        coin = [0] * n
+        links = [(i, i + 1) for i in range(1, n)]
+        finish = [n]
+    elif mode in ("trap", "island"):
+        coin[:half] = arr(half, 0, 5)
+        links = [(i, i + 1) for i in range(1, half)]
+        links += [(i, i + 1) for i in range(half + 1, n)] + [(n, half + 1)]
+        finish = [half]
+        if mode == "trap":
+            links.append((1, half + 1))
+        else:
+            links.append((half + 1, 1))
+            finish.append(n)
+    elif mode == "loops":
+        for i in range(1, n - 1, 3):
+            links += [(i, i + 1), (i + 1, i + 2), (i + 2, i)]
+            if i + 5 <= n:
+                links.append((i + 2, i + 3))
+        finish = [n // 3 * 3 - 1]
+    else:
+        for i in range(1, n):
+            links += [(i, j) for j in (i + 1, i + 2) if j <= n]
+        finish = [n]
+    rng.shuffle(links)
+    print(n, len(links), len(finish))
+    print(*coin)
+    print(*finish)
+    for p in links:
+        print(*p)
+    sys.exit()
 coin = arr(n, 9 * 10**5, 10**6) if mode in ("big", "ring", "chain") else arr(n, 0, 20)
 links = []
 if mode == "chain":

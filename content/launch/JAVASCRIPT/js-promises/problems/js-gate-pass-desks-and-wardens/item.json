@@ -1,0 +1,452 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-gate-pass-desks-and-wardens",
+  "version": 1,
+  "title": "Gate pass, desks and wardens",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "promises",
+      "error-handling"
+    ],
+    "patterns": [
+      "then-chaining",
+      "catch-recovery"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of errors that skip then steps until a catch.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Asynchronous JavaScript",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `start` and `m`. Then `m` lines follow, each with a word, a number `x` and a delay `d`. A desk is `add` (gives points `+ x`) or `need` (keeps the points, but fails with `short` + `x` when they are below `x`). A warden is `fix` (returns `x`) or `deny` (throws a new error `denied` + `x`). With `d > 0` the answer or the error comes through a promise.",
+  "output_format": "For every stage that runs, a line `i got v` for a desk or `i saw msg` for a warden, where `i` counts the stages from `1`. At the end `passed v` or `stopped msg`.",
+  "constraints": "- `0 ≤ start ≤ 1000`\n- `0 ≤ m ≤ 2000`\n- `0 ≤ x ≤ 1000`\n- `0 ≤ d ≤ 3`",
+  "constraints_structured": [
+    {
+      "name": "start",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 0,
+      "max": 3
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no stages only the `passed` line is printed."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-wardens-at-the-end.js"
+      },
+      "expect": "WA",
+      "why": "Chains all desks first and the wardens last, so a warden cannot send the request on to later desks."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-stops-at-first-error.js"
+      },
+      "expect": "WA",
+      "why": "Gives each desk its own recovery that keeps the old points, so trouble never reaches a warden."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-warden-as-desk.js"
+      },
+      "expect": "WA",
+      "why": "Adds wardens with then, so they get points instead of errors and never catch anything."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10 5\nadd 5 1\nneed 20 0\nadd 100 0\nfix 7 2\nadd 1 0\n",
+          "expected": "1 got 10\n2 got 15\n4 saw short20\n5 got 7\npassed 8\n",
+          "explanation": "Desk 2 fails at 15 points, so desk 3 is skipped. The warden gives 7 points and desk 5 goes on from there."
+        },
+        {
+          "input": "3 4\nfix 50 0\nneed 4 1\ndeny 2 0\nadd 9 0\n",
+          "expected": "2 got 3\n3 saw short4\nstopped denied2\n",
+          "explanation": "The first warden is skipped because nothing is wrong yet. The last desk is skipped because the second warden threw."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 0\n",
+          "note": "no stages"
+        },
+        {
+          "input": "0 1\nneed 1 0\n",
+          "note": "one desk that fails at once"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2\nneed 5 1\nadd 1 0\n",
+          "note": "need exactly met"
+        },
+        {
+          "input": "1000 3\nadd 1000 3\nneed 1000 1\nfix 0 0\n",
+          "note": "largest values, fix to zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 4\nneed 1 2\ndeny 3 1\nfix 9 0\nadd 1 0\n",
+          "note": "two wardens in a row"
+        },
+        {
+          "input": "0 4\nneed 5 0\nfix 2 0\nfix 100 0\nadd 1 0\n",
+          "note": "a warden after a healthy recovery is skipped"
+        },
+        {
+          "input": "1 5\nneed 9 1\nfix 2 0\nneed 3 0\nfix 4 2\nadd 1 1\n",
+          "note": "trouble twice"
+        },
+        {
+          "input": "6 2\nfix 1 0\ndeny 1 0\n",
+          "note": "only wardens"
+        },
+        {
+          "input": "2 3\nneed 3 0\nadd 5 0\nadd 5 0\n",
+          "note": "error still alive at the end"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\nneed 1000 3\nfix 1000 3\n",
+          "note": "recovery is the last stage"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          3,
+          "harsh"
+        ],
+        [
+          3,
+          3,
+          4,
+          "deny"
+        ],
+        [
+          4,
+          4,
+          5,
+          "calm"
+        ],
+        [
+          5,
+          5,
+          6,
+          "plain"
+        ],
+        [
+          6,
+          0,
+          7,
+          "mix"
+        ],
+        [
+          7,
+          1,
+          8,
+          "harsh"
+        ],
+        [
+          8,
+          2,
+          1,
+          "mix"
+        ],
+        [
+          9,
+          3,
+          2,
+          "deny"
+        ],
+        [
+          10,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          11,
+          5,
+          4,
+          "plain"
+        ],
+        [
+          12,
+          0,
+          5,
+          "harsh"
+        ],
+        [
+          13,
+          1,
+          6,
+          "mix"
+        ],
+        [
+          14,
+          2,
+          7,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          10,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          500,
+          2000,
+          "harsh"
+        ],
+        [
+          23,
+          0,
+          2000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          3,
+          2000,
+          "deny"
+        ],
+        [
+          32,
+          0,
+          2000,
+          "calm"
+        ],
+        [
+          33,
+          900,
+          2000,
+          "plain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A rejected promise skips the callbacks of `then`. Which method does it not skip?",
+    "Attach the stages to one chain in their order.",
+    "Use `then(run)` for a desk and `catch(run)` for a warden, and keep the returned promise each time."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m)",
+      "space": "O(m)",
+      "summary": "Keep your own flag for trouble and test it in every step before calling the stage."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m)",
+      "space": "O(m)",
+      "summary": "Build one chain; then adds a desk and catch adds a warden, and rejection does the skipping."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What happens to a rejection in a chain of then calls?",
+    "back": "It skips every then callback until a catch. A catch that returns puts the chain back on the normal road."
+  },
+  "related": [
+    "js-thali-through-the-counters",
+    "js-night-mess-queue-with-backup"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gate pass, desk aur warden",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `start` aur `m` hain. Phir `m` lines hain, har ek mein ek word, ek number `x` aur ek delay `d`. Desk `add` hai (points `+ x` deta hai) ya `need` (points wahi rakhta hai, par wo `x` se kam hon to `short` + `x` ke saath fail hota hai). Warden `fix` hai (`x` return karta hai) ya `deny` (naya error `denied` + `x` throw karta hai). `d > 0` ho to jawab ya error promise ke through aata hai.",
+      "output_format": "Har chalne wali stage par ek line: desk ke liye `i got v`, warden ke liye `i saw msg`, jahan `i` stages ko `1` se ginta hai. Ant mein `passed v` ya `stopped msg`.",
+      "constraints": "- `0 ≤ start ≤ 1000`\n- `0 ≤ m ≤ 2000`\n- `0 ≤ x ≤ 1000`\n- `0 ≤ d ≤ 3`",
+      "statement_rules": {
+        "output_when_empty": "Koi stage na ho to sirf `passed` wali line print hoti hai."
+      },
+      "hints": [
+        "Rejected promise `then` ke callbacks skip kar deta hai. Wo kis method ko skip nahi karta?",
+        "Stages ko unke order mein ek hi chain par lagao.",
+        "Desk ke liye `then(run)` aur warden ke liye `catch(run)` lagao, aur har baar returned promise rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Mushkil ka apna flag rakho aur har step mein stage call karne se pehle use check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek chain banao; then desk jodta hai aur catch warden, aur skip karne ka kaam rejection khud karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Desk 2 15 points par fail hota hai, isliye desk 3 skip hota hai. Warden 7 points deta hai aur desk 5 wahan se aage badhta hai."
+            },
+            {
+              "explanation": "Pehla warden skip hota hai kyunki abhi kuch galat nahi. Aakhri desk skip hota hai kyunki doosre warden ne throw kiya."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "then calls ki chain mein rejection ka kya hota hai?",
+        "back": "Wo har then callback skip karta hai jab tak catch na mile. Catch return kare to chain phir normal raaste par aa jaati hai."
+      }
+    }
+  }
+}

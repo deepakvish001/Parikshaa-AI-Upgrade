@@ -1,0 +1,681 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "tractor-wins-how-many-job-hours",
+  "version": 1,
+  "title": "How many job lengths does each tractor win",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "math",
+      "geometry",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "convex-hull-trick",
+      "lower-envelope",
+      "integer-breakpoints"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of tractor owners' rate cards at harvest time, with our own tie rules, numbers and tests; the lower envelope of lines is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP optimizations",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `H`. Each of the next `n` lines has two integers `fee` and `rate`, for the tractors `1` to `n` in order.",
+  "output_format": "Print `n` integers on one line: the number of job lengths of tractors `1, 2, ..., n`.",
+  "constraints": "- `1 ≤ n ≤ 4·10^4`\n- `1 ≤ H ≤ 10^12`\n- `0 ≤ fee ≤ 10^12`\n- `0 ≤ rate ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "H",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000
+    },
+    {
+      "name": "fee",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000
+    },
+    {
+      "name": "rate",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one tractor, so print n numbers; a tractor with no job length gets 0.",
+    "ties": "Equal cost goes to the smaller hourly rate, then to the smaller tractor number."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-pops-only-once.cpp"
+      },
+      "expect": "WA",
+      "why": "Removes at most one old tractor when a new one arrives, so a tractor that is already beaten stays in the stack."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-equal-rate-by-number.cpp"
+      },
+      "expect": "WA",
+      "why": "Among tractors of the same rate it keeps the smallest number even when another one has a lower fee."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-neighbours-meet.py"
+      },
+      "expect": "WA",
+      "why": "Gives each tractor the lengths between its crossing with the next faster and the next slower one, never checking tractors further away."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-pair.py"
+      },
+      "expect": "TLE",
+      "why": "Cuts each tractor's block against every other tractor, which is about 1.6 billion steps for 40000 tractors."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 10\n0 50\n100 20\n400 5\n",
+          "expected": "3 7 0\n",
+          "explanation": "Tractor 1 is cheapest for 1 to 3 hours. From 4 hours tractor 2 is cheaper (180 against 200). Tractor 3 would win only from 20 hours, past `H`."
+        },
+        {
+          "input": "4 8\n10 4\n2 6\n10 4\n30 1\n",
+          "expected": "3 3 0 2\n",
+          "explanation": "Tractor 2 wins lengths 1 to 3. At 4 hours it ties with tractor 1 at 26, and the smaller rate wins, so tractor 1 takes 4 to 6. Tractor 4 takes 7 and 8. Tractor 3 is a copy of tractor 1 with a larger number."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5 5\n",
+          "note": "one tractor, one length"
+        },
+        {
+          "input": "1 1000\n1000000000000 1000000\n",
+          "note": "one tractor with the largest fee and rate"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 5\n3 2\n3 2\n",
+          "note": "two identical cards"
+        },
+        {
+          "input": "3 1000000000000\n0 0\n0 0\n1 0\n",
+          "note": "free tractor beats all"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 10\n0 10\n25 5\n50 0\n",
+          "note": "the middle tractor is cheapest only at the point where three lines meet, and loses the tie"
+        },
+        {
+          "input": "3 10\n0 10\n24 5\n50 0\n",
+          "note": "the middle tractor wins exactly one length"
+        },
+        {
+          "input": "2 7\n0 2\n7 1\n",
+          "note": "two tractors meet exactly at H"
+        },
+        {
+          "input": "2 6\n0 2\n7 1\n",
+          "note": "they would meet one hour after H"
+        },
+        {
+          "input": "3 9\n8 3\n5 3\n9 1\n",
+          "note": "same rate, the lower fee has the larger number"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 100000\n0 1000000\n1000000 0\n999999999999 0\n",
+          "note": "one count is almost all of H"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "small"
+        ],
+        [
+          2,
+          2,
+          "small"
+        ],
+        [
+          3,
+          3,
+          "small"
+        ],
+        [
+          4,
+          5,
+          "small"
+        ],
+        [
+          5,
+          8,
+          "small"
+        ],
+        [
+          6,
+          12,
+          "small"
+        ],
+        [
+          7,
+          4,
+          "ties"
+        ],
+        [
+          8,
+          6,
+          "ties"
+        ],
+        [
+          9,
+          10,
+          "ties"
+        ],
+        [
+          10,
+          15,
+          "ties"
+        ],
+        [
+          11,
+          3,
+          "concurrent"
+        ],
+        [
+          12,
+          5,
+          "concurrent"
+        ],
+        [
+          13,
+          8,
+          "concurrent"
+        ],
+        [
+          14,
+          12,
+          "concurrent"
+        ],
+        [
+          15,
+          4,
+          "envelope"
+        ],
+        [
+          16,
+          7,
+          "envelope"
+        ],
+        [
+          17,
+          10,
+          "envelope"
+        ],
+        [
+          18,
+          20,
+          "envelope"
+        ],
+        [
+          19,
+          6,
+          "few"
+        ],
+        [
+          20,
+          30,
+          "small"
+        ],
+        [
+          21,
+          25,
+          "ties"
+        ],
+        [
+          22,
+          30,
+          "concurrent"
+        ],
+        [
+          23,
+          40,
+          "envelope"
+        ],
+        [
+          24,
+          2,
+          "ties"
+        ],
+        [
+          25,
+          10,
+          "concurrent"
+        ],
+        [
+          26,
+          14,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          "random"
+        ],
+        [
+          32,
+          30000,
+          "random"
+        ],
+        [
+          33,
+          40000,
+          "parabola_noise"
+        ],
+        [
+          34,
+          40000,
+          "far"
+        ],
+        [
+          35,
+          20000,
+          "parabola"
+        ],
+        [
+          36,
+          40000,
+          "one_point"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40000,
+          "parabola"
+        ],
+        [
+          42,
+          40000,
+          "parabola"
+        ],
+        [
+          43,
+          39999,
+          "parabola"
+        ],
+        [
+          44,
+          40000,
+          "parabola_noise"
+        ],
+        [
+          45,
+          40000,
+          "parabola_noise"
+        ],
+        [
+          46,
+          40000,
+          "one_point"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Draw the cost of each tractor against `h`: it is a straight line. Which tractor is cheapest changes only where lines cross, and a steeper one never comes back after a flatter one beats it.",
+    "So each tractor gets one unbroken block of lengths, or none. Take tractors from the highest rate to the lowest and keep the blocks in a stack.",
+    "A new flatter tractor starts winning at `ceil((fee_new - fee_old) / (rate_old - rate_new))`. If that is not after the old block's start, the old tractor gets nothing: pop it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(H · n)",
+      "space": "O(n)",
+      "summary": "For every job length, look at all tractors, pick the winner by cost, rate and number, and add 1 to it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort by rate from high to low, keep a stack of tractors with the first length each one wins, and pop those the newcomer beats from their very start."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "tractor-wins-how-many-job-hour-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Tractor 1 starts at length 1. Tractor 2 is cheaper from 4 hours. Tractor 3 would be cheaper only from 20 hours, which is beyond 10, so it gets nothing.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "fee",
+          "rate",
+          "i",
+          "j",
+          "first",
+          "stack",
+          "start"
+        ],
+        "steps": {
+          "meet": {
+            "caption": "Tractor {i+1} is cheaper than tractor {j+1} from {first} hours.",
+            "focus": {
+              "layer": "stack",
+              "at": "len(stack)-1"
+            }
+          },
+          "keep": {
+            "caption": "Tractor {i+1} joins the stack and wins from length {first}.",
+            "focus": {
+              "layer": "start",
+              "at": "len(start)-1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the blocks of lengths are cut where the next tractor starts."
+        },
+        "view": [
+          {
+            "id": "stack",
+            "layer": "array",
+            "label": "tractors that still win something, 0-based |",
+            "value": "stack"
+          },
+          {
+            "id": "start",
+            "layer": "array",
+            "label": "first length each of them wins |",
+            "value": "start"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "first"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "n lines f + r*h. For how many integers h in [1, H] is each line the lowest?",
+    "back": "Sort by slope from high to low, keep a stack with each line's first winning h = ceil of the crossing; pop while the new start is not after the top's start. O(n log n). Decide ties before writing floor or ceil."
+  },
+  "related": [
+    "exact-ratio-standings",
+    "handshakes-big"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har tractor kitni lambai ke kaam jeetta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `H` hain. Agli `n` lines me se har ek me do integers `fee` aur `rate` hain, tractor `1` se `n` tak kram se.",
+      "output_format": "Ek line me `n` integers print karo: tractor `1, 2, ..., n` ko milne wali lambaiyon ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 4·10^4`\n- `1 ≤ H ≤ 10^12`\n- `0 ≤ fee ≤ 10^12`\n- `0 ≤ rate ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek tractor hamesha hai, to n numbers print karo; jise koi lambai nahi milti uske liye 0.",
+        "ties": "Barabar keemat par chhota hourly rate jeetta hai, phir chhota tractor number."
+      },
+      "hints": [
+        "Har tractor ki keemat ko `h` ke saamne banao: wo ek seedhi line hai. Sasta tractor sirf wahin badalta hai jahan lines kaatti hain, aur ek baar kam dhalaan wala aage nikal gaya to zyada dhalaan wala wapas nahi aata.",
+        "Yaani har tractor ko lambaiyon ka ek lagataar block milta hai, ya kuch nahi. Tractors ko sabse bade rate se chhote ki taraf lo aur blocks stack me rakho.",
+        "Naya kam rate wala tractor `ceil((fee_new - fee_old) / (rate_old - rate_new))` se jeetna shuru karta hai. Agar ye purane block ke start ke baad nahi hai, to purane ko kuch nahi milta: use pop karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har lambai ke liye saare tractor dekho, keemat, rate aur number se winner chuno aur uski ginti 1 badhao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Rate ko bade se chhote sort karo, tractors ka stack rakho aur har ek ke saath uski pehli jeeti lambai; jise naya tractor shuru se hi hara de use pop karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "1 se 3 ghante tak tractor 1 sabse sasta hai. 4 ghante se tractor 2 sasta hai (200 ke muqable 180). Tractor 3 sirf 20 ghante se jeetta, jo `H` ke baad hai."
+            },
+            {
+              "explanation": "Tractor 2 lambai 1 se 3 jeetta hai. 4 ghante par uski aur tractor 1 ki keemat 26 barabar hai, chhota rate jeetta hai, to tractor 1 ko 4 se 6 milte hain. Tractor 4 ko 7 aur 8. Tractor 3, tractor 1 ki copy hai jiska number bada hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "tractor-wins-how-many-job-hour-run",
+          "alt": "Pehla sample. Tractor 1 lambai 1 se shuru hota hai. Tractor 2, 4 ghante se sasta hai. Tractor 3 20 ghante se sasta hota, jo 10 ke baad hai, to use kuch nahi milta.",
+          "data": {
+            "steps": {
+              "meet": {
+                "caption": "Tractor {i+1}, tractor {j+1} se {first} ghante se sasta hai."
+              },
+              "keep": {
+                "caption": "Tractor {i+1} stack me aata hai aur lambai {first} se jeetta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har block wahan katta hai jahan agla tractor shuru hota hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n lines f + r*h hain. [1, H] ke kitne integers h par har line sabse neeche hai?",
+        "back": "Slope bade se chhote sort karo, stack me har line ka pehla jeeta h = crossing ka ceil rakho; jab tak naya start top ke start ke baad nahi, pop karo. O(n log n). floor ya ceil likhne se pehle tie ka niyam tay karo."
+      }
+    }
+  }
+}

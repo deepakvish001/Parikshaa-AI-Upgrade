@@ -1,0 +1,412 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-school-gate-motto-badges",
+  "version": 1,
+  "title": "Badges at the school gate",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "rating": 800,
+  "tags": {
+    "topics": [
+      "shell-output",
+      "bash-basics"
+    ],
+    "patterns": [
+      "printf",
+      "echo",
+      "quoting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of printing text exactly as it was given.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "Commands and pipes",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, the number of students. Each of the next `n` lines holds a roll number, one space, and the motto. The motto is the rest of the line.",
+  "output_format": "For every student two lines: `Roll RRR` and `Motto: ...`, in the order of the input.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ roll ≤ 999`\n- the motto has `1` to `60` characters\n- the motto holds letters, digits, spaces and the signs `. , ! - % \\ '`\n- the motto does not start or end with a space",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "roll",
+      "type": "int",
+      "min": 1,
+      "max": 999
+    },
+    {
+      "name": "motto",
+      "type": "string",
+      "min": 1,
+      "max": 60
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one student."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-unquoted-motto.sh"
+      },
+      "expect": "WA",
+      "why": "Without quotes the motto is split into words, so several spaces become one."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-motto-as-pattern.sh"
+      },
+      "expect": "WA",
+      "why": "The motto becomes part of the printf pattern, so percent signs and backslashes are treated as commands."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-spaces-not-zeros.sh"
+      },
+      "expect": "WA",
+      "why": "%3d pads with spaces instead of zeros."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n7 learn and  share\n42 give 100% daily\n",
+          "expected": "Roll 007\nMotto: learn and  share\nRoll 042\nMotto: give 100% daily\n",
+          "explanation": "`7` gets two zeros and `42` gets one. The two spaces before `share` stay, and `%` is printed as it is."
+        },
+        {
+          "input": "1\n305 say a\\nb aloud\n",
+          "expected": "Roll 305\nMotto: say a\\nb aloud\n",
+          "explanation": "The motto really holds a backslash and the letter `n`. Both are printed; no new line starts."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 a\n",
+          "note": "one digit roll, one letter motto"
+        },
+        {
+          "input": "1\n9 %\n",
+          "note": "motto is one sign"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n999 reach high\n",
+          "note": "largest roll"
+        },
+        {
+          "input": "1\n10 ten\n",
+          "note": "two digit roll"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 one     two   three\n",
+          "note": "many spaces inside"
+        },
+        {
+          "input": "1\n6 %s and %d and %%\n",
+          "note": "pattern letters"
+        },
+        {
+          "input": "1\n8 a\\tb\\\\c\\\n",
+          "note": "backslashes"
+        },
+        {
+          "input": "1\n11 don't - stop\n",
+          "note": "quote mark and dash"
+        },
+        {
+          "input": "1\n12 -n -e\n",
+          "note": "the motto looks like an option"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 same\n1 same\n1 same\n1 same\n",
+          "note": "the same badge many times"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "plain"
+        ],
+        [
+          2,
+          3,
+          "plain"
+        ],
+        [
+          3,
+          4,
+          "odd"
+        ],
+        [
+          4,
+          5,
+          "odd"
+        ],
+        [
+          5,
+          4,
+          "gaps"
+        ],
+        [
+          6,
+          6,
+          "gaps"
+        ],
+        [
+          7,
+          5,
+          "small"
+        ],
+        [
+          8,
+          5,
+          "full"
+        ],
+        [
+          9,
+          8,
+          "mix"
+        ],
+        [
+          10,
+          8,
+          "mix"
+        ],
+        [
+          11,
+          10,
+          "odd"
+        ],
+        [
+          12,
+          10,
+          "gaps"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          "mix"
+        ],
+        [
+          22,
+          1000,
+          "odd"
+        ],
+        [
+          23,
+          999,
+          "plain"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          "gaps"
+        ],
+        [
+          32,
+          1000,
+          "small"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One command of bash can pad a number with zeros while printing it.",
+    "In `printf`, the first argument is a pattern. Think about where the student's own text should go.",
+    "Use `%03d` for the roll number, and give the motto as a quoted argument, never as part of the pattern."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total length)",
+      "space": "O(length of one line)",
+      "summary": "Read every line, pad the number by adding zeros in front until it has three digits, and print the rest of the line unchanged."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length)",
+      "space": "O(length of one line)",
+      "summary": "One printf with %03d for the number and a quoted expansion for the motto prints both lines without changing the text."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you print a text exactly as it is, and a number with zeros in front?",
+    "back": "Quote the variable, keep it out of the printf pattern, and use `%03d` for three digits."
+  },
+  "related": [
+    "sh-lost-and-found-desk-tags",
+    "sh-assembly-rows-and-empty-places"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "School gate ke badges",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai, yaani students kitne hain. Agli `n` lines mein har ek mein roll number, ek space, aur motto hai. Line ka baaki poora hissa motto hai.",
+      "output_format": "Har student ke liye do lines: `Roll RRR` aur `Motto: ...`, input ke order mein.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ roll ≤ 999`\n- motto mein `1` se `60` characters hote hain\n- motto mein letters, digits, spaces aur signs `. , ! - % \\ '` hote hain\n- motto ke shuru ya ant mein space nahi hota",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek student hamesha hota hai."
+      },
+      "hints": [
+        "Bash ka ek command number print karte waqt aage zero laga sakta hai.",
+        "`printf` mein pehla argument ek pattern hota hai. Socho student ka apna text kahan jaana chahiye.",
+        "Roll number ke liye `%03d` lagao, aur motto ko quotes mein argument banakar do, pattern ka hissa kabhi nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har line padho, number ke aage tab tak zero jodo jab tak teen digits na ho jaayein, aur line ka baaki hissa waisa hi print karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Number ke liye %03d wala ek printf aur motto ke liye quoted variable, dono lines text badle bina print kar dete hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`7` ko do zero milte hain aur `42` ko ek. `share` se pehle ke do spaces bache rehte hain, aur `%` waisa hi print hota hai."
+            },
+            {
+              "explanation": "Motto mein sach mein ek backslash aur letter `n` hai. Dono print hote hain; nayi line shuru nahi hoti."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Text ko bilkul waisa aur number ko aage zero ke saath kaise print karte ho?",
+        "back": "Variable ko quotes mein rakho, use printf ke pattern se bahar rakho, aur teen digits ke liye `%03d` lagao."
+      }
+    }
+  }
+}

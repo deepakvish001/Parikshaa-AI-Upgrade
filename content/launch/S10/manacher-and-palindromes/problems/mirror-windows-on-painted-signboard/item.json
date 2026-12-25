@@ -1,0 +1,706 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "mirror-windows-on-painted-signboard",
+  "version": 1,
+  "title": "Mirror windows of the painted signboard",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "strings",
+      "palindromes",
+      "stacks",
+      "matrix"
+    ],
+    "patterns": [
+      "manacher",
+      "monotonic-stack",
+      "subarray-minimum-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a signboard painted in a grid of letters, with our own tests; palindrome radii and sums of subarray minimums are the classic ideas used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings II",
+      "position": 208
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `h` and `w`. The next `h` lines each have a word of `w` small letters.",
+  "output_format": "Print one integer: the number of mirror-safe windows.",
+  "constraints": "- `1 ≤ h, w`\n- `h · w ≤ 2·10^5`\n- the letters are `a` to `z`",
+  "constraints_structured": [
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "row",
+      "type": "string",
+      "min": 1,
+      "max": 200000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The answer is never 0, because a single cell is always a mirror-safe window."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-total.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the total in an int, which overflows on a board painted with one letter."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-odd-widths-only.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses only the middle lines that pass through a column, so windows of even width are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-width-per-middle.py"
+      },
+      "expect": "WA",
+      "why": "Counts one window for each group of rows and middle line, not every width up to the smallest radius."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-minimum-never-recovers.py"
+      },
+      "expect": "WA",
+      "why": "Uses the smallest value from the first row down for all stretches ending at a row, without a stack."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-row-pair.py"
+      },
+      "expect": "TLE",
+      "why": "Runs a minimum for every top row, which is quadratic in the number of rows on a tall narrow board."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 3\naab\naaa\n",
+          "expected": "14\n",
+          "explanation": "The first row has 4 mirror pieces and the second has 6. Windows with both rows exist only where both rows have a piece in the same columns: 4 more."
+        },
+        {
+          "input": "3 2\nab\ncd\nab\n",
+          "expected": "12\n",
+          "explanation": "Only windows one column wide work. Each of the 2 columns has 6 stretches of rows."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nq\n",
+          "note": "one cell"
+        },
+        {
+          "input": "1 2\naa\n",
+          "note": "two equal cells in a row"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1\na\nb\na\nc\n",
+          "note": "one column, many letters"
+        },
+        {
+          "input": "1 6\nabacab\n",
+          "note": "one row"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 5\naaaaa\naabaa\naaaaa\n",
+          "note": "a narrow row between two wide ones"
+        },
+        {
+          "input": "3 4\nabba\ncddc\neffe\n",
+          "note": "every row is a palindrome but with different letters"
+        },
+        {
+          "input": "5 3\naaa\naaa\naba\naaa\naaa\n",
+          "note": "widths fall and rise again"
+        },
+        {
+          "input": "3 3\nabc\ndef\nghi\n",
+          "note": "no two neighbouring letters are equal"
+        },
+        {
+          "input": "2 4\nxyyx\nzyyz\n",
+          "note": "even widths only in the middle"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\naaaa\naaaa\naaaa\naaaa\n",
+          "note": "all letters equal"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          8,
+          "two"
+        ],
+        [
+          2,
+          8,
+          1,
+          "two"
+        ],
+        [
+          3,
+          2,
+          6,
+          "two"
+        ],
+        [
+          4,
+          6,
+          2,
+          "two"
+        ],
+        [
+          5,
+          3,
+          5,
+          "two"
+        ],
+        [
+          6,
+          5,
+          3,
+          "two"
+        ],
+        [
+          7,
+          4,
+          6,
+          "mostly"
+        ],
+        [
+          8,
+          6,
+          4,
+          "mostly"
+        ],
+        [
+          9,
+          5,
+          7,
+          "mostly"
+        ],
+        [
+          10,
+          7,
+          5,
+          "mostly"
+        ],
+        [
+          11,
+          4,
+          7,
+          "halves"
+        ],
+        [
+          12,
+          6,
+          6,
+          "halves"
+        ],
+        [
+          13,
+          8,
+          5,
+          "halves"
+        ],
+        [
+          14,
+          5,
+          5,
+          "same"
+        ],
+        [
+          15,
+          3,
+          9,
+          "same"
+        ],
+        [
+          16,
+          9,
+          3,
+          "same"
+        ],
+        [
+          17,
+          6,
+          7,
+          "stripes"
+        ],
+        [
+          18,
+          7,
+          6,
+          "dents"
+        ],
+        [
+          19,
+          8,
+          8,
+          "dents"
+        ],
+        [
+          20,
+          4,
+          4,
+          "random"
+        ],
+        [
+          21,
+          10,
+          4,
+          "two"
+        ],
+        [
+          22,
+          4,
+          10,
+          "two"
+        ],
+        [
+          23,
+          8,
+          9,
+          "mostly"
+        ],
+        [
+          24,
+          9,
+          9,
+          "halves"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          400,
+          500,
+          "two"
+        ],
+        [
+          32,
+          500,
+          400,
+          "mostly"
+        ],
+        [
+          33,
+          200,
+          1000,
+          "halves"
+        ],
+        [
+          34,
+          1000,
+          200,
+          "dents"
+        ],
+        [
+          35,
+          447,
+          447,
+          "random"
+        ],
+        [
+          36,
+          100,
+          2000,
+          "mostly"
+        ],
+        [
+          37,
+          2000,
+          100,
+          "mostly"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          447,
+          447,
+          "same"
+        ],
+        [
+          42,
+          1,
+          200000,
+          "same"
+        ],
+        [
+          43,
+          100000,
+          2,
+          "same"
+        ],
+        [
+          44,
+          200000,
+          1,
+          "same"
+        ],
+        [
+          45,
+          2,
+          100000,
+          "same"
+        ],
+        [
+          46,
+          50000,
+          4,
+          "dents"
+        ],
+        [
+          47,
+          200,
+          1000,
+          "stripes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "All rows of a mirror-safe window share the same middle line. Fix that middle line first.",
+    "For one middle line, each row allows the widths up to some largest width. A set of neighbouring rows allows the widths up to the smallest of these.",
+    "For each middle line, you need the sum of minimums over all stretches of rows. A stack of increasing values gives it in one pass."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(h^2 · w^3)",
+      "space": "O(h · w)",
+      "summary": "Try every range of rows and every range of columns, and check each row of the window."
+    },
+    {
+      "name": "optimal",
+      "time": "O(h · w)",
+      "space": "O(h · w)",
+      "summary": "Find palindrome radii in every row. For each of the 2w - 1 middle lines, add the sum of minimums over all row stretches with a monotonic stack."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "mirror-windows-on-painted-sign-run",
+      "kind": "dry-run",
+      "alt": "The first sample. For each middle line the two rows allow some widths. A window of two rows gets the smaller number. The total is 14.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "c",
+          "i",
+          "value",
+          "ending",
+          "total",
+          "column"
+        ],
+        "steps": {
+          "add": {
+            "caption": "Middle line {c}, row {i} allows {value} widths. Windows ending in this row add {ending}, total {total}.",
+            "focus": {
+              "layer": "column",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: all mirror-safe windows of the board."
+        },
+        "view": [
+          {
+            "id": "column",
+            "layer": "array",
+            "label": "widths allowed by each row at this middle line",
+            "value": "column"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "c",
+              "value",
+              "ending",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count rectangles of a grid in which every row segment is a palindrome.",
+    "back": "Fix the middle line. Each row allows a number of widths; a stretch of rows allows their minimum. Sum of subarray minimums with a stack. O(h · w)."
+  },
+  "related": [
+    "pair-sum-count-anti-hash",
+    "lottery-rows-with-equal-pair-sums"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Painted signboard ki mirror windows",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `h` aur `w` hain. Agli `h` lines me har ek me `w` small letters ka ek word hai.",
+      "output_format": "Ek integer print karo: mirror-safe windows ki ginti.",
+      "constraints": "- `1 ≤ h, w`\n- `h · w ≤ 2·10^5`\n- the letters are `a` to `z`",
+      "statement_rules": {
+        "output_when_empty": "Jawab kabhi 0 nahi hota, kyunki ek akela cell hamesha mirror-safe window hai."
+      },
+      "hints": [
+        "Mirror-safe window ki saari rows ki beech wali line ek hi hoti hai. Pehle wo line fix karo.",
+        "Ek beech wali line ke liye har row ek sabse badi width tak ki widths allow karti hai. Padosi rows ka group unme se sabse chhoti tak allow karta hai.",
+        "Har beech wali line ke liye rows ke saare stretches ke minimum ka sum chahiye. Badhte values wala stack ise ek pass me deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Rows ki har range aur columns ki har range lo, aur window ki har row check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har row me palindrome radii nikalo. 2w - 1 beech wali lines me se har ek ke liye monotonic stack se saare row stretches ke minimum ka sum jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli row me 4 mirror pieces hain aur doosri me 6. Dono rows wali windows wahi hain jahan dono rows me same columns ka piece hai: 4 aur."
+            },
+            {
+              "explanation": "Sirf ek column chaudi windows chalti hain. 2 columns me se har ek me rows ke 6 stretches hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "mirror-windows-on-painted-sign-run",
+          "alt": "Pehla sample. Har beech wali line par dono rows kuch widths deti hain. Do rows wali window ko chhoti ginti milti hai. Total 14 hai.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "Beech wali line {c}, row {i} {value} widths deti hai. Is row par khatam windows {ending} jodti hain, total {total}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: board ki saari mirror-safe windows."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Grid ke wo rectangles gino jinki har row segment palindrome ho.",
+        "back": "Beech wali line fix karo. Har row kuch widths deti hai; rows ka stretch unka minimum deta hai. Stack se subarray minimums ka sum. O(h · w)."
+      }
+    }
+  }
+}

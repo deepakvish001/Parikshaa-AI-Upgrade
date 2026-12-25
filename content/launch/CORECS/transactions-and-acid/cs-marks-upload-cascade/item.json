@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-marks-upload-cascade",
+  "version": 1,
+  "title": "Who falls with a failed marks upload",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-dbms",
+  "topic": "transactions-and-acid",
+  "tags": {
+    "topics": [
+      "transactions-and-acid"
+    ],
+    "patterns": [
+      "cascading-rollback"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "During a marks upload this schedule runs, and T2, T3 and T4 have not committed when T1 aborts. Here r1(A) means T1 reads A, w1(A) means T1 writes A, c1 means T1 commits and a1 means T1 aborts.\n\n`w1(A) r4(C) r2(A) w2(B) r3(B) w1(C) a1`\n\nBesides T1, which transactions must be rolled back?",
+  "options": [
+    "Only T2",
+    "T2, T3 and T4",
+    "T2 and T3",
+    "T2 and T4"
+  ],
+  "correct": 2,
+  "explanation": "Roll back every transaction that used data written by a transaction that is being rolled back.\n\n- T2 reads A after T1 wrote it, so T2 must go.\n- T2 wrote B and T3 read it, so T3 must go too, although T3 never touched anything of T1's.\n- T4 read C **before** T1 wrote C, so it saw the old value and is safe.\n\nThe answer is **T2 and T3**: this chain is a cascading rollback.\n\nWhy not the others: **Only T2** stops one step too early. Adding T4 confuses using the same item with reading the written value; the order of r4(C) and w1(C) decides it. A cascadeless schedule would have prevented all this by letting T2 read A only after T1 committed.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "looked only at direct readers of T1's data"
+    },
+    {
+      "option": 1,
+      "mistake": "rolled back T4 because it touched an item T1 wrote, even though it read before the write"
+    },
+    {
+      "option": 3,
+      "mistake": "missed the chain through B and counted the earlier read of C"
+    }
+  ],
+  "time_target_sec": 75,
+  "solver": "import re, json\nfrom itertools import permutations\ndef parse(s):\n    return [(o, int(t), x) for o, t, x in re.findall(r\"([rwca])(\\d)(?:\\((\\w)\\))?\", s)]\nops = parse(\"w1(A) r4(C) r2(A) w2(B) r3(B) w1(C) a1\")\ndead = {1}\nlast = {}\nreads = []\nfor o, t, x in ops:\n    if o == \"w\": last[x] = t\n    elif o == \"r\" and x in last and last[x] != t: reads.append((t, last[x]))\nwhile True:\n    more = {r for r, w in reads if w in dead} - dead\n    if not more: break\n    dead |= more\nnames = [f\"T{t}\" for t in sorted(dead - {1})]\nprint(json.dumps({\"answer\": f\"Only {names[0]}\" if len(names) == 1 else \", \".join(names[:-1]) + \" and \" + names[-1]}))\n",
+  "revision_card": {
+    "front": "What is a cascading rollback?",
+    "back": "One abort forces out all who read its data, directly or through others."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Marks upload fail hone par kaun girega",
+      "stem": "Marks upload ke dauran yeh schedule chalta hai, aur T1 ke abort hone tak T2, T3 aur T4 commit nahi hue. Yahan r1(A) matlab T1 A ko read karta hai, w1(A) matlab T1 A ko write karta hai, c1 matlab T1 commit aur a1 matlab T1 abort.\n\n`w1(A) r4(C) r2(A) w2(B) r3(B) w1(C) a1`\n\nT1 ke alawa kin transactions ko rollback karna padega?",
+      "options": [
+        "Sirf T2",
+        "T2, T3 aur T4",
+        "T2 aur T3",
+        "T2 aur T4"
+      ],
+      "explanation": "Har woh transaction rollback karo jisne rollback ho rahe transaction ka likha data use kiya.\n\n- T2 ne A T1 ke likhne ke baad padha, to T2 jayega.\n- T2 ne B likha aur T3 ne padha, to T3 bhi jayega, chahe T3 ne T1 ka kuch nahi chhua.\n- T4 ne C T1 ke likhne se **pehle** padha, to usne purani value dekhi aur woh safe hai.\n\nJawab **T2 and T3** hai: yeh chain cascading rollback hai.\n\nBaaki kyun nahi: **Only T2** ek kadam pehle ruk jata hai. T4 ko jodna \"same item use karna\" aur \"likhi hui value padhna\" ko mila deta hai; r4(C) aur w1(C) ka order faisla karta hai. Cascadeless schedule me T2 A ko T1 ke commit ke baad hi padhta, to yeh hota hi nahi.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "sirf T1 ka data seedha padhne wale dekhe"
+        },
+        {
+          "option": 1,
+          "mistake": "T4 ko isliye gira diya ki usne T1 wala item chhua, jabki padha write se pehle tha"
+        },
+        {
+          "option": 3,
+          "mistake": "B wali chain chhod di aur C ka pehle wala read gin liya"
+        }
+      ],
+      "revision_card": {
+        "front": "Cascading rollback kya hai?",
+        "back": "Ek abort se uska data seedha ya ghoom kar padhne wale sab rollback hote hain."
+      }
+    }
+  }
+}

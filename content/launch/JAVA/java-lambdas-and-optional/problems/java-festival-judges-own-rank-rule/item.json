@@ -1,0 +1,501 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-festival-judges-own-rank-rule",
+  "version": 1,
+  "title": "The festival judges' rank rule",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "functional-interfaces",
+      "lambdas",
+      "default-methods"
+    ],
+    "patterns": [
+      "own-functional-interface",
+      "rule-chaining",
+      "running-best"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own festival story and tests; the classic idea of chaining comparison rules with default methods.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Lambdas and streams",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `m` (stages) and `q` (acts). The second line holds three words, the most important first. Each is a sign and a letter: the letter is `c` (cheer), `m` (minutes) or `k` (crew), each used once; `+` means more is better and `-` means less is better. Then `q` lines follow: stage, cheer, minutes, crew. Acts are numbered `1` to `q` in this order.",
+  "output_format": "After every act, one line with the number of the act that leads its stage.",
+  "constraints": "- `1 ≤ m ≤ 5`\n- `1 ≤ q ≤ 40000`\n- `-2000000000 ≤ cheer, minutes, crew ≤ 2000000000` (they are scores, so they may be negative)",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one act.",
+    "ties": "Equal in all three rules, the earlier act stays ahead."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-subtracts-keys.java"
+      },
+      "expect": "WA",
+      "why": "Comparing by subtraction overflows when the two scores are far apart."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-adds-both-rules.java"
+      },
+      "expect": "WA",
+      "why": "thenBy adds the two answers, so a later rule can overrule an earlier one."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-leader-for-all-stages.java"
+      },
+      "expect": "WA",
+      "why": "The leader is static, so all stages share it."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-sorts-every-time.java"
+      },
+      "expect": "TLE",
+      "why": "All acts of the stage are kept and sorted again after every new act."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 4\n+c -m +k\n1 50 10 3\n2 40 5 2\n1 50 8 1\n1 50 8 4\n",
+          "expected": "1\n2\n3\n4\n",
+          "explanation": "On stage 1, act 3 ties act 1 in cheer but is shorter. Act 4 ties act 3 in cheer and minutes and has a bigger crew."
+        },
+        {
+          "input": "1 3\n-m +c +k\n1 10 6 2\n1 90 7 2\n1 10 6 2\n",
+          "expected": "1\n1\n1\n",
+          "explanation": "Fewer minutes matters most, so act 2 loses. Act 3 equals act 1 in all three, and the earlier act stays ahead."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n+c +m +k\n1 0 0 0\n",
+          "note": "one act"
+        },
+        {
+          "input": "1 2\n-c -m -k\n1 1 1 1\n1 1 1 1\n",
+          "note": "two equal acts"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n+c +m +k\n1 -2000000000 0 0\n1 2000000000 0 0\n",
+          "note": "the extreme scores"
+        },
+        {
+          "input": "5 6\n+k +c +m\n1 1 1 1\n2 2 2 2\n3 3 3 3\n4 4 4 4\n5 5 5 5\n5 6 6 6\n",
+          "note": "five stages, one act on each, the last stage twice"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\n+c +m -k\n1 5 5 9\n1 5 5 2\n1 5 5 4\n",
+          "note": "only the last rule decides"
+        },
+        {
+          "input": "1 2\n-k +c +m\n1 0 0 2\n1 100 100 3\n",
+          "note": "the first rule beats both others"
+        },
+        {
+          "input": "1 3\n-c +m +k\n1 2000000000 0 0\n1 -2000000000 0 0\n1 0 0 0\n",
+          "note": "flipped with extreme values"
+        },
+        {
+          "input": "2 3\n+c +m +k\n1 100 1 1\n2 1 1 1\n2 2 1 1\n",
+          "note": "stages do not share a leader"
+        },
+        {
+          "input": "1 4\n+m +k +c\n1 0 1 0\n1 0 2 0\n1 0 2 1\n1 1 2 1\n",
+          "note": "later acts improve one step at a time"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4\n+c +m +k\n1 9 9 9\n1 1 1 1\n1 2 2 2\n1 3 3 3\n",
+          "note": "the first act leads all the way"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          5,
+          "small"
+        ],
+        [
+          2,
+          2,
+          8,
+          "small"
+        ],
+        [
+          3,
+          3,
+          10,
+          "two"
+        ],
+        [
+          4,
+          1,
+          10,
+          "two"
+        ],
+        [
+          5,
+          1,
+          6,
+          "wide"
+        ],
+        [
+          6,
+          2,
+          12,
+          "wide"
+        ],
+        [
+          7,
+          1,
+          8,
+          "full"
+        ],
+        [
+          8,
+          5,
+          20,
+          "small"
+        ],
+        [
+          9,
+          2,
+          20,
+          "two"
+        ],
+        [
+          10,
+          1,
+          25,
+          "tie"
+        ],
+        [
+          11,
+          1,
+          30,
+          "up"
+        ],
+        [
+          12,
+          1,
+          30,
+          "down"
+        ],
+        [
+          13,
+          3,
+          30,
+          "wide"
+        ],
+        [
+          14,
+          4,
+          30,
+          "full"
+        ],
+        [
+          15,
+          2,
+          40,
+          "small"
+        ],
+        [
+          16,
+          1,
+          40,
+          "wide"
+        ],
+        [
+          17,
+          5,
+          40,
+          "two"
+        ],
+        [
+          18,
+          3,
+          40,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          22000,
+          "full"
+        ],
+        [
+          22,
+          5,
+          22000,
+          "full"
+        ],
+        [
+          23,
+          3,
+          40000,
+          "small"
+        ],
+        [
+          24,
+          5,
+          22000,
+          "wide"
+        ],
+        [
+          25,
+          2,
+          40000,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          40000,
+          "up"
+        ],
+        [
+          32,
+          1,
+          40000,
+          "down"
+        ],
+        [
+          33,
+          1,
+          40000,
+          "tie"
+        ],
+        [
+          34,
+          1,
+          40000,
+          "two"
+        ],
+        [
+          35,
+          2,
+          40000,
+          "up"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "An interface with exactly one abstract method can be written as a lambda; default and static methods do not count.",
+    "`thenBy` returns a new lambda that asks this judge first and the next one only on `0`.",
+    "A stage needs to remember only its current leader, not all its acts."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Keep all acts of a stage and sort them with the judge after every act; the first one leads, but the list is walked again every time."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(m + q)",
+      "summary": "Chain the three rules with thenBy and compare each new act only with the current leader of its stage."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What makes an interface usable as a lambda?",
+    "back": "Exactly one abstract method; default and static methods are allowed and are good places to build new rules from old ones."
+  },
+  "related": [
+    "java-film-clapboard-frozen-cue-notes",
+    "java-film-gate-optional-van-driver"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Festival judges ka rank rule",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `m` (stages) aur `q` (acts) hain. Doosri line mein teen words hain, sabse zaroori pehle. Har word ek sign aur ek letter hai: letter `c` (cheer), `m` (minutes) ya `k` (crew), har ek ek baar; `+` matlab zyada achha aur `-` matlab kam achha. Phir `q` lines hain: stage, cheer, minutes, crew. Acts isi order mein `1` se `q` tak numbered hain.",
+      "output_format": "Har act ke baad ek line: uske stage par aage chal rahe act ka number.",
+      "constraints": "- `1 ≤ m ≤ 5`\n- `1 ≤ q ≤ 40000`\n- `-2000000000 ≤ cheer, minutes, crew ≤ 2000000000` (ye scores hain, negative bhi ho sakte hain)",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek act hamesha hota hai.",
+        "ties": "Teeno rules mein barabar hon to pehle wala act aage rehta hai."
+      },
+      "hints": [
+        "Jis interface mein theek ek abstract method ho use lambda se likh sakte hain; default aur static methods gine nahi jaate.",
+        "`thenBy` ek naya lambda deta hai jo pehle is judge se poochta hai aur `0` par hi agle se.",
+        "Stage ko sirf apna abhi ka leader yaad rakhna hai, saare acts nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Stage ke saare acts rakho aur har act ke baad judge se sort karo; pehla wala leader hai, par har baar poori list dobara chalti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teeno rules ko thenBy se jodo aur har naye act ko sirf apne stage ke abhi ke leader se compare karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Stage 1 par act 3 ka cheer act 1 ke barabar hai par wo chhota hai. Act 4 cheer aur minutes mein act 3 ke barabar hai aur uska crew bada hai."
+            },
+            {
+              "explanation": "Kam minutes sabse zaroori hai, isliye act 2 haarta hai. Act 3 teeno mein act 1 ke barabar hai, to pehle wala aage rehta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kaun sa interface lambda ke roop mein chal sakta hai?",
+        "back": "Jisme theek ek abstract method ho; default aur static methods chal sakte hain aur purane rules se naye banane ki sahi jagah hain."
+      }
+    }
+  }
+}

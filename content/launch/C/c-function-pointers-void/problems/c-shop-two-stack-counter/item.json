@@ -1,0 +1,514 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-shop-two-stack-counter",
+  "version": 1,
+  "title": "One stack code, two counters",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "void-pointers",
+      "dynamic-memory"
+    ],
+    "patterns": [
+      "generic-stack",
+      "element-size",
+      "amortized-growth"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic generic stack, with a push whose item may already lie inside the stack.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Functions, preprocessor and interview set",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is a command: `p x` (push price `x`), `b name w` (push a box), `P` or `B` (pop a price or a box), `D` or `E` (push a copy of the top price or top box; nothing happens if that pile is empty), `t` (look at both tops).",
+  "output_format": "After `p`, `b`, `D` and `E` print the number of items in that pile. For `P` and `B` print the removed item (`x`, or `name w`), or `empty`. For `t` print the top price, a space, then the top box, writing `empty` for an empty pile. At the end pop everything: first all prices, then all boxes, one a line.",
+  "constraints": "- `1 ≤ q ≤ 60000`\n- `-2147483648 ≤ x, w ≤ 2147483647`\n- `name` has 1 to 51 lowercase letters\n- the total size of the input is below 900 KB",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Popping an empty pile prints `empty`."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-grows-by-one.c"
+      },
+      "expect": "TLE",
+      "why": "Gets a new block on every push and copies the whole stack into it."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-copies-a-pointer-worth.c"
+      },
+      "expect": "WA",
+      "why": "Copies only as many bytes as a pointer has, so most of a box is lost on push."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-fixed-room.c"
+      },
+      "expect": "WA",
+      "why": "Assumes a pile never holds more than 100 items and drops the rest."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-peeks-the-bottom.c"
+      },
+      "expect": "WA",
+      "why": "Peek returns the first item of the block, which is the bottom of the pile and not its top."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\np 40\nb basmatirice 25\np 15\nt\nP\nE\nB\n",
+          "expected": "1\n1\n2\n15 basmatirice 25\n15\n2\nbasmatirice 25\n40\nbasmatirice 25\n",
+          "explanation": "The top price is 15 until it is popped. E copies the top box, B takes one copy away, and at the end price 40 and one box remain."
+        },
+        {
+          "input": "4\nP\nD\nt\np -3\n",
+          "expected": "empty\n0\nempty empty\n1\n-3\n",
+          "explanation": "Popping or copying an empty pile does nothing; the last price is popped at the end."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nt\n",
+          "note": "a single look at empty piles"
+        },
+        {
+          "input": "1\nB\n",
+          "note": "a single box pop"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\np -2147483648\np 2147483647\nb abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxy -2147483648\nt\n",
+          "note": "extreme numbers and the longest name"
+        },
+        {
+          "input": "10\nb gud 3\nE\nE\nE\nE\nE\nE\nE\nE\nt\n",
+          "note": "copy the top again and again across growth"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\np 1\np 2\np 3\np 4\nD\nD\nD\nD\nD\nt\n",
+          "note": "copy the top price across growth"
+        },
+        {
+          "input": "7\np 1\nP\nP\np 2\nt\nP\nP\n",
+          "note": "push after emptying"
+        },
+        {
+          "input": "5\nb abcdefghijkl 1\nb abcdefghijkm 2\nB\nt\nB\n",
+          "note": "names that differ only late"
+        },
+        {
+          "input": "6\np 5\nb a 1\nD\nB\nt\nE\n",
+          "note": "piles do not disturb each other"
+        },
+        {
+          "input": "3\nb a 1\nE\np 1\n",
+          "note": "more than a hundred items"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nP\nB\nD\nE\nt\n",
+          "note": "nothing but empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          15,
+          "pop"
+        ],
+        [
+          4,
+          20,
+          "push"
+        ],
+        [
+          5,
+          20,
+          "big"
+        ],
+        [
+          6,
+          10,
+          "long"
+        ],
+        [
+          7,
+          25,
+          "mix"
+        ],
+        [
+          8,
+          30,
+          "push"
+        ],
+        [
+          9,
+          30,
+          "pop"
+        ],
+        [
+          10,
+          40,
+          "big"
+        ],
+        [
+          11,
+          6,
+          "pop"
+        ],
+        [
+          12,
+          18,
+          "copies"
+        ],
+        [
+          13,
+          30,
+          "tall"
+        ],
+        [
+          14,
+          25,
+          "boxes"
+        ],
+        [
+          15,
+          50,
+          "mix"
+        ],
+        [
+          16,
+          60,
+          "long"
+        ],
+        [
+          17,
+          40,
+          "push"
+        ],
+        [
+          18,
+          16,
+          "big"
+        ],
+        [
+          19,
+          35,
+          "mix"
+        ],
+        [
+          20,
+          45,
+          "pop"
+        ],
+        [
+          21,
+          22,
+          "push"
+        ],
+        [
+          22,
+          28,
+          "big"
+        ],
+        [
+          23,
+          110,
+          "tall"
+        ],
+        [
+          24,
+          130,
+          "copies"
+        ],
+        [
+          25,
+          150,
+          "boxes"
+        ],
+        [
+          26,
+          300,
+          "push"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          "mix"
+        ],
+        [
+          32,
+          15000,
+          "long"
+        ],
+        [
+          33,
+          30000,
+          "push"
+        ],
+        [
+          34,
+          20000,
+          "big"
+        ],
+        [
+          35,
+          60000,
+          "pop"
+        ],
+        [
+          36,
+          60000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          60000,
+          "copies"
+        ],
+        [
+          42,
+          60000,
+          "boxes"
+        ],
+        [
+          43,
+          60000,
+          "tall"
+        ],
+        [
+          44,
+          55000,
+          "copies"
+        ],
+        [
+          45,
+          60000,
+          "copies"
+        ],
+        [
+          46,
+          50000,
+          "boxes"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Item `i` lives at `data + i * size`; copy items in and out with `memcpy`.",
+    "Asking for new memory on every push copies the whole stack each time. Keep spare room in `cap` and grow it by a factor.",
+    "When you grow, the old memory must stay alive until the new item has been copied, because `item` may be inside it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q * size)",
+      "space": "O(q * size)",
+      "summary": "Get a block for exactly one more item on every push and copy the whole stack into it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * size)",
+      "space": "O(q * size)",
+      "summary": "Double the capacity when it is full, and free the old block only after the new item is copied."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why must a growing stack keep the old block until the new item is copied?",
+    "back": "The item may point into the old block; freeing or reallocating it first leaves the pointer dangling."
+  },
+  "related": [
+    "c-warehouse-shelf-rotate",
+    "c-post-office-find-every-match"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek stack code, do counters",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein ek ek command hai: `p x` (price `x` push), `b name w` (box push), `P` ya `B` (price ya box pop), `D` ya `E` (top price ya top box ki copy push; wo dher khaali ho to kuch nahi hota), `t` (dono tops dekho).",
+      "output_format": "`p`, `b`, `D` aur `E` ke baad us dher mein items ki ginti print karo. `P` aur `B` ke liye hataya hua item (`x`, ya `name w`) print karo, ya `empty`. `t` ke liye top price, ek space, phir top box print karo, khaali dher ke liye `empty` likho. Ant mein sab pop karo: pehle saare prices, phir saare boxes, ek line mein ek.",
+      "constraints": "- `1 ≤ q ≤ 60000`\n- `-2147483648 ≤ x, w ≤ 2147483647`\n- `name` mein 1 se 51 small letters hote hain\n- input ka poora size 900 KB se kam hai",
+      "statement_rules": {
+        "output_when_empty": "Khaali dher se pop karne par `empty` print hota hai."
+      },
+      "hints": [
+        "Item `i` `data + i * size` par rehta hai; items andar bahar `memcpy` se copy karo.",
+        "Har push par nayi memory maangne se har baar poora stack copy hota hai. `cap` mein khaali jagah rakho aur use guna karke badhao.",
+        "Badhate waqt purani memory tab tak zinda rahe jab tak naya item copy na ho jaaye, kyunki `item` usi ke andar ho sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har push par theek ek item zyada ka block lo aur poora stack usme copy karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Bhar jaaye to capacity double karo, aur purana block naya item copy hone ke baad hi free karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pop hone tak top price 15 hai. E top box ki copy banata hai, B ek copy hata deta hai, aur ant mein price 40 aur ek box bachte hain."
+            },
+            {
+              "explanation": "Khaali dher se pop ya copy kuch nahi karta; aakhri price ant mein pop hota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Badhta stack naya item copy hone tak purana block kyun rakhe?",
+        "back": "Item purane block ke andar point kar sakta hai; pehle free ya realloc kiya to pointer dangling ho jaata hai."
+      }
+    }
+  }
+}

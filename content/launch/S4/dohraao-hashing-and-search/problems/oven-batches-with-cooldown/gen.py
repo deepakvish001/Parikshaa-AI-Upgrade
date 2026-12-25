@@ -7,6 +7,7 @@
 #   rand  - every batch gets 1 of D random type numbers (small numbers when D <= 999, else up to 10^9)
 #   skew  - 1 type gets share% of the batches, the rest are spread over D - 1 other types
 #   ties  - D types share the top count exactly, plus some batches of other types with smaller counts
+#   near  - 1 type has the top count and D - 1 types have 1 batch less (they do not tie)
 #   one   - every batch has the same type
 #   spread - D types with counts as equal as possible (n / D each): the total n often wins
 #   bigids - like rand, but the type numbers are random up to 10^9
@@ -47,6 +48,21 @@ elif mode == "ties":
     while len(types) < n:
         take = min(per, n - len(types))
         types += [ids[k]] * take
+        k += 1
+    rng.shuffle(types)
+elif mode == "near":
+    D = max(1, min(D, n))
+    top = max(1, n // D)
+    per = max(1, top - 1)
+    left = n - top - (D - 1) * (top - 1)
+    need = D + (left + per - 1) // per
+    ids = rng.sample(range(1, 1000 if need <= 999 else 100000), need)
+    types = [ids[0]] * top
+    for t in ids[1:D]:
+        types += [t] * (top - 1)
+    k = D
+    while len(types) < n:
+        types += [ids[k]] * min(per, n - len(types))
         k += 1
     rng.shuffle(types)
 elif mode == "one":

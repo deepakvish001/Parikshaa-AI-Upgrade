@@ -8,6 +8,11 @@
 #              1..2500 that is not leap (catches the leap day counted in the wrong year)
 #   big      - both years in 1..10^9
 #   far      - one year in 1..100, the other in 9 * 10^8..10^9 (the most work for a year-by-year walk)
+#   leapedge - both dates are 28 February, 29 February or 1 March, the first in a leap year up to
+#              10^9 (often a multiple of 400), the other 0, 1, 4, 100 or 400 years away (catches the
+#              leap day added one month early or late)
+#   sameyear - 2 dates of 1 big year, the later one often first (catches a missing absolute value
+#              when only the years are used to order the dates)
 #   max      - 1 1 1 and 31 12 1000000000, in both orders (the largest answer)
 import random
 import sys
@@ -57,6 +62,15 @@ for k in range(q):
         a, b = rdate(y1), rdate(y2)
     elif ymode == "leapjan":
         a, b = rdate(leap_year(), [1, 2]), rdate(plain_year())
+    elif ymode == "leapedge":
+        y1 = 400 * rng.randint(1, 2499999) if rng.random() < 0.3 else 4 * rng.randint(1, 249999999)
+        while not leap(y1):
+            y1 = 4 * rng.randint(1, 249999999)
+        y2 = y1 + rng.choice([0, 0, 1, 4, 100, 400])
+        a, b = (rng.choice([(28, 2), (29, 2), (1, 3)] if leap(y) else [(28, 2), (1, 3)]) + (y,) for y in (y1, y2))
+    elif ymode == "sameyear":
+        y = rng.randint(1, 10**9)
+        a, b = rdate(y), rdate(y)
     elif ymode == "big":
         a, b = rdate(rng.randint(1, 10**9)), rdate(rng.randint(1, 10**9))
     elif ymode == "far":

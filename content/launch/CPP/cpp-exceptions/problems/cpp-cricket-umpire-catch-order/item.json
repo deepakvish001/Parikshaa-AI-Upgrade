@@ -1,0 +1,434 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-cricket-umpire-catch-order",
+  "version": 1,
+  "title": "The third umpire's desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1050,
+  "tags": {
+    "topics": [
+      "exceptions"
+    ],
+    "patterns": [
+      "catch-order",
+      "catch-all"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic rule that a handler for a derived class must come before the one for its base.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Memory and errors",
+      "position": 102
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines holds `code` and `value`.",
+  "output_format": "The string for every ball, one a line.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ code ≤ 10`\n- `-1000000000 ≤ value ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "code",
+      "type": "int",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "name": "value",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one ball."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-logic-base-first.cpp"
+      },
+      "expect": "WA",
+      "why": "The logic_error handler stands first, so out_of_range and invalid_argument never reach their own handlers."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-overflow-after-base.cpp"
+      },
+      "expect": "WA",
+      "why": "Has no own handler for overflow_error ahead of runtime_error."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-falls-to-unknown.cpp"
+      },
+      "expect": "WA",
+      "why": "Has no handler for int, so the signal number is lost in catch(...)."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forgets-other-logic.cpp"
+      },
+      "expect": "WA",
+      "why": "Has no logic_error handler, so length_error and domain_error are reported as other."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n0 4\n1 6\n3 2\n8 7\n",
+          "expected": "runs 4\nreview: beyond the rope 6\nrule: too many bouncers 2\nsignal 7\n",
+          "explanation": "Code 0 throws nothing. Code 1 is out_of_range. Code 3 is a length_error, which is another logic_error. Code 8 throws the int 7."
+        },
+        {
+          "input": "4\n5 100\n6 1\n7 3\n9 0\n",
+          "expected": "scoreboard: score board full 100\nrain: covers on 1\nother: dog on the pitch 3\nunknown\n",
+          "explanation": "overflow_error has its own row above runtime_error. The dog class derives only from std::exception. Code 9 throws plain text, which is not an exception class."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 0\n",
+          "note": "one quiet ball"
+        },
+        {
+          "input": "1\n8 0\n",
+          "note": "one thrown int"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n8 1000000000\n0 1000000000\n",
+          "note": "the largest value as a signal and as runs"
+        },
+        {
+          "input": "2\n8 -1000000000\n1 -1000000000\n",
+          "note": "the most negative value"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11\n0 1\n1 1\n2 1\n3 1\n4 1\n5 1\n6 1\n7 1\n8 1\n9 1\n10 1\n",
+          "note": "every code once"
+        },
+        {
+          "input": "3\n9 5\n10 5\n8 5\n",
+          "note": "only things that are not exception classes"
+        },
+        {
+          "input": "4\n4 -2\n3 -2\n2 -2\n1 -2\n",
+          "note": "the four logic errors"
+        },
+        {
+          "input": "4\n6 9\n5 9\n6 -9\n5 -9\n",
+          "note": "runtime family"
+        },
+        {
+          "input": "4\n9 1\n0 1\n10 2\n0 2\n",
+          "note": "a ball after a throw still works"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n9 1\n10 2\n9 3\n",
+          "note": "every ball unknown"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "all"
+        ],
+        [
+          2,
+          6,
+          "all"
+        ],
+        [
+          3,
+          8,
+          "logic"
+        ],
+        [
+          4,
+          8,
+          "run"
+        ],
+        [
+          5,
+          8,
+          "odd"
+        ],
+        [
+          6,
+          10,
+          "all"
+        ],
+        [
+          7,
+          4,
+          "one"
+        ],
+        [
+          8,
+          5,
+          "one"
+        ],
+        [
+          9,
+          6,
+          "one"
+        ],
+        [
+          10,
+          12,
+          "all"
+        ],
+        [
+          11,
+          7,
+          "logic"
+        ],
+        [
+          12,
+          7,
+          "odd"
+        ],
+        [
+          13,
+          9,
+          "run"
+        ],
+        [
+          14,
+          15,
+          "all"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "all"
+        ],
+        [
+          22,
+          2000,
+          "logic"
+        ],
+        [
+          23,
+          2000,
+          "odd"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "logic"
+        ],
+        [
+          32,
+          2000,
+          "run"
+        ],
+        [
+          33,
+          2000,
+          "odd"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "C++ tries the handlers from top to bottom and takes the first one that fits, not the best one.",
+    "A handler for a base class also catches all its derived classes, so the narrow ones go first.",
+    "Put `catch (int n)` for the number and finish with `catch (...)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Catch everything as `std::exception` and then test the real type with `dynamic_cast`, one class after another."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Write one handler for each row, derived classes above their bases, then `int`, then `catch (...)`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In what order do you write catch blocks?",
+    "back": "Derived classes first, their bases after them, `catch (...)` last: the first handler that fits wins."
+  },
+  "related": [
+    "cpp-hostel-blanket-counter",
+    "cpp-post-office-money-slips"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Third umpire ki desk",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek mein `code` aur `value` hain.",
+      "output_format": "Har ball ki string, ek line mein ek.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ code ≤ 10`\n- `-1000000000 ≤ value ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek ball hamesha hoti hai."
+      },
+      "hints": [
+        "C++ handlers ko upar se neeche try karta hai aur pehla fit hone wala leta hai, sabse achha wala nahi.",
+        "Base class ka handler uski saari derived classes bhi pakad leta hai, isliye chhoti classes pehle aati hain.",
+        "Number ke liye `catch (int n)` lagao aur ant mein `catch (...)`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sab kuch `std::exception` ki tarah catch karo aur phir `dynamic_cast` se ek ek karke asli type check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har row ka ek handler likho, derived classes unki base se upar, phir `int`, phir `catch (...)`."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Code 0 kuch throw nahi karta. Code 1 out_of_range hai. Code 3 length_error hai, jo ek aur logic_error hai. Code 8 int 7 throw karta hai."
+            },
+            {
+              "explanation": "overflow_error ki row runtime_error se alag hai. Dog wali class sirf std::exception se derive hoti hai. Code 9 sirf text throw karta hai, jo exception class nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "catch blocks kis order mein likhte ho?",
+        "back": "Derived classes pehle, unki base baad mein, `catch (...)` sabse aakhir: jo pehla fit hua wahi jeetta hai."
+      }
+    }
+  }
+}

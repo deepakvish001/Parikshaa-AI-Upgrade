@@ -1,0 +1,652 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "dead-stretches-after-the-storm",
+  "version": 1,
+  "title": "Separate dead stretches after a storm",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "offline-queries",
+      "fenwick-tree"
+    ],
+    "patterns": [
+      "offline-threshold-sweep",
+      "run-starts",
+      "fenwick-tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of line sections failing in a storm; counting blocks by their first element while sweeping the threshold is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Range query structures",
+      "position": 404
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. The second line has `a_1 … a_n`. Each of the next `q` lines has `l`, `r` and `w`.",
+  "output_format": "Print `q` lines, one count for each question.",
+  "constraints": "- `1 ≤ n, q ≤ 30000`\n- `1 ≤ a_i, w ≤ 10^6`\n- `1 ≤ l ≤ r ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print 0 when no section in the range is dead.",
+    "ties": "A section whose strength equals w survives."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-left-edge.py"
+      },
+      "expect": "WA",
+      "why": "Misses a stretch that was already running when the range begins."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-dead-sections.py"
+      },
+      "expect": "WA",
+      "why": "Counts dead sections, not stretches."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-the-range.py"
+      },
+      "expect": "TLE",
+      "why": "Walks the whole range for every question, hundreds of millions of steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 3\n5 2 6 3 1 7\n1 6 4\n2 5 7\n3 3 6\n",
+          "expected": "2\n1\n0\n",
+          "explanation": "With w = 4 sections 2, 4 and 5 are dead: two stretches. With w = 7 sections 2 to 5 are all dead: one stretch. Section 3 has strength 6, so it survives w = 6."
+        },
+        {
+          "input": "3 2\n1 1 1\n1 3 2\n2 3 1\n",
+          "expected": "1\n0\n",
+          "explanation": "All three are dead for w = 2 and form one stretch. For w = 1 nothing dies."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5\n1 1 5\n",
+          "note": "one live section"
+        },
+        {
+          "input": "1 1\n5\n1 1 6\n",
+          "note": "one dead section"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1000000 999999\n1 2 1000000\n1 1 1000000\n",
+          "note": "largest force"
+        },
+        {
+          "input": "3 1\n1 2 3\n1 3 1\n",
+          "note": "smallest force"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3\n9 1 1 1 9\n3 5 5\n2 2 5\n4 4 5\n",
+          "note": "the range starts inside a stretch"
+        },
+        {
+          "input": "7 2\n1 9 1 9 1 9 1\n1 7 5\n2 6 5\n",
+          "note": "every other section"
+        },
+        {
+          "input": "6 3\n4 4 2 4 2 2\n1 6 4\n1 6 3\n1 6 5\n",
+          "note": "equal neighbours at the threshold"
+        },
+        {
+          "input": "5 3\n9 7 5 3 1\n1 5 4\n1 5 8\n3 4 6\n",
+          "note": "falling strengths"
+        },
+        {
+          "input": "4 4\n2 8 3 8\n1 4 9\n1 4 8\n1 4 3\n1 4 2\n",
+          "note": "questions with falling force"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n7 7 7 7\n1 4 7\n2 3 1\n4 4 5\n",
+          "note": "nothing dies"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "random"
+        ],
+        [
+          2,
+          3,
+          "zigzag"
+        ],
+        [
+          3,
+          5,
+          "down"
+        ],
+        [
+          4,
+          8,
+          "flat"
+        ],
+        [
+          5,
+          12,
+          "edge"
+        ],
+        [
+          6,
+          3,
+          "random"
+        ],
+        [
+          7,
+          5,
+          "zigzag"
+        ],
+        [
+          8,
+          8,
+          "down"
+        ],
+        [
+          9,
+          12,
+          "flat"
+        ],
+        [
+          10,
+          1,
+          "edge"
+        ],
+        [
+          11,
+          5,
+          "random"
+        ],
+        [
+          12,
+          8,
+          "zigzag"
+        ],
+        [
+          13,
+          12,
+          "down"
+        ],
+        [
+          14,
+          1,
+          "flat"
+        ],
+        [
+          15,
+          3,
+          "edge"
+        ],
+        [
+          16,
+          8,
+          "random"
+        ],
+        [
+          17,
+          12,
+          "zigzag"
+        ],
+        [
+          18,
+          1,
+          "down"
+        ],
+        [
+          19,
+          3,
+          "flat"
+        ],
+        [
+          20,
+          5,
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          30000,
+          "random"
+        ],
+        [
+          102,
+          30000,
+          "edge"
+        ],
+        [
+          103,
+          30000,
+          "flat"
+        ],
+        [
+          104,
+          30000,
+          "random"
+        ],
+        [
+          105,
+          30000,
+          "edge"
+        ],
+        [
+          106,
+          30000,
+          "flat"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          30000,
+          "zigzag"
+        ],
+        [
+          202,
+          30000,
+          "wide"
+        ],
+        [
+          203,
+          30000,
+          "down"
+        ],
+        [
+          204,
+          30000,
+          "zigzag"
+        ],
+        [
+          205,
+          30000,
+          "wide"
+        ],
+        [
+          206,
+          30000,
+          "down"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Count each dead stretch by one special section of it. Which section is easy to test?",
+    "A stretch starts at i when a_i < w and the section before is alive, that is a_{i-1} >= w. The section l starts one whenever it is dead.",
+    "So section i starts a stretch exactly for w in (a_i, a_{i-1}]. Sweep w upwards, switch positions on and off in a Fenwick tree, and sum l+1..r."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "For every question, walk from l to r and count the places where a dead stretch begins."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n + q)",
+      "summary": "A stretch is counted at its first section. Section i (after l) is a first section for w in (a_i, a_{i-1}]. Sweep the questions by w and keep these positions in a Fenwick tree."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "dead-stretches-after-the-storm-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Questions are taken by rising force; stretch starts switch on and later off. The answers are 2, 1 and 0.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "tree",
+          "on",
+          "off",
+          "ws",
+          "answer",
+          "x",
+          "y",
+          "j"
+        ],
+        "steps": {
+          "on": {
+            "caption": "For w = {ws[j]} section {on[x]+1} is dead after a live one: it can start a stretch.",
+            "focus": {
+              "layer": "a",
+              "at": "on[x]"
+            }
+          },
+          "off": {
+            "caption": "For w = {ws[j]} the section before {off[y]+1} is dead too, so it starts nothing.",
+            "focus": {
+              "layer": "a",
+              "at": "off[y]"
+            }
+          },
+          "ask": {
+            "caption": "Force {ws[j]}: the range has {answer[j]} dead stretches.",
+            "focus": {
+              "layer": "answer",
+              "at": "j"
+            }
+          }
+        },
+        "end": {
+          "caption": "The answers are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "section strengths",
+            "value": "a"
+          },
+          {
+            "id": "answer",
+            "layer": "array",
+            "label": "answers so far",
+            "value": "answer"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "j"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count the blocks of values below w inside l..r, for many (l, r, w).",
+    "back": "A block starts at i>l when a_i < w <= a_{i-1}; add 1 for l if a_l < w. Sweep w, keep the starts in a Fenwick tree. O((n+q) log n)."
+  },
+  "related": [
+    "min-flips-sorted-signal",
+    "range-and-of-days"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Storm ke baad alag alag dead stretches",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Doosri line me `a_1 … a_n`. Agli `q` lines me se har ek me `l`, `r` aur `w`.",
+      "output_format": "`q` lines print karo, har sawaal ki ek ginti.",
+      "constraints": "- `1 ≤ n, q ≤ 30000`\n- `1 ≤ a_i, w ≤ 10^6`\n- `1 ≤ l ≤ r ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Range me koi section dead na ho to 0 print karo.",
+        "ties": "Jis section ki strength w ke barabar hai wo bach jaata hai."
+      },
+      "hints": [
+        "Har dead stretch ko uske ek khaas section se gino. Kaunsa section test karna aasaan hai?",
+        "Stretch i par tab shuru hota hai jab a_i < w ho aur pichhla section zinda ho, yaani a_{i-1} >= w. Section l dead ho to wo hamesha ek shuru karta hai.",
+        "To section i theek w in (a_i, a_{i-1}] ke liye stretch shuru karta hai. w ko badhate hue sweep karo, Fenwick tree me positions on aur off karo, aur l+1..r jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal par l se r tak chalo aur wo jagah gino jahan dead stretch shuru hota hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Stretch ko uske pehle section par gino. l ke baad section i, w in (a_i, a_{i-1}] ke liye pehla section hai. Sawaalon ko w se sweep karo aur ye positions Fenwick tree me rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "w = 4 par sections 2, 4 aur 5 dead hain: do stretches. w = 7 par sections 2 se 5 sab dead: ek stretch. Section 3 ki strength 6 hai, to wo w = 6 me bach jaata hai."
+            },
+            {
+              "explanation": "w = 2 par teeno dead hain aur ek stretch banate hain. w = 1 par koi kharab nahi hota."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "dead-stretches-after-the-storm-run",
+          "alt": "Pehla sample. Sawaal badhte force ke kram me hain; stretch ke starts on aur baad me off hote hain. Jawab 2, 1 aur 0 hain.",
+          "data": {
+            "steps": {
+              "on": {
+                "caption": "w = {ws[j]} par section {on[x]+1} ek zinda section ke baad dead hai: wahan stretch shuru ho sakta hai."
+              },
+              "off": {
+                "caption": "w = {ws[j]} par {off[y]+1} se pehle wala section bhi dead hai, to wo kuch shuru nahi karta."
+              },
+              "ask": {
+                "caption": "Force {ws[j]}: range me {answer[j]} dead stretches."
+              }
+            },
+            "end": {
+              "caption": "Jawab hain {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "l..r me w se chhoti values ke blocks gino, kai (l, r, w) ke liye.",
+        "back": "Block i>l par tab shuru hota hai jab a_i < w <= a_{i-1}; a_l < w ho to l ke liye 1 jodo. w ko sweep karo, starts Fenwick tree me rakho. O((n+q) log n)."
+      }
+    }
+  }
+}

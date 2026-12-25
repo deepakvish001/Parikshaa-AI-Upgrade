@@ -1,0 +1,424 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-station-notice-cut",
+  "version": 1,
+  "title": "Cut the station notice",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "strings",
+      "string-methods"
+    ],
+    "patterns": [
+      "partition",
+      "find"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of splitting a record at its first separator and locating a word.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Strings and slices",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then each notice takes two lines: the notice itself, then the word to look for.",
+  "output_format": "For every notice three lines: `label=[...]`, `message=[...]` and `at=...`. The square brackets make an empty part visible.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ |notice| ≤ 100`\n- `1 ≤ |word| ≤ 10`\n- Neither line starts or ends with a space, and there are never two spaces together.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one notice.",
+    "case": "Capital and small letters are different."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-no-colon.py"
+      },
+      "expect": "WA",
+      "why": "Uses the parts of partition as they come, so a notice without a colon becomes all label and no message."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-splits-every-colon.py"
+      },
+      "expect": "WA",
+      "why": "Splits at every colon and keeps only the second piece, losing the rest of a message such as a time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-finds-in-whole-notice.py"
+      },
+      "expect": "WA",
+      "why": "Searches the whole notice, so the index counts the label too."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-match.py"
+      },
+      "expect": "WA",
+      "why": "Uses rfind, which gives the last place of the word instead of the first."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\nTRAIN12:leaves at 10:45\nat\nplatform changed\nform\n",
+          "expected": "label=[TRAIN12]\nmessage=[leaves at 10:45]\nat=7\nlabel=[]\nmessage=[platform changed]\nat=4\n",
+          "explanation": "The first notice is cut at its first colon only. The second has no colon, so its label is empty."
+        },
+        {
+          "input": "2\nPIN:\n4\nMAIL:van is late\nmail\n",
+          "expected": "label=[PIN]\nmessage=[]\nat=-1\nlabel=[MAIL]\nmessage=[van is late]\nat=-1\n",
+          "explanation": "The first message is empty. In the second, `mail` is only in the label and in capitals, so it is not found."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na\na\n",
+          "note": "one letter, found at 0"
+        },
+        {
+          "input": "1\n:\n:\n",
+          "note": "only a colon"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbb\nbbbbbbbbbb\n",
+          "note": "longest notice without a colon, word at the end"
+        },
+        {
+          "input": "2\nA:ab\nabcdefghij\nabc\nabcd\n",
+          "note": "word longer than the message"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n:hello\nhello\n",
+          "note": "colon first, empty label"
+        },
+        {
+          "input": "1\nhello:\nhello\n",
+          "note": "colon last, empty message"
+        },
+        {
+          "input": "1\nX:go now\ngo\n",
+          "note": "word found at index 0 must not count as missing"
+        },
+        {
+          "input": "2\nT:9:30\n:3\n9:30\n:\n",
+          "note": "the word holds a colon"
+        },
+        {
+          "input": "1\nPF: 3 and 3 and 3\n3\n",
+          "note": "repeats and a space after the colon"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n:\na\n:\nb\n:\nc\n",
+          "note": "every part empty or missing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "tiny"
+        ],
+        [
+          2,
+          4,
+          "tiny"
+        ],
+        [
+          3,
+          5,
+          "none"
+        ],
+        [
+          4,
+          5,
+          "one"
+        ],
+        [
+          5,
+          5,
+          "many"
+        ],
+        [
+          6,
+          6,
+          "mix"
+        ],
+        [
+          7,
+          8,
+          "mix"
+        ],
+        [
+          8,
+          8,
+          "repeat"
+        ],
+        [
+          9,
+          6,
+          "repeat"
+        ],
+        [
+          10,
+          7,
+          "none"
+        ],
+        [
+          11,
+          7,
+          "one"
+        ],
+        [
+          12,
+          9,
+          "many"
+        ],
+        [
+          13,
+          10,
+          "mix"
+        ],
+        [
+          14,
+          10,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          "big"
+        ],
+        [
+          22,
+          1000,
+          "mix"
+        ],
+        [
+          23,
+          999,
+          "none"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          "many"
+        ],
+        [
+          32,
+          1000,
+          "repeat"
+        ],
+        [
+          33,
+          1000,
+          "one"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Only the first `:` matters. Which string method cuts at the first match and keeps the rest whole?",
+    "`partition` returns three parts; the middle one is empty when the separator is missing.",
+    "When there is no `:`, swap the parts so that the label is empty. Then `find` on the message gives the index or `-1`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * m) per notice",
+      "space": "O(n)",
+      "summary": "Walk character by character to find the first colon, then try every start position for the word."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * m) per notice",
+      "space": "O(n)",
+      "summary": "`partition(\":\")` cuts at the first colon, and `find` returns the first index of the word or `-1`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you cut a string at the first `:` only, and how do `find` and `index` differ?",
+    "back": "`s.partition(\":\")` gives three parts, the last two empty when there is no `:`. `find` returns `-1` when missing; `index` raises an error."
+  },
+  "related": [
+    "py-mailbag-tag-sorter",
+    "py-night-telegraph-tape"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Station notice ko kaato",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir har notice do lines leta hai: pehle notice, phir wo word jo dhoondhna hai.",
+      "output_format": "Har notice ke liye teen lines: `label=[...]`, `message=[...]` aur `at=...`. Square brackets se khaali hissa bhi dikh jaata hai.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ |notice| ≤ 100`\n- `1 ≤ |word| ≤ 10`\n- Koi line space se shuru ya khatam nahi hoti, aur do spaces saath mein kabhi nahi aate.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek notice hamesha hota hai.",
+        "case": "Capital aur small letters alag hain."
+      },
+      "hints": [
+        "Sirf pehla `:` matter karta hai. Kaunsa string method pehle match par kaatta hai aur baaki ko poora rakhta hai?",
+        "`partition` teen hisse deta hai; separator na ho to beech wala khaali hota hai.",
+        "`:` na ho to hisson ko badlo taaki label khaali rahe. Phir message par `find` index ya `-1` de deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Character dar character chal kar pehla colon dhoondho, phir word ke liye har starting position try karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "`partition(\":\")` pehle colon par kaatta hai, aur `find` word ka pehla index ya `-1` deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla notice sirf pehle colon par kata. Doosre mein colon nahi hai, isliye label khaali hai."
+            },
+            {
+              "explanation": "Pehla message khaali hai. Doosre mein `mail` sirf label mein aur capitals mein hai, isliye nahi milta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "String ko sirf pehle `:` par kaise kaatte hain, aur `find` aur `index` mein kya farak hai?",
+        "back": "`s.partition(\":\")` teen hisse deta hai, `:` na ho to aakhri do khaali. `find` na milne par `-1` deta hai; `index` error deta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,721 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "router-passes-for-inlay-panel",
+  "version": 1,
+  "title": "The fewest router passes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "matrices",
+      "bit-manipulation",
+      "constructive-algorithms"
+    ],
+    "patterns": [
+      "gf2-rank",
+      "rank-factorization",
+      "elimination-with-tracking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a carved panel and a router with our own tests; writing a matrix over GF(2) as a sum of rank-one pieces is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Maths IV and geometry II",
+      "position": 405
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. Each of the next `n` lines is a string of `m` characters `0` or `1`; `1` means dark.",
+  "output_format": "Print `k`, the number of passes. Then print `k` lines, each with the row string and the column string separated by a space.",
+  "constraints": "- `1 ≤ n, m ≤ 500`\n- every square of the target is `0` or `1`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "panel",
+      "type": "string",
+      "min": 1,
+      "max": 500,
+      "note": "n strings of length m"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "For an all light target print only 0.",
+    "multiple_answers": "Any set of passes with the smallest count that gives the target is accepted."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-pass-per-different-row.py"
+      },
+      "expect": "WA",
+      "why": "Uses one pass for every different non-zero row, which is more than needed when a row is the XOR of others."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fewer-of-rows-or-columns.py"
+      },
+      "expect": "WA",
+      "why": "Groups equal rows or equal columns, whichever gives fewer passes, and never combines different ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-mixed-rows.py"
+      },
+      "expect": "WA",
+      "why": "Keeps a row as a new pattern but selects only that pass for it, forgetting the earlier patterns used while reducing it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cell-by-cell-elimination.py"
+      },
+      "expect": "TLE",
+      "why": "Removes one dark square at a time by a full cell-by-cell update of the panel, which is cubic in pure Python."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3\n110\n011\n101\n",
+          "expected": "2\n101 110\n011 011\n",
+          "explanation": "Pass 1 flips columns 1, 2 on rows 1 and 3. Pass 2 flips columns 2, 3 on rows 2 and 3. Row 3 is flipped twice in column 2, so it ends as `101`."
+        },
+        {
+          "input": "2 4\n0000\n0000\n",
+          "expected": "0\n",
+          "explanation": "Nothing has to become dark."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1\n",
+          "note": "one dark square"
+        },
+        {
+          "input": "1 1\n0\n",
+          "note": "one light square"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 6\n101101\n",
+          "note": "one row"
+        },
+        {
+          "input": "5 1\n1\n0\n1\n1\n0\n",
+          "note": "one column"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n0110\n0110\n0110\n0110\n",
+          "note": "all rows equal"
+        },
+        {
+          "input": "3 4\n1100\n0110\n1010\n",
+          "note": "the third row is the XOR of two"
+        },
+        {
+          "input": "4 4\n1000\n0100\n0010\n0001\n",
+          "note": "the identity needs one pass per row"
+        },
+        {
+          "input": "4 5\n11000\n00111\n11111\n00000\n",
+          "note": "four rows made of two patterns"
+        },
+        {
+          "input": "3 5\n11111\n11111\n11111\n",
+          "note": "a full panel"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\n0000\n0000\n0000\n",
+          "note": "no pass at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          2,
+          "random"
+        ],
+        [
+          2,
+          3,
+          3,
+          "random"
+        ],
+        [
+          3,
+          3,
+          4,
+          "random"
+        ],
+        [
+          4,
+          4,
+          3,
+          "random"
+        ],
+        [
+          5,
+          4,
+          4,
+          "random"
+        ],
+        [
+          6,
+          3,
+          3,
+          "low"
+        ],
+        [
+          7,
+          4,
+          4,
+          "low"
+        ],
+        [
+          8,
+          4,
+          4,
+          "full"
+        ],
+        [
+          9,
+          3,
+          4,
+          "empty"
+        ],
+        [
+          10,
+          3,
+          3,
+          "identity"
+        ],
+        [
+          11,
+          4,
+          4,
+          "identity"
+        ],
+        [
+          12,
+          4,
+          4,
+          "stairs"
+        ],
+        [
+          13,
+          4,
+          3,
+          "twins"
+        ],
+        [
+          14,
+          3,
+          4,
+          "twins"
+        ],
+        [
+          15,
+          4,
+          4,
+          "hollow"
+        ],
+        [
+          16,
+          3,
+          3,
+          "hollow"
+        ],
+        [
+          17,
+          3,
+          4,
+          "xor3"
+        ],
+        [
+          18,
+          4,
+          4,
+          "xor3"
+        ],
+        [
+          19,
+          2,
+          5,
+          "random"
+        ],
+        [
+          20,
+          5,
+          2,
+          "random"
+        ],
+        [
+          21,
+          4,
+          4,
+          "random"
+        ],
+        [
+          22,
+          3,
+          4,
+          "random"
+        ],
+        [
+          23,
+          4,
+          3,
+          "random"
+        ],
+        [
+          24,
+          3,
+          3,
+          "xor3"
+        ],
+        [
+          25,
+          4,
+          2,
+          "low"
+        ],
+        [
+          26,
+          2,
+          4,
+          "low"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          500,
+          500,
+          "random"
+        ],
+        [
+          32,
+          500,
+          500,
+          "low"
+        ],
+        [
+          33,
+          500,
+          300,
+          "random"
+        ],
+        [
+          34,
+          300,
+          500,
+          "low"
+        ],
+        [
+          35,
+          500,
+          500,
+          "twins"
+        ],
+        [
+          36,
+          200,
+          200,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          500,
+          500,
+          "random"
+        ],
+        [
+          42,
+          500,
+          500,
+          "identity"
+        ],
+        [
+          43,
+          500,
+          500,
+          "stairs"
+        ],
+        [
+          44,
+          500,
+          500,
+          "hollow"
+        ],
+        [
+          45,
+          500,
+          500,
+          "xor3"
+        ],
+        [
+          46,
+          500,
+          500,
+          "full"
+        ],
+        [
+          47,
+          499,
+          500,
+          "low"
+        ],
+        [
+          48,
+          500,
+          500,
+          "random"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A pass adds, with XOR, the same column pattern to every row it selects.",
+    "So every target row must be a XOR of the column patterns of the passes. What is the smallest set of patterns that can build all rows?",
+    "A XOR basis of the rows. While reducing each row, remember which basis vectors you used: row `i` is selected in exactly those passes."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^(n·m) · 2^(n+m))",
+      "space": "O(2^(n·m))",
+      "summary": "Search all panels level by level from the empty one, applying every possible pass, until the target is reached."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · m · min(n, m) / 64)",
+      "space": "O(n · m / 64)",
+      "summary": "The minimum is the rank of the panel over XOR; a row basis gives the column sets and the combinations give the row sets."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "router-passes-for-inlay-panel-run",
+      "kind": "dry-run",
+      "alt": "The first two rows give two patterns. The third row is their XOR and reduces to zero, so it only joins both passes.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "v",
+          "used",
+          "patterns",
+          "panel"
+        ],
+        "steps": {
+          "reduce": {
+            "caption": "Row {i} is reduced by a kept pattern and becomes {v}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'v'"
+            }
+          },
+          "keep": {
+            "caption": "Row {i} brings something new, so pass {k} gets its remainder.",
+            "focus": {
+              "layer": "patterns",
+              "at": "k"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: two passes for three rows."
+        },
+        "view": [
+          {
+            "id": "patterns",
+            "layer": "array",
+            "label": "column set of each pass",
+            "value": "patterns"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "v"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Fewest rank-one flips (row set x column set) to build a 0/1 grid?",
+    "back": "The GF(2) rank. Build a XOR basis of the rows and track which basis vectors each row uses: vector k gives the columns, the users give the rows."
+  },
+  "related": [
+    "divisor-sum-from-factorization",
+    "stretch-product-queries-mod"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Router ke sabse kam pass",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Agli `n` lines me se har ek `m` characters `0` ya `1` ki string hai; `1` matlab dark.",
+      "output_format": "`k` print karo, passes ki ginti. Phir `k` lines print karo, har ek me row string aur column string space se alag.",
+      "constraints": "- `1 ≤ n, m ≤ 500`\n- every square of the target is `0` or `1`",
+      "statement_rules": {
+        "output_when_empty": "Poora light target ho to sirf 0 print karo.",
+        "multiple_answers": "Sabse kam ginti wale passes ka koi bhi set jo target banaye, chalega."
+      },
+      "hints": [
+        "Ek pass har chuni hui row me wahi column pattern XOR se jodta hai.",
+        "To target ki har row passes ke column patterns ka XOR honi chahiye. Sabse chhota pattern set kaunsa hai jo saari rows bana de?",
+        "Rows ka XOR basis. Har row reduce karte waqt yaad rakho ki kaunse basis vectors lage: row `i` theek unhi passes me chuni jaati hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Khaali panel se level by level saare panels search karo, har possible pass lagate hue, jab tak target na mile."
+        },
+        {
+          "name": "optimal",
+          "summary": "Minimum XOR par panel ki rank hai; row basis column sets deta hai aur combinations row sets."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pass 1 rows 1 aur 3 par columns 1, 2 flip karta hai. Pass 2 rows 2 aur 3 par columns 2, 3. Row 3 ka column 2 do baar flip hota hai, to wo `101` banti hai."
+            },
+            {
+              "explanation": "Kuch bhi dark nahi karna."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "router-passes-for-inlay-panel-run",
+          "alt": "Pehli do rows do patterns deti hain. Teesri unka XOR hai aur zero tak reduce hoti hai, to wo bas dono passes me judti hai.",
+          "data": {
+            "steps": {
+              "reduce": {
+                "caption": "Row {i} ek rakhe hue pattern se reduce hokar {v} ban gayi."
+              },
+              "keep": {
+                "caption": "Row {i} me kuch naya hai, to pass {k} ko bacha hua hissa milta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: teen rows ke liye do pass."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "0/1 grid banane ke liye sabse kam (row set x column set) flips?",
+        "back": "GF(2) rank. Rows ka XOR basis banao aur track karo ki har row ne kaunse basis vectors liye: vector k columns deta hai, use karne wali rows rows."
+      }
+    }
+  }
+}

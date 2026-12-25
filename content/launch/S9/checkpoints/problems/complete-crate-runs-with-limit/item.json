@@ -1,0 +1,757 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "complete-crate-runs-with-limit",
+  "version": 1,
+  "title": "Crate runs an ambulance can take",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "bit-manipulation",
+      "two-pointers"
+    ],
+    "patterns": [
+      "two-left-bounds",
+      "per-bit-count",
+      "last-seen-position"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own ambulance store story and tests; the classic idea is counting windows that satisfy an upper and a lower condition with two left bounds.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `b` and `k`. The second line has `n` integers `c[1..n]`.",
+  "output_format": "Print one integer: the number of good runs.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ b ≤ 30`\n- `1 ≤ k ≤ n`\n- `0 ≤ c[i] < 2^b`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "at most n"
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 1073741823,
+      "note": "below 2^b"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no run is good, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-drop-one-crate-only.py"
+      },
+      "expect": "WA",
+      "why": "Removes at most one crate from the left at each step, although several may have to go."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-total-instead-of-each.py"
+      },
+      "expect": "WA",
+      "why": "Limits the total number of supplies in the window to k times b instead of limiting each supply."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-narrow-answer.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the number of runs in a 32-bit integer, which overflows on long shelves."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-check-every-run.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every run and stops only when a supply passes k, which is quadratic when k is large."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 2 2\n1 2 1 3\n",
+          "expected": "6\n",
+          "explanation": "The good runs are (1 2), (1 2 1), (2 1), (2 1 3), (1 3) and (3). The whole row has supply 0 in three crates, which is more than 2."
+        },
+        {
+          "input": "4 3 1\n3 4 1 6\n",
+          "expected": "2\n",
+          "explanation": "Only the runs (3 4) and (1 6) hold each of the three supplies exactly once."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n1\n",
+          "note": "one full crate"
+        },
+        {
+          "input": "1 1 1\n0\n",
+          "note": "one empty crate"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 30 1\n1073741823\n",
+          "note": "thirty supplies in one crate"
+        },
+        {
+          "input": "3 2 3\n1 1 1\n",
+          "note": "a supply is missing everywhere"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2 1\n0 0 3 0 0\n",
+          "note": "empty crates around a full one"
+        },
+        {
+          "input": "5 1 5\n1 1 1 1 1\n",
+          "note": "every run is good"
+        },
+        {
+          "input": "5 2 1\n3 3 3 3 3\n",
+          "note": "the limit is one and every crate is full"
+        },
+        {
+          "input": "6 2 2\n1 0 0 0 0 2\n",
+          "note": "the two supplies sit at the ends"
+        },
+        {
+          "input": "6 3 2\n1 1 3 5 1 6\n",
+          "note": "the crate that breaks the limit also is the only one with a supply"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "20 2 20\n3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3\n",
+          "note": "all runs good on a longer row"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          1,
+          1,
+          "random"
+        ],
+        [
+          2,
+          3,
+          2,
+          1,
+          "random"
+        ],
+        [
+          3,
+          5,
+          2,
+          2,
+          "random"
+        ],
+        [
+          4,
+          6,
+          3,
+          2,
+          "random"
+        ],
+        [
+          5,
+          8,
+          2,
+          3,
+          "random"
+        ],
+        [
+          6,
+          9,
+          3,
+          3,
+          "single"
+        ],
+        [
+          7,
+          10,
+          3,
+          1,
+          "cycle"
+        ],
+        [
+          8,
+          12,
+          3,
+          5,
+          "full"
+        ],
+        [
+          9,
+          10,
+          4,
+          3,
+          "zero"
+        ],
+        [
+          10,
+          12,
+          3,
+          4,
+          "missing"
+        ],
+        [
+          11,
+          14,
+          2,
+          4,
+          "sparse"
+        ],
+        [
+          12,
+          15,
+          1,
+          3,
+          "sparse"
+        ],
+        [
+          13,
+          20,
+          4,
+          8,
+          "random"
+        ],
+        [
+          14,
+          25,
+          3,
+          6,
+          "single"
+        ],
+        [
+          15,
+          18,
+          5,
+          3,
+          "cycle"
+        ],
+        [
+          16,
+          30,
+          2,
+          30,
+          "random"
+        ],
+        [
+          17,
+          10,
+          2,
+          4,
+          "ends"
+        ],
+        [
+          18,
+          16,
+          4,
+          2,
+          "sparse"
+        ],
+        [
+          19,
+          22,
+          6,
+          10,
+          "random"
+        ],
+        [
+          20,
+          30,
+          30,
+          20,
+          "random"
+        ],
+        [
+          21,
+          24,
+          1,
+          2,
+          "random"
+        ],
+        [
+          22,
+          13,
+          3,
+          13,
+          "single"
+        ],
+        [
+          23,
+          11,
+          2,
+          1,
+          "full"
+        ],
+        [
+          24,
+          28,
+          3,
+          12,
+          "sparse"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          80000,
+          30,
+          60000,
+          "random"
+        ],
+        [
+          42,
+          80000,
+          30,
+          80000,
+          "random"
+        ],
+        [
+          43,
+          100000,
+          10,
+          2000,
+          "single"
+        ],
+        [
+          44,
+          100000,
+          30,
+          5,
+          "cycle"
+        ],
+        [
+          45,
+          99999,
+          5,
+          100,
+          "sparse"
+        ],
+        [
+          46,
+          100000,
+          2,
+          30000,
+          "random"
+        ],
+        [
+          47,
+          80000,
+          20,
+          50000,
+          "random"
+        ],
+        [
+          48,
+          100000,
+          3,
+          10,
+          "single"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          100000,
+          1,
+          100000,
+          "full"
+        ],
+        [
+          52,
+          80000,
+          30,
+          80000,
+          "full"
+        ],
+        [
+          53,
+          80000,
+          30,
+          80000,
+          "cycle"
+        ],
+        [
+          54,
+          100000,
+          2,
+          100000,
+          "cycle"
+        ],
+        [
+          55,
+          80000,
+          30,
+          79999,
+          "zero"
+        ],
+        [
+          56,
+          80000,
+          30,
+          1,
+          "full"
+        ],
+        [
+          57,
+          80000,
+          30,
+          80000,
+          "ends"
+        ],
+        [
+          58,
+          100000,
+          1,
+          50000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix the right end of the run. Which left ends keep every supply at most k times?",
+    "Those left ends are all from some place onwards. The left ends that still contain every supply are all up to some place.",
+    "So for each right end the good left ends form one segment. Keep a count per bit for the first bound and the last crate of each bit for the second."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 · b)",
+      "space": "O(b)",
+      "summary": "From every left end, add crates one by one and check the count of every supply."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · b)",
+      "space": "O(b)",
+      "summary": "For each right end, the left ends without an overfull supply start at one place and those with every supply end at another; add the length between them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "complete-crate-runs-with-limit-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The right end moves over four crates. The good left ends add 0, 1, 2 and 3 runs, which is 6.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "c",
+          "have",
+          "low",
+          "high",
+          "good",
+          "r"
+        ],
+        "steps": {
+          "end": {
+            "caption": "Right end {r}: left ends from {low} to {high} are good, so the total is {good}.",
+            "focus": {
+              "layer": "c",
+              "at": "r"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the number of good runs."
+        },
+        "view": [
+          {
+            "id": "c",
+            "layer": "array",
+            "label": "crate masks",
+            "value": "c"
+          },
+          {
+            "id": "have",
+            "layer": "array",
+            "label": "crates holding each supply in the window",
+            "value": "have"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "r",
+              "low",
+              "high",
+              "good"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count stretches where every bit appears at least once and at most k times. How?",
+    "back": "For each right end r: low = smallest left end with all counts <= k (sliding), high = min over bits of its last position. Add max(0, high - low + 1). O(n*b)."
+  },
+  "related": [
+    "diwali-light-strip-squared-glow",
+    "dussehra-raffle-reprinted-ticket-kth",
+    "onam-flower-strip-brighter-right-part",
+    "rakhi-gift-packets-secret-code-total"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ambulance ke liye sahi crate runs",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `b` aur `k` hain. Doosri line me `n` integers `c[1..n]` hain.",
+      "output_format": "Ek integer print karo: sahi runs ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ b ≤ 30`\n- `1 ≤ k ≤ n`\n- `0 ≤ c[i] < 2^b`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi run sahi nahi hai, to 0 print karo."
+      },
+      "hints": [
+        "Run ka right end fix karo. Kaunse left ends har supply ko zyada se zyada k baar rakhte hain?",
+        "Wo left ends kisi jagah se aage ke sab hain. Jinme har supply abhi bhi hai wo left ends kisi jagah tak ke sab hain.",
+        "To har right end ke liye sahi left ends ek segment banate hain. Pehli seema ke liye har bit ki ginti rakho, aur doosri ke liye har bit ka aakhri crate."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har left end se crates ek-ek karke jodo aur har supply ki ginti check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har right end ke liye, bina overfull supply wale left ends ek jagah se shuru hote hain aur har supply wale doosri jagah par khatam; beech ki lambai jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sahi runs hain (1 2), (1 2 1), (2 1), (2 1 3), (1 3) aur (3). Poori line me supply 0 teen crates me hai, jo 2 se zyada hai."
+            },
+            {
+              "explanation": "Sirf runs (3 4) aur (1 6) me teeno supplies theek ek-ek baar hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "complete-crate-runs-with-limit-run",
+          "alt": "Pehla sample. Right end chaar crates par chalta hai. Sahi left ends 0, 1, 2 aur 3 runs jodte hain, yaani 6.",
+          "data": {
+            "steps": {
+              "end": {
+                "caption": "Right end {r}: left ends {low} se {high} tak sahi hain, to total {good} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sahi runs ki ginti."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Aise stretches gino jinme har bit kam se kam ek aur zyada se zyada k baar ho. Kaise?",
+        "back": "Har right end r ke liye: low = sabse chhota left end jahan sab counts <= k (sliding), high = bits ki aakhri positions ka minimum. max(0, high - low + 1) jodo. O(n*b)."
+      }
+    }
+  }
+}
