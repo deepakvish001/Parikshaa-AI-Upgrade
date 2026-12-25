@@ -1,0 +1,515 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-hospital-night-roll-mixed-bag",
+  "version": 1,
+  "title": "The mixed night roll",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "inheritance",
+      "instanceof"
+    ],
+    "patterns": [
+      "pattern-matching",
+      "type-testing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of testing the type of a mixed list, subclass first, with a pattern variable.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Inheritance and interfaces",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Then `n` lines give one item each: `N nights`, `S nights juniors`, `D c surgeries` (`c` is `1` when on call), `I x`, `W word`, `P` (porter) or `Z` (`null`). Then `q` lines: `r i item` (replace), `p i` (points of a place) or `t` (total).",
+  "output_format": "One number for every `p` and every `t`.",
+  "constraints": "- `1 ≤ n ≤ 30000`\n- `1 ≤ q ≤ 60000`\n- `0 ≤ nights, juniors, surgeries ≤ 1000`\n- `-1000000 ≤ x ≤ 1000000`\n- a word has `1` to `10` lowercase letters",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one line of the input asks for output."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-parent-tested-first.java"
+      },
+      "expect": "WA",
+      "why": "The `Nurse` test comes first, so a senior nurse never gets the junior points."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-off-call-falls-through.java"
+      },
+      "expect": "WA",
+      "why": "Only the guarded doctor test exists, so an off-call doctor counts as some other object."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-null-is-other.java"
+      },
+      "expect": "WA",
+      "why": "Without a `null` check, an empty place fails every test and gets `1`."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-recounts-every-time.java"
+      },
+      "expect": "TLE",
+      "why": "`total()` walks a linked list of all places by index."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 4\nS 2 1\nD 0 4\nZ\np 1\np 2\np 3\nt\n",
+          "expected": "16\n20\n0\n36\n",
+          "explanation": "The senior nurse gets `6 + 10`, the off-call doctor `5 * 4`, and the empty place nothing."
+        },
+        {
+          "input": "2 4\nI -5\nW ravi\nt\nr 1 P\np 1\nt\n",
+          "expected": "8\n1\n9\n",
+          "explanation": "A negative number is worth `0` and the word `8`. The porter that replaces it is worth `1`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nZ\nt\n",
+          "note": "one empty place"
+        },
+        {
+          "input": "1 1\nP\np 1\n",
+          "note": "one porter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\nS 1000 1000\nD 1 1000\nt\np 1\n",
+          "note": "largest senior nurse and doctor"
+        },
+        {
+          "input": "2 3\nI 1000000\nI -1000000\np 1\np 2\nt\n",
+          "note": "largest and smallest numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\nI 0\nI 1\nt\np 1\n",
+          "note": "zero is not above zero"
+        },
+        {
+          "input": "1 1\nD 1 0\np 1\n",
+          "note": "on call with no surgery"
+        },
+        {
+          "input": "1 5\nN 5\nr 1 Z\nt\nr 1 S 5 0\np 1\nt\n",
+          "note": "replace with null and back"
+        },
+        {
+          "input": "2 2\nW a\nW abcdefghij\nt\np 2\n",
+          "note": "longest and shortest word"
+        },
+        {
+          "input": "2 3\nS 4 0\nN 4\np 1\np 2\nt\n",
+          "note": "senior with no juniors"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\nZ\nZ\nI -1\nt\nt\n",
+          "note": "total stays zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          10,
+          "staff"
+        ],
+        [
+          4,
+          4,
+          12,
+          "senior"
+        ],
+        [
+          5,
+          4,
+          12,
+          "doctors"
+        ],
+        [
+          6,
+          5,
+          12,
+          "off"
+        ],
+        [
+          7,
+          5,
+          12,
+          "numbers"
+        ],
+        [
+          8,
+          5,
+          15,
+          "empty"
+        ],
+        [
+          9,
+          6,
+          15,
+          "mix"
+        ],
+        [
+          10,
+          6,
+          15,
+          "mix"
+        ],
+        [
+          11,
+          7,
+          20,
+          "staff"
+        ],
+        [
+          12,
+          7,
+          20,
+          "mix"
+        ],
+        [
+          13,
+          8,
+          20,
+          "off"
+        ],
+        [
+          14,
+          8,
+          20,
+          "numbers"
+        ],
+        [
+          15,
+          9,
+          25,
+          "empty"
+        ],
+        [
+          16,
+          9,
+          25,
+          "mix"
+        ],
+        [
+          17,
+          10,
+          30,
+          "doctors"
+        ],
+        [
+          18,
+          10,
+          30,
+          "senior"
+        ],
+        [
+          19,
+          12,
+          30,
+          "mix"
+        ],
+        [
+          20,
+          3,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          30000,
+          60000,
+          "mix"
+        ],
+        [
+          22,
+          30000,
+          60000,
+          "staff"
+        ],
+        [
+          23,
+          30000,
+          60000,
+          "numbers"
+        ],
+        [
+          24,
+          30000,
+          60000,
+          "empty"
+        ],
+        [
+          25,
+          29999,
+          60000,
+          "off"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          60000,
+          "totals"
+        ],
+        [
+          32,
+          30000,
+          60000,
+          "totals"
+        ],
+        [
+          33,
+          30000,
+          60000,
+          "big"
+        ],
+        [
+          34,
+          30000,
+          60000,
+          "senior"
+        ],
+        [
+          35,
+          30000,
+          60000,
+          "doctors"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`o instanceof Nurse n` tests the type and gives you a variable of that type at once.",
+    "Every `SeniorNurse` is also a `Nurse`, so the order of your tests matters.",
+    "A test like `o instanceof Doctor d && d.onCall` fails for an off-call doctor, who must still be handled."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * q)",
+      "space": "O(n)",
+      "summary": "Call `points` on every place again for each `t`."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "summary": "Test the narrowest type first, and on a replace change the total by the new points minus the old."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you test a type and use the object as that type in one step, and in what order?",
+    "back": "`o instanceof Type name`, with `&&` for an extra condition. Test the subclass before its parent; `null` matches no type."
+  },
+  "related": [
+    "java-hospital-desk-reads-the-slip",
+    "java-railway-parcel-office-four-rules"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Raat ka mixed roll",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Phir `n` lines mein ek ek item: `N nights`, `S nights juniors`, `D c surgeries` (on call ho to `c` `1`), `I x`, `W word`, `P` (porter) ya `Z` (`null`). Phir `q` lines: `r i item` (replace), `p i` (ek place ke points) ya `t` (total).",
+      "output_format": "Har `p` aur har `t` ke liye ek number.",
+      "constraints": "- `1 ≤ n ≤ 30000`\n- `1 ≤ q ≤ 60000`\n- `0 ≤ nights, juniors, surgeries ≤ 1000`\n- `-1000000 ≤ x ≤ 1000000`\n- a word has `1` to `10` lowercase letters",
+      "statement_rules": {
+        "output_when_empty": "Input ki kam se kam ek line output maangti hai."
+      },
+      "hints": [
+        "`o instanceof Nurse n` type check karta hai aur usi waqt us type ka variable deta hai.",
+        "Har `SeniorNurse` ek `Nurse` bhi hai, isliye tests ka order matter karta hai.",
+        "`o instanceof Doctor d && d.onCall` jaisa test off-call doctor ke liye fail hota hai, use bhi sambhalna hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har `t` par har place par `points` dobara call karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sabse narrow type pehle test karo, aur replace par total ko naye minus purane points se badlo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Senior nurse ko `6 + 10`, off-call doctor ko `5 * 4`, aur khaali place ko kuch nahi."
+            },
+            {
+              "explanation": "Negative number ke `0` aur word ke `8` points hain. Uski jagah aaye porter ka `1` point hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek hi step mein type check karke object ko us type ki tarah kaise use karte ho, aur kis order mein?",
+        "back": "`o instanceof Type name`, extra condition ke liye `&&`. Subclass ko parent se pehle test karo; `null` kisi type se match nahi karta."
+      }
+    }
+  }
+}

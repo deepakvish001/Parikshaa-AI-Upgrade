@@ -1,0 +1,462 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-film-set-prop-builder",
+  "version": 1,
+  "title": "Props that must not change",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "nested-classes",
+      "immutability",
+      "static-members"
+    ],
+    "patterns": [
+      "static-nested-class",
+      "builder",
+      "final-fields",
+      "defensive-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own film set story and tests; the classic builder idea with a static nested class and an object that never changes after it is made.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Classes and objects",
+      "position": 109
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one of:\n\n- `B name`: make a builder. Builders are numbered `1, 2, ...`.\n- `V b p`: set the price of builder `b`. `T b t`: give builder `b` the tag `t`.\n- `X b`: build a prop from builder `b`. Props are numbered by their `id`.\n- `W j t`: call `withTag(t)` on prop `j`.\n- `S j`: print the card of prop `j`.",
+  "output_format": "One line for every `S`.",
+  "constraints": "- `1 ≤ q ≤ 3000`\n- `0 ≤ p ≤ 10^6`\n- Names and tags are 1 to 6 small English letters.\n- No builder or prop ever holds more than `8` tags. Every `b` and `j` already exists. There is at least one `S`.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one card to print."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-shared-tag-list.java"
+      },
+      "expect": "WA",
+      "why": "The prop keeps the builder's own list, so later tags show up on old props."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-with-tag-edits-original.java"
+      },
+      "expect": "WA",
+      "why": "`withTag` adds to the old prop's list and only then makes the new one."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-static-builder-price.java"
+      },
+      "expect": "WA",
+      "why": "The price in the builder is `static`, so all builders share one price."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nB mask\nT 1 red\nX 1\nT 1 gold\nX 1\nS 1\nS 2\n",
+          "expected": "1:mask:10:red\n2:mask:10:red,gold\n",
+          "explanation": "The tag `gold` came after the first prop was built, so only the second prop has it."
+        },
+        {
+          "input": "6\nB drum\nV 1 50\nX 1\nW 1 old\nS 1\nS 2\n",
+          "expected": "1:drum:50:-\n2:drum:50:old\n",
+          "explanation": "`withTag` makes prop 2 and leaves prop 1 without tags."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nB a\nX 1\nS 1\n",
+          "note": "plain prop with default price"
+        },
+        {
+          "input": "4\nB hat\nV 1 0\nX 1\nS 1\n",
+          "note": "price zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\nB zzzzzz\nV 1 1000000\nT 1 a\nT 1 b\nT 1 c\nT 1 d\nT 1 e\nT 1 f\nT 1 g\nT 1 h\nX 1\nS 1\n",
+          "note": "eight tags and largest price"
+        },
+        {
+          "input": "12\nB a\nT 1 a\nT 1 a\nT 1 a\nT 1 a\nT 1 a\nT 1 a\nT 1 a\nX 1\nW 1 z\nS 2\nS 1\n",
+          "note": "seven tags then withTag to eight"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nB flag\nB lamp\nV 2 99\nX 1\nX 2\nS 1\nS 2\n",
+          "note": "two builders, separate prices"
+        },
+        {
+          "input": "6\nB flag\nX 1\nV 1 7\nX 1\nS 1\nS 2\n",
+          "note": "price changes after build"
+        },
+        {
+          "input": "8\nB hat\nT 1 blue\nX 1\nW 1 x\nW 1 y\nS 1\nS 2\nS 3\n",
+          "note": "two withTag from one prop"
+        },
+        {
+          "input": "6\nB hat\nX 1\nW 1 a\nW 2 b\nS 2\nS 3\n",
+          "note": "withTag on a prop made by withTag"
+        },
+        {
+          "input": "6\nB hat\nX 1\nT 1 new\nX 1\nS 1\nS 2\n",
+          "note": "builder reused, never tagged before first build"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nB a\nX 1\nS 1\nS 1\nT 1 b\nS 1\n",
+          "note": "the same card asked again and again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          12,
+          "reuse"
+        ],
+        [
+          3,
+          14,
+          "with"
+        ],
+        [
+          4,
+          16,
+          "mix"
+        ],
+        [
+          5,
+          20,
+          "reuse"
+        ],
+        [
+          6,
+          20,
+          "with"
+        ],
+        [
+          7,
+          8,
+          "mix"
+        ],
+        [
+          8,
+          25,
+          "mix"
+        ],
+        [
+          9,
+          25,
+          "reuse"
+        ],
+        [
+          10,
+          30,
+          "with"
+        ],
+        [
+          11,
+          15,
+          "reuse"
+        ],
+        [
+          12,
+          15,
+          "with"
+        ],
+        [
+          13,
+          30,
+          "mix"
+        ],
+        [
+          14,
+          18,
+          "mix"
+        ],
+        [
+          15,
+          22,
+          "reuse"
+        ],
+        [
+          16,
+          22,
+          "with"
+        ],
+        [
+          17,
+          6,
+          "mix"
+        ],
+        [
+          18,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3000,
+          "mix"
+        ],
+        [
+          22,
+          3000,
+          "reuse"
+        ],
+        [
+          23,
+          3000,
+          "with"
+        ],
+        [
+          24,
+          2500,
+          "mix"
+        ],
+        [
+          25,
+          3000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          3000,
+          "reuse"
+        ],
+        [
+          32,
+          3000,
+          "with"
+        ],
+        [
+          33,
+          1000,
+          "reuse"
+        ],
+        [
+          34,
+          1000,
+          "with"
+        ],
+        [
+          35,
+          3000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A `final` field cannot point to another list, but the list it points to can still grow.",
+    "Give each prop its own copy of the tags, in `build` and in `withTag`.",
+    "Keep the id counter `static` in `Prop`, price and tags as ordinary fields in `Builder`, and write `new ArrayList<>(tags)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * tags)",
+      "space": "O(q * tags)",
+      "summary": "Turn the card into one string at the moment of building and keep only that string."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * tags)",
+      "space": "O(q * tags)",
+      "summary": "Final fields plus a private copy of the list make the prop safe from later changes to the builder."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Does a `final` list field make an object unchangeable?",
+    "back": "No. `final` only fixes the reference; copy the list and give nobody else access to it."
+  },
+  "related": [
+    "java-film-take-knows-its-scene",
+    "java-festival-light-effect-objects"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Props jo badalne nahi chahiye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek:\n\n- `B name`: ek builder banao. Builders `1, 2, ...` number hote hain.\n- `V b p`: builder `b` ki price set karo. `T b t`: builder `b` ko tag `t` do.\n- `X b`: builder `b` se ek prop build karo. Props apne `id` se gine jaate hain.\n- `W j t`: prop `j` par `withTag(t)` call karo.\n- `S j`: prop `j` ka card print karo.",
+      "output_format": "Har `S` ke liye ek line.",
+      "constraints": "- `1 ≤ q ≤ 3000`\n- `0 ≤ p ≤ 10^6`\n- Names aur tags 1 se 6 chhote English letters ke hain.\n- Kisi builder ya prop mein `8` se zyada tags kabhi nahi hote. Har `b` aur `j` pehle se maujood hai. Kam se kam ek `S` hai.",
+      "statement_rules": {
+        "output_when_empty": "Print karne ko kam se kam ek card hamesha hota hai."
+      },
+      "hints": [
+        "`final` field doosri list ki taraf nahi ja sakta, par jis list ko wo dikhata hai wo phir bhi badh sakti hai.",
+        "`build` aur `withTag` dono mein har prop ko tags ki apni copy do.",
+        "Id counter `Prop` mein `static` rakho, price aur tags `Builder` ke saadhe fields, aur `new ArrayList<>(tags)` likho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Build karte waqt hi card ko ek string bana do aur sirf wahi string rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Final fields aur list ki private copy prop ko builder ke baad ke badlaav se bachaate hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Tag `gold` pehla prop banne ke baad aaya, isliye wo sirf doosre prop par hai."
+            },
+            {
+              "explanation": "`withTag` prop 2 banata hai aur prop 1 ko bina tag ke chhodta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kya `final` list field object ko na badalne wala bana deta hai?",
+        "back": "Nahi. `final` sirf reference fix karta hai; list ki copy karo aur kisi aur ko us tak pahunch mat do."
+      }
+    }
+  }
+}

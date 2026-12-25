@@ -1,0 +1,433 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-hostel-one-object-per-room",
+  "version": 1,
+  "title": "One object for each room",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "static",
+      "factory-methods"
+    ],
+    "patterns": [
+      "static-factory",
+      "instance-cache"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a static factory that reuses objects.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Classes and objects",
+      "position": 102
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines holds one command: `knock R`, `same A B` or `made`.",
+  "output_format": "One line for every command, as described above.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ R, A, B ≤ 300`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "R",
+      "type": "int",
+      "min": 0,
+      "max": 300
+    },
+    {
+      "name": "A",
+      "type": "int",
+      "min": 0,
+      "max": 300
+    },
+    {
+      "name": "B",
+      "type": "int",
+      "min": 0,
+      "max": 300
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one command, so something is always printed.",
+    "no_answer": "A number outside `1..200` has no room: `knock` prints `no room`, `same` prints `no`, and no object is made for it."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-new-every-time.java"
+      },
+      "expect": "WA",
+      "why": "A new object is made on every call, so two calls for one room give different objects and knocks are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-static-knocks.java"
+      },
+      "expect": "WA",
+      "why": "The knock counter is static, so all rooms share one count."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-last-room-only.java"
+      },
+      "expect": "WA",
+      "why": "Only the last room object is remembered, so going back to an earlier room makes a second object for it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nknock 7\nknock 3\nknock 7\nmade\n",
+          "expected": "1 1\n2 1\n1 2\n2\n",
+          "explanation": "Room `7` is made first and room `3` second. The second knock on `7` goes to the same object, so it counts `2`. Two objects exist."
+        },
+        {
+          "input": "4\nsame 5 5\nsame 5 6\nknock 201\nmade\n",
+          "expected": "yes\nno\nno room\n2\n",
+          "explanation": "Both calls for `5` give one object. Rooms `5` and `6` are different objects. There is no room `201`, so only two objects were made."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nmade\n",
+          "note": "only the count"
+        },
+        {
+          "input": "1\nknock 1\n",
+          "note": "one knock"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nknock 1\nknock 200\nknock 1\nknock 200\nmade\n",
+          "note": "first and last room"
+        },
+        {
+          "input": "5\nknock 0\nknock 201\nsame 0 0\nsame 300 300\nmade\n",
+          "note": "just outside"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nknock 2\nknock 9\nknock 2\nknock 9\nknock 2\nmade\n",
+          "note": "going back and forth"
+        },
+        {
+          "input": "3\nsame 8 9\nmade\nknock 9\n",
+          "note": "same makes objects"
+        },
+        {
+          "input": "4\nsame 0 4\nmade\nsame 4 201\nknock 4\n",
+          "note": "one bad, one good in same"
+        },
+        {
+          "input": "4\nknock 50\nsame 50 50\nknock 50\nmade\n",
+          "note": "compare then knock"
+        },
+        {
+          "input": "6\nknock 6\nknock 6\nknock 6\nsame 6 6\nknock 6\nmade\n",
+          "note": "one room many times"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nknock 201\nsame 0 300\nmade\nknock 0\n",
+          "note": "nothing is ever made"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "tiny"
+        ],
+        [
+          2,
+          8,
+          "few"
+        ],
+        [
+          3,
+          9,
+          "edge"
+        ],
+        [
+          4,
+          10,
+          "wide"
+        ],
+        [
+          5,
+          10,
+          "tiny"
+        ],
+        [
+          6,
+          11,
+          "few"
+        ],
+        [
+          7,
+          11,
+          "edge"
+        ],
+        [
+          8,
+          12,
+          "wide"
+        ],
+        [
+          9,
+          12,
+          "tiny"
+        ],
+        [
+          10,
+          13,
+          "few"
+        ],
+        [
+          11,
+          14,
+          "edge"
+        ],
+        [
+          12,
+          14,
+          "tiny"
+        ],
+        [
+          13,
+          7,
+          "few"
+        ],
+        [
+          14,
+          15,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "wide"
+        ],
+        [
+          22,
+          2000,
+          "few"
+        ],
+        [
+          23,
+          2000,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "edge"
+        ],
+        [
+          32,
+          2000,
+          "wide"
+        ],
+        [
+          33,
+          1999,
+          "few"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Who is allowed to call `new Room(...)`, if the constructor is private?",
+    "Keep a `static` array with one place for each room number, empty at first.",
+    "In `of`, check the range, make the object only if its place is `null`, and return what is in the place."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * 200)",
+      "space": "O(200)",
+      "summary": "Keep all room objects in a list and search the list by number on every call."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(200)",
+      "summary": "A static array indexed by the room number remembers the object made for each number."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why make a constructor private and give a static method instead?",
+    "back": "Then only the class can make objects, so the method can reuse one, refuse bad input or return `null`."
+  },
+  "related": [
+    "java-school-admission-roll-numbers",
+    "java-hostel-gate-pass-serials"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har room ka ek hi object",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein ek ek command hai: `knock R`, `same A B` ya `made`.",
+      "output_format": "Har command ke liye ek line, jaisa upar likha hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `0 ≤ R, A, B ≤ 300`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command hoti hai, isliye kuch na kuch print hota hi hai.",
+        "no_answer": "`1..200` se bahar ke number ka room nahi hai: `knock` `no room` print karta hai, `same` `no`, aur uske liye koi object nahi banta."
+      },
+      "hints": [
+        "Constructor private ho to `new Room(...)` kaun call kar sakta hai?",
+        "Ek `static` array rakho jisme har room number ki ek jagah ho, shuru mein khali.",
+        "`of` mein range check karo, jagah `null` ho tabhi object banao, aur jagah wala object return karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare room objects list mein rakho aur har call par number se list mein dhoondo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Room number se index hone wala static array har number ka bana hua object yaad rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Room `7` pehle banta hai aur room `3` doosra. `7` par doosra knock usi object par jaata hai, isliye ginti `2` hai. Do objects bane hain."
+            },
+            {
+              "explanation": "`5` ki dono calls ek hi object deti hain. Room `5` aur `6` alag objects hain. Room `201` hai hi nahi, isliye sirf do objects bane."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Constructor private karke static method kyun dete hain?",
+        "back": "Tab objects sirf class bana sakti hai, isliye method purana object de sakta hai, galat input mana kar sakta hai ya `null` de sakta hai."
+      }
+    }
+  }
+}

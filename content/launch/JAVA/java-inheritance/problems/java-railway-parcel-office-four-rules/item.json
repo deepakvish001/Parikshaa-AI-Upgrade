@@ -1,0 +1,540 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-railway-parcel-office-four-rules",
+  "version": 1,
+  "title": "The parcel office puzzle",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "inheritance",
+      "overriding",
+      "overloading"
+    ],
+    "patterns": [
+      "dynamic-dispatch",
+      "field-hiding",
+      "pattern-matching",
+      "constructor-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; it combines the classic ideas of overload against override, field hiding and constructor order.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Inheritance and interfaces",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. The program makes one `Office` (code `O`) and one `ExpressOffice` (code `E`), both kept in `Office` variables. Each line is one of:\n- `v o s w` or `v o s w l`: at office `o`, slip `s`, weight `w`; the charge is stamped and kept. Slip `P` is a plain `Parcel`. Slip `F` is a `Fragile` with `l` layers held as `Fragile`, and `H` is one held as `Parcel`.\n- `r o x`: writes `x` into the `rate` field reached through an `Office` variable of office `o`.\n- `x x`: writes `x` into the express office's own `rate`.\n- `l o k`: asks `lastSum(k)` of office `o`.\n- `z`: asks for the seals.",
+  "output_format": "For `v` print the charge. For `l` print the sum. For `z` print four numbers: `seal` and `header()` of office `O`, then of office `E`.",
+  "constraints": "- `1 ≤ q ≤ 60000`\n- `1 ≤ w ≤ 1000`, `1 ≤ l ≤ 10`\n- `0 ≤ x ≤ 1000`\n- `1 ≤ k ≤ 60000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one line of the input asks for output; a register with no charge has sum `0`."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-rate-field.java"
+      },
+      "expect": "WA",
+      "why": "The express office writes `25` into the inherited field, so `Office` code charges with it too."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-fragile-skips-the-override.java"
+      },
+      "expect": "WA",
+      "why": "`stamp(Fragile)` works out the price itself, so the express surcharge is lost for fragile slips."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-seal-fixed-later.java"
+      },
+      "expect": "WA",
+      "why": "The express seal is set again after its own `rate` is ready, but the seal is taken during `Office`'s constructor."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-walks-back-by-index.java"
+      },
+      "expect": "TLE",
+      "why": "The last `k` charges are added one by one from a linked list, by index."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\nv O F 4 2\nv E F 4 2\nv E H 4 2\nz\n",
+          "expected": "74\n174\n144\n510 510 100 125\n",
+          "explanation": "Plain: `40 + 4` and `30` more. Express adds `4 * 25`. Slip `H` skips the `30`. The express seal is `100`, taken while its `rate` was still `0`."
+        },
+        {
+          "input": "5\nr E 0\nx 2\nv E P 5\nv E P 1\nl E 9\n",
+          "expected": "10\n2\n12\n",
+          "explanation": "The inherited rate becomes `0` and the express rate `2`, so a parcel costs `2` a unit. Both charges add to `12`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nz\n",
+          "note": "only the seals"
+        },
+        {
+          "input": "1\nl O 1\n",
+          "note": "empty register"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nr E 1000\nx 1000\nv E F 1000 10\nl E 60000\n",
+          "note": "largest parcel after raising both rates"
+        },
+        {
+          "input": "4\nr O 0\nv O P 1\nv O F 1 1\nl O 1\n",
+          "note": "smallest parcel with rates zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nv E P 3\nv E F 3 1\nv E H 3 1\n",
+          "note": "the same parcel on three slips"
+        },
+        {
+          "input": "3\nr E 1\nv E P 2\nz\n",
+          "note": "r on express leaves its own rate"
+        },
+        {
+          "input": "4\nx 7\nz\nr O 3\nz\n",
+          "note": "x changes header but not seal"
+        },
+        {
+          "input": "4\nv O P 1\nv E P 1\nl O 5\nl E 5\n",
+          "note": "registers are separate"
+        },
+        {
+          "input": "6\nv O P 1\nv O P 2\nv O P 3\nl O 1\nl O 2\nl O 3\n",
+          "note": "last one and last two"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nr O 0\nv O P 9\nl O 1\nl E 1\n",
+          "note": "zero charge and zero sum"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          10,
+          "express"
+        ],
+        [
+          4,
+          10,
+          "plain"
+        ],
+        [
+          5,
+          12,
+          "held"
+        ],
+        [
+          6,
+          12,
+          "fragile"
+        ],
+        [
+          7,
+          12,
+          "rates"
+        ],
+        [
+          8,
+          12,
+          "seals"
+        ],
+        [
+          9,
+          15,
+          "asks"
+        ],
+        [
+          10,
+          15,
+          "asks"
+        ],
+        [
+          11,
+          15,
+          "ship"
+        ],
+        [
+          12,
+          15,
+          "mix"
+        ],
+        [
+          13,
+          18,
+          "express"
+        ],
+        [
+          14,
+          18,
+          "rates"
+        ],
+        [
+          15,
+          20,
+          "mix"
+        ],
+        [
+          16,
+          20,
+          "held"
+        ],
+        [
+          17,
+          20,
+          "fragile"
+        ],
+        [
+          18,
+          20,
+          "plain"
+        ],
+        [
+          19,
+          25,
+          "mix"
+        ],
+        [
+          20,
+          25,
+          "asks"
+        ],
+        [
+          21,
+          25,
+          "rates"
+        ],
+        [
+          22,
+          25,
+          "seals"
+        ],
+        [
+          23,
+          30,
+          "mix"
+        ],
+        [
+          24,
+          30,
+          "ship"
+        ],
+        [
+          25,
+          30,
+          "express"
+        ],
+        [
+          26,
+          40,
+          "mix"
+        ],
+        [
+          27,
+          40,
+          "asks"
+        ],
+        [
+          28,
+          40,
+          "rates"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60000,
+          "mix"
+        ],
+        [
+          32,
+          60000,
+          "asks"
+        ],
+        [
+          33,
+          60000,
+          "ship"
+        ],
+        [
+          34,
+          60000,
+          "express"
+        ],
+        [
+          35,
+          59999,
+          "rates"
+        ],
+        [
+          36,
+          60000,
+          "seals"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          60000,
+          "sums"
+        ],
+        [
+          42,
+          60000,
+          "sums"
+        ],
+        [
+          43,
+          60000,
+          "far"
+        ],
+        [
+          44,
+          60000,
+          "far"
+        ],
+        [
+          45,
+          60000,
+          "big"
+        ],
+        [
+          46,
+          60000,
+          "fragile"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Overloads are fixed by the variable's type, overrides by the object: `stamp(Fragile)` calling `stamp((Parcel) f)` uses both.",
+    "A field is read from the class whose code reads it; while `Office` is being built, the express `rate` is still `0`.",
+    "Keep running totals of the register, so that the last `k` are one subtraction."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Keep the charges in a list and add the last `k` again for every question."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Follow the Java rules exactly and keep prefix sums of the kept charges, so each question is one subtraction."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A method calls another overload with a cast to the parent type. Which code runs on a subclass object?",
+    "back": "The cast picks the signature; the real object still picks the override of that signature."
+  },
+  "related": [
+    "java-hospital-desk-reads-the-slip",
+    "java-railway-coach-two-rate-boards",
+    "java-hospital-night-roll-mixed-bag",
+    "java-railway-coach-counts-seats-too-early"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Parcel office ki paheli",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Program ek `Office` (code `O`) aur ek `ExpressOffice` (code `E`) banata hai, dono `Office` variables mein. Har line inme se ek hai:\n- `v o s w` ya `v o s w l`: office `o` par, slip `s`, weight `w`; charge stamp hota hai aur rakha jaata hai. Slip `P` seedha `Parcel` hai. Slip `F` `l` layers wala `Fragile` hai jo `Fragile` ki tarah rakha hai, aur `H` wahi jo `Parcel` ki tarah rakha hai.\n- `r o x`: office `o` ke `Office` variable se milne wale `rate` field mein `x` likhta hai.\n- `x x`: express office ke apne `rate` mein `x` likhta hai.\n- `l o k`: office `o` ka `lastSum(k)` poochta hai.\n- `z`: seals poochta hai.",
+      "output_format": "`v` ke liye charge print karo. `l` ke liye sum. `z` ke liye chaar numbers: office `O` ka `seal` aur `header()`, phir office `E` ka.",
+      "constraints": "- `1 ≤ q ≤ 60000`\n- `1 ≤ w ≤ 1000`, `1 ≤ l ≤ 10`\n- `0 ≤ x ≤ 1000`\n- `1 ≤ k ≤ 60000`",
+      "statement_rules": {
+        "output_when_empty": "Input ki kam se kam ek line output maangti hai; khaali register ka sum `0` hai."
+      },
+      "hints": [
+        "Overload variable ke type se tay hota hai, override object se: `stamp(Fragile)` se `stamp((Parcel) f)` call mein dono hain.",
+        "Field us class ka padha jaata hai jiska code padhta hai; `Office` bante waqt express ka `rate` abhi `0` hai.",
+        "Register ke chalte totals rakho, taaki aakhri `k` ek subtraction ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Charges list mein rakho aur har sawaal par aakhri `k` dobara jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Java ke rules theek follow karo aur charges ke prefix sums rakho, taaki har sawaal ek subtraction ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Plain: `40 + 4` aur `30` zyada. Express `4 * 25` jodta hai. Slip `H` mein `30` nahi lagta. Express seal `100` hai, jab uska `rate` abhi `0` tha."
+            },
+            {
+              "explanation": "Inherited rate `0` aur express rate `2` ho jaata hai, to parcel `2` per unit ka hai. Dono charges milkar `12`."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Method parent type mein cast karke doosra overload call karta hai. Subclass object par kaunsa code chalta hai?",
+        "back": "Cast signature chunta hai; us signature ka override phir bhi asli object chunta hai."
+      }
+    }
+  }
+}
