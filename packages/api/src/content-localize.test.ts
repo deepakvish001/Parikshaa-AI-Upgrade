@@ -536,7 +536,7 @@ describe("the rows' texts in other languages (plan H3)", () => {
 });
 
 describe("the repository's content in both languages", () => {
-  // content/launch S0-S8 (25 Dec 2026): 2,346 DSA problems and 120 lessons, each in English with its Hinglish.
+  // content/launch S0-S8 (25 Dec 2026): 2,510 DSA problems and 120 lessons, each in English with its Hinglish.
   it("projects every content/launch item in English and Hinglish: the same code, tests and keys, the texts translated", () => {
     const stages = readdirSync(LAUNCH).filter((s) => /^S\d+$/.test(s)).sort();
     const counts = { items: 0, problems: 0, lessons: 0, quiz: 0, handsOn: 0, captions: 0, states: 0, tables: 0, callouts: 0, samples: 0, secrets: 0, overlays: 0, drawn: 0 };
@@ -661,16 +661,16 @@ describe("the repository's content in both languages", () => {
       }
     }
     // 3 Dec 2026: 1,792 items; 841 quiz questions and 198 hands-on tasks in the lessons; 112 authored dry runs.
-    expect(counts).toMatchObject({ problems: 2346, lessons: 120, quiz: 841, handsOn: 198 });
-    expect(counts.items).toBe(2466);
+    expect(counts).toMatchObject({ problems: 2510, lessons: 120, quiz: 841, handsOn: 198 });
+    expect(counts.items).toBe(2630);
     expect(counts.captions).toBe(909);
     // Lane 3A: every one of the 112 authored dry runs is drawn, its doc built with its Hinglish.
     expect(counts.drawn).toBe(112);
     // Plan 142r: the loop's state in 144 steps; plan 1A: 14 tables, and the 120 lessons' 360 callout sections.
     expect([counts.states, counts.tables, counts.callouts]).toEqual([144, 14, 360]);
-    // What the rows get (plan H3): 2,346 problems, 120 lessons, 841 + 198 children: 3,385 problems in all.
-    expect(counts.overlays).toBe(2346 + 120 + 841 + 198);
-    expect(counts.samples).toBeGreaterThanOrEqual(2346);
+    // What the rows get (plan H3): 2,510 problems, 120 lessons, 841 + 198 children: 3,549 problems in all.
+    expect(counts.overlays).toBe(2510 + 120 + 841 + 198);
+    expect(counts.samples).toBeGreaterThanOrEqual(2510);
     // The hidden data the walk looked for: a lesson's hands-on tests and a problem's literal hidden tests, thousands.
     expect(counts.secrets).toBeGreaterThan(1000);
   }, 120_000);

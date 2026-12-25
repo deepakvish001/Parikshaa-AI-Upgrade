@@ -17,7 +17,7 @@ import { TEXT_KEY } from "./text-lang.ts";
 
 /**
  * A problem's editorial on its own page (lane 2F, tracker row 142v; STAGING-FINISH §4 2F): how an editorial splits
- * into numbered steps and parts (checked on all 2,346 launch editorials, in English and Hinglish), the page against a
+ * into numbered steps and parts (checked on all 2,510 launch editorials, in English and Hinglish), the page against a
  * fake of the practice site's API (head, steps, "On this page" following the reading, folding a step, the approaches'
  * links, the rail from the launch track, the cheat sheet, the reading language, the locks, a missing problem), a
  * 10,000-word editorial on a 320 px phone, and the address in the shell (launch mode too); axe finding nothing.
@@ -220,7 +220,7 @@ describe("an editorial's shape", () => {
     expect(readMinutes("")).toBe(1);
   });
 
-  it("on all 2,346 launch editorials: five steps with the style's names, the same anchors in English and Hinglish, and the code tabs found", () => {
+  it("on all 2,510 launch editorials: five steps with the style's names, the same anchors in English and Hinglish, and the code tabs found", () => {
     const EN = ["Problem", "Understand The Problem", "Coming Up With The Solution", "Writing The Solution", "Testing / Reflection"];
     const HG = ["Samasya", "Samasya samjho", "Hal tak pahuncho", "Code likho", "Jaancho aur seekho"];
     // As publishing lays them out ([[code-tabs]] → each reference back to back, content-publish.ts `editorialText`).
@@ -273,7 +273,7 @@ describe("an editorial's shape", () => {
         }
       }
     }
-    expect(count).toBe(2346);
+    expect(count).toBe(2510);
     // Brute force → Optimal everywhere but an L0 written with one "Direct approach" (EDITORIAL-STYLE §2a): no links there.
     expect(jumps).toBeGreaterThanOrEqual(1670);
   });
