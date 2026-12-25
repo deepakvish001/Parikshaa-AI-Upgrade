@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-slow-middle-link-transfer",
+  "version": 1,
+  "title": "A slow middle link in a transfer",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-cn",
+  "topic": "devices-and-performance",
+  "tags": {
+    "topics": [
+      "devices-and-performance"
+    ],
+    "patterns": [
+      "throughput",
+      "bottleneck"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A source sends 1,000 packets of 1,250 bytes each, back to back, through two store-and-forward routers. The three links, in order, run at 100 Mbps, 10 Mbps and 50 Mbps. Router buffers are large enough for no loss. Ignore headers, propagation and processing delays. Use 1 byte = 8 bits and 1 Mbps = 10^6 bits per second. How long does it take until the last packet fully reaches the destination?",
+  "options": [
+    "1,300 ms",
+    "1,000 ms",
+    "1,000.3 ms",
+    "187.5 ms"
+  ],
+  "correct": 2,
+  "explanation": "A packet is 10,000 bits. Its transmission time is 0.1 ms on the first link, 1 ms on the second and 0.2 ms on the third.\n\nPackets queue at the first router because they arrive faster than the 10 Mbps link can send them. So that link stays busy without a gap.\n\nThe first packet reaches router 1 at 0.1 ms. Sending all 1,000 on the middle link takes 1,000 ms. The last one then needs 0.2 ms on the third link.\n\n0.1 + 1,000 + 0.2 = 1,000.3 ms.\n\n\"1,300 ms\" forgets that links work at the same time. \"1,000 ms\" misses the first and last hops. \"187.5 ms\" averages rates, but throughput is set by the slowest link.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "added all three link times for every packet"
+    },
+    {
+      "option": 1,
+      "mistake": "counted the slowest link alone, without the other two hops"
+    },
+    {
+      "option": 3,
+      "mistake": "used the average of the three rates"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\nfrom fractions import Fraction as F\ntx = [F(1250*8, r*1000) for r in (100,10,50)]\nfree = [0,0,0]\nfor p in range(1000):\n    ready = 0\n    for l in range(3):\n        free[l] = max(ready, free[l]) + tx[l]\n        ready = free[l]\nprint(json.dumps({\"answer\": f\"{float(ready):,.1f} ms\"}))\n",
+  "revision_card": {
+    "front": "What sets the throughput of a chain of links?",
+    "back": "The slowest (bottleneck) link; the others add only one packet time each."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Beech ka dheema link",
+      "stem": "Ek source 1,250 byte ke 1,000 packets ek ke peechhe ek, do store-and-forward routers se bhejta hai. Teen links kram se 100 Mbps, 10 Mbps aur 50 Mbps ke hain. Router buffers itne bade hain ki koi loss nahi hota. Headers, propagation aur processing delay chhod do. 1 byte = 8 bits aur 1 Mbps = 10^6 bits per second lo. Aakhri packet poora destination par kitni der me pahunchta hai?",
+      "options": [
+        "1,300 ms",
+        "1,000 ms",
+        "1,000.3 ms",
+        "187.5 ms"
+      ],
+      "explanation": "Ek packet 10,000 bits ka hai. Pehle link par use bhejne me 0.1 ms, doosre par 1 ms aur teesre par 0.2 ms lagte hain.\n\nPehle router par packets line me lagte hain, kyunki woh 10 Mbps link ke bhejne se tez aate hain. Isliye woh link bina ruke busy rehta hai.\n\nPehla packet router 1 par 0.1 ms par pahunchta hai. Beech ke link par saare 1,000 bhejne me 1,000 ms lagte hain. Phir aakhri packet ko teesre link par 0.2 ms aur chahiye.\n\n0.1 + 1,000 + 0.2 = 1,000.3 ms.\n\n\"1,300 ms\" bhoolta hai ki links ek saath kaam karte hain. \"1,000 ms\" pehla aur aakhri hop chhodta hai. \"187.5 ms\" rates ka average leta hai, jabki throughput sabse dheema link tay karta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "har packet ke liye teeno links ka time joda"
+        },
+        {
+          "option": 1,
+          "mistake": "sirf sabse dheema link gina, baaki do hop chhode"
+        },
+        {
+          "option": 3,
+          "mistake": "teeno rates ka average le liya"
+        }
+      ],
+      "revision_card": {
+        "front": "Links ki chain ka throughput kaun tay karta hai?",
+        "back": "Sabse dheema (bottleneck) link; baaki sirf ek-ek packet time jodte hain."
+      }
+    }
+  }
+}
