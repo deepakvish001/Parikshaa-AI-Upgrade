@@ -1,0 +1,477 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-festival-light-effect-objects",
+  "version": 1,
+  "title": "Lights that remember",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "anonymous-classes",
+      "inner-classes"
+    ],
+    "patterns": [
+      "anonymous-class",
+      "captured-variables"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own festival story and tests; the classic idea of making objects with their own state from a factory method using anonymous classes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Classes and objects",
+      "position": 108
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one of:\n\n- `M kind k`: make an effect. Effects are numbered `1, 2, 3, ...` as they are made.\n- `U i x`: use effect `i` on `x` and print the result.\n- `C m i1 ... im x`: pass `x` through `m` effects in this order; each gets the result of the one before. Print the last result. Every one of these counts as one use.",
+  "output_format": "One line for every `U` and `C`.",
+  "constraints": "- `1 ≤ q ≤ 5000`\n- `-10^9 ≤ k, x ≤ 10^9`\n- `1 ≤ m ≤ 5`; an effect may appear twice in one chain.\n- `i` names an effect already made. There is at least one `U` or `C`.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line to print."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-shared-rise-count.java"
+      },
+      "expect": "WA",
+      "why": "One static counter is shared by every `rise` light."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-reused-object.java"
+      },
+      "expect": "WA",
+      "why": "The same object is handed out again for the same kind and k, so two lights share one memory."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-int-product.java"
+      },
+      "expect": "WA",
+      "why": "The count is an `int`, so `k * used` overflows before it is added."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nM rise 5\nM rise 5\nU 1 100\nU 1 100\nU 2 100\nC 2 1 2 0\n",
+          "expected": "105\n110\n105\n25\n",
+          "explanation": "The two lights count their own uses. In the chain light 1 is used a third time and gives 15, then light 2 a second time and gives 25."
+        },
+        {
+          "input": "4\nM echo 7\nU 1 3\nU 1 9\nU 1 4\n",
+          "expected": "7\n3\n9\n",
+          "explanation": "The first use gives `k`, later ones give the earlier `x`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nM add 0\nU 1 0\n",
+          "note": "one add"
+        },
+        {
+          "input": "2\nM echo -4\nU 1 8\n",
+          "note": "first use of echo"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nM add 1000000000\nM cap -1000000000\nU 1 1000000000\nU 2 1000000000\nC 5 1 1 1 1 1 1000000000\n",
+          "note": "largest values"
+        },
+        {
+          "input": "5\nM rise 1000000000\nU 1 1000000000\nU 1 1000000000\nU 1 1000000000\nU 1 0\n",
+          "note": "rise past int"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nM echo 5\nC 2 1 1 3\n",
+          "note": "same echo twice in one chain"
+        },
+        {
+          "input": "4\nM echo 1\nM echo 1\nU 1 50\nU 2 60\n",
+          "note": "twins of echo"
+        },
+        {
+          "input": "4\nM cap 6\nU 1 6\nU 1 7\nU 1 5\n",
+          "note": "cap equal to x and below"
+        },
+        {
+          "input": "4\nM rise -3\nU 1 0\nU 1 0\nU 1 0\n",
+          "note": "negative rise"
+        },
+        {
+          "input": "5\nM rise 2\nU 1 0\nU 1 0\nM rise 2\nU 2 0\n",
+          "note": "effect made after uses starts fresh"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nM add 0\nU 1 0\nU 1 0\nC 3 1 1 1 0\n",
+          "note": "every answer is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          12,
+          "twins"
+        ],
+        [
+          4,
+          12,
+          "rise"
+        ],
+        [
+          5,
+          15,
+          "mix"
+        ],
+        [
+          6,
+          15,
+          "twins"
+        ],
+        [
+          7,
+          9,
+          "big"
+        ],
+        [
+          8,
+          20,
+          "mix"
+        ],
+        [
+          9,
+          20,
+          "rise"
+        ],
+        [
+          10,
+          7,
+          "twins"
+        ],
+        [
+          11,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          14,
+          "big"
+        ],
+        [
+          13,
+          18,
+          "mix"
+        ],
+        [
+          14,
+          5,
+          "twins"
+        ],
+        [
+          15,
+          25,
+          "mix"
+        ],
+        [
+          16,
+          25,
+          "rise"
+        ],
+        [
+          17,
+          12,
+          "mix"
+        ],
+        [
+          18,
+          16,
+          "twins"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          5000,
+          "mix"
+        ],
+        [
+          22,
+          5000,
+          "twins"
+        ],
+        [
+          23,
+          5000,
+          "rise"
+        ],
+        [
+          24,
+          5000,
+          "big"
+        ],
+        [
+          25,
+          4000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          5000,
+          "long"
+        ],
+        [
+          32,
+          3000,
+          "long"
+        ],
+        [
+          33,
+          5000,
+          "twins"
+        ],
+        [
+          34,
+          5000,
+          "rise"
+        ],
+        [
+          35,
+          5000,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A `rise` light and an `echo` light must remember something. Who should own that memory?",
+    "You can write `new Effect() { ... }` inside the method and give it its own fields.",
+    "Return one anonymous class per kind; `k` can be used inside it, and the count or the last `x` is a field of that object."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * m)",
+      "space": "O(q)",
+      "summary": "Keep arrays of kind, k, count and last value by effect number and branch on the kind at every use."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * m)",
+      "space": "O(q)",
+      "summary": "Each object carries its own rule and its own memory, so the caller just calls `apply`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What is an anonymous class good for, and can it keep state?",
+    "back": "It makes a one-off subclass where it is needed; each object can have its own fields and can read effectively final local variables."
+  },
+  "related": [
+    "java-film-take-knows-its-scene",
+    "java-film-set-prop-builder"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Yaad rakhne wali lights",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek:\n\n- `M kind k`: ek effect banao. Effects banne ke order mein `1, 2, 3, ...` number hote hain.\n- `U i x`: effect `i` ko `x` par use karo aur result print karo.\n- `C m i1 ... im x`: `x` ko `m` effects se isi order mein nikalo; har ek ko pichhle wale ka result milta hai. Aakhri result print karo. Har ek ka ye ek use gina jaata hai.",
+      "output_format": "Har `U` aur `C` ke liye ek line.",
+      "constraints": "- `1 ≤ q ≤ 5000`\n- `-10^9 ≤ k, x ≤ 10^9`\n- `1 ≤ m ≤ 5`; ek chain mein ek effect do baar aa sakta hai.\n- `i` pehle ban chuka effect hai. Kam se kam ek `U` ya `C` hai.",
+      "statement_rules": {
+        "output_when_empty": "Print karne ko kam se kam ek line hamesha hoti hai."
+      },
+      "hints": [
+        "`rise` aur `echo` light ko kuch yaad rakhna hai. Wo yaad kiske paas honi chahiye?",
+        "Method ke andar `new Effect() { ... }` likh kar use apne fields de sakte ho.",
+        "Har kind ke liye ek anonymous class return karo; `k` uske andar use ho sakta hai, aur count ya pichhla `x` us object ka field hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Effect number se kind, k, count aur pichhli value ke arrays rakho aur har use par kind dekh kar kaam karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har object apna rule aur apni yaad saath rakhta hai, isliye caller bas `apply` call karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono lights apne apne uses ginti hain. Chain mein light 1 teesri baar use hokar 15 deti hai, phir light 2 doosri baar use hokar 25 deti hai."
+            },
+            {
+              "explanation": "Pehli baar `k` milta hai, baad mein pichhla `x`."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Anonymous class kis kaam ki hai, aur kya wo state rakh sakti hai?",
+        "back": "Jahan zaroorat ho wahin ek baar wali subclass banati hai; har object ke apne fields ho sakte hain aur wo effectively final local variables padh sakta hai."
+      }
+    }
+  }
+}

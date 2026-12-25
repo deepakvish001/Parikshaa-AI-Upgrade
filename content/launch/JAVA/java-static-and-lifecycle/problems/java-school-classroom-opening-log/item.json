@@ -1,0 +1,420 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-school-classroom-opening-log",
+  "version": 1,
+  "title": "The classroom opening log",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "static",
+      "initialization-order"
+    ],
+    "patterns": [
+      "static-block",
+      "instance-initializer",
+      "constructors"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic question about the order of static blocks, instance blocks and constructors.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Classes and objects",
+      "position": 103
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines holds one command: `open`, `teach NAME`, `notice` or `periods`. A name is made of lowercase letters.",
+  "output_format": "The log lines and the answers in the order they happen. One `open` or `teach` gives two or three lines.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ length of NAME ≤ 10`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "NAME",
+      "type": "string",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one command, and every command prints at least one line."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-not-constant.java"
+      },
+      "expect": "WA",
+      "why": "`PERIODS` is not a compile-time constant, so reading it runs the static block and opens the gate too early."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-gate-per-object.java"
+      },
+      "expect": "WA",
+      "why": "The gate line sits in the instance block, so it is printed for every object and never for a notice."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-count-in-one-constructor.java"
+      },
+      "expect": "WA",
+      "why": "Only the constructor without a name is counted, so rooms opened with a teacher do not change the number."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nperiods\nopen\nteach ravi\n",
+          "expected": "periods 8\ngate opens\nroom 1: desks set\nroom 1: waiting for teacher\nroom 2: desks set\nroom 2: ravi takes charge\n",
+          "explanation": "Reading `PERIODS` opens nothing. The first object opens the gate, then sets desks, then runs its constructor. The second object does not open the gate again."
+        },
+        {
+          "input": "2\nnotice\nopen\n",
+          "expected": "gate opens\nnotice: 0 rooms open\nroom 1: desks set\nroom 1: waiting for teacher\n",
+          "explanation": "The call of `notice` is the first use, so the gate opens before the notice. No object exists yet."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nperiods\n",
+          "note": "only the constant"
+        },
+        {
+          "input": "1\nnotice\n",
+          "note": "only a notice"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nopen\n",
+          "note": "one object without a name"
+        },
+        {
+          "input": "1\nteach abcdefghij\n",
+          "note": "one object with the longest name"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nperiods\nperiods\nperiods\nteach meena\n",
+          "note": "constant many times, then an object"
+        },
+        {
+          "input": "5\nnotice\nteach tara\nnotice\nopen\nnotice\n",
+          "note": "notices around objects"
+        },
+        {
+          "input": "3\nteach ravi\nteach ravi\nnotice\n",
+          "note": "same teacher twice"
+        },
+        {
+          "input": "4\nopen\nperiods\nopen\nperiods\n",
+          "note": "constant after the gate"
+        },
+        {
+          "input": "4\nperiods\nnotice\nperiods\nnotice\n",
+          "note": "constant, notice, constant"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nperiods\nperiods\nperiods\n",
+          "note": "the gate never opens"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          "quiet"
+        ],
+        [
+          3,
+          6,
+          "asks"
+        ],
+        [
+          4,
+          7,
+          "late"
+        ],
+        [
+          5,
+          7,
+          "teach"
+        ],
+        [
+          6,
+          8,
+          "mix"
+        ],
+        [
+          7,
+          8,
+          "quiet"
+        ],
+        [
+          8,
+          9,
+          "asks"
+        ],
+        [
+          9,
+          9,
+          "late"
+        ],
+        [
+          10,
+          10,
+          "teach"
+        ],
+        [
+          11,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          11,
+          "asks"
+        ],
+        [
+          13,
+          4,
+          "mix"
+        ],
+        [
+          14,
+          12,
+          "late"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "late"
+        ],
+        [
+          23,
+          2000,
+          "teach"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "quiet"
+        ],
+        [
+          32,
+          2000,
+          "asks"
+        ],
+        [
+          33,
+          1999,
+          "late"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Java has a kind of block that runs once for the class, and another that runs for every object. Which is which?",
+    "Put the gate line in a `static { }` block and the desk line in a plain `{ }` block inside the class.",
+    "The plain block runs before either constructor's own lines; count the objects there with a static counter."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Keep a static flag and test it at the start of both constructors and of `notice`, then print by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "The static block runs once at the first real use, the instance block before every constructor body."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In what order do a static block, an instance block and a constructor run?",
+    "back": "The static block once, at the first use of the class; then, for every object, the instance block and after it the constructor body. A `static final` constant does not count as a use."
+  },
+  "related": [
+    "java-school-admission-roll-numbers",
+    "java-hostel-locker-tag-final"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Classroom khulne ka log",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein ek ek command hai: `open`, `teach NAME`, `notice` ya `periods`. Naam sirf lowercase letters ka hai.",
+      "output_format": "Log lines aur jawab usi order mein jisme wo hote hain. Ek `open` ya `teach` se do ya teen lines aati hain.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ length of NAME ≤ 10`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command hoti hai, aur har command kam se kam ek line print karti hai."
+      },
+      "hints": [
+        "Java mein ek block class ke liye ek baar chalta hai aur doosra har object ke liye. Kaunsa kaunsa?",
+        "Gate wali line `static { }` block mein rakho aur desk wali line class ke andar ek saade `{ }` block mein.",
+        "Saada block dono constructors ki apni lines se pehle chalta hai; wahin static counter se objects gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek static flag rakho aur dono constructors aur `notice` ke shuru mein check karke haath se print karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Static block pehle asli use par ek baar chalta hai, instance block har constructor body se pehle."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`PERIODS` padhne se kuch nahi khulta. Pehla object gate kholta hai, phir desks set karta hai, phir constructor chalata hai. Doosra object gate dobara nahi kholta."
+            },
+            {
+              "explanation": "`notice` ki call pehla use hai, isliye notice se pehle gate khulta hai. Abhi koi object nahi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Static block, instance block aur constructor kis order mein chalte hain?",
+        "back": "Static block ek baar, class ke pehle use par; phir har object ke liye instance block aur uske baad constructor body. `static final` constant padhna use nahi ginta."
+      }
+    }
+  }
+}
