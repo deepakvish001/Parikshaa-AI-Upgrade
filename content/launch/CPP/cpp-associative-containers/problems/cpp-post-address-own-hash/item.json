@@ -1,0 +1,475 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-post-address-own-hash",
+  "version": 1,
+  "title": "Letters to the same door",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "associative-containers"
+    ],
+    "patterns": [
+      "custom-hash",
+      "unordered-map"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a hash and equality for a two-part key.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "The STL in depth",
+      "position": 108
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines holds a kind, a street and a house number. Kind `1`: a letter arrives. Kind `2`: ask how many letters wait. Kind `3`: deliver all waiting letters of that address. A street is one word of English letters.",
+  "output_format": "One line a step: for kind `1` the letters now waiting there; for kind `2` the letters waiting (`0` if none); for kind `3` the letters delivered (`0` if none). At the end, one line with two numbers: addresses that still have letters, and different addresses that ever got a delivery.",
+  "constraints": "- `1 ≤ q ≤ 50000`\n- streets have 1 to 14 English letters\n- `1 ≤ house ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "street",
+      "type": "string",
+      "min": 1,
+      "max": 14
+    },
+    {
+      "name": "house",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "case": "Street names are compared ignoring the case of letters.",
+    "output_when_empty": "The last line is always printed."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-hash-keeps-case.cpp"
+      },
+      "expect": "WA",
+      "why": "The hash uses the street as typed, so equal addresses land in different places."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-equality-keeps-case.cpp"
+      },
+      "expect": "WA",
+      "why": "Equality compares the street as typed, so the same door counts twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-equality-forgets-house.cpp"
+      },
+      "expect": "WA",
+      "why": "The hash and equality look at the street only, so all houses of a street merge."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-hash-house-only.cpp"
+      },
+      "expect": "TLE",
+      "why": "Hashing only the house number puts thousands of streets into one bucket."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n1 Lake 4\n1 LAKE 4\n1 lake 5\n2 laKe 4\n3 lake 4\n2 Lake 4\n",
+          "expected": "1\n2\n1\n2\n2\n0\n1 1\n",
+          "explanation": "`Lake 4` and `LAKE 4` are one door, house 5 is another. After delivery nothing waits at house 4, and one address still has a letter."
+        },
+        {
+          "input": "3\n2 fort 1\n3 fort 1\n1 Fort 1\n",
+          "expected": "0\n0\n1\n1 0\n",
+          "explanation": "Asking and delivering at an address with no letters give 0 and record no delivery."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 a 1\n",
+          "note": "one question"
+        },
+        {
+          "input": "1\n1 Z 1\n",
+          "note": "one letter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 abcdefghijklmn 1000000000\n1 ABCDEFGHIJKLMN 1000000000\n2 AbCdEfGhIjKlMn 1000000000\n",
+          "note": "longest street, largest house"
+        },
+        {
+          "input": "4\n1 a 1\n1 A 1\n3 a 1\n2 A 1\n",
+          "note": "shortest names that differ by case only"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1 mg 1\n1 mg 2\n1 MG 3\n2 Mg 2\n3 mG 1\n",
+          "note": "same street, many houses"
+        },
+        {
+          "input": "4\n1 lake 7\n1 fort 7\n1 kale 7\n2 leak 7\n",
+          "note": "same house, different streets"
+        },
+        {
+          "input": "4\n1 ab 1\n1 abc 1\n2 a 1\n3 ab 1\n",
+          "note": "one name is the start of another"
+        },
+        {
+          "input": "6\n1 x 3\n3 X 3\n1 x 3\n3 x 3\n3 x 3\n2 x 3\n",
+          "note": "delivered twice to one address"
+        },
+        {
+          "input": "4\n1 ab 12\n1 ba 12\n1 ab 21\n2 AB 12\n",
+          "note": "swapped letters and numbers are different doors"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n2 p 1\n3 p 2\n2 q 3\n",
+          "note": "nothing ever arrives"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "one"
+        ],
+        [
+          2,
+          10,
+          "one"
+        ],
+        [
+          3,
+          12,
+          "one"
+        ],
+        [
+          4,
+          14,
+          "few"
+        ],
+        [
+          5,
+          16,
+          "few"
+        ],
+        [
+          6,
+          18,
+          "few"
+        ],
+        [
+          7,
+          20,
+          "few"
+        ],
+        [
+          8,
+          30,
+          "few"
+        ],
+        [
+          9,
+          10,
+          "near"
+        ],
+        [
+          10,
+          15,
+          "near"
+        ],
+        [
+          11,
+          20,
+          "near"
+        ],
+        [
+          12,
+          25,
+          "near"
+        ],
+        [
+          13,
+          30,
+          "near"
+        ],
+        [
+          14,
+          40,
+          "one"
+        ],
+        [
+          15,
+          40,
+          "few"
+        ],
+        [
+          16,
+          20,
+          "mix"
+        ],
+        [
+          17,
+          30,
+          "mix"
+        ],
+        [
+          18,
+          60,
+          "near"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          "mix"
+        ],
+        [
+          22,
+          20000,
+          "few"
+        ],
+        [
+          23,
+          30000,
+          "mix"
+        ],
+        [
+          24,
+          30000,
+          "near"
+        ],
+        [
+          25,
+          45000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          "onehouse"
+        ],
+        [
+          32,
+          40000,
+          "onehouse"
+        ],
+        [
+          33,
+          45000,
+          "onehouse"
+        ],
+        [
+          34,
+          45000,
+          "onehouse"
+        ],
+        [
+          35,
+          36000,
+          "onehouse"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "An unordered container needs two things for your own key: a hash and an equality test.",
+    "Two addresses that are equal must get the same hash number. So the hash must ignore case too.",
+    "Make a lower-case copy of the street, hash it, and mix in the house number. Do not use the house number alone: many streets share it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Keep a list of addresses and compare the new one with every entry."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q) on average",
+      "space": "O(n)",
+      "summary": "Lower-case the street for both hashing and comparing, and mix the two fields so that keys spread over the buckets."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What two things does an `unordered_map` need for your own key type, and how must they agree?",
+    "back": "A hash and an equality test; equal keys must give equal hash numbers, and the hash should spread unequal keys using every field."
+  },
+  "related": [
+    "cpp-canteen-map-bracket-inserts",
+    "cpp-mess-order-kept-or-fast"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek hi darwaze ki chitthiyan",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein kind, street aur house number hai. Kind `1`: ek chitthi aati hai. Kind `2`: kitni chitthiyan ruki hain. Kind `3`: us address ki saari ruki chitthiyan de do. Street English letters ka ek word hai.",
+      "output_format": "Har step ki ek line: kind `1` ke liye ab wahan ruki chitthiyan; kind `2` ke liye ruki chitthiyan (na hon to `0`); kind `3` ke liye di gayi chitthiyan (na hon to `0`). Aakhir mein ek line mein do numbers: jin addresses par abhi chitthiyan hain, aur kitne alag addresses par kabhi delivery hui.",
+      "constraints": "- `1 ≤ q ≤ 50000`\n- streets have 1 to 14 English letters\n- `1 ≤ house ≤ 1000000000`",
+      "statement_rules": {
+        "case": "Street ke naam letter case ignore karke compare hote hain.",
+        "output_when_empty": "Aakhri line hamesha print hoti hai."
+      },
+      "hints": [
+        "Apni key ke liye unordered container ko do cheezein chahiye: hash aur equality test.",
+        "Jo do address barabar hain unhe same hash number milna chahiye. To hash ko bhi case ignore karna hoga.",
+        "Street ki lower-case copy banao, uska hash lo, aur house number milao. Sirf house number mat lo: kai streets ka wahi hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Addresses ki list rakho aur naye ko har entry se compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Hash aur comparison dono ke liye street ko lower-case karo, aur dono fields milao taaki keys buckets mein phailein."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`Lake 4` aur `LAKE 4` ek hi darwaza hai, house 5 alag. Delivery ke baad house 4 par kuch nahi, aur ek address par abhi chitthi hai."
+            },
+            {
+              "explanation": "Bina chitthi wale address par poochhne aur dene se 0 aata hai aur delivery nahi likhi jaati."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Apni key type ke liye `unordered_map` ko kaun si do cheezein chahiye, aur unme kya mel hona chahiye?",
+        "back": "Hash aur equality test; barabar keys ka hash number barabar ho, aur hash har field use karke alag keys ko phailaye."
+      }
+    }
+  }
+}

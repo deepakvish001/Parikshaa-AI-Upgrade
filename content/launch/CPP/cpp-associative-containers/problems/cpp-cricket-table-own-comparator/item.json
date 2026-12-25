@@ -1,0 +1,515 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-cricket-table-own-comparator",
+  "version": 1,
+  "title": "The gully cricket points table",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "associative-containers"
+    ],
+    "patterns": [
+      "custom-comparator",
+      "set"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a leaderboard kept in a set with its own ordering.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "The STL in depth",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `m` and `q`. Then `m` lines follow, the registration list: `name points rate`, all names different. Then `q` lines follow: `1 name p r` (a match), `2 k` (top), or `3` (bottom). The registration list is separate from the `Table`: the `Table` starts empty.",
+  "output_format": "First one line with the registered names from top to bottom, or `none` when `m` is `0`. Then one line a step: for kind `1` the name of the leading team after the match; for kind `2` the top names separated by spaces; for kind `3` the bottom name. Print `none` for kinds `2` and `3` while the table is empty.",
+  "constraints": "- `0 ≤ m ≤ 1000`\n- `1 ≤ q ≤ 40000`\n- `1 ≤ k ≤ 5`\n- `0 ≤ p ≤ 2`, `-5000 ≤ r ≤ 5000`\n- registered: `0 ≤ points ≤ 100000`, `-100000000 ≤ rate ≤ 100000000`\n- names have 1 to 8 small letters or digits",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": -5000,
+      "max": 5000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print `none`.",
+    "ties": "Equal points and rate: the alphabetically first name is higher."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sorts-every-time.cpp"
+      },
+      "expect": "TLE",
+      "why": "Sorts all teams again for every question, which is far too slow."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-name-tie.cpp"
+      },
+      "expect": "WA",
+      "why": "Teams with equal points and rate look equal, so the set keeps only one of them."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-ignores-rate.cpp"
+      },
+      "expect": "WA",
+      "why": "Equal points go straight to the name and skip the rate."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-old-row-stays.cpp"
+      },
+      "expect": "WA",
+      "why": "The old value of a team is never erased, so the table holds it twice."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 6\nlions 4 10\nhawks 4 25\n1 kites 2 -30\n1 bulls 2 -30\n2 5\n3\n1 kites 0 40\n3\n",
+          "expected": "hawks lions\nkites\nbulls\nbulls kites\nkites\nkites\nbulls\n",
+          "explanation": "Hawks and lions have 4 points, and hawks have the better rate. Bulls and kites tie on points and rate, so bulls stand above. Then kites gain rate and go to the top."
+        },
+        {
+          "input": "0 3\n2 3\n3\n1 owls 0 0\n",
+          "expected": "none\nnone\nnone\nowls\n",
+          "explanation": "The table is empty until the first match."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 1\n3\n",
+          "note": "one step, empty table"
+        },
+        {
+          "input": "1 1\na 0 0\n1 a 0 0\n",
+          "note": "one team, one match"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\na 100000 -100000000\nb 0 100000000\nc 100000 100000000\n2 5\n",
+          "note": "extreme registered values"
+        },
+        {
+          "input": "0 4\n1 a 2 5000\n1 b 2 -5000\n2 2\n3\n",
+          "note": "extreme match values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\nc 2 2\na 2 2\nb 2 2\n1 z 1 1\n1 m 1 1\n2 5\n3\n",
+          "note": "three teams fully tied"
+        },
+        {
+          "input": "0 4\n1 a 2 -5\n1 b 2 5\n2 2\n3\n",
+          "note": "rate decides among equal points"
+        },
+        {
+          "input": "0 3\n1 a 1 5000\n1 b 2 -5000\n2 2\n",
+          "note": "points beat rate"
+        },
+        {
+          "input": "0 5\n1 a 2 10\n1 b 1 0\n1 b 1 20\n2 2\n3\n",
+          "note": "a team falls from the top"
+        },
+        {
+          "input": "0 3\n1 q 0 -1\n2 5\n3\n",
+          "note": "more asked than there are"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 4\n2 1\n3\n2 5\n3\n",
+          "note": "nothing registered and nothing played"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          8,
+          "tie"
+        ],
+        [
+          2,
+          4,
+          10,
+          "tie"
+        ],
+        [
+          3,
+          5,
+          12,
+          "tie"
+        ],
+        [
+          4,
+          6,
+          15,
+          "tie"
+        ],
+        [
+          5,
+          0,
+          10,
+          "tie"
+        ],
+        [
+          6,
+          2,
+          20,
+          "tie"
+        ],
+        [
+          7,
+          3,
+          8,
+          "small"
+        ],
+        [
+          8,
+          4,
+          10,
+          "small"
+        ],
+        [
+          9,
+          5,
+          15,
+          "small"
+        ],
+        [
+          10,
+          0,
+          20,
+          "small"
+        ],
+        [
+          11,
+          6,
+          25,
+          "small"
+        ],
+        [
+          12,
+          8,
+          30,
+          "tie"
+        ],
+        [
+          13,
+          7,
+          30,
+          "small"
+        ],
+        [
+          14,
+          0,
+          40,
+          "tie"
+        ],
+        [
+          15,
+          5,
+          20,
+          "big"
+        ],
+        [
+          16,
+          10,
+          30,
+          "big"
+        ],
+        [
+          17,
+          9,
+          40,
+          "mid"
+        ],
+        [
+          18,
+          12,
+          50,
+          "mid"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          8000,
+          "tie"
+        ],
+        [
+          22,
+          1000,
+          8000,
+          "big"
+        ],
+        [
+          23,
+          500,
+          8000,
+          "mid"
+        ],
+        [
+          24,
+          1000,
+          20000,
+          "big"
+        ],
+        [
+          25,
+          0,
+          20000,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          0,
+          40000,
+          "many"
+        ],
+        [
+          32,
+          10,
+          40000,
+          "many"
+        ],
+        [
+          33,
+          0,
+          40000,
+          "many"
+        ],
+        [
+          34,
+          1000,
+          30000,
+          "many"
+        ],
+        [
+          35,
+          0,
+          36000,
+          "many"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A `set` orders its elements by a comparator: a small struct whose `operator()` says whether `a` goes before `b`.",
+    "Compare points first, then rate, then name. Two different teams must never look equal.",
+    "A set element cannot be edited: keep a `map` from name to team, erase the old value from the set, change it, insert again."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n log n)",
+      "space": "O(n)",
+      "summary": "Keep the teams in a list and sort the whole list again for every question."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log n)",
+      "space": "O(n)",
+      "summary": "A map finds the team by name; the set with the comparator stays ordered through erase and insert."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you keep objects in a `set` in your own order, and change one of them?",
+    "back": "Give the set a comparator that compares every field that matters, ending with a unique one; to change an element, erase it, edit a copy, insert it again."
+  },
+  "related": [
+    "cpp-mess-order-kept-or-fast",
+    "cpp-bus-stop-set-bounds"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gully cricket ki points table",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `m` aur `q` hain. Phir `m` lines ki registration list: `name points rate`, sab naam alag. Phir `q` lines: `1 name p r` (match), `2 k` (top), ya `3` (bottom). Registration list `Table` se alag hai: `Table` khaali shuru hoti hai.",
+      "output_format": "Pehle ek line mein registered naam upar se neeche, ya `m` `0` ho to `none`. Phir har step ki ek line: kind `1` ke liye match ke baad sabse upar wali team; kind `2` ke liye top naam space se alag; kind `3` ke liye sabse neeche wala naam. Table khaali ho to kind `2` aur `3` ke liye `none`.",
+      "constraints": "- `0 ≤ m ≤ 1000`\n- `1 ≤ q ≤ 40000`\n- `1 ≤ k ≤ 5`\n- `0 ≤ p ≤ 2`, `-5000 ≤ r ≤ 5000`\n- registered: `0 ≤ points ≤ 100000`, `-100000000 ≤ rate ≤ 100000000`\n- names have 1 to 8 small letters or digits",
+      "statement_rules": {
+        "output_when_empty": "`none` print karo.",
+        "ties": "Points aur rate barabar: alphabetical order mein pehla naam upar."
+      },
+      "hints": [
+        "`set` apne elements comparator se order karta hai: chhota struct jiska `operator()` batata hai ki `a` `b` se pehle aata hai ya nahi.",
+        "Pehle points, phir rate, phir naam compare karo. Do alag teams kabhi barabar nahi lagni chahiye.",
+        "Set ke element ko badal nahi sakte: naam se team ka `map` rakho, set se purani value erase karo, badlo, phir insert karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Teams ek list mein rakho aur har sawal par poori list dobara sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "map team ko naam se dhoondhta hai; comparator wala set erase aur insert se ordered rehta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Hawks aur lions ke 4 points hain, aur hawks ka rate behtar hai. Bulls aur kites points aur rate mein barabar hain, to bulls upar. Phir kites ka rate badhta hai aur wo top par jaate hain."
+            },
+            {
+              "explanation": "Pehle match tak table khaali hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`set` mein objects apne order mein kaise rakhein, aur ek ko kaise badlein?",
+        "back": "Set ko comparator do jo har zaroori field compare kare, aakhir mein unique field; badalne ke liye erase karo, copy badlo, phir insert karo."
+      }
+    }
+  }
+}
