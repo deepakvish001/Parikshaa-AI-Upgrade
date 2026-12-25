@@ -1,0 +1,426 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-post-office-scales-side-by-side",
+  "version": 1,
+  "title": "All parcels on the scales",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 900,
+  "tags": {
+    "topics": [
+      "asyncio"
+    ],
+    "patterns": [
+      "coroutines",
+      "tasks",
+      "gather"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of running coroutines together and keeping the results in input order.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Python",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Then `n` lines follow, one per parcel: its weight and the number of turns its scale needs. All turn numbers are different.",
+  "output_format": "Line 1: the returned weights. Line 2: the parcel numbers in the order their scales finished. Line 3: the largest number of parcels on scales at once. If `n` is `0`, lines 1 and 2 are `-`.",
+  "constraints": "- `0 ≤ n ≤ 200`\n- `1 ≤ weight ≤ 100000`\n- `1 ≤ turns ≤ 1000`, all different",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 200
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "turns",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no parcels, print `-`, `-` and `0`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-by-one.py"
+      },
+      "expect": "WA",
+      "why": "Each parcel is awaited before the next one starts, so only one scale works at a time."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-finishing-order.py"
+      },
+      "expect": "WA",
+      "why": "as_completed hands out results as the scales finish, so the list is in the wrong order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-two-at-a-time.py"
+      },
+      "expect": "WA",
+      "why": "The parcels are gathered in pairs, so the third waits for the first two."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n250 3\n900 1\n40 2\n",
+          "expected": "250 900 40\n1 2 0\n3\n",
+          "explanation": "All three start together. Scale 1 needs 1 turn, scale 2 needs 2 and scale 0 needs 3, but the list keeps the parcel order."
+        },
+        {
+          "input": "2\n10 1\n20 5\n",
+          "expected": "10 20\n0 1\n2\n",
+          "explanation": "Parcel 0 finishes first here, and both were on the scales together."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\n",
+          "note": "no parcel"
+        },
+        {
+          "input": "1\n7 1\n",
+          "note": "one parcel"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n100000 1000\n100000 999\n",
+          "note": "largest weight and turns"
+        },
+        {
+          "input": "2\n1 2\n1 1\n",
+          "note": "smallest values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 4\n2 3\n3 2\n4 1\n",
+          "note": "finish in reverse"
+        },
+        {
+          "input": "4\n1 1\n2 2\n3 3\n4 4\n",
+          "note": "finish in order"
+        },
+        {
+          "input": "3\n5 9\n5 2\n5 4\n",
+          "note": "all weights equal"
+        },
+        {
+          "input": "3\n1 1\n2 3\n3 2\n",
+          "note": "three parcels"
+        },
+        {
+          "input": "3\n9 1000\n8 1\n7 2\n",
+          "note": "one very slow first"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n100000 1000\n",
+          "note": "a single weight and finish"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          4,
+          "up"
+        ],
+        [
+          4,
+          4,
+          "down"
+        ],
+        [
+          5,
+          5,
+          "tiny"
+        ],
+        [
+          6,
+          6,
+          "same"
+        ],
+        [
+          7,
+          7,
+          "mix"
+        ],
+        [
+          8,
+          8,
+          "tiny"
+        ],
+        [
+          9,
+          3,
+          "down"
+        ],
+        [
+          10,
+          5,
+          "up"
+        ],
+        [
+          11,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          9,
+          "mix"
+        ],
+        [
+          13,
+          2,
+          "down"
+        ],
+        [
+          14,
+          10,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          150,
+          "mix"
+        ],
+        [
+          22,
+          200,
+          "down"
+        ],
+        [
+          23,
+          200,
+          "up"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          200,
+          "mix"
+        ],
+        [
+          32,
+          200,
+          "tiny"
+        ],
+        [
+          33,
+          199,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Calling `weigh(i)` only creates a coroutine. Awaiting it one at a time runs one scale at a time.",
+    "There is an `asyncio` function that runs many coroutines together and collects their results.",
+    "`asyncio.gather` returns the results in the order you passed the coroutines, not in the order they finish."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Without any concurrency you can work out the answer on paper: weights in order, finishing order by turns."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total turns)",
+      "space": "O(n)",
+      "summary": "gather wraps every coroutine in a task, all of them run together, and the result list keeps the argument order."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you run many coroutines together and get results in the order you asked?",
+    "back": "`await asyncio.gather(c0, c1, ...)`; the list follows the argument order, not the finishing order."
+  },
+  "related": [
+    "cc-hospital-token-counters",
+    "cc-post-office-delivery-round-stops"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Saare parcels ek saath taraazu par",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Phir `n` lines hain, har parcel ke liye ek: uska weight aur uske taraazu ko lagne wale turns. Saare turn numbers alag hain.",
+      "output_format": "Line 1: return kiye gaye weights. Line 2: parcel numbers usi order mein jisme taraazu khatam hue. Line 3: ek saath taraazu par sabse zyada parcels. Agar `n` `0` hai to line 1 aur 2 mein `-`.",
+      "constraints": "- `0 ≤ n ≤ 200`\n- `1 ≤ weight ≤ 100000`\n- `1 ≤ turns ≤ 1000`, all different",
+      "statement_rules": {
+        "output_when_empty": "Koi parcel na ho to `-`, `-` aur `0` print hote hain."
+      },
+      "hints": [
+        "`weigh(i)` call karne se sirf coroutine banta hai. Ek ek karke await karoge to ek time par ek hi taraazu chalega.",
+        "`asyncio` mein ek function hai jo kai coroutines ko saath chalata hai aur unke results jama karta hai.",
+        "`asyncio.gather` results usi order mein deta hai jisme coroutines pass kiye, khatam hone ke order mein nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bina concurrency ke answer kaagaz par nikal sakta hai: weights order mein, khatam hone ka order turns se."
+        },
+        {
+          "name": "optimal",
+          "summary": "gather har coroutine ko task mein lapetta hai, sab saath chalte hain, aur result list argument ka order rakhti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teeno saath shuru hote hain. Taraazu 1 ko 1 turn, taraazu 2 ko 2 aur taraazu 0 ko 3 chahiye, par list parcel ka order rakhti hai."
+            },
+            {
+              "explanation": "Yahan parcel 0 pehle khatam hota hai, aur dono saath taraazu par the."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kai coroutines ko saath chalakar results usi order mein kaise lete ho jisme maange the?",
+        "back": "`await asyncio.gather(c0, c1, ...)`; list argument ke order mein hoti hai, khatam hone ke order mein nahi."
+      }
+    }
+  }
+}
