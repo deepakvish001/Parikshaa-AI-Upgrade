@@ -926,15 +926,41 @@ export class ContentStore {
           WHERE org_id = $1 AND upload_id = $2 AND position = $3`,
         [orgId, claim.uploadId, claim.position, status, json(problems), json(warnings), at],
       );
-      await tx.query(
-        `UPDATE content_uploads SET state = 'done', finished_at = $3
-          WHERE org_id = $1 AND id = $2 AND state = 'checking'
-            AND NOT EXISTS (SELECT 1 FROM content_upload_items WHERE org_id = $1 AND upload_id = $2 AND status IN ('pending', 'checking'))`,
-        [orgId, claim.uploadId, at],
-      );
-      await this.#dropFiles(tx, orgId, [claim.uploadId]);
+      await this.#settle(tx, orgId, [claim.uploadId], at);
       return status;
     }, staff(orgId));
+  }
+
+  /**
+   * An upload still "checking" with no item left to check, done: what its last
+   * item's report does (finishItem), for one that ended without it (before
+   * `#settle` held the upload, two last items reported in the same moment left
+   * it so). Whether it was one.
+   */
+  async settleUpload(orgId: OrgId, uploadId: string, at: Date = new Date()): Promise<boolean> {
+    return this.#sql.transaction(async (tx) => (await this.#settle(tx, orgId, [uploadId], at)) > 0, staff(orgId));
+  }
+
+  /**
+   * The uploads none of whose items waits any more, done, and their picture
+   * files dropped; how many. Each upload is held first, after its items were
+   * written: two workers reporting the last two items in the same moment each
+   * saw the other's still being checked, and neither closed the upload (the
+   * import of 25 December waited six hours for it). Held, the second looks once
+   * the first has committed. Items before uploads, uploads by id: the order
+   * every writer here takes, so none waits for another in a ring.
+   */
+  async #settle(tx: SqlExecutor, orgId: OrgId, uploads: readonly string[], at: Date): Promise<number> {
+    await tx.query(`SELECT id FROM content_uploads WHERE org_id = $1 AND id = ANY($2) ORDER BY id FOR NO KEY UPDATE`, [orgId, uploads]);
+    const done = await tx.query<{ id: string }>(
+      `UPDATE content_uploads u SET state = 'done', finished_at = $3
+        WHERE u.org_id = $1 AND u.id = ANY($2) AND u.state = 'checking'
+          AND NOT EXISTS (SELECT 1 FROM content_upload_items i WHERE i.org_id = u.org_id AND i.upload_id = u.id AND i.status IN ('pending', 'checking'))
+        RETURNING u.id`,
+      [orgId, uploads, at],
+    );
+    await this.#dropFiles(tx, orgId, uploads);
+    return done.length;
   }
 
   /**
@@ -961,15 +987,7 @@ export class ContentStore {
         [orgId, uploadId, json(problem), at],
       );
       const uploads = [...new Set(retired.map((r) => r.upload_id))];
-      if (uploads.length > 0) {
-        await tx.query(
-          `UPDATE content_uploads u SET state = 'done', finished_at = $3
-            WHERE u.org_id = $1 AND u.id = ANY($2) AND u.state = 'checking'
-              AND NOT EXISTS (SELECT 1 FROM content_upload_items i WHERE i.org_id = u.org_id AND i.upload_id = u.id AND i.status IN ('pending', 'checking'))`,
-          [orgId, uploads, at],
-        );
-        await this.#dropFiles(tx, orgId, uploads);
-      }
+      if (uploads.length > 0) await this.#settle(tx, orgId, uploads, at);
       return retired.length;
     }, staff(orgId));
   }

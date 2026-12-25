@@ -1011,7 +1011,10 @@ export class ContentUploads {
   async detail(orgId: OrgId, id: string): Promise<UploadDetail> {
     const found = await this.#store.upload(orgId, id);
     if (found === null) throw new PracticeError("not_found", "No such upload");
-    if (found.state === "checking") this.kick(orgId);
+    if (found.state !== "checking") return found;
+    // Nothing left to check, yet not done: closed here, or it would be looked at for ever (settleUpload).
+    if (found.counts.pending + found.counts.checking === 0 && (await this.#store.settleUpload(orgId, id, new Date(this.#now())))) return (await this.#store.upload(orgId, id)) ?? found;
+    this.kick(orgId);
     return found;
   }
 

@@ -66,6 +66,15 @@ afterEach(async () => {
 });
 
 describe("a bulk upload", () => {
+  it("closes an upload left checking with nothing to check, as it is read: two last items reported at once left it so", async () => {
+    const done = await upload([mcqItem()]);
+    expect(done.state).toBe("done");
+    await db.exec(`RESET ROLE; UPDATE content_uploads SET state = 'checking', finished_at = NULL; SET ROLE parikshaa_app`);
+    expect((await call("GET", owner, "/practice-admin/content/uploads")).json().uploads[0].state).toBe("checking");
+    expect((await call("GET", owner, `/practice-admin/content/uploads/${done.id}`)).json()).toMatchObject({ state: "done", finishedAt: expect.any(String), counts: { passed: 1 } });
+    expect((await call("GET", owner, "/practice-admin/content/uploads")).json().uploads[0].state).toBe("done");
+  });
+
   it("checks every item, keeps those that pass as drafts Learn does not show, and publishes them on a reviewer's word", async () => {
     const first = await send(owner, bundleJson([dsaItem(), sqlItem(), mcqItem(), lessonItem()]));
     expect(first.statusCode, first.payload).toBe(201);
