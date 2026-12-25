@@ -1,0 +1,535 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-mela-stall-one-cash-box",
+  "version": 1,
+  "title": "One cash box, two counters",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "inheritance"
+    ],
+    "patterns": [
+      "multiple-inheritance",
+      "virtual-inheritance"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own mela story and tests; the classic idea of a diamond that shares one base through virtual inheritance.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Inheritance and polymorphism",
+      "position": 104
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `m` and `q`. The second line holds `m` numbers, the starting cash of each stall. Then `q` lines follow: `s i price qty` (a sale at stall `i`), `g i fee prize` (a game) or `c i` (check).",
+  "output_format": "For `g` print `won` if the prize was paid, else `no`. For `c` print four numbers: cash read by the food counter, cash read by the game counter, plates, games. `s` prints nothing. After all lines print the sum of cash over all stalls.",
+  "constraints": "- `1 ≤ m ≤ 100`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ i ≤ m`\n- `0 ≤ start, fee, prize ≤ 10^9`\n- `1 ≤ price ≤ 10^6`, `1 ≤ qty ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "start",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "fee",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "prize",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "qty",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The last line, the total cash, is always printed."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-two-cash-boxes.cpp"
+      },
+      "expect": "WA",
+      "why": "Without virtual each counter gets its own box, so the sales money is not there for the prizes."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-middle-class-opens-box.cpp"
+      },
+      "expect": "WA",
+      "why": "The start money is passed to the counters, but a virtual base is built only by the last class, so the box opens empty."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-strict-prize.cpp"
+      },
+      "expect": "WA",
+      "why": "A prize equal to all the cash is refused."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1 3\n10\ns 1 20 2\ng 1 5 55\nc 1\n",
+          "expected": "won\n0 0 2 1\n0\n",
+          "explanation": "The box starts with 10, the sale adds 40 and the fee adds 5. The prize of 55 is exactly the cash, so it is paid."
+        },
+        {
+          "input": "2 4\n0 100\ng 1 10 50\ns 1 30 1\nc 1\nc 2\n",
+          "expected": "no\n40 40 1 1\n100 100 0 0\n140\n",
+          "explanation": "Stall 1 has only 10 rupees at the game, so no prize. The stall keeps the fee and then sells a plate for 30."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n0\nc 1\n",
+          "note": "one check, empty box"
+        },
+        {
+          "input": "1 1\n0\ng 1 0 0\n",
+          "note": "one game with nothing at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n1000000000\ns 1 1000000 1000\nc 1\n",
+          "note": "largest sale"
+        },
+        {
+          "input": "3 2\n1 2 3\ns 3 1 1\nc 3\n",
+          "note": "last stall"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\n7\ng 1 3 10\nc 1\ng 1 0 1\n",
+          "note": "prize exactly the cash"
+        },
+        {
+          "input": "1 2\n7\ng 1 3 11\nc 1\n",
+          "note": "prize one more than the cash"
+        },
+        {
+          "input": "1 3\n0\ns 1 50 1\ng 1 0 50\nc 1\n",
+          "note": "food money pays a game prize"
+        },
+        {
+          "input": "1 2\n5\ng 1 20 0\nc 1\n",
+          "note": "game money seen by the food counter"
+        },
+        {
+          "input": "2 4\n0 0\ns 1 9 9\ng 2 0 1\nc 1\nc 2\n",
+          "note": "stalls do not share boxes"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n4 5\ns 1 1 1\n",
+          "note": "nothing but the total"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          6,
+          "tiny"
+        ],
+        [
+          2,
+          1,
+          9,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          8,
+          "tiny"
+        ],
+        [
+          4,
+          2,
+          10,
+          "zero"
+        ],
+        [
+          5,
+          3,
+          10,
+          "mix"
+        ],
+        [
+          6,
+          3,
+          12,
+          "tiny"
+        ],
+        [
+          7,
+          1,
+          12,
+          "zero"
+        ],
+        [
+          8,
+          4,
+          14,
+          "mix"
+        ],
+        [
+          9,
+          2,
+          15,
+          "same"
+        ],
+        [
+          10,
+          5,
+          15,
+          "mix"
+        ],
+        [
+          11,
+          1,
+          20,
+          "tiny"
+        ],
+        [
+          12,
+          3,
+          20,
+          "zero"
+        ],
+        [
+          13,
+          4,
+          20,
+          "mix"
+        ],
+        [
+          14,
+          5,
+          25,
+          "tiny"
+        ],
+        [
+          15,
+          2,
+          25,
+          "mix"
+        ],
+        [
+          16,
+          1,
+          8,
+          "big"
+        ],
+        [
+          17,
+          2,
+          10,
+          "big"
+        ],
+        [
+          18,
+          3,
+          12,
+          "same"
+        ],
+        [
+          19,
+          6,
+          30,
+          "mix"
+        ],
+        [
+          20,
+          2,
+          30,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          100,
+          2000,
+          "tiny"
+        ],
+        [
+          23,
+          50,
+          2000,
+          "zero"
+        ],
+        [
+          24,
+          100,
+          1999,
+          "same"
+        ],
+        [
+          25,
+          1,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100,
+          2000,
+          "big"
+        ],
+        [
+          32,
+          1,
+          2000,
+          "big"
+        ],
+        [
+          33,
+          2,
+          2000,
+          "big"
+        ],
+        [
+          34,
+          100,
+          1500,
+          "zero"
+        ],
+        [
+          35,
+          1,
+          1500,
+          "tiny"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Both counters are a `CashBox`. How many boxes does `ComboStall` get if you write nothing special?",
+    "Inherit `CashBox` with the word `virtual` in both counters.",
+    "With a virtual base, the last class in the chain builds it: name `CashBox(start)` in the constructor of `ComboStall`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q + m)",
+      "space": "O(m)",
+      "summary": "Give each counter its own box and copy the money across after every call; one forgotten copy and the two disagree."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q + m)",
+      "space": "O(m)",
+      "summary": "Virtual inheritance leaves one `CashBox` inside the stall, and the most derived class constructs it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A class inherits two classes that share a base. How do you keep one copy of the base?",
+    "back": "Inherit the base with `virtual` in both middle classes; the most derived class then calls the base constructor itself."
+  },
+  "related": [
+    "cpp-hospital-night-duty-pay",
+    "cpp-bus-delay-alert-channels"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek cash box, do counters",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `m` aur `q` hain. Doosri line mein `m` numbers hain, har stall ka shuru ka cash. Phir `q` lines: `s i price qty` (stall `i` par sale), `g i fee prize` (game) ya `c i` (check).",
+      "output_format": "`g` ke liye prize diya gaya to `won`, warna `no` print karo. `c` ke liye chaar numbers: food counter se padha cash, game counter se padha cash, plates, games. `s` kuch print nahi karta. Saari lines ke baad sab stalls ke cash ka jod print karo.",
+      "constraints": "- `1 ≤ m ≤ 100`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ i ≤ m`\n- `0 ≤ start, fee, prize ≤ 10^9`\n- `1 ≤ price ≤ 10^6`, `1 ≤ qty ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Aakhri line, total cash, hamesha print hoti hai."
+      },
+      "hints": [
+        "Dono counters `CashBox` hain. Kuch khaas na likho to `ComboStall` mein kitne box bante hain?",
+        "Dono counters mein `CashBox` ko `virtual` shabd ke saath inherit karo.",
+        "Virtual base ko chain ki aakhri class banati hai: `ComboStall` ke constructor mein `CashBox(start)` likho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har counter ko apna box do aur har call ke baad paisa copy karo; ek copy bhooli to dono alag ho jaate hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Virtual inheritance se stall ke andar ek hi `CashBox` rehta hai, aur sabse neeche wali class use banati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Box 10 se shuru hota hai, sale 40 jodti hai aur fee 5. Prize 55 poore cash ke barabar hai, isliye diya jaata hai."
+            },
+            {
+              "explanation": "Game ke waqt stall 1 ke paas sirf 10 rupaye hain, isliye prize nahi. Fee rakh li jaati hai aur phir 30 ki ek plate bikti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek class do classes se banti hai jinka base same hai. Base ki ek hi copy kaise rakhoge?",
+        "back": "Dono beech wali classes mein base ko `virtual` inherit karo; phir sabse neeche wali class khud base ka constructor bulati hai."
+      }
+    }
+  }
+}

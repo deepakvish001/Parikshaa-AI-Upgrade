@@ -1,0 +1,476 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-rake-copy-and-book",
+  "version": 1,
+  "title": "A copy of the rake",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "abstract-classes",
+      "smart-pointers"
+    ],
+    "patterns": [
+      "virtual-clone",
+      "unique-ptr",
+      "deep-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of cloning a list of objects held by base pointers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Inheritance and polymorphism",
+      "position": 103
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is a command:\n\n- `1 t cap`: add a coach at the end; `t` is `S` or `C`.\n- `2 i k`: book `k` seats in coach `i` (from 1) of the real train. Print `yes`, `no`, or `none` if there is no coach `i`.\n- `3`: make the plan a copy of the real train (the old plan is thrown away).\n- `4`: print the number of coaches, booked seats and fare of the real train.\n- `5`: the same three numbers for the plan.\n- `6 i k`: like `2`, but for the plan.",
+  "output_format": "One line for every command of kind `2`, `4`, `5` or `6`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ cap, k ≤ 100000`\n- `1 ≤ i ≤ 2000`\n- at most `200` commands of kind `1`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "cap",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no command prints, the output is empty. An empty train has `0 0 0`."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-clone-forgets-bookings.cpp"
+      },
+      "expect": "WA",
+      "why": "The clone is a fresh coach with the same seats but no bookings."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-chair-clones-as-sleeper.cpp"
+      },
+      "expect": "WA",
+      "why": "The chair coach is cloned as a sleeper coach, so its fare changes."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-must-leave-a-seat.cpp"
+      },
+      "expect": "WA",
+      "why": "Refuses a booking that fills the last seat."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-books-one-at-a-time.cpp"
+      },
+      "expect": "TLE",
+      "why": "Rebuilds each clone by booking the taken seats one by one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n1 C 2\n2 1 1\n3\n2 1 1\n4\n5\n",
+          "expected": "yes\nyes\n1 2 1600\n1 1 300\n",
+          "explanation": "The plan was copied with one seat booked. The second booking filled the real coach, earning the bonus; the plan stayed as it was."
+        },
+        {
+          "input": "4\n1 S 3\n2 2 1\n2 1 4\n5\n",
+          "expected": "none\nno\n0 0 0\n",
+          "explanation": "There is no coach 2, four seats do not fit in three, and no plan was made yet."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n",
+          "note": "only a report of an empty train"
+        },
+        {
+          "input": "1\n2 1 1\n",
+          "note": "book with no coach"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 C 100000\n2 1 100000\n4\n",
+          "note": "the largest coach filled at once"
+        },
+        {
+          "input": "4\n1 S 100000\n2 1 99999\n2 1 2\n2 1 1\n",
+          "note": "one over the last seat"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1 S 5\n3\n6 1 5\n4\n5\n",
+          "note": "booking the plan does not touch the real train"
+        },
+        {
+          "input": "7\n1 C 4\n3\n2 1 4\n1 S 2\n3\n5\n4\n",
+          "note": "a second copy throws the first plan away"
+        },
+        {
+          "input": "3\n3\n5\n6 1 1\n",
+          "note": "copy of an empty train"
+        },
+        {
+          "input": "3\n1 C 1\n2 1 1\n4\n",
+          "note": "chair exactly full"
+        },
+        {
+          "input": "5\n1 S 2\n3\n1 C 2\n5\n4\n",
+          "note": "coach added after the plan is not in it"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 S 1\n1 C 1\n3\n",
+          "note": "nothing is printed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          8,
+          "mix"
+        ],
+        [
+          4,
+          10,
+          "mix"
+        ],
+        [
+          5,
+          12,
+          "mix"
+        ],
+        [
+          6,
+          14,
+          "mix"
+        ],
+        [
+          7,
+          16,
+          "mix"
+        ],
+        [
+          8,
+          18,
+          "mix"
+        ],
+        [
+          9,
+          20,
+          "mix"
+        ],
+        [
+          10,
+          22,
+          "mix"
+        ],
+        [
+          11,
+          25,
+          "mix"
+        ],
+        [
+          12,
+          28,
+          "mix"
+        ],
+        [
+          13,
+          30,
+          "mix"
+        ],
+        [
+          14,
+          33,
+          "mix"
+        ],
+        [
+          15,
+          36,
+          "mix"
+        ],
+        [
+          16,
+          38,
+          "mix"
+        ],
+        [
+          17,
+          40,
+          "mix"
+        ],
+        [
+          18,
+          40,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1500,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "mix"
+        ],
+        [
+          23,
+          2000,
+          "big"
+        ],
+        [
+          24,
+          1800,
+          "mix"
+        ],
+        [
+          25,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "heavy"
+        ],
+        [
+          32,
+          2000,
+          "heavy"
+        ],
+        [
+          33,
+          2000,
+          "heavy"
+        ],
+        [
+          34,
+          1900,
+          "heavy"
+        ],
+        [
+          35,
+          1800,
+          "heavy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A `unique_ptr` cannot be copied. Who knows the real type of the coach behind it?",
+    "Let each coach build its own copy with a virtual `clone`.",
+    "In each class, `clone` returns `make_unique` of its own type from `*this`; `copyRake` pushes one clone per coach."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n * cap)",
+      "space": "O(n)",
+      "summary": "Make an empty coach of the same type and book the seats again one at a time; large coaches make this far too slow."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "The virtual clone copies the whole object at once, bookings included."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you copy a `vector<unique_ptr<Base>>`?",
+    "back": "Give the base a pure virtual `clone` that returns a new `unique_ptr`; each child returns `make_unique<Child>(*this)`; push one clone per element."
+  },
+  "related": [
+    "cpp-mess-counter-dish-bill",
+    "cpp-film-crew-two-pay-sheets"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Rake ki ek copy",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein command:\n\n- `1 t cap`: ant mein coach jodo; `t` `S` ya `C` hai.\n- `2 i k`: asli train ke coach `i` (1 se) mein `k` seats book karo. `yes`, `no`, ya coach `i` na ho to `none` print karo.\n- `3`: plan ko asli train ki copy banao (purana plan hata do).\n- `4`: asli train ke coaches, booked seats aur fare print karo.\n- `5`: plan ke wahi teen numbers.\n- `6 i k`: `2` jaisa, par plan ke liye.",
+      "output_format": "Kind `2`, `4`, `5` ya `6` ki har command par ek line.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ cap, k ≤ 100000`\n- `1 ≤ i ≤ 2000`\n- at most `200` commands of kind `1`",
+      "statement_rules": {
+        "output_when_empty": "Koi command print na kare to output khaali hai. Khaali train `0 0 0` hai."
+      },
+      "hints": [
+        "`unique_ptr` copy nahi hota. Uske peeche coach ka asli type kise pata hai?",
+        "Har coach ko virtual `clone` se apni copy khud banane do.",
+        "Har class mein `clone` `*this` se apne type ka `make_unique` return kare; `copyRake` har coach ka ek clone push kare."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Usi type ka khaali coach banao aur seats ek ek karke dobara book karo; bade coach mein ye bahut dheema hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Virtual clone poora object ek baar mein copy karta hai, booking samet."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Plan ek booked seat ke saath copy hua. Doosri booking ne asli coach bhar diya, to bonus mila; plan waisa hi raha."
+            },
+            {
+              "explanation": "Coach 2 nahi hai, teen mein chaar seats nahi aati, aur plan abhi bana hi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`vector<unique_ptr<Base>>` ko copy kaise karte ho?",
+        "back": "Base mein pure virtual `clone` do jo naya `unique_ptr` de; har child `make_unique<Child>(*this)` return kare; har element ka ek clone push karo."
+      }
+    }
+  }
+}
