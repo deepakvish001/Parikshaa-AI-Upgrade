@@ -1,0 +1,660 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "canteen-coupon-strip-neighbour-cashing",
+  "version": 1,
+  "title": "Cashing the coupon strip",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "dp",
+      "strings"
+    ],
+    "patterns": [
+      "interval-dp",
+      "non-crossing-pairs"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own canteen coupon story with our own numbers and tests; matching neighbours that close up after removal is a classic interval idea, here with ordered paid pairs and coupons that may stay.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has the string `s`. The second line has the integer `m`. Each of the next `m` lines has a two letter word and an integer amount.",
+  "output_format": "Print one integer: the largest total.",
+  "constraints": "- `1 ≤ n ≤ 400`, where `n` is the length of `s`\n- `0 ≤ m ≤ 676`\n- `1 ≤ amount ≤ 10^9`\n- `s` and the pairs use small English letters, and no pair is listed twice",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 400
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 676
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no pair can ever be torn out, print 0.",
+    "ties": "Several orders of tearing can give the same total. Only the total is printed."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tear-as-soon-as-possible.py"
+      },
+      "expect": "WA",
+      "why": "Reads the strip with a stack and tears a pair the moment it appears, which can destroy a much richer pair."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-richest-neighbours-first.py"
+      },
+      "expect": "WA",
+      "why": "Always tears the neighbouring pair that pays the most right now, though a cheap tear can open the way to richer ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-wraps-never-joins.cpp"
+      },
+      "expect": "WA",
+      "why": "Builds a torn stretch only by wrapping a pair around a smaller one and forgets two torn stretches side by side inside an outer pair."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-money.cpp"
+      },
+      "expect": "WA",
+      "why": "Returns the money as int, which overflows when many rich pairs are torn."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-order.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every order of tearing, and the number of different strips grows far too fast."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "abcd\n3\nbc 5\nad 10\ncd 4\n",
+          "expected": "15\n",
+          "explanation": "Tear out bc for 5 rupees. Now a and d are neighbours, so tear out ad for 10. Tearing cd first would give only 4."
+        },
+        {
+          "input": "aab\n2\nba 7\naa 2\n",
+          "expected": "2\n",
+          "explanation": "Only the two a coupons can be torn out. The pair ba needs b on the left, and here b is at the right end."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\n1\naa 5\n",
+          "note": "one coupon"
+        },
+        {
+          "input": "ab\n0\n",
+          "note": "two coupons, empty list"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "ab\n1\nba 9\n",
+          "note": "the pair in the wrong order pays nothing"
+        },
+        {
+          "input": "aaa\n1\naa 4\n",
+          "note": "three equal coupons, only one tear"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "axybbz\n4\nxy 1\nbb 1\naz 100\nyb 3\n",
+          "note": "the rich pair appears only after two tears inside"
+        },
+        {
+          "input": "pqqrrs\n5\nqq 1\nrr 1\nps 50\nqr 7\npq 2\n",
+          "note": "two torn blocks side by side inside one outer pair"
+        },
+        {
+          "input": "abcab\n3\nab 5\nca 6\nbc 1\n",
+          "note": "leaving a middle coupon is better than tearing a cheap pair"
+        },
+        {
+          "input": "acb\n1\nab 9\n",
+          "note": "the outer pair cannot meet because one coupon is stuck inside"
+        },
+        {
+          "input": "aabb\n2\nab 3\naa 1\n",
+          "note": "stack greedy loses"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aaaaaaaaaa\n1\naa 1000000000\n",
+          "note": "the total passes 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "tiny"
+        ],
+        [
+          2,
+          3,
+          "tiny"
+        ],
+        [
+          3,
+          4,
+          "tiny"
+        ],
+        [
+          4,
+          5,
+          "tiny"
+        ],
+        [
+          5,
+          6,
+          "tiny"
+        ],
+        [
+          6,
+          7,
+          "tiny"
+        ],
+        [
+          7,
+          8,
+          "tiny"
+        ],
+        [
+          8,
+          9,
+          "tiny"
+        ],
+        [
+          9,
+          10,
+          "tiny"
+        ],
+        [
+          10,
+          11,
+          "tiny"
+        ],
+        [
+          11,
+          12,
+          "tiny"
+        ],
+        [
+          12,
+          12,
+          "tiny"
+        ],
+        [
+          13,
+          10,
+          "tiny"
+        ],
+        [
+          14,
+          8,
+          "trap"
+        ],
+        [
+          15,
+          12,
+          "trap"
+        ],
+        [
+          16,
+          8,
+          "nested"
+        ],
+        [
+          17,
+          10,
+          "nested"
+        ],
+        [
+          18,
+          12,
+          "nested"
+        ],
+        [
+          19,
+          12,
+          "allrich"
+        ],
+        [
+          20,
+          11,
+          "nopair"
+        ],
+        [
+          21,
+          12,
+          "two"
+        ],
+        [
+          22,
+          14,
+          "mixed"
+        ],
+        [
+          23,
+          12,
+          "mixed"
+        ],
+        [
+          24,
+          7,
+          "allrich"
+        ],
+        [
+          25,
+          9,
+          "two"
+        ],
+        [
+          26,
+          12,
+          "trap"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          400,
+          "mixed"
+        ],
+        [
+          42,
+          400,
+          "tiny"
+        ],
+        [
+          43,
+          399,
+          "nested"
+        ],
+        [
+          44,
+          400,
+          "nested"
+        ],
+        [
+          45,
+          400,
+          "all"
+        ],
+        [
+          46,
+          350,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          400,
+          "allrich"
+        ],
+        [
+          52,
+          400,
+          "trap"
+        ],
+        [
+          53,
+          400,
+          "nopair"
+        ],
+        [
+          54,
+          400,
+          "all"
+        ],
+        [
+          55,
+          399,
+          "allrich"
+        ],
+        [
+          56,
+          400,
+          "two"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Pick two coupons that end up torn out together. What must happen to everything between them first?",
+    "Everything between them must be gone, and nothing inside can pair with anything outside. So think about stretches of the strip.",
+    "For every stretch find the most money from tearing it out completely. Then walk left to right, leaving a coupon or taking a whole stretch."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "exponential in n",
+      "space": "exponential in n",
+      "summary": "From the current strip try every pair that can be torn out now, solve the shorter strip the same way, and take the best."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n³)",
+      "space": "O(n²)",
+      "summary": "For each even stretch, its two end coupons are a pair around a fully torn inside, or it splits into two fully torn parts. A second pass along the strip picks which stretches to tear."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "canteen-coupon-strip-neighbour-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Every even stretch of the strip abcd is checked, short ones first. The whole strip pays 15.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "s",
+          "i",
+          "j",
+          "top",
+          "full"
+        ],
+        "steps": {
+          "part": {
+            "caption": "The stretch from position {i} to {j - 1}: tearing all of it out pays {max(top, 0)}. A 0 means it cannot be done.",
+            "focus": {
+              "layer": "s",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: first bc, then a and d meet."
+        },
+        "view": [
+          {
+            "id": "s",
+            "layer": "array",
+            "label": "the coupon strip",
+            "value": "s"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "j"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Two neighbours that match may be removed, and the rest close up. How do you get the best total score?",
+    "back": "full[i][j] = best score to remove the whole stretch: the ends pair around a removed inside, or two removed parts side by side. Then a prefix DP keeps or removes. O(n³)."
+  },
+  "related": [
+    "boat-nets-current-spoil-least",
+    "cricket-circle-merge-gap-cost",
+    "harbour-radio-fee-worst-case",
+    "wedding-table-exact-ribbons"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Coupon strip bhunana",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me string `s` hai. Doosri line me integer `m` hai. Agli `m` lines me har ek par do letters ka ek word aur ek integer rakam hai.",
+      "output_format": "Ek integer print karo: sabse bada total.",
+      "constraints": "- `1 ≤ n ≤ 400`, jahan `n` string `s` ki length hai\n- `0 ≤ m ≤ 676`\n- `1 ≤ amount ≤ 10^9`\n- `s` aur pairs me chhote English letters hain, aur koi pair do baar nahi hai",
+      "statement_rules": {
+        "output_when_empty": "Agar koi bhi pair kabhi nahi phaada ja sakta, to 0 print karo.",
+        "ties": "Phaadne ke kai order same total de sakte hain. Sirf total print hota hai."
+      },
+      "hints": [
+        "Do coupons lo jo ek saath phaade jaate hain. Unke beech ki har cheez ke saath pehle kya hona chahiye?",
+        "Beech ka sab kuch hat chuka hona chahiye, aur andar ka koi coupon bahar wale se pair nahi bana sakta. To strip ke hisson ke baare me socho.",
+        "Har hisse ke liye use poora phaad dene se sabse zyada paisa nikaalo. Phir baayen se daayen chalo: coupon chhodo ya ek poora hissa lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Abhi ki strip se har phaadne layak pair try karo, chhoti strip ko isi tarah solve karo, aur best lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har even hisse me ya to dono sire ek pair hain jinke andar ka sab phat chuka hai, ya wo do poore phatne wale tukdon me batta hai. Doosra pass tay karta hai ki kaun se hisse phaadne hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "bc ko 5 rupaye me phaado. Ab a aur d padosi hain, to ad ko 10 me phaado. Pehle cd phaadne se sirf 4 milta."
+            },
+            {
+              "explanation": "Sirf dono a coupons phaade ja sakte hain. Pair ba me b baayen chahiye, aur yahan b daayen sire par hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "canteen-coupon-strip-neighbour-run",
+          "alt": "Pehla sample. Strip abcd ka har even hissa check hota hai, chhote pehle. Poori strip 15 deti hai.",
+          "data": {
+            "steps": {
+              "part": {
+                "caption": "Position {i} se {j - 1} tak ka hissa: poora phaadne par {max(top, 0)} milta hai. 0 matlab ye ho hi nahi sakta."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: pehle bc, phir a aur d mil jaate hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Do matching padosi hataye ja sakte hain aur baaki jud jaate hain. Best total score kaise niklega?",
+        "back": "full[i][j] = poora hissa hatane ka best score: dono sire ek hate hue andar ke gird pair banate hain, ya do hate hue hisse bagal me. Phir prefix DP rakhta ya hatata hai. O(n³)."
+      }
+    }
+  }
+}
