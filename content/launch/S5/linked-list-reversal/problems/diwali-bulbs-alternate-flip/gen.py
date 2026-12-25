@@ -2,6 +2,7 @@
 # a random order and 1 <= k <= n.
 # Modes: random (default: any k), exact (n is a multiple of k), shortflip (the last group is short, has 2 or more
 #        bulbs and falls on a flip turn), shortkeep (the last group is short and falls on a keep turn),
+#        deep (k is 1, 2 or 3, so there are very many groups),
 #        one (k = 1), whole (k = n), half (k is about n / 2), mix (each string picks one of the modes above).
 import random
 import sys
@@ -39,6 +40,8 @@ for _ in range(t):
         n = rng.randint(nmin, nmax)
         if m == "exact":
             k = rng.choice([d for d in range(1, n + 1) if n % d == 0])
+        elif m == "deep":
+            k = min(n, rng.randint(1, 3))
         elif m == "one":
             k = 1
         elif m == "whole":
