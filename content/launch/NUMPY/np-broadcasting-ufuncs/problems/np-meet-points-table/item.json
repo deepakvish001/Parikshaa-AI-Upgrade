@@ -1,0 +1,387 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "np-meet-points-table",
+  "version": 1,
+  "title": "Points table of the meet",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "numpy",
+      "ufuncs",
+      "broadcasting"
+    ],
+    "patterns": [
+      "broadcasting",
+      "ufunc-reduce",
+      "safe-division"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of scoring each mark against the best of its event, where the direction differs by event.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-numpy",
+      "module": "Working without loops",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of meets. Each meet starts with a line `a e`, then a line of `e` values of `is_race` (`1` or `0`), then `a` lines of `e` marks.",
+  "output_format": "For every meet print the `a` rows of `points`, then the line of `totals`, then the champion's number.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ a ≤ 200`, `1 ≤ e ≤ 50`\n- the sum of `a * e` over all meets is at most `30000`\n- `0 ≤ marks[i, v] ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "e",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every meet has at least one athlete and one event.",
+    "ties": "Total, then number of `1000` scores, then the smaller athlete number.",
+    "no_answer": "There is always a champion, even when all totals are `0`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-is-fastest.py"
+      },
+      "expect": "WA",
+      "why": "Takes the race minimum over all marks, so a `0` becomes the best time and wipes out the event."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-ratio-everywhere.py"
+      },
+      "expect": "WA",
+      "why": "Uses `mark / best` in races too, so a slower runner gets more than `1000` points."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-total-only.py"
+      },
+      "expect": "WA",
+      "why": "Breaks a tie in totals by the athlete number alone and forgets the count of `1000` scores."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rounds-to-nearest.py"
+      },
+      "expect": "WA",
+      "why": "Divides as floats and rounds to the nearest whole number, but the points are rounded down."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 2\n1 0\n12000 500\n10000 400\n0 250\n",
+          "expected": "833 1000\n1000 800\n0 500\n1833 1800 500\n0\n",
+          "explanation": "The race best is `10000` and the jump best is `500`. Athlete 0 gets `1000 * 10000 // 12000 = 833` and `1000`, the largest total."
+        },
+        {
+          "input": "2\n2 1\n1\n0\n0\n2 2\n0 0\n10 5\n5 10\n",
+          "expected": "0\n0\n0 0\n0\n1000 500\n500 1000\n1500 1500\n0\n",
+          "explanation": "Nobody finished the first meet, so all points are `0` and athlete 0 is champion. In the second both have `1500` and one win each."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0\n0\n",
+          "note": "one athlete, one foul"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n1 0\n1000000 1000000\n1 1\n",
+          "note": "largest marks against the smallest"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1\n1\n0\n20\n10\n",
+          "note": "a race where one athlete did not finish"
+        },
+        {
+          "input": "1\n3 2\n0 0\n75 75\n100 50\n50 40\n",
+          "note": "equal totals, one has a win"
+        },
+        {
+          "input": "1\n3 4\n0 0 0 0\n100 75 75 50\n100 100 50 50\n50 100 100 50\n",
+          "note": "equal totals, two wins against one"
+        },
+        {
+          "input": "1\n2 3\n1 1 0\n0 0 8\n0 7 4\n",
+          "note": "an event with no result beside a normal one"
+        },
+        {
+          "input": "2\n3 2\n1 0\n4 4\n4 4\n4 4\n2 2\n0 1\n0 0\n0 0\n",
+          "note": "every athlete the same"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          4,
+          3,
+          "zeros"
+        ],
+        [
+          2,
+          8,
+          5,
+          4,
+          "small"
+        ],
+        [
+          3,
+          8,
+          6,
+          5,
+          "small"
+        ],
+        [
+          4,
+          8,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          5,
+          8,
+          6,
+          3,
+          "zeros"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          3,
+          200,
+          50,
+          "full"
+        ],
+        [
+          12,
+          100,
+          20,
+          10,
+          "zeros"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          50,
+          10,
+          10,
+          "tie"
+        ],
+        [
+          22,
+          5,
+          100,
+          50,
+          "tie"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Each event needs its own best. Compute two candidates, the column maximum and the column minimum over non-zero marks, and pick per column with `is_race`.",
+    "A ufunc `reduce` accepts `where=` and `initial=`, which lets the minimum skip zeros. `np.floor_divide` accepts `out=` and `where=`.",
+    "Use `np.where(is_race, best, marks)` as the top and `np.where(is_race, marks, best)` as the bottom, divide where `marks > 0`, then sort by (total, wins)."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(a * e)",
+      "space": "O(a * e)",
+      "summary": "Find the best of each event with a loop, score each cell, then compare athletes one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(a * e)",
+      "space": "O(a * e)",
+      "summary": "Column bests come from `reduce`; broadcasting applies them and `is_race` to the whole table, and `np.floor_divide` skips the zero marks."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you take a column minimum that ignores zeros?",
+    "back": "`np.minimum.reduce(x, axis=0, where=x > 0, initial=big)`."
+  },
+  "related": [
+    "np-long-jump-running-best",
+    "np-relay-two-leg-pairs",
+    "np-feeder-loss-percent"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Meet ki points table",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, meets ki ginti. Har meet `a e` se shuru hota hai, phir `is_race` ki `e` values (`1` ya `0`) wali line, phir `e` marks wali `a` lines.",
+      "output_format": "Har meet ke liye `points` ki `a` rows, phir `totals` wali line, phir champion ka number print karo.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ a ≤ 200`, `1 ≤ e ≤ 50`\n- the sum of `a * e` over all meets is at most `30000`\n- `0 ≤ marks[i, v] ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Har meet mein kam se kam ek athlete aur ek event hai.",
+        "ties": "Pehle total, phir `1000` scores ki ginti, phir chhota athlete number.",
+        "no_answer": "Champion hamesha hota hai, chahe saare totals `0` hon."
+      },
+      "hints": [
+        "Har event ka apna best chahiye. Do candidates nikaalo, column maximum aur non-zero marks ka column minimum, aur `is_race` se har column ke liye chuno.",
+        "Ufunc ka `reduce` `where=` aur `initial=` leta hai, jisse minimum zeros chhod sakta hai. `np.floor_divide` `out=` aur `where=` leta hai.",
+        "Upar `np.where(is_race, best, marks)` aur neeche `np.where(is_race, marks, best)` rakho, jahan `marks > 0` wahan divide karo, phir (total, wins) se chuno."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Loop se har event ka best nikaalo, har cell ko score do, phir athletes ko ek ek compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Column best `reduce` se aate hain; broadcasting unhe aur `is_race` ko poori table par lagati hai, aur `np.floor_divide` zero marks chhod deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Race ka best `10000` hai aur jump ka `500`. Athlete 0 ko `1000 * 10000 // 12000 = 833` aur `1000` milte hain, sabse bada total."
+            },
+            {
+              "explanation": "Pehle meet mein kisi ne finish nahi kiya, to sabke points `0` hain aur champion athlete 0. Doosre mein dono ke `1500` aur ek ek win."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Zeros chhod kar column minimum kaise lete ho?",
+        "back": "`np.minimum.reduce(x, axis=0, where=x > 0, initial=big)`."
+      }
+    }
+  }
+}

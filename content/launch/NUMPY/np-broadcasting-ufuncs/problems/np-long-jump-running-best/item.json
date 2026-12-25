@@ -1,0 +1,373 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "np-long-jump-running-best",
+  "version": 1,
+  "title": "The long jump board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "numpy",
+      "ufuncs"
+    ],
+    "patterns": [
+      "ufunc-accumulate",
+      "ufunc-reduce"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a running maximum, asked for many athletes at once.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-numpy",
+      "module": "Working without loops",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of meets. Each meet starts with a line `a k`, followed by `a` lines of `k` integers.",
+  "output_format": "For every meet print the `a` rows of `board`, then one line with the `a` numbers of `improved`. All numbers are integers separated by spaces.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ a, k ≤ 200`\n- the sum of `a * k` over all meets is at most `40000`\n- `0 ≤ jumps[i, j] ≤ 900`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every meet has at least one athlete and one attempt, so no line is empty.",
+    "ties": "A jump equal to the current best does not count as an improvement."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-down-the-columns.py"
+      },
+      "expect": "WA",
+      "why": "Accumulates along `axis=0`, so the best is carried from one athlete to the next instead of from attempt to attempt."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-equal-jumps.py"
+      },
+      "expect": "WA",
+      "why": "Counts every jump that equals the board, so an equal jump counts as a new best."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-first-jump.py"
+      },
+      "expect": "WA",
+      "why": "Takes differences between neighbouring columns only, so the first legal jump in column 0 is never counted."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 4\n500 480 520 520\n0 610 0 615\n",
+          "expected": "500 500 520 520\n0 610 610 615\n2 2\n",
+          "explanation": "Athlete 0 improves with `500` and the first `520`; the second `520` only equals it. Athlete 1 starts with a foul, then improves with `610` and `615`."
+        },
+        {
+          "input": "2\n1 1\n0\n3 2\n700 650\n300 900\n0 0\n",
+          "expected": "0\n0\n700 700\n300 900\n0 0\n1 2 0\n",
+          "explanation": "A foul alone leaves the board at `0`. In the second meet each athlete has a board of their own."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1\n",
+          "note": "one athlete, one legal jump"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 3\n900 900 900\n0 0 900\n",
+          "note": "longest jumps only"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 3\n0 0 0\n0 0 0\n1 5\n0 0 0 0 0\n",
+          "note": "only fouls"
+        },
+        {
+          "input": "1\n2 5\n450 450 450 450 450\n0 450 0 450 451\n",
+          "note": "equal jumps again and again"
+        },
+        {
+          "input": "1\n5 1\n900\n0\n300\n0\n1\n",
+          "note": "one column, many athletes"
+        },
+        {
+          "input": "1\n1 8\n1 2 3 3 2 4 0 5\n",
+          "note": "one row, many attempts"
+        },
+        {
+          "input": "1\n3 3\n900 1 2\n10 20 30\n5 4 3\n",
+          "note": "a strong athlete above weak ones"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          4,
+          5,
+          "ties"
+        ],
+        [
+          2,
+          8,
+          4,
+          5,
+          "fouls"
+        ],
+        [
+          3,
+          8,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          4,
+          8,
+          5,
+          5,
+          "rising"
+        ],
+        [
+          5,
+          8,
+          5,
+          5,
+          "falling"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          4,
+          100,
+          100,
+          "full"
+        ],
+        [
+          12,
+          1,
+          200,
+          200,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          1,
+          200,
+          "ties"
+        ],
+        [
+          22,
+          100,
+          20,
+          20,
+          "ties"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "The board at column `j` depends on the board at column `j - 1` and the new jump. Which ufunc picks the larger of two numbers?",
+    "Every ufunc with two inputs has `accumulate`, which keeps all the partial results along one axis.",
+    "Take `np.maximum.accumulate(jumps, axis=1)`; then count the columns where the board grew, and also the first column when it is above `0`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(a * k)",
+      "space": "O(a * k)",
+      "summary": "Walk every athlete's jumps with a loop, keeping the best so far and a counter."
+    },
+    {
+      "name": "optimal",
+      "time": "O(a * k)",
+      "space": "O(a * k)",
+      "summary": "`np.maximum.accumulate` along `axis=1` builds the whole board; `np.diff` with a `0` put in front marks every growth."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you get the running maximum of every row without a loop?",
+    "back": "`np.maximum.accumulate(x, axis=1)`; any two-input ufunc has `accumulate`."
+  },
+  "related": [
+    "np-relay-two-leg-pairs",
+    "np-meet-points-table"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Long jump ka board",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, meets ki ginti. Har meet `a k` wali line se shuru hota hai, uske baad `a` lines, har ek mein `k` integers.",
+      "output_format": "Har meet ke liye `board` ki `a` rows print karo, phir ek line mein `improved` ke `a` numbers. Saare numbers integers hain, space se alag.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ a, k ≤ 200`\n- the sum of `a * k` over all meets is at most `40000`\n- `0 ≤ jumps[i, j] ≤ 900`",
+      "statement_rules": {
+        "output_when_empty": "Har meet mein kam se kam ek athlete aur ek attempt hai, isliye koi line khali nahi hoti.",
+        "ties": "Current best ke barabar jump improvement nahi ginti."
+      },
+      "hints": [
+        "Column `j` ka board column `j - 1` ke board aur nayi jump par depend karta hai. Do numbers mein bada kaunsa ufunc chunta hai?",
+        "Do input wale har ufunc ke paas `accumulate` hota hai, jo ek axis par saare beech ke results rakhta hai.",
+        "`np.maximum.accumulate(jumps, axis=1)` lo; phir wo columns gino jahan board bada hua, aur pehla column bhi jab wo `0` se upar ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har athlete ki jumps par loop chalao, ab tak ka best aur ek counter rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "`axis=1` par `np.maximum.accumulate` poora board bana deta hai; aage `0` jod kar `np.diff` har badhat pakad leta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Athlete 0 `500` aur pehle `520` se improve karta hai; doosra `520` bas barabar hai. Athlete 1 foul se shuru karta hai, phir `610` aur `615` se improve karta hai."
+            },
+            {
+              "explanation": "Akela foul board ko `0` par chhodta hai. Doosre meet mein har athlete ka apna board hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har row ka running maximum bina loop ke kaise nikaalte ho?",
+        "back": "`np.maximum.accumulate(x, axis=1)`; do input wale har ufunc ke paas `accumulate` hai."
+      }
+    }
+  }
+}
