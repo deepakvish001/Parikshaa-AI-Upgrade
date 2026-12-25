@@ -1,0 +1,493 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-two-scorers-same-card",
+  "version": 1,
+  "title": "Do the two scorers agree?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "objects",
+      "equality"
+    ],
+    "patterns": [
+      "deep-equality",
+      "recursion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of deep equality, with private keys and keys that hold undefined.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Arrays and objects",
+      "position": 208
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`. Then `t` cases follow, two lines each: the card of the first scorer and the card of the second, both as JSON.",
+  "output_format": "For each case print `same` or `different`.",
+  "constraints": "- `1 ≤ t ≤ 1000`\n- `each card has at most 400 values`\n- `depth at most 20`\n- `numbers are integers from -1000 to 1000`\n- `keys are lowercase words, or digits, and may start with _`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "a",
+      "type": "string",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "b",
+      "type": "string",
+      "min": 1,
+      "max": 20000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one case, so there is always output."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-compares-text.js"
+      },
+      "expect": "WA",
+      "why": "JSON.stringify depends on key order, keeps private notes and drops undefined."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-no-presence-check.js"
+      },
+      "expect": "WA",
+      "why": "Reads the other object without asking whether the key is there, so undefined matches a missing key."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-array-is-object.js"
+      },
+      "expect": "WA",
+      "why": "Treats arrays as plain objects, so an array equals an object with the keys 0, 1, ..."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"runs\":54,\"out\":false,\"_note\":\"rain\"}\n{\"out\":false,\"runs\":54}\n",
+          "expected": "same\n",
+          "explanation": "The key order differs and `_note` is private, so the two cards say the same thing."
+        },
+        {
+          "input": "2\n{\"wickets\":\"?\"}\n{}\n[5,6]\n{\"0\":5,\"1\":6}\n",
+          "expected": "different\ndifferent\n",
+          "explanation": "The first card has the key `wickets` with `undefined`, the other does not have it. An array is not an object with number keys."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{}\n{}\n",
+          "note": "two empty cards"
+        },
+        {
+          "input": "2\n1\n1\n1\n\"1\"\n",
+          "note": "two plain numbers"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n[[[[[[[[[[[[[[[[[[[[5]]]]]]]]]]]]]]]]]]]]\n[[[[[[[[[[[[[[[[[[[[6]]]]]]]]]]]]]]]]]]]]\n",
+          "note": "depth twenty"
+        },
+        {
+          "input": "2\n{\"runs\":-1000}\n{\"runs\":-1000}\n{\"runs\":1000}\n{\"runs\":999}\n",
+          "note": "the ends of the number range"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nnull\n{}\n[]\n{}\n{\"a\":null}\n{\"a\":{}}\nnull\nnull\n",
+          "note": "null, empty object, empty array"
+        },
+        {
+          "input": "3\n{\"a\":\"?\"}\n{\"a\":null}\n{\"a\":\"?\"}\n{\"a\":\"?\"}\n{\"a\":\"?\"}\n{\"b\":\"?\"}\n",
+          "note": "undefined against null and against missing"
+        },
+        {
+          "input": "2\n{\"team\":{\"_a\":1,\"runs\":2}}\n{\"team\":{\"runs\":2,\"_b\":3}}\n{\"_x\":{\"y\":1}}\n{}\n",
+          "note": "private notes at depth and on one side only"
+        },
+        {
+          "input": "2\n[1,2]\n[2,1]\n[{\"a\":1,\"b\":2}]\n[{\"b\":2,\"a\":1}]\n",
+          "note": "array order matters"
+        },
+        {
+          "input": "3\n0\nfalse\n\"\"\n0\n{\"a\":0}\n{\"a\":\"\"}\n",
+          "note": "false, zero and empty text"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n[1]\n[1,1]\n{\"a\":1}\n{\"a\":1,\"b\":1}\n{\"a\":1,\"b\":1}\n{\"a\":1}\n",
+          "note": "every case is different"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          10,
+          6,
+          "mix"
+        ],
+        [
+          4,
+          10,
+          4,
+          "equal"
+        ],
+        [
+          5,
+          8,
+          8,
+          "equal"
+        ],
+        [
+          6,
+          10,
+          4,
+          "undef"
+        ],
+        [
+          7,
+          10,
+          5,
+          "undef"
+        ],
+        [
+          8,
+          10,
+          4,
+          "shape"
+        ],
+        [
+          9,
+          10,
+          6,
+          "shape"
+        ],
+        [
+          10,
+          8,
+          8,
+          "deep"
+        ],
+        [
+          11,
+          8,
+          10,
+          "deep"
+        ],
+        [
+          12,
+          8,
+          8,
+          "last"
+        ],
+        [
+          13,
+          8,
+          6,
+          "last"
+        ],
+        [
+          14,
+          12,
+          3,
+          "mix"
+        ],
+        [
+          15,
+          12,
+          2,
+          "mix"
+        ],
+        [
+          16,
+          6,
+          12,
+          "mix"
+        ],
+        [
+          17,
+          10,
+          5,
+          "shape"
+        ],
+        [
+          18,
+          10,
+          5,
+          "undef"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          30,
+          "mix"
+        ],
+        [
+          22,
+          200,
+          30,
+          "equal"
+        ],
+        [
+          23,
+          300,
+          15,
+          "mix"
+        ],
+        [
+          24,
+          50,
+          300,
+          "last"
+        ],
+        [
+          25,
+          200,
+          30,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          800,
+          6,
+          "undef"
+        ],
+        [
+          32,
+          800,
+          6,
+          "shape"
+        ],
+        [
+          33,
+          100,
+          100,
+          "equal"
+        ],
+        [
+          34,
+          100,
+          100,
+          "last"
+        ],
+        [
+          35,
+          1000,
+          3,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Comparing the two cards as text depends on the order of the keys.",
+    "First settle the simple values, then check that both are arrays or both are not, then compare key by key, calling yourself.",
+    "Filter the keys with `startsWith(\"_\")`, compare the two counts, and use `Object.hasOwn` before comparing values."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s log s)",
+      "space": "O(s)",
+      "summary": "Rewrite both cards into one fixed text with sorted keys and compare the two texts."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s)",
+      "space": "O(d)",
+      "summary": "Compare both values together, recursively, and stop at the first difference."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What must a deep equality check besides the values?",
+    "back": "That both are the same kind (array or object or plain value), that the key counts match and that each key really exists on both sides."
+  },
+  "related": [
+    "js-squad-sheet-change-list",
+    "js-net-plan-versions-shared-parts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kya dono scorers ek mat hain?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai. Phir `t` cases hain, har ek do lines ka: pehle scorer ka card aur doosre scorer ka card, dono JSON mein.",
+      "output_format": "Har case ke liye `same` ya `different` print karo.",
+      "constraints": "- `1 ≤ t ≤ 1000`\n- `each card has at most 400 values`\n- `depth at most 20`\n- `numbers are integers from -1000 to 1000`\n- `keys are lowercase words, or digits, and may start with _`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek case hota hai, isliye output hamesha hota hai."
+      },
+      "hints": [
+        "Dono cards ko text bana kar compare karna keys ke order par nirbhar hai.",
+        "Pehle simple values nipta lo, phir dekho dono array hain ya dono nahi, phir key by key compare karo, khud ko call karke.",
+        "Keys ko `startsWith(\"_\")` se filter karo, dono ginti compare karo, aur values se pehle `Object.hasOwn` use karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono cards ko sorted keys wale ek pakke text mein badlo aur dono text compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono values ko saath saath recursion se compare karo aur pehle farak par ruk jao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Keys ka order alag hai aur `_note` private hai, isliye dono cards ek hi baat kehte hain."
+            },
+            {
+              "explanation": "Pehle card mein `wickets` key `undefined` ke saath hai, doosre mein hai hi nahi. Array number keys wale object ke barabar nahi hota."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Deep equality mein values ke alawa kya check karna zaroori hai?",
+        "back": "Dono ek hi kism ke hain (array, object ya simple value), keys ki ginti same hai, aur har key sach mein dono taraf maujood hai."
+      }
+    }
+  }
+}

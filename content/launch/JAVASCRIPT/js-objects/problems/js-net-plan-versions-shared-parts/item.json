@@ -1,0 +1,494 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-net-plan-versions-shared-parts",
+  "version": 1,
+  "title": "Every version of the net plan",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "objects",
+      "copying"
+    ],
+    "patterns": [
+      "structural-sharing",
+      "spread",
+      "recursion"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of an update that copies only the path it changes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Arrays and objects",
+      "position": 207
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "Line 1 is version `0` as JSON. Line 2 holds `q`. Then `q` lines, each one of `set v path number`, `drop v path` or `show v`, where `v` is a version that exists and `path` is keys joined by dots. Every `set` and `drop` makes the next version number, even when nothing changes.",
+  "output_format": "For `set` and `drop` print `new m`, where `m` is the number of objects in the new version that are not in version `v`. For `show` print version `v` as `JSON.stringify` gives it.",
+  "constraints": "- `1 ≤ q ≤ 300`\n- `1 ≤ keys in a path ≤ 8`\n- `0 ≤ numbers ≤ 999`\n- `version 0 has at most 200 objects`\n- `keys are lowercase words`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 0,
+      "max": 300
+    },
+    {
+      "name": "path",
+      "type": "string",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one request, so there is always output."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-copy-everything.js"
+      },
+      "expect": "WA",
+      "why": "Deep copies the whole plan first, so untouched objects are new too."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-shallow-then-write.js"
+      },
+      "expect": "WA",
+      "why": "Copies only the top object and then writes into the inner objects that old versions share."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-always-copies.js"
+      },
+      "expect": "WA",
+      "why": "Makes a new path even when the number is already there."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "{\"bat\":{\"overs\":5},\"gym\":{\"reps\":10}}\n3\nset 0 bat.overs 8\nshow 0\nshow 1\n",
+          "expected": "new 2\n{\"bat\":{\"overs\":5},\"gym\":{\"reps\":10}}\n{\"bat\":{\"overs\":8},\"gym\":{\"reps\":10}}\n",
+          "explanation": "Only the root and `bat` are new; `gym` is the same object in both versions. Version 0 is unchanged."
+        },
+        {
+          "input": "{\"run\":{\"laps\":4}}\n4\nset 0 run.laps 4\ndrop 1 run.speed\nset 0 gym.arm.reps 3\nshow 3\n",
+          "expected": "new 0\nnew 0\nnew 3\n{\"run\":{\"laps\":4},\"gym\":{\"arm\":{\"reps\":3}}}\n",
+          "explanation": "The first two requests change nothing. The third makes a new root and the two missing objects `gym` and `arm`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "{}\n2\nset 0 bat 1\nshow 1\n",
+          "note": "an empty plan"
+        },
+        {
+          "input": "{}\n2\ndrop 0 bat\nshow 1\n",
+          "note": "drop from an empty plan"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "{}\n3\nset 0 a.b.c.d.e.f.g.h 999\nset 1 a.b.c.d.e.f.g.h 0\nshow 2\n",
+          "note": "a path of eight keys"
+        },
+        {
+          "input": "{\"nets\":{\"slot\":{\"hour\":6}}}\n4\ndrop 0 nets.slot.hour\nshow 1\ndrop 1 nets\nshow 2\n",
+          "note": "the last key removed leaves an empty object"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "{\"bat\":3}\n5\nset 0 bat.overs 4\ndrop 0 bat.overs\ndrop 1 bat.x.y\nshow 3\nshow 0\n",
+          "note": "a number on the way"
+        },
+        {
+          "input": "{\"bat\":{\"overs\":5,\"balls\":{\"red\":2}}}\n3\nset 0 bat.balls 7\nshow 1\nshow 0\n",
+          "note": "a number replaces an object, an object replaces nothing"
+        },
+        {
+          "input": "{\"gym\":{\"reps\":0}}\n4\nset 0 gym.reps 0\nset 1 gym.reps 0\nset 2 gym.reps 1\nshow 3\n",
+          "note": "same value again and again"
+        },
+        {
+          "input": "{\"bat\":{\"overs\":1},\"bowl\":{\"overs\":2}}\n6\nset 0 bat.overs 9\nset 0 bowl.overs 9\nshow 0\nshow 1\nshow 2\nset 2 bat.overs 1\n",
+          "note": "two branches from version 0"
+        },
+        {
+          "input": "{\"run\":1,\"gym\":{\"arm\":1,\"leg\":2},\"bat\":3}\n4\nset 0 gym.arm 5\nshow 1\ndrop 1 run\nshow 2\n",
+          "note": "key order stays when a value changes"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "{\"bat\":{\"overs\":5}}\n3\nset 0 bat.overs 5\ndrop 0 nets\nset 0 bat.overs.more 1\n",
+          "note": "nothing ever changes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          6,
+          12,
+          "same"
+        ],
+        [
+          4,
+          4,
+          10,
+          "same"
+        ],
+        [
+          5,
+          7,
+          12,
+          "drop"
+        ],
+        [
+          6,
+          6,
+          12,
+          "drop"
+        ],
+        [
+          7,
+          5,
+          12,
+          "deep"
+        ],
+        [
+          8,
+          8,
+          12,
+          "deep"
+        ],
+        [
+          9,
+          6,
+          12,
+          "chain"
+        ],
+        [
+          10,
+          7,
+          12,
+          "chain"
+        ],
+        [
+          11,
+          6,
+          12,
+          "branch"
+        ],
+        [
+          12,
+          5,
+          12,
+          "branch"
+        ],
+        [
+          13,
+          9,
+          15,
+          "mix"
+        ],
+        [
+          14,
+          3,
+          9,
+          "same"
+        ],
+        [
+          15,
+          10,
+          15,
+          "drop"
+        ],
+        [
+          16,
+          8,
+          15,
+          "mix"
+        ],
+        [
+          17,
+          4,
+          15,
+          "chain"
+        ],
+        [
+          18,
+          9,
+          15,
+          "branch"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          300,
+          "mix"
+        ],
+        [
+          22,
+          200,
+          300,
+          "drop"
+        ],
+        [
+          23,
+          180,
+          300,
+          "deep"
+        ],
+        [
+          24,
+          200,
+          300,
+          "branch"
+        ],
+        [
+          25,
+          150,
+          300,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          200,
+          300,
+          "same"
+        ],
+        [
+          32,
+          200,
+          300,
+          "chain"
+        ],
+        [
+          33,
+          200,
+          300,
+          "branch"
+        ],
+        [
+          34,
+          200,
+          300,
+          "deep"
+        ],
+        [
+          35,
+          200,
+          300,
+          "drop"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Only the objects from the root down to the changed key need to be new.",
+    "Work on the first key, call the function for the rest of the path, and make `{ ...plan }` only when the child came back different.",
+    "`{ ...plan, [key]: child }` keeps the key in its old place. To remove a key, delete it from a fresh copy."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * s)",
+      "space": "O(q * s)",
+      "summary": "Deep copy the whole plan before every edit; old versions stay safe, but every object is new, so the counts are wrong and memory is wasted."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * d * w)",
+      "space": "O(q * d * w)",
+      "summary": "Recurse down the path and make a shallow copy of an object only when the value below it really changed."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you change a deep value without touching the old object and without copying everything?",
+    "back": "Shallow copy each object on the path to the value, and reuse all the others. If nothing changes, return the old object."
+  },
+  "related": [
+    "js-club-rulebook-locked-except-drafts",
+    "js-player-profile-live-copy"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Net plan ka har version",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Line 1 version `0` hai, JSON mein. Line 2 mein `q` hai. Phir `q` lines, har ek `set v path number`, `drop v path` ya `show v`, jahan `v` pehle se bana version hai aur `path` dots se judi keys. Har `set` aur `drop` agla version number banata hai, chahe kuch na badle.",
+      "output_format": "`set` aur `drop` ke liye `new m` print karo, jahan `m` naye version ke un objects ki ginti hai jo version `v` mein nahi hain. `show` ke liye version `v` ko `JSON.stringify` ke roop mein print karo.",
+      "constraints": "- `1 ≤ q ≤ 300`\n- `1 ≤ keys in a path ≤ 8`\n- `0 ≤ numbers ≤ 999`\n- `version 0 has at most 200 objects`\n- `keys are lowercase words`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hoti hai, isliye output hamesha hota hai."
+      },
+      "hints": [
+        "Sirf root se badli hui key tak ke objects ko naya hona chahiye.",
+        "Pehli key lo, baaki path ke liye function phir call karo, aur `{ ...plan }` tabhi banao jab child alag aaya ho.",
+        "`{ ...plan, [key]: child }` key ko uski purani jagah par rakhta hai. Key hatani ho to nayi copy se delete karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har edit se pehle poora plan deep copy karo; purane versions safe rehte hain, par har object naya hota hai, isliye ginti galat aati hai aur memory waste hoti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Path par recursion se neeche jao aur object ki shallow copy tabhi banao jab neeche ki value sach mein badli ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sirf root aur `bat` naye hain; `gym` dono versions mein wahi object hai. Version 0 nahi badla."
+            },
+            {
+              "explanation": "Pehli do requests kuch nahi badalti. Teesri naya root aur do gayab objects `gym` aur `arm` banati hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Purane object ko chhuye bina aur sab copy kiye bina andar ki value kaise badloge?",
+        "back": "Value tak ke raaste ke har object ki shallow copy banao aur baaki sab dobara use karo. Kuch na badle to purana object lautao."
+      }
+    }
+  }
+}

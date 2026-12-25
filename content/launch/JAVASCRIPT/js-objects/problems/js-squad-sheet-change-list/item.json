@@ -1,0 +1,495 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-squad-sheet-change-list",
+  "version": 1,
+  "title": "What changed in the squad sheet",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "objects",
+      "equality",
+      "key-order"
+    ],
+    "patterns": [
+      "deep-diff",
+      "recursion",
+      "object-entries"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of comparing two nested objects and listing the differences.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Arrays and objects",
+      "position": 210
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`. Then `t` cases follow, two lines each: `before` and `after`, both as JSON.",
+  "output_format": "For each case print the number of changes on a line, and then the changes, one a line.",
+  "constraints": "- `1 ≤ t ≤ 500`\n- `each sheet has at most 400 values`\n- `depth at most 12`\n- `keys are lowercase words`\n- `values are integers, lowercase words, booleans, null, arrays or objects`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "before",
+      "type": "string",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "after",
+      "type": "string",
+      "min": 1,
+      "max": 20000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When nothing changed, the count is `0` and no other line follows."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-truthy-presence.js"
+      },
+      "expect": "WA",
+      "why": "Uses the value to decide whether a key exists, so 0, false and null look removed."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-text-equality.js"
+      },
+      "expect": "WA",
+      "why": "Compares whole values as JSON text, so a different key order inside an array counts as a change."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-sorted-keys.js"
+      },
+      "expect": "WA",
+      "why": "Reports the changes in alphabetical order instead of the order of the sheets."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n{\"cap\":\"asha\",\"fee\":{\"junior\":0},\"kit\":[1,2]}\n{\"fee\":{\"junior\":0,\"senior\":5},\"cap\":\"ravi\"}\n",
+          "expected": "3\n~ cap\n+ fee.senior\n- kit\n",
+          "explanation": "`cap` changed, inside `fee` one key is new and `junior` stayed, and `kit` is gone. The order follows `before`."
+        },
+        {
+          "input": "2\n{\"open\":[{\"a\":1,\"b\":2}]}\n{\"open\":[{\"b\":2,\"a\":1}]}\n{\"spin\":null}\n{\"pace\":null,\"spin\":{}}\n",
+          "expected": "0\n2\n~ spin\n+ pace\n",
+          "explanation": "In the first case only the key order inside the array differs. In the second, `null` became an empty object and `pace` is new."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{}\n{}\n",
+          "note": "nothing at all"
+        },
+        {
+          "input": "2\n{}\n{\"cap\":1}\n{\"cap\":1}\n{}\n",
+          "note": "one key appears, one disappears"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"a\":{\"b\":{\"c\":{\"d\":{\"e\":{\"f\":{\"g\":{\"h\":{\"i\":{\"j\":{\"k\":{\"l\":1}}}}}}}}}}}}\n{\"a\":{\"b\":{\"c\":{\"d\":{\"e\":{\"f\":{\"g\":{\"h\":{\"i\":{\"j\":{\"k\":{\"l\":2}}}}}}}}}}}}\n",
+          "note": "twelve levels"
+        },
+        {
+          "input": "1\n{\"a\":{\"b\":1,\"c\":2,\"d\":{\"e\":3}},\"f\":4}\n{\"f\":4}\n",
+          "note": "a whole big branch removed is one line"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n{\"a\":0,\"b\":false,\"c\":null,\"d\":\"\"}\n{\"a\":0,\"b\":false,\"c\":null,\"d\":\"\"}\n",
+          "note": "falsy values stay"
+        },
+        {
+          "input": "4\n{\"a\":{}}\n{\"a\":[]}\n{\"a\":[1]}\n{\"a\":{\"b\":1}}\n{\"a\":1}\n{\"a\":{\"b\":1}}\n{\"a\":0}\n{\"a\":false}\n",
+          "note": "kind changes"
+        },
+        {
+          "input": "3\n{\"a\":[1,2]}\n{\"a\":[2,1]}\n{\"a\":[1]}\n{\"a\":[1,1]}\n{\"a\":[[{\"x\":1,\"y\":2}]]}\n{\"a\":[[{\"y\":2,\"x\":1}]]}\n",
+          "note": "arrays"
+        },
+        {
+          "input": "1\n{\"z\":1,\"m\":{\"y\":1,\"b\":2},\"a\":3}\n{\"a\":4,\"m\":{\"c\":0,\"b\":3},\"n\":1,\"k\":2}\n",
+          "note": "order of the list is not alphabetical"
+        },
+        {
+          "input": "1\n{\"a\":1,\"b\":{\"c\":2,\"d\":3}}\n{\"b\":{\"d\":3,\"c\":2},\"a\":1}\n",
+          "note": "keys moved around only"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n{\"a\":1}\n{\"a\":1}\n{\"a\":[]}\n{\"a\":[]}\n{\"a\":{}}\n{\"a\":{}}\n",
+          "note": "every case has no change"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          5,
+          10,
+          "mix"
+        ],
+        [
+          4,
+          6,
+          6,
+          "order"
+        ],
+        [
+          5,
+          5,
+          12,
+          "order"
+        ],
+        [
+          6,
+          6,
+          8,
+          "arrays"
+        ],
+        [
+          7,
+          6,
+          10,
+          "arrays"
+        ],
+        [
+          8,
+          5,
+          14,
+          "arrays"
+        ],
+        [
+          9,
+          5,
+          8,
+          "equal"
+        ],
+        [
+          10,
+          5,
+          10,
+          "deep"
+        ],
+        [
+          11,
+          5,
+          14,
+          "deep"
+        ],
+        [
+          12,
+          8,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          14,
+          4,
+          20,
+          "mix"
+        ],
+        [
+          15,
+          6,
+          12,
+          "order"
+        ],
+        [
+          16,
+          6,
+          12,
+          "arrays"
+        ],
+        [
+          17,
+          6,
+          8,
+          "deep"
+        ],
+        [
+          18,
+          4,
+          16,
+          "equal"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          40,
+          "mix"
+        ],
+        [
+          22,
+          100,
+          40,
+          "arrays"
+        ],
+        [
+          23,
+          20,
+          300,
+          "mix"
+        ],
+        [
+          24,
+          100,
+          40,
+          "deep"
+        ],
+        [
+          25,
+          100,
+          40,
+          "order"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          200,
+          20,
+          "arrays"
+        ],
+        [
+          32,
+          100,
+          40,
+          "equal"
+        ],
+        [
+          33,
+          30,
+          300,
+          "order"
+        ],
+        [
+          34,
+          500,
+          6,
+          "mix"
+        ],
+        [
+          35,
+          25,
+          350,
+          "arrays"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A key can hold `0`, `false` or `null`. How do you ask whether it exists at all?",
+    "One loop over the keys of `before`, then one over the keys of `after` that `before` does not have.",
+    "For two plain objects call the function again with a longer path; for the rest write a separate equality check."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(s * d)",
+      "space": "O(s)",
+      "summary": "List every path of both sheets, then check each path against every path of the other list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(s)",
+      "space": "O(d)",
+      "summary": "Walk both objects together: removed and changed keys in the order of `before`, then added keys in the order of `after`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you ask whether a key was removed, when it may hold `0`, `false` or `null`?",
+    "back": "With `Object.hasOwn(obj, key)` or `in`, never by testing the value itself."
+  },
+  "related": [
+    "js-two-scorers-same-card",
+    "js-net-plan-versions-shared-parts"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Squad sheet mein kya badla",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai. Phir `t` cases hain, har ek do lines ka: `before` aur `after`, dono JSON mein.",
+      "output_format": "Har case ke liye pehle badlavon ki ginti ek line mein, phir badlav, ek line mein ek.",
+      "constraints": "- `1 ≤ t ≤ 500`\n- `each sheet has at most 400 values`\n- `depth at most 12`\n- `keys are lowercase words`\n- `values are integers, lowercase words, booleans, null, arrays or objects`",
+      "statement_rules": {
+        "output_when_empty": "Kuch na badla ho to ginti `0` hai aur uske baad koi line nahi."
+      },
+      "hints": [
+        "Key mein `0`, `false` ya `null` ho sakta hai. Kaise poochhoge ki key hai bhi ya nahi?",
+        "Ek loop `before` ki keys par, phir ek `after` ki un keys par jo `before` mein nahi.",
+        "Do plain objects ho to lambe path ke saath function phir call karo; baaki ke liye alag equality check likho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono sheets ke saare paths ki list banao, phir har path ko doosri list ke har path se milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono objects par saath chalo: hati aur badli keys `before` ke order mein, phir nayi keys `after` ke order mein."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`cap` badla, `fee` ke andar ek nayi key hai aur `junior` wahi raha, aur `kit` hat gayi. Order `before` ke hisaab se hai."
+            },
+            {
+              "explanation": "Pehle case mein array ke andar sirf key order alag hai. Doosre mein `null` khaali object ban gaya aur `pace` nayi hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Key mein `0`, `false` ya `null` ho sakta ho, to kaise poochhoge ki key hati ya nahi?",
+        "back": "`Object.hasOwn(obj, key)` ya `in` se, value ko test karke kabhi nahi."
+      }
+    }
+  }
+}
