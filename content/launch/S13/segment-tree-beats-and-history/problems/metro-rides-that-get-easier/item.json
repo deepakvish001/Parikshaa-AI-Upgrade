@@ -1,0 +1,836 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "metro-rides-that-get-easier",
+  "version": 1,
+  "title": "Metro rides that get easier",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2445,
+  "tags": {
+    "topics": [
+      "monotonic-stack",
+      "offline-queries",
+      "history-sum"
+    ],
+    "patterns": [
+      "sweep-right-end",
+      "stack-suffix-update",
+      "frozen-history"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of crowds at metro stations, with our own numbers and tests; it uses the classic idea of sweeping the right end and keeping a sum over the past for every left end.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Data structures together",
+      "position": 209
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. The second line has `n` integers `c_1, ..., c_n`. Each of the next `q` lines has two integers `l` and `r`.",
+  "output_format": "Print `q` lines: the answer of each question.",
+  "constraints": "- `1 ≤ n ≤ 1.8·10^5`\n- `1 ≤ q ≤ 10^4`\n- `1 ≤ c_i ≤ 999`\n- `1 ≤ l ≤ r ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 180000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 999
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 1,
+      "max": 180000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 180000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no ride inside l..r is easy, or l = r, print 0.",
+    "ties": "Equal crowds are fine for both conditions."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-equal-end-not-allowed.cpp"
+      },
+      "expect": "WA",
+      "why": "Stops at an earlier station with the same crowd as the last one, although equal crowds are allowed."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-equal-start-is-thrown-out.java"
+      },
+      "expect": "WA",
+      "why": "Removes a start when a later station is only equally crowded, so its later rides are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-answer-in-int.c"
+      },
+      "expect": "WA",
+      "why": "Uses a 32-bit int for the sum of the rides. Long lines with falling crowds have billions of them."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-adds-start-by-start.cpp"
+      },
+      "expect": "TLE",
+      "why": "Adds 1 to every start of the top part by itself. With falling crowds that is about 16 billion steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 3\n5 3 4 2 1 6\n1 6\n2 5\n3 4\n",
+          "expected": "6\n3\n1\n",
+          "explanation": "From station 1 the easy rides end at 2, 4 and 5. The ride 1 → 3 is not easy, because station 2 has fewer people than station 3. From station 3 they end at 4 and 5, and from station 4 at 5. That is 6 rides, 3 of them inside `2..5` and 1 inside `3..4`."
+        },
+        {
+          "input": "4 2\n2 7 8 3\n1 3\n2 4\n",
+          "expected": "0\n1\n",
+          "explanation": "The crowds of stations 1 to 3 only grow, so no ride is easy. In 2 to 4 only the ride 3 → 4 is easy: the ride 2 → 4 passes station 3, which has more people than station 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5\n1 1\n",
+          "note": "one station"
+        },
+        {
+          "input": "2 1\n4 4\n1 2\n",
+          "note": "two equal stations"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n999 1\n1 2\n2 2\n",
+          "note": "largest and smallest crowd"
+        },
+        {
+          "input": "2 1\n1 999\n1 2\n",
+          "note": "smallest and then largest crowd"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3\n3 3 3 3 3\n1 5\n2 4\n3 3\n",
+          "note": "all crowds equal: every pair counts"
+        },
+        {
+          "input": "5 2\n5 2 5 2 2\n1 5\n2 5\n",
+          "note": "an equal crowd in the middle"
+        },
+        {
+          "input": "4 3\n4 3 2 1\n1 4\n1 4\n2 3\n",
+          "note": "the same question twice"
+        },
+        {
+          "input": "7 3\n3 2 1 9 8 1 1\n1 7\n1 3\n4 7\n",
+          "note": "a new start after many have left"
+        },
+        {
+          "input": "6 3\n9 1 5 4 3 2\n1 6\n3 6\n1 2\n",
+          "note": "the smallest crowd is early"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2\n1 2 3 4 5\n1 5\n2 3\n",
+          "note": "growing crowds: no easy ride"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          6,
+          3,
+          "any"
+        ],
+        [
+          2,
+          5,
+          9,
+          3,
+          "any"
+        ],
+        [
+          3,
+          7,
+          12,
+          4,
+          "any"
+        ],
+        [
+          4,
+          8,
+          15,
+          9,
+          "any"
+        ],
+        [
+          5,
+          9,
+          20,
+          5,
+          "any"
+        ],
+        [
+          6,
+          11,
+          20,
+          20,
+          "any"
+        ],
+        [
+          7,
+          13,
+          20,
+          3,
+          "any"
+        ],
+        [
+          8,
+          14,
+          20,
+          9,
+          "any"
+        ],
+        [
+          9,
+          15,
+          20,
+          50,
+          "any"
+        ],
+        [
+          10,
+          5,
+          9,
+          2,
+          "any"
+        ],
+        [
+          11,
+          9,
+          15,
+          2,
+          "any"
+        ],
+        [
+          12,
+          14,
+          20,
+          2,
+          "any"
+        ],
+        [
+          13,
+          6,
+          12,
+          9,
+          "down"
+        ],
+        [
+          14,
+          12,
+          20,
+          5,
+          "down"
+        ],
+        [
+          15,
+          15,
+          20,
+          30,
+          "down"
+        ],
+        [
+          16,
+          8,
+          15,
+          9,
+          "up"
+        ],
+        [
+          17,
+          14,
+          20,
+          4,
+          "up"
+        ],
+        [
+          18,
+          7,
+          12,
+          3,
+          "flat"
+        ],
+        [
+          19,
+          15,
+          20,
+          999,
+          "flat"
+        ],
+        [
+          20,
+          12,
+          20,
+          9,
+          "saw"
+        ],
+        [
+          21,
+          15,
+          20,
+          30,
+          "saw"
+        ],
+        [
+          22,
+          9,
+          15,
+          9,
+          "hill"
+        ],
+        [
+          23,
+          14,
+          20,
+          5,
+          "hill"
+        ],
+        [
+          24,
+          9,
+          15,
+          9,
+          "valley"
+        ],
+        [
+          25,
+          15,
+          20,
+          5,
+          "valley"
+        ],
+        [
+          26,
+          12,
+          20,
+          9,
+          "tail"
+        ],
+        [
+          27,
+          15,
+          20,
+          4,
+          "tail"
+        ],
+        [
+          28,
+          1,
+          3,
+          9,
+          "any"
+        ],
+        [
+          29,
+          2,
+          5,
+          2,
+          "any"
+        ],
+        [
+          30,
+          15,
+          20,
+          999,
+          "any"
+        ],
+        [
+          31,
+          13,
+          20,
+          999,
+          "down"
+        ],
+        [
+          32,
+          15,
+          20,
+          1,
+          "any"
+        ],
+        [
+          33,
+          10,
+          20,
+          7,
+          "any"
+        ],
+        [
+          34,
+          11,
+          20,
+          4,
+          "tail"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          180000,
+          10000,
+          999,
+          "any"
+        ],
+        [
+          42,
+          180000,
+          10000,
+          5,
+          "any"
+        ],
+        [
+          43,
+          179999,
+          10000,
+          999,
+          "up"
+        ],
+        [
+          44,
+          180000,
+          10000,
+          999,
+          "hill"
+        ],
+        [
+          45,
+          131072,
+          10000,
+          100,
+          "any"
+        ],
+        [
+          46,
+          180000,
+          10000,
+          2,
+          "any"
+        ],
+        [
+          47,
+          180000,
+          1,
+          999,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          180000,
+          10000,
+          999,
+          "down"
+        ],
+        [
+          52,
+          180000,
+          10000,
+          999,
+          "flat"
+        ],
+        [
+          53,
+          180000,
+          10000,
+          999,
+          "saw"
+        ],
+        [
+          54,
+          180000,
+          10000,
+          999,
+          "valley"
+        ],
+        [
+          55,
+          180000,
+          10000,
+          999,
+          "tail"
+        ],
+        [
+          56,
+          179999,
+          10000,
+          3,
+          "down"
+        ],
+        [
+          57,
+          180000,
+          10000,
+          9,
+          "tail"
+        ],
+        [
+          58,
+          131073,
+          10000,
+          999,
+          "down"
+        ],
+        [
+          59,
+          180000,
+          10000,
+          1,
+          "any"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Move the last station `b` from left to right and answer a question when `b` reaches its `r`. For each start `a`, keep how many easy rides it has so far. Which starts gain one ride at `b`?",
+    "A start is still useful only if nothing after it was more crowded. These starts form a stack. The ones that gain at `b` lie after the last station with fewer people than `b`, so they are the top part of the stack.",
+    "\"Add 1 to the top part of the stack\" is one change in a difference array over the depth. When a start leaves the stack, its number never changes again: write it down at its station. A question needs the written numbers and the sum of a top part of the stack."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n³)",
+      "space": "O(n)",
+      "summary": "Try every pair of stations inside each question and compare both ends with the largest and smallest crowd between them."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n + q · √n)",
+      "space": "O(n + q)",
+      "summary": "Sweep the last station. Starts that can still get rides form a stack, a new last station adds 1 to the top part of it, and a start that leaves keeps its final number. Block sums give any top part quickly."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "metro-rides-that-get-easier-run",
+      "kind": "dry-run",
+      "alt": "The first sample, station by station. Station 6 has the largest crowd, so all earlier starts leave the stack with their final numbers.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "r",
+          "x",
+          "boards",
+          "total",
+          "closed",
+          "out"
+        ],
+        "steps": {
+          "ride": {
+            "caption": "Station {r + 1} has {x} people. After the starts with fewer people have left, {len(boards)} earlier starts stay. The newest of them now has {total} easy rides.",
+            "focus": {
+              "layer": "vars",
+              "at": "'x'"
+            }
+          }
+        },
+        "end": {
+          "caption": "The answers are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "boards",
+            "layer": "stack",
+            "label": "starts that can still get rides (stations counted from 0)",
+            "value": "boards"
+          },
+          {
+            "id": "closed",
+            "layer": "array",
+            "label": "final number of rides of a start that has left",
+            "value": "closed"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count pairs a < b inside l..r where the left end is the largest and the right end the smallest. What do you keep while b moves?",
+    "back": "A stack of starts with nothing larger after them. A new b adds 1 to the top part of the stack: one change in a difference array by depth. A start that is popped keeps its final number at its place. A question = written numbers from l on + the top part of the stack."
+  },
+  "related": [
+    "empty-metro-queue-minutes",
+    "one-barrier-minutes",
+    "stock-days-queries"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Metro ke wo safar jo halke hote jaate hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Doosri line me `n` integers `c_1, ..., c_n` hain. Agli `q` lines me se har ek me do integers `l` aur `r` hain.",
+      "output_format": "`q` lines print karo: har sawaal ka jawab.",
+      "constraints": "- `1 ≤ n ≤ 1.8·10^5`\n- `1 ≤ q ≤ 10^4`\n- `1 ≤ c_i ≤ 999`\n- `1 ≤ l ≤ r ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Agar l..r ke andar koi safar easy nahi hai, ya l = r hai, to 0 print karo.",
+        "ties": "Dono conditions me barabar bheed chalti hai."
+      },
+      "hints": [
+        "Aakhri station `b` ko left se right chalao aur sawaal ka jawab tab do jab `b` uske `r` par pahunche. Har start `a` ke liye rakho ki ab tak uske kitne easy safar hain. `b` par kaunse starts ko ek safar milta hai?",
+        "Start tabhi tak kaam ka hai jab tak uske baad koi station zyada bheed wala nahi aaya. Ye starts ek stack banate hain. Jinhe `b` par fayda hota hai wo `b` se kam logon wale aakhri station ke baad hain, yaani stack ka upar wala hissa.",
+        "\"Stack ke upar wale hisse me 1 jodo\" depth par difference array ka ek hi badlav hai. Jab koi start stack se nikalta hai, uska number phir kabhi nahi badalta: use uske station par likh do. Sawaal ko likhe hue numbers aur stack ke ek upar wale hisse ka jod chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke andar stations ka har pair lo aur dono siron ko beech ki sabse badi aur sabse chhoti bheed se compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aakhri station ko aage badhao. Jin starts ko abhi safar mil sakte hain wo stack banate hain, naya aakhri station uske upar wale hisse me 1 jodta hai, aur nikalne wale start ka number pakka ho jaata hai. Block sums se koi bhi upar wala hissa jaldi milta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Station 1 se easy safar 2, 4 aur 5 par khatam hote hain. Safar 1 → 3 easy nahi hai, kyunki station 2 par station 3 se kam log hain. Station 3 se wo 4 aur 5 par, aur station 4 se 5 par khatam hote hain. Kul 6 safar, jinme 3 `2..5` ke andar aur 1 `3..4` ke andar hai."
+            },
+            {
+              "explanation": "Stations 1 se 3 ki bheed sirf badhti hai, to koi safar easy nahi. 2 se 4 me sirf safar 3 → 4 easy hai: safar 2 → 4 station 3 se guzarta hai, jahan station 2 se zyada log hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "metro-rides-that-get-easier-run",
+          "alt": "Pehla sample, ek ek station. Station 6 par sabse zyada bheed hai, to saare purane starts apne pakke numbers ke saath stack se nikal jaate hain.",
+          "data": {
+            "steps": {
+              "ride": {
+                "caption": "Station {r + 1} par {x} log hain. Kam logon wale starts ke nikalne ke baad {len(boards)} purane starts bachte hain. Unme sabse naye ke ab {total} easy safar hain."
+              }
+            },
+            "end": {
+              "caption": "Jawab {join($out)} hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "l..r ke andar aise pairs a < b gino jinme left sira sabse bada aur right sira sabse chhota ho. b ke chalte waqt kya rakhoge?",
+        "back": "Un starts ka stack jinke baad koi bada nahi. Naya b stack ke upar wale hisse me 1 jodta hai: depth par difference array ka ek badlav. Pop hone wale start ka pakka number uski jagah par rehta hai. Sawaal = l se aage ke likhe numbers + stack ka upar wala hissa."
+      }
+    }
+  }
+}

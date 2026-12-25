@@ -1,0 +1,940 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "stopped-sections-on-one-way-ring-lines",
+  "version": 1,
+  "title": "Stopped sections on one-way ring lines",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2500,
+  "tags": {
+    "topics": [
+      "graphs",
+      "max-flow",
+      "min-cut",
+      "trees"
+    ],
+    "patterns": [
+      "balanced-digraph-cuts",
+      "gomory-hu-tree",
+      "offline-union-find"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of one-way metro ring lines with our own numbers and tests; the tree of all pairwise minimum cuts is a classic idea, here made usable for one-way lines by their balance.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs, flows and strings",
+      "position": 14
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`, `m` and `q`. Then `m` lines follow, one for each ring line: `w_i`, `k_i` and then its `k_i` stops in order. The last line has `q` integers, the budgets.",
+  "output_format": "Print `q` integers in one line: the counts for the budgets in the given order.",
+  "constraints": "- `2 ≤ n ≤ 500`\n- `1 ≤ m ≤ 1000`\n- `k_i ≥ 2`, and the sum of all `k_i` is at most `2000`\n- `1 ≤ w_i ≤ 10^9`\n- `1 ≤ q ≤ 50000`\n- `0 ≤ x ≤ 10^13`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 500
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "the cost of one stopped section of a line"
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 2000,
+      "note": "the sum over all lines is at most 2000"
+    },
+    {
+      "name": "x",
+      "type": "int64",
+      "min": 0,
+      "max": 10000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no pair has a price of at most x, print 0 for this budget. Pairs without any ride have price 0 and are counted for every budget."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-cut-against-stop-one.py"
+      },
+      "expect": "WA",
+      "why": "Makes all cuts against stop 1 and never moves a stop to a new partner. Two stops that are both cheap to cut from stop 1 can be very dear to cut from each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-isolate-one-of-the-two-stops.cpp"
+      },
+      "expect": "WA",
+      "why": "Thinks that the cheapest way is always to stop everything that leaves a or everything that enters b. A cheap cut in the middle of the network is missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-moves-stops-of-other-partners.java"
+      },
+      "expect": "WA",
+      "why": "Moves every later stop on the side of a to the partner a, also stops whose partner is not the partner of a. Their earlier cuts are then lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-prices-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the prices in an int, but the sections that leave a stop can cost more than 2^31 - 1 together."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-flow-for-every-pair.cpp"
+      },
+      "expect": "TLE",
+      "why": "Runs one maximum flow for each pair of stops, which is up to 124750 flows even when the symmetry is used."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 2 3\n7 3 1 2 3\n4 3 1 4 5\n3 4 7\n",
+          "expected": "0 14 20\n",
+          "explanation": "Inside the first ring every pair has price 7: that is 6 ordered pairs. The other 14 pairs have price 4, because one stopped section of the second ring is enough."
+        },
+        {
+          "input": "4 3 4\n2 4 1 2 3 4\n3 3 3 1 2\n1 2 1 4\n3 2 5 6\n",
+          "expected": "6 0 12 12\n",
+          "explanation": "Cutting off stop 4 costs 2 + 1 = 3, in both directions, which makes 6 pairs. All pairs among stops 1, 2 and 3 have price 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 3\n5 2 1 2\n4 5 6\n",
+          "note": "two stops and one ring"
+        },
+        {
+          "input": "2 2 2\n5 2 1 2\n3 2 2 1\n7 8\n",
+          "note": "two stops, two rings"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1 2\n4 2 1 2\n0 4\n",
+          "note": "a stop without any line"
+        },
+        {
+          "input": "4 1 3\n5 5 1 2 3 1 4\n5 9 10\n",
+          "note": "one ring that visits a stop twice"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 3 4\n10 3 1 2 3\n10 3 4 5 6\n1 2 3 4\n0 1 9 10\n",
+          "note": "two heavy groups with a cheap ring between them"
+        },
+        {
+          "input": "8 7 4\n9 4 1 2 3 4\n9 4 4 3 2 1\n9 4 5 6 7 8\n9 4 8 7 6 5\n2 2 1 5\n2 2 2 6\n2 2 3 7\n5 6 17 18\n",
+          "note": "the cheap cut is in the middle, each stop alone is dear"
+        },
+        {
+          "input": "4 3 4\n1 2 1 2\n1 2 1 3\n6 2 2 3\n1 2 6 7\n",
+          "note": "stops 2 and 3 are cheap to cut from stop 1, but dear to cut from each other"
+        },
+        {
+          "input": "5 1 2\n3 5 2 4 1 5 3\n2 3\n",
+          "note": "all stops in one ring"
+        },
+        {
+          "input": "4 2 3\n3 4 1 2 3 4\n3 4 4 3 2 1\n5 6 7\n",
+          "note": "the same ring in both directions"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2 2\n1 2 1 2\n1 2 4 5\n0 1\n",
+          "note": "the smallest budget counts only the pairs without a ride"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          12,
+          3,
+          9,
+          6,
+          "random"
+        ],
+        [
+          2,
+          5,
+          16,
+          4,
+          9,
+          6,
+          "random"
+        ],
+        [
+          3,
+          6,
+          20,
+          4,
+          9,
+          8,
+          "random"
+        ],
+        [
+          4,
+          7,
+          26,
+          5,
+          9,
+          8,
+          "random"
+        ],
+        [
+          5,
+          8,
+          30,
+          4,
+          12,
+          10,
+          "random"
+        ],
+        [
+          6,
+          8,
+          24,
+          3,
+          5,
+          10,
+          "random"
+        ],
+        [
+          7,
+          5,
+          20,
+          4,
+          6,
+          8,
+          "again"
+        ],
+        [
+          8,
+          7,
+          30,
+          4,
+          6,
+          8,
+          "again"
+        ],
+        [
+          9,
+          8,
+          40,
+          6,
+          6,
+          10,
+          "again"
+        ],
+        [
+          10,
+          8,
+          24,
+          3,
+          9,
+          10,
+          "near"
+        ],
+        [
+          11,
+          8,
+          32,
+          4,
+          9,
+          10,
+          "near"
+        ],
+        [
+          12,
+          7,
+          28,
+          3,
+          9,
+          8,
+          "near"
+        ],
+        [
+          13,
+          6,
+          18,
+          3,
+          4,
+          5,
+          "same"
+        ],
+        [
+          14,
+          8,
+          27,
+          3,
+          2,
+          6,
+          "same"
+        ],
+        [
+          15,
+          8,
+          32,
+          2,
+          1,
+          8,
+          "same"
+        ],
+        [
+          16,
+          6,
+          24,
+          3,
+          16,
+          10,
+          "groups"
+        ],
+        [
+          17,
+          8,
+          30,
+          3,
+          16,
+          12,
+          "groups"
+        ],
+        [
+          18,
+          8,
+          40,
+          3,
+          30,
+          12,
+          "groups"
+        ],
+        [
+          19,
+          7,
+          18,
+          2,
+          9,
+          10,
+          "chain"
+        ],
+        [
+          20,
+          8,
+          26,
+          2,
+          9,
+          12,
+          "chain"
+        ],
+        [
+          21,
+          6,
+          14,
+          2,
+          5,
+          8,
+          "chain"
+        ],
+        [
+          22,
+          7,
+          16,
+          3,
+          9,
+          8,
+          "split"
+        ],
+        [
+          23,
+          8,
+          24,
+          4,
+          9,
+          8,
+          "split"
+        ],
+        [
+          24,
+          8,
+          32,
+          4,
+          9,
+          10,
+          "grid"
+        ],
+        [
+          25,
+          6,
+          20,
+          4,
+          9,
+          8,
+          "grid"
+        ],
+        [
+          26,
+          6,
+          24,
+          6,
+          9,
+          8,
+          "long"
+        ],
+        [
+          27,
+          8,
+          32,
+          8,
+          4,
+          8,
+          "long"
+        ],
+        [
+          28,
+          7,
+          24,
+          3,
+          9,
+          8,
+          "hub"
+        ],
+        [
+          29,
+          8,
+          30,
+          4,
+          9,
+          10,
+          "hub"
+        ],
+        [
+          30,
+          3,
+          12,
+          3,
+          9,
+          6,
+          "random"
+        ],
+        [
+          31,
+          2,
+          8,
+          2,
+          9,
+          5,
+          "random"
+        ],
+        [
+          32,
+          8,
+          12,
+          3,
+          9,
+          8,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          500,
+          2000,
+          6,
+          1000000000,
+          50000,
+          "random"
+        ],
+        [
+          42,
+          500,
+          2000,
+          5,
+          1000000000,
+          50000,
+          "near"
+        ],
+        [
+          43,
+          500,
+          2000,
+          5,
+          1000000000,
+          50000,
+          "groups"
+        ],
+        [
+          44,
+          484,
+          2000,
+          4,
+          1000000000,
+          50000,
+          "grid"
+        ],
+        [
+          45,
+          500,
+          2000,
+          8,
+          1000000000,
+          50000,
+          "again"
+        ],
+        [
+          46,
+          500,
+          2000,
+          5,
+          1000000000,
+          50000,
+          "split"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          500,
+          2000,
+          3,
+          1000000000,
+          50000,
+          "near"
+        ],
+        [
+          52,
+          500,
+          2000,
+          20,
+          1000000000,
+          50000,
+          "near"
+        ],
+        [
+          53,
+          500,
+          2000,
+          2,
+          1000000000,
+          50000,
+          "chain"
+        ],
+        [
+          54,
+          500,
+          2000,
+          2,
+          1000000000,
+          50000,
+          "random"
+        ],
+        [
+          55,
+          500,
+          2000,
+          500,
+          1000000000,
+          50000,
+          "long"
+        ],
+        [
+          56,
+          500,
+          2000,
+          5,
+          1000000000,
+          50000,
+          "hub"
+        ],
+        [
+          57,
+          500,
+          2000,
+          4,
+          1,
+          50000,
+          "same"
+        ],
+        [
+          58,
+          30,
+          2000,
+          4,
+          1000000000,
+          50000,
+          "groups"
+        ],
+        [
+          59,
+          400,
+          2000,
+          12,
+          1000000000,
+          50000,
+          "groups"
+        ],
+        [
+          60,
+          2,
+          2000,
+          2,
+          1000000000,
+          50000,
+          "random"
+        ],
+        [
+          61,
+          500,
+          1999,
+          3,
+          1000000000,
+          50000,
+          "groups"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Take any group of stops. How often does a ring line leave the group, and how often does it come back into it?",
+    "So the price of `(a, b)` equals the price of `(b, a)`, although all lines are one-way. Prices behave as in a network of two-way roads.",
+    "In a two-way network, `n - 1` minimum cuts are enough for all pairs: they form a tree, and the price of a pair is the smallest value on its tree path."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · (n^2 + K)), K is the sum of all k",
+      "space": "O(n^2 + K)",
+      "summary": "For every group of stops add up the sections that leave it. This is a possible price for each pair with a inside and b outside; keep the smallest."
+    },
+    {
+      "name": "optimal",
+      "time": "n - 1 maximum flows, then O(n log n + q log n)",
+      "space": "O(n + K + q), K is the sum of all k",
+      "summary": "Every group of stops is left as often as it is entered, so prices are symmetric and the n - 1 cuts of a cut tree give all of them. Join its edges from dear to cheap and count the pairs."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "stopped-sections-on-one-way-ri-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each stop from 2 to 5 is cut from its partner. These four cuts form a tree, and it gives the price of all 20 ordered pairs.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "boss",
+          "price"
+        ],
+        "steps": {
+          "cut": {
+            "caption": "The cut between stop {a + 1} and its partner, stop {boss[a] + 1}, costs {price[a]}.",
+            "focus": {
+              "layer": "price",
+              "at": "a"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the counts read from the tree of these cuts."
+        },
+        "view": [
+          {
+            "id": "price",
+            "layer": "array",
+            "label": "price of each stop against its partner (index 0 is stop 1)",
+            "value": "price"
+          },
+          {
+            "id": "boss",
+            "layer": "array",
+            "label": "partner of each stop, numbered from 0",
+            "value": "boss"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "a"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "All roads are one-way, but every node has as much capacity in as out. How do you get the minimum cuts of all pairs?",
+    "back": "Every set is left with the same capacity as it is entered, so the cut from a to b equals the cut from b to a. Then n - 1 flows build a cut tree, and a pair's cut is the smallest edge on its tree path."
+  },
+  "related": [
+    "which-side-of-the-marathon-cordon",
+    "last-trains-after-the-final",
+    "flyover-plans-for-every-grant"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "One-way ring lines ke band sections",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n`, `m` aur `q` hain. Phir `m` lines aati hain, har ring line ke liye ek: `w_i`, `k_i` aur phir uske `k_i` stops order me. Aakhri line me `q` integers hain, budgets.",
+      "output_format": "Ek line me `q` integers print karo: budgets ke diye hue order me counts.",
+      "constraints": "- `2 ≤ n ≤ 500`\n- `1 ≤ m ≤ 1000`\n- `k_i ≥ 2`, aur saare `k_i` ka jod zyada se zyada `2000` hai\n- `1 ≤ w_i ≤ 10^9`\n- `1 ≤ q ≤ 50000`\n- `0 ≤ x ≤ 10^13`",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi pair ka price x ke andar nahi, to is budget ke liye 0 print karo. Jin pairs me safar mumkin hi nahi unka price 0 hai aur wo har budget me gine jaate hain."
+      },
+      "hints": [
+        "Stops ka koi bhi group lo. Ek ring line group se kitni baar bahar jaati hai, aur kitni baar andar aati hai?",
+        "Isliye `(a, b)` ka price aur `(b, a)` ka price barabar hai, chahe saari lines one-way hain. Prices waise hi chalte hain jaise two-way roads ke network me.",
+        "Two-way network me saare pairs ke liye `n - 1` minimum cuts kaafi hain: wo ek tree banate hain, aur pair ka price uske tree path ki sabse chhoti value hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Stops ke har group ke liye usse bahar jaane wale sections ka jod nikalo. Ye har us pair ka mumkin price hai jisme a andar aur b bahar hai; sabse chhota rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Stops ke har group se jitni baar nikalte hain utni hi baar andar aate hain, isliye prices symmetric hain aur cut tree ke n - 1 cuts sab de dete hain. Uske edges mehnge se saste tak jodo aur pairs gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli ring ke andar har pair ka price 7 hai: ye 6 ordered pairs hain. Baaki 14 pairs ka price 4 hai, kyunki doosri ring ka ek section band karna kaafi hai."
+            },
+            {
+              "explanation": "Stop 4 ko alag karne me dono directions me 2 + 1 = 3 lagta hai, ye 6 pairs hain. Stops 1, 2 aur 3 ke aapas ke saare pairs ka price 5 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "stopped-sections-on-one-way-ri-run",
+          "alt": "Pehla sample. Stop 2 se 5 tak har stop apne partner se kaata jaata hai. Ye chaar cuts ek tree banate hain, aur wahi saare 20 ordered pairs ke price deta hai.",
+          "data": {
+            "steps": {
+              "cut": {
+                "caption": "Stop {a + 1} aur uske partner, stop {boss[a] + 1}, ke beech ka cut {price[a]} ka hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: in cuts ke tree se nikle counts."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Saari roads one-way hain, par har node me jitni capacity aati hai utni hi jaati hai. Saare pairs ke minimum cuts kaise nikaaloge?",
+        "back": "Har set se nikalne wali capacity andar aane wali ke barabar hai, isliye a se b ka cut aur b se a ka cut barabar hai. Tab n - 1 flows se cut tree banta hai, aur pair ka cut uske tree path ka sabse chhota edge hai."
+      }
+    }
+  }
+}

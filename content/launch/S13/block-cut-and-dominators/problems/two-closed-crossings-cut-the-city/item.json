@@ -1,0 +1,999 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "two-closed-crossings-cut-the-city",
+  "version": 1,
+  "title": "Two closed crossings cut the city",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2500,
+  "tags": {
+    "topics": [
+      "graphs",
+      "max-flow",
+      "two-pointers"
+    ],
+    "patterns": [
+      "two-vertex-cuts",
+      "residual-reachability",
+      "dominators",
+      "two-pointers"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of police closing two crossings, with our own numbers and tests; single points of failure and disjoint routes are classic ideas, here used to count all cuts of two vertices in linear time.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs, flows and strings",
+      "position": 112
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. Each of the next `m` lines has two integers `u` and `v`: a road from `u` to `v`.",
+  "output_format": "Print one integer: the number of pairs.",
+  "constraints": "- `2 ≤ n ≤ 30000`\n- `1 ≤ m ≤ 60000`\n- `1 ≤ u, v ≤ n`, `u ≠ v`, and no road is given twice",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 30000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there are fewer than two crossings that can be closed, or no pair works, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-stop-after-the-single-crossings.cpp"
+      },
+      "expect": "WA",
+      "why": "When one crossing alone is enough, it counts only the pairs with such a crossing and forgets the pairs that cut one part between two of them."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-limit-from-one-side-only.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses the limit that a cut of P sets on Q, but forgets that side roads from Q can lead behind the cut of P."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-shortcut-on-the-same-route.cpp"
+      },
+      "expect": "WA",
+      "why": "Accepts every crossing of the two routes, although a side road can jump over it on its own route."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-pairs-of-two-single-crossings.cpp"
+      },
+      "expect": "WA",
+      "why": "Pairs every single crossing that is enough with the others, but forgets the pairs in which both are enough alone."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-close-every-pair.py"
+      },
+      "expect": "TLE",
+      "why": "Closes every pair of crossings and searches again, which is 450 million searches."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8 9\n1 2\n2 3\n3 4\n4 8\n1 5\n5 6\n6 7\n7 8\n2 6\n",
+          "expected": "7\n",
+          "explanation": "One crossing of 2, 3, 4 and one of 5, 6, 7 must be closed. The pairs 3, 5 and 4, 5 fail, because the route 1, 2, 6, 7, 8 stays open."
+        },
+        {
+          "input": "5 5\n1 2\n2 5\n2 3\n3 5\n4 5\n",
+          "expected": "2\n",
+          "explanation": "Crossing 2 alone is enough, so it works with 3 and with 4. Closing 3 and 4 leaves the route 1, 2, 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1 2\n",
+          "note": "only the depot and the airport"
+        },
+        {
+          "input": "3 2\n1 2\n2 3\n",
+          "note": "one crossing between them: no pair exists"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n1 2\n2 3\n3 4\n",
+          "note": "a line with two crossings"
+        },
+        {
+          "input": "4 4\n1 2\n1 3\n2 4\n3 4\n",
+          "note": "two crossings side by side"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 5\n1 5\n1 2\n2 5\n1 3\n3 5\n",
+          "note": "a direct road from the depot to the airport"
+        },
+        {
+          "input": "6 6\n1 2\n2 3\n2 4\n3 5\n4 5\n5 6\n",
+          "note": "single crossings with a double part between them"
+        },
+        {
+          "input": "8 10\n1 2\n2 3\n3 4\n4 8\n1 5\n5 6\n6 7\n7 8\n2 7\n5 4\n",
+          "note": "side roads in both directions between the two routes"
+        },
+        {
+          "input": "7 8\n1 2\n2 3\n3 4\n4 7\n1 5\n5 6\n6 7\n2 4\n",
+          "note": "a side road jumps over a crossing on its own route"
+        },
+        {
+          "input": "5 6\n1 2\n1 3\n1 4\n2 5\n3 5\n4 5\n",
+          "note": "three routes side by side"
+        },
+        {
+          "input": "6 7\n1 2\n2 3\n3 6\n1 4\n4 3\n2 5\n5 6\n",
+          "note": "the first two routes must be changed to find two that share nothing"
+        },
+        {
+          "input": "7 8\n5 2\n6 7\n5 3\n4 7\n3 4\n1 5\n2 4\n1 6\n",
+          "note": "a crossing on the longer route has a twin beside it"
+        },
+        {
+          "input": "9 13\n4 6\n5 9\n7 8\n3 9\n1 4\n6 8\n1 2\n8 3\n4 7\n5 4\n3 2\n2 5\n6 2\n",
+          "note": "twins and side roads on the longer route only"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 6\n1 2\n2 3\n3 4\n4 5\n5 6\n6 7\n",
+          "note": "a line: every pair works"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          7,
+          2,
+          1,
+          0,
+          "wild"
+        ],
+        [
+          2,
+          7,
+          9,
+          2,
+          1,
+          0,
+          "wild"
+        ],
+        [
+          3,
+          8,
+          10,
+          2,
+          1,
+          0,
+          "lag"
+        ],
+        [
+          4,
+          8,
+          11,
+          2,
+          1,
+          0,
+          "fair"
+        ],
+        [
+          5,
+          9,
+          11,
+          2,
+          1,
+          1,
+          "lag"
+        ],
+        [
+          6,
+          9,
+          12,
+          2,
+          1,
+          1,
+          "fair"
+        ],
+        [
+          7,
+          10,
+          12,
+          2,
+          1,
+          0,
+          "lag"
+        ],
+        [
+          8,
+          10,
+          14,
+          2,
+          1,
+          2,
+          "lag"
+        ],
+        [
+          9,
+          10,
+          13,
+          2,
+          1,
+          2,
+          "fair"
+        ],
+        [
+          10,
+          11,
+          15,
+          2,
+          1,
+          1,
+          "lag"
+        ],
+        [
+          11,
+          11,
+          13,
+          2,
+          1,
+          0,
+          "fair"
+        ],
+        [
+          12,
+          12,
+          15,
+          2,
+          1,
+          0,
+          "lag"
+        ],
+        [
+          13,
+          12,
+          16,
+          2,
+          1,
+          2,
+          "fair"
+        ],
+        [
+          14,
+          9,
+          11,
+          2,
+          2,
+          0,
+          "lag"
+        ],
+        [
+          15,
+          10,
+          13,
+          2,
+          2,
+          0,
+          "fair"
+        ],
+        [
+          16,
+          11,
+          14,
+          2,
+          2,
+          1,
+          "lag"
+        ],
+        [
+          17,
+          12,
+          15,
+          2,
+          3,
+          0,
+          "lag"
+        ],
+        [
+          18,
+          12,
+          16,
+          2,
+          3,
+          1,
+          "fair"
+        ],
+        [
+          19,
+          13,
+          16,
+          2,
+          2,
+          1,
+          "lag"
+        ],
+        [
+          20,
+          13,
+          18,
+          2,
+          3,
+          1,
+          "lag"
+        ],
+        [
+          21,
+          8,
+          9,
+          1,
+          1,
+          1,
+          "lag"
+        ],
+        [
+          22,
+          9,
+          12,
+          1,
+          1,
+          2,
+          "fair"
+        ],
+        [
+          23,
+          10,
+          13,
+          1,
+          1,
+          3,
+          "fair"
+        ],
+        [
+          24,
+          10,
+          13,
+          3,
+          1,
+          0,
+          "lag"
+        ],
+        [
+          25,
+          11,
+          14,
+          3,
+          2,
+          0,
+          "lag"
+        ],
+        [
+          26,
+          9,
+          14,
+          2,
+          1,
+          3,
+          "wild"
+        ],
+        [
+          27,
+          10,
+          16,
+          2,
+          1,
+          3,
+          "wild"
+        ],
+        [
+          28,
+          12,
+          13,
+          2,
+          2,
+          0,
+          "none"
+        ],
+        [
+          29,
+          14,
+          18,
+          2,
+          1,
+          1,
+          "lag"
+        ],
+        [
+          30,
+          14,
+          19,
+          2,
+          1,
+          2,
+          "lag"
+        ],
+        [
+          31,
+          15,
+          20,
+          2,
+          2,
+          1,
+          "lag"
+        ],
+        [
+          32,
+          16,
+          20,
+          2,
+          1,
+          1,
+          "lag"
+        ],
+        [
+          33,
+          16,
+          22,
+          2,
+          2,
+          2,
+          "fair"
+        ],
+        [
+          34,
+          18,
+          24,
+          2,
+          1,
+          1,
+          "lag"
+        ],
+        [
+          35,
+          18,
+          25,
+          2,
+          2,
+          2,
+          "lag"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          60000,
+          2,
+          1,
+          0,
+          "lag"
+        ],
+        [
+          42,
+          30000,
+          60000,
+          2,
+          1,
+          9000,
+          "lag"
+        ],
+        [
+          43,
+          30000,
+          45000,
+          2,
+          40,
+          3000,
+          "lag"
+        ],
+        [
+          44,
+          30000,
+          60000,
+          2,
+          9000,
+          1000,
+          "lag"
+        ],
+        [
+          45,
+          30000,
+          60000,
+          1,
+          1,
+          10000,
+          "lag"
+        ],
+        [
+          46,
+          30000,
+          45000,
+          3,
+          500,
+          0,
+          "lag"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          30000,
+          29999,
+          1,
+          1,
+          0,
+          "none"
+        ],
+        [
+          52,
+          30000,
+          0,
+          2,
+          1,
+          0,
+          "none"
+        ],
+        [
+          53,
+          30000,
+          0,
+          2,
+          2,
+          0,
+          "none"
+        ],
+        [
+          54,
+          30000,
+          0,
+          2,
+          5000,
+          0,
+          "none"
+        ],
+        [
+          55,
+          30000,
+          30020,
+          2,
+          1,
+          0,
+          "fair"
+        ],
+        [
+          56,
+          30000,
+          0,
+          3,
+          1,
+          0,
+          "none"
+        ],
+        [
+          57,
+          30000,
+          30100,
+          2,
+          3,
+          0,
+          "fair"
+        ],
+        [
+          58,
+          300,
+          330,
+          2,
+          1,
+          10,
+          "lag"
+        ],
+        [
+          59,
+          300,
+          310,
+          2,
+          3,
+          5,
+          "fair"
+        ],
+        [
+          60,
+          1000,
+          1040,
+          2,
+          2,
+          10,
+          "lag"
+        ],
+        [
+          61,
+          200,
+          230,
+          2,
+          1,
+          20,
+          "fair"
+        ],
+        [
+          62,
+          29999,
+          31000,
+          2,
+          1,
+          400,
+          "lag"
+        ],
+        [
+          63,
+          30000,
+          60000,
+          2,
+          1,
+          5000,
+          "wild"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First find the crossings that are enough alone. They pair with everything. After that treat them as crossings that cannot be closed.",
+    "Now take two routes P and Q that share no other crossing. If even a third such route exists, no pair works. Otherwise a pair has one crossing on P and one on Q.",
+    "Cut P at place i. The buses still get to the first part of P, and from there side roads may lead to Q, up to some place f(i). Then Q must be cut at f(i) or later. The same holds from Q to P, and both limits only grow, so two pointers count the pairs."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n² · (n + m))",
+      "space": "O(n + m)",
+      "summary": "Close every pair of crossings and search from the depot."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m)",
+      "space": "O(n + m)",
+      "summary": "Find the single points of failure and make them unbreakable. Then find two disjoint routes. If there is no third, one sweep along each route gives its limits on the other, and two pointers count the pairs."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "two-closed-crossings-cut-the-c-run",
+      "kind": "dry-run",
+      "alt": "The first sample. No crossing is enough alone. The two routes have three crossings each, and the road from 2 to 6 rules out two of the nine pairs, so 7 are left.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "lines",
+          "deep",
+          "i",
+          "low",
+          "high",
+          "total"
+        ],
+        "steps": {
+          "reach": {
+            "caption": "Cut at crossing {v}: buses still get as far as place {deep[0]} of P and place {deep[1]} of Q.",
+            "focus": {
+              "layer": "vars",
+              "at": "'total'"
+            }
+          },
+          "pick": {
+            "caption": "Close place {i} of P. On Q the places {low} to {high} fit. The total before adding them is {total}.",
+            "focus": {
+              "layer": "lines[0]",
+              "at": "i - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the number of pairs with one crossing on P and one on Q that fit together."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "the crossings of route P, in order",
+            "value": "lines[0]"
+          },
+          {
+            "id": "array2",
+            "layer": "array",
+            "label": "the crossings of route Q, in order",
+            "value": "lines[1]"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "low",
+              "high",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you count all pairs of vertices whose removal cuts s from t, in linear time?",
+    "back": "Remove-alone vertices (the dominators of t) pair with all others; then make them unbreakable. With flow 3 no other pair works. With flow 2, take the two routes. A cut at place i of one route sets a lowest place on the other, by one growing search in the residual network. Both limits grow, so use two pointers."
+  },
+  "related": [
+    "earliest-and-latest-gate-turn",
+    "headworks-site-with-least-relining",
+    "longest-test-route-one-old-cable"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do crossings band, rasta khatam",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Agli `m` lines me se har ek me do integers `u` aur `v` hain: `u` se `v` tak ek road.",
+      "output_format": "Ek integer print karo: pairs ki ginti.",
+      "constraints": "- `2 ≤ n ≤ 30000`\n- `1 ≤ m ≤ 60000`\n- `1 ≤ u, v ≤ n`, `u ≠ v`, aur koi road do baar nahi di gayi",
+      "statement_rules": {
+        "output_when_empty": "Agar band ho sakne wali crossings do se kam hain, ya koi pair kaam nahi karta, to 0 print karo."
+      },
+      "hints": [
+        "Pehle wo crossings dhoondho jo akeli kaafi hain. Wo sabke saath pair banati hain. Uske baad unhe aisi crossings maano jo band nahi ho saktin.",
+        "Ab do routes P aur Q lo jo koi doosri crossing share nahi karte. Agar aisa teesra route bhi ho, to koi pair kaam nahi karta. Warna pair ki ek crossing P par hai aur ek Q par.",
+        "P ko place i par kaato. Buses P ke pehle hisse tak ab bhi pahunchti hain, aur wahan se side roads Q par kisi place f(i) tak le ja sakti hain. Tab Q ko f(i) par ya uske baad kaatna hoga. Q se P ki taraf bhi yahi hai, aur dono limits sirf badhti hain, to two pointers se pairs gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Crossings ka har pair band karo aur depot se search karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Akele failure points dhoondho aur unhe atoot bana do. Phir do disjoint routes dhoondho. Teesra na ho to har route par ek sweep doosre par uski limits deta hai, aur two pointers pairs ginte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "2, 3, 4 me se ek aur 5, 6, 7 me se ek crossing band karni hogi. Pairs 3, 5 aur 4, 5 kaam nahi karte, kyunki route 1, 2, 6, 7, 8 khula rehta hai."
+            },
+            {
+              "explanation": "Crossing 2 akeli kaafi hai, to wo 3 ke saath aur 4 ke saath kaam karti hai. 3 aur 4 band karne par route 1, 2, 5 bachta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "two-closed-crossings-cut-the-c-run",
+          "alt": "Pehla sample. Koi crossing akeli kaafi nahi. Dono routes par teen teen crossings hain, aur 2 se 6 wali road nau me se do pairs ko hata deti hai, to 7 bachte hain.",
+          "data": {
+            "steps": {
+              "reach": {
+                "caption": "Crossing {v} par kaato: buses ab bhi P ki place {deep[0]} aur Q ki place {deep[1]} tak pahunchti hain."
+              },
+              "pick": {
+                "caption": "P ki place {i} band karo. Q par places {low} se {high} tak theek hain. Unhe jodne se pehle total {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: un pairs ki ginti jinme ek crossing P par hai, ek Q par, aur dono saath theek hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Vertices ke un saare pairs ko linear time me kaise gino jinhe hatane se s aur t alag ho jaate hain?",
+        "back": "Akele kaafi vertices (t ke dominators) sabke saath pair banate hain; phir unhe atoot bana do. Flow 3 ho to koi aur pair kaam nahi karta. Flow 2 ho to dono routes lo. Ek route ki place i par cut doosre par sabse chhoti place tay karta hai, residual network me ek badhti search se. Dono limits badhti hain, to two pointers lagao."
+      }
+    }
+  }
+}
