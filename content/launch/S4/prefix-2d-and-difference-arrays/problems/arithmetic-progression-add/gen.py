@@ -14,6 +14,9 @@
 #   tail   - r = n: the clean-up lands on n + 1 and n + 2, past the last seat
 #   front  - every round ends in the first half: the seats after r must stay at 0
 #   long   - r - l + 1 >= n / 2
+#   repeat - 40 different long rounds, each given again and again (a set of rounds would drop repeats)
+#   cuts   - every round starts at a cut c and ends just before another cut, from 30 cuts: many rounds
+#            put their marks on the same index, so a mark written with = instead of += is lost
 import random
 import sys
 
@@ -23,7 +26,19 @@ omode = args[3] if len(args) > 3 else "rand"
 rng = random.Random(seed)
 
 
+if omode == "repeat":
+    pool = [(rng.randint(1, max(1, n // 10)), rng.randint(max(1, n // 2), n)) for _ in range(40)]
+    pool = [(min(a, b), max(a, b)) for a, b in pool]
+if omode == "cuts":
+    pts = sorted(rng.sample(range(1, n + 2), min(30, n + 1)))
+
+
 def one():
+    if omode == "repeat":
+        return rng.choice(pool)
+    if omode == "cuts":
+        a, b = sorted(rng.sample(pts, 2))
+        return a, b - 1
     if omode == "short":
         l = rng.randint(1, n)
         return l, min(n, l + rng.randint(0, 4))

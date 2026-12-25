@@ -13,6 +13,7 @@
 #   edge  - every sheet reaches the last row or the last column
 #   strip - full-width strips of rows
 #   tiny  - height and width 1..3
+#   repeat - only 30 different sheets, each thrown again and again (a set of sheets would drop repeats)
 import random
 import sys
 
@@ -28,6 +29,8 @@ def pair(size):
 
 
 def rect():
+    if rmode == "repeat":
+        return rng.choice(POOL)
     if rmode == "rand":
         r1, r2 = pair(n)
         c1, c2 = pair(m)
@@ -60,6 +63,12 @@ def rect():
     return r1, c1, r2, c2
 
 
+if rmode == "repeat":
+    POOL = []
+    for _ in range(30):
+        a, b = pair(n)
+        c, d = pair(m)
+        POOL.append((a, c, b, d))
 rects = [rect() for _ in range(k)]
 if t < 0:
     # cover count of 1 random cell (i, j): count the sheets that contain it
