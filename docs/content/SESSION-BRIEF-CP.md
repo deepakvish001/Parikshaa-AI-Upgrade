@@ -10,7 +10,7 @@ updates the tracker: touch only `content/launch/<stage>/<your folders>` and your
 
 **How to work: fast and cheap.**
 - You only coordinate. Do not read the big documents or other problems: the two files below hold all a writer needs.
-- One subagent (general-purpose, your own model) per 7 to 9 problems, **four at a time**, a fresh one each time; start the next as soon as one
+- One subagent (general-purpose, your own model) per 5 problems, **four at a time**, a fresh one each time; start the next as soon as one
   ends. A bigger chapter is split, and the second writer is told the ideas and stories of the first. Brief it like this,
   and no longer:
   > Write `<the problems of chapter X, n a to b | the reserved problems n a to b of pool contests-s9>`. Read
@@ -23,6 +23,8 @@ updates the tracker: touch only `content/launch/<stage>/<your folders>` and your
   > `--mutate` on the one you trust least and add tests for a survivor that is a real bug. Then read each English and Hinglish
   > statement once as a contestant would: is anything unclear or missing? Do not commit. Reply with one line per problem:
   > n, slug, rating, idea, story.
+- Every command of a writer stays under 4 minutes (validate 2 or 3 items per call): after a wait of 5 minutes its whole
+  context is paid again.
 - Four validators at once on four CPUs make times look slow: a time failure is tried again alone before anything is changed.
 - **Ratings are honest.** A 2000 problem needs a 2000 idea, not a longer statement. If a problem comes out easier than its
   place, make the problem harder, do not raise the number. Two problems of a chapter never share their key observation.
