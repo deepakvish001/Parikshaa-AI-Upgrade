@@ -3,12 +3,12 @@
 **Count the rooms when each wing needs its own rooms, and count the empty beds.**
 
 ```text
-Input     Output
-4 4       6 6
-9 8 1 0
+Input       Output
+4 10        7 5
+9 19 29 8
 ```
 
-The wing with 9 students needs 3 rooms of 4, the wing with 8 needs 2, the wing with 1 needs 1 and the empty wing needs none. That is 6 rooms and 24 beds for 18 students.
+With rooms of 10, the wings of 9, 19, 29 and 8 students need 1, 2, 3 and 1 rooms. That is 7 rooms and 70 beds for 65 students.
 
 ## Understand The Problem
 

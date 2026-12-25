@@ -7,7 +7,7 @@ Input    Output
 3        3
 3 2 20   3
 5 1 12   3
-1 3 13
+1 3 12
 ```
 
 Pehle club me 3, phir 6, phir 12 naye students aate hain. Totals 3, 9 aur 21 hain, aur 21 pehla total hai jo kam se kam 20 hai.

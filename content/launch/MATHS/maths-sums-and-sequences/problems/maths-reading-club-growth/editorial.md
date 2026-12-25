@@ -7,7 +7,7 @@ Input    Output
 3        3
 3 2 20   3
 5 1 12   3
-1 3 13
+1 3 12
 ```
 
 The first club gets 3, then 6, then 12 new students. The totals are 3, 9 and 21, and 21 is the first total of at least 20.

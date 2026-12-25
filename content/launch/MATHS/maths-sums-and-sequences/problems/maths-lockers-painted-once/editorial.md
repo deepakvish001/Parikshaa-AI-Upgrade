@@ -4,11 +4,11 @@
 
 ```text
 Input      Output
-1          72
-1 20 4 6
+1          99
+1 20 3 4
 ```
 
-Painter one paints 4, 8, 12, 16, 20 and painter two paints 6, 12, 18. Only 12 is shared, so the sum of the rest is 72.
+Painter one paints 3, 6, 9, 12, 15, 18 and painter two paints 4, 8, 12, 16, 20. Only 12 is shared, so the sum of the rest is 99.
 
 ## Understand The Problem
 

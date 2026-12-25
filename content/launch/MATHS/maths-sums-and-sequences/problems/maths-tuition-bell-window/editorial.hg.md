@@ -5,10 +5,10 @@
 ```text
 Input     Output
 10 15 4   0
-0 9       3
-10 40     2
+0 9       2
+11 40     2
 26 69     1
-70 70
+69 70
 ```
 
 Ghanti 10, 25, 40, 55, 70 par bajti hai. 26 se 69 wale period me sirf 40 aur 55 hain, to jawab 2 hai.

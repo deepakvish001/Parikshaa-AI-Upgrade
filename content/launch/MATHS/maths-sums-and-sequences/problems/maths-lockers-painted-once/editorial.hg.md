@@ -4,11 +4,11 @@
 
 ```text
 Input      Output
-1          72
-1 20 4 6
+1          99
+1 20 3 4
 ```
 
-Painter ek 4, 8, 12, 16, 20 paint karta hai aur painter do 6, 12, 18. Sirf 12 common hai, to baaki ka sum 72 hai.
+Painter ek 3, 6, 9, 12, 15, 18 paint karta hai aur painter do 4, 8, 12, 16, 20. Sirf 12 common hai, to baaki ka sum 99 hai.
 
 ## Samasya samjho
 
