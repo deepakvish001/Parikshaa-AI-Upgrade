@@ -1,0 +1,538 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-post-office-counter-order",
+  "version": 1,
+  "title": "The cheapest order of the counters",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "functools"
+    ],
+    "patterns": [
+      "cmp-to-key",
+      "reduce",
+      "exchange-argument"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic exchange argument for ordering steps of the form value times m plus p, with exact comparison and a rule for equal orders.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "The standard library",
+      "position": 109
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `x`. Then `n` lines follow, each with a name (small letters, all different), `m` and `p`.",
+  "output_format": "The names in order on the first line, and the final charge on the second.",
+  "constraints": "- `1 ≤ n ≤ 500`\n- `0 ≤ x ≤ 10^9`\n- `1 ≤ m ≤ 9`\n- `0 ≤ p ≤ 10^18`, and a counter never has both `m = 1` and `p = 0`\n- a name has `1` to `8` small letters",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 9
+    },
+    {
+      "name": "p",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one counter.",
+    "ties": "Among orders with the same smallest charge, print the one whose list of names comes first."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-by-added-amount.py"
+      },
+      "expect": "WA",
+      "why": "Puts the counter with the smallest added amount first and ignores the multiplier."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-float-ratio.py"
+      },
+      "expect": "WA",
+      "why": "Sorts by a float ratio, which cannot tell large close values apart."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-name-tie.py"
+      },
+      "expect": "WA",
+      "why": "Leaves equal counters in input order although the names must decide."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-orders.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every order, which is hopeless beyond about ten counters."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 10\nweigh 1 5\nbag 2 1\n",
+          "expected": "bag weigh\n26\n",
+          "explanation": "Bag first gives 10 * 2 + 1 = 21 and then 26. Weigh first gives 15 and then 31."
+        },
+        {
+          "input": "3 0\nc 3 4\na 2 2\nb 5 1\n",
+          "expected": "b a c\n16\n",
+          "explanation": "b goes first. Swapping a and c changes nothing in the charge, so the name a comes before c. The charge goes 0, 1, 4, 16."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\na 1 1\n",
+          "note": "one counter"
+        },
+        {
+          "input": "1 7\nz 9 0\n",
+          "note": "one multiplying counter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1000000000\na 9 1000000000000000000\nb 9 999999999999999999\n",
+          "note": "largest values"
+        },
+        {
+          "input": "2 0\na 2 1000000000000000000\nb 2 999999999999999999\n",
+          "note": "two ratios a float cannot tell apart"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\nd 2 3\nc 2 3\nb 2 3\na 2 3\n",
+          "note": "all equal counters, names reversed"
+        },
+        {
+          "input": "4 5\nq 1 9\np 1 2\ns 1 4\nr 1 1\n",
+          "note": "only adding counters"
+        },
+        {
+          "input": "3 6\nc 2 0\nb 9 0\na 5 0\n",
+          "note": "only multiplying counters"
+        },
+        {
+          "input": "3 1\ny 4 9\nx 2 3\nw 3 6\n",
+          "note": "same ratio with different numbers"
+        },
+        {
+          "input": "3 2\nabc 1 3\nab 1 3\na 1 3\n",
+          "note": "prefix names"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 0\nb 3 0\na 2 0\n",
+          "note": "charge stays small"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          4,
+          "mix"
+        ],
+        [
+          4,
+          5,
+          "mix"
+        ],
+        [
+          5,
+          6,
+          "mix"
+        ],
+        [
+          6,
+          7,
+          "mix"
+        ],
+        [
+          7,
+          3,
+          "same"
+        ],
+        [
+          8,
+          4,
+          "same"
+        ],
+        [
+          9,
+          5,
+          "same"
+        ],
+        [
+          10,
+          6,
+          "same"
+        ],
+        [
+          11,
+          7,
+          "same"
+        ],
+        [
+          12,
+          3,
+          "ones"
+        ],
+        [
+          13,
+          4,
+          "ones"
+        ],
+        [
+          14,
+          5,
+          "ones"
+        ],
+        [
+          15,
+          6,
+          "ones"
+        ],
+        [
+          16,
+          4,
+          "zeros"
+        ],
+        [
+          17,
+          5,
+          "zeros"
+        ],
+        [
+          18,
+          6,
+          "zeros"
+        ],
+        [
+          19,
+          4,
+          "close"
+        ],
+        [
+          20,
+          6,
+          "close"
+        ],
+        [
+          21,
+          5,
+          "big"
+        ],
+        [
+          22,
+          5,
+          "mixed"
+        ],
+        [
+          23,
+          7,
+          "mix"
+        ],
+        [
+          24,
+          6,
+          "mixed"
+        ],
+        [
+          25,
+          2,
+          "same"
+        ],
+        [
+          26,
+          7,
+          "ones"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          500,
+          "mix"
+        ],
+        [
+          42,
+          500,
+          "same"
+        ],
+        [
+          43,
+          500,
+          "ones"
+        ],
+        [
+          44,
+          500,
+          "mixed"
+        ],
+        [
+          45,
+          400,
+          "zeros"
+        ],
+        [
+          46,
+          300,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          500,
+          "big"
+        ],
+        [
+          52,
+          500,
+          "close"
+        ],
+        [
+          53,
+          200,
+          "close"
+        ],
+        [
+          54,
+          500,
+          "same"
+        ],
+        [
+          55,
+          12,
+          "mix"
+        ],
+        [
+          56,
+          100,
+          "mixed"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at only two counters standing next to each other. When is it better to swap them?",
+    "Work out both results for two counters; `x` falls away, so the choice depends only on their `m` and `p`.",
+    "Sort with `cmp_to_key`, comparing `p1 * (m2 - 1)` with `p2 * (m1 - 1)` and then the names; fold the charge with `reduce`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n! * n)",
+      "space": "O(n)",
+      "summary": "Try every order, fold the charge, and keep the smallest pair of charge and names."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort by the exact result of swapping two neighbours, names breaking ties, then fold the charge once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you sort when the rule is only \"which of two should come first\"?",
+    "back": "Write compare(a, b) returning a negative or positive number and pass sorted(key=cmp_to_key(compare)); keep it in whole numbers."
+  },
+  "related": [
+    "py-library-store-room-clearing",
+    "py-post-office-tray-turns"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Counters ka sabse sasta order",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `x` hain. Phir `n` lines hain, har ek mein name (chhote letters, sab alag), `m` aur `p`.",
+      "output_format": "Pehli line mein order mein names, aur doosri line mein aakhri charge.",
+      "constraints": "- `1 ≤ n ≤ 500`\n- `0 ≤ x ≤ 10^9`\n- `1 ≤ m ≤ 9`\n- `0 ≤ p ≤ 10^18`, and a counter never has both `m = 1` and `p = 0`\n- a name has `1` to `8` small letters",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek counter hamesha hota hai.",
+        "ties": "Sabse kam charge wale orders mein se wo print karo jiski names ki list pehle aati hai."
+      },
+      "hints": [
+        "Sirf do padosi counters dekho. Unhe swap karna kab behtar hai?",
+        "Do counters ke dono results likho; `x` cancel ho jaata hai, isliye faisla sirf unke `m` aur `p` par hai.",
+        "`cmp_to_key` se sort karo, `p1 * (m2 - 1)` ko `p2 * (m1 - 1)` se compare karke aur phir names; charge `reduce` se nikalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har order try karo, charge nikalo, aur charge aur names ka sabse chhota pair rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do padosiyon ko swap karne ke exact result se sort karo, barabari mein names, phir charge ek baar nikalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle bag se 10 * 2 + 1 = 21 aur phir 26. Pehle weigh se 15 aur phir 31."
+            },
+            {
+              "explanation": "b pehle jaata hai. a aur c ko swap karne se charge nahi badalta, isliye name a, c se pehle aata hai. Charge 0, 1, 4, 16 hota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Jab rule sirf \"do mein se kaun pehle\" ho to sort kaise karte ho?",
+        "back": "compare(a, b) likho jo negative ya positive number de aur sorted(key=cmp_to_key(compare)) do; poore numbers mein hi raho."
+      }
+    }
+  }
+}
