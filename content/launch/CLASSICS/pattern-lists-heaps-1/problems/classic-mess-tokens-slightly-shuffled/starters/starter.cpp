@@ -1,0 +1,21 @@
+#include <bits/stdc++.h>
+using namespace std;
+
+// Every token is at most k places from its sorted place. Return the sorted list.
+vector<int> sortNearly(int n, int k, const vector<int>& tokens) {
+    // TODO: your code here
+    return tokens;
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int n, k;
+    cin >> n >> k;
+    vector<int> tokens(n);
+    for (int& x : tokens) cin >> x;
+    vector<int> res = sortNearly(n, k, tokens);
+    for (int i = 0; i < (int)res.size(); i++) cout << (i ? " " : "") << res[i];
+    cout << '\n';
+    return 0;
+}
