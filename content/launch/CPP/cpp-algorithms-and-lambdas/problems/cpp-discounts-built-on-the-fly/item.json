@@ -1,0 +1,549 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-discounts-built-on-the-fly",
+  "version": 1,
+  "title": "Offers made at the counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "lambdas"
+    ],
+    "patterns": [
+      "closures",
+      "std-function",
+      "capture-by-reference",
+      "function-composition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of functions that return and combine closures.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Algorithms, lambdas and modern C++",
+      "position": 17
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines follow, one command each: `flat x`, `frozen`, `live`, `chain i j`, `first k i`, `copy i`, `rate p` or `bill i price`.",
+  "output_format": "For every `bill` one line with the price to pay.",
+  "constraints": "- `1 ≤ q ≤ 60000`\n- `0 ≤ x, price ≤ 10^9`, `0 ≤ p ≤ 100`, `1 ≤ k ≤ 10^9`\n- `i` and `j` are numbers of offers already made\n- Count one part for every `flat`, `frozen` or `live` inside an offer and one for every `first`; no offer has more than `20` parts",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no `bill` command nothing is printed."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-copies-all-offers.cpp"
+      },
+      "expect": "TLE",
+      "why": "Copies the whole list of offers for every bill."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-live-rate-by-value.cpp"
+      },
+      "expect": "WA",
+      "why": "The live offer captures the rate by value, so it behaves like the frozen one."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-shared-use-count.cpp"
+      },
+      "expect": "WA",
+      "why": "The use counter lives behind a shared pointer, so copies spend from the same count."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-rounds-the-other-way.cpp"
+      },
+      "expect": "WA",
+      "why": "Computes price * (100 - p) / 100, which rounds the discount the other way."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nrate 10\nfrozen\nlive\nrate 20\nbill 1 500\nbill 2 500\nchain 1 2\n",
+          "expected": "450\n400\n",
+          "explanation": "Offer 1 keeps the rate 10 it was made with, so 500 becomes 450. Offer 2 reads the rate at bill time, 20, so it gives 400."
+        },
+        {
+          "input": "7\nflat 30\nfirst 1 1\nbill 2 100\ncopy 2\nbill 2 100\nbill 3 20\nbill 1 20\n",
+          "expected": "70\n100\n20\n0\n",
+          "explanation": "Offer 2 spends its one use on the first bill. Offer 3 is copied after that, so it has no use left. Offer 1 is never limited and stops at 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nlive\n",
+          "note": "one command, nothing printed"
+        },
+        {
+          "input": "2\nflat 5\nbill 1 0\n",
+          "note": "one offer, price zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nflat 1000000000\nbill 1 1000000000\nbill 1 999999999\n",
+          "note": "largest price with the largest flat"
+        },
+        {
+          "input": "6\nrate 100\nfrozen\nfirst 1000000000 1\nrate 0\nbill 2 1000000000\nlive\n",
+          "note": "hundred percent and a huge use count"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\nflat 50\nrate 50\nfrozen\nchain 1 2\nchain 2 1\nbill 3 200\nbill 4 200\nbill 4 30\n",
+          "note": "order inside a chain matters"
+        },
+        {
+          "input": "8\nflat 10\nfirst 2 1\nbill 2 100\nchain 2 1\nbill 3 100\nbill 3 100\nbill 2 100\nbill 2 100\n",
+          "note": "a chain copies the uses left"
+        },
+        {
+          "input": "7\nlive\nchain 1 1\nfirst 5 2\nrate 10\nbill 3 1000\nrate 0\nbill 3 1000\n",
+          "note": "a live offer inside a chain still follows the rate"
+        },
+        {
+          "input": "4\nrate 33\nfrozen\nbill 1 101\nbill 1 1\n",
+          "note": "rounding of the discount"
+        },
+        {
+          "input": "7\nflat 1\nfirst 2 1\nfirst 1 2\nbill 3 10\nbill 3 10\nbill 2 10\nbill 2 10\n",
+          "note": "limit inside a limit"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nflat 1000000000\nbill 1 5\nbill 1 6\nbill 1 7\nbill 1 0\n",
+          "note": "every bill is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          12,
+          "mix"
+        ],
+        [
+          4,
+          15,
+          "uses"
+        ],
+        [
+          5,
+          18,
+          "uses"
+        ],
+        [
+          6,
+          20,
+          "uses"
+        ],
+        [
+          7,
+          12,
+          "rates"
+        ],
+        [
+          8,
+          16,
+          "rates"
+        ],
+        [
+          9,
+          24,
+          "rates"
+        ],
+        [
+          10,
+          25,
+          "mix"
+        ],
+        [
+          11,
+          30,
+          "uses"
+        ],
+        [
+          12,
+          30,
+          "rates"
+        ],
+        [
+          13,
+          40,
+          "mix"
+        ],
+        [
+          14,
+          40,
+          "uses"
+        ],
+        [
+          15,
+          50,
+          "rates"
+        ],
+        [
+          16,
+          50,
+          "mix"
+        ],
+        [
+          17,
+          60,
+          "uses"
+        ],
+        [
+          18,
+          60,
+          "rates"
+        ],
+        [
+          19,
+          70,
+          "mix"
+        ],
+        [
+          20,
+          14,
+          "uses"
+        ],
+        [
+          21,
+          22,
+          "rates"
+        ],
+        [
+          22,
+          35,
+          "mix"
+        ],
+        [
+          23,
+          45,
+          "uses"
+        ],
+        [
+          24,
+          55,
+          "rates"
+        ],
+        [
+          25,
+          65,
+          "mix"
+        ],
+        [
+          26,
+          80,
+          "uses"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          60000,
+          "mix"
+        ],
+        [
+          42,
+          60000,
+          "uses"
+        ],
+        [
+          43,
+          60000,
+          "rates"
+        ],
+        [
+          44,
+          59999,
+          "mix"
+        ],
+        [
+          45,
+          50000,
+          "uses"
+        ],
+        [
+          46,
+          50000,
+          "rates"
+        ],
+        [
+          47,
+          40000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          60000,
+          "many"
+        ],
+        [
+          52,
+          59000,
+          "many"
+        ],
+        [
+          53,
+          58000,
+          "many"
+        ],
+        [
+          54,
+          57000,
+          "many"
+        ],
+        [
+          55,
+          56000,
+          "many"
+        ],
+        [
+          56,
+          55000,
+          "many"
+        ],
+        [
+          57,
+          60000,
+          "many"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each offer is a function from a price to a price. A function can build one and return it.",
+    "Keep a `vector` of `std::function`. A lambda can capture other offers, a number, or a reference to the shop's rate.",
+    "Capture by value for what must stay fixed and by reference for the live rate. A `mutable` counter inside the lambda is copied with it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Copy the whole list of offers for every bill and use the copy; each bill then costs as much as all offers together."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * 20)",
+      "space": "O(q * 20)",
+      "summary": "Store each offer as a std::function; combined offers capture copies of the old ones, so a bill only walks the parts of one offer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "A lambda is returned or stored for later. When do you capture by value and when by reference?",
+    "back": "By value when it must keep what it saw, or when the variable may die before the lambda. By reference only when it must follow later changes and the variable outlives the lambda."
+  },
+  "related": [
+    "cpp-button-panel-of-functions",
+    "cpp-lambda-that-keeps-tally",
+    "cpp-new-price-board"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Counter par bante offers",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` lines, har ek mein ek command: `flat x`, `frozen`, `live`, `chain i j`, `first k i`, `copy i`, `rate p` ya `bill i price`.",
+      "output_format": "Har `bill` ke liye ek line mein dene wali price.",
+      "constraints": "- `1 ≤ q ≤ 60000`\n- `0 ≤ x, price ≤ 10^9`, `0 ≤ p ≤ 100`, `1 ≤ k ≤ 10^9`\n- `i` aur `j` pehle se bane offers ke numbers hain\n- Offer ke andar har `flat`, `frozen` ya `live` ek part hai aur har `first` bhi ek part; kisi offer mein `20` se zyada parts nahi",
+      "statement_rules": {
+        "output_when_empty": "Koi `bill` command na ho to kuch print nahi hota."
+      },
+      "hints": [
+        "Har offer price se price tak ka function hai. Ek function use bana kar return kar sakta hai.",
+        "`std::function` ka `vector` rakho. Lambda doosre offers, ek number, ya dukaan ke rate ka reference capture kar sakti hai.",
+        "Jo fix rehna hai use value se capture karo aur live rate ko reference se. Lambda ke andar ka `mutable` counter uske saath copy hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har bill ke liye offers ki poori list copy karo aur copy use karo; har bill ka kharcha saare offers jitna ho jaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har offer std::function mein rakho; combined offers purane offers ki copies capture karte hain, to bill sirf ek offer ke parts chalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Offer 1 apna 10 wala rate rakhta hai, to 500 se 450. Offer 2 bill ke waqt ka rate 20 padhta hai, to 400."
+            },
+            {
+              "explanation": "Offer 2 apna ek use pehle bill par kharch karta hai. Offer 3 uske baad copy hua, to uske paas koi use nahi. Offer 1 par limit nahi hai aur wo 0 par rukta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Lambda return ya baad ke liye store ho rahi hai. Value se kab capture karein aur reference se kab?",
+        "back": "Value se jab use wahi yaad rakhna ho jo usne dekha, ya variable lambda se pehle khatam ho sakta ho. Reference se sirf tab jab baad ke badlav dekhne hon aur variable lambda se zyada jiye."
+      }
+    }
+  }
+}
