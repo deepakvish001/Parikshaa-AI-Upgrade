@@ -1,0 +1,488 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-school-canteen-coupon-book",
+  "version": 1,
+  "title": "The canteen coupon book",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "modern-cpp"
+    ],
+    "patterns": [
+      "if-initializer",
+      "map-lookup",
+      "iterators"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a ledger that keeps only non-zero balances.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Algorithms, lambdas and modern C++",
+      "position": 105
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines follow: `give name k`, `spend name k`, `held name` or `pass from to k`.",
+  "output_format": "For every request one line: the returned value and then the size of the book. For `pass` the value is `yes` or `no`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ k ≤ 100000`\n- names are lowercase letters and digits, at most 8 long",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-asking-adds-a-name.cpp"
+      },
+      "expect": "WA",
+      "why": "`held` reads with `book[name]`, which adds a child with 0 coupons."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-keeps-empty-names.cpp"
+      },
+      "expect": "WA",
+      "why": "A child who spends the last coupon stays in the book with 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-not-the-last-ones.cpp"
+      },
+      "expect": "WA",
+      "why": "Spending exactly all the coupons is refused."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\ngive asha 3\nheld ravi\npass asha ravi 3\nspend ravi 5\nspend ravi 3\nheld asha\n",
+          "expected": "3 1\n0 1\nyes 1\n-1 1\n0 0\n0 0\n",
+          "explanation": "Asking about ravi adds no name. Asha passes all 3, so her name leaves and ravi's arrives: the size stays 1. Ravi cannot spend 5, then spends all 3 and the book is empty."
+        },
+        {
+          "input": "4\npass meena meena 1\ngive meena 2\npass meena meena 2\nheld meena\n",
+          "expected": "no 0\n2 1\nyes 1\n2 1\n",
+          "explanation": "Passing without coupons is refused and adds nothing. Passing to oneself keeps the same number."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nheld a\n",
+          "note": "ask an empty book"
+        },
+        {
+          "input": "1\nspend a 1\n",
+          "note": "spend with nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\ngive a 100000\ngive a 100000\nspend a 100000\nheld a\n",
+          "note": "largest k many times"
+        },
+        {
+          "input": "3\ngive a 1\nspend a 1\nheld a\n",
+          "note": "one coupon"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\ngive a 4\nspend a 5\nheld a\n",
+          "note": "one more than held"
+        },
+        {
+          "input": "3\ngive a 5\npass a b 2\nheld b\n",
+          "note": "pass to a new child, part of the coupons"
+        },
+        {
+          "input": "3\ngive a 1\npass a b 2\nheld b\n",
+          "note": "refused pass must not add the receiver"
+        },
+        {
+          "input": "3\ngive a 7\npass a a 7\nspend a 7\n",
+          "note": "pass all to oneself"
+        },
+        {
+          "input": "5\ngive a 2\nspend a 2\nheld a\ngive a 3\nheld a\n",
+          "note": "a name comes back after leaving"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nheld a\nspend b 1\npass c d 1\nheld d\n",
+          "note": "every answer is zero or refused"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          2,
+          "small"
+        ],
+        [
+          2,
+          10,
+          3,
+          "one"
+        ],
+        [
+          3,
+          12,
+          3,
+          "spendy"
+        ],
+        [
+          4,
+          12,
+          4,
+          "ask"
+        ],
+        [
+          5,
+          15,
+          3,
+          "pass"
+        ],
+        [
+          6,
+          10,
+          1,
+          "small"
+        ],
+        [
+          7,
+          14,
+          2,
+          "one"
+        ],
+        [
+          8,
+          16,
+          5,
+          "mix"
+        ],
+        [
+          9,
+          20,
+          3,
+          "spendy"
+        ],
+        [
+          10,
+          9,
+          6,
+          "ask"
+        ],
+        [
+          11,
+          13,
+          2,
+          "pass"
+        ],
+        [
+          12,
+          18,
+          4,
+          "one"
+        ],
+        [
+          13,
+          7,
+          2,
+          "big"
+        ],
+        [
+          14,
+          22,
+          3,
+          "small"
+        ],
+        [
+          15,
+          25,
+          4,
+          "pass"
+        ],
+        [
+          16,
+          11,
+          1,
+          "one"
+        ],
+        [
+          17,
+          17,
+          3,
+          "mix"
+        ],
+        [
+          18,
+          30,
+          5,
+          "spendy"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          500,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          2000,
+          "ask"
+        ],
+        [
+          23,
+          2000,
+          50,
+          "pass"
+        ],
+        [
+          24,
+          2000,
+          100,
+          "spendy"
+        ],
+        [
+          25,
+          2000,
+          3,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          2000,
+          "pass"
+        ],
+        [
+          32,
+          2000,
+          1,
+          "one"
+        ],
+        [
+          33,
+          2000,
+          10,
+          "one"
+        ],
+        [
+          34,
+          2000,
+          2000,
+          "spendy"
+        ],
+        [
+          35,
+          2000,
+          5,
+          "small"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What does `book[name]` do to the map when `name` is not in it?",
+    "Look up first with `find`, inside the `if` itself: `if (auto it = book.find(name); it != book.end())`.",
+    "Erase the entry when its value reaches `0`. `passCoupons` can use `spend` and then `give`, in that order."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * names)",
+      "space": "O(names)",
+      "summary": "Keep a list of pairs and search it from the start for every request."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log names)",
+      "space": "O(names)",
+      "summary": "Find each name once inside the `if`, change it through the iterator and erase it at zero."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you look a key up in a map without adding it, keeping the iterator only where it is needed?",
+    "back": "`if (auto it = m.find(key); it != m.end())`: the iterator lives only inside that `if` and its `else`."
+  },
+  "related": [
+    "cpp-shop-bill-or-no-bill",
+    "cpp-library-book-life-states"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Canteen ki coupon book",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` lines hain: `give name k`, `spend name k`, `held name` ya `pass from to k`.",
+      "output_format": "Har request ke liye ek line: returned value aur phir book ka size. `pass` ke liye value `yes` ya `no` hai.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ k ≤ 100000`\n- naam mein lowercase letters aur digits hain, zyada se zyada 8",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai."
+      },
+      "hints": [
+        "`name` map mein na ho to `book[name]` map ke saath kya karta hai?",
+        "Pehle `find` se dhoondo, `if` ke andar hi: `if (auto it = book.find(name); it != book.end())`.",
+        "Value `0` ho jaaye to entry erase karo. `passCoupons` pehle `spend` aur phir `give` use kar sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pairs ki list rakho aur har request ke liye shuru se dhoondo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har naam `if` ke andar ek baar dhoondo, iterator se badlo aur zero par erase karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ravi ke baare mein poochne se naam nahi judta. Asha saare 3 deti hai, to uska naam jaata hai aur ravi ka aata hai: size 1 hi rehta hai. Ravi 5 kharch nahi kar sakta, phir saare 3 karta hai aur book khaali ho jaati hai."
+            },
+            {
+              "explanation": "Bina coupons ke pass refused hai aur kuch nahi judta. Khud ko pass karne se ginti wahi rehti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Map mein key bina jode kaise dhoondein, aur iterator sirf zaroorat ki jagah rahe?",
+        "back": "`if (auto it = m.find(key); it != m.end())`: iterator sirf us `if` aur uske `else` ke andar rehta hai."
+      }
+    }
+  }
+}
