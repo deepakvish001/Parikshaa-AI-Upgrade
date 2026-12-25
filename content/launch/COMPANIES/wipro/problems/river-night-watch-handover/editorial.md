@@ -33,7 +33,7 @@ Let L be 10 and h be 2, with shifts `0 6`, `5 10` and `3 7`. Without a handover,
 
 ### Brute force
 
-Search all chains level by level: from each watcher try every villager as the next. With 60000 villagers that is billions of checks.
+Search all chains level by level: from each watcher try every villager as the next. With 75000 villagers that is billions of checks.
 
 ### Optimal
 

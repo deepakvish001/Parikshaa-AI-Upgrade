@@ -33,7 +33,7 @@ L 10 aur h 2 lo, shifts `0 6`, `5 10` aur `3 7`. Bina handover ke `0 6` aur `5 1
 
 ### Brute force
 
-Saari chains level by level khojo: har pehredaar ke baad har gaon wale ko agla bana kar dekho. 60000 logon par ye billions of checks hain.
+Saari chains level by level khojo: har pehredaar ke baad har gaon wale ko agla bana kar dekho. 75000 logon par ye billions of checks hain.
 
 ### Optimal
 
