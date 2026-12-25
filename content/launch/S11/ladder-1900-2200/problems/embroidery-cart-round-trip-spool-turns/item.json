@@ -1,0 +1,654 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "embroidery-cart-round-trip-spool-turns",
+  "version": 1,
+  "title": "Which stalls can spoil the spool?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "graphs",
+      "strongly-connected-components",
+      "modular-arithmetic"
+    ],
+    "patterns": [
+      "scc",
+      "potential-consistency",
+      "kosaraju"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a cloth cart with a turning thread spool in an embroidery market; checking potentials modulo k inside strongly connected components is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Problem solving at 2000",
+      "position": 411
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `m` and `k`. Each of the next `m` lines has `u`, `v` and `t`: a one-way lane from `u` to `v` that turns the spool by `t` marks.",
+  "output_format": "Print one integer: the number of risky stalls.",
+  "constraints": "- `1 ≤ n ≤ 3·10^4`\n- `0 ≤ m ≤ 3·10^4`\n- `2 ≤ k ≤ 10^9`\n- `1 ≤ u[i], v[i] ≤ n`\n- `0 ≤ t[i] < k`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 30000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 1000000000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 0,
+      "max": 999999999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no lanes there are no rounds, so print 0.",
+    "ties": "A lane may go from a stall to itself, and two lanes may join the same pair of stalls."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-plain-sum-not-modulo.cpp"
+      },
+      "expect": "WA",
+      "why": "Compares the marks without taking them modulo k on the lane being checked, so a round that turns the spool a full circle looks risky."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-the-clashing-lane.cpp"
+      },
+      "expect": "WA",
+      "why": "Counts only the two ends of a disagreeing lane, although every stall of the component can ride through it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-direction-ignored.py"
+      },
+      "expect": "WA",
+      "why": "Treats the lanes as two-way, so a round may go back against a one-way lane."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-search-from-every-stall.py"
+      },
+      "expect": "TLE",
+      "why": "Searches from every stall on its own, which is about n times too slow when the whole market is one long loop."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 6 4\n1 2 1\n2 3 1\n3 1 1\n3 4 2\n4 5 3\n5 4 1\n",
+          "expected": "3\n",
+          "explanation": "The round 1, 2, 3, 1 turns the spool 3 marks, so stalls 1, 2 and 3 are risky. The round 4, 5, 4 turns it 4 marks, a full circle, so it changes nothing. Stalls 4 and 5 cannot get back to stall 3."
+        },
+        {
+          "input": "3 3 5\n1 2 2\n2 1 3\n2 3 4\n",
+          "expected": "0\n",
+          "explanation": "The only rounds go between stalls 1 and 2, and each turns the spool 5 marks, a full circle."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 2\n",
+          "note": "one stall and no lane"
+        },
+        {
+          "input": "1 1 2\n1 1 1\n",
+          "note": "a lane to itself that turns the spool"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1000000000\n1 1 0\n",
+          "note": "a lane to itself that does not turn the spool"
+        },
+        {
+          "input": "2 2 1000000000\n1 2 999999999\n2 1 999999999\n",
+          "note": "the largest turn"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3 7\n1 2 3\n1 2 4\n2 1 0\n",
+          "note": "two ways between the same pair give different turns"
+        },
+        {
+          "input": "2 2 7\n1 2 3\n1 2 4\n",
+          "note": "two ways that differ but no way back"
+        },
+        {
+          "input": "3 3 6\n1 2 2\n2 3 2\n3 1 2\n",
+          "note": "a full circle in a triangle"
+        },
+        {
+          "input": "5 6 3\n1 2 1\n2 3 1\n3 1 1\n1 4 2\n4 5 2\n5 1 2\n",
+          "note": "two loops through one stall that are each fine"
+        },
+        {
+          "input": "3 3 5\n1 2 1\n2 3 1\n1 3 4\n",
+          "note": "against the direction the turns would clash"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 6 9\n1 2 1\n2 3 0\n3 4 0\n4 5 0\n5 6 0\n6 1 0\n",
+          "note": "every stall is risky"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "small"
+        ],
+        [
+          2,
+          "small"
+        ],
+        [
+          3,
+          "small"
+        ],
+        [
+          4,
+          "small"
+        ],
+        [
+          5,
+          "small"
+        ],
+        [
+          6,
+          "small"
+        ],
+        [
+          7,
+          "small"
+        ],
+        [
+          8,
+          "small"
+        ],
+        [
+          9,
+          "small"
+        ],
+        [
+          10,
+          "small"
+        ],
+        [
+          11,
+          "small"
+        ],
+        [
+          12,
+          "small"
+        ],
+        [
+          13,
+          "small"
+        ],
+        [
+          14,
+          "small"
+        ],
+        [
+          15,
+          "small"
+        ],
+        [
+          16,
+          "small"
+        ],
+        [
+          17,
+          "small"
+        ],
+        [
+          18,
+          "small"
+        ],
+        [
+          19,
+          "small"
+        ],
+        [
+          20,
+          "small"
+        ],
+        [
+          21,
+          "small"
+        ],
+        [
+          22,
+          "small"
+        ],
+        [
+          23,
+          "small"
+        ],
+        [
+          24,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          "blocks"
+        ],
+        [
+          102,
+          "blocks"
+        ],
+        [
+          103,
+          "blocks"
+        ],
+        [
+          104,
+          "random"
+        ],
+        [
+          105,
+          "random"
+        ],
+        [
+          106,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          "ring"
+        ],
+        [
+          202,
+          "ringbad"
+        ],
+        [
+          203,
+          "fullturn"
+        ],
+        [
+          204,
+          "chain"
+        ],
+        [
+          205,
+          "ring"
+        ],
+        [
+          206,
+          "ringbad"
+        ],
+        [
+          207,
+          "blocks"
+        ],
+        [
+          208,
+          "random"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A round that leaves stall `s` can always come back. Which other stalls can it visit on the way?",
+    "Look at one group of stalls that can all reach each other. Give every stall a mark and ask whether every lane inside the group agrees with these marks.",
+    "Marks taken from any spanning tree of the group are enough. If one inside lane disagrees, every stall of the group is risky."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · k · (n + m))",
+      "space": "O(n · k)",
+      "summary": "From every stall, search all pairs of stall and spool mark, and see whether the start stall is reached on a non-zero mark."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m)",
+      "space": "O(n + m)",
+      "summary": "Split the market into strongly connected components. Give marks along a tree inside each one; if any inside lane disagrees, add the component size."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "embroidery-cart-round-trip-spo-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Stalls 1, 2 and 3 form one component whose lanes disagree with its marks. Stalls 4 and 5 form a component that agrees. The answer is 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "groups",
+          "comp",
+          "mark",
+          "size",
+          "a",
+          "b"
+        ],
+        "steps": {
+          "take": {
+            "caption": "Stall {x} joins component {groups} with mark {mark[x]}.",
+            "focus": {
+              "layer": "comp",
+              "at": "x"
+            }
+          },
+          "clash": {
+            "caption": "The lane from {a} to {b} does not agree with the marks, so component {comp[a]} is risky.",
+            "focus": {
+              "layer": "mark",
+              "at": "b"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the number of stalls in risky components."
+        },
+        "view": [
+          {
+            "id": "comp",
+            "layer": "array",
+            "label": "component of each stall (index 0 is not used)",
+            "value": "comp"
+          },
+          {
+            "id": "mark",
+            "layer": "array",
+            "label": "spool mark given to each stall",
+            "value": "mark"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "groups"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "One-way lanes add values modulo k. When can some closed walk through a stall have a non-zero sum?",
+    "back": "Inside its strongly connected component, give potentials along a tree. If one inside lane disagrees, every stall of the component qualifies; otherwise none does. O(n + m)."
+  },
+  "related": [
+    "fest-teams-from-rumours",
+    "when-towers-lose-control-room"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kis stall ka chakkar spool bigad sakta hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `m` aur `k` hain. Agli `m` lines me `u`, `v` aur `t` hain: `u` se `v` tak ek one-way gali jo spool ko `t` nishan ghumati hai.",
+      "output_format": "Ek integer print karo: risky stalls ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 3·10^4`\n- `0 ≤ m ≤ 3·10^4`\n- `2 ≤ k ≤ 10^9`\n- `1 ≤ u[i], v[i] ≤ n`\n- `0 ≤ t[i] < k`",
+      "statement_rules": {
+        "output_when_empty": "Koi gali na ho to koi chakkar nahi, isliye 0 print karo.",
+        "ties": "Gali kisi stall se usi stall tak ja sakti hai, aur do galiyan ek hi jodi ko jod sakti hain."
+      },
+      "hints": [
+        "Stall `s` se nikla chakkar wapas aana chahiye. Raaste me wo kaun se stalls par ja sakta hai?",
+        "Aise stalls ka ek group lo jo sab ek dusre tak pahunch sakte hain. Har stall ko ek nishan do aur dekho ki group ke andar ki har gali un nishanon se milti hai ya nahi.",
+        "Group ke kisi bhi spanning tree se mile nishan kaafi hain. Agar andar ki ek gali bhi na mile, to group ka har stall risky hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har stall se stall aur spool nishan ke saare jode search karo, aur dekho ki shuru wala stall kisi non-zero nishan par milta hai ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Market ko strongly connected components me baanto. Har ek me tree ke saath nishan do; agar andar ki koi gali na mile to component ka size jod do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chakkar 1, 2, 3, 1 spool ko 3 nishan ghumata hai, to stall 1, 2 aur 3 risky hain. Chakkar 4, 5, 4 use 4 nishan yaani ek poora gol ghumata hai, isliye kuch nahi badalta. Stall 4 aur 5 se stall 3 par wapas nahi aa sakte."
+            },
+            {
+              "explanation": "Chakkar sirf stall 1 aur 2 ke beech hain, aur har ek spool ko 5 nishan yaani ek poora gol ghumata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "embroidery-cart-round-trip-spo-run",
+          "alt": "Pehla sample. Stall 1, 2 aur 3 ek component hain jiski galiyan marks se nahi milti. Stall 4 aur 5 ka component milta hai. Jawab 3 hai.",
+          "data": {
+            "steps": {
+              "take": {
+                "caption": "Stall {x} component {groups} me mark {mark[x]} ke saath aata hai."
+              },
+              "clash": {
+                "caption": "{a} se {b} wali gali marks se nahi milti, isliye component {comp[a]} risky hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: risky components ke stalls ki ginti."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "One-way galiyan modulo k value jodti hain. Kisi stall se non-zero sum wala closed walk kab milta hai?",
+        "back": "Uske strongly connected component me tree ke saath potentials do. Andar ki ek gali bhi na mile to component ka har stall gino; warna koi nahi. O(n + m)."
+      }
+    }
+  }
+}

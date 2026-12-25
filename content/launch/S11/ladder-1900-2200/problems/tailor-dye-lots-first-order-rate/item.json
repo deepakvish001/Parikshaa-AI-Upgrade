@@ -1,0 +1,676 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "tailor-dye-lots-first-order-rate",
+  "version": 1,
+  "title": "Lots for the Dyer",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "dp",
+      "convex-hull",
+      "segment-tree"
+    ],
+    "patterns": [
+      "convex-hull-trick",
+      "segment-tree-of-hulls",
+      "sliding-window-dp"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a tailor sending orders to a dyer in lots, with our own numbers and tests; a windowed version of the classic lower envelope optimisation of a partition DP.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Problem solving at 2000",
+      "position": 444
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n K F`. Each of the next `n` lines has two integers `m r` of orders `1, ..., n`.",
+  "output_format": "Print one integer: the smallest total amount.",
+  "constraints": "- `1 ≤ n ≤ 50000`\n- `1 ≤ K ≤ n`\n- `0 ≤ F ≤ 10^7`\n- `1 ≤ m[i] ≤ 1000`\n- `1 ≤ r[i] ≤ 10^4`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "F",
+      "type": "int",
+      "min": 0,
+      "max": 10000000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one order, so at least one lot is paid for."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-lot-limit.py"
+      },
+      "expect": "WA",
+      "why": "Takes the lowest line among all earlier starts and forgets that a lot holds at most K orders."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-queue-assumes-sorted-rates.py"
+      },
+      "expect": "WA",
+      "why": "Uses one monotonic queue of lines as if the rates only ever went down."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-start-at-the-cheapest-slip.py"
+      },
+      "expect": "WA",
+      "why": "Starts the last lot only at the cheapest rate inside the window, ignoring what was paid before it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-one-newer-start.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only one best start and compares it with the newest, although another old start can take over later."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-the-window.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every start of the last lot, about n times K steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 3 10\n2 5\n3 1\n4 4\n1 2\n5 6\n",
+          "expected": "59\n",
+          "explanation": "Lots are order 1, orders 2 to 3, and orders 4 to 5. They cost (10 + 5 · 2) + (10 + 1 · 7) + (10 + 2 · 6) = 59."
+        },
+        {
+          "input": "3 1 4\n1 1\n2 2\n3 3\n",
+          "expected": "26\n",
+          "explanation": "Every lot has one order: (4 + 1) + (4 + 4) + (4 + 9) = 26."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 0\n1 1\n",
+          "note": "one order, no fixed charge"
+        },
+        {
+          "input": "2 2 5\n3 2\n4 9\n",
+          "note": "two orders in one lot"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1 0\n5 5\n5 4\n5 3\n5 2\n",
+          "note": "K is one"
+        },
+        {
+          "input": "4 4 100\n1 1\n2 9\n3 9\n4 9\n",
+          "note": "K is n and one lot is best"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2 50\n1 1\n9 9\n9 9\n9 9\n9 9\n",
+          "note": "the cheap slip has just left the window"
+        },
+        {
+          "input": "6 3 7\n2 8\n2 2\n2 9\n2 1\n2 9\n2 3\n",
+          "note": "rates go up and down"
+        },
+        {
+          "input": "5 2 6\n3 4\n1 4\n2 4\n5 4\n1 4\n",
+          "note": "same rate everywhere"
+        },
+        {
+          "input": "4 3 0\n2 9\n2 3\n2 7\n2 5\n",
+          "note": "no fixed charge, take each cheaper rate at once"
+        },
+        {
+          "input": "3 3 20\n1 1\n9 10\n9 10\n",
+          "note": "a dear rate is worth joining to an earlier cheap one"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 1 10000000\n1000 10000\n1000 10000\n1000 10000\n1000 10000\n1000 10000\n1000 10000\n1000 10000\n1000 10000\n",
+          "note": "the largest amount for eight orders"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "random"
+        ],
+        [
+          2,
+          3,
+          "random"
+        ],
+        [
+          3,
+          5,
+          "random"
+        ],
+        [
+          4,
+          7,
+          "random"
+        ],
+        [
+          5,
+          8,
+          "random"
+        ],
+        [
+          6,
+          9,
+          "free"
+        ],
+        [
+          7,
+          10,
+          "free"
+        ],
+        [
+          8,
+          10,
+          "dear"
+        ],
+        [
+          9,
+          12,
+          "dear"
+        ],
+        [
+          10,
+          11,
+          "down"
+        ],
+        [
+          11,
+          12,
+          "up"
+        ],
+        [
+          12,
+          9,
+          "up"
+        ],
+        [
+          13,
+          10,
+          "same"
+        ],
+        [
+          14,
+          12,
+          "two"
+        ],
+        [
+          15,
+          14,
+          "two"
+        ],
+        [
+          16,
+          12,
+          "short"
+        ],
+        [
+          17,
+          14,
+          "short"
+        ],
+        [
+          18,
+          12,
+          "full"
+        ],
+        [
+          19,
+          14,
+          "full"
+        ],
+        [
+          20,
+          12,
+          "cheapfirst"
+        ],
+        [
+          21,
+          14,
+          "cheapfirst"
+        ],
+        [
+          22,
+          12,
+          "curve"
+        ],
+        [
+          23,
+          14,
+          "curve"
+        ],
+        [
+          24,
+          15,
+          "random"
+        ],
+        [
+          25,
+          13,
+          "dear"
+        ],
+        [
+          26,
+          11,
+          "cheapfirst"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          "random"
+        ],
+        [
+          32,
+          50000,
+          "free"
+        ],
+        [
+          33,
+          50000,
+          "dear"
+        ],
+        [
+          34,
+          49999,
+          "two"
+        ],
+        [
+          35,
+          50000,
+          "short"
+        ],
+        [
+          36,
+          50000,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "full"
+        ],
+        [
+          42,
+          50000,
+          "curve"
+        ],
+        [
+          43,
+          49999,
+          "curve"
+        ],
+        [
+          44,
+          50000,
+          "cheapfirst"
+        ],
+        [
+          45,
+          50000,
+          "up"
+        ],
+        [
+          46,
+          50000,
+          "down"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Let dp[i] be the best cost of the first i orders, and let j be where the last lot begins: dp[j] + F + r[j+1] · (P[i] − P[j]).",
+    "For a fixed j this is a straight line in P[i]. You need the lowest line at P[i], but only among the last K values of j.",
+    "Keep a segment tree over j. When a node is full, sort its lines by slope and build its lower envelope once. P[i] only grows, so each envelope is read with a pointer that never goes back."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n)",
+      "space": "O(n)",
+      "summary": "Try every length of the next lot, recursively, with nothing remembered."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log² n)",
+      "space": "O(n log n)",
+      "summary": "Each earlier j is a line in P[i]. A segment tree of lower envelopes gives the minimum over the last K lines, and pointers only move forward."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "tailor-dye-lots-first-order-ra-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The costs fill from left to right and the whole line costs 59.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "total",
+          "best",
+          "dp",
+          "F"
+        ],
+        "steps": {
+          "lot": {
+            "caption": "Orders 1 to {i} hold {total} metres; the lowest line there gives {best}, plus the fixed charge: {dp[i]}.",
+            "focus": {
+              "layer": "dp",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the best cost of the whole line."
+        },
+        "view": [
+          {
+            "id": "dp",
+            "layer": "array",
+            "label": "best cost of the first i orders",
+            "value": "dp"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "dp[i] = min over the last K starts j of dp[j] + F + r[j+1]·(P[i] − P[j]), rates in any order. How?",
+    "back": "Each j is a line with slope r[j+1], queried at P[i]. Segment tree over j: build a node's lower envelope once when it is full; queries x only grow, so pointers move forward. O(n log² n)."
+  },
+  "related": [
+    "retiring-room-nearest-wanted-number-queue",
+    "honey-bonus-total-of-top-third"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Rangrez ke liye lots",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n K F` hain. Agli `n` lines me orders `1, ..., n` ke do integers `m r` hain.",
+      "output_format": "Ek integer print karo: sabse kam total rakam.",
+      "constraints": "- `1 ≤ n ≤ 50000`\n- `1 ≤ K ≤ n`\n- `0 ≤ F ≤ 10^7`\n- `1 ≤ m[i] ≤ 1000`\n- `1 ≤ r[i] ≤ 10^4`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek order hai, to kam se kam ek lot ka paisa lagta hai."
+      },
+      "hints": [
+        "dp[i] pehle i orders ka best kharch ho, aur aakhri lot j ke baad shuru ho: dp[j] + F + r[j+1] · (P[i] − P[j]).",
+        "Fixed j ke liye ye P[i] ki seedhi line hai. P[i] par sabse neechi line chahiye, par sirf aakhri K values of j me se.",
+        "j par segment tree rakho. Node bhar jaaye to uski lines slope se sort karke lower envelope ek baar banao. P[i] sirf badhta hai, to har envelope ek aisa pointer se padho jo peeche nahi jaata."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Agle lot ki har lambai recursion se try karo, kuch yaad mat rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har pehla j, P[i] ki ek line hai. Lower envelopes ka segment tree aakhri K lines ka minimum deta hai, aur pointers sirf aage jaate hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Lots: order 1, orders 2 se 3, aur orders 4 se 5. Kharch (10 + 5 · 2) + (10 + 1 · 7) + (10 + 2 · 6) = 59."
+            },
+            {
+              "explanation": "Har lot me ek order: (4 + 1) + (4 + 4) + (4 + 9) = 26."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "tailor-dye-lots-first-order-ra-run",
+          "alt": "Pehla sample. Kharch left se right bharta hai, poori line ka 59 hai.",
+          "data": {
+            "steps": {
+              "lot": {
+                "caption": "Orders 1 se {i} me {total} metre hain; wahan sabse neechi line {best} deti hai, fixed charge jod kar {dp[i]}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: poori line ka best kharch."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "dp[i] = aakhri K starts j par min dp[j] + F + r[j+1]·(P[i] − P[j]), rates kisi bhi kram me. Kaise?",
+        "back": "Har j slope r[j+1] wali line hai, P[i] par poochhi jaati hai. j par segment tree: node bharte hi lower envelope ek baar banao; x sirf badhta hai to pointers aage jaate hain. O(n log² n)."
+      }
+    }
+  }
+}
