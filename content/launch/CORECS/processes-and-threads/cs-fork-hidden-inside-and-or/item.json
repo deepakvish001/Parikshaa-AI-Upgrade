@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-fork-hidden-inside-and-or",
+  "version": 1,
+  "title": "Forks inside && and ||",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-os",
+  "topic": "processes-and-threads",
+  "tags": {
+    "topics": [
+      "processes-and-threads"
+    ],
+    "patterns": [
+      "fork-counting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "On a POSIX system every `fork()` succeeds. How many lines does this program print in total?\n\n```c\n#include <stdio.h>\n#include <unistd.h>\nint main(void) {\n    (fork() && fork()) || fork();\n    printf(\"done\\n\");\n    return 0;\n}\n```",
+  "options": [
+    "5",
+    "8",
+    "4",
+    "6"
+  ],
+  "correct": 0,
+  "explanation": "`&&` stops when its left side is 0, and `||` stops when its left side is true. `fork()` gives 0 to the child and a non-zero PID to the parent.\n\n1. First fork: parent P and child A.\n2. A got 0, so `&&` is false without a second fork; A runs the third fork: 2 processes.\n3. P got non-zero, so it runs the second fork: P and child B.\n4. P has a true left side, so it skips the third fork: 1 process.\n5. B got 0, so the left side is false; B runs the third fork: 2 processes.\n\nTotal 2 + 1 + 2 = **5**, one line each. \"8\" ignores short-circuit. \"4\" misses one of the two false branches. \"6\" forks in P as well.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "doubled for each of the three forks and ignored short-circuit"
+    },
+    {
+      "option": 2,
+      "mistake": "forked the third time in only one branch of the left side"
+    },
+    {
+      "option": 3,
+      "mistake": "let every process from the left side run the last fork"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\ndef fork():\n    return [1, 0]\ndef run():\n    lines = 0\n    for first in fork():\n        lefts = [bool(second) for second in fork()] if first else [False]\n        for left in lefts:\n            lines += 1 if left else len(fork())\n    return lines\nprint(json.dumps({\"answer\": str(run())}))\n",
+  "revision_card": {
+    "front": "How to count processes when fork() is inside && or ||?",
+    "back": "Follow each process: 0 in the child, non-zero in the parent, and apply short-circuit."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "&& aur || ke andar fork",
+      "stem": "POSIX system par har `fork()` safal hota hai. Ye program kul kitni lines print karta hai?\n\n```c\n#include <stdio.h>\n#include <unistd.h>\nint main(void) {\n    (fork() && fork()) || fork();\n    printf(\"done\\n\");\n    return 0;\n}\n```",
+      "options": [
+        "5",
+        "8",
+        "4",
+        "6"
+      ],
+      "explanation": "`&&` tab rukta hai jab left side 0 ho, aur `||` tab jab left side true ho. `fork()` child ko 0 aur parent ko non-zero PID deta hai.\n\n1. Pehla fork: parent P aur child A.\n2. A ko 0 mila, to `&&` doosre fork ke bina false; A teesra fork chalata hai: 2 processes.\n3. P ko non-zero mila, to wo doosra fork chalata hai: P aur child B.\n4. P ki left side true hai, to wo teesra fork chhodta hai: 1 process.\n5. B ko 0 mila, to left side false; B teesra fork chalata hai: 2 processes.\n\nKul 2 + 1 + 2 = **5**, har ek ki ek line. \"8\" short-circuit bhool jata hai. \"4\" do false branches me se ek chhod deta hai. \"6\" P me bhi fork karwa deta hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "teeno fork par double kiya aur short-circuit bhool gaye"
+        },
+        {
+          "option": 2,
+          "mistake": "teesra fork left side ki sirf ek branch me kiya"
+        },
+        {
+          "option": 3,
+          "mistake": "left side ke har process se aakhri fork chalwaya"
+        }
+      ],
+      "revision_card": {
+        "front": "&& ya || ke andar fork() me processes kaise ginein?",
+        "back": "Har process ko alag chalao: child me 0, parent me non-zero, aur short-circuit lagao."
+      }
+    }
+  }
+}

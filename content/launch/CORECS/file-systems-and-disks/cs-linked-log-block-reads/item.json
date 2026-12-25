@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-linked-log-block-reads",
+  "version": 1,
+  "title": "Reaching one block of a linked file",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "cs-os",
+  "topic": "file-systems-and-disks",
+  "tags": {
+    "topics": [
+      "file-systems-and-disks"
+    ],
+    "patterns": [
+      "allocation-methods"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A log file uses pure linked allocation: each disk block holds the address of the next one, and there is no FAT. The address of the first block is already in memory and nothing is cached. How many disk block reads are needed to read the file's 40th block (the first block is block 1)?",
+  "options": [
+    "1",
+    "2",
+    "40",
+    "39"
+  ],
+  "correct": 2,
+  "explanation": "The address of block k+1 is stored inside block k, so there is no way to jump ahead. We read block 1 to learn where block 2 is, then block 2, and so on. Blocks 1 to 39 give the address of block 40, and one more read fetches it: **40 reads**.\n\nThe answer 1 is true for contiguous allocation, where the address is start + 39. The answer 2 fits a single-level index block. The answer 39 only finds the address and never reads the block. This weak direct access is why linked allocation suits sequential reading only.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "assumed contiguous allocation, where the address can be computed"
+    },
+    {
+      "option": 1,
+      "mistake": "assumed indexed allocation: one index read and one data read"
+    },
+    {
+      "option": 3,
+      "mistake": "forgot to read the 40th block itself after finding its address"
+    }
+  ],
+  "time_target_sec": 45,
+  "solver": "import json\nnext_of = {i: i + 1 for i in range(1, 100)}\naddr, reads = 1, 0\nfor n in range(1, 41):\n    reads += 1\n    if n < 40:\n        addr = next_of[addr]\nassert reads not in (1, 2, 39)\nprint(json.dumps({\"answer\": str(reads)}))\n",
+  "revision_card": {
+    "front": "Direct access in pure linked allocation?",
+    "back": "Reading block n costs n block reads."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Linked file ke ek block tak pahunchna",
+      "stem": "Ek log file pure linked allocation use karti hai: har disk block me agle block ka address hota hai, aur koi FAT nahi hai. Pehle block ka address memory me hai aur kuch cached nahi. File ka 40th block padhne ke liye kitne disk block reads chahiye (pehla block, block 1 hai)?",
+      "options": [
+        "1",
+        "2",
+        "40",
+        "39"
+      ],
+      "explanation": "Block k+1 ka address block k ke andar rakha hai, isliye aage kood nahi sakte. Block 1 padhkar block 2 ka pata milta hai, phir block 2, aur aise hi aage. Block 1 se 39 tak padhne par block 40 ka address milta hai, aur ek aur read use laata hai: **40 reads**.\n\nJawab 1 contiguous allocation ke liye sahi hai, jahan address start + 39 hota hai. Jawab 2 single-level index block par baithta hai. Jawab 39 sirf address dhoondhta hai, block nahi padhta. Kamzor direct access ki wajah se linked allocation sirf sequential reading ke liye theek hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "contiguous allocation maan li, jahan address nikala ja sakta hai"
+        },
+        {
+          "option": 1,
+          "mistake": "indexed allocation maan li: ek index read aur ek data read"
+        },
+        {
+          "option": 3,
+          "mistake": "address milne ke baad 40th block khud padhna bhool gaye"
+        }
+      ],
+      "revision_card": {
+        "front": "Pure linked allocation me direct access?",
+        "back": "Block n padhne me n block reads lagte hain."
+      }
+    }
+  }
+}
