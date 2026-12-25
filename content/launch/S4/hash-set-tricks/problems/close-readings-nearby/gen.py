@@ -14,6 +14,10 @@
 #   plantend  - noechopos, then 1 echo planted at j = n, at a random distance up to k
 #   plantfar  - noecho, then a reading at j equal to a reading k + 1 back (too far): still no echo
 #               within k unless another one is close (catches a missing window check)
+#   tie       - 1 echo where the last reading is close to 2 earlier ones: the latest of them wins
+#               (needs t >= 1; catches taking the earliest i)
+#   exact     - noecho, then 1 echo planted with a difference of exactly t (catches < t and a search
+#               that looks only in its own bucket)
 import random
 import sys
 
@@ -72,6 +76,23 @@ elif mode in ("plantk", "plantend", "plantfar"):
             a[j] = a[j - d]
         else:
             a[j] = clamp(a[j - d] + rng.randint(-t, t))
+elif mode == "tie":
+    m = min(n, k + 1)
+    order = list(range(m))
+    rng.shuffle(order)
+    base = rng.randint(-V, V - m * (t + 1))
+    a = [base + order[j % m] * (t + 1) for j in range(n)]
+    j = rng.randint(n // 2, n - 1)
+    where = {a[i]: i for i in range(max(0, j - k), j)}
+    pairs = [v for v in sorted(where) if v + t + 1 in where]
+    v = rng.choice(pairs)
+    a[j] = v + rng.randint(1, t)
+elif mode == "exact":
+    a = noecho(-V, V)
+    j = rng.randint(n // 2, n - 1)
+    d = rng.randint(1, min(k, j))
+    v = a[j - d]
+    a[j] = v + t if v + t <= LIM else v - t
 else:
     raise SystemExit("unknown mode " + mode)
 
