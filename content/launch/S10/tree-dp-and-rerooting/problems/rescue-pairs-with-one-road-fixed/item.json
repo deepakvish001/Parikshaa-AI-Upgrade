@@ -1,0 +1,714 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "rescue-pairs-with-one-road-fixed",
+  "version": 1,
+  "title": "Rescue teams with one team already chosen",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "trees",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "rerooting",
+      "tree-matching",
+      "top-two-children"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of rescue teams formed by neighbouring hill villages, with our own numbers and tests; maximum weight matching on a tree is a classic idea, here asked once for every road that is forced to be used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs II and trees",
+      "position": 708
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. Each of the next `n - 1` lines has `u v w`: road `i` joins villages `u` and `v`, and a team on it has strength `w`.",
+  "output_format": "Print `n - 1` integers on one line: the answer for each road, in input order.",
+  "constraints": "- `2 ≤ n ≤ 4·10^4`\n- `1 ≤ u, v ≤ n`, and the roads form a tree\n- `1 ≤ w ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 40000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000,
+      "note": "strength of a team"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one road, so there is always at least one number to print."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-own-gain-reused.py"
+      },
+      "expect": "WA",
+      "why": "Uses the best child gain even when it belongs to the child being left out, so that child is paired from above."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-parent-partner.cpp"
+      },
+      "expect": "WA",
+      "why": "When it builds the part above a village, it never lets the parent pair with its own parent."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-heaviest-road-first.py"
+      },
+      "expect": "WA",
+      "why": "For each fixed road it takes the other roads greedily from the strongest down."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fresh-dp-for-every-road.py"
+      },
+      "expect": "TLE",
+      "why": "Runs a full tree DP again for every road, which is O(n^2)."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n1 2 4\n1 3 6\n3 4 8\n3 5 1\n",
+          "expected": "12 6 12 5\n",
+          "explanation": "With road 1-2 fixed, road 3-4 can still be a team: 4 + 8 = 12. With road 1-3 fixed, no other road is free: 6. Road 3-4 again allows 1-2: 12. Road 3-5 allows 1-2: 1 + 4 = 5."
+        },
+        {
+          "input": "4\n2 1 3\n2 3 7\n2 4 2\n",
+          "expected": "3 7 2\n",
+          "explanation": "Every road touches village 2, so only one team can ever exist: the fixed one."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 2 1\n",
+          "note": "one road"
+        },
+        {
+          "input": "2\n2 1 1000000\n",
+          "note": "one road of the largest strength, written backwards"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 2 5\n2 3 9\n",
+          "note": "three villages in a line"
+        },
+        {
+          "input": "4\n1 2 10\n2 3 1\n3 4 10\n",
+          "note": "four villages in a line, weak middle"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1 2 9\n2 3 10\n3 4 1\n4 5 10\n5 6 9\n",
+          "note": "the fixed road is the weak one in a strong line"
+        },
+        {
+          "input": "5\n1 2 2\n2 3 7\n2 4 7\n4 5 1\n",
+          "note": "two children with the same gain"
+        },
+        {
+          "input": "6\n4 1 100\n1 2 1\n2 3 50\n2 5 1\n5 6 1\n",
+          "note": "the parent side is the best partner"
+        },
+        {
+          "input": "7\n6 7 5\n5 6 6\n4 5 7\n3 4 8\n2 3 9\n1 2 10\n",
+          "note": "roads given from leaves to root"
+        },
+        {
+          "input": "8\n1 2 100\n1 3 60\n1 4 60\n2 5 70\n2 6 30\n2 7 70\n7 8 5\n",
+          "note": "double star"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n1 2 1000000\n2 3 1000000\n3 4 1000000\n4 5 1000000\n5 6 1000000\n6 7 1000000\n7 8 1000000\n",
+          "note": "large strengths whose total passes 32 bits are tested by the large files; here seven equal strong roads"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "path",
+          "mix"
+        ],
+        [
+          2,
+          5,
+          "random",
+          "tiny"
+        ],
+        [
+          3,
+          6,
+          "random",
+          "mix"
+        ],
+        [
+          4,
+          6,
+          "binary",
+          "tiny"
+        ],
+        [
+          5,
+          7,
+          "deep",
+          "mix"
+        ],
+        [
+          6,
+          7,
+          "star",
+          "mix"
+        ],
+        [
+          7,
+          8,
+          "broom",
+          "tiny"
+        ],
+        [
+          8,
+          8,
+          "comb",
+          "mix"
+        ],
+        [
+          9,
+          9,
+          "hubs",
+          "tiny"
+        ],
+        [
+          10,
+          9,
+          "random",
+          "equal"
+        ],
+        [
+          11,
+          10,
+          "random",
+          "mix"
+        ],
+        [
+          12,
+          10,
+          "deep",
+          "tiny"
+        ],
+        [
+          13,
+          11,
+          "binary",
+          "mix"
+        ],
+        [
+          14,
+          11,
+          "comb",
+          "tiny"
+        ],
+        [
+          15,
+          12,
+          "path",
+          "tiny"
+        ],
+        [
+          16,
+          12,
+          "hubs",
+          "mix"
+        ],
+        [
+          17,
+          7,
+          "path",
+          "equal"
+        ],
+        [
+          18,
+          9,
+          "broom",
+          "mix"
+        ],
+        [
+          19,
+          10,
+          "comb",
+          "equal"
+        ],
+        [
+          20,
+          8,
+          "deep",
+          "mix"
+        ],
+        [
+          21,
+          12,
+          "random",
+          "tiny"
+        ],
+        [
+          22,
+          6,
+          "random",
+          "tiny"
+        ],
+        [
+          23,
+          11,
+          "deep",
+          "mix"
+        ],
+        [
+          24,
+          5,
+          "path",
+          "mix"
+        ],
+        [
+          25,
+          12,
+          "binary",
+          "tiny"
+        ],
+        [
+          26,
+          9,
+          "random",
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40000,
+          "random",
+          "mix"
+        ],
+        [
+          42,
+          40000,
+          "binary",
+          "mix"
+        ],
+        [
+          43,
+          40000,
+          "deep",
+          "mix"
+        ],
+        [
+          44,
+          40000,
+          "comb",
+          "mix"
+        ],
+        [
+          45,
+          30000,
+          "hubs",
+          "tiny"
+        ],
+        [
+          46,
+          40000,
+          "random",
+          "tiny"
+        ],
+        [
+          47,
+          40000,
+          "broom",
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          40000,
+          "path",
+          "mix"
+        ],
+        [
+          52,
+          40000,
+          "path",
+          "equal"
+        ],
+        [
+          53,
+          40000,
+          "path",
+          "plain"
+        ],
+        [
+          54,
+          40000,
+          "star",
+          "mix"
+        ],
+        [
+          55,
+          40000,
+          "broom",
+          "tiny"
+        ],
+        [
+          56,
+          40000,
+          "comb",
+          "equal"
+        ],
+        [
+          57,
+          40000,
+          "binary",
+          "equal"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix road `u-v`. Villages `u` and `v` are used up. What is left, and do the pieces affect each other?",
+    "The pieces are the branches hanging from `u` and from `v`. So you need the best value of every branch, seen from both ends of every road.",
+    "A branch rooted at `x` is the sum of its child branches plus the best single gain of pairing `x` with a child. Keep the two best gains, so that any one child can be left out."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "For every road, remove its two villages and try every way of choosing teams from the roads that are left."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Compute the best value of every branch bottom-up, then push the value of the part above each village downwards, using the two best gains to leave one child out. The answer for a road is its strength plus both ends without each other."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "rescue-pairs-with-one-road-fix-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each road is fixed in turn and the two sides around it are added. The answers are 12, 6, 12 and 5.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "p",
+          "rest",
+          "free",
+          "answers",
+          "road"
+        ],
+        "steps": {
+          "road": {
+            "caption": "Road {p}-{x} is fixed. Below village {x} the teams give {free[x]}, the rest of the tree gives {rest}, so the answer is {answers[road[x]]}.",
+            "focus": {
+              "layer": "answers",
+              "at": "road[x]"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: one answer for every road."
+        },
+        "view": [
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "answer of each road, in input order",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "p",
+              "rest"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "For every edge, the best matching of a tree that uses that edge. How in O(n)?",
+    "back": "Answer = w + (side of u without u) + (side of v without v). Get each side by rerooting; keep the two best child gains to leave one child out."
+  },
+  "related": [
+    "theatre-aisle-guards-marked-spots",
+    "headworks-site-with-least-relining",
+    "single-summit-trek-most-camps"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek rescue team pehle se tay ho to",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` hai. Agli `n - 1` lines me se har ek me `u v w` hai: sadak `i` gaon `u` aur `v` ko jodti hai, aur us par bani team ki taakat `w` hai.",
+      "output_format": "Ek line me `n - 1` integers print karo: har sadak ka jawab, input ke order me.",
+      "constraints": "- `2 ≤ n ≤ 4·10^4`\n- `1 ≤ u, v ≤ n`, aur sadkein ek tree banati hain\n- `1 ≤ w ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sadak hamesha hoti hai, to kam se kam ek number print hota hai."
+      },
+      "hints": [
+        "Sadak `u-v` fix karo. Gaon `u` aur `v` use ho gaye. Bacha kya, aur kya wo tukde ek doosre par asar daalte hain?",
+        "Tukde `u` aur `v` se latakti branches hain. To har sadak ke dono taraf se har branch ki best value chahiye.",
+        "`x` par rooted branch = uski child branches ka sum, plus `x` ko kisi ek child ke saath jodne ka best gain. Do best gains rakho, taaki koi bhi ek child chhoda ja sake."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sadak ke liye uske do gaon hata do, aur bachi sadkon se teams chunne ka har tareeka aazmao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har branch ki best value neeche se upar nikaalo, phir har gaon ke upar wale hisse ki value neeche bhejo, ek child chhodne ke liye do best gains use karo. Sadak ka jawab: uski taakat plus dono siron ke hisse, ek doosre ke bina."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sadak 1-2 fix ho to sadak 3-4 ki team ban sakti hai: 4 + 8 = 12. Sadak 1-3 fix ho to koi aur sadak khaali nahi: 6. Sadak 3-4 ke saath 1-2 banti hai: 12. Sadak 3-5 ke saath 1-2: 1 + 4 = 5."
+            },
+            {
+              "explanation": "Har sadak gaon 2 ko chhooti hai, to ek hi team ban sakti hai: wahi jo fix ki gayi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "rescue-pairs-with-one-road-fix-run",
+          "alt": "Pehla sample. Har sadak baari se fix hoti hai aur uske aas-paas ke dono hisse jude jaate hain. Jawab 12, 6, 12 aur 5 hain.",
+          "data": {
+            "steps": {
+              "road": {
+                "caption": "Sadak {p}-{x} fix hai. Gaon {x} ke neeche teams se {free[x]} milta hai, baaki tree se {rest}, to jawab {answers[road[x]]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har sadak ka ek jawab."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har edge ke liye us edge ko use karne wali tree ki best matching. O(n) me kaise?",
+        "back": "Jawab = w + (u wala hissa, u ke bina) + (v wala hissa, v ke bina). Dono rerooting se; ek child chhodne ke liye do best child gains rakho."
+      }
+    }
+  }
+}

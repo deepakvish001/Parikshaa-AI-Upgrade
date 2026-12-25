@@ -1,0 +1,787 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "each-health-post-nearest-other-post",
+  "version": 1,
+  "title": "Which help is nearest to each post?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2050,
+  "tags": {
+    "topics": [
+      "graphs",
+      "shortest-path",
+      "heap"
+    ],
+    "patterns": [
+      "multi-source-dijkstra",
+      "voronoi-boundary"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of health posts in mountain villages sharing medicine, with our own numbers and tests; growing regions from many sources at once is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs II and trees",
+      "position": 611
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `m` and `k`. The second line has the `k` villages with posts. Each of the next `m` lines has three integers `u`, `v` and `w`: a road of length `w` between villages `u` and `v`.",
+  "output_format": "Print `k` integers on one line, in the order of the posts.",
+  "constraints": "- `2 ≤ k ≤ n ≤ 20000`, `0 ≤ m ≤ 30000`\n- `1 ≤ u, v ≤ n`, `u ≠ v`, `1 ≤ w ≤ 10^9`\n- The `k` villages with posts are different.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 20000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 30000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 2,
+      "max": 20000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There are always at least 2 posts; a post that reaches no other post gets -1.",
+    "ties": "Only the distance is printed, so it does not matter which post is nearest."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-tells-only-one-side.py"
+      },
+      "expect": "WA",
+      "why": "A road between two regions updates only the post of its first end."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-meeting-wins.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the first boundary road seen for each post instead of the smallest one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-far-half.py"
+      },
+      "expect": "WA",
+      "why": "Adds the distance of only one end of the boundary road, as if the other end were the post itself."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-search-per-post.py"
+      },
+      "expect": "TLE",
+      "why": "Runs a separate Dijkstra from each post, which walks the same long road thousands of times."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 6 3\n1 4 6\n1 2 2\n2 3 3\n3 4 4\n4 5 1\n5 6 1\n3 6 20\n",
+          "expected": "9 2 2\n",
+          "explanation": "The post at village 1 reaches the post at village 4 after 2 + 3 + 4 = 9. The posts at villages 4 and 6 are 2 apart."
+        },
+        {
+          "input": "3 1 2\n1 3\n1 2 5\n",
+          "expected": "-1 -1\n",
+          "explanation": "Village 3 has no road, so neither post can reach the other."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 0 2\n1 2\n",
+          "note": "two posts, no road"
+        },
+        {
+          "input": "2 1 2\n2 1\n1 2 1000000000\n",
+          "note": "two posts and one road"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 3\n1 2 3\n1 2 5\n2 3 4\n1 3 100\n",
+          "note": "every village has a post"
+        },
+        {
+          "input": "2 3 2\n1 2\n1 2 9\n2 1 3\n1 2 7\n",
+          "note": "parallel roads, the shorter one counts"
+        },
+        {
+          "input": "4 3 2\n1 4\n1 2 1\n2 3 1\n3 4 1\n",
+          "note": "the path to the nearest post goes through another village of its region"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3 3\n1 2 3\n1 2 1\n2 3 100\n3 4 1\n",
+          "note": "the nearest post lies behind a third post"
+        },
+        {
+          "input": "4 4 2\n1 2\n1 3 1\n3 2 50\n1 4 2\n4 2 2\n",
+          "note": "the first boundary road is not the best one"
+        },
+        {
+          "input": "4 3 3\n1 2 4\n1 2 5\n2 3 9\n3 4 1\n",
+          "note": "the nearest pair is not the same for both sides"
+        },
+        {
+          "input": "5 2 3\n5 1 3\n1 2 1\n2 3 1\n",
+          "note": "one post is cut off, the others are not"
+        },
+        {
+          "input": "6 5 2\n1 6\n1 2 10\n2 3 10\n3 4 1\n4 5 10\n5 6 10\n",
+          "note": "a short road between two far villages of the regions"
+        },
+        {
+          "input": "4 3 2\n1 4\n1 2 1000000000\n2 3 1000000000\n3 4 1000000000\n",
+          "note": "large lengths that pass 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 5 2\n1 6\n1 2 1000000000\n2 3 1000000000\n3 4 1000000000\n4 5 1000000000\n5 6 1000000000\n",
+          "note": "the longest possible answers for a short line"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "random",
+          5,
+          6,
+          2,
+          9
+        ],
+        [
+          2,
+          "random",
+          6,
+          8,
+          3,
+          9
+        ],
+        [
+          3,
+          "random",
+          7,
+          10,
+          3,
+          20
+        ],
+        [
+          4,
+          "random",
+          8,
+          12,
+          4,
+          20
+        ],
+        [
+          5,
+          "random",
+          9,
+          14,
+          5,
+          30
+        ],
+        [
+          6,
+          "random",
+          7,
+          9,
+          3,
+          3
+        ],
+        [
+          7,
+          "unit",
+          7,
+          9,
+          3,
+          0
+        ],
+        [
+          8,
+          "unit",
+          8,
+          12,
+          4,
+          0
+        ],
+        [
+          9,
+          "unit",
+          10,
+          14,
+          5,
+          0
+        ],
+        [
+          10,
+          "cut",
+          7,
+          4,
+          4,
+          9
+        ],
+        [
+          11,
+          "cut",
+          8,
+          5,
+          3,
+          9
+        ],
+        [
+          12,
+          "cut",
+          9,
+          6,
+          6,
+          9
+        ],
+        [
+          13,
+          "all",
+          6,
+          8,
+          0,
+          9
+        ],
+        [
+          14,
+          "all",
+          8,
+          12,
+          0,
+          4
+        ],
+        [
+          15,
+          "two",
+          7,
+          9,
+          0,
+          9
+        ],
+        [
+          16,
+          "two",
+          9,
+          12,
+          0,
+          9
+        ],
+        [
+          17,
+          "comb",
+          10,
+          0,
+          4,
+          100
+        ],
+        [
+          18,
+          "path",
+          8,
+          0,
+          4,
+          9
+        ],
+        [
+          19,
+          "path",
+          10,
+          0,
+          3,
+          30
+        ],
+        [
+          20,
+          "ends",
+          6,
+          0,
+          2,
+          9
+        ],
+        [
+          21,
+          "star",
+          7,
+          0,
+          4,
+          9
+        ],
+        [
+          22,
+          "clusters",
+          12,
+          0,
+          0,
+          9
+        ],
+        [
+          23,
+          "clusters",
+          15,
+          0,
+          0,
+          4
+        ],
+        [
+          24,
+          "random",
+          10,
+          20,
+          4,
+          2
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "random",
+          20000,
+          30000,
+          200,
+          1000000000
+        ],
+        [
+          32,
+          "random",
+          20000,
+          30000,
+          5000,
+          1000000000
+        ],
+        [
+          33,
+          "unit",
+          20000,
+          30000,
+          3000,
+          0
+        ],
+        [
+          34,
+          "all",
+          15000,
+          30000,
+          0,
+          1000000000
+        ],
+        [
+          35,
+          "cut",
+          20000,
+          14000,
+          8000,
+          1000000000
+        ],
+        [
+          36,
+          "two",
+          20000,
+          30000,
+          0,
+          1000000000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "comb",
+          20000,
+          0,
+          10000,
+          1000000000
+        ],
+        [
+          42,
+          "comb",
+          19000,
+          0,
+          9000,
+          999999999
+        ],
+        [
+          43,
+          "comb",
+          20000,
+          0,
+          5000,
+          1000000000
+        ],
+        [
+          44,
+          "path",
+          20000,
+          0,
+          2000,
+          1000000000
+        ],
+        [
+          45,
+          "ends",
+          20000,
+          0,
+          2,
+          1000000000
+        ],
+        [
+          46,
+          "clusters",
+          20000,
+          0,
+          0,
+          1000000000
+        ],
+        [
+          47,
+          "star",
+          20000,
+          0,
+          19999,
+          1000000000
+        ],
+        [
+          48,
+          "path",
+          20000,
+          0,
+          20000,
+          1000000000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One Dijkstra from every post is too slow. Start from all posts together: every village learns its nearest post and the distance to it.",
+    "The villages split into regions, one for each post. The shortest path from post s to another post must leave the region of s through some road.",
+    "For every road whose ends are in different regions, d[u] + w + d[v] is a path between the two posts; give it to both of them and keep the smallest."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k · (n + m) log n)",
+      "space": "O(n + m)",
+      "summary": "Run Dijkstra separately from every post and stop it at the first other post."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) log n)",
+      "space": "O(n + m)",
+      "summary": "One Dijkstra from all posts gives every village its nearest post. Then every road between two different regions offers a distance to both of those posts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "each-health-post-nearest-other-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Roads between two regions offer distances to the posts on both sides.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "posts",
+          "far",
+          "owner",
+          "a",
+          "b",
+          "through",
+          "best"
+        ],
+        "steps": {
+          "join": {
+            "caption": "A road joins the regions of post number {a + 1} and post number {b + 1}: it gives {through} to them.",
+            "focus": {
+              "layer": "owner",
+              "at": "u"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the smallest value offered to each post."
+        },
+        "view": [
+          {
+            "id": "owner",
+            "layer": "array",
+            "label": "which post is nearest to each village (index 0 is not used)",
+            "value": "owner"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "a",
+              "b",
+              "through"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "For each of many special nodes, find the distance to its nearest other special node. How, with one Dijkstra?",
+    "back": "Multi-source Dijkstra gives each node its owner and distance. For every edge between different owners, d[u] + w + d[v] is a candidate for both owners."
+  },
+  "related": [
+    "ferry-companies-two-friends-meet",
+    "keep-shortest-roads-cheapest-upkeep"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har health post ki sabse nazdeeki madad",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `m` aur `k` hain. Doosri line me post wale `k` gaon hain. Agli `m` lines me se har ek me teen integers `u`, `v` aur `w` hain: gaon `u` aur `v` ke beech `w` lambai ki sadak.",
+      "output_format": "Ek line me `k` integers print karo, posts ke order me.",
+      "constraints": "- `2 ≤ k ≤ n ≤ 20000`, `0 ≤ m ≤ 30000`\n- `1 ≤ u, v ≤ n`, `u ≠ v`, `1 ≤ w ≤ 10^9`\n- Post wale saare `k` gaon alag hain.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam 2 posts hamesha hain; jo post kisi doosri tak na pahunche use -1 milta hai.",
+        "ties": "Sirf doori print hoti hai, to kaun si post nazdeek hai isse farak nahi padta."
+      },
+      "hints": [
+        "Har post se ek Dijkstra bahut slow hai. Saari posts se ek saath shuru karo: har gaon apni sabse nazdeeki post aur doori jaan jaata hai.",
+        "Gaon regions me bat jaate hain, har post ka ek. Post s se doosri post tak ka shortest raasta s ke region se kisi sadak se bahar nikalta hai.",
+        "Jis sadak ke dono sire alag regions me hain, d[u] + w + d[v] un dono posts ke beech ka raasta hai; ise dono ko do aur sabse chhota rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har post se alag Dijkstra chalao aur pehli doosri post par rok do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari posts se ek Dijkstra har gaon ko uski nazdeeki post deta hai. Phir do alag regions ke beech ki har sadak un dono posts ko ek doori deti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Gaon 1 wali post gaon 4 wali post tak 2 + 3 + 4 = 9 me pahunchti hai. Gaon 4 aur 6 wali posts ke beech 2 hai."
+            },
+            {
+              "explanation": "Gaon 3 tak koi sadak nahi, to koi post doosri tak nahi pahunchti."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "each-health-post-nearest-other-run",
+          "alt": "Pehla sample. Do regions ke beech ki sadkein dono taraf ki posts ko doori deti hain.",
+          "data": {
+            "steps": {
+              "join": {
+                "caption": "Ek sadak post number {a + 1} aur post number {b + 1} ke regions jodti hai: unhe {through} milta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har post ko mili sabse chhoti value."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Bahut saare special nodes me se har ek ke liye sabse nazdeeki doosre special node ki doori ek Dijkstra se kaise nikaloge?",
+        "back": "Multi-source Dijkstra har node ko owner aur doori deta hai. Alag owners wali har edge par d[u] + w + d[v] dono owners ka candidate hai."
+      }
+    }
+  }
+}

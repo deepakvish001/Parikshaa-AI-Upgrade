@@ -1,0 +1,790 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "jeep-driver-against-closing-forest-gates",
+  "version": 1,
+  "title": "Home before the gatekeeper stops you",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "graphs",
+      "shortest-path",
+      "dynamic-programming",
+      "game-theory"
+    ],
+    "patterns": [
+      "layered-graph",
+      "minimax-dijkstra",
+      "state-graph"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a jeep driver and a gatekeeper who may shut a few road gates, with our own numbers and tests; shortest paths against an opponent are a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs II and trees",
+      "position": 614
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `m` and `K`. Each of the next `m` lines has three integers `u`, `v` and `w`: a road of `w` minutes between villages `u` and `v`.",
+  "output_format": "Print one integer: the guaranteed time, or `-1`.",
+  "constraints": "- `1 ≤ n ≤ 5000`, `0 ≤ m ≤ 10000`, `0 ≤ K ≤ 8`\n- `1 ≤ u, v ≤ n`, `u ≠ v`, `1 ≤ w ≤ 10^9`\n- Several roads may join the same two villages; each has its own gates.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "closures",
+      "type": "int",
+      "min": 0,
+      "max": 8
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If n is 1, the driver is already there: print 0.",
+    "ties": "Only the time is printed.",
+    "no_answer": "Print -1 if the gatekeeper can stop the driver from arriving, or delay him without limit."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-gates-at-one-village.py"
+      },
+      "expect": "WA",
+      "why": "Lets the gatekeeper use either all k remaining gates here or none, but keeping some for later can hurt more."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-gate-at-a-time.py"
+      },
+      "expect": "WA",
+      "why": "Lets him shut only one gate at each village, though shutting several at once can be worse for the driver."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gates-never-used-up.py"
+      },
+      "expect": "WA",
+      "why": "Lets him shut K gates at every village again, as if the gates he used were given back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-recompute-until-stable.py"
+      },
+      "expect": "TLE",
+      "why": "Recomputes every village again and again until nothing changes, which takes thousands of sweeps on a long road line."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 5 1\n1 2 1\n2 4 1\n1 3 3\n3 4 3\n2 3 1\n",
+          "expected": "5\n",
+          "explanation": "Without the gatekeeper the trip takes 2 minutes. He does best by shutting the gate to village 2 at the start. The driver goes to village 3 (3 minutes), and with no gate left drives 3-2-4 in 2 more."
+        },
+        {
+          "input": "2 1 1\n1 2 7\n",
+          "expected": "-1\n",
+          "explanation": "The only road is shut at the start."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 8\n",
+          "note": "already at the goal"
+        },
+        {
+          "input": "2 1 0\n1 2 9\n",
+          "note": "two villages, no gates for him"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 9 8\n1 2 1\n1 2 2\n1 2 3\n1 2 4\n1 2 5\n1 2 6\n1 2 7\n1 2 8\n1 2 1000000000\n",
+          "note": "one more road than he can shut"
+        },
+        {
+          "input": "2 8 8\n1 2 1\n1 2 2\n1 2 3\n1 2 4\n1 2 5\n1 2 6\n1 2 7\n1 2 8\n",
+          "note": "exactly as many roads as gates"
+        },
+        {
+          "input": "3 1 0\n1 2 4\n",
+          "note": "village n is not connected"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 5 2\n1 2 1\n1 2 1\n1 2 2\n2 3 1\n2 3 50\n",
+          "note": "saving a gate for later hurts more"
+        },
+        {
+          "input": "4 6 2\n1 2 1\n1 3 2\n1 4 90\n2 4 1\n3 4 1\n2 3 1\n",
+          "note": "the second gate is best spent at once"
+        },
+        {
+          "input": "4 5 1\n1 2 1\n2 4 1\n2 4 1\n1 3 1\n3 4 8\n",
+          "note": "a dead end that the gatekeeper can use"
+        },
+        {
+          "input": "4 7 1\n1 2 1\n1 2 1\n2 3 1\n2 3 1\n3 4 1\n3 1 20\n2 4 30\n",
+          "note": "the driver must turn back after a gate shuts"
+        },
+        {
+          "input": "4 4 0\n1 2 5\n2 4 5\n1 3 2\n3 4 9\n",
+          "note": "no gates: ordinary shortest path"
+        },
+        {
+          "input": "4 6 1\n1 2 1000000000\n1 2 1000000000\n2 3 1000000000\n2 3 1000000000\n3 4 1000000000\n3 4 1000000000\n",
+          "note": "large times beyond 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 2\n1 2 1\n1 2 1\n2 3 1\n",
+          "note": "he can shut the last way to the goal"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "random",
+          4,
+          6,
+          1,
+          9
+        ],
+        [
+          2,
+          "random",
+          5,
+          9,
+          1,
+          20
+        ],
+        [
+          3,
+          "random",
+          5,
+          10,
+          2,
+          20
+        ],
+        [
+          4,
+          "random",
+          6,
+          14,
+          2,
+          30
+        ],
+        [
+          5,
+          "unit",
+          6,
+          12,
+          2,
+          0
+        ],
+        [
+          6,
+          "unit",
+          7,
+          14,
+          1,
+          0
+        ],
+        [
+          7,
+          "dense",
+          5,
+          10,
+          2,
+          15
+        ],
+        [
+          8,
+          "dense",
+          6,
+          15,
+          3,
+          25
+        ],
+        [
+          9,
+          "multi",
+          4,
+          12,
+          2,
+          20
+        ],
+        [
+          10,
+          "multi",
+          5,
+          16,
+          3,
+          30
+        ],
+        [
+          11,
+          "multi",
+          6,
+          20,
+          2,
+          50
+        ],
+        [
+          12,
+          "multi",
+          4,
+          14,
+          4,
+          30
+        ],
+        [
+          13,
+          "line",
+          5,
+          0,
+          2,
+          20
+        ],
+        [
+          14,
+          "line",
+          7,
+          0,
+          1,
+          40
+        ],
+        [
+          15,
+          "spend",
+          4,
+          0,
+          2,
+          30
+        ],
+        [
+          16,
+          "spend",
+          5,
+          0,
+          3,
+          60
+        ],
+        [
+          17,
+          "spend",
+          6,
+          0,
+          2,
+          100
+        ],
+        [
+          18,
+          "spend",
+          7,
+          0,
+          4,
+          40
+        ],
+        [
+          19,
+          "fan",
+          6,
+          0,
+          1,
+          20
+        ],
+        [
+          20,
+          "fan",
+          7,
+          0,
+          2,
+          30
+        ],
+        [
+          21,
+          "weak",
+          5,
+          0,
+          2,
+          9
+        ],
+        [
+          22,
+          "cut",
+          7,
+          6,
+          1,
+          9
+        ],
+        [
+          23,
+          "multi",
+          7,
+          30,
+          3,
+          100
+        ],
+        [
+          24,
+          "random",
+          8,
+          20,
+          2,
+          50
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "random",
+          5000,
+          10000,
+          1,
+          1000000000
+        ],
+        [
+          32,
+          "random",
+          1000,
+          10000,
+          3,
+          1000000000
+        ],
+        [
+          33,
+          "dense",
+          150,
+          10000,
+          8,
+          1000000000
+        ],
+        [
+          34,
+          "multi",
+          1000,
+          10000,
+          4,
+          1000000000
+        ],
+        [
+          35,
+          "unit",
+          2000,
+          10000,
+          2,
+          0
+        ],
+        [
+          36,
+          "cut",
+          5000,
+          6000,
+          0,
+          1000000000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "line",
+          5000,
+          0,
+          0,
+          1000000000
+        ],
+        [
+          42,
+          "line",
+          5000,
+          0,
+          1,
+          1000000000
+        ],
+        [
+          43,
+          "line",
+          1100,
+          0,
+          8,
+          1000000000
+        ],
+        [
+          44,
+          "spend",
+          2500,
+          0,
+          3,
+          1000000000
+        ],
+        [
+          45,
+          "spend",
+          1100,
+          0,
+          8,
+          1000
+        ],
+        [
+          46,
+          "weak",
+          3300,
+          0,
+          2,
+          1000000000
+        ],
+        [
+          47,
+          "fan",
+          2000,
+          0,
+          3,
+          1000000000
+        ],
+        [
+          48,
+          "multi",
+          2,
+          10000,
+          8,
+          1000000000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The situation is not only the village: it is the village and how many gates the gatekeeper can still shut.",
+    "At village u with k left, if he shuts j gates, the driver takes the (j+1)-th best road, continuing with k − j. He picks the j that hurts most.",
+    "Solve k = 0, 1, ..., K. For j ≥ 1 the values are already known and give a lower limit for u; j = 0 is ordinary Dijkstra that never goes below that limit."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(sweeps · K² · m log m)",
+      "space": "O(n · K)",
+      "summary": "Start with every value unknown except village n, and recompute every village for every number of gates again and again until nothing changes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(K² · m log m + K · m log m)",
+      "space": "O(n · K + m)",
+      "summary": "One layer for each number of gates left, from 0 up. Shutting j ≥ 1 gates leads to a lower layer, which gives a floor for every village; then Dijkstra in the layer, with no value below its floor."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "jeep-driver-against-closing-fo-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The layer with no gates is solved first, then the layer with 1 gate, each from village n backwards.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "k",
+          "value",
+          "floor",
+          "d",
+          "v"
+        ],
+        "steps": {
+          "settle": {
+            "caption": "With {k} gates left, village {v} is settled at {d} minutes; its neighbours are updated.",
+            "focus": {
+              "layer": "value",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the time from village 1 with all gates still to be used."
+        },
+        "view": [
+          {
+            "id": "value",
+            "layer": "array",
+            "label": "guaranteed time of each village in this layer (index 0 is not used)",
+            "value": "value"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "k",
+              "v",
+              "d"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "An enemy may block at most K roads over the trip, choosing when you arrive. How do you find the guaranteed time?",
+    "back": "State (node, blocks left). Blocking j ≥ 1 drops to a lower layer and gives a floor; j = 0 is Dijkstra inside the layer with time = max(floor, d + w)."
+  },
+  "related": [
+    "full-tank-only-truck-fuel",
+    "keep-shortest-roads-cheapest-upkeep",
+    "smallest-toll-cap-within-deadline"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gatekeeper ke bawajood ghar kab tak",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `m` aur `K` hain. Agli `m` lines me se har ek me teen integers `u`, `v` aur `w` hain: gaon `u` aur `v` ke beech `w` minute ki sadak.",
+      "output_format": "Ek integer print karo: pakka time, ya `-1`.",
+      "constraints": "- `1 ≤ n ≤ 5000`, `0 ≤ m ≤ 10000`, `0 ≤ K ≤ 8`\n- `1 ≤ u, v ≤ n`, `u ≠ v`, `1 ≤ w ≤ 10^9`\n- Do gaon ke beech kai sadkein ho sakti hain; har ek ke apne gates hain.",
+      "statement_rules": {
+        "output_when_empty": "Agar n 1 hai to driver pahunch chuka hai: 0 print karo.",
+        "ties": "Sirf time print hota hai.",
+        "no_answer": "Agar gatekeeper driver ko pahunchne se rok sake, ya bina had der kara sake, to -1 print karo."
+      },
+      "hints": [
+        "Halat sirf gaon se tay nahi hoti: saath me ye bhi dekho ki gatekeeper ke paas abhi kitne gates band karne ko bache hain.",
+        "Gaon u par k bache hon aur wo j gates band kare, to driver (j+1)-wi sabse achchhi sadak leta hai, k − j ke saath. Wo sabse zyada nuksaan wala j chunta hai.",
+        "k = 0, 1, ..., K solve karo. j ≥ 1 wali values pehle se pata hain aur u ke liye ek neeche ki had deti hain; j = 0 saadha Dijkstra hai jo us had se neeche nahi jaata."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Gaon n ko chhod har value unknown rakho, aur har gaon aur gates ki har ginti ko baar-baar dobara nikalo jab tak kuch na badle."
+        },
+        {
+          "name": "optimal",
+          "summary": "Bache gates ki har ginti ke liye ek layer, 0 se upar. j ≥ 1 gates band karna neeche ki layer me le jaata hai, jo har gaon ki floor deta hai; phir layer me Dijkstra, koi value floor se neeche nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Gatekeeper ke bina 2 minute lagte. Wo shuru me gaon 2 wali sadak ka gate band karta hai. Driver gaon 3 jaata hai (3 minute), aur ab koi gate nahi, to 3-2-4 se 2 aur."
+            },
+            {
+              "explanation": "Ekmatra sadak shuru me hi band ho jaati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "jeep-driver-against-closing-fo-run",
+          "alt": "Pehla sample. Pehle wali layer bina kisi gate ke solve hoti hai, phir 1 gate wali layer, aur dono gaon n se ulta chalti hain.",
+          "data": {
+            "steps": {
+              "settle": {
+                "caption": "{k} gates bache hon to gaon {v} {d} minute par pakka hua; padosi update hote hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: gaon 1 se time jab saare gates bache hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Dushman poore safar me zyada se zyada K sadkein rok sakta hai, tumhare pahunchne par chun kar. Pakka time kaise nikaloge?",
+        "back": "State (node, bache blocks). j ≥ 1 block neeche ki layer me le jaata hai aur floor deta hai; j = 0 layer ke andar Dijkstra, time = max(floor, d + w)."
+      }
+    }
+  }
+}
