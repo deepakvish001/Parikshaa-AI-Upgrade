@@ -1,0 +1,570 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-cpp-binding-room-worker-pool",
+  "version": 1,
+  "title": "The binding room crew",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "thread-pool"
+    ],
+    "patterns": [
+      "thread-pool",
+      "condition-variable",
+      "clean-shutdown"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own library story and tests; the classic fixed-size thread pool with a job queue and a clean shutdown.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in C++",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `r`, the number of rounds. Each round is one line: `w m`, followed by the `m` page counts of its jobs. Every round uses a new pool.",
+  "output_format": "One line per round: `done D check C workers T peak P order O`. `D` is how many times jobs ran, `C` is the sum of `i * pages * pages` over the jobs that ran (`i` counts from 1), `T` the number of different worker threads used, `P` the largest number of jobs running at once, and `O` is `yes` or `no` (did the jobs start in posting order?) when `w` is 1, else `-`.",
+  "constraints": "- `1 ≤ r ≤ 8`\n- `1 ≤ w ≤ 6`\n- `0 ≤ m ≤ 50`\n- `0 ≤ pages ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 50
+    },
+    {
+      "name": "pages",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A round with no jobs prints `done 0 check 0 workers 0 peak 0`, followed by the order word."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-drops-waiting-jobs.cpp"
+      },
+      "expect": "WA",
+      "why": "A worker leaves as soon as the pool is closing, even while jobs still wait in the queue."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-newest-job-first.cpp"
+      },
+      "expect": "WA",
+      "why": "It takes the newest job from the queue, so jobs do not start in posting order."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-runs-under-the-lock.cpp"
+      },
+      "expect": "WA",
+      "why": "The job runs while the queue lock is still held, so only one job can run at a time."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-thread-for-every-job.cpp"
+      },
+      "expect": "WA",
+      "why": "It starts a new thread for every job instead of keeping w workers."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 3 4 1 5\n1 2 7 2\n",
+          "expected": "done 3 check 93 workers 2 peak 2 order -\ndone 2 check 57 workers 1 peak 1 order yes\n",
+          "explanation": "Round 1: `1*16 + 2*1 + 3*25` is 93, two workers for three jobs. Round 2: one worker, `49 + 2*4` is 57."
+        },
+        {
+          "input": "1\n4 2 3 3\n",
+          "expected": "done 2 check 27 workers 2 peak 2 order -\n",
+          "explanation": "There are four workers but only two jobs, so two of them work."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0\n",
+          "note": "no jobs, one worker"
+        },
+        {
+          "input": "1\n1 1 5\n",
+          "note": "one job"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 50 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000\n",
+          "note": "six workers, fifty big jobs"
+        },
+        {
+          "input": "8\n1 1 0\n2 1 1\n3 1 2\n4 1 3\n5 1 4\n6 1 5\n1 2 6 7\n6 0\n",
+          "note": "eight tiny rounds"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 8 1 2 3 4 5 6 7 8\n",
+          "note": "long queue, one worker"
+        },
+        {
+          "input": "1\n6 3 9 9 9\n",
+          "note": "more workers than jobs"
+        },
+        {
+          "input": "1\n4 4 1 1 1 1\n",
+          "note": "jobs equal workers"
+        },
+        {
+          "input": "2\n2 5 0 0 0 0 0\n3 0\n",
+          "note": "zero pages"
+        },
+        {
+          "input": "2\n3 4 2 2 2 2\n1 3 3 2 1\n",
+          "note": "one more job than workers"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 0\n6 0\n2 0\n",
+          "note": "every round empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          4,
+          2,
+          4,
+          "single"
+        ],
+        [
+          5,
+          1,
+          6,
+          "single"
+        ],
+        [
+          6,
+          3,
+          5,
+          "few"
+        ],
+        [
+          7,
+          2,
+          7,
+          "queue"
+        ],
+        [
+          8,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          9,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          10,
+          2,
+          3,
+          "full"
+        ],
+        [
+          11,
+          1,
+          8,
+          "queue"
+        ],
+        [
+          12,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          2,
+          9,
+          "single"
+        ],
+        [
+          14,
+          3,
+          3,
+          "few"
+        ],
+        [
+          15,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          2,
+          10,
+          "big"
+        ],
+        [
+          17,
+          1,
+          4,
+          "full"
+        ],
+        [
+          18,
+          3,
+          7,
+          "queue"
+        ],
+        [
+          19,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          20,
+          4,
+          5,
+          "single"
+        ],
+        [
+          21,
+          2,
+          12,
+          "mix"
+        ],
+        [
+          22,
+          3,
+          6,
+          "big"
+        ],
+        [
+          23,
+          1,
+          12,
+          "mix"
+        ],
+        [
+          24,
+          5,
+          5,
+          "few"
+        ],
+        [
+          25,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          26,
+          4,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          6,
+          50,
+          "mix"
+        ],
+        [
+          32,
+          5,
+          50,
+          "mix"
+        ],
+        [
+          33,
+          5,
+          50,
+          "big"
+        ],
+        [
+          34,
+          6,
+          45,
+          "single"
+        ],
+        [
+          35,
+          5,
+          50,
+          "queue"
+        ],
+        [
+          36,
+          6,
+          50,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          5,
+          50,
+          "queue"
+        ],
+        [
+          42,
+          5,
+          50,
+          "full"
+        ],
+        [
+          43,
+          6,
+          50,
+          "single"
+        ],
+        [
+          44,
+          5,
+          50,
+          "few"
+        ],
+        [
+          45,
+          6,
+          50,
+          "queue"
+        ],
+        [
+          46,
+          4,
+          50,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 2000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "A worker is a loop: wait for a job, take it, run it, go back.",
+    "Sleep on a condition variable until the queue has a job or the pool is closing. Run the job after unlocking.",
+    "A worker may leave only when the pool is closing **and** the queue is empty; the destructor sets the flag, calls notify_all and joins."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(r * m)",
+      "space": "O(m)",
+      "summary": "Run every job in the caller; the results are right but nothing runs together."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r * m)",
+      "space": "O(m + w)",
+      "summary": "w workers wait on a condition variable, pop from the front of the queue, run unlocked, and leave only when closing and empty."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What are the parts of a thread pool that shuts down cleanly?",
+    "back": "Fixed workers, a queue, a mutex with a condition variable and a closing flag. A worker leaves only when closing and the queue is empty; jobs run unlocked; the destructor notifies all and joins."
+  },
+  "related": [
+    "cc-cpp-script-board-many-readers",
+    "cc-cpp-edit-desk-results-in-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Binding room ki team",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `r`, rounds ki ginti. Har round ek line hai: `w m`, uske baad uski jobs ke `m` page counts. Har round naya pool banata hai.",
+      "output_format": "Har round ki ek line: `done D check C workers T peak P order O`. `D` jobs kitni baar chali, `C` chali hui jobs par `i * pages * pages` ka sum (`i` 1 se), `T` kitne alag worker threads lage, `P` ek waqt mein sabse zyada kitni jobs chali, aur `O` `w` 1 hone par `yes` ya `no` (kya jobs post order mein shuru hui?), warna `-`.",
+      "constraints": "- `1 ≤ r ≤ 8`\n- `1 ≤ w ≤ 6`\n- `0 ≤ m ≤ 50`\n- `0 ≤ pages ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Bina job wala round `done 0 check 0 workers 0 peak 0` aur phir order word print karta hai."
+      },
+      "hints": [
+        "Worker ek loop hai: job ka wait karo, lo, chalao, wapas aao.",
+        "Condition variable par tab tak so jao jab tak queue mein job na ho ya pool band na ho raha ho. Job unlock karne ke baad chalao.",
+        "Worker tabhi nikle jab pool band ho raha ho **aur** queue khaali ho; destructor flag set karta hai, notify_all karta hai aur join karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har job caller mein chalao; results sahi hain par kuch bhi saath nahi chalta."
+        },
+        {
+          "name": "optimal",
+          "summary": "w workers condition variable par wait karte hain, queue ke aage se lete hain, bina lock ke chalate hain, aur sirf band hote waqt khaali queue par nikalte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Round 1: `1*16 + 2*1 + 3*25` 93 hai, teen jobs ke liye do workers. Round 2: ek worker, `49 + 2*4` 57 hai."
+            },
+            {
+              "explanation": "Chaar workers hain par sirf do jobs, isliye do hi kaam karte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Saaf band hone wale thread pool ke hisse kya hain?",
+        "back": "Fixed workers, ek queue, mutex ke saath condition variable aur closing flag. Worker tabhi nikalta hai jab closing ho aur queue khaali; jobs bina lock ke chalti hain; destructor notify_all karke join karta hai."
+      }
+    }
+  }
+}
