@@ -1,0 +1,753 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "stamp-words-in-every-stretch",
+  "version": 1,
+  "title": "Words that no stretch can miss",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "strings",
+      "suffix-structures",
+      "segment-tree"
+    ],
+    "patterns": [
+      "suffix-automaton",
+      "segment-tree-merging",
+      "max-gap-of-end-positions"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of letters stamped on a row of bricks, with our own numbers and tests; it uses end positions of substrings, kept as merged segment trees over a suffix automaton.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n k`. The second line has the string `s`.",
+  "output_format": "Print one integer: the number of sure words.",
+  "constraints": "- `1 ≤ k ≤ n ≤ 5·10^4`\n- `s` has only lowercase English letters",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no word is in every stretch, print 0.",
+    "case": "The letters are lowercase English letters."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-last-stretch.py"
+      },
+      "expect": "WA",
+      "why": "Checks the first end and the gaps but not whether the last end reaches the final stretch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-first-stretch.py"
+      },
+      "expect": "WA",
+      "why": "Never checks that the first occurrence ends early enough for the first stretch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gap-across-children-lost.py"
+      },
+      "expect": "WA",
+      "why": "When two halves of positions are combined, it forgets the distance from the last end on the left to the first on the right."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sorted-lists-per-state.py"
+      },
+      "expect": "TLE",
+      "why": "Keeps every state's end positions in a sorted list and scans it, which is quadratic on a string of one letter."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 4\nabcabc\n",
+          "expected": "6\n",
+          "explanation": "The stretches are abca, bcab and cabc. All of them contain a, b, c, ab, bc and ca, and no longer word."
+        },
+        {
+          "input": "4 2\naaaa\n",
+          "expected": "2\n",
+          "explanation": "Every stretch is aa, so the sure words are a and aa."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\na\n",
+          "note": "one letter"
+        },
+        {
+          "input": "2 1\nab\n",
+          "note": "two different letters, stretches of one"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 5\nabaab\n",
+          "note": "one stretch: every word is sure"
+        },
+        {
+          "input": "6 1\nzzzzzz\n",
+          "note": "stretches of one letter with one letter only"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9 3\nababababc\n",
+          "note": "the word is missing near the end"
+        },
+        {
+          "input": "9 3\ncabababab\n",
+          "note": "the word is missing near the start"
+        },
+        {
+          "input": "11 4\nabababbabab\n",
+          "note": "one wide gap in the middle"
+        },
+        {
+          "input": "10 5\nabccabccab\n",
+          "note": "the gap is exactly as wide as allowed"
+        },
+        {
+          "input": "12 6\nabbabaabbaab\n",
+          "note": "many clones"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 2\nabcdefgh\n",
+          "note": "nothing is sure"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "two",
+          3
+        ],
+        [
+          2,
+          7,
+          "two",
+          4
+        ],
+        [
+          3,
+          8,
+          "two",
+          5
+        ],
+        [
+          4,
+          9,
+          "three",
+          4
+        ],
+        [
+          5,
+          10,
+          "one",
+          4
+        ],
+        [
+          6,
+          11,
+          "period",
+          4
+        ],
+        [
+          7,
+          12,
+          "period",
+          6
+        ],
+        [
+          8,
+          12,
+          "dented",
+          6
+        ],
+        [
+          9,
+          11,
+          "dented",
+          8
+        ],
+        [
+          10,
+          10,
+          "ends",
+          5
+        ],
+        [
+          11,
+          12,
+          "ends",
+          7
+        ],
+        [
+          12,
+          12,
+          "fib",
+          5
+        ],
+        [
+          13,
+          13,
+          "fib",
+          8
+        ],
+        [
+          14,
+          12,
+          "blocks",
+          6
+        ],
+        [
+          15,
+          14,
+          "blocks",
+          9
+        ],
+        [
+          16,
+          9,
+          "middle",
+          4
+        ],
+        [
+          17,
+          11,
+          "middle",
+          7
+        ],
+        [
+          18,
+          8,
+          "all",
+          6
+        ],
+        [
+          19,
+          12,
+          "two",
+          12
+        ],
+        [
+          20,
+          12,
+          "two",
+          2
+        ],
+        [
+          21,
+          13,
+          "three",
+          9
+        ],
+        [
+          22,
+          14,
+          "period",
+          3
+        ],
+        [
+          23,
+          15,
+          "dented",
+          10
+        ],
+        [
+          24,
+          12,
+          "fib",
+          12
+        ],
+        [
+          25,
+          7,
+          "two",
+          1
+        ],
+        [
+          26,
+          14,
+          "two",
+          7
+        ],
+        [
+          27,
+          16,
+          "blocks",
+          8
+        ],
+        [
+          28,
+          15,
+          "three",
+          5
+        ],
+        [
+          29,
+          13,
+          "ends",
+          4
+        ],
+        [
+          30,
+          14,
+          "fib",
+          6
+        ],
+        [
+          31,
+          12,
+          "period",
+          9
+        ],
+        [
+          32,
+          15,
+          "two",
+          5
+        ],
+        [
+          33,
+          10,
+          "dented",
+          4
+        ],
+        [
+          34,
+          16,
+          "blocks",
+          11
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          61,
+          50000,
+          "two",
+          25000
+        ],
+        [
+          62,
+          50000,
+          "all",
+          40000
+        ],
+        [
+          63,
+          50000,
+          "period",
+          12
+        ],
+        [
+          64,
+          50000,
+          "dented",
+          30000
+        ],
+        [
+          35,
+          50000,
+          "blocks",
+          400
+        ],
+        [
+          36,
+          50000,
+          "fib",
+          10000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "one",
+          50000
+        ],
+        [
+          42,
+          50000,
+          "one",
+          25000
+        ],
+        [
+          43,
+          50000,
+          "middle",
+          40000
+        ],
+        [
+          44,
+          50000,
+          "fib",
+          49000
+        ],
+        [
+          45,
+          50000,
+          "ends",
+          25000
+        ],
+        [
+          46,
+          50000,
+          "period",
+          50000
+        ],
+        [
+          47,
+          50000,
+          "two",
+          50000
+        ],
+        [
+          48,
+          49999,
+          "dented",
+          49999
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix one word and look at all the places where it ends in `s`. What must be true of these places?",
+    "A word of length `L` with end places `e1 < ... < et` is sure exactly when `e1 ≤ k`, `et ≥ n - k + L` and no two neighbouring ends are more than `k - L + 1` apart.",
+    "Words with the same end places sit in one state of a suffix automaton. Get first, last and widest gap for each state by merging segment trees up the suffix links, then count the allowed lengths."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^4)",
+      "space": "O(n^2)",
+      "summary": "Take every different substring and search for it in every stretch of k letters."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n log n)",
+      "summary": "Build a suffix automaton, merge the end positions of each state up the links, and count the lengths each state allows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "stamp-words-in-every-stretch-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Six states are visited from the longest to the shortest, and each adds the lengths that every stretch contains.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "size",
+          "shortest",
+          "longest",
+          "total",
+          "tree",
+          "up"
+        ],
+        "steps": {
+          "state": {
+            "caption": "State {v}, longest word length {size}: lengths from {shortest} up to {longest} are sure if the first end is early enough. Total {total}.",
+            "focus": {
+              "layer": "tree",
+              "at": "up"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "tree",
+            "layer": "array",
+            "label": "root of the end-position tree of each state",
+            "value": "tree"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count the different substrings that appear inside every window of length k. Which three facts about end positions decide it?",
+    "back": "First end ≤ k, last end ≥ n-k+L, largest gap between ends ≤ k-L+1. All substrings of a suffix automaton state share them: merge segment trees up the links and count the allowed lengths."
+  },
+  "related": [
+    "bus-crews-driver-two-conductors",
+    "kth-call-in-tree",
+    "village-name-one-smudged-letter",
+    "boss-chain-depths"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har tukde me milne wale shabd",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n k` hain. Doosri line me string `s` hai.",
+      "output_format": "Ek integer print karo: pakke shabdon ki ginti.",
+      "constraints": "- `1 ≤ k ≤ n ≤ 5·10^4`\n- `s` me sirf lowercase English letters hain",
+      "statement_rules": {
+        "output_when_empty": "Agar koi shabd har tukde me nahi, to 0 print karo.",
+        "case": "Letters lowercase English hain."
+      },
+      "hints": [
+        "Ek shabd fix karo aur `s` me wo jahan-jahan khatam hota hai wo jagahein dekho. Unke baare me kya sach hona chahiye?",
+        "Lambai `L` ka shabd jiske end `e1 < ... < et` hain, theek tab pakka hai jab `e1 ≤ k`, `et ≥ n - k + L` aur koi do padosi end `k - L + 1` se zyada door na hon.",
+        "Same end wale shabd suffix automaton ke ek state me hote hain. Suffix links ke upar segment trees merge karke har state ka pehla, aakhri aur sabse chauda gap nikaalo, phir allowed lambaiyan gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har alag substring lo aur use k letters ke har tukde me dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Suffix automaton banao, har state ke end positions links ke upar merge karo, aur har state ki allowed lambaiyan gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Tukde abca, bcab aur cabc hain. Sab me a, b, c, ab, bc aur ca hain, aur koi lamba shabd nahi."
+            },
+            {
+              "explanation": "Har tukda aa hai, to pakke shabd a aur aa hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "stamp-words-in-every-stretch-run",
+          "alt": "Pehla sample. Chhe states sabse lambe se sabse chhote tak dekhe jaate hain, aur har ek wo lambaiyan jodta hai jo har tukde me hain.",
+          "data": {
+            "steps": {
+              "state": {
+                "caption": "State {v}, sabse lamba shabd {size}: {shortest} se {longest} tak ki lambaiyan pakki, agar pehla end jaldi ho. Total {total}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Wo alag substrings gino jo lambai k ki har window me hain. End positions ki kaun si teen baatein tay karti hain?",
+        "back": "Pehla end ≤ k, aakhri end ≥ n-k+L, ends ke beech sabse bada gap ≤ k-L+1. State ke saare substrings me ye same: links ke upar segment trees merge karke allowed lambaiyan gino."
+      }
+    }
+  }
+}

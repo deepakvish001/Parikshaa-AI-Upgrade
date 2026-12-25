@@ -1,0 +1,727 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "necklace-without-overpowering-bead",
+  "version": 1,
+  "title": "No bead may overpower the necklace",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2350,
+  "tags": {
+    "topics": [
+      "trees",
+      "divide-and-conquer"
+    ],
+    "patterns": [
+      "centroid-decomposition",
+      "sort-by-maximum",
+      "fenwick-tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a jeweller cutting a necklace out of a bead design, with our own numbers and tests; it combines centroid decomposition with a sweep over the heaviest weight.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has the `n` weights `w[1], ..., w[n]`. Each of the next `n - 1` lines has two integers `u v`, a link between beads `u` and `v`.",
+  "output_format": "Print one integer, the number of balanced necklaces.",
+  "constraints": "- `1 ≤ n ≤ 70000`\n- `1 ≤ w[i] ≤ 10^6`\n- `1 ≤ u, v ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 70000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 70000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 70000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one bead there is no necklace, so print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-equal-as-balanced.py"
+      },
+      "expect": "WA",
+      "why": "Accepts a path whose heaviest bead is exactly as heavy as the rest."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-branch-pairs-stay.py"
+      },
+      "expect": "WA",
+      "why": "Never takes away pairs from one branch, so walks that go down a branch and come back are counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-middle-counted-twice.py"
+      },
+      "expect": "WA",
+      "why": "Adds the two half sums without taking the middle bead out once."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-count-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the answer in an int, which overflows when most of the paths are balanced."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walks-from-every-bead.py"
+      },
+      "expect": "TLE",
+      "why": "Starts a walk from every bead, which is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n3 2 2 5 1\n1 2\n2 3\n3 4\n4 5\n",
+          "expected": "3\n",
+          "explanation": "The balanced paths are 1 to 3 (rest 4, heaviest 3), 1 to 4 (rest 7, heaviest 5) and 1 to 5 (rest 8, heaviest 5). The path 2 to 5 has rest 5 and heaviest 5, which is not strictly less."
+        },
+        {
+          "input": "4\n1 1 1 4\n1 2\n1 3\n1 4\n",
+          "expected": "1\n",
+          "explanation": "Only the path 2 - 1 - 3 works: heaviest 1, rest 2. Every path through bead 4 is ruled by its weight of 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n9\n",
+          "note": "one bead"
+        },
+        {
+          "input": "2\n5 5\n1 2\n",
+          "note": "two beads are never balanced"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1000000 1000000 1000000\n1 2\n2 3\n",
+          "note": "three largest weights in a line"
+        },
+        {
+          "input": "3\n500000 500000 1000000\n1 2\n2 3\n",
+          "note": "equality at the largest weight"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n2 2 3\n1 3\n3 2\n",
+          "note": "one below equality"
+        },
+        {
+          "input": "6\n1 1 1 1 1 1\n1 2\n1 3\n1 4\n1 5\n1 6\n",
+          "note": "star where only leaf pairs count"
+        },
+        {
+          "input": "5\n10 3 3 3 3\n1 2\n1 3\n1 4\n1 5\n",
+          "note": "the heaviest bead is the middle"
+        },
+        {
+          "input": "6\n1 2 4 8 16 32\n1 2\n2 3\n3 4\n4 5\n5 6\n",
+          "note": "doubling weights, nothing is balanced"
+        },
+        {
+          "input": "7\n4 1 5 1 1 2 2\n1 2\n2 3\n1 4\n4 5\n1 6\n6 7\n",
+          "note": "two arms of different heaviest weight"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n7 7 7 7 7 7 7 7\n1 2\n2 3\n3 4\n4 5\n5 6\n6 7\n7 8\n",
+          "note": "every path of three or more beads is balanced"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "mixed"
+        ],
+        [
+          2,
+          4,
+          "mixed"
+        ],
+        [
+          3,
+          5,
+          "mixed"
+        ],
+        [
+          4,
+          6,
+          "mixed"
+        ],
+        [
+          5,
+          7,
+          "mixed"
+        ],
+        [
+          6,
+          8,
+          "mixed"
+        ],
+        [
+          7,
+          9,
+          "mixed"
+        ],
+        [
+          8,
+          10,
+          "mixed"
+        ],
+        [
+          9,
+          12,
+          "mixed"
+        ],
+        [
+          10,
+          7,
+          "path"
+        ],
+        [
+          11,
+          12,
+          "path"
+        ],
+        [
+          12,
+          8,
+          "star"
+        ],
+        [
+          13,
+          11,
+          "binary"
+        ],
+        [
+          14,
+          13,
+          "deep"
+        ],
+        [
+          15,
+          9,
+          "equal"
+        ],
+        [
+          16,
+          9,
+          "two"
+        ],
+        [
+          17,
+          14,
+          "two"
+        ],
+        [
+          18,
+          10,
+          "powers"
+        ],
+        [
+          19,
+          9,
+          "heavy"
+        ],
+        [
+          20,
+          13,
+          "heavy"
+        ],
+        [
+          21,
+          17,
+          "heavy"
+        ],
+        [
+          22,
+          10,
+          "wide"
+        ],
+        [
+          23,
+          15,
+          "starone"
+        ],
+        [
+          24,
+          12,
+          "starheavy"
+        ],
+        [
+          25,
+          14,
+          "brooms"
+        ],
+        [
+          26,
+          15,
+          "pathsmall"
+        ],
+        [
+          27,
+          20,
+          "mixed"
+        ],
+        [
+          28,
+          25,
+          "heavy"
+        ],
+        [
+          29,
+          30,
+          "mixed"
+        ],
+        [
+          30,
+          40,
+          "two"
+        ],
+        [
+          31,
+          2,
+          "mixed"
+        ],
+        [
+          32,
+          16,
+          "mixed"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40000,
+          "mixed"
+        ],
+        [
+          42,
+          40000,
+          "wide"
+        ],
+        [
+          43,
+          40000,
+          "heavy"
+        ],
+        [
+          44,
+          40000,
+          "binary"
+        ],
+        [
+          45,
+          40000,
+          "deep"
+        ],
+        [
+          46,
+          40000,
+          "two"
+        ],
+        [
+          47,
+          39999,
+          "wide"
+        ],
+        [
+          48,
+          40000,
+          "powers"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          40000,
+          "allbig"
+        ],
+        [
+          52,
+          70000,
+          "starone"
+        ],
+        [
+          53,
+          40000,
+          "starheavy"
+        ],
+        [
+          54,
+          40000,
+          "brooms"
+        ],
+        [
+          55,
+          40000,
+          "pathsmall"
+        ],
+        [
+          56,
+          40000,
+          "path"
+        ],
+        [
+          57,
+          40000,
+          "equal"
+        ],
+        [
+          58,
+          69999,
+          "starone"
+        ],
+        [
+          59,
+          40000,
+          "allbig"
+        ],
+        [
+          60,
+          40000,
+          "star"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Balanced means: the sum of the path is greater than twice its largest weight.",
+    "Count the paths through one middle bead at a time, then remove that bead and repeat in every piece. Choose the middle bead so the pieces are at most half as large.",
+    "For each bead keep the largest weight and the sum of its way to the middle. Sort by largest weight; for the current one, count earlier ones whose sum is large enough. Then take away pairs from the same side."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Walk from every bead to all others, keeping the sum and the largest weight of the path."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log^2 n)",
+      "space": "O(n)",
+      "summary": "Centroid decomposition; at each centroid sort the half paths by their largest weight and count partners by sum, then remove pairs from one branch."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "necklace-without-overpowering-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The middle of the line is taken first, then the middles of the smaller pieces. The count ends at 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "w",
+          "middle",
+          "own",
+          "everything",
+          "answer",
+          "v"
+        ],
+        "steps": {
+          "middle": {
+            "caption": "Middle bead {middle} of weight {own} is done: all necklaces through it are now counted, and the total is {answer}.",
+            "focus": {
+              "layer": "w",
+              "at": "middle - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the balanced necklaces."
+        },
+        "view": [
+          {
+            "id": "w",
+            "layer": "array",
+            "label": "bead weights",
+            "value": "w"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "middle",
+              "own",
+              "answer"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count tree paths with sum > 2 · max.",
+    "back": "Centroid decomposition. Each node gives (max, sum) to the centroid. Sort by max; for each, count earlier with sum ≥ 2·max + w_c - sum + 1 using a Fenwick tree. Subtract the same count inside each branch. O(n log² n)."
+  },
+  "related": [
+    "pottery-channels-one-free-reversal",
+    "theatre-aisle-guards-marked-spots",
+    "single-summit-trek-most-camps",
+    "shared-trench-from-any-substation"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Koi ek moti haar par bhaari na pade",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `n` wazan `w[1], ..., w[n]` hain. Agli `n - 1` lines me do integers `u v` hain, yaani beads `u` aur `v` ke beech ek kadi.",
+      "output_format": "Ek integer print karo, balanced haaron ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 70000`\n- `1 ≤ w[i] ≤ 10^6`\n- `1 ≤ u, v ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Ek hi moti ho to koi haar nahi, isliye 0 print karo."
+      },
+      "hints": [
+        "Balanced matlab: raaste ka jod uske sabse bade wazan ke dugne se zyada hai.",
+        "Ek baar me ek beech wale moti se guzarne wale raaste gino, phir use hata kar har tukde me dohrao. Beech wala moti aisa chuno ki tukde aadhe se bade na hon.",
+        "Har moti ke liye beech tak ke raaste ka sabse bada wazan aur jod rakho. Sabse bade wazan se sort karo; current ke liye pehle wale gino jinka jod kaafi hai. Phir ek hi taraf wale jode ghata do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har moti se baaki sab tak chalo aur raaste ka jod aur sabse bada wazan rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Centroid decomposition; har centroid par aadhe raaston ko sabse bade wazan se sort karke jod ke hisaab se saathi gino, phir ek hi branch ke jode ghatao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Balanced raaste hain 1 se 3 (baaki 4, bhaari 3), 1 se 4 (baaki 7, bhaari 5) aur 1 se 5 (baaki 8, bhaari 5). Raaste 2 se 5 me baaki 5 aur bhaari 5 hai, jo strictly kam nahi."
+            },
+            {
+              "explanation": "Sirf raasta 2 - 1 - 3 chalta hai: bhaari 1, baaki 2. Moti 4 wale har raaste par uska wazan 4 bhaari padta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "necklace-without-overpowering-run",
+          "alt": "Pehla sample. Pehle line ka beech liya jaata hai, phir chhote tukdon ke beech. Ginti 3 par khatam hoti hai.",
+          "data": {
+            "steps": {
+              "middle": {
+                "caption": "{own} wazan wala beech ka moti {middle} ho gaya: usse guzarne wale saare haar gin liye, ab total {answer} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: balanced haaron ki ginti."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tree ke wo paths gino jinka sum > 2 · max ho.",
+        "back": "Centroid decomposition. Har node centroid tak (max, sum) deta hai. max se sort karo; har ek ke liye Fenwick se pehle wale gino jinka sum ≥ 2·max + w_c - sum + 1 ho. Har branch ke andar wali wahi ginti ghatao. O(n log² n)."
+      }
+    }
+  }
+}
