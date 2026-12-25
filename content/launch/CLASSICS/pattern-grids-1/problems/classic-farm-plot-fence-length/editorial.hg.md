@@ -3,14 +3,16 @@
 **Saare khet squares ke outline ki kul lambai nikaalo.**
 
 ```text
-Input   Output
-3 3     12
-1 1 0
-0 1 0
-0 1 1
+Input       Output
+5 5         12
+0 0 0 0 0
+0 0 1 0 0
+0 1 1 1 0
+0 0 1 0 0
+0 0 0 0 0
 ```
 
-5 khet squares ki kul 20 sides hain. 4 jodiyan ek side baant-ti hain, aur har jodi 2 sides chhupa deti hai. Bachti hain 12.
+5 khet squares plus ka aakaar banate hain, unki kul 20 sides hain. 4 jodiyan ek side baant-ti hain, aur har jodi 2 sides chhupa deti hai. Bachti hain 12.
 
 ## Samasya samjho
 
@@ -22,11 +24,11 @@ Input   Output
 
 ## Hal tak pahuncho
 
-### Example 1: plus ke aakaar ka khet
+### Example 1: andar talaab wala khet
 
-Rows `0 1 0`, `1 1 1` aur `0 1 0` lo. 5 khet squares hain, yaani 20 sides. Beech wala square baaki 4 se ek ek side baant-ta hai, to 4 saanjhi sides hain. Baad 20 - 8 = 12 metre hai.
+Rows `1 1 1`, `1 0 1` aur `1 1 1` lo. 8 khet squares hain, yaani 32 sides. Ring me ghoomte hue 8 saanjhi sides milti hain. Baad 32 - 16 = 16 metre hai.
 
-**Kyun ye example?** Beech wale square par bilkul baad nahi lagti aur baaki chaar me se har ek par 3 lagti hain. Isse dikhta hai ki square ki jagah matter karti hai.
+**Kyun ye example?** Beech wala square khet ke andar ka talaab hai. Bahar ke kinare par 12 metre lagte hain aur talaab ke liye 4 metre aur.
 
 ### Brute force
 

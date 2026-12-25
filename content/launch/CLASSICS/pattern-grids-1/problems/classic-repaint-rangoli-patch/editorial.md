@@ -3,15 +3,15 @@
 **Repaint only the joined same-coloured patch around the start tile.**
 
 ```text
-Input     Output
-3 4       5 5 2 2
-1 1 2 2   2 5 5 2
-2 1 1 2   2 2 2 1
-2 2 2 1
-0 0 5
+Input   Output
+3 3     2 5 2
+2 1 2   5 5 5
+1 1 1   2 5 2
+2 1 2
+1 1 5
 ```
 
-The start tile has colour 1. From it, three more tiles of colour 1 can be reached by side steps, so these four become 5. The other 1 is joined only by a corner, so it stays 1.
+The start tile in the middle has colour 1. Its four side neighbours also have colour 1, so these five become 5. The four corners have colour 2 and stay.
 
 ## Understand The Problem
 

@@ -18,11 +18,11 @@ def open_cell(board, r, c):
         for a in range(max(i - 1, 0), min(i + 2, rows)):
             for b in range(max(j - 1, 0), min(j + 2, cols)):
                 if grid[a][b] == "*":
-                    crackers += a == i or b == j
+                    crackers += 1
                 elif not listed[a][b]:
                     near.append((a, b))
         grid[i][j] = str(crackers)
-        if crackers == 0:
+        if crackers == 0 or (i, j) == (r, c):
             for a, b in near:
                 listed[a][b] = 1
                 todo.append((a, b))

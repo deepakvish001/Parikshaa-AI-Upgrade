@@ -22,7 +22,7 @@ vector<string> openCell(vector<string> board, int r, int c) {
         
         for (int a = i - 1; a <= i + 1; a++) {
             for (int b = j - 1; b <= j + 1; b++) {
-                if (a >= 0 && a < rows && b >= 0 && b < cols && !listed[a][b]) {
+                if (a >= 0 && a < rows && b >= 0 && b < cols && !listed[a][b] && board[a][b] != '*') {
                     listed[a][b] = 1;
                     todo.push_back({a, b});
                 }
