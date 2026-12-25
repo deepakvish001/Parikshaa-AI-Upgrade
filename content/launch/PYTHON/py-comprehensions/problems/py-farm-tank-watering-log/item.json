@@ -1,0 +1,618 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-farm-tank-watering-log",
+  "version": 1,
+  "title": "One tank, many plots",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "loops",
+      "nested-lists",
+      "iterators"
+    ],
+    "patterns": [
+      "running-state",
+      "early-stop",
+      "list-aliasing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic ideas of a running total with early stop and of building a grid without shared rows.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Lists, tuples, dicts and sets",
+      "position": 209
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `r`, `c`, `tank` and `q`. Then `q` lines follow, each with `i`, `j` and `a`.",
+  "output_format": "The first line holds three numbers: orders poured, orders read, water left. The second line holds the code number of the notes. Then `r` lines with `c` numbers each, the grid.",
+  "constraints": "- `1 ≤ r, c` and `r * c ≤ 10000`\n- `0 ≤ tank ≤ 1000000000`\n- `0 ≤ q ≤ 40000`\n- `0 ≤ i < r`, `0 ≤ j < c`\n- `1 ≤ a ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 10000,
+      "note": "r * c at most 10000"
+    },
+    {
+      "name": "tank",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 40000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no orders the grid is all zeros, the code number is `0` and the whole tank is left."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shared-rows.py"
+      },
+      "expect": "WA",
+      "why": "`[[0] * c] * r` repeats one row, so water poured in one row appears in all of them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-skips-and-goes-on.py"
+      },
+      "expect": "WA",
+      "why": "A filter skips the large order but serves later ones, though the work must stop."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-reads-all-first.py"
+      },
+      "expect": "WA",
+      "why": "Turning the iterator into a list reads orders that must never be read."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-totals-by-comprehension.py"
+      },
+      "expect": "TLE",
+      "why": "Adding the whole list of earlier amounts again for every order, instead of keeping a running total."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 3 10 4\n0 1 4\n1 2 3\n0 1 5\n1 0 1\n",
+          "expected": "2 3 3\n2331461\n0 4 0\n0 0 3\n",
+          "explanation": "Orders 1 and 2 pour 4 and 3 litres, leaving 3. Order 3 needs 5, so work stops; order 4 is never read."
+        },
+        {
+          "input": "1 2 6 2\n0 0 2\n0 0 4\n",
+          "expected": "2 2 0\n268\n6 0\n",
+          "explanation": "The second order needs exactly the water left, so it is poured and the tank ends empty."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 0 0\n",
+          "note": "no orders, one plot"
+        },
+        {
+          "input": "1 1 0 2\n0 0 1\n0 0 1\n",
+          "note": "empty tank stops at the first order"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 100000 1\n0 0 100000\n",
+          "note": "exactly the whole tank"
+        },
+        {
+          "input": "1 1 99999 1\n0 0 100000\n",
+          "note": "one litre short"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 5 3\n0 0 6\n1 1 1\n0 1 1\n",
+          "note": "first order too large, small ones follow"
+        },
+        {
+          "input": "3 2 100 1\n0 0 7\n",
+          "note": "rows must be separate"
+        },
+        {
+          "input": "2 2 20 5\n1 1 2\n1 1 3\n1 1 4\n1 1 5\n1 1 6\n",
+          "note": "the same plot many times"
+        },
+        {
+          "input": "1 3 3 4\n0 0 1\n0 1 1\n0 2 1\n0 0 1\n",
+          "note": "tank empties and one more arrives"
+        },
+        {
+          "input": "4 1 10 4\n3 0 1\n0 0 2\n2 0 3\n1 0 4\n",
+          "note": "a single column"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 5 0 0\n",
+          "note": "nothing is ever poured into a wide grid"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          2,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          4,
+          7,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          3,
+          3,
+          6,
+          "all"
+        ],
+        [
+          6,
+          2,
+          2,
+          8,
+          "all"
+        ],
+        [
+          7,
+          3,
+          2,
+          7,
+          "exact"
+        ],
+        [
+          8,
+          2,
+          3,
+          8,
+          "exact"
+        ],
+        [
+          9,
+          4,
+          4,
+          9,
+          "exact"
+        ],
+        [
+          10,
+          2,
+          2,
+          4,
+          "zero"
+        ],
+        [
+          11,
+          3,
+          3,
+          9,
+          "jam"
+        ],
+        [
+          12,
+          2,
+          4,
+          10,
+          "jam"
+        ],
+        [
+          13,
+          4,
+          3,
+          12,
+          "jam"
+        ],
+        [
+          14,
+          1,
+          1,
+          8,
+          "mix"
+        ],
+        [
+          15,
+          1,
+          5,
+          9,
+          "mix"
+        ],
+        [
+          16,
+          5,
+          1,
+          9,
+          "mix"
+        ],
+        [
+          17,
+          3,
+          4,
+          1,
+          "all"
+        ],
+        [
+          18,
+          4,
+          4,
+          0,
+          "mix"
+        ],
+        [
+          19,
+          2,
+          2,
+          12,
+          "onecell"
+        ],
+        [
+          20,
+          3,
+          3,
+          12,
+          "jam"
+        ],
+        [
+          21,
+          5,
+          5,
+          15,
+          "exact"
+        ],
+        [
+          22,
+          6,
+          2,
+          14,
+          "mix"
+        ],
+        [
+          23,
+          2,
+          6,
+          14,
+          "jam"
+        ],
+        [
+          24,
+          3,
+          3,
+          20,
+          "all"
+        ],
+        [
+          25,
+          4,
+          5,
+          18,
+          "mix"
+        ],
+        [
+          26,
+          5,
+          4,
+          16,
+          "exact"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100,
+          100,
+          40000,
+          "mix"
+        ],
+        [
+          42,
+          1,
+          10000,
+          30000,
+          "all"
+        ],
+        [
+          43,
+          10000,
+          1,
+          30000,
+          "exact"
+        ],
+        [
+          44,
+          50,
+          200,
+          40000,
+          "jam"
+        ],
+        [
+          45,
+          100,
+          100,
+          101,
+          "all"
+        ],
+        [
+          46,
+          10,
+          10,
+          20000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          100,
+          100,
+          40000,
+          "max"
+        ],
+        [
+          52,
+          100,
+          100,
+          40000,
+          "max"
+        ],
+        [
+          53,
+          100,
+          100,
+          40000,
+          "all"
+        ],
+        [
+          54,
+          1,
+          1,
+          40000,
+          "all"
+        ],
+        [
+          55,
+          1,
+          10000,
+          40000,
+          "all"
+        ],
+        [
+          56,
+          10000,
+          1,
+          40000,
+          "all"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each step depends on the water left by the steps before, and one step can end the whole job.",
+    "A plain `for` loop with `break` reads this better than any comprehension, and it takes only as many orders as needed.",
+    "Build the grid so that every row is its own list, keep `left` in a variable, and break before pouring."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * r * c)",
+      "space": "O(q + r * c)",
+      "summary": "Store the poured orders and add them up again for every plot and every note."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q + r * c)",
+      "space": "O(r * c)",
+      "summary": "One loop keeps the water left, updates one cell per order and breaks at the first order that does not fit."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When is a `for` loop better than a comprehension?",
+    "back": "When each step depends on the ones before, when you must stop early, or when the point is a side effect. And build grids with `[[0] * c for _ in range(r)]`."
+  },
+  "related": [
+    "py-farm-harvest-register-by-day",
+    "py-shop-order-packing-checks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek tank, kai plots",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `r`, `c`, `tank` aur `q`. Phir `q` lines, har ek mein `i`, `j` aur `a`.",
+      "output_format": "Pehli line mein teen numbers: jitne orders daale, jitne orders padhe, bacha paani. Doosri line mein notes ka code number. Phir `r` lines, har ek mein `c` numbers, yaani grid.",
+      "constraints": "- `1 ≤ r, c` and `r * c ≤ 10000`\n- `0 ≤ tank ≤ 1000000000`\n- `0 ≤ q ≤ 40000`\n- `0 ≤ i < r`, `0 ≤ j < c`\n- `1 ≤ a ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Bina orders ke grid mein sab zero, code number `0` aur poora tank bacha rehta hai."
+      },
+      "hints": [
+        "Har step pichhle steps ke baad bache paani par tika hai, aur ek step poora kaam khatam kar sakta hai.",
+        "`break` wala seedha `for` loop ise kisi bhi comprehension se saaf padhta hai, aur utne hi orders leta hai jitne chahiye.",
+        "Grid aise banao ki har row apni alag list ho, `left` ek variable mein rakho, aur daalne se pehle break karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Daale gaye orders rakho aur har plot aur har note ke liye unhe dobara jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek loop bacha paani rakhta hai, har order par ek cell badalta hai aur pehle na samane wale order par break karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Order 1 aur 2 mein 4 aur 3 litre jaate hain, 3 bachte hain. Order 3 ko 5 chahiye, to kaam ruk jaata hai; order 4 padha hi nahi jaata."
+            },
+            {
+              "explanation": "Doosre order ko theek bacha hua paani chahiye, to wo daala jaata hai aur tank khali ho jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`for` loop comprehension se behtar kab hota hai?",
+        "back": "Jab har step pichhle par tika ho, jab beech mein rukna ho, ya jab maqsad side effect ho. Aur grid `[[0] * c for _ in range(r)]` se banao."
+      }
+    }
+  }
+}

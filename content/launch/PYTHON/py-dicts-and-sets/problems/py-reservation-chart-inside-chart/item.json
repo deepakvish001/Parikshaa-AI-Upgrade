@@ -1,0 +1,474 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-reservation-chart-inside-chart",
+  "version": 1,
+  "title": "The reservation chart",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "dictionaries"
+    ],
+    "patterns": [
+      "nested-dicts"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own railway story and tests; the classic idea of dictionaries inside dictionaries, with empty ones removed.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Lists, tuples, dicts and sets",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one of `book T C S NAME`, `cancel T C S` or `show T`, where `T` is a train number, `C` a coach and `S` a seat number.",
+  "output_format": "One line for each command. `book` prints `booked` or `taken`. `cancel` prints the freed name, or `free` if the seat was not booked. `show T` prints `trains=K` (trains in the whole chart), then `coach=count` for each coach of train `T` in coach number order, or `-` if there is none. After the last command one more line holds the numbers of trains and coaches in the chart.",
+  "constraints": "- `1 ≤ q ≤ 25000`\n- `10000 ≤ T ≤ 99999`\n- the coach `C` is one of `S1` to `S24`\n- `1 ≤ S ≤ 80`\n- `NAME` is 1 to 8 lowercase letters",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 25000
+    },
+    {
+      "name": "T",
+      "type": "int",
+      "min": 10000,
+      "max": 99999
+    },
+    {
+      "name": "S",
+      "type": "int",
+      "min": 1,
+      "max": 80
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "`show` of a train with no booking prints `-` after `trains=K`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-boxes-stay.py"
+      },
+      "expect": "WA",
+      "why": "Removes the seat but leaves the empty coach and train in the chart."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-overwrites-booked-seat.py"
+      },
+      "expect": "WA",
+      "why": "Puts the new name on the seat without looking whether it is booked."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cancel-creates-entries.py"
+      },
+      "expect": "WA",
+      "why": "Uses setdefault while cancelling, so asking for an unknown seat adds an empty train and coach."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walks-whole-chart.py"
+      },
+      "expect": "TLE",
+      "why": "Looks for the seat by walking every train, coach and seat instead of using the keys."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nbook 12001 S2 7 asha\nbook 12001 S2 7 ravi\nshow 12001\ncancel 12001 S2 7\nshow 12001\n",
+          "expected": "booked\ntaken\ntrains=1 S2=1\nasha\ntrains=0 -\n0 0\n",
+          "explanation": "The second booking finds the seat taken. After the only seat is freed, no train is left in the chart."
+        },
+        {
+          "input": "4\ncancel 15000 S1 1\nbook 15000 S10 1 zoya\nbook 15000 S2 1 john\nshow 15000\n",
+          "expected": "free\nbooked\nbooked\ntrains=1 S2=1 S10=1\n1 2\n",
+          "explanation": "The first cancel has nothing to free. Coaches are listed by number, so S2 comes before S10."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nshow 10000\n",
+          "note": "one show on an empty chart"
+        },
+        {
+          "input": "1\ncancel 99999 S24 80\n",
+          "note": "one cancel on an empty chart"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nbook 99999 S24 80 abcdefgh\nshow 99999\ncancel 99999 S24 80\n",
+          "note": "largest numbers"
+        },
+        {
+          "input": "2\nbook 10000 S1 1 a\nshow 10000\n",
+          "note": "smallest numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nbook 12001 S1 5 asha\nbook 12001 S2 5 ravi\nbook 12002 S1 5 john\nshow 12001\nshow 12002\n",
+          "note": "same seat number in two coaches and two trains"
+        },
+        {
+          "input": "4\nbook 12001 S1 5 asha\ncancel 12001 S1 5\ncancel 12001 S1 5\nshow 12001\n",
+          "note": "cancel twice"
+        },
+        {
+          "input": "4\nbook 12001 S1 1 asha\nbook 12001 S2 1 ravi\ncancel 12001 S1 1\nshow 12001\n",
+          "note": "a coach empties but the train stays"
+        },
+        {
+          "input": "4\nbook 12001 S1 1 asha\ncancel 12001 S2 1\ncancel 12002 S1 1\nshow 12002\n",
+          "note": "wrong coach and wrong train do not leave traces"
+        },
+        {
+          "input": "4\nbook 12001 S1 1 asha\ncancel 12001 S1 1\nbook 12001 S1 1 ravi\ncancel 12001 S1 1\n",
+          "note": "book again after cancel"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\ncancel 12001 S1 1\ncancel 12001 S1 2\nshow 12001\nshow 12001\n",
+          "note": "every line is taken or free"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          12,
+          "churn"
+        ],
+        [
+          4,
+          14,
+          "mix"
+        ],
+        [
+          5,
+          16,
+          "mix"
+        ],
+        [
+          6,
+          18,
+          "mix"
+        ],
+        [
+          7,
+          20,
+          "churn"
+        ],
+        [
+          8,
+          25,
+          "mix"
+        ],
+        [
+          9,
+          30,
+          "mix"
+        ],
+        [
+          10,
+          35,
+          "mix"
+        ],
+        [
+          11,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          45,
+          "mix"
+        ],
+        [
+          13,
+          50,
+          "churn"
+        ],
+        [
+          14,
+          60,
+          "mix"
+        ],
+        [
+          15,
+          70,
+          "mix"
+        ],
+        [
+          16,
+          80,
+          "mix"
+        ],
+        [
+          17,
+          90,
+          "mix"
+        ],
+        [
+          18,
+          100,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          "mix"
+        ],
+        [
+          22,
+          25000,
+          "mix"
+        ],
+        [
+          23,
+          25000,
+          "churn"
+        ],
+        [
+          24,
+          18000,
+          "mix"
+        ],
+        [
+          25,
+          25000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          25000,
+          "fill"
+        ],
+        [
+          32,
+          24000,
+          "fill"
+        ],
+        [
+          33,
+          23000,
+          "fill"
+        ],
+        [
+          34,
+          22000,
+          "fill"
+        ],
+        [
+          35,
+          25000,
+          "fill",
+          "nobrute"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each level may or may not exist yet; booking has to make the missing ones.",
+    "`setdefault` returns the inner dictionary and creates it only if it is missing. Looking without creating is `get`.",
+    "After removing a seat, delete the coach if it became empty, and then the train if it became empty."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Keep a flat list of bookings and search all of it for every command."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Walk down the three levels by key; create levels only when booking and remove them when they become empty."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you add to a dictionary inside a dictionary when the outer key may be missing?",
+    "back": "`outer.setdefault(key, {})` gives the inner dictionary, making it only if needed. Use `get` when you only look."
+  },
+  "related": [
+    "py-two-ward-rounds-compared",
+    "py-night-shelf-clear-out",
+    "py-same-surgery-team-again"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Reservation chart",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek `book T C S NAME`, `cancel T C S` ya `show T` hai, jahan `T` train number, `C` coach aur `S` seat number hai.",
+      "output_format": "Har command ki ek line. `book` `booked` ya `taken` print karta hai. `cancel` khali hua naam print karta hai, ya `free` agar seat booked nahi thi. `show T` pehle `trains=K` (poore chart ki trains) print karta hai, phir train `T` ke har coach ka `coach=count` coach number ke order mein, ya `-` agar koi nahi. Aakhri command ke baad ek aur line mein chart ki trains aur coaches ki ginti hoti hai.",
+      "constraints": "- `1 ≤ q ≤ 25000`\n- `10000 ≤ T ≤ 99999`\n- coach `C`, `S1` se `S24` mein se ek hai\n- `1 ≤ S ≤ 80`\n- `NAME` mein 1 se 8 lowercase letters hain",
+      "statement_rules": {
+        "output_when_empty": "Bina booking wali train ka `show` `trains=K` ke baad `-` print karta hai."
+      },
+      "hints": [
+        "Har level ho bhi sakta hai aur nahi bhi; booking ko missing level banane padenge.",
+        "`setdefault` andar wali dictionary deta hai aur na ho tabhi banata hai. Bina banaye dekhna ho to `get`.",
+        "Seat hataane ke baad coach khali ho gaya to delete karo, phir train khali ho gayi to use bhi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bookings ki seedhi list rakho aur har command par poori dhoondo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Teenon levels mein key se utro; levels sirf booking par banao aur khali hote hi hata do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosri booking ko seat bhari milti hai. Akeli seat khali hote hi chart mein koi train nahi bachti."
+            },
+            {
+              "explanation": "Pehle cancel ke paas khali karne ko kuch nahi. Coaches number se likhe jaate hain, isliye S2 pehle hai S10 se."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Dictionary ke andar wali dictionary mein kaise jodte ho jab bahar wali key na ho?",
+        "back": "`outer.setdefault(key, {})` andar wali dictionary deta hai, zarurat ho tabhi banata hai. Sirf dekhna ho to `get`."
+      }
+    }
+  }
+}
