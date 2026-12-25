@@ -10,6 +10,8 @@
 #   one     - H = the trip time at speed 1 (or the cap): the answer is 1
 #   equal   - every d is dmax; H tight at speed s
 #   lastbig - the last leg is dmax, the others small; H = n - 1 + 0.01: the answer is 100 * dmax
+#   exact   - n <= 1000: the answer is 50, H is met exactly, and float hours d / s add up to more than float H
+#             (catches float time and int(float(H) * 100))
 import random
 import sys
 
@@ -41,6 +43,13 @@ if mode == "equal":
     d = [dmax] * n
 elif mode == "lastbig":
     d = [rng.randint(1, max(1, dmax // 100)) for _ in range(n - 1)] + [dmax]
+elif mode == "exact":
+    s = 50
+    for _ in range(3000):
+        d = [rng.randint(1, min(dmax, 4 * s)) for _ in range(n)]
+        t = trip(d, s)
+        if sum((x + s - 1) // s for x in d[:-1]) + d[-1] / s > float(f"{t // 100}.{t % 100:02d}"):
+            break
 else:
     d = [rng.randint(1, dmax) for _ in range(n)]
 
@@ -48,6 +57,8 @@ if mode in ("rand",):
     hc = trip(d, pick_speed(d)) + rng.randint(0, 99)
 elif mode in ("tight", "equal"):
     hc = trip(d, pick_speed(d))
+elif mode == "exact":
+    hc = trip(d, 50)
 elif mode == "slack":
     hc = 100 * (n - 1) + rng.randint(1, 30)
 elif mode == "lastbig":

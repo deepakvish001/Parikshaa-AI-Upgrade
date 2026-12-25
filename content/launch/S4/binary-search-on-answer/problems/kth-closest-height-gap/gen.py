@@ -7,6 +7,8 @@
 #   half  - k = P // 2
 #   small - k uniform in 1..min(P, 50)
 #   big   - k uniform in 2^31..P (needs P > 2^31): breaks a 32-bit k
+#   zeroend  - k = the number of pairs with gap 0: the answer is 0 (use a hmode with repeats)
+#   zeronext - k = that number + 1: the first pair with a gap above 0
 # hmode:
 #   rand     - uniform in 0..H, repeats allowed
 #   distinct - distinct, uniform in 0..H (needs H + 1 >= n)
@@ -37,7 +39,9 @@ elif kmode == "small":
 elif kmode == "big":
     k = rng.randint(2**31, P)
 else:
-    raise SystemExit("unknown kmode " + kmode)
+    if kmode not in ("zeroend", "zeronext"):
+        raise SystemExit("unknown kmode " + kmode)
+    k = 1
 
 if hmode in ("rand", "sorted", "rev"):
     h = [rng.randint(0, H) for _ in range(n)]
@@ -55,4 +59,8 @@ if hmode == "sorted":
     h.sort()
 elif hmode == "rev":
     h.sort(reverse=True)
+if kmode in ("zeroend", "zeronext"):
+    from collections import Counter
+    z = sum(c * (c - 1) // 2 for c in Counter(h).values())
+    k = max(1, min(P, z + (kmode == "zeronext")))
 sys.stdout.write(f"{n} {k}\n" + " ".join(map(str, h)) + "\n")

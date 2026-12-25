@@ -13,6 +13,9 @@
 #   ans   - k = the splits needed for largest box v: the answer is at most v
 #   all   - k = sum of (a[i] - 1): every box can go down to 1 piece, the answer is 1
 #   zero  - k = 0: the answer is the biggest box
+#   mult   - every box is v * t with t random in 3..amax/v: with kmode ans the answer is exactly v
+#            (halving the biggest box again and again fails)
+# kmode short: k = 1 less than the splits needed for largest box v (the answer is above v)
 import random
 import sys
 
@@ -34,6 +37,8 @@ elif amode == "spread":
     a = [rng.randint(max(1, amax - amax // 10), amax) if rng.random() < 0.02 else rng.randint(1, max(1, amax // 1000)) for _ in range(n)]
 elif amode == "ones":
     a = [1] * n
+elif amode == "mult":
+    a = [v * rng.randint(3, max(3, amax // v)) for _ in range(n)]
 else:
     raise SystemExit("unknown amode " + amode)
 
@@ -41,6 +46,8 @@ if kmode == "abs":
     k = v
 elif kmode == "ans":
     k = sum((x - 1) // v for x in a)
+elif kmode == "short":
+    k = max(0, sum((x - 1) // v for x in a) - 1)
 elif kmode == "all":
     k = sum(x - 1 for x in a)
 elif kmode == "zero":

@@ -1,6 +1,8 @@
 # Args: seed n m kmode. Prints one test: "n m k". Every test is 1 short line.
 # n, m: the chart size as given (keep min(n, m) <= 10^5).
 # kmode:
+#   gend  - k = number of cells at most some cell's value v (the last copy of v): answer v
+#   gnext - k = that number + 1: the next value that is really in the chart
 #   rand  - k uniform in 1..n*m
 #   first - k = 1 (the answer is 1)
 #   last  - k = n*m (the answer is n*m, the largest cell)
@@ -26,6 +28,12 @@ elif kmode == "half":
     k = max(1, total // 2)
 elif kmode == "small":
     k = rng.randint(1, min(total, 1000))
+elif kmode in ("gend", "gnext"):
+    a, b = min(n, m), max(n, m)
+    v = rng.randint(1, a) * rng.randint(1, b)
+    k = sum(min(b, v // i) for i in range(1, a + 1))
+    if kmode == "gnext":
+        k = min(total, k + 1)
 elif kmode == "late":
     k = rng.randint(max(1, total - total // 100), total)
 elif kmode == "big":

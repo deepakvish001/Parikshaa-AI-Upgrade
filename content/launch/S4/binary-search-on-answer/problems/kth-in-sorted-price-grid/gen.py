@@ -16,6 +16,8 @@
 #   max   - all equal to D
 #   small - random values in 0..3, sorted (many equal prices across rows)
 # kmode: an integer (used as is), or
+#   gend  - k = number of prices at most the price of a random cell (the last place of its ties)
+#   gnext - k = that number + 1 (the first place of the next price)
 #   one   - k = 1          last  - k = n * n        half - k = n * n // 2
 #   rand  - random k in 1..n * n
 #   low   - random k in 1..n   high - random k in n * n - n + 1..n * n
@@ -73,6 +75,15 @@ elif kmode == "half":
     k = max(1, nn // 2)
 elif kmode == "rand":
     k = rng.randint(1, nn)
+elif kmode in ("gend", "gnext"):
+    i = rng.randrange(n)
+    x = s[i] + rng.randrange(n) * d[i]
+    k = 0
+    for a, b in zip(s, d):
+        if x >= a:
+            k += n if b == 0 else min(n, (x - a) // b + 1)
+    if kmode == "gnext":
+        k = min(nn, k + 1)
 elif kmode == "low":
     k = rng.randint(1, n)
 elif kmode == "high":

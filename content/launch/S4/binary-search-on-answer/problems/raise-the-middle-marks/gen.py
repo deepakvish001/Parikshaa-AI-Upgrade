@@ -16,8 +16,10 @@
 #   small    - uniform in 0..min(K, 1000)
 #   zero     - every budget is 0
 #   mixed    - a mix of 0, tiny, random and K itself
+#   exact    - each budget is the exact cost of some median x, or 1 less (off-by-one checks)
 import random
 import sys
+from bisect import bisect_left
 
 args = sys.stdin.readline().split()
 seed, n, q = int(args[0]), int(args[1]), int(args[2])
@@ -64,6 +66,18 @@ def budget():
             return K
         return rng.randint(0, K)
     raise SystemExit("unknown kmode " + kmode)
+
+
+if kmode == "exact":
+    up = sorted(a)[n // 2:]
+    pre = [0]
+    for v in up:
+        pre.append(pre[-1] + v)
+
+    def budget():
+        x = rng.randint(up[0], up[-1] + 1000)
+        c = bisect_left(up, x)
+        return min(10**18, max(0, c * x - pre[c] - rng.randint(0, 1)))
 
 
 ks = [budget() for _ in range(q)]

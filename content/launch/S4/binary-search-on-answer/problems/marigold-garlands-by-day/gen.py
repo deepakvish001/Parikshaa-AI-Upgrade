@@ -12,6 +12,9 @@
 #   same   - every plant opens on the same day
 #   gaps   - every k-th plant opens on day B, the others early: open flowers are many but broken up
 #   blocks - runs of 1..2k plants that share a day
+#   runs   - runs of k..3k-1 early flowers, 1 plant of day B between them. With m = 0 here, m is exactly what
+#            the early runs give (answer = the last early day; fixed blocks of k print B, overlaps print less)
+#   runs1  - the same, but m is 1 more than the early runs give
 import random
 import sys
 
@@ -46,6 +49,15 @@ elif bmode == "blocks":
         v = rng.randint(1, B)
         b += [v] * rng.randint(1, 2 * k)
     b = b[:n]
+elif bmode in ("runs", "runs1"):
+    b, made = [], 0
+    while len(b) < n:
+        size = min(rng.randint(k, 3 * k - 1), n - len(b))
+        b += [rng.randint(1, max(1, B // 2)) for _ in range(size)]
+        made += size // k
+        if len(b) < n:
+            b.append(B)
+    m = max(1, made + (1 if bmode == "runs1" else 0))
 else:
     raise SystemExit("unknown bmode " + bmode)
 sys.stdout.write(f"{n} {m} {k}\n" + " ".join(map(str, b)) + "\n")
