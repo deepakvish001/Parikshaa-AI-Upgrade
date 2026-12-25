@@ -1,0 +1,414 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-exam-sheet-finally-log",
+  "version": 1,
+  "title": "The log of each answer sheet",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 950,
+  "tags": {
+    "topics": [
+      "exceptions"
+    ],
+    "patterns": [
+      "try-except-else-finally",
+      "control-flow"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic question of the order in which try, except, else and finally run.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Decorators, contexts and errors",
+      "position": 102
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Then `n` lines follow, each with the text of one sheet.",
+  "output_format": "For each sheet one line: the result, a colon, a space, and the words of the log separated by spaces. For example `pass: try else finally`.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ length of a sheet text ≤ 8`\n- `A sheet text has printable characters, no spaces`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one sheet."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-inside-try.py"
+      },
+      "expect": "WA",
+      "why": "With the range check inside try, its own except catches the error for marks above 100."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-finally.py"
+      },
+      "expect": "WA",
+      "why": "The last word is appended only on some paths, not by a finally block, so it is lost when a return or raise leaves early."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-absent-after-else.py"
+      },
+      "expect": "WA",
+      "why": "Returning absent from the else block instead of the try block adds the word else to its log."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n72\n0\nab\n",
+          "expected": "pass: try else finally\nabsent: try finally\nredo: try except finally\n",
+          "explanation": "72 goes through `else`. 0 returns inside `try`, so `else` is skipped but `finally` runs. `ab` makes `int` raise."
+        },
+        {
+          "input": "2\n150\n-4\n",
+          "expected": "rejected: try else finally caught\nredo: try except finally\n",
+          "explanation": "The error for 150 is raised in `else`, so `finally` runs and the error then reaches the caller. The error for -4 is raised in `try`, so `except` catches it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n10\n",
+          "note": "one fail"
+        },
+        {
+          "input": "1\n0\n",
+          "note": "one absent"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n34\n35\n36\n33\n",
+          "note": "the pass line"
+        },
+        {
+          "input": "4\n99\n100\n101\n1000\n",
+          "note": "the top of the range"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n-0\n+0\n-1\n+1\n",
+          "note": "signs of zero and one"
+        },
+        {
+          "input": "3\n3.5\nten\n-\n",
+          "note": "all bad text"
+        },
+        {
+          "input": "3\n101\n500\n99999999\n",
+          "note": "only rejected"
+        },
+        {
+          "input": "3\n200\n50\n0\n",
+          "note": "rejected then normal"
+        },
+        {
+          "input": "3\n000\n007\n0101\n",
+          "note": "leading zeros"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n40\n40\n40\n40\n",
+          "note": "the same log many times"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          "edge"
+        ],
+        [
+          4,
+          4,
+          "edge"
+        ],
+        [
+          5,
+          5,
+          "junk"
+        ],
+        [
+          6,
+          6,
+          "big"
+        ],
+        [
+          7,
+          7,
+          "mix"
+        ],
+        [
+          8,
+          8,
+          "mix"
+        ],
+        [
+          9,
+          9,
+          "edge"
+        ],
+        [
+          10,
+          10,
+          "mix"
+        ],
+        [
+          11,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          "edge"
+        ],
+        [
+          13,
+          5,
+          "mix"
+        ],
+        [
+          14,
+          11,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          "mix"
+        ],
+        [
+          22,
+          1000,
+          "edge"
+        ],
+        [
+          23,
+          1000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          "edge"
+        ],
+        [
+          32,
+          1000,
+          "junk"
+        ],
+        [
+          33,
+          999,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The `else` block runs only when the `try` block ends without an error and without `return`.",
+    "A `return` inside `try` skips `else`, but `finally` still runs.",
+    "An error raised inside `else` is not caught by the `except` of the same statement."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Decide the case of each sheet with ifs and write out its whole log list by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(1)",
+      "summary": "Use one try statement and put each word in the block that the statement names."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In what order do try, else and finally run when try returns?",
+    "back": "The try block runs, else is skipped, finally runs, and only then the value goes back to the caller."
+  },
+  "related": [
+    "py-shop-bill-bad-amounts",
+    "py-farm-yield-register-lookup",
+    "py-shop-out-of-stock-error"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har answer sheet ka log",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Phir `n` lines hain, har ek mein ek sheet ka text.",
+      "output_format": "Har sheet ke liye ek line: result, colon, space, aur log ke words space se alag. Jaise `pass: try else finally`.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ length of a sheet text ≤ 8`\n- `A sheet text has printable characters, no spaces`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sheet hoti hai."
+      },
+      "hints": [
+        "`else` block tabhi chalta hai jab `try` block bina error aur bina `return` ke khatam ho.",
+        "`try` ke andar `return` `else` ko chhod deta hai, par `finally` phir bhi chalta hai.",
+        "`else` ke andar raise hui error usi statement ka `except` nahi pakadta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sheet ka case if se tay karo aur uska poora log list haath se likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek try statement use karo aur har word ko statement mein bataye block mein rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "72 `else` se jaata hai. 0 `try` ke andar return karta hai, isliye `else` chhoot jaata hai par `finally` chalta hai. `ab` par `int` raise karta hai."
+            },
+            {
+              "explanation": "150 ki error `else` mein raise hoti hai, isliye `finally` chalta hai aur phir error caller tak jaati hai. -4 ki error `try` mein hai, to `except` pakadta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "try mein return ho to try, else aur finally kis order mein chalte hain?",
+        "back": "try block chalta hai, else chhoot jaata hai, finally chalta hai, aur tabhi value caller ko milti hai."
+      }
+    }
+  }
+}

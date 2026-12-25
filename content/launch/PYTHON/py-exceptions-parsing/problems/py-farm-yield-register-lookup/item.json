@@ -1,0 +1,495 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-farm-yield-register-lookup",
+  "version": 1,
+  "title": "Yield of each field from the farm register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "exceptions",
+      "dictionaries"
+    ],
+    "patterns": [
+      "eafp",
+      "multiple-except"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic habit of trying a lookup first and handling each failure.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Decorators, contexts and errors",
+      "position": 103
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `a b c q`. Then `a` lines `field size` fill `acres`, `b` lines `field count` fill `sacks` (the count is a number or `-`, which means `None`), `c` lines `nickname field` give nicknames, and `q` lines each hold a name to look up.",
+  "output_format": "For every query one line: the whole number, or `missing`, `pending` or `fallow`.",
+  "constraints": "- `0 ≤ a, b, c ≤ 500`\n- `1 ≤ q ≤ 1000`\n- `0 ≤ size ≤ 1000`\n- `0 ≤ count ≤ 100000`\n- `A name has 1 to 8 lowercase letters or digits`\n- `Field names are distinct in each list; a nickname is never a field name`",
+  "constraints_structured": [
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 500
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 500
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 500
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one query, so at least one line.",
+    "ties": "Check in the order missing, pending, fallow."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-asks-first.py"
+      },
+      "expect": "WA",
+      "why": "\"name in sacks\" does not know nicknames, so a nickname is reported as missing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-is-pending.py"
+      },
+      "expect": "WA",
+      "why": "\"not count\" is also True for 0 sacks, so a field with no harvest is called pending."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-size-checked-first.py"
+      },
+      "expect": "WA",
+      "why": "Testing the size before the count reports fallow for a field that should be pending."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 2 1 3\nnorth 4\npond 0\nnorth 30\npond 12\ntank north\ntank\npond\nwest\n",
+          "expected": "7\nfallow\nmissing\n",
+          "explanation": "`tank` is a nickname of `north`: 30 // 4 is 7. `pond` has 0 acres. `west` is in neither dictionary."
+        },
+        {
+          "input": "2 2 0 2\nhill 0\nplot 5\nhill -\nplot 0\nhill\nplot\n",
+          "expected": "pending\n0\n",
+          "explanation": "`hill` is not counted, and that is checked before its 0 acres. `plot` gave 0 sacks, so its yield is 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 0 0 1\na\n",
+          "note": "empty register"
+        },
+        {
+          "input": "1 1 0 1\na 2\na 9\na\n",
+          "note": "one field"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 0 1\nbig 1000\nbig 100000\nbig\n",
+          "note": "largest values"
+        },
+        {
+          "input": "1 1 0 1\nbig 1\nbig 100000\nbig\n",
+          "note": "one acre"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 0 2\na 3\nb 3\na\nb\n",
+          "note": "only in acres, only in sacks"
+        },
+        {
+          "input": "1 1 1 2\na 3\na 6\nx zz\nx\na\n",
+          "note": "nickname to a field that is missing"
+        },
+        {
+          "input": "2 2 2 2\na 0\nb 5\na 10\nb -\nx a\ny b\nx\ny\n",
+          "note": "nickname to a fallow and a pending field"
+        },
+        {
+          "input": "1 1 0 1\na 0\na 0\na\n",
+          "note": "zero sacks and zero acres"
+        },
+        {
+          "input": "1 1 1 3\na 7\na 50\nx a\nx\nx\na\n",
+          "note": "the same query again"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 0 0 3\np\nq\nr\n",
+          "note": "every answer is missing"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          2,
+          0,
+          4,
+          "both"
+        ],
+        [
+          2,
+          3,
+          3,
+          2,
+          6,
+          "both"
+        ],
+        [
+          3,
+          3,
+          3,
+          3,
+          8,
+          "both"
+        ],
+        [
+          4,
+          4,
+          4,
+          0,
+          8,
+          "zero"
+        ],
+        [
+          5,
+          4,
+          4,
+          2,
+          8,
+          "zero"
+        ],
+        [
+          6,
+          5,
+          2,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          7,
+          2,
+          5,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          8,
+          0,
+          3,
+          2,
+          5,
+          "mix"
+        ],
+        [
+          9,
+          3,
+          0,
+          2,
+          5,
+          "mix"
+        ],
+        [
+          10,
+          5,
+          5,
+          5,
+          10,
+          "both"
+        ],
+        [
+          11,
+          4,
+          4,
+          4,
+          10,
+          "none"
+        ],
+        [
+          12,
+          6,
+          6,
+          2,
+          10,
+          "zero"
+        ],
+        [
+          13,
+          6,
+          6,
+          6,
+          12,
+          "mix"
+        ],
+        [
+          14,
+          5,
+          5,
+          0,
+          9,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          500,
+          500,
+          1000,
+          "both"
+        ],
+        [
+          22,
+          500,
+          500,
+          0,
+          1000,
+          "big"
+        ],
+        [
+          23,
+          500,
+          400,
+          500,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          500,
+          500,
+          500,
+          1000,
+          "zero"
+        ],
+        [
+          32,
+          500,
+          500,
+          500,
+          1000,
+          "none"
+        ],
+        [
+          33,
+          400,
+          400,
+          500,
+          1000,
+          "both"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A plain `name in sacks` test gives the wrong answer for a nickname. What if you just try the lookup?",
+    "Each failure raises a different error: `KeyError`, `TypeError` or `ZeroDivisionError`.",
+    "Look up both values first, then divide inside one `try`, with three `except` clauses."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(a + b + c)",
+      "summary": "Turn each nickname into its field name by hand and test every case with ifs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Try the lookups and the division, and give one except clause to each failure."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does EAFP mean in Python?",
+    "back": "Easier to ask forgiveness than permission: try the action and handle the error, one except clause for each failure."
+  },
+  "related": [
+    "py-shop-bill-bad-amounts",
+    "py-exam-sheet-finally-log",
+    "py-shop-out-of-stock-error"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Farm register se har khet ki upaj",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `a b c q` hain. Phir `a` lines `field size` se `acres` bharta hai, `b` lines `field count` se `sacks` (count ek number ya `-` hai, matlab `None`), `c` lines `nickname field` se nicknames, aur `q` lines mein dhoondhne wale naam.",
+      "output_format": "Har query ke liye ek line: poora number, ya `missing`, `pending` ya `fallow`.",
+      "constraints": "- `0 ≤ a, b, c ≤ 500`\n- `1 ≤ q ≤ 1000`\n- `0 ≤ size ≤ 1000`\n- `0 ≤ count ≤ 100000`\n- `A name has 1 to 8 lowercase letters or digits`\n- `Field names are distinct in each list; a nickname is never a field name`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek query hai, isliye kam se kam ek line.",
+        "ties": "Order missing, pending, fallow mein check karo."
+      },
+      "hints": [
+        "Seedha `name in sacks` wala test nickname ke liye galat jawab deta hai. Agar bas lookup try karke dekho to?",
+        "Har failure alag error deta hai: `KeyError`, `TypeError` ya `ZeroDivisionError`.",
+        "Pehle dono values nikalo, phir ek `try` ke andar divide karo, teen `except` ke saath."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har nickname ko haath se field naam mein badlo aur har case if se check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Lookups aur division try karo, aur har failure ko apna except clause do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`tank` `north` ka nickname hai: 30 // 4 = 7. `pond` ke 0 acres hain. `west` kisi dictionary mein nahi."
+            },
+            {
+              "explanation": "`hill` gina nahi gaya, aur ye uske 0 acres se pehle check hota hai. `plot` se 0 boriyan mili, to upaj 0 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Python mein EAFP ka matlab kya hai?",
+        "back": "Pehle kaam try karo aur error aaye to sambhalo, har failure ke liye ek except clause."
+      }
+    }
+  }
+}

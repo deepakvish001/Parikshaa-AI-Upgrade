@@ -1,0 +1,558 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-records-room-two-doors-cache",
+  "version": 1,
+  "title": "Two doors to the records room",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "decorators"
+    ],
+    "patterns": [
+      "stacking-order",
+      "lru-cache",
+      "permission-check",
+      "functools-wraps"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hospital story and tests; the classic ideas of a permission decorator and a least-recently-used cache, stacked in two orders.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Decorators, contexts and errors",
+      "position": 12
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `size` and `q`. Then `q` lines follow:\n\n- `front <role> <patient>` or `back <role> <patient>` reads a file through that door\n- `edit <patient>` changes the file, without telling any cache\n- `info <door>` asks for that door's `cache_info()`\n\nThe roles allowed are `doctor` and `nurse`.",
+  "output_format": "For a read, the file text such as `p1:v0`, or `denied`. For `info`: the function's name, the hits, the misses, how many names are kept, then the least recently used name and the most recently used one, or `-` if none is kept. `edit` prints nothing.",
+  "constraints": "- `0 ≤ size ≤ 1000`\n- `1 ≤ q ≤ 8000`",
+  "constraints_structured": [
+    {
+      "name": "size",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 8000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there are only edits, the program prints nothing."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-first-in-first-out.py"
+      },
+      "expect": "WA",
+      "why": "A hit does not refresh the key, so the oldest stored file is dropped instead of the least recently used."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-means-no-limit.py"
+      },
+      "expect": "WA",
+      "why": "Treats size 0 as no limit, so everything stays."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-role-in-the-key.py"
+      },
+      "expect": "WA",
+      "why": "Puts the role into the key, so another role misses and the back door no longer serves the stored file."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-checks-after-calling.py"
+      },
+      "expect": "WA",
+      "why": "Calls the function first and checks the role afterwards, so a stranger's request fills the front cache."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 7\nfront doctor asha\nfront guard asha\nback nurse ravi\nback guard ravi\nedit ravi\nback doctor ravi\ninfo back\n",
+          "expected": "asha:v0\ndenied\nravi:v0\nravi:v0\nravi:v0\nopen_file 2 1 1 ravi ravi\n",
+          "explanation": "The front door checks first, so the guard is denied. At the back door the cache answers first, so the guard gets ravi's file. The edit is not seen: the old text is still kept."
+        },
+        {
+          "input": "1 5\nback visitor asha\ninfo back\nfront nurse asha\nfront nurse ravi\ninfo front\n",
+          "expected": "denied\nopen_file 0 1 0 -\nasha:v0\nravi:v0\nopen_file 0 2 1 ravi ravi\n",
+          "explanation": "The visitor's miss raises, so it is counted but stores nothing. With size 1 only the latest file stays."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\ninfo front\n",
+          "note": "one info on an empty desk"
+        },
+        {
+          "input": "0 1\nedit asha\n",
+          "note": "only an edit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 5\nfront doctor a\nfront doctor a\nback nurse a\nback guard a\ninfo back\n",
+          "note": "size zero keeps nothing"
+        },
+        {
+          "input": "1000 6\nfront doctor a\nfront doctor b\nfront doctor a\ninfo front\nback nurse a\ninfo back\n",
+          "note": "largest size, nothing ever dropped"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 6\nfront doctor a\nfront doctor b\nfront doctor a\nfront doctor c\ninfo front\nfront doctor b\n",
+          "note": "a hit saves the key from being dropped"
+        },
+        {
+          "input": "2 3\nfront guard a\nfront visitor b\ninfo front\n",
+          "note": "the front door never counts a stranger"
+        },
+        {
+          "input": "2 5\nback visitor a\nback doctor a\nback visitor a\nback guard b\ninfo back\n",
+          "note": "the back door leaks a cached file to a stranger"
+        },
+        {
+          "input": "3 6\nfront doctor a\nback doctor a\nedit a\nfront doctor b\ninfo front\ninfo back\n",
+          "note": "each door has its own cache"
+        },
+        {
+          "input": "1 6\nfront nurse a\nedit a\nfront nurse a\nfront nurse b\nfront nurse a\ninfo front\n",
+          "note": "a dropped file is read again and shows the edit"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\nfront guard a\nback guard a\nfront visitor a\nback visitor a\n",
+          "note": "every request refused"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          14,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          14,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          14,
+          "mix"
+        ],
+        [
+          4,
+          1,
+          14,
+          "tight"
+        ],
+        [
+          5,
+          1,
+          14,
+          "tight"
+        ],
+        [
+          6,
+          1,
+          14,
+          "tight"
+        ],
+        [
+          7,
+          2,
+          14,
+          "tight"
+        ],
+        [
+          8,
+          2,
+          14,
+          "tight"
+        ],
+        [
+          9,
+          2,
+          14,
+          "tight"
+        ],
+        [
+          10,
+          3,
+          14,
+          "thief"
+        ],
+        [
+          11,
+          3,
+          14,
+          "thief"
+        ],
+        [
+          12,
+          3,
+          14,
+          "thief"
+        ],
+        [
+          13,
+          2,
+          14,
+          "stale"
+        ],
+        [
+          14,
+          2,
+          14,
+          "stale"
+        ],
+        [
+          15,
+          0,
+          10,
+          "mix"
+        ],
+        [
+          16,
+          1,
+          10,
+          "one"
+        ],
+        [
+          17,
+          2,
+          12,
+          "look"
+        ],
+        [
+          18,
+          3,
+          14,
+          "staff"
+        ],
+        [
+          19,
+          4,
+          16,
+          "thief"
+        ],
+        [
+          20,
+          2,
+          16,
+          "tight"
+        ],
+        [
+          21,
+          3,
+          16,
+          "churn"
+        ],
+        [
+          22,
+          1,
+          14,
+          "stale"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          5,
+          2000,
+          "tight"
+        ],
+        [
+          32,
+          20,
+          3000,
+          "big"
+        ],
+        [
+          33,
+          50,
+          4000,
+          "thief"
+        ],
+        [
+          34,
+          100,
+          5000,
+          "stale"
+        ],
+        [
+          35,
+          10,
+          3000,
+          "look"
+        ],
+        [
+          36,
+          0,
+          3000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          1000,
+          8000,
+          "big"
+        ],
+        [
+          52,
+          1000,
+          8000,
+          "churn"
+        ],
+        [
+          53,
+          999,
+          8000,
+          "tight"
+        ],
+        [
+          54,
+          1000,
+          8000,
+          "thief"
+        ],
+        [
+          55,
+          1,
+          8000,
+          "tight"
+        ],
+        [
+          56,
+          500,
+          8000,
+          "churn"
+        ],
+        [
+          57,
+          0,
+          8000,
+          "tight"
+        ],
+        [
+          58,
+          2,
+          8000,
+          "tight"
+        ],
+        [
+          59,
+          800,
+          8000,
+          "big"
+        ],
+        [
+          60,
+          1000,
+          8000,
+          "stale"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Read the stack from the bottom up: which check runs first on each door?",
+    "An `OrderedDict` can move a key to the end and drop the first one.",
+    "Cache by `args` without the role, drop after storing while there are more than `size`, and set `wrapper.cache_info`; `functools.wraps` carries it outward."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * size)",
+      "space": "O(size)",
+      "summary": "Keep each cache as a plain list of pairs, search it from end to end, and write the two door orders out by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(size)",
+      "summary": "`allow` checks and forwards; `keep` holds an ordered dict per decorated function, so each request costs constant time."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why does the order of a cache and a permission decorator matter?",
+    "back": "The upper one runs first. With the cache on top, a hit returns before the permission check ever runs."
+  },
+  "related": [
+    "py-dicts-and-sets",
+    "py-functions-arguments"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Records room ke do darwaze",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `size` aur `q` hain. Phir `q` lines hain:\n\n- `front <role> <patient>` ya `back <role> <patient>` us darwaze se file padhta hai\n- `edit <patient>` file badalta hai, kisi cache ko bataye bina\n- `info <door>` us darwaze ka `cache_info()` poochta hai\n\nJin roles ko ijazat hai wo `doctor` aur `nurse` hain.",
+      "output_format": "Read ke liye file ka text jaise `p1:v0`, ya `denied`. `info` ke liye: function ka naam, hits, misses, kitne naam rakhe hain, phir sabse purani use wala naam aur sabse nayi use wala, ya koi nahi rakha to `-`. `edit` kuch print nahi karta.",
+      "constraints": "- `0 ≤ size ≤ 1000`\n- `1 ≤ q ≤ 8000`",
+      "statement_rules": {
+        "output_when_empty": "Sirf edits hon to program kuch print nahi karta."
+      },
+      "hints": [
+        "Stack ko neeche se upar padho: har darwaze par pehle kaun sa check chalta hai?",
+        "`OrderedDict` key ko ant mein le ja sakta hai aur pehli wali hata sakta hai.",
+        "Role ke bina `args` se cache karo, rakhne ke baad `size` se zyada hon to hatao, aur `wrapper.cache_info` lagao; `functools.wraps` use bahar tak le jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har cache ko pairs ki saadi list rakho, poori list mein dhoondo, aur dono darwazon ka order haath se likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "`allow` check karke aage bhejta hai; `keep` har decorated function ke liye ordered dict rakhta hai, to har request ka kharcha constant hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Front darwaza pehle check karta hai, to guard ko mana. Back darwaze par cache pehle jawab deta hai, to guard ko ravi ki file mil jaati hai. Edit dikhta nahi: purana text rakha hai."
+            },
+            {
+              "explanation": "Visitor ka miss raise karta hai, to gina jaata hai par kuch nahi rakha jaata. Size 1 mein sirf sabse nayi file rehti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Cache aur permission decorator ka order kyon matter karta hai?",
+        "back": "Upar wala pehle chalta hai. Cache upar ho to hit permission check chalne se pehle hi return kar deta hai."
+      }
+    }
+  }
+}

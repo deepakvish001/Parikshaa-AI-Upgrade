@@ -1,0 +1,454 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-ward-alarm-ladder",
+  "version": 1,
+  "title": "The ward alarm ladder",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "exceptions",
+      "classes-inheritance"
+    ],
+    "patterns": [
+      "exception-hierarchy",
+      "except-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hospital story and tests; the classic idea of an exception family tree and except clauses checked from top to bottom.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Decorators, contexts and errors",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is either `raise NAME` or `is A B`. In `raise NAME`, the name is `none`, one of your seven classes, `OxygenError` (made by the program as a subclass of `BedError`), `NightError` (a subclass of `WardError`), `ColdChainError` (a subclass of `StockOutError`), or one of `KeyError`, `IndexError`, `ValueError`, `ZeroDivisionError`, `RuntimeError`. `A` and `B` are names of your seven classes.",
+  "output_format": "For `raise NAME` print the word `triage` returns, or `crash NAME` if the error left `triage`. For `is A B` print `yes` if `A` is `B` or a subclass of it, else `no`. After all lines print one more line, `ward N`: how many errors that were raised are `WardError` objects.",
+  "constraints": "- `1 ≤ q ≤ 3000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line, and `ward 0` is printed when no ward error was raised."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-parent-first.py"
+      },
+      "expect": "WA",
+      "why": "The BedError clause stands above the BedFullError clauses, so it takes every full-bed error."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-catches-everything.py"
+      },
+      "expect": "WA",
+      "why": "A last clause for Exception swallows errors that should leave the function."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-flat-isolation.py"
+      },
+      "expect": "WA",
+      "why": "IsolationFullError inherits from BedError instead of BedFullError."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nraise BedDirtyError\nraise StockOutError\nraise none\nraise ValueError\nis BedDirtyError WardError\n",
+          "expected": "desk\norder\nok\ncrash ValueError\nyes\nward 2\n",
+          "explanation": "A dirty bed is a `BedError` with no closer rule. `ValueError` is not in any list, so it leaves `triage`. Two of the raised errors were ward errors."
+        },
+        {
+          "input": "4\nraise NightError\nraise ColdChainError\nraise KeyError\nis MedicineError StockOutError\n",
+          "expected": "matron\norder\nrecords\nno\nward 2\n",
+          "explanation": "The new subclasses follow their parents. A parent is not a subclass of its child."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nraise none\n",
+          "note": "only a normal return"
+        },
+        {
+          "input": "1\nis WardError WardError\n",
+          "note": "only one question"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nraise IsolationFullError\nis IsolationFullError WardError\n",
+          "note": "the deepest class"
+        },
+        {
+          "input": "2\nraise WardError\nis WardError BedError\n",
+          "note": "the root class"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nraise BedError\nraise BedFullError\nraise IsolationFullError\nraise BedDirtyError\nraise OxygenError\n",
+          "note": "all bed classes"
+        },
+        {
+          "input": "3\nraise MedicineError\nraise StockOutError\nraise ColdChainError\n",
+          "note": "medicine side"
+        },
+        {
+          "input": "3\nraise RuntimeError\nraise ZeroDivisionError\nraise ValueError\n",
+          "note": "errors that are not ours"
+        },
+        {
+          "input": "2\nraise IndexError\nraise KeyError\n",
+          "note": "lookup errors"
+        },
+        {
+          "input": "5\nis IsolationFullError BedFullError\nis IsolationFullError BedError\nis BedDirtyError BedFullError\nis StockOutError BedError\nis StockOutError WardError\n",
+          "note": "hierarchy questions across branches"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nraise none\nraise KeyError\nraise ValueError\n",
+          "note": "no ward errors at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          8,
+          "bed"
+        ],
+        [
+          4,
+          8,
+          "med"
+        ],
+        [
+          5,
+          8,
+          "other"
+        ],
+        [
+          6,
+          6,
+          "new"
+        ],
+        [
+          7,
+          10,
+          "is"
+        ],
+        [
+          8,
+          10,
+          "mix"
+        ],
+        [
+          9,
+          12,
+          "mix"
+        ],
+        [
+          10,
+          7,
+          "bed"
+        ],
+        [
+          11,
+          7,
+          "med"
+        ],
+        [
+          12,
+          9,
+          "is"
+        ],
+        [
+          13,
+          9,
+          "other"
+        ],
+        [
+          14,
+          5,
+          "new"
+        ],
+        [
+          15,
+          12,
+          "mix"
+        ],
+        [
+          16,
+          12,
+          "bed"
+        ],
+        [
+          17,
+          12,
+          "is"
+        ],
+        [
+          18,
+          12,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3000,
+          "mix"
+        ],
+        [
+          22,
+          3000,
+          "bed"
+        ],
+        [
+          23,
+          3000,
+          "med"
+        ],
+        [
+          24,
+          2999,
+          "is"
+        ],
+        [
+          25,
+          3000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          3000,
+          "other"
+        ],
+        [
+          32,
+          3000,
+          "new"
+        ],
+        [
+          33,
+          3000,
+          "is"
+        ],
+        [
+          34,
+          3000,
+          "bed"
+        ],
+        [
+          35,
+          3000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A class written as `class Child(Parent)` is caught by an `except Parent` clause too.",
+    "Python tries the `except` clauses from top to bottom and takes the first one that matches.",
+    "Put the deepest classes first and the general ones later, and do not catch plain `Exception`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Catch every exception, then walk the class list of the object and pick the first known name in it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Define the classes as the tree says and list the except clauses from the deepest class to the most general one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In which order do you write `except` clauses for a family of errors?",
+    "back": "Children before parents, because the first clause that matches wins and a parent matches its children too."
+  },
+  "related": [
+    "py-ticket-counter-hidden-cause",
+    "py-fair-stall-register"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ward alarm ki seedhi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek `raise NAME` ya `is A B` hai. `raise NAME` mein naam `none`, tumhari saat classes mein se ek, `OxygenError` (program ise `BedError` ki subclass banata hai), `NightError` (`WardError` ki subclass), `ColdChainError` (`StockOutError` ki subclass), ya `KeyError`, `IndexError`, `ValueError`, `ZeroDivisionError`, `RuntimeError` mein se ek hai. `A` aur `B` tumhari saat classes ke naam hain.",
+      "output_format": "`raise NAME` par `triage` ka lautaya word print karo, ya `crash NAME` agar error `triage` se bahar aaya. `is A B` par `yes` agar `A`, `B` hi hai ya uski subclass, warna `no`. Saari lines ke baad ek aur line `ward N`: raise hue errors mein se kitne `WardError` objects the.",
+      "constraints": "- `1 ≤ q ≤ 3000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek line hoti hai, aur koi ward error na ho to `ward 0` print hota hai."
+      },
+      "hints": [
+        "`class Child(Parent)` wali class `except Parent` se bhi pakdi jaati hai.",
+        "Python `except` clauses upar se neeche dekhta hai aur pehla match leta hai.",
+        "Sabse gehri classes pehle rakho aur general baad mein, aur seedha `Exception` mat pakdo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har exception pakdo, phir object ki class list par chalo aur pehla jaana naam chuno."
+        },
+        {
+          "name": "optimal",
+          "summary": "Classes ko tree ke hisaab se likho aur except clauses sabse gehri class se sabse general tak rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dirty bed ek `BedError` hai jiska koi sateek rule nahi. `ValueError` kisi list mein nahi, isliye `triage` se bahar jaata hai. Raise hue errors mein do ward errors the."
+            },
+            {
+              "explanation": "Nayi subclasses apne parents ke peeche chalti hain. Parent apne child ki subclass nahi hota."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Errors ke parivaar ke liye `except` clauses kis order mein likhte ho?",
+        "back": "Child pehle, parent baad mein, kyunki pehla match jeetta hai aur parent apne children ko bhi pakadta hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,491 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-library-desk-positive-arguments",
+  "version": 1,
+  "title": "The careful library desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "decorators",
+      "exceptions"
+    ],
+    "patterns": [
+      "argument-checking-decorator",
+      "args-kwargs"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a decorator that validates arguments before the call.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Decorators, contexts and errors",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one call: `issue` or `renew`, then its arguments. An argument written as `name=value` is passed by name; named arguments come after the others. A value is a whole number, a decimal, `True`, `False`, or a word of small letters.",
+  "output_format": "One line for each call: the text the function returned, or `rejected`. Then the line `ran R out B`.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `-10^9 ≤ number ≤ 10^9`\n- every call gives `member` and `book`; only `renew` may give `days`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one call; if all are rejected the last line is `ran 0 out 0`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-bool-passes.py"
+      },
+      "expect": "WA",
+      "why": "isinstance lets True through, because bool is a kind of int."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-named-unchecked.py"
+      },
+      "expect": "WA",
+      "why": "Only the positional arguments are checked, so a bad named value reaches the function."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-passes.py"
+      },
+      "expect": "WA",
+      "why": "Zero is taken as a good number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-checks-after-running.py"
+      },
+      "expect": "WA",
+      "why": "The function runs first and the arguments are checked afterwards, so a rejected call still changes the library."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nissue 4 17\nissue 0 9\nrenew 4 17 days=3\n",
+          "expected": "issued 17 to 4\nrejected\nrenewed 17 for 4 by 3\nran 2 out 1\n",
+          "explanation": "The second call has member `0`, so `issue` does not run for it; the other two calls are good."
+        },
+        {
+          "input": "3\nissue two 5\nrenew 8 5\nissue 2 -5\n",
+          "expected": "rejected\nrenewed 5 for 8 by 7\nrejected\nran 1 out 0\n",
+          "explanation": "A word and a negative number are refused; `days` was not passed, so its default `7` is used."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nissue 1 1\n",
+          "note": "one good call"
+        },
+        {
+          "input": "1\nissue 0 1\n",
+          "note": "one bad call"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nissue 1000000000 1000000000\nrenew 1000000000 1000000000 1000000000\n",
+          "note": "largest numbers"
+        },
+        {
+          "input": "2\nrenew -1000000000 1\nrenew 1 1 1\n",
+          "note": "smallest numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nissue True 5\nissue 5 False\nrenew 1 2 True\n",
+          "note": "True and False are not numbers"
+        },
+        {
+          "input": "2\nissue 3.0 4\nrenew 3 4 days=2.0\n",
+          "note": "decimals are refused even when whole"
+        },
+        {
+          "input": "3\nissue member=1 book=0\nissue book=two member=1\nrenew 1 2 days=-1\n",
+          "note": "bad value passed by name only"
+        },
+        {
+          "input": "2\nrenew days=4 book=9 member=2\nissue book=9 member=2\n",
+          "note": "named in any order"
+        },
+        {
+          "input": "3\nissue 1 7\nissue 2 -7\nissue 3 8.5\n",
+          "note": "a rejected issue must not take the book out"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nissue 0 0\nrenew 1 1 0\nissue a b\nrenew True True\n",
+          "note": "nothing ever runs"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          3,
+          "bad"
+        ],
+        [
+          3,
+          6,
+          4,
+          "zero"
+        ],
+        [
+          4,
+          5,
+          3,
+          "bool"
+        ],
+        [
+          5,
+          6,
+          4,
+          "named"
+        ],
+        [
+          6,
+          8,
+          2,
+          "mix"
+        ],
+        [
+          7,
+          8,
+          9,
+          "good"
+        ],
+        [
+          8,
+          7,
+          3,
+          "all"
+        ],
+        [
+          9,
+          10,
+          3,
+          "zero"
+        ],
+        [
+          10,
+          10,
+          3,
+          "bool"
+        ],
+        [
+          11,
+          9,
+          5,
+          "named"
+        ],
+        [
+          12,
+          12,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          12,
+          4,
+          "bad"
+        ],
+        [
+          14,
+          3,
+          1,
+          "mix"
+        ],
+        [
+          15,
+          15,
+          2,
+          "zero"
+        ],
+        [
+          16,
+          15,
+          2,
+          "bool"
+        ],
+        [
+          17,
+          14,
+          6,
+          "named"
+        ],
+        [
+          18,
+          20,
+          7,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          1000000000,
+          "good"
+        ],
+        [
+          22,
+          2000,
+          1000000000,
+          "mix"
+        ],
+        [
+          23,
+          2000,
+          1000,
+          "bad"
+        ],
+        [
+          24,
+          1500,
+          50,
+          "zero"
+        ],
+        [
+          25,
+          2000,
+          100,
+          "named"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          20,
+          "bool"
+        ],
+        [
+          32,
+          2000,
+          20,
+          "zero"
+        ],
+        [
+          33,
+          2000,
+          20,
+          "named"
+        ],
+        [
+          34,
+          2000,
+          5,
+          "all"
+        ],
+        [
+          35,
+          2000,
+          3,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The wrapper must take any arguments at all, both positional and named.",
+    "Look at every value in `args` and in `kwargs.values()` before you call `fn`.",
+    "In Python `True` is also an `int`, so test the exact type with `type(x) is int`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Write the same test by hand before every single call of the two functions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "One wrapper tests all positional and named values first and calls the function only when all pass."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does a decorator refuse a bad call?",
+    "back": "The wrapper takes `*args, **kwargs`, checks them all, raises before calling the function, and returns its result otherwise."
+  },
+  "related": [
+    "py-functions-arguments",
+    "py-classes-basics"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Savdhaan library desk",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek ek call hai: `issue` ya `renew`, phir uske arguments. `name=value` likha argument naam se pass hota hai; naam wale arguments baaki ke baad aate hain. Value poora number, decimal, `True`, `False`, ya chhote letters ka word hoti hai.",
+      "output_format": "Har call ke liye ek line: function ka lautaya text, ya `rejected`. Phir line `ran R out B`.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `-10^9 ≤ number ≤ 10^9`\n- every call gives `member` and `book`; only `renew` may give `days`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek call hamesha hoti hai; sab reject hon to aakhri line `ran 0 out 0` hai."
+      },
+      "hints": [
+        "Wrapper ko koi bhi arguments lene chahiye, position wale bhi aur naam wale bhi.",
+        "`fn` ko call karne se pehle `args` aur `kwargs.values()` ki har value dekho.",
+        "Python mein `True` bhi `int` hai, isliye exact type `type(x) is int` se jaancho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono functions ki har call se pehle wahi jaanch haath se likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek wrapper pehle saari position aur naam wali values jaanchta hai, aur sab pass hon tabhi function chalata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosri call mein member `0` hai, isliye us par `issue` nahi chalta; baaki do calls sahi hain."
+            },
+            {
+              "explanation": "Word aur negative number mana ho jaate hain; `days` pass nahi hua, isliye default `7` lagta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Decorator galat call ko kaise rokta hai?",
+        "back": "Wrapper `*args, **kwargs` leta hai, sab jaanchta hai, function chalane se pehle raise karta hai, warna uska result return karta hai."
+      }
+    }
+  }
+}

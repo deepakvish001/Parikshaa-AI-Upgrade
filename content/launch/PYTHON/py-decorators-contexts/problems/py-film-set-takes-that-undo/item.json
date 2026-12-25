@@ -1,0 +1,512 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-film-set-takes-that-undo",
+  "version": 1,
+  "title": "Cut, and put the props back",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "context-managers"
+    ],
+    "patterns": [
+      "nested-context-managers",
+      "rollback",
+      "snapshot"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own film set story and tests; the classic idea of nested transactions, done with context managers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Decorators, contexts and errors",
+      "position": 11
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one step:\n\n- `put <box> <item>`, `drop <box>`, `see <box>`\n- `cut`\n- `soft <name>` or `hard <name>` opens a take, `end` closes the latest one",
+  "output_format": "The log lines in the order they happen: `keep`, `undo`, `lost`, and for `see` the line `see <box> <count> <last item>` or `see <box> -` for a missing box. At the end one line for each box, names in alphabetical order, with its items, and then `total <number of boxes>`.",
+  "constraints": "- `1 ≤ q ≤ 3000`\n- takes are nested at most `100` deep\n- every take is closed by an `end`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no box left, the last line is `total 0`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shallow-copy.py"
+      },
+      "expect": "WA",
+      "why": "Copies only the dict, so the lists stay shared and new items survive the undo."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-update-without-clear.py"
+      },
+      "expect": "WA",
+      "why": "Writes the saved boxes back but never removes boxes that were added inside the take."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-swallows.py"
+      },
+      "expect": "WA",
+      "why": "Every take swallows the exception, also a hard one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rebinds-the-dict.py"
+      },
+      "expect": "WA",
+      "why": "Points its own name at the saved copy, so the program's dict is never restored."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nput lamp red\nsoft night\nput lamp blue\nput cape silk\ncut\nend\nsee lamp\n",
+          "expected": "undo night\nsee lamp 1 red\nlamp red\ntotal 1\n",
+          "explanation": "The take fails, so the blue lamp and the cape box disappear. It is soft, so the program goes on."
+        },
+        {
+          "input": "9\nsoft outer\nhard a\nput mask old\nend\nhard b\ndrop mask\ncut\nend\nend\n",
+          "expected": "keep a\nundo b\nundo outer\ntotal 0\n",
+          "explanation": "Take `a` keeps its mask. Take `b` is hard, so after its undo the exception reaches `outer`, which undoes everything, the kept mask too."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ncut\n",
+          "note": "only a cut outside every take"
+        },
+        {
+          "input": "2\nsoft a\nend\n",
+          "note": "one empty take"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "202\nput lamp a\nhard t0\nhard t1\nhard t2\nhard t3\nhard t4\nhard t5\nhard t6\nhard t7\nhard t8\nhard t9\nhard t10\nhard t11\nhard t12\nhard t13\nhard t14\nhard t15\nhard t16\nhard t17\nhard t18\nhard t19\nhard t20\nhard t21\nhard t22\nhard t23\nhard t24\nhard t25\nhard t26\nhard t27\nhard t28\nhard t29\nhard t30\nhard t31\nhard t32\nhard t33\nhard t34\nhard t35\nhard t36\nhard t37\nhard t38\nhard t39\nhard t40\nhard t41\nhard t42\nhard t43\nhard t44\nhard t45\nhard t46\nhard t47\nhard t48\nhard t49\nhard t50\nhard t51\nhard t52\nhard t53\nhard t54\nhard t55\nhard t56\nhard t57\nhard t58\nhard t59\nhard t60\nhard t61\nhard t62\nhard t63\nhard t64\nhard t65\nhard t66\nhard t67\nhard t68\nhard t69\nhard t70\nhard t71\nhard t72\nhard t73\nhard t74\nhard t75\nhard t76\nhard t77\nhard t78\nhard t79\nhard t80\nhard t81\nhard t82\nhard t83\nhard t84\nhard t85\nhard t86\nhard t87\nhard t88\nhard t89\nhard t90\nhard t91\nhard t92\nhard t93\nhard t94\nhard t95\nhard t96\nhard t97\nhard t98\nhard t99\ncut\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\n",
+          "note": "one hundred hard takes, the innermost cuts"
+        },
+        {
+          "input": "303\nsoft t0\nput lamp i0\nsoft t1\nput lamp i1\nsoft t2\nput lamp i2\nsoft t3\nput lamp i3\nsoft t4\nput lamp i4\nsoft t5\nput lamp i5\nsoft t6\nput lamp i6\nsoft t7\nput lamp i7\nsoft t8\nput lamp i8\nsoft t9\nput lamp i0\nsoft t10\nput lamp i1\nsoft t11\nput lamp i2\nsoft t12\nput lamp i3\nsoft t13\nput lamp i4\nsoft t14\nput lamp i5\nsoft t15\nput lamp i6\nsoft t16\nput lamp i7\nsoft t17\nput lamp i8\nsoft t18\nput lamp i0\nsoft t19\nput lamp i1\nsoft t20\nput lamp i2\nsoft t21\nput lamp i3\nsoft t22\nput lamp i4\nsoft t23\nput lamp i5\nsoft t24\nput lamp i6\nsoft t25\nput lamp i7\nsoft t26\nput lamp i8\nsoft t27\nput lamp i0\nsoft t28\nput lamp i1\nsoft t29\nput lamp i2\nsoft t30\nput lamp i3\nsoft t31\nput lamp i4\nsoft t32\nput lamp i5\nsoft t33\nput lamp i6\nsoft t34\nput lamp i7\nsoft t35\nput lamp i8\nsoft t36\nput lamp i0\nsoft t37\nput lamp i1\nsoft t38\nput lamp i2\nsoft t39\nput lamp i3\nsoft t40\nput lamp i4\nsoft t41\nput lamp i5\nsoft t42\nput lamp i6\nsoft t43\nput lamp i7\nsoft t44\nput lamp i8\nsoft t45\nput lamp i0\nsoft t46\nput lamp i1\nsoft t47\nput lamp i2\nsoft t48\nput lamp i3\nsoft t49\nput lamp i4\nsoft t50\nput lamp i5\nsoft t51\nput lamp i6\nsoft t52\nput lamp i7\nsoft t53\nput lamp i8\nsoft t54\nput lamp i0\nsoft t55\nput lamp i1\nsoft t56\nput lamp i2\nsoft t57\nput lamp i3\nsoft t58\nput lamp i4\nsoft t59\nput lamp i5\nsoft t60\nput lamp i6\nsoft t61\nput lamp i7\nsoft t62\nput lamp i8\nsoft t63\nput lamp i0\nsoft t64\nput lamp i1\nsoft t65\nput lamp i2\nsoft t66\nput lamp i3\nsoft t67\nput lamp i4\nsoft t68\nput lamp i5\nsoft t69\nput lamp i6\nsoft t70\nput lamp i7\nsoft t71\nput lamp i8\nsoft t72\nput lamp i0\nsoft t73\nput lamp i1\nsoft t74\nput lamp i2\nsoft t75\nput lamp i3\nsoft t76\nput lamp i4\nsoft t77\nput lamp i5\nsoft t78\nput lamp i6\nsoft t79\nput lamp i7\nsoft t80\nput lamp i8\nsoft t81\nput lamp i0\nsoft t82\nput lamp i1\nsoft t83\nput lamp i2\nsoft t84\nput lamp i3\nsoft t85\nput lamp i4\nsoft t86\nput lamp i5\nsoft t87\nput lamp i6\nsoft t88\nput lamp i7\nsoft t89\nput lamp i8\nsoft t90\nput lamp i0\nsoft t91\nput lamp i1\nsoft t92\nput lamp i2\nsoft t93\nput lamp i3\nsoft t94\nput lamp i4\nsoft t95\nput lamp i5\nsoft t96\nput lamp i6\nsoft t97\nput lamp i7\nsoft t98\nput lamp i8\nsoft t99\nput lamp i0\ncut\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nend\nsee lamp\nsee cape\n",
+          "note": "one hundred soft takes, only the innermost is undone"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\nput sword x\nput sword y\nsoft a\ndrop sword\nput sword z\ncut\nend\n",
+          "note": "a dropped box comes back with its order"
+        },
+        {
+          "input": "4\nsoft a\nput cape silk\ncut\nend\n",
+          "note": "a new box disappears on undo"
+        },
+        {
+          "input": "6\nhard a\nput lamp red\ncut\nput lamp no\nend\nput lamp yes\n",
+          "note": "a hard take at the top is lost and the program goes on"
+        },
+        {
+          "input": "12\nhard a\nput mask one\nsoft b\nput mask two\nhard c\nput mask three\ncut\nend\nsee mask\nend\nsee mask\nend\n",
+          "note": "the middle take swallows"
+        },
+        {
+          "input": "6\nput lamp a\nsoft t\nput lamp b\nput lamp c\ncut\nend\n",
+          "note": "items appended to an old box are removed"
+        },
+        {
+          "input": "7\nhard outer\nsoft inner\nput cape red\nend\nsee cape\ncut\nend\n",
+          "note": "inner keep, outer cut at the same level"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nput lamp a\nput cape b\ndrop lamp\ndrop cape\n",
+          "note": "everything dropped"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12,
+          "mix"
+        ],
+        [
+          2,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          12,
+          "mix"
+        ],
+        [
+          4,
+          12,
+          "mix"
+        ],
+        [
+          5,
+          14,
+          "cuts"
+        ],
+        [
+          6,
+          14,
+          "cuts"
+        ],
+        [
+          7,
+          14,
+          "cuts"
+        ],
+        [
+          8,
+          14,
+          "cuts"
+        ],
+        [
+          9,
+          14,
+          "soft"
+        ],
+        [
+          10,
+          14,
+          "soft"
+        ],
+        [
+          11,
+          14,
+          "soft"
+        ],
+        [
+          12,
+          14,
+          "hard"
+        ],
+        [
+          13,
+          14,
+          "hard"
+        ],
+        [
+          14,
+          14,
+          "hard"
+        ],
+        [
+          15,
+          12,
+          "drops"
+        ],
+        [
+          16,
+          12,
+          "drops"
+        ],
+        [
+          17,
+          12,
+          "drops"
+        ],
+        [
+          18,
+          10,
+          "calm"
+        ],
+        [
+          19,
+          10,
+          "calm"
+        ],
+        [
+          20,
+          8,
+          "flat"
+        ],
+        [
+          21,
+          30,
+          "deep"
+        ],
+        [
+          22,
+          25,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          500,
+          "mix"
+        ],
+        [
+          32,
+          800,
+          "cuts"
+        ],
+        [
+          33,
+          1200,
+          "soft"
+        ],
+        [
+          34,
+          1200,
+          "hard"
+        ],
+        [
+          35,
+          2000,
+          "drops"
+        ],
+        [
+          36,
+          2000,
+          "calm"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          3000,
+          "deep"
+        ],
+        [
+          52,
+          300,
+          "deep"
+        ],
+        [
+          53,
+          3000,
+          "cuts"
+        ],
+        [
+          54,
+          3000,
+          "soft"
+        ],
+        [
+          55,
+          3000,
+          "hard"
+        ],
+        [
+          56,
+          3000,
+          "drops"
+        ],
+        [
+          57,
+          3000,
+          "mix"
+        ],
+        [
+          58,
+          2999,
+          "deep"
+        ],
+        [
+          59,
+          3000,
+          "flat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What must you remember at the start of the block to be able to go back?",
+    "A copy of the dict alone still shares the lists inside it.",
+    "Save `{k: list(v)}` in `__enter__`; on error `clear()` and `update()` the same dict, and return `soft`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Keep the list of all changes that still count, cut it back when a take fails, and rebuild the props from it when needed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * size of the props)",
+      "space": "O(depth * size of the props)",
+      "summary": "Each take saves a copy of the dict and its lists on entry, and restores it in place when an exception leaves."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do nested context managers undo changes on error?",
+    "back": "Each saves a deep enough copy in `__enter__`, restores the same object in `__exit__`, and its return value says whether the error stops there."
+  },
+  "related": [
+    "py-dicts-and-sets",
+    "py-classes-basics"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Cut, aur props wapas rakho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek ek step hai:\n\n- `put <box> <item>`, `drop <box>`, `see <box>`\n- `cut`\n- `soft <name>` ya `hard <name>` take kholta hai, `end` sabse naya take band karta hai",
+      "output_format": "Log ki lines jis order mein hoti hain: `keep`, `undo`, `lost`, aur `see` ke liye `see <box> <count> <last item>`, ya box na ho to `see <box> -`. Ant mein har box ki ek line, naam alphabetical order mein, uske items ke saath, aur phir `total <number of boxes>`.",
+      "constraints": "- `1 ≤ q ≤ 3000`\n- takes zyada se zyada `100` gehre hain\n- har take ek `end` se band hota hai",
+      "statement_rules": {
+        "output_when_empty": "Koi box na bache to aakhri line `total 0` hai."
+      },
+      "hints": [
+        "Wapas jaane ke liye block ke shuru mein kya yaad rakhna padega?",
+        "Sirf dict ki copy andar ki lists ko phir bhi saajha rakhti hai.",
+        "`__enter__` mein `{k: list(v)}` save karo; error par usi dict ko `clear()` aur `update()` karo, aur `soft` return karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jo badlav ab bhi gine jaate hain unki list rakho, take fail ho to use kaat do, aur zaroorat par usse props phir banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har take entry par dict aur uski lists ki copy rakhta hai, aur exception nikle to usi jagah wapas daalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Take fail hota hai, to blue lamp aur cape ka box gayab. Take soft hai, isliye program aage chalta hai."
+            },
+            {
+              "explanation": "Take `a` apna mask rakhta hai. Take `b` hard hai, to undo ke baad exception `outer` tak jaati hai, jo sab kuch undo karta hai, rakha hua mask bhi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Nested context managers error par badlav kaise undo karte hain?",
+        "back": "Har ek `__enter__` mein kaafi gehri copy rakhta hai, `__exit__` mein usi object ko wapas karta hai, aur return value batati hai ki error wahin rukegi ya nahi."
+      }
+    }
+  }
+}

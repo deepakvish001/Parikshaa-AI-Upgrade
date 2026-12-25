@@ -1,0 +1,420 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-hostel-study-room-door-register",
+  "version": 1,
+  "title": "The study room door register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "context-managers",
+      "exceptions"
+    ],
+    "patterns": [
+      "enter-exit",
+      "with-statement"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a class-based context manager that records entry and exit.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Decorators, contexts and errors",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one visit: a kind, then `m`, then `m` room names from the outermost to the innermost. The kind is `ok`, `value` or `key`; `value` raises `ValueError` and `key` raises `KeyError` while studying. `m` may be `0`.",
+  "output_format": "For every visit, the log lines in the order they were added. The program adds `inside room` after each entry, `study` in the middle, `back from room` when an inner part returns normally, and `caught X` when the exception reaches the top.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `0 ≤ m ≤ 5`\n- a room name is 1 to 8 lowercase letters",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every visit prints at least the line `study`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-swallows-errors.py"
+      },
+      "expect": "WA",
+      "why": "`__exit__` returns `True`, which hides the exception from the program."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-silent-on-error.py"
+      },
+      "expect": "WA",
+      "why": "The exit line is written only when the block ended normally."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-error-is-value-error.py"
+      },
+      "expect": "WA",
+      "why": "The name of the exception is fixed instead of read from the class that `__exit__` receives."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\nok 1 lab\nvalue 1 quiet\n",
+          "expected": "enter lab\ninside lab\nstudy\nexit lab clean\nenter quiet\ninside quiet\nstudy\nexit quiet ValueError\ncaught ValueError\n",
+          "explanation": "The first visit ends normally. The second is cut short, but the exit line is still written, and the error still reaches the program."
+        },
+        {
+          "input": "1\nok 2 red blue\n",
+          "expected": "enter red\ninside red\nenter blue\ninside blue\nstudy\nexit blue clean\nback from blue\nexit red clean\n",
+          "explanation": "The inner room is left first, then the outer one."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nok 0\n",
+          "note": "no room at all"
+        },
+        {
+          "input": "1\nkey 1 a\n",
+          "note": "one room, key error"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nok 5 a b c d e\n",
+          "note": "five rooms, normal"
+        },
+        {
+          "input": "1\nvalue 5 a b c d e\n",
+          "note": "five rooms, error"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nok 3 lab lab lab\n",
+          "note": "the same room nested in itself"
+        },
+        {
+          "input": "2\nvalue 0\nkey 0\n",
+          "note": "error with no room"
+        },
+        {
+          "input": "1\nkey 2 red blue\n",
+          "note": "key error through two rooms"
+        },
+        {
+          "input": "3\nkey 1 lab\nok 1 lab\nvalue 1 lab\n",
+          "note": "a good visit after a bad one"
+        },
+        {
+          "input": "1\nok 2 abcdefgh zzzzzzzz\n",
+          "note": "longest names"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nok 0\nok 0\nok 0\n",
+          "note": "only the middle line each time"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "small"
+        ],
+        [
+          2,
+          3,
+          "small"
+        ],
+        [
+          3,
+          4,
+          "same"
+        ],
+        [
+          4,
+          3,
+          "same"
+        ],
+        [
+          5,
+          4,
+          "ok"
+        ],
+        [
+          6,
+          4,
+          "value"
+        ],
+        [
+          7,
+          4,
+          "key"
+        ],
+        [
+          8,
+          3,
+          "deep"
+        ],
+        [
+          9,
+          5,
+          "small"
+        ],
+        [
+          10,
+          5,
+          "same"
+        ],
+        [
+          11,
+          6,
+          "mix"
+        ],
+        [
+          12,
+          6,
+          "mix"
+        ],
+        [
+          13,
+          7,
+          "small"
+        ],
+        [
+          14,
+          8,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          "mix"
+        ],
+        [
+          22,
+          1000,
+          "deep"
+        ],
+        [
+          23,
+          999,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          "key"
+        ],
+        [
+          32,
+          1000,
+          "value"
+        ],
+        [
+          33,
+          1000,
+          "ok"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`with` calls one method before the block and one after it, however the block ends.",
+    "`__enter__` returns what goes to `as`; `__exit__` receives the exception class, or `None`.",
+    "In `__exit__(self, kind, value, trace)` use `clean` when `kind` is `None`, else `kind.__name__`, and return `False`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * m)",
+      "space": "O(q * m)",
+      "summary": "Keep the open rooms in a list and write the exit lines by hand, in reverse order."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * m)",
+      "space": "O(q * m)",
+      "summary": "`__enter__` logs and returns the object; `__exit__` logs how the block ended and returns a false value."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What arguments does `__exit__` get, and what does its return value do?",
+    "back": "The exception class, object and traceback, all `None` after a normal end. A true return value swallows the exception; a false one lets it go on."
+  },
+  "related": [
+    "py-mess-counter-counts-every-call",
+    "py-bus-log-keeps-function-name"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Study room ka darwaza register",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek ek visit hai: kind, phir `m`, phir bahar se andar ke order mein `m` room naam. Kind `ok`, `value` ya `key` hai; `value` padhte waqt `ValueError` aur `key` `KeyError` raise karta hai. `m` `0` bhi ho sakta hai.",
+      "output_format": "Har visit ke liye log lines, jis order mein judi. Program har entry ke baad `inside room`, beech mein `study`, andar ka hissa normal lautne par `back from room`, aur exception upar tak pahunchne par `caught X` jodta hai.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `0 ≤ m ≤ 5`\n- room ka naam 1 se 8 lowercase letters ka hai",
+      "statement_rules": {
+        "output_when_empty": "Har visit kam se kam `study` line print karti hai."
+      },
+      "hints": [
+        "`with` block se pehle ek method aur baad mein ek method call karta hai, block kaise bhi khatam ho.",
+        "`__enter__` jo return kare wo `as` mein jaata hai; `__exit__` ko exception class ya `None` milta hai.",
+        "`__exit__(self, kind, value, trace)` mein `kind` `None` ho to `clean`, warna `kind.__name__`, aur `False` return karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Khule rooms ek list mein rakho aur exit lines haath se ulte order mein likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "`__enter__` log karta hai aur object return karta hai; `__exit__` block kaise khatam hua wo log karta hai aur false value return karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli visit normal khatam hoti hai. Doosri beech mein kat jaati hai, phir bhi exit line likhi jaati hai aur error program tak pahunchta hai."
+            },
+            {
+              "explanation": "Pehle andar wala room chhutta hai, phir bahar wala."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`__exit__` ko kya arguments milte hain, aur uski return value kya karti hai?",
+        "back": "Exception class, object aur traceback, normal end par teeno `None`. True return exception nigal leta hai; false use aage jaane deta hai."
+      }
+    }
+  }
+}

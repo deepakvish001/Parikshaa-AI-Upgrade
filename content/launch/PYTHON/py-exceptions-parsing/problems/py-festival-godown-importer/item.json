@@ -1,0 +1,522 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-festival-godown-importer",
+  "version": 1,
+  "title": "The festival godown importer",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "exceptions",
+      "parsing",
+      "dicts"
+    ],
+    "patterns": [
+      "all-or-nothing-update",
+      "finally",
+      "raise-from"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own festival godown story and tests; the classic idea of a transaction that applies every change or none.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "Decorators, contexts and errors",
+      "position": 110
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `m`, the number of lines of the file. The file follows: each section starts with `[csv NAME]` or `[kv NAME]`, then its rows, then `[end]`. No row starts with `[`, and there is nothing between sections.",
+  "output_format": "For every section one line: `NAME ok K`, or `NAME line L REASON CAUSE`, where `L` counts the lines of the file from 1 and `CAUSE` is the type name of `__cause__`. Then `tally OK FAILED ROWS`, then one line `ITEM QTY` for every item in `stock`, sorted by name.",
+  "constraints": "- `2 ≤ m ≤ 40000`\n- `a line has at most 60 characters`",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 2,
+      "max": 40000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When the stock stays empty, no item lines are printed.",
+    "case": "Item names and keys differ by capital and small letters."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-at-once.py"
+      },
+      "expect": "WA",
+      "why": "Each good row is written straight into the stock, so a refused section still leaves changes behind."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-only-success.py"
+      },
+      "expect": "WA",
+      "why": "The tally is updated only when the section succeeds, not in finally."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-earlier-rows.py"
+      },
+      "expect": "WA",
+      "why": "Compares each row with the committed stock only, ignoring the earlier rows of the same section."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-deep-copy-each-section.py"
+      },
+      "expect": "TLE",
+      "why": "Takes a deep copy of the whole stock for every section, which is far too slow when the stock is large and sections are many."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\n[csv morning]\ndiya,40\nrang,10\n[end]\n[kv noon]\nitem=diya;qty=-15\nitem=rang;qty=ten\n[end]\n[csv evening]\n[end]\n",
+          "expected": "morning ok 2\nnoon line 7 qty ValueError\nevening ok 0\ntally 2 1 4\ndiya 40\nrang 10\n",
+          "explanation": "`noon` fails at line 7, so its good first row is dropped too and `diya` stays 40. All 4 rows were looked at."
+        },
+        {
+          "input": "10\n[kv a]\nitem = mala ; qty = 5\n[end]\n[csv b]\nmala,-3\nmala,-3\n[end]\n[kv c]\nitem=mala;qty\n[end]\n",
+          "expected": "a ok 1\nb line 6 stock NoneType\nc line 9 pair ValueError\ntally 1 2 4\nmala 5\n",
+          "explanation": "In `b` the first row would leave 2, so the second would go below 0 and the section is refused. `c` has a part with no `=`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n[csv a]\n[end]\n",
+          "note": "one empty section"
+        },
+        {
+          "input": "3\n[kv a]\n\n[end]\n",
+          "note": "one refused row"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n[csv a]\nx,5\nx,-5\n[end]\n[csv b]\nx,1\nx,-2\n[end]\n",
+          "note": "down to exactly zero and then one below"
+        },
+        {
+          "input": "4\n[csv a]\nx,100000000000000000000\nx,-99999999999999999999\n[end]\n",
+          "note": "very large quantities"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12\n[csv a]\n,x\n[end]\n[csv b]\nx,y,z\n[end]\n[kv c]\nitem=;qty=q\n[end]\n[kv d]\nfoo=1;bar\n[end]\n",
+          "note": "the order of checks inside a row"
+        },
+        {
+          "input": "12\n[kv a]\nitem=x;item=y\n[end]\n[kv b]\nitem=x;qty=1;qty=1\n[end]\n[kv c]\nitem=x\n[end]\n[kv d]\nITEM=x;qty=1\n[end]\n",
+          "note": "key problems"
+        },
+        {
+          "input": "7\n[csv a]\n x ,  +3 \n[end]\n[kv b]\n qty=007 ;item= y \nitem=x;qty=-3\n[end]\n",
+          "note": "spaces and plus signs"
+        },
+        {
+          "input": "8\n[csv a]\np,1\n[end]\n[csv b]\nq,2\np,-2\nr,oops\n[end]\n",
+          "note": "a bad row after good ones keeps new items out"
+        },
+        {
+          "input": "7\n[csv a]\np\nq,1\nr,1\n[end]\n[csv b]\n[end]\n",
+          "note": "rows after the wrong one are not counted"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n[csv a]\nx,-1\n[end]\n[kv b]\nitem=x;qty=-1\n[end]\n",
+          "note": "nothing is ever stored"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          12,
+          "mix"
+        ],
+        [
+          4,
+          14,
+          "drain"
+        ],
+        [
+          5,
+          14,
+          "drain"
+        ],
+        [
+          6,
+          12,
+          "clean"
+        ],
+        [
+          7,
+          16,
+          "bad"
+        ],
+        [
+          8,
+          16,
+          "mix"
+        ],
+        [
+          9,
+          20,
+          "mix"
+        ],
+        [
+          10,
+          9,
+          "bad"
+        ],
+        [
+          11,
+          20,
+          "drain"
+        ],
+        [
+          12,
+          24,
+          "mix"
+        ],
+        [
+          13,
+          18,
+          "bad"
+        ],
+        [
+          14,
+          15,
+          "mix"
+        ],
+        [
+          15,
+          22,
+          "drain"
+        ],
+        [
+          16,
+          12,
+          "bad"
+        ],
+        [
+          17,
+          25,
+          "mix"
+        ],
+        [
+          18,
+          25,
+          "clean"
+        ],
+        [
+          19,
+          30,
+          "mix"
+        ],
+        [
+          20,
+          30,
+          "drain"
+        ],
+        [
+          21,
+          28,
+          "bad"
+        ],
+        [
+          22,
+          11,
+          "mix"
+        ],
+        [
+          23,
+          17,
+          "mix"
+        ],
+        [
+          24,
+          26,
+          "drain"
+        ],
+        [
+          25,
+          30,
+          "bad"
+        ],
+        [
+          26,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          3000,
+          "mix"
+        ],
+        [
+          42,
+          3000,
+          "drain"
+        ],
+        [
+          43,
+          6000,
+          "bad"
+        ],
+        [
+          44,
+          8000,
+          "mix"
+        ],
+        [
+          45,
+          6000,
+          "long"
+        ],
+        [
+          46,
+          30000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          40000,
+          "stress",
+          "nobrute"
+        ],
+        [
+          52,
+          39999,
+          "stress",
+          "nobrute"
+        ],
+        [
+          53,
+          30000,
+          "stress",
+          "nobrute"
+        ],
+        [
+          54,
+          40000,
+          "long",
+          "nobrute"
+        ],
+        [
+          55,
+          36000,
+          "bad"
+        ],
+        [
+          56,
+          36000,
+          "clean",
+          "nobrute"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Nothing may reach `stock` until the last row has passed.",
+    "Keep the section's changes aside in a second dict that holds only the items this section touches.",
+    "Count the rows as you read them, and update `tally` in a `finally` block."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(sections * items)",
+      "space": "O(items)",
+      "summary": "Work on a full copy of the stock and write it back only when every row passed."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m log m)",
+      "space": "O(items)",
+      "summary": "Collect the new quantities of the touched items in a small dict, merge it only after the last row, and count in finally."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you apply a group of changes completely or not at all?",
+    "back": "Collect them aside, merge after the last one has passed, and do the bookkeeping in `finally`."
+  },
+  "related": [
+    "py-fair-stall-register",
+    "py-platform-delay-logbook"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Festival godown ka importer",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `m` hai, file ki lines ki ginti. Phir file: har section `[csv NAME]` ya `[kv NAME]` se shuru, phir uski rows, phir `[end]`. Koi row `[` se shuru nahi hoti, aur sections ke beech kuch nahi hota.",
+      "output_format": "Har section ke liye ek line: `NAME ok K`, ya `NAME line L REASON CAUSE`, jahan `L` file ki lines 1 se ginta hai aur `CAUSE` `__cause__` ke type ka naam hai. Phir `tally OK FAILED ROWS`, phir `stock` ke har item ki line `ITEM QTY`, naam se sorted.",
+      "constraints": "- `2 ≤ m ≤ 40000`\n- `a line has at most 60 characters`",
+      "statement_rules": {
+        "output_when_empty": "Stock khaali reh jaaye to koi item line print nahi hoti.",
+        "case": "Item ke naam aur keys capital aur small letters se alag hote hain."
+      },
+      "hints": [
+        "Jab tak aakhri row paas na ho, `stock` tak kuch nahi pahunchna chahiye.",
+        "Section ke badlaav ek doosre dict mein alag rakho jismein sirf is section ke items hon.",
+        "Rows padhte hue gino, aur `tally` ko `finally` block mein update karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Stock ki poori copy par kaam karo aur sab rows paas hon tabhi wapas likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Chhue gaye items ki nayi quantity ek chhote dict mein rakho, aakhri row ke baad hi merge karo, aur finally mein gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`noon` line 7 par fail hota hai, isliye uski sahi pehli row bhi hat jaati hai aur `diya` 40 rehta hai. Saari 4 rows dekhi gayin."
+            },
+            {
+              "explanation": "`b` mein pehli row ke baad 2 bachta, isliye doosri 0 se neeche le jaati hai aur section refuse hota hai. `c` mein ek part mein `=` nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Badlaav ka group poora lagao ya bilkul nahi, kaise?",
+        "back": "Unhe alag jama karo, aakhri ke paas hone ke baad merge karo, aur hisaab `finally` mein rakho."
+      }
+    }
+  }
+}
