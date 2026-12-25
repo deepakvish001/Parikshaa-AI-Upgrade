@@ -1,0 +1,708 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "scratch-card-keep-or-throw",
+  "version": 1,
+  "title": "Keep the scratch card or throw it",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "probability",
+      "binary-search",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "optimal-stopping",
+      "expectation-dp",
+      "geometric-jumps"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own lottery stall rule with our own tests; the classic keep-or-draw-again expectation, with up to 10^12 draws.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP II",
+      "position": 507
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `k`. The second line has `n` integers `a_1, ..., a_n`.",
+  "output_format": "Print the expected prize. An absolute or relative error of at most `10^-6` is accepted.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ k ≤ 10^12`\n- `0 ≤ a_i ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If every card pays 0, print 0.",
+    "floating": "An absolute or relative error of at most 10^-6 is accepted."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-stops-after-a-million.cpp"
+      },
+      "expect": "WA",
+      "why": "Simulates at most a million draws and assumes the value has settled, but with many cards it is still climbing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-threshold-stays-average.py"
+      },
+      "expect": "WA",
+      "why": "Keeps every card above the plain average on every draw but the last, though the bar should rise with more draws left."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-small-draw-count.cpp"
+      },
+      "expect": "WA",
+      "why": "Reads the number of draws into a 32-bit int, which cuts off values up to 10^12."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-draw-at-a-time.cpp"
+      },
+      "expect": "TLE",
+      "why": "Updates the value once per draw, up to 10^12 times."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2\n2 4 9\n",
+          "expected": "6.3333333333\n",
+          "explanation": "The second draw is worth 5 on average, so you keep only 9 at first: (9 + 5 + 5) / 3 = 19/3."
+        },
+        {
+          "input": "4 3\n1 1 1 5\n",
+          "expected": "3.3125000000\n",
+          "explanation": "One draw is worth 2 and two draws are worth 2.75. With three draws you keep 5 at once and otherwise take 2.75."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n7\n",
+          "note": "one card and one draw"
+        },
+        {
+          "input": "1 1000000000000\n12\n",
+          "note": "one card and many draws"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1000000000000\n0 0 0\n",
+          "note": "only zeros"
+        },
+        {
+          "input": "5 1\n1 2 3 4 10\n",
+          "note": "one draw only"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 50\n8 8 8 8 8\n",
+          "note": "all cards equal"
+        },
+        {
+          "input": "4 10\n0 0 0 100\n",
+          "note": "one jackpot among zeros"
+        },
+        {
+          "input": "5 100\n1 2 3 9 9\n",
+          "note": "two top cards equal"
+        },
+        {
+          "input": "3 3\n1 2 3\n",
+          "note": "a card equals the average"
+        },
+        {
+          "input": "6 1000000000000\n5 1 4 1000000 2 3\n",
+          "note": "many draws reach the top"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 1\n0 0 0 0 0 0 0 0 0 1\n",
+          "note": "the answer is a tiny fraction of the top prize"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          1,
+          "random"
+        ],
+        [
+          2,
+          2,
+          2,
+          "random"
+        ],
+        [
+          3,
+          3,
+          3,
+          "few"
+        ],
+        [
+          4,
+          4,
+          5,
+          "few"
+        ],
+        [
+          5,
+          5,
+          10,
+          "random"
+        ],
+        [
+          6,
+          6,
+          20,
+          "two"
+        ],
+        [
+          7,
+          7,
+          50,
+          "jackpot"
+        ],
+        [
+          8,
+          8,
+          100,
+          "few"
+        ],
+        [
+          9,
+          9,
+          150,
+          "random"
+        ],
+        [
+          10,
+          10,
+          200,
+          "spread"
+        ],
+        [
+          11,
+          6,
+          30,
+          "equal"
+        ],
+        [
+          12,
+          5,
+          40,
+          "zero"
+        ],
+        [
+          13,
+          8,
+          60,
+          "close"
+        ],
+        [
+          14,
+          10,
+          7,
+          "random"
+        ],
+        [
+          15,
+          12,
+          25,
+          "few"
+        ],
+        [
+          16,
+          3,
+          200,
+          "jackpot"
+        ],
+        [
+          17,
+          20,
+          80,
+          "spread"
+        ],
+        [
+          18,
+          15,
+          120,
+          "random"
+        ],
+        [
+          19,
+          4,
+          4,
+          "two"
+        ],
+        [
+          20,
+          9,
+          9,
+          "few"
+        ],
+        [
+          21,
+          30,
+          100,
+          "random"
+        ],
+        [
+          22,
+          25,
+          180,
+          "close"
+        ],
+        [
+          23,
+          12,
+          3,
+          "spread"
+        ],
+        [
+          24,
+          7,
+          90,
+          "two"
+        ],
+        [
+          25,
+          14,
+          33,
+          "random"
+        ],
+        [
+          26,
+          11,
+          170,
+          "jackpot"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          1000,
+          "random"
+        ],
+        [
+          42,
+          100000,
+          1000000,
+          "random"
+        ],
+        [
+          43,
+          100000,
+          1000000000000,
+          "random"
+        ],
+        [
+          44,
+          100000,
+          100000,
+          "few"
+        ],
+        [
+          45,
+          100000,
+          500000,
+          "two"
+        ],
+        [
+          46,
+          99999,
+          300000,
+          "spread"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          100000,
+          1000000,
+          "jackpot"
+        ],
+        [
+          52,
+          100000,
+          2500000,
+          "jackpot"
+        ],
+        [
+          53,
+          100000,
+          1000000000000,
+          "jackpot"
+        ],
+        [
+          54,
+          100000,
+          1000000000000,
+          "close"
+        ],
+        [
+          55,
+          100000,
+          5000000000,
+          "spread"
+        ],
+        [
+          56,
+          100000,
+          999999999999,
+          "close"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "With only one draw left you get the average. With more draws left, when should you keep a card?",
+    "Keep it if it beats the value E of playing the remaining draws. So the new value is the average of max(card, E).",
+    "E only grows. While it stays between two neighbouring prizes, the step is E → (c·E + S) / n with fixed c and S. Jump over all those steps with a formula."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · k)",
+      "space": "O(1)",
+      "summary": "Start from the average and, once per extra draw, replace E by the average of max(card, E)."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort. While c cards are at most E, E moves towards S / (n - c) geometrically, so compute how many draws pass the next card."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "scratch-card-keep-or-throw-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The average is 5, so with one more draw only the card 9 is kept and the value rises to 19/3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "c",
+          "value",
+          "left",
+          "steps",
+          "target"
+        ],
+        "steps": {
+          "pass": {
+            "caption": "With value {value}, the cards below it are being counted: {c} so far.",
+            "focus": {
+              "layer": "a",
+              "at": "c"
+            }
+          },
+          "jump": {
+            "caption": "{steps} draw(s) with {c} card(s) thrown back bring the value to {value}.",
+            "focus": {
+              "layer": "a",
+              "at": "min(c, len(a) - 1)"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}, which is 19/3."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "prizes in sorted order",
+            "value": "a"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "c",
+              "value",
+              "left"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Keep or redraw, at most k draws, k up to 10^12. Expected value?",
+    "back": "E_t = average of max(a_i, E_(t-1)). While c cards are <= E the step is linear, E goes towards S/(n-c) by factor c/n. Jump to the next card with a logarithm."
+  },
+  "related": [
+    "binding-volumes-never-thinner",
+    "two-processions-separate-roads"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Scratch card rakho ya phenko",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `k` hain. Doosri line me `n` integers `a_1, ..., a_n` hain.",
+      "output_format": "Expected prize print karo. Zyada se zyada `10^-6` ki absolute ya relative galti chalegi.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ k ≤ 10^12`\n- `0 ≤ a_i ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Har card 0 deta ho to 0 print karo.",
+        "floating": "Zyada se zyada 10^-6 ki absolute ya relative galti chalegi."
+      },
+      "hints": [
+        "Sirf ek draw bacha ho to average milta hai. Zyada draws bache hon to card kab rakhoge?",
+        "Card tab rakho jab wo bache draws ki value E se bada ho. To nayi value max(card, E) ka average hai.",
+        "E sirf badhta hai. Jab tak wo do padosi prizes ke beech hai, step E → (c·E + S) / n hai jisme c aur S fixed hain. Un saare steps ko ek formula se kood jao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Average se shuru karo aur har extra draw par E ko max(card, E) ke average se badlo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sort karo. Jab c cards E tak hain, E geometric tareeke se S / (n - c) ki taraf jaata hai, to agla card paar karne wale draws nikaal lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosra draw average 5 ka hai, to pehle me sirf 9 rakhte ho: (9 + 5 + 5) / 3 = 19/3."
+            },
+            {
+              "explanation": "Ek draw ki value 2 hai aur do draws ki 2.75. Teen draws me 5 turant rakhte ho, warna 2.75 lete ho."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "scratch-card-keep-or-throw-run",
+          "alt": "Pehla sample. Average 5 hai, to ek aur draw me sirf 9 wala card rakha jaata hai aur value 19/3 ho jaati hai.",
+          "data": {
+            "steps": {
+              "pass": {
+                "caption": "Value {value} hai, us tak ke cards gin rahe hain: abhi {c}."
+              },
+              "jump": {
+                "caption": "{c} card phenkne wale {steps} draw se value {value} ho jaati hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}, jo 19/3 hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Rakho ya dobara nikalo, max k draws, k 10^12 tak. Expected value?",
+        "back": "E_t = max(a_i, E_(t-1)) ka average. Jab c cards <= E hain to step linear hai, E factor c/n se S/(n-c) ki taraf jaata hai. Agle card tak logarithm se koodo."
+      }
+    }
+  }
+}
