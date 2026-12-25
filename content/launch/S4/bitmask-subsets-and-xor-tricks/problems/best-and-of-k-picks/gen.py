@@ -11,6 +11,9 @@
 #   odd    - plant with T odd (bit 0 set), so the answer uses bit 0
 #   top    - plant with bit 29 in T
 #   dup    - only a few distinct codes, many copies
+#   exact  - exactly k codes contain a hidden grade T, no extra ones (breaks "more than k" for "at least k")
+#   order  - k codes are only the top bit, the others have every lower bit
+#            (breaks a bit loop that runs from bit 0 upwards)
 #   full   - every code is 2^30 - 1 (the largest answer)
 #   zero   - codes are single bits, so every bundle of 2 or more has AND 0 unless 2 share a bit
 import random
@@ -79,6 +82,15 @@ elif mode == "bigone":
 elif mode == "dup":
     pool = [rnd() for _ in range(rng.randint(2, 5))]
     a = [rng.choice(pool) for _ in range(n)]
+elif mode == "exact":
+    t = target(force_top=True) | 1
+    a = [t | (rnd() & rnd()) for _ in range(k)]
+    for _ in range(n - k):
+        v = t | rnd()
+        a.append(v & ~(1 << rng.choice([b for b in range(bits) if t >> b & 1])))
+elif mode == "order":
+    hb = 1 << (bits - 1)
+    a = [hb] * k + [hb - 1] * (n - k)
 elif mode == "full":
     a = [(1 << 30) - 1] * n
 elif mode == "zero":
