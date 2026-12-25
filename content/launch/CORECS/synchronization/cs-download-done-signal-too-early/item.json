@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-download-done-signal-too-early",
+  "version": 1,
+  "title": "The download finished before anyone listened",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-os",
+  "topic": "synchronization",
+  "tags": {
+    "topics": [
+      "synchronization"
+    ],
+    "patterns": [
+      "condition-variable",
+      "lost-signal"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "The `worker` thread runs completely before `main` reaches its code. Assume no spurious wakeup happens and no other thread uses `done`.\n\n```c\n/* worker */\npthread_mutex_lock(&m);\npthread_cond_signal(&done);\npthread_mutex_unlock(&m);\n\n/* main, later */\npthread_mutex_lock(&m);\npthread_cond_wait(&done, &m);\npthread_mutex_unlock(&m);\nputs(\"file ready\");\n```\n\nWhat happens?",
+  "options": [
+    "`main` prints at once, as the earlier signal was saved in `done`",
+    "`worker` blocks in the signal call until `main` starts waiting",
+    "`main` gets an error from the wait, as the signal already happened",
+    "`main` sleeps forever, as a signal with no waiter is lost"
+  ],
+  "correct": 3,
+  "explanation": "A condition variable has no memory. `pthread_cond_signal` wakes a thread that is waiting at that moment; if none is, nothing happens. `main` then waits for a signal that will never come, and \"file ready\" is not printed.\n\nThe fix is a flag: the worker sets `finished = 1` under `m` and signals; `main` runs `while (!finished) pthread_cond_wait(&done, &m);`.\n\n\"Saved in `done`\" is how a semaphore behaves, not a condition variable. Signalling never blocks to wait for a waiter. The wait cannot know about old signals, so it reports no error.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought the condition variable remembers signals"
+    },
+    {
+      "option": 1,
+      "mistake": "thought signal waits for a receiver"
+    },
+    {
+      "option": 2,
+      "mistake": "thought a late wait is reported as an error"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "Signal on a condition variable with no waiter?",
+    "back": "It is lost; keep the fact in a shared variable and check it."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Sunne wale se pehle download khatam",
+      "stem": "`main` ke apne code tak pahunchne se pehle `worker` thread poora chal jaata hai. Maan lo koi spurious wakeup nahi hota aur koi doosra thread `done` use nahi karta.\n\n```c\n/* worker */\npthread_mutex_lock(&m);\npthread_cond_signal(&done);\npthread_mutex_unlock(&m);\n\n/* main, later */\npthread_mutex_lock(&m);\npthread_cond_wait(&done, &m);\npthread_mutex_unlock(&m);\nputs(\"file ready\");\n```\n\nKya hota hai?",
+      "options": [
+        "`main` turant print karta hai, kyunki pehle wala signal `done` me save tha",
+        "`worker` signal call me tab tak block rehta hai jab tak `main` wait shuru na kare",
+        "`main` ko wait se error milta hai, kyunki signal pehle hi ho chuka",
+        "`main` hamesha sota hai, kyunki bina waiter wala signal kho jaata hai"
+      ],
+      "explanation": "Condition variable ki koi memory nahi hoti. `pthread_cond_signal` us waqt wait kar rahe thread ko jagata hai; koi nahi to kuch nahi hota. Phir `main` aise signal ka wait karta hai jo kabhi nahi aayega, aur \"file ready\" print nahi hota.\n\nFix ek flag hai: worker `m` ke andar `finished = 1` karke signal kare; `main` chalaye `while (!finished) pthread_cond_wait(&done, &m);`.\n\n\"`done` me save tha\" semaphore ka behaviour hai, condition variable ka nahi. Signal kabhi waiter ke intezaar me block nahi hota. Wait ko purane signal ka pata nahi, isliye error bhi nahi deta.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki condition variable signals yaad rakhta hai"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki signal receiver ka wait karta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki der se kiya wait error deta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Bina waiter ke condition variable par signal?",
+        "back": "Kho jaata hai; baat shared variable me rakho aur use jaancho."
+      }
+    }
+  }
+}

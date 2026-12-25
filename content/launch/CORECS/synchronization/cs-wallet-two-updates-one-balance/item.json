@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-wallet-two-updates-one-balance",
+  "version": 1,
+  "title": "Two updates to one wallet balance",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "cs-os",
+  "topic": "synchronization",
+  "tags": {
+    "topics": [
+      "synchronization"
+    ],
+    "patterns": [
+      "race-condition",
+      "lost-update"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A wallet balance in shared memory is ₹500. Thread X adds ₹200 and thread Y spends ₹100, each running once. Each thread does three separate steps: read the balance into its own register, change the register, write the register back. There is no lock. Which list gives **every** possible final balance?",
+  "options": [
+    "Only ₹600",
+    "₹400 or ₹700",
+    "₹600 or ₹700",
+    "₹400, ₹600 or ₹700"
+  ],
+  "correct": 3,
+  "explanation": "This is a race condition: the result depends on how the steps of the two threads interleave.\n\n1. If one thread finishes all three steps before the other reads, both changes count: 500 + 200 − 100 = 600.\n2. If both read 500 before either writes, the later write replaces the earlier one. X writing last gives 700; Y writing last gives 400.\n\n\"Only ₹600\" would need each read-change-write to be indivisible, which needs a lock or an atomic operation. \"₹400 or ₹700\" forgets that the unlucky overlap is possible, not certain. \"₹600 or ₹700\" forgets that Y's write can also come last and wipe out the addition.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "assumed each update runs as one unbroken step"
+    },
+    {
+      "option": 1,
+      "mistake": "left out the orders where one thread finishes before the other reads"
+    },
+    {
+      "option": 2,
+      "mistake": "thought only the addition can survive a clash"
+    }
+  ],
+  "time_target_sec": 60,
+  "solver": "import json\nfrom itertools import combinations\nseen = set()\nfor xs in combinations(range(6), 3):\n    bal, reg, step = 500, [0, 0], [0, 0]\n    for i in range(6):\n        t = 0 if i in xs else 1\n        if step[t] == 0: reg[t] = bal\n        elif step[t] == 1: reg[t] += (200, -100)[t]\n        else: bal = reg[t]\n        step[t] += 1\n    seen.add(bal)\na, b, c = [f\"₹{v}\" for v in sorted(seen)]\nprint(json.dumps({\"answer\": f\"{a}, {b} or {c}\"}))\n",
+  "revision_card": {
+    "front": "What makes a race condition?",
+    "back": "Shared data, at least one write, and a result that depends on the order in which the steps interleave."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek wallet balance par do updates",
+      "stem": "Shared memory me wallet balance ₹500 hai. Thread X ₹200 jodta hai aur thread Y ₹100 kharch karta hai, dono ek-ek baar chalte hain. Har thread teen alag steps karta hai: balance apne register me padhna, register badalna, register wapas likhna. Koi lock nahi hai. Kis list me **har** mumkin final balance hai?",
+      "options": [
+        "Sirf ₹600",
+        "₹400 ya ₹700",
+        "₹600 ya ₹700",
+        "₹400, ₹600 ya ₹700"
+      ],
+      "explanation": "Ye race condition hai: result is par depend karta hai ki dono threads ke steps kis order me ghulte-milte hain.\n\n1. Agar ek thread doosre ke padhne se pehle teeno steps khatam kar le, to dono badlaav ginte hain: 500 + 200 − 100 = 600.\n2. Agar dono kisi ke likhne se pehle 500 padh lein, to baad wala write pehle wale ko mita deta hai. X aakhir me likhe to 700, Y aakhir me likhe to 400.\n\n\"Only ₹600\" tabhi sach hota jab read-change-write tootta nahi, jiske liye lock ya atomic operation chahiye. \"₹400 or ₹700\" bhool jata hai ki kharab overlap ho sakta hai, zaroori nahi. \"₹600 or ₹700\" bhool jata hai ki Y ka write bhi aakhir me aakar jodna mita sakta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "maan liya ki har update bina ruke ek step me chalta hai"
+        },
+        {
+          "option": 1,
+          "mistake": "wo orders chhod diye jahan ek thread doosre ke padhne se pehle khatam ho jata hai"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki takkar me sirf jodne wala update bachta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Race condition kab banti hai?",
+        "back": "Shared data, kam se kam ek write, aur result steps ke order par depend kare."
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-print-shop-wait-releases-lock",
+  "version": 1,
+  "title": "What a waiting printer thread does with its lock",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "cs-os",
+  "topic": "synchronization",
+  "tags": {
+    "topics": [
+      "synchronization"
+    ],
+    "patterns": [
+      "monitor",
+      "condition-variable"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "In a print shop program, the printer thread holds mutex `m`, finds the job queue empty and calls `pthread_cond_wait(&has_job, &m)`. What happens to `m`?",
+  "options": [
+    "It is released while the thread sleeps, and locked again before the call returns",
+    "It stays locked while the thread sleeps, and is released when the call returns",
+    "It is released when the thread sleeps, and stays unlocked after the call returns",
+    "It stays locked the whole time, so only the signalling thread may borrow it"
+  ],
+  "correct": 0,
+  "explanation": "`pthread_cond_wait` does two things as one atomic step: it releases `m` and puts the thread to sleep. Another thread can now lock `m`, add a job and signal `has_job`. Because release and sleep are atomic, no signal sent under `m` can slip in between them. Before the call returns, the woken thread locks `m` again, so it reads the queue safely.\n\n\"It stays locked while the thread sleeps\" would mean no one could ever add a job. \"Stays unlocked after the call returns\" forgets the relock. A mutex cannot be borrowed: only its owner unlocks it.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "thought the sleeper keeps its lock"
+    },
+    {
+      "option": 2,
+      "mistake": "forgot that the wait locks again before returning"
+    },
+    {
+      "option": 3,
+      "mistake": "thought a mutex can be lent to another thread"
+    }
+  ],
+  "time_target_sec": 45,
+  "revision_card": {
+    "front": "What does a condition wait do with the mutex?",
+    "back": "Releases it atomically with sleeping, and locks it again before returning."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Wait karta printer thread apne lock ka kya karta hai",
+      "stem": "Ek print shop program me printer thread ke paas mutex `m` hai. Use job queue khaali milti hai aur woh `pthread_cond_wait(&has_job, &m)` call karta hai. `m` ka kya hota hai?",
+      "options": [
+        "Thread ke sote waqt release hota hai, aur call lautne se pehle dobara lock hota hai",
+        "Thread ke sote waqt locked rehta hai, aur call lautne par release hota hai",
+        "Thread ke sone par release hota hai, aur call lautne ke baad bhi unlocked rehta hai",
+        "Poore samay locked rehta hai, bas signal karne wala thread ise udhaar le sakta hai"
+      ],
+      "explanation": "`pthread_cond_wait` do kaam ek atomic step me karta hai: `m` release karta hai aur thread ko sula deta hai. Ab doosra thread `m` lock karke job daal sakta hai aur `has_job` signal kar sakta hai. Release aur sona atomic hain, isliye `m` ke andar bheja gaya koi signal beech me nahi chhoot sakta. Call lautne se pehle jaaga hua thread `m` dobara lock karta hai, to queue surakshit padhta hai.\n\n\"Sote waqt locked rehta hai\" hota to koi job daal hi nahi paata. \"Lautne ke baad unlocked\" wala dobara lock hona bhool jaata hai. Mutex udhaar nahi diya jaata: use sirf owner unlock karta hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "socha ki sone wala lock pakde rehta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "bhool gaye ki wait lautne se pehle dobara lock karta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki mutex doosre thread ko udhaar diya ja sakta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Condition wait mutex ke saath kya karta hai?",
+        "back": "Sone ke saath atomically release karta hai, aur lautne se pehle dobara lock karta hai."
+      }
+    }
+  }
+}

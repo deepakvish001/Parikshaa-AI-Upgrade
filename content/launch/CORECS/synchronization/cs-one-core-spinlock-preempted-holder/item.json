@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-one-core-spinlock-preempted-holder",
+  "version": 1,
+  "title": "Spinning while the holder is off the CPU",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-os",
+  "topic": "synchronization",
+  "tags": {
+    "topics": [
+      "synchronization"
+    ],
+    "patterns": [
+      "spinlock",
+      "round-robin"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A single-core machine uses round robin with a 20 ms time slice. Thread H takes a spinlock and is preempted when it still needs 4 ms of CPU inside the critical section. Threads T1, T2 and T3 are ahead of H in the ready queue, in that order, and each immediately tries the same lock and only spins. Ignore switching time, and no other thread arrives. How long after H is preempted does it release the lock?",
+  "options": [
+    "4 ms",
+    "24 ms",
+    "64 ms",
+    "60 ms"
+  ],
+  "correct": 2,
+  "explanation": "A spinlock waiter stays runnable and keeps testing the lock. On one core the holder cannot run while a waiter is spinning, so nothing can change during that slice.\n\n1. T1 spins for its whole 20 ms slice.\n2. T2 does the same, then T3: 60 ms gone with no useful work.\n3. H runs again, finishes its 4 ms and releases: 60 + 4 = **64 ms**.\n\n\"4 ms\" would be true only if H had a core to itself. \"24 ms\" forgets that T2 and T3 also spin. \"60 ms\" is when H gets the CPU back, not when it releases. A blocking mutex would put the waiters to sleep instead.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "assumed the spinning threads do not use up CPU time"
+    },
+    {
+      "option": 1,
+      "mistake": "let only the first waiting thread use a full slice"
+    },
+    {
+      "option": 3,
+      "mistake": "counted the three wasted slices and not the remaining work of H"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nqueue = [\"T1\", \"T2\", \"T3\", \"H\"]\nnow, left = 0, 4\nwhile left:\n    t = queue.pop(0)\n    for _ in range(20):\n        now += 1\n        if t == \"H\":\n            left -= 1\n            if not left: break\n    queue.append(t)\nprint(json.dumps({\"answer\": f\"{now} ms\"}))\n",
+  "revision_card": {
+    "front": "When is a spinlock a good choice?",
+    "back": "Multiple cores and a critical section shorter than the cost of sleeping and waking; on one core spinning wastes the slice."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Holder CPU se bahar, baaki spin karte rahein",
+      "stem": "Single-core machine 20 ms time slice wala round robin chalata hai. Thread H ek spinlock leta hai aur tab preempt ho jata hai jab use critical section ke andar abhi 4 ms CPU aur chahiye. Ready queue me H se aage threads T1, T2 aur T3 hain, isi order me, aur har ek turant wahi lock maangta hai aur sirf spin karta hai. Switching time ignore karo, aur koi naya thread nahi aata. H preempt hone ke kitni der baad lock chhodta hai?",
+      "options": [
+        "4 ms",
+        "24 ms",
+        "64 ms",
+        "60 ms"
+      ],
+      "explanation": "Spinlock ka waiter runnable rehta hai aur lock check karta rehta hai. Ek core par jab tak waiter spin kar raha hai holder chal nahi sakta, to us slice me kuch badal hi nahi sakta.\n\n1. T1 apna poora 20 ms slice spin karta hai.\n2. Phir T2, phir T3: 60 ms bina kisi kaam ke gaye.\n3. H dobara chalta hai, apne 4 ms poore karke lock chhodta hai: 60 + 4 = **64 ms**.\n\n\"4 ms\" tabhi sach hota jab H ke paas apna core hota. \"24 ms\" bhoolta hai ki T2 aur T3 bhi spin karte hain. \"60 ms\" wo samay hai jab H ko CPU wapas milta hai, jab wo lock chhodta hai wo nahi. Blocking mutex waiters ko sula deta.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "maan liya ki spin karne wale threads CPU time nahi khate"
+        },
+        {
+          "option": 1,
+          "mistake": "sirf pehle waiter ko poora slice diya"
+        },
+        {
+          "option": 3,
+          "mistake": "teen bekaar slices gine, H ka bacha kaam nahi"
+        }
+      ],
+      "revision_card": {
+        "front": "Spinlock kab achha hai?",
+        "back": "Kai cores hon aur critical section sone-jaagne ke kharch se chhota ho; ek core par spin slice barbaad karta hai."
+      }
+    }
+  }
+}
