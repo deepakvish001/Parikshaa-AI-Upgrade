@@ -1,0 +1,449 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-post-office-two-sorters-one-roll-call",
+  "version": 1,
+  "title": "Two sorters, one roll call",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "thread-coordination"
+    ],
+    "patterns": [
+      "ordered-printing",
+      "wait-notify",
+      "two-threads"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of merging two sorted lists, done by two threads that cannot see each other's list.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Java",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` followed by the `n` codes of the first sorter. The second line holds `m` followed by the `m` codes of the second.",
+  "output_format": "Two lines, one for each run, listing the calls in order as `A` or `B` followed by the code (`A` is the first sorter). Print `-` if there are no calls.",
+  "constraints": "- `0 ≤ n, m ≤ 100`\n- `1 ≤ code ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "code",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no codes at all, each run prints `-`.",
+    "ties": "Equal codes go to the first sorter."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-tie-to-either.java"
+      },
+      "expect": "WA",
+      "why": "The second sorter goes first on equal codes and the first one waits."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-never-says-done.java"
+      },
+      "expect": "WA",
+      "why": "A sorter whose stack is empty never says so, and the other waits for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-strict-turns.java"
+      },
+      "expect": "WA",
+      "why": "The sorters take turns one by one without comparing the codes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2 5 9\n3 4 6 8\n",
+          "expected": "A2 B4 A5 B6 B8 A9\nA2 B4 A5 B6 B8 A9\n",
+          "explanation": "The codes are called in sorted order, whichever sorter starts."
+        },
+        {
+          "input": "3 5 5 8\n2 5 8\n",
+          "expected": "A5 A5 B5 A8 B8\nA5 A5 B5 A8 B8\n",
+          "explanation": "On equal codes the first sorter calls all its copies before the second calls any."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\n0\n",
+          "note": "nothing at all"
+        },
+        {
+          "input": "0\n1 5\n",
+          "note": "only the second has a letter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 999999 1000000\n2 1000000 1000000\n",
+          "note": "largest codes"
+        },
+        {
+          "input": "4 1 2 3 4\n0\n",
+          "note": "only the first has letters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 7 7 7 7\n3 7 7 7\n",
+          "note": "all codes equal"
+        },
+        {
+          "input": "3 10 11 12\n3 1 2 3\n",
+          "note": "second wholly smaller"
+        },
+        {
+          "input": "3 1 2 3\n3 10 11 12\n",
+          "note": "first wholly smaller"
+        },
+        {
+          "input": "6 1 2 3 4 5 6\n1 2\n",
+          "note": "the second ends early"
+        },
+        {
+          "input": "5 1 3 3 6 6\n5 3 3 3 6 9\n",
+          "note": "ties in the middle"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 4\n1 4\n",
+          "note": "one letter each, same code"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "mix",
+          1,
+          2
+        ],
+        [
+          2,
+          "mix",
+          3,
+          3
+        ],
+        [
+          3,
+          "dup",
+          4,
+          5
+        ],
+        [
+          4,
+          "dup",
+          6,
+          2
+        ],
+        [
+          5,
+          "mix",
+          5,
+          8
+        ],
+        [
+          6,
+          "alt",
+          4,
+          4
+        ],
+        [
+          7,
+          "alt",
+          5,
+          3
+        ],
+        [
+          8,
+          "after",
+          4,
+          6
+        ],
+        [
+          9,
+          "one",
+          3,
+          5
+        ],
+        [
+          10,
+          "same",
+          6,
+          6
+        ],
+        [
+          11,
+          "mix",
+          8,
+          1
+        ],
+        [
+          12,
+          "dup",
+          7,
+          7
+        ],
+        [
+          13,
+          "wide",
+          5,
+          5
+        ],
+        [
+          14,
+          "mix",
+          10,
+          10
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          "mix",
+          100,
+          100
+        ],
+        [
+          22,
+          "dup",
+          100,
+          100
+        ],
+        [
+          23,
+          "wide",
+          100,
+          99
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "one",
+          100,
+          100
+        ],
+        [
+          32,
+          "after",
+          100,
+          100
+        ],
+        [
+          33,
+          "same",
+          100,
+          100
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Before calling a code, what does a sorter need to know about the other one?",
+    "Share the code on top of each stack and a flag that says a sorter has finished; wait on the monitor until it is your turn.",
+    "Wait while the other has not shown a code and has not finished, or has a smaller one (for the second sorter, a smaller or equal one)."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n + m)",
+      "space": "O(n + m)",
+      "summary": "Give both lists to one thread and merge there; it is right but it needs a sorter to see the other stack."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m)",
+      "space": "O(1)",
+      "summary": "Each sorter publishes its top code under the monitor and waits until the other's top or end proves that its own comes next."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Two threads must print in an order that depends on their data. How?",
+    "back": "Keep the needed facts (the top value of each, who has finished) under one monitor, and wait in a loop until those facts prove it is your turn."
+  },
+  "related": [
+    "java-festival-drums-take-turns",
+    "cc-post-office-pension-window-largest-first"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do sorter, ek hi roll call",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur uske baad pehle sorter ke `n` codes hain. Doosri line mein `m` aur uske baad doosre ke `m` codes.",
+      "output_format": "Do lines, har run ki ek, jisme calls order mein `A` ya `B` ke saath code (`A` pehla sorter hai). Koi call na ho to `-`.",
+      "constraints": "- `0 ≤ n, m ≤ 100`\n- `1 ≤ code ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Koi code na ho to har run `-` print karta hai.",
+        "ties": "Barabar codes mein pehla sorter pehle bolta hai."
+      },
+      "hints": [
+        "Code bolne se pehle sorter ko doosre ke baare mein kya pata hona chahiye?",
+        "Dono dher ke upar wala code aur ek flag share karo jo bataye sorter khatam hua; monitor par apni baari ka wait karo.",
+        "Jab tak doosre ne na code dikhaya ho na khatam hua ho, ya uska code chhota ho (doosre sorter ke liye chhota ya barabar), wait karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dono lists ek thread ko dekar wahin merge karo; sahi hai par tab sorter ko doosra dher dikhna padta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har sorter apna upar wala code monitor ke andar batata hai aur tab tak rukta hai jab tak doosre ka top ya ant saabit na kare ki ab uski baari hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Codes sorted order mein bole jaate hain, chahe jo bhi sorter shuru kare."
+            },
+            {
+              "explanation": "Barabar codes mein pehla sorter apni saari copies doosre se pehle bolta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do threads ko data ke hisaab se order mein print karna hai. Kaise?",
+        "back": "Zaroori baatein (har ek ka top value, kaun khatam hua) ek monitor ke andar rakho, aur loop mein tab tak wait karo jab tak ye saabit na kare ki aapki baari hai."
+      }
+    }
+  }
+}

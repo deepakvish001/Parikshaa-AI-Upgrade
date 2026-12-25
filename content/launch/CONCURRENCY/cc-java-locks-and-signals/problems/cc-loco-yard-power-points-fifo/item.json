@@ -1,0 +1,500 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-loco-yard-power-points-fifo",
+  "version": 1,
+  "title": "Power points in the loco yard",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1560,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "semaphore"
+    ],
+    "patterns": [
+      "semaphore",
+      "fairness"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own railway story and tests; the classic idea of a counting semaphore, with several units taken at once in arrival order.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Java",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `k` and `q`. Then `q` lines follow:\n\n- `in x need`: loco `x` arrives and calls `use` with `need`.\n- `out x`: the test of loco `x` ends normally.\n- `trip x`: the test of loco `x` ends with an exception.\n\nA loco number arrives only once, and only a loco that is testing gets `out` or `trip`.",
+  "output_format": "After every line of input, print `testing:` and the numbers of the locos testing now, smallest first, or `-` if there is none. After a `trip` line, the line starts with `fault caught, `.",
+  "constraints": "- `1 ≤ k ≤ 8`\n- `1 ≤ q ≤ 40`\n- `1 ≤ need ≤ k`\n- `1 ≤ x ≤ 99`",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "need",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 99
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no loco is testing, print `testing: -`."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-newcomer-overtakes.java"
+      },
+      "expect": "WA",
+      "why": "An unfair semaphore lets a new loco with a small need take free points before an earlier one that needs more."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-point-at-a-time.java"
+      },
+      "expect": "WA",
+      "why": "Takes the points one by one, so two waiting locos can each hold a part and block each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-no-finally.java"
+      },
+      "expect": "WA",
+      "why": "A failing test skips the release, so its points never come back."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 5\nin 4 2\nin 7 2\nout 4\nin 9 1\nout 7\n",
+          "expected": "testing: 4\ntesting: 4\ntesting: 7\ntesting: 7 9\ntesting: 9\n",
+          "explanation": "Loco 7 needs 2 points and only 1 is free, so it waits. It goes in when 4 leaves, and 9 takes the last point."
+        },
+        {
+          "input": "2 3\nin 1 2\nin 2 1\ntrip 1\n",
+          "expected": "testing: 1\ntesting: 1\nfault caught, testing: 2\n",
+          "explanation": "Loco 1 takes both points. Its test fails, the points come back anyway, and loco 2 gets in."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nin 1 1\n",
+          "note": "one loco comes"
+        },
+        {
+          "input": "1 2\nin 5 1\nout 5\n",
+          "note": "it comes and leaves"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 10\nin 1 1\nin 2 1\nin 3 1\nin 4 1\nin 5 1\nin 6 1\nin 7 1\nin 8 1\nin 9 1\nout 3\n",
+          "note": "eight locos on eight points"
+        },
+        {
+          "input": "8 4\nin 99 8\nin 1 8\nout 99\nout 1\n",
+          "note": "one loco needs all points"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 6\nin 1 2\nin 2 3\nin 3 1\nout 1\nout 2\nout 3\n",
+          "note": "a small loco must not pass a big one"
+        },
+        {
+          "input": "2 6\nin 1 2\nin 2 2\nin 3 2\nout 1\nout 2\nout 3\n",
+          "note": "two locos wait for two points each"
+        },
+        {
+          "input": "4 8\nin 1 4\nin 2 1\nin 3 1\nin 4 2\nout 1\nout 2\nout 3\nout 4\n",
+          "note": "one return lets several in"
+        },
+        {
+          "input": "3 4\nin 1 3\ntrip 1\nin 2 3\nout 2\n",
+          "note": "a fault with nobody waiting, then a full need"
+        },
+        {
+          "input": "1 6\nin 1 1\nin 2 1\nin 3 1\ntrip 1\ntrip 2\ntrip 3\n",
+          "note": "faults in a chain"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 6\nin 10 2\ntrip 10\nin 11 1\nout 11\nin 12 2\nout 12\n",
+          "note": "the yard empties again and again"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          8,
+          "any"
+        ],
+        [
+          2,
+          3,
+          10,
+          "any"
+        ],
+        [
+          3,
+          3,
+          12,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          12,
+          "mix"
+        ],
+        [
+          5,
+          2,
+          10,
+          "halves"
+        ],
+        [
+          6,
+          3,
+          12,
+          "halves"
+        ],
+        [
+          7,
+          4,
+          14,
+          "crowd"
+        ],
+        [
+          8,
+          3,
+          14,
+          "trips"
+        ],
+        [
+          9,
+          5,
+          16,
+          "any"
+        ],
+        [
+          10,
+          4,
+          16,
+          "mix"
+        ],
+        [
+          11,
+          1,
+          8,
+          "any"
+        ],
+        [
+          12,
+          6,
+          14,
+          "crowd"
+        ],
+        [
+          13,
+          3,
+          16,
+          "mix"
+        ],
+        [
+          14,
+          4,
+          12,
+          "all"
+        ],
+        [
+          15,
+          5,
+          12,
+          "ones"
+        ],
+        [
+          16,
+          2,
+          16,
+          "trips"
+        ],
+        [
+          17,
+          3,
+          18,
+          "crowd"
+        ],
+        [
+          18,
+          7,
+          20,
+          "halves"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          8,
+          40,
+          "any"
+        ],
+        [
+          22,
+          6,
+          40,
+          "mix"
+        ],
+        [
+          23,
+          5,
+          40,
+          "crowd"
+        ],
+        [
+          24,
+          8,
+          40,
+          "halves"
+        ],
+        [
+          25,
+          4,
+          40,
+          "trips"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          8,
+          40,
+          "mix"
+        ],
+        [
+          32,
+          2,
+          40,
+          "halves"
+        ],
+        [
+          33,
+          3,
+          40,
+          "mix"
+        ],
+        [
+          34,
+          8,
+          40,
+          "ones"
+        ],
+        [
+          35,
+          7,
+          40,
+          "crowd"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Java has a class that holds a number of permits, and threads take and return them.",
+    "A `Semaphore` can take several permits in one call, and it has a setting that keeps the waiting threads in order.",
+    "Think about `new Semaphore(k, true)`, `acquire(need)` and where `release(need)` must be written so that an exception cannot skip it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Keep a queue of waiting locos and a free count by hand, and let every thread check whether it is at the front."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "A fair semaphore with `k` permits queues the callers; `acquire(need)` takes all permits together and a `finally` block returns them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a `Semaphore` give you that a lock does not?",
+    "back": "It counts permits: several threads can be inside, one thread can take several at once, and `true` in the constructor keeps them in order. Release in `finally`."
+  },
+  "related": [
+    "cc-shunting-engine-coaches-guard-order",
+    "cc-porter-crew-halt-by-halt"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Loco yard ke power points",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `k` aur `q` hain. Phir `q` lines hain:\n\n- `in x need`: loco `x` aata hai aur `need` ke saath `use` call karta hai.\n- `out x`: loco `x` ka test theek khatam hota hai.\n- `trip x`: loco `x` ka test exception se khatam hota hai.\n\nEk loco number ek hi baar aata hai, aur `out` ya `trip` sirf us loco ko milta hai jo test kar raha hai.",
+      "output_format": "Input ki har line ke baad `testing:` aur abhi test kar rahe locos ke numbers print karo, chhota pehle, ya koi na ho to `-`. `trip` wali line ke baad line `fault caught, ` se shuru hoti hai.",
+      "constraints": "- `1 ≤ k ≤ 8`\n- `1 ≤ q ≤ 40`\n- `1 ≤ need ≤ k`\n- `1 ≤ x ≤ 99`",
+      "statement_rules": {
+        "output_when_empty": "Koi loco test na kar raha ho to `testing: -` print karo."
+      },
+      "hints": [
+        "Java mein ek class hai jo kuch permits rakhti hai, aur threads unhe lete aur lautate hain.",
+        "`Semaphore` ek call mein kai permits le sakta hai, aur usme ek setting hai jo rukne walon ko order mein rakhti hai.",
+        "`new Semaphore(k, true)`, `acquire(need)` socho, aur ye bhi ki `release(need)` kahan likhein ki exception use chhod na sake."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Rukne wale locos ki queue aur free ginti haath se rakho, aur har thread dekhe ki wo sabse aage hai ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "`k` permits wala fair semaphore callers ko line mein rakhta hai; `acquire(need)` saare permits ek saath leta hai aur `finally` block unhe lautata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Loco 7 ko 2 points chahiye aur sirf 1 free hai, to wo rukta hai. 4 ke jaane par wo andar aata hai, aur 9 aakhri point le leta hai."
+            },
+            {
+              "explanation": "Loco 1 dono points leta hai. Uska test fail hota hai, points phir bhi wapas aate hain, aur loco 2 andar aata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`Semaphore` aisa kya deta hai jo lock nahi deta?",
+        "back": "Wo permits ginta hai: kai threads andar ho sakte hain, ek thread ek saath kai le sakta hai, aur constructor mein `true` unhe order mein rakhta hai. Release `finally` mein karo."
+      }
+    }
+  }
+}
