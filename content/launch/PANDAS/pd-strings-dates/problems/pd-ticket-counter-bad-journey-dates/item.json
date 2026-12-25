@@ -1,0 +1,361 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-ticket-counter-bad-journey-dates",
+  "version": 1,
+  "title": "Bad dates at the ticket counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "pandas",
+      "dates",
+      "parsing"
+    ],
+    "patterns": [
+      "to-datetime",
+      "date-format",
+      "errors-coerce"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of parsing text into dates with a fixed format and counting what fails.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Tables",
+      "position": 305
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of counters. For each counter: a line with `k`, then `k` lines with one entry each. An entry has no spaces and uses only digits, letters, `/`, `-` and `.`.",
+  "output_format": "For each counter one line: the number of bad entries, then the good dates in order, all separated by spaces. If there is no good date, write `NONE` after the number.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ k`, and the sum of `k` over all counters is at most `4000`\n- an entry has 1 to 12 characters\n- every year written with 4 digits is from `2000` to `2040`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 4000,
+      "note": "the sum over all counters"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A counter with no good date (also one with no entries) prints its bad count and `NONE`.",
+    "ties": "Equal dates are all printed."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-format-guessed.py"
+      },
+      "expect": "WA",
+      "why": "No format is given, so pandas guesses it from the first entry and may read the month first."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mixed-formats.py"
+      },
+      "expect": "WA",
+      "why": "format=\"mixed\" reads every entry in its own way, so other forms and swapped day and month are accepted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sorts-the-text.py"
+      },
+      "expect": "WA",
+      "why": "Sorts the typed text before parsing, so the order is by day of the month and not by date."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n4\n15/03/2024\n02/01/2024\n31/04/2024\n09/03/2024\n2\n31-31-2024\npending\n",
+          "expected": "1 2024-01-02 2024-03-09 2024-03-15\n2 NONE\n",
+          "explanation": "April has no 31st day, so one entry is bad. The other three are printed by date. At the second counter both entries are in a wrong form."
+        },
+        {
+          "input": "1\n3\n29/2/2024\n29/2/2023\n1/12/2023\n",
+          "expected": "1 2023-12-01 2024-02-29\n",
+          "explanation": "2024 is a leap year and 2023 is not."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0\n",
+          "note": "one counter with no entries"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2\n31/12/2040\n1/1/2000\n1\n01/1/2000\n",
+          "note": "first and last year, one and two digits mixed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n05/03/2024\n25/03/2024\n03/25/2024\n12/01/2024\n",
+          "note": "first entry can be read both ways"
+        },
+        {
+          "input": "1\n7\n29/02/2024\n29/02/2025\n30/02/2024\n31/06/2024\n30/06/2024\n31/07/2024\n31/11/2023\n",
+          "note": "leap days and short months"
+        },
+        {
+          "input": "1\n6\n2024/03/05\n05-03-2024\n5/3/24\n5/3/2024.\n005/3/2024\nNA\n",
+          "note": "other forms only"
+        },
+        {
+          "input": "1\n4\n7/8/2024\n07/08/2024\n6/8/2025\n7/8/2023\n",
+          "note": "the same day twice in two spellings"
+        },
+        {
+          "input": "4\n0\n1\n1/1/2024\n0\n2\n0/1/2024\n1/13/2024\n",
+          "note": "zero rows between other counters"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          14,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          12,
+          "swap"
+        ],
+        [
+          3,
+          5,
+          15,
+          "ends"
+        ],
+        [
+          4,
+          4,
+          16,
+          "junk"
+        ],
+        [
+          5,
+          3,
+          10,
+          "clean"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          200,
+          4000,
+          "mix"
+        ],
+        [
+          12,
+          100,
+          4000,
+          "ends"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          4000,
+          "swap"
+        ],
+        [
+          22,
+          1,
+          4000,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "pandas can turn a whole text column into dates, but it has to know which part is the day.",
+    "Tell `pd.to_datetime` the exact `format`, and ask it not to stop at a bad value.",
+    "Use `errors=\"coerce\"`, count the missing results, drop them, sort the dates and only then make text."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k log k)",
+      "space": "O(k)",
+      "summary": "Split each entry at `/`, check the three parts by hand and let the standard library say whether the day exists."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k log k)",
+      "space": "O(k)",
+      "summary": "Parse the column once with a fixed format, turning failures into missing values, then sort real dates."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you turn typed text into dates safely in pandas?",
+    "back": "`pd.to_datetime(s, format=\"%d/%m/%Y\", errors=\"coerce\")`: bad values become `NaT`, then count or drop them."
+  },
+  "related": [
+    "pd-goods-train-weekday-run-report",
+    "pd-dairy-milk-month-end-report"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ticket counter ki galat dates",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, counters ki ginti. Har counter ke liye: ek line mein `k`, phir `k` lines, har ek mein ek entry. Entry mein space nahi hota, sirf digits, letters, `/`, `-` aur `.` hote hain.",
+      "output_format": "Har counter ke liye ek line: galat entries ki ginti, phir sahi dates order mein, sab space se alag. Agar ek bhi sahi date nahi hai, to ginti ke baad `NONE` likho.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `0 ≤ k`, aur saare counters ke `k` ka sum zyada se zyada `4000` hai\n- entry mein 1 se 12 characters hote hain\n- 4 digits wala har year `2000` se `2040` tak hai",
+      "statement_rules": {
+        "output_when_empty": "Jis counter par ek bhi sahi date nahi (ya koi entry hi nahi), wahan galat ginti aur `NONE` print hota hai.",
+        "ties": "Barabar dates sab print hoti hain."
+      },
+      "hints": [
+        "pandas poore text column ko dates bana sakta hai, par use pata hona chahiye ki day kaunsa hissa hai.",
+        "`pd.to_datetime` ko exact `format` batao, aur kaho ki galat value par ruke nahi.",
+        "`errors=\"coerce\"` lagao, missing results gino, unhe hatao, dates sort karo aur uske baad hi text banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har entry ko `/` par todo, teeno hisse khud check karo aur standard library se poochho ki wo din hota hai ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Column ko fixed format se ek baar parse karo, fail hone wali values missing ban jaati hain, phir asli dates sort karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "April mein 31 tareekh nahi hoti, to ek entry galat hai. Baaki teen date ke order mein print hoti hain. Doosre counter par dono entries galat form mein hain."
+            },
+            {
+              "explanation": "2024 leap year hai, 2023 nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "pandas mein type kiye hue text ko safely date kaise banate hain?",
+        "back": "`pd.to_datetime(s, format=\"%d/%m/%Y\", errors=\"coerce\")`: galat values `NaT` ban jaati hain, phir unhe gino ya hatao."
+      }
+    }
+  }
+}
