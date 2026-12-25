@@ -1,0 +1,693 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "welding-arm-gentle-heights",
+  "version": 1,
+  "title": "The welding arm that cannot jerk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "heaps"
+    ],
+    "patterns": [
+      "slope-trick",
+      "convex-piecewise-dp",
+      "two-heaps"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a welding robot with our own numbers and tests; keeping the breakpoints of a convex cost in two heaps is a classic idea, here with different limits up and down.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "ICPC team practice",
+      "position": 219
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`, `U` and `D`. The second line has `a_1, …, a_n`.",
+  "output_format": "Print one integer: the smallest error.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ U, D ≤ 10^9`\n- `0 ≤ a_i ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "U",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "D",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the seam can be followed exactly (for example with one point), print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-follow-the-seam.py"
+      },
+      "expect": "WA",
+      "why": "Moves the tip as close to the next point as the arm allows, never looking ahead."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-best-of-two-directions.py"
+      },
+      "expect": "WA",
+      "why": "Follows the seam greedily once from the left and once from the right and takes the smaller error."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-error-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the total error in a 32-bit int."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shift-every-point.py"
+      },
+      "expect": "TLE",
+      "why": "Adds U and D to every stored break point at every step, about 5 billion changes."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 1 2\n2 6 3 1\n",
+          "expected": "3\n",
+          "explanation": "Take heights 2, 3, 3, 1. Only the second point is off, by 3."
+        },
+        {
+          "input": "3 0 0\n4 9 4\n",
+          "expected": "5\n",
+          "explanation": "The tip cannot move at all. Staying at 4 is best and costs 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 0\n1000000000\n",
+          "note": "one point"
+        },
+        {
+          "input": "2 0 0\n0 1000000000\n",
+          "note": "two points, no movement"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 1000000000 1000000000\n0 1000000000 0 1000000000 0\n",
+          "note": "free movement"
+        },
+        {
+          "input": "4 1000000000 0\n9 5 3 1\n",
+          "note": "can only climb"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1 1\n0 9 9 9\n",
+          "note": "better to start high early"
+        },
+        {
+          "input": "5 0 0\n7 7 100 7 7\n",
+          "note": "one bad point in a flat seam"
+        },
+        {
+          "input": "5 5 1\n20 0 20 0 20\n",
+          "note": "different limits matter"
+        },
+        {
+          "input": "5 2 1\n30 30 0 0 0\n",
+          "note": "a steep fall"
+        },
+        {
+          "input": "7 1 3\n5 1 9 2 8 3 7\n",
+          "note": "the median moves"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 0 0\n0 1000000000 0 1000000000 0 1000000000\n",
+          "note": "a very large error"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "tiny"
+        ],
+        [
+          2,
+          3,
+          "tiny"
+        ],
+        [
+          3,
+          4,
+          "tiny"
+        ],
+        [
+          4,
+          5,
+          "tiny"
+        ],
+        [
+          5,
+          6,
+          "tiny"
+        ],
+        [
+          6,
+          7,
+          "tiny"
+        ],
+        [
+          7,
+          8,
+          "tiny"
+        ],
+        [
+          8,
+          9,
+          "tiny"
+        ],
+        [
+          9,
+          10,
+          "tiny"
+        ],
+        [
+          10,
+          6,
+          "wide"
+        ],
+        [
+          11,
+          8,
+          "wide"
+        ],
+        [
+          12,
+          10,
+          "wide"
+        ],
+        [
+          13,
+          12,
+          "wide"
+        ],
+        [
+          14,
+          15,
+          "wide"
+        ],
+        [
+          15,
+          20,
+          "wide"
+        ],
+        [
+          16,
+          5,
+          "flat"
+        ],
+        [
+          17,
+          9,
+          "flat"
+        ],
+        [
+          18,
+          14,
+          "flat"
+        ],
+        [
+          19,
+          6,
+          "zig"
+        ],
+        [
+          20,
+          9,
+          "zig"
+        ],
+        [
+          21,
+          12,
+          "zig"
+        ],
+        [
+          22,
+          18,
+          "zig"
+        ],
+        [
+          23,
+          10,
+          "saw"
+        ],
+        [
+          24,
+          20,
+          "saw"
+        ],
+        [
+          25,
+          30,
+          "tiny"
+        ],
+        [
+          26,
+          30,
+          "wide"
+        ],
+        [
+          27,
+          25,
+          "zig"
+        ],
+        [
+          28,
+          16,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          "big"
+        ],
+        [
+          32,
+          100000,
+          "loose"
+        ],
+        [
+          33,
+          100000,
+          "sorted"
+        ],
+        [
+          34,
+          100000,
+          "extreme"
+        ],
+        [
+          35,
+          100000,
+          "down"
+        ],
+        [
+          36,
+          100000,
+          "sorted"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          "big"
+        ],
+        [
+          42,
+          99999,
+          "extreme"
+        ],
+        [
+          43,
+          100000,
+          "sorted"
+        ],
+        [
+          44,
+          100000,
+          "down"
+        ],
+        [
+          45,
+          100000,
+          "loose"
+        ],
+        [
+          46,
+          100000,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Let `f(h)` be the smallest error so far when the tip is now at height `h`. What shape does the graph of `f` have?",
+    "`f` is convex and made of straight pieces whose slope changes by 1 at certain heights. One step of the arm only slides the falling part and the rising part apart.",
+    "Keep the break points left of the minimum in a max-heap and right of it in a min-heap. Shift one heap by `-D`, the other by `+U` (store the shifts, not the new values), then add `|h - a_i|`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · V · (U + D)), V is the number of heights tried",
+      "space": "O(V)",
+      "summary": "Keep the best error for every height worth trying and move to the next point by trying every allowed step."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "The best error as a function of the last height is convex; keep its break points in two heaps with lazy shifts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "welding-arm-gentle-heights-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The seam jumps from 2 to 6 while the arm can climb only 1, which costs 3. The later points fit inside the allowed range.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "left",
+          "right",
+          "error",
+          "low",
+          "high"
+        ],
+        "steps": {
+          "below": {
+            "caption": "Height {x} is below the best range that starts at {left}: the error grows to {error}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'x'"
+            }
+          },
+          "above": {
+            "caption": "Height {x} is above the best range that ends at {right}: the error grows to {error}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'x'"
+            }
+          },
+          "inside": {
+            "caption": "Height {x} lies inside the best range [{left}, {right}]: no new error.",
+            "focus": {
+              "layer": "vars",
+              "at": "'x'"
+            }
+          }
+        },
+        "end": {
+          "caption": "The smallest error is {error}."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "seam heights",
+            "value": "a"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "left",
+              "right",
+              "error"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Minimise the sum of |b_i - a_i| when each step of b lies in [-D, U]. How?",
+    "back": "The DP over the last height is convex. Break points in two heaps; per step shift left heap by -D and right heap by +U lazily, then add |h - a_i| and move one point across if needed. O(n log n)."
+  },
+  "related": [
+    "repeated-squaring-steps",
+    "stretch-product-queries-mod"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Welding arm jo jhatka nahi de sakta",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n`, `U` aur `D`. Doosri line me `a_1, …, a_n`.",
+      "output_format": "Ek integer print karo: sabse chhota error.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `0 ≤ U, D ≤ 10^9`\n- `0 ≤ a_i ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Agar seam bilkul theek follow ho sakti hai (jaise ek hi point), to 0 print karo."
+      },
+      "hints": [
+        "`f(h)` maan lo: ab tip height `h` par ho to ab tak ka sabse chhota error. `f` ka graph kis shape ka hai?",
+        "`f` convex hai aur seedhe tukdon se bana hai jinki slope kuch heights par 1 se badalti hai. Arm ka ek step bas girne wale aur chadhne wale hisse ko door sarkata hai.",
+        "Minimum ke left ke break points max-heap me aur right ke min-heap me rakho. Ek heap ko `-D`, doosre ko `+U` se shift karo (shift store karo, nayi values nahi), phir `|h - a_i|` jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har kaam ki height ka best error rakho aur agle point par har allowed step try karke jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Aakhri height ke function ke roop me best error convex hai; uske break points do heaps me lazy shift ke saath rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Heights 2, 3, 3, 1 lo. Sirf doosra point 3 se door hai."
+            },
+            {
+              "explanation": "Tip bilkul nahi hil sakti. 4 par rehna best hai, kharcha 5."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "welding-arm-gentle-heights-run",
+          "alt": "Pehla sample. Seam 2 se 6 par koodti hai jabki arm sirf 1 chadh sakta hai, kharcha 3. Baad ke points allowed range me aa jaate hain.",
+          "data": {
+            "steps": {
+              "below": {
+                "caption": "Height {x} best range ({left} se) ke neeche hai: error {error} ho gaya."
+              },
+              "above": {
+                "caption": "Height {x} best range ({right} tak) ke upar hai: error {error} ho gaya."
+              },
+              "inside": {
+                "caption": "Height {x} best range [{left}, {right}] ke andar hai: naya error nahi."
+              }
+            },
+            "end": {
+              "caption": "Sabse chhota error {error} hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Sum |b_i - a_i| minimise karo jab b ka har step [-D, U] me ho. Kaise?",
+        "back": "Aakhri height par DP convex hai. Break points do heaps me; har step left heap ko -D aur right ko +U lazy shift karo, phir |h - a_i| jodo aur zaroorat ho to ek point paar le jao. O(n log n)."
+      }
+    }
+  }
+}
