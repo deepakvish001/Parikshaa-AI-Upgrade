@@ -1,0 +1,374 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "np-feeder-loss-percent",
+  "version": 1,
+  "title": "Feeder loss report",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "numpy",
+      "ufuncs"
+    ],
+    "patterns": [
+      "safe-division",
+      "ufunc-out-where",
+      "ufunc-reduce"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of dividing only where the divisor is not zero.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-numpy",
+      "module": "Working without loops",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of reports. Each report starts with a line `f m`, then `f` lines of `m` numbers (`sent`), then `f` lines of `m` numbers (`billed`).",
+  "output_format": "For every report print the `f` rows of `monthly`, then one line with the `f` values of `overall`. Print every value with `\"%.2f\"`, so a missing percent looks like `-1.00`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ f, m ≤ 200`\n- the sum of `f * m` over all reports is at most `20000`\n- `0 ≤ billed[i, j] ≤ sent[i, j] ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "f",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every report has at least one feeder and one month.",
+    "no_answer": "Where no units were sent, the value is `-1.00`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-zero-for-shut.py"
+      },
+      "expect": "WA",
+      "why": "Starts `out` with zeros, so a shut feeder is reported as having no loss instead of `-1`."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mean-of-percents.py"
+      },
+      "expect": "WA",
+      "why": "Averages the monthly percents, which gives a small month the same weight as a big one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-divides-everything.py"
+      },
+      "expect": "RE",
+      "why": "Divides every cell and repairs with `np.where` afterwards, so a shut feeder still divides by zero."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 2\n400 400\n0 0\n300 400\n0 0\n",
+          "expected": "25.00 0.00\n-1.00 -1.00\n12.50 -1.00\n",
+          "explanation": "Feeder 0 loses `100` of `400` units in the first month and nothing in the second: `100` of `800` in all. Feeder 1 was shut."
+        },
+        {
+          "input": "1\n1 3\n10 1000 0\n5 1000 0\n",
+          "expected": "50.00 0.00 -1.00\n0.50\n",
+          "explanation": "Overall `5` of `1010` units are lost, which prints as `0.50`. The empty month adds nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n0\n0\n",
+          "note": "one shut feeder"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\n1000000 1000000\n1000000 1000000\n0 0\n1000000 1000000\n",
+          "note": "largest units, all lost and none lost"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 3\n0 0 0\n0 0 0\n0 0 0\n0 0 0\n1 4\n0 0 0 0\n0 0 0 0\n",
+          "note": "every feeder shut"
+        },
+        {
+          "input": "1\n1 4\n0 0 7 0\n0 0 3 0\n",
+          "note": "one month only is open"
+        },
+        {
+          "input": "1\n1 2\n1 1000000\n0 999999\n",
+          "note": "a tiny month beside a huge month"
+        },
+        {
+          "input": "1\n4 1\n3\n0\n7\n1\n1\n0\n7\n0\n",
+          "note": "one column, mixed feeders"
+        },
+        {
+          "input": "1\n3 2\n1 0\n0 1\n1 1\n0 0\n0 0\n1 0\n",
+          "note": "one unit sent, nothing billed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          4,
+          4,
+          "shut"
+        ],
+        [
+          2,
+          8,
+          3,
+          5,
+          "small"
+        ],
+        [
+          3,
+          8,
+          4,
+          4,
+          "uneven"
+        ],
+        [
+          4,
+          8,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          5,
+          8,
+          1,
+          6,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2,
+          100,
+          100,
+          "full"
+        ],
+        [
+          12,
+          100,
+          20,
+          20,
+          "shut"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          3,
+          6,
+          "uneven"
+        ],
+        [
+          22,
+          200,
+          1,
+          100,
+          "shut"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Dividing first and repairing afterwards is too late here: the zero must never reach the division.",
+    "`np.divide` takes `where=` to choose the cells it computes and `out=` for the array it writes into.",
+    "Make `out` with `np.full(shape, -1.0)`, pass `where=sent > 0`, and for `overall` do the same with row sums from `np.add.reduce`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(f * m)",
+      "space": "O(f * m)",
+      "summary": "Loop over every cell, test the divisor with `if`, and add up each row for the overall value."
+    },
+    {
+      "name": "optimal",
+      "time": "O(f * m)",
+      "space": "O(f * m)",
+      "summary": "`np.divide` with `where=sent > 0` and an `out` array already filled with `-1` divides only the safe cells."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you divide two arrays when some divisors are zero?",
+    "back": "`np.divide(a, b, out=np.full(a.shape, x), where=b != 0)`: skipped cells keep what `out` already held."
+  },
+  "related": [
+    "np-long-jump-running-best",
+    "np-milk-slip-total-check"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Feeder loss ki report",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, reports ki ginti. Har report `f m` se shuru hoti hai, phir `m` numbers wali `f` lines (`sent`), phir `m` numbers wali `f` lines (`billed`).",
+      "output_format": "Har report ke liye `monthly` ki `f` rows print karo, phir ek line mein `overall` ki `f` values. Har value `\"%.2f\"` se print hoti hai, to missing percent `-1.00` dikhta hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ f, m ≤ 200`\n- the sum of `f * m` over all reports is at most `20000`\n- `0 ≤ billed[i, j] ≤ sent[i, j] ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Har report mein kam se kam ek feeder aur ek mahina hai.",
+        "no_answer": "Jahan koi unit nahi bheja gaya, value `-1.00` hai."
+      },
+      "hints": [
+        "Pehle divide karke baad mein theek karna yahan late hai: zero division tak pahunchna hi nahi chahiye.",
+        "`np.divide` mein `where=` se wo cells chunte hain jo compute hon, aur `out=` wo array hai jisme likha jaata hai.",
+        "`out` ko `np.full(shape, -1.0)` se banao, `where=sent > 0` do, aur `overall` ke liye `np.add.reduce` wale row sums ke saath yahi karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har cell par loop chalao, `if` se divisor check karo, aur overall ke liye har row ko jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "`where=sent > 0` aur pehle se `-1` bhare `out` ke saath `np.divide` sirf safe cells ko divide karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Feeder 0 pehle mahine `400` mein se `100` units khota hai aur doosre mein kuch nahi: kul `800` mein se `100`. Feeder 1 band tha."
+            },
+            {
+              "explanation": "Kul `1010` mein se `5` units khoye, jo `0.50` print hota hai. Khali mahina kuch nahi jodta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kuch divisors zero hon to do arrays ko kaise divide karte hain?",
+        "back": "`np.divide(a, b, out=np.full(a.shape, x), where=b != 0)`: chhode gaye cells mein `out` ki purani value rehti hai."
+      }
+    }
+  }
+}
