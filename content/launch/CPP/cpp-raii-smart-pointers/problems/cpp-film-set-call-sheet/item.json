@@ -1,0 +1,534 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-film-set-call-sheet",
+  "version": 1,
+  "title": "One call sheet shared by the crew",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "smart-pointers",
+      "classes"
+    ],
+    "patterns": [
+      "weak-ptr",
+      "lock-and-expired"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of observing a shared object without owning it, with weak_ptr.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Memory and errors",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, `m` and `q`. Then `q` lines follow, each one of:\n\n- `in r`: a new actor enters room `r`; the one who was there leaves the room.\n- `out r`: the room `r` becomes empty.\n- `note k r`: the actor of room `r` is written on line `k`, if the room is not empty.\n- `call k`: line `k` is called and the answer is let go at once.\n- `take k`: line `k` is called and the hand keeps the answer, letting go of what it had. An empty answer leaves the hand empty.\n- `free`: the hand lets go.\n- `stale`: the stale lines are counted.",
+  "output_format": "For every command one line with two numbers. The first is: the new id for `in`; `0` for `out` and `free`; `1` or `0` for `note` (written or not); the actor's id or `0` for `call` and `take`; the count for `stale`. The second is how many actors exist after the command.",
+  "constraints": "- `1 ≤ n, m ≤ 1000`\n- `1 ≤ q ≤ 5000`\n- `1 ≤ r ≤ n`, `1 ≤ k ≤ m`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one command."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-keeps-shared-ptr.cpp"
+      },
+      "expect": "WA",
+      "why": "The sheet stores shared_ptr, so every written actor stays for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-blank-counts-as-stale.cpp"
+      },
+      "expect": "WA",
+      "why": "A blank weak_ptr is expired too, so blank lines are counted."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-first-note-stays.cpp"
+      },
+      "expect": "WA",
+      "why": "A line that was written once is never written over."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 3 7\nin 1\nnote 1 1\ncall 1\nout 1\ncall 1\nstale\ncall 2\n",
+          "expected": "1 1\n1 1\n1 1\n0 0\n0 0\n1 0\n0 0\n",
+          "explanation": "Actor 1 is written on line 1. When room 1 empties, nobody holds the actor, so line 1 answers 0 and is stale. Line 2 is blank."
+        },
+        {
+          "input": "1 1 6\nin 1\nnote 1 1\ntake 1\nin 1\ncall 1\nfree\n",
+          "expected": "1 1\n1 1\n1 1\n2 2\n1 2\n0 1\n",
+          "explanation": "The hand takes actor 1, so actor 1 still exists after actor 2 enters the room. After free only actor 2 is left."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\nstale\n",
+          "note": "one stale on a blank sheet"
+        },
+        {
+          "input": "1 1 2\nnote 1 1\ncall 1\n",
+          "note": "note an empty room"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000 1000 4\nin 1000\nnote 1000 1000\ncall 1000\nstale\n",
+          "note": "last room and last line"
+        },
+        {
+          "input": "1 2 5\nin 1\nnote 2 1\nin 1\ncall 2\nstale\n",
+          "note": "a new actor over the old one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3 5\nin 1\nnote 1 1\nnote 2 1\nout 1\nstale\n",
+          "note": "two lines for one actor, both stale"
+        },
+        {
+          "input": "2 1 7\nin 1\nnote 1 1\nout 1\nin 2\nnote 1 2\nstale\ncall 1\n",
+          "note": "writing over a stale line"
+        },
+        {
+          "input": "2 1 5\nin 1\nnote 1 1\nnote 1 2\ncall 1\nstale\n",
+          "note": "empty room does not erase a line"
+        },
+        {
+          "input": "1 2 6\nin 1\nnote 1 1\ntake 1\nout 1\ntake 2\ncall 1\n",
+          "note": "take from a blank line empties the hand"
+        },
+        {
+          "input": "1 1 7\nin 1\nnote 1 1\ntake 1\nout 1\ntake 1\nfree\ncall 1\n",
+          "note": "take the same actor again"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 5\nout 1\nfree\ncall 3\ntake 2\nstale\n",
+          "note": "every answer is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          2,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          2,
+          12,
+          "gone"
+        ],
+        [
+          4,
+          2,
+          3,
+          15,
+          "hand"
+        ],
+        [
+          5,
+          3,
+          3,
+          20,
+          "blank"
+        ],
+        [
+          6,
+          4,
+          4,
+          20,
+          "again"
+        ],
+        [
+          7,
+          1,
+          3,
+          14,
+          "hand"
+        ],
+        [
+          8,
+          3,
+          1,
+          14,
+          "gone"
+        ],
+        [
+          9,
+          5,
+          5,
+          30,
+          "mix"
+        ],
+        [
+          10,
+          2,
+          4,
+          25,
+          "blank"
+        ],
+        [
+          11,
+          4,
+          2,
+          25,
+          "again"
+        ],
+        [
+          12,
+          6,
+          6,
+          40,
+          "gone"
+        ],
+        [
+          13,
+          3,
+          3,
+          40,
+          "hand"
+        ],
+        [
+          14,
+          2,
+          2,
+          30,
+          "gone"
+        ],
+        [
+          15,
+          8,
+          4,
+          50,
+          "mix"
+        ],
+        [
+          16,
+          4,
+          8,
+          50,
+          "blank"
+        ],
+        [
+          17,
+          10,
+          10,
+          60,
+          "again"
+        ],
+        [
+          18,
+          5,
+          5,
+          60,
+          "hand"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          1000,
+          5000,
+          "mix"
+        ],
+        [
+          22,
+          1000,
+          1000,
+          5000,
+          "gone"
+        ],
+        [
+          23,
+          50,
+          50,
+          5000,
+          "hand"
+        ],
+        [
+          24,
+          10,
+          1000,
+          5000,
+          "blank"
+        ],
+        [
+          25,
+          1000,
+          10,
+          5000,
+          "again"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          1000,
+          5000,
+          "full"
+        ],
+        [
+          32,
+          1,
+          1,
+          5000,
+          "hand"
+        ],
+        [
+          33,
+          1,
+          1000,
+          4999,
+          "gone"
+        ],
+        [
+          34,
+          500,
+          500,
+          5000,
+          "full"
+        ],
+        [
+          35,
+          20,
+          20,
+          5000,
+          "again"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which smart pointer can look at an object without keeping it alive?",
+    "A `weak_ptr` gives you a `shared_ptr` through `lock()`, and `expired()` says whether the object is gone.",
+    "A blank `weak_ptr` is also `expired()`, so remember which lines were really written."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * (n + m))",
+      "space": "O(n + m)",
+      "summary": "Keep the id on every line and search all rooms and the hand to see whether that actor is still there."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * m)",
+      "space": "O(m)",
+      "summary": "Each line is a weak_ptr plus a flag for written; lock() gives the actor if alive and expired() tells a stale line."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you remember a shared object without keeping it alive?",
+    "back": "Store a weak_ptr; lock() gives a shared_ptr or an empty one, and expired() says it is gone (also true for a blank weak_ptr)."
+  },
+  "related": [
+    "cpp-hospital-buddy-nurses",
+    "cpp-fair-banners-and-stalls"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Crew ki ek shared call sheet",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n`, `m` aur `q` hain. Phir `q` lines, har ek in mein se:\n\n- `in r`: naya actor room `r` mein aata hai; jo wahan tha wo room chhod deta hai.\n- `out r`: room `r` khaali ho jaata hai.\n- `note k r`: room `r` ka actor line `k` par likha jaata hai, agar room khaali nahi hai.\n- `call k`: line `k` call hoti hai aur jawab turant chhod diya jaata hai.\n- `take k`: line `k` call hoti hai aur hand jawab ko pakad leta hai, pehle wala chhod kar. Khaali jawab se hand khaali ho jaata hai.\n- `free`: hand chhod deta hai.\n- `stale`: stale lines gini jaati hain.",
+      "output_format": "Har command ke liye do numbers ki ek line. Pehla: `in` ke liye nayi id; `out` aur `free` ke liye `0`; `note` ke liye `1` ya `0` (likha ya nahi); `call` aur `take` ke liye actor ki id ya `0`; `stale` ke liye ginti. Doosra: command ke baad kitne actors exist karte hain.",
+      "constraints": "- `1 ≤ n, m ≤ 1000`\n- `1 ≤ q ≤ 5000`\n- `1 ≤ r ≤ n`, `1 ≤ k ≤ m`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command hamesha hoti hai."
+      },
+      "hints": [
+        "Kaunsa smart pointer object ko zinda rakhe bina use dekh sakta hai?",
+        "`weak_ptr` se `lock()` se `shared_ptr` milta hai, aur `expired()` batata hai ki object gaya ya nahi.",
+        "Khaali `weak_ptr` bhi `expired()` hota hai, isliye yaad rakho ki kaunsi lines sach mein likhi gayi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har line par id rakho aur saare rooms aur hand mein dhoondho ki wo actor abhi hai ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har line ek weak_ptr aur likhe hone ka flag hai; lock() zinda actor deta hai aur expired() stale line batata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Actor 1 line 1 par likha hai. Room 1 khaali hote hi use koi nahi pakadta, isliye line 1 ka jawab 0 hai aur wo stale hai. Line 2 khaali hai."
+            },
+            {
+              "explanation": "Hand actor 1 ko pakadta hai, isliye actor 2 ke aane ke baad bhi actor 1 exist karta hai. free ke baad sirf actor 2 bachta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Shared object ko zinda rakhe bina yaad kaise rakhte ho?",
+        "back": "weak_ptr rakho; lock() shared_ptr ya khaali deta hai, aur expired() batata hai ki object gaya (khaali weak_ptr par bhi true)."
+      }
+    }
+  }
+}

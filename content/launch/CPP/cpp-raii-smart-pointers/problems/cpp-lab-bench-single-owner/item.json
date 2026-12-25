@@ -1,0 +1,446 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-lab-bench-single-owner",
+  "version": 1,
+  "title": "One owner for every kit",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 950,
+  "tags": {
+    "topics": [
+      "smart-pointers"
+    ],
+    "patterns": [
+      "unique-ptr",
+      "ownership",
+      "std-move"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of moving single ownership with unique_ptr.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Memory and errors",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Then `q` lines follow:\n- `1 s id`: `give(s, id)`.\n- `2 a b`: `shift(a, b)`.\n- `3 s`: `takeOut(s)`; the program puts the kit, if any, in its repair box.\n- `4 s`: the program throws away the oldest kit of the repair box, if any.",
+  "output_format": "After every line print `at(x)`, `at(y)` and `Kit::alive`, where `x` is the first number after the kind and `y` is `b` for kind `2` and `x` otherwise.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 3000`\n- `1 ≤ id ≤ 10^9`\n- `1 ≤ s, a, b ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one operation. An empty seat prints `-1`."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-moves-empty-seat.cpp"
+      },
+      "expect": "WA",
+      "why": "Shifting from an empty seat destroys the kit at the target."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-swaps-kits.cpp"
+      },
+      "expect": "WA",
+      "why": "Swapping keeps the old kit of the target alive at the source seat."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-takeout-makes-copy.cpp"
+      },
+      "expect": "WA",
+      "why": "Returning a new kit with the same id leaves the seat still full."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 4\n1 1 50\n2 1 2\n2 1 2\n3 2\n",
+          "expected": "50 50 1\n-1 50 1\n-1 50 1\n-1 -1 1\n",
+          "explanation": "The second shift starts at an empty seat, so seat 2 keeps kit 50. The kit taken out still exists."
+        },
+        {
+          "input": "2 4\n1 1 7\n1 1 8\n3 1\n4 1\n",
+          "expected": "7 7 1\n8 8 1\n-1 -1 1\n-1 -1 0\n",
+          "explanation": "Giving kit 8 destroys kit 7. Kit 8 lives on in the repair box until it is thrown away."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n3 1\n",
+          "note": "take from an empty seat"
+        },
+        {
+          "input": "1 1\n4 1\n",
+          "note": "throw from an empty box"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000 2\n1 1000 1000000000\n2 1000 1\n",
+          "note": "the largest id on the last seat"
+        },
+        {
+          "input": "1 3\n1 1 1\n2 1 1\n3 1\n",
+          "note": "one seat shifted onto itself"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1 2 5\n2 1 2\n",
+          "note": "empty seat shifted onto a full one"
+        },
+        {
+          "input": "2 3\n1 1 3\n1 2 4\n2 1 2\n",
+          "note": "full onto full"
+        },
+        {
+          "input": "1 4\n1 1 9\n3 1\n3 1\n4 1\n",
+          "note": "take twice"
+        },
+        {
+          "input": "2 6\n1 1 1\n3 1\n1 1 2\n3 1\n4 1\n4 1\n",
+          "note": "box gives back in order"
+        },
+        {
+          "input": "2 4\n1 1 6\n1 2 6\n2 1 2\n3 2\n",
+          "note": "same id twice"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\n2 1 2\n3 1\n4 2\n2 3 3\n",
+          "note": "nothing is ever there"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          2,
+          "shift"
+        ],
+        [
+          3,
+          12,
+          3,
+          "box"
+        ],
+        [
+          4,
+          12,
+          2,
+          "give"
+        ],
+        [
+          5,
+          15,
+          3,
+          "mix"
+        ],
+        [
+          6,
+          15,
+          4,
+          "shift"
+        ],
+        [
+          7,
+          20,
+          3,
+          "box"
+        ],
+        [
+          8,
+          20,
+          1,
+          "mix"
+        ],
+        [
+          9,
+          25,
+          5,
+          "give"
+        ],
+        [
+          10,
+          25,
+          2,
+          "shift"
+        ],
+        [
+          11,
+          30,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          "box"
+        ],
+        [
+          13,
+          10,
+          1,
+          "give"
+        ],
+        [
+          14,
+          30,
+          6,
+          "shift"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3000,
+          1000,
+          "mix"
+        ],
+        [
+          22,
+          3000,
+          20,
+          "shift"
+        ],
+        [
+          23,
+          3000,
+          1000,
+          "give"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          3000,
+          3,
+          "shift"
+        ],
+        [
+          32,
+          3000,
+          2,
+          "box"
+        ],
+        [
+          33,
+          3000,
+          1000,
+          "shift"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which smart pointer says \"only one owner\" and cannot be copied?",
+    "Keep a `vector<unique_ptr<Kit>>`; `std::move` hands a kit from one slot to another.",
+    "Moving from an empty pointer also empties the target, so check `from` first."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(n + q)",
+      "summary": "Keep the ids in an array and count the living kits by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(n)",
+      "summary": "One unique_ptr per seat; assigning a new one destroys the old kit and std::move passes ownership."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does a `unique_ptr` change owner?",
+    "back": "It cannot be copied. `b = std::move(a)` destroys what `b` had, gives it `a`'s object and leaves `a` empty."
+  },
+  "related": [
+    "cpp-cricket-club-shared-bags",
+    "cpp-railway-rake-owned-chain"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har kit ka ek hi owner",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q`. Phir `q` lines:\n- `1 s id`: `give(s, id)`.\n- `2 a b`: `shift(a, b)`.\n- `3 s`: `takeOut(s)`; kit mile to program use repair box mein rakhta hai.\n- `4 s`: program repair box ki sabse purani kit phenk deta hai, agar ho.",
+      "output_format": "Har line ke baad `at(x)`, `at(y)` aur `Kit::alive` print hota hai, jahan `x` kind ke baad ka pehla number hai aur `y` kind `2` mein `b`, warna `x`.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 3000`\n- `1 ≤ id ≤ 10^9`\n- `1 ≤ s, a, b ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek operation hota hai. Khaali seat `-1` print karti hai."
+      },
+      "hints": [
+        "Kaunsa smart pointer kehta hai \"sirf ek owner\" aur copy nahi hota?",
+        "`vector<unique_ptr<Kit>>` rakho; `std::move` kit ko ek slot se doosre mein deta hai.",
+        "Khaali pointer se move target ko bhi khaali kar deta hai, isliye pehle `from` check karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ids ko array mein rakho aur zinda kits haath se gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har seat par ek unique_ptr; nayi value dene se purani kit destroy hoti hai aur std::move ownership deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosra shift khaali seat se hai, isliye seat 2 par kit 50 rehti hai. Bahar li gayi kit abhi bhi zinda hai."
+            },
+            {
+              "explanation": "Kit 8 dene se kit 7 destroy hoti hai. Kit 8 phenke jaane tak repair box mein zinda rehti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`unique_ptr` ka owner kaise badalta hai?",
+        "back": "Ye copy nahi hota. `b = std::move(a)` `b` ka purana object destroy karta hai, `a` wala de deta hai aur `a` khaali ho jaata hai."
+      }
+    }
+  }
+}

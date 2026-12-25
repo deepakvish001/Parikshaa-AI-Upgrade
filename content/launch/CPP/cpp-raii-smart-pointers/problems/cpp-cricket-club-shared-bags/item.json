@@ -1,0 +1,446 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-cricket-club-shared-bags",
+  "version": 1,
+  "title": "Who still shares the kit bag",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "smart-pointers"
+    ],
+    "patterns": [
+      "shared-ptr",
+      "use-count",
+      "shared-ownership"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of shared ownership with use_count.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Memory and errors",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Then `q` lines follow: `1 m id` is `buy`, `2 m other` is `join`, `3 m` is `leave`.",
+  "output_format": "After every line print `bagOf(m)`, `holders(m)` and `Bag::alive`.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 3000`\n- `1 ≤ id ≤ 10^9`\n- `1 ≤ m, other ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one operation. A member without a bag prints `-1 0`."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-counts-its-own-copy.cpp"
+      },
+      "expect": "WA",
+      "why": "Reading use_count through a local copy counts that copy too."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-join-makes-new-bag.cpp"
+      },
+      "expect": "WA",
+      "why": "Making a new bag with the same id does not share the old one."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-join-ignores-empty.cpp"
+      },
+      "expect": "WA",
+      "why": "Joining a member without a bag must also leave the old bag."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 4\n1 1 11\n2 2 1\n3 1\n3 2\n",
+          "expected": "11 1 1\n11 2 1\n-1 0 1\n-1 0 0\n",
+          "explanation": "Two members share bag 11. It stays while member 2 has it and is destroyed when member 2 leaves."
+        },
+        {
+          "input": "2 4\n1 1 5\n2 2 1\n1 1 6\n2 2 1\n",
+          "expected": "5 1 1\n5 2 1\n6 1 2\n6 2 1\n",
+          "explanation": "After member 1 buys bag 6, member 2 still holds bag 5. Joining again drops the last holder of bag 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n3 1\n",
+          "note": "leave with nothing"
+        },
+        {
+          "input": "1 1\n2 1 1\n",
+          "note": "join oneself with nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000 2\n1 1000 1000000000\n2 1 1000\n",
+          "note": "largest id and last member"
+        },
+        {
+          "input": "1 3\n1 1 2\n2 1 1\n3 1\n",
+          "note": "join oneself with a bag"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1 1 4\n2 1 2\n",
+          "note": "join a member without a bag"
+        },
+        {
+          "input": "2 3\n1 1 7\n1 2 7\n3 1\n",
+          "note": "two bags with the same id are two bags"
+        },
+        {
+          "input": "4 7\n1 1 3\n2 2 1\n2 3 2\n2 4 3\n3 1\n3 2\n3 3\n",
+          "note": "many share one"
+        },
+        {
+          "input": "3 5\n1 1 8\n2 2 1\n2 3 1\n1 2 9\n3 1\n",
+          "note": "buying while sharing"
+        },
+        {
+          "input": "2 4\n1 1 1\n2 2 1\n3 2\n3 2\n",
+          "note": "leave twice"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n2 1 2\n3 2\n2 3 3\n",
+          "note": "nobody ever has a bag"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          3,
+          "join"
+        ],
+        [
+          3,
+          12,
+          3,
+          "leave"
+        ],
+        [
+          4,
+          12,
+          2,
+          "buy"
+        ],
+        [
+          5,
+          15,
+          3,
+          "mix"
+        ],
+        [
+          6,
+          15,
+          4,
+          "join"
+        ],
+        [
+          7,
+          20,
+          3,
+          "leave"
+        ],
+        [
+          8,
+          20,
+          1,
+          "mix"
+        ],
+        [
+          9,
+          25,
+          5,
+          "buy"
+        ],
+        [
+          10,
+          25,
+          3,
+          "join"
+        ],
+        [
+          11,
+          30,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          "leave"
+        ],
+        [
+          13,
+          10,
+          2,
+          "join"
+        ],
+        [
+          14,
+          30,
+          6,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3000,
+          1000,
+          "mix"
+        ],
+        [
+          22,
+          3000,
+          20,
+          "join"
+        ],
+        [
+          23,
+          3000,
+          1000,
+          "buy"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          3000,
+          4,
+          "join"
+        ],
+        [
+          32,
+          3000,
+          3,
+          "leave"
+        ],
+        [
+          33,
+          3000,
+          1000,
+          "join"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which smart pointer lets several owners hold one object and counts them?",
+    "Keep one `shared_ptr<Bag>` per member; copying it joins, `reset()` leaves.",
+    "`use_count()` of the member's own pointer is the answer. A copy made just to read it adds one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n + q)",
+      "summary": "Give each bag a number and count its holders by scanning all members."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(n)",
+      "summary": "A shared_ptr per member; the pointer counts the owners and destroys the bag when the last one goes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does `use_count()` of a `shared_ptr` tell you?",
+    "back": "How many `shared_ptr` objects own the same thing now. Copying adds one, `reset()` or destruction removes one, and at 0 the thing is destroyed."
+  },
+  "related": [
+    "cpp-lab-bench-single-owner",
+    "cpp-shop-bill-undo-guard"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kit bag ab kis kis ke paas hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q`. Phir `q` lines: `1 m id` matlab `buy`, `2 m other` matlab `join`, `3 m` matlab `leave`.",
+      "output_format": "Har line ke baad `bagOf(m)`, `holders(m)` aur `Bag::alive` print hota hai.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 3000`\n- `1 ≤ id ≤ 10^9`\n- `1 ≤ m, other ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek operation hota hai. Bina bag wala member `-1 0` print karta hai."
+      },
+      "hints": [
+        "Kaunsa smart pointer kai owners ko ek object dene deta hai aur unhe ginta hai?",
+        "Har member ke liye ek `shared_ptr<Bag>` rakho; copy karna join hai, `reset()` leave.",
+        "Member ke apne pointer ka `use_count()` hi answer hai. Sirf padhne ke liye banayi copy ek jod deti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har bag ko number do aur saare members scan karke holders gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har member ka ek shared_ptr; pointer owners ginta hai aur aakhri ke jaate hi bag destroy karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do members bag 11 share karte hain. Member 2 ke paas rehne tak wo rehta hai, member 2 ke jaate hi destroy."
+            },
+            {
+              "explanation": "Member 1 ke bag 6 lene ke baad bhi member 2 ke paas bag 5 hai. Phir join karne se bag 5 ka aakhri holder chala jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`shared_ptr` ka `use_count()` kya batata hai?",
+        "back": "Abhi kitne `shared_ptr` usi cheez ke owner hain. Copy ek jodta hai, `reset()` ya destroy ek ghataata hai, aur 0 par cheez destroy hoti hai."
+      }
+    }
+  }
+}

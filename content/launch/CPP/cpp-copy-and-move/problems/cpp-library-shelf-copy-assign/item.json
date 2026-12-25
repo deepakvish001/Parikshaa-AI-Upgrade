@@ -1,0 +1,458 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-library-shelf-copy-assign",
+  "version": 1,
+  "title": "Arrange one shelf like another",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "copy-semantics",
+      "classes"
+    ],
+    "patterns": [
+      "copy-assignment",
+      "self-assignment"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a copy assignment operator that survives self assignment.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Operators, copies and moves",
+      "position": 102
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `m` and `q`. Each of the next `m` lines holds a count `c` and then `c` book numbers. Then `q` commands follow:\n- `1 i j`: run `shelf i = shelf j`;\n- `2 i j k`: run `shelf i = shelf j = shelf k`;\n- `3 i j p v`: run `(shelf i = shelf j)`, then set position `p` of the result to `v`;\n- `4 i p v`: set position `p` of shelf `i` to `v`.\n\nA position is taken modulo the count of the shelf being written, so it is always valid: position `p` means index `p % count`, starting from `0`.",
+  "output_format": "After all commands print `m` lines, one for each shelf in order: its count, then its books.",
+  "constraints": "- `1 ≤ m ≤ 8`\n- `1 ≤ c ≤ 50`\n- `1 ≤ q ≤ 5000`\n- `0 ≤ p ≤ 1000`\n- `0 ≤` book number, `v` `≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A shelf always holds at least one book, so every line has at least two numbers."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-frees-before-copying.cpp"
+      },
+      "expect": "WA",
+      "why": "Replaces its array before reading the source, so assigning a shelf to itself leaves only zeros."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-returns-a-copy.cpp"
+      },
+      "expect": "WA",
+      "why": "Returns a new shelf instead of the shelf itself, so writing on the result of the assignment is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-keeps-old-size.cpp"
+      },
+      "expect": "WA",
+      "why": "Copies into the old array and never changes the count."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 2\n3 1 2 3\n1 7\n1 2 1\n4 1 0 9\n",
+          "expected": "3 9 2 3\n3 1 2 3\n",
+          "explanation": "Shelf `2` becomes `1 2 3` in its own array. Writing `9` on shelf `1` later does not touch it."
+        },
+        {
+          "input": "3 2\n1 5\n2 6 6\n2 8 4\n2 1 2 3\n1 3 2\n",
+          "expected": "2 8 4\n2 8 4\n2 8 4\n",
+          "explanation": "The chain gives shelf `2` and then shelf `1` the books of shelf `3`. The last command changes nothing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1 4\n1 1 1\n",
+          "note": "one shelf assigned to itself"
+        },
+        {
+          "input": "1 1\n1 0\n4 1 0 100000\n",
+          "note": "one write"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n3 1 2 3\n4 1 1000 7\n4 1 2 8\n",
+          "note": "position far past the count"
+        },
+        {
+          "input": "2 1\n1 1\n8 1 2 3 4 5 6 7 8\n1 1 2\n",
+          "note": "a long shelf replaces a short one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n4 9 8 7 6\n1 1 1\n1 1 1\n",
+          "note": "self assignment of a long shelf"
+        },
+        {
+          "input": "1 1\n3 5 6 7\n2 1 1 1\n",
+          "note": "chain where all three are one shelf"
+        },
+        {
+          "input": "2 1\n2 1 1\n3 2 2 2\n3 1 2 1 50\n",
+          "note": "write through the result of an assignment"
+        },
+        {
+          "input": "1 1\n2 3 4\n3 1 1 0 99\n",
+          "note": "write through a self assignment"
+        },
+        {
+          "input": "2 2\n5 1 2 3 4 5\n2 8 9\n1 1 2\n4 1 4 0\n",
+          "note": "a short shelf replaces a long one"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n1 1\n1 2\n1 3\n1 1 1\n1 3 3\n",
+          "note": "nothing changes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          10,
+          "mix"
+        ],
+        [
+          5,
+          2,
+          12,
+          "self"
+        ],
+        [
+          6,
+          3,
+          12,
+          "self"
+        ],
+        [
+          7,
+          3,
+          15,
+          "single"
+        ],
+        [
+          8,
+          4,
+          20,
+          "single"
+        ],
+        [
+          9,
+          2,
+          20,
+          "mix"
+        ],
+        [
+          10,
+          5,
+          25,
+          "mix"
+        ],
+        [
+          11,
+          6,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          3,
+          30,
+          "mix"
+        ],
+        [
+          13,
+          8,
+          40,
+          "mix"
+        ],
+        [
+          14,
+          4,
+          40,
+          "self"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          8,
+          5000,
+          "full"
+        ],
+        [
+          22,
+          8,
+          5000,
+          "mix"
+        ],
+        [
+          23,
+          1,
+          5000,
+          "self"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          8,
+          5000,
+          "self"
+        ],
+        [
+          32,
+          2,
+          5000,
+          "full"
+        ],
+        [
+          33,
+          8,
+          5000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The two shelves can have different sizes, so the old array may not fit. And what if `other` is the shelf itself?",
+    "Build the new array and fill it from `other` before you free the old one.",
+    "`int* fresh = new int[other.count]`, copy, `delete[] books`, `books = fresh`, set `count`, `return *this`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * c)",
+      "space": "O(m * c)",
+      "summary": "Copy into a spare local array first, then allocate again and copy a second time into the shelf."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * c)",
+      "space": "O(m * c)",
+      "summary": "Make and fill the new array first, then free the old one, take over the new one and return `*this`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What must a copy assignment operator watch out for, and what does it return?",
+    "back": "Self assignment: build the new data before freeing the old. It returns `*this` by reference, so chains and writes on the result work on the real object."
+  },
+  "related": [
+    "cpp-hostel-attendance-card-copy",
+    "cpp-library-fine-register-brackets"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek shelf ko doosri jaisa sajao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `m` aur `q` hain. Agli `m` lines mein har ek mein ginti `c` aur phir `c` book numbers hain. Phir `q` commands hain:\n- `1 i j`: `shelf i = shelf j` chalao;\n- `2 i j k`: `shelf i = shelf j = shelf k` chalao;\n- `3 i j p v`: `(shelf i = shelf j)` chalao, phir result ki position `p` ko `v` karo;\n- `4 i p v`: shelf `i` ki position `p` ko `v` karo.\n\nPosition ko likhi ja rahi shelf ki ginti se modulo lete hain, to wo hamesha valid hai: position `p` matlab index `p % count`, `0` se shuru.",
+      "output_format": "Saari commands ke baad `m` lines print karo, har shelf ki order mein ek: uski ginti, phir uski books.",
+      "constraints": "- `1 ≤ m ≤ 8`\n- `1 ≤ c ≤ 50`\n- `1 ≤ q ≤ 5000`\n- `0 ≤ p ≤ 1000`\n- `0 ≤` book number, `v` `≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Shelf mein kam se kam ek book hamesha hoti hai, to har line mein kam se kam do numbers hain."
+      },
+      "hints": [
+        "Dono shelves ka size alag ho sakta hai, to purana array fit nahi bhi ho sakta. Aur `other` shelf khud ho to?",
+        "Naya array banao aur `other` se bharo, uske baad purana free karo.",
+        "`int* fresh = new int[other.count]`, copy, `delete[] books`, `books = fresh`, `count` set karo, `return *this`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle ek spare local array mein copy karo, phir dobara memory lekar shelf mein doosri baar copy karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle naya array banao aur bharo, phir purana free karo, naya apna lo aur `*this` return karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shelf `2` apne alag array mein `1 2 3` ban jaati hai. Baad mein shelf `1` par `9` likhne se wo nahi badalti."
+            },
+            {
+              "explanation": "Chain se shelf `2` aur phir shelf `1` ko shelf `3` ki books milti hain. Aakhri command kuch nahi badalti."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Copy assignment operator ko kis baat ka dhyan rakhna hai, aur wo kya return karta hai?",
+        "back": "Self assignment ka: purana free karne se pehle naya data banao. Wo `*this` reference se deta hai, taaki chain aur result par write asli object par chale."
+      }
+    }
+  }
+}

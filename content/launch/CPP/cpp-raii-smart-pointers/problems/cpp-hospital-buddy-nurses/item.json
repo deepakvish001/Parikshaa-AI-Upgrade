@@ -1,0 +1,500 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-hospital-buddy-nurses",
+  "version": 1,
+  "title": "Buddy nurses on night duty",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "smart-pointers",
+      "classes"
+    ],
+    "patterns": [
+      "weak-ptr",
+      "reference-cycles"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic reference cycle between two shared_ptr objects, broken with weak_ptr.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Memory and errors",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Then `q` lines follow, each one of:\n\n- `join i`: a new nurse takes post `i`; the one who was there leaves it.\n- `leave i`: post `i` becomes empty.\n- `pair i j`: the nurses of posts `i` and `j` become buddies, if both posts are filled.\n- `ask i`: who is the buddy of the nurse at post `i`?\n- `hold i`: `onCall` takes the nurse of post `i` (or becomes empty if the post is empty).\n- `free`: `onCall` lets go.",
+  "output_format": "For every command one line with two numbers. The first is: the new id for `join`; `0` for `leave` and `free`; `1` or `0` for `pair` (done or not); the buddy's id or `0` for `ask`; the id held or `0` for `hold`. The second is how many nurses exist after the command.",
+  "constraints": "- `2 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 5000`\n- `1 ≤ i, j ≤ n`, `i ≠ j` in `pair`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "j",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one command."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-strong-cycle.cpp"
+      },
+      "expect": "WA",
+      "why": "Both links are shared_ptr, so two buddies keep each other alive for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-old-buddy-not-cleared.cpp"
+      },
+      "expect": "WA",
+      "why": "The old buddy keeps pointing at a nurse who now has another buddy."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-first-unlinked.cpp"
+      },
+      "expect": "WA",
+      "why": "Only the old buddy of the first nurse is cleared, not that of the second."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 6\njoin 1\njoin 2\npair 1 2\nask 1\nleave 2\nask 1\n",
+          "expected": "1 1\n2 2\n1 2\n2 2\n0 1\n0 1\n",
+          "explanation": "After nurse 2 leaves her post nobody holds her, so she is destroyed and nurse 1 has no buddy."
+        },
+        {
+          "input": "3 7\njoin 1\njoin 2\njoin 3\npair 1 2\npair 3 2\nask 1\nask 2\n",
+          "expected": "1 1\n2 2\n3 3\n1 3\n1 3\n0 3\n3 3\n",
+          "explanation": "Nurse 2 gets a new buddy, nurse 3, so nurse 1 is left without one."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\nask 1\n",
+          "note": "ask an empty post"
+        },
+        {
+          "input": "2 3\njoin 1\npair 1 2\nask 1\n",
+          "note": "pair with an empty post"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000 4\njoin 999\njoin 1000\npair 1000 999\nask 999\n",
+          "note": "the last two posts"
+        },
+        {
+          "input": "2 5\njoin 1\njoin 2\npair 1 2\nleave 1\nleave 2\n",
+          "note": "both leave"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 6\njoin 1\njoin 2\npair 1 2\npair 2 1\nask 1\nask 2\n",
+          "note": "pairing the same two again"
+        },
+        {
+          "input": "4 9\njoin 1\njoin 2\njoin 3\njoin 4\npair 1 2\npair 3 4\npair 1 3\nask 2\nask 4\n",
+          "note": "two pairs crossed over"
+        },
+        {
+          "input": "2 8\njoin 1\njoin 2\npair 1 2\nhold 2\nleave 2\nask 1\nfree\nask 1\n",
+          "note": "held buddy still exists"
+        },
+        {
+          "input": "2 7\njoin 1\njoin 2\npair 1 2\njoin 2\nask 1\nask 2\nhold 1\n",
+          "note": "held nurse returns to nobody, new nurse at her post"
+        },
+        {
+          "input": "3 8\njoin 1\njoin 2\njoin 3\npair 2 3\npair 1 2\nask 3\nask 2\nask 1\n",
+          "note": "second nurse had another buddy"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\nleave 1\nfree\nask 2\nhold 3\n",
+          "note": "every first number is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          12,
+          "gone"
+        ],
+        [
+          3,
+          3,
+          12,
+          "pairs"
+        ],
+        [
+          4,
+          3,
+          18,
+          "call"
+        ],
+        [
+          5,
+          4,
+          20,
+          "mix"
+        ],
+        [
+          6,
+          4,
+          25,
+          "pairs"
+        ],
+        [
+          7,
+          5,
+          30,
+          "pairs"
+        ],
+        [
+          8,
+          3,
+          30,
+          "gone"
+        ],
+        [
+          9,
+          4,
+          40,
+          "call"
+        ],
+        [
+          10,
+          6,
+          40,
+          "mix"
+        ],
+        [
+          11,
+          5,
+          40,
+          "full"
+        ],
+        [
+          12,
+          6,
+          50,
+          "full"
+        ],
+        [
+          13,
+          2,
+          30,
+          "call"
+        ],
+        [
+          14,
+          8,
+          60,
+          "pairs"
+        ],
+        [
+          15,
+          4,
+          60,
+          "gone"
+        ],
+        [
+          16,
+          10,
+          60,
+          "full"
+        ],
+        [
+          17,
+          3,
+          50,
+          "pairs"
+        ],
+        [
+          18,
+          7,
+          70,
+          "call"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          5000,
+          "mix"
+        ],
+        [
+          22,
+          1000,
+          5000,
+          "pairs"
+        ],
+        [
+          23,
+          50,
+          5000,
+          "gone"
+        ],
+        [
+          24,
+          20,
+          5000,
+          "call"
+        ],
+        [
+          25,
+          500,
+          5000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          5000,
+          "full"
+        ],
+        [
+          32,
+          2,
+          5000,
+          "gone"
+        ],
+        [
+          33,
+          4,
+          5000,
+          "pairs"
+        ],
+        [
+          34,
+          3,
+          5000,
+          "call"
+        ],
+        [
+          35,
+          1000,
+          4999,
+          "gone"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If two objects own each other, can either of them ever be destroyed?",
+    "Let the buddy link be a `weak_ptr`: it knows but does not own.",
+    "Before linking `a` and `b`, clear the link of the old buddy of each, if that buddy still exists."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(q)",
+      "summary": "Keep a buddy id for every nurse and search the posts and onCall to see whether that nurse still exists."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(n)",
+      "summary": "The link is a weak_ptr, so it never keeps anyone alive; pairing first unlinks both old buddies."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why do two objects that hold shared_ptr to each other never die?",
+    "back": "Each keeps the other's count above zero; make one or both of the links weak_ptr."
+  },
+  "related": [
+    "cpp-film-set-call-sheet",
+    "cpp-fair-banners-and-stalls"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Night duty ki buddy nurses",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Phir `q` lines, har ek in mein se:\n\n- `join i`: nayi nurse post `i` leti hai; jo wahan thi wo post chhod deti hai.\n- `leave i`: post `i` khaali ho jaati hai.\n- `pair i j`: posts `i` aur `j` ki nurses buddies banti hain, agar dono posts bhari hain.\n- `ask i`: post `i` wali nurse ki buddy kaun hai?\n- `hold i`: `onCall` post `i` ki nurse ko pakad leta hai (post khaali ho to khaali).\n- `free`: `onCall` chhod deta hai.",
+      "output_format": "Har command ke liye do numbers ki ek line. Pehla: `join` ke liye nayi id; `leave` aur `free` ke liye `0`; `pair` ke liye `1` ya `0` (hua ya nahi); `ask` ke liye buddy ki id ya `0`; `hold` ke liye pakdi gayi id ya `0`. Doosra: command ke baad kitni nurses exist karti hain.",
+      "constraints": "- `2 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 5000`\n- `1 ≤ i, j ≤ n`, `pair` mein `i ≠ j`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command hamesha hoti hai."
+      },
+      "hints": [
+        "Agar do objects ek doosre ko own karein, to kya koi bhi kabhi destroy ho sakta hai?",
+        "Buddy link ko `weak_ptr` rakho: wo jaanta hai par own nahi karta.",
+        "`a` aur `b` ko jodne se pehle dono ki purani buddy ka link saaf karo, agar wo buddy abhi exist karti hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har nurse ki buddy id rakho aur posts aur onCall mein dhoondho ki wo nurse abhi exist karti hai ya nahi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Link ek weak_ptr hai, isliye kisi ko zinda nahi rakhta; pair karte waqt pehle dono purani buddies hatao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Nurse 2 ke post chhodne ke baad use koi nahi pakadta, isliye wo destroy hoti hai aur nurse 1 ki koi buddy nahi."
+            },
+            {
+              "explanation": "Nurse 2 ko nayi buddy, nurse 3, milti hai, isliye nurse 1 bina buddy ke reh jaati hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do objects jo ek doosre ka shared_ptr rakhte hain kabhi kyun nahi marte?",
+        "back": "Har ek doosre ka count zero se upar rakhta hai; ek ya dono links ko weak_ptr banao."
+      }
+    }
+  }
+}

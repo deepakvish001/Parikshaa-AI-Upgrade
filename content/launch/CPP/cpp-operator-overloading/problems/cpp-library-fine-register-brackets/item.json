@@ -1,0 +1,494 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-library-fine-register-brackets",
+  "version": 1,
+  "title": "The fine register that reads and writes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "operator-overloading",
+      "maps"
+    ],
+    "patterns": [
+      "subscript-operator",
+      "const-overloading"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a const and a non-const subscript operator on an own container.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Operators, copies and moves",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one command:\n- `add name x`: add `x` to the amount of `name`;\n- `set name x`: make the amount of `name` equal to `x`;\n- `copy name other`: make the amount of `name` equal to what reading `other` gives;\n- `look name`: print the amount read for `name`;\n- `size`: print the number of names.",
+  "output_format": "One line for each `look` and each `size` command, in order. After the last command, one more line with the number of names.",
+  "constraints": "- `1 ≤ q ≤ 50000`\n- a name has `1` to `8` lowercase letters\n- `0 ≤ x ≤ 10000`\n- an amount never passes `10^9`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The last line with the number of names is always printed."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-reading-inserts.cpp"
+      },
+      "expect": "WA",
+      "why": "The reading operator goes through the writing one, so every look adds the name."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-next-name-amount.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses lower_bound and forgets to check that the name found is the one asked for."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-linear-list.cpp"
+      },
+      "expect": "TLE",
+      "why": "Keeps the names in a list and compares them one by one for every command."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nadd asha 20\nadd ravi 5\nadd asha 15\nlook asha\nsize\n",
+          "expected": "35\n2\n2\n",
+          "explanation": "`asha` gets `20` and then `15` more, so she owes `35`. Two names are in the register."
+        },
+        {
+          "input": "4\nset zoya 7\nlook amar\ncopy bina zoya\nsize\n",
+          "expected": "0\n2\n2\n",
+          "explanation": "Looking `amar` up prints `0` and adds nothing. The copy adds `bina`, so the names are `zoya` and `bina`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nlook a\n",
+          "note": "one look at an empty register"
+        },
+        {
+          "input": "1\nsize\n",
+          "note": "only size"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nset abcdefgh 10000\nadd abcdefgh 10000\nlook abcdefgh\n",
+          "note": "longest name and largest amount"
+        },
+        {
+          "input": "3\nadd a 0\nsize\nlook a\n",
+          "note": "zero amount still adds the name"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\ncopy a b\nsize\nlook a\nlook b\n",
+          "note": "copy from a missing name adds only the target"
+        },
+        {
+          "input": "4\nset a 9\ncopy a a\nlook a\nsize\n",
+          "note": "copy onto itself"
+        },
+        {
+          "input": "4\nset a 9\ncopy a zz\nlook a\nsize\n",
+          "note": "copy from missing overwrites an amount with zero"
+        },
+        {
+          "input": "5\nset ram 4\nset rama 6\nlook ra\nlook ram\nsize\n",
+          "note": "a prefix is another name"
+        },
+        {
+          "input": "4\nlook a\nlook b\nlook c\nsize\n",
+          "note": "many looks, nothing added"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nlook q\nlook q\nlook q\n",
+          "note": "nothing but names being missed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          10,
+          4,
+          "mix"
+        ],
+        [
+          4,
+          12,
+          5,
+          "mix"
+        ],
+        [
+          5,
+          15,
+          5,
+          "mix"
+        ],
+        [
+          6,
+          20,
+          6,
+          "mix"
+        ],
+        [
+          7,
+          25,
+          8,
+          "mix"
+        ],
+        [
+          8,
+          30,
+          4,
+          "mix"
+        ],
+        [
+          9,
+          12,
+          3,
+          "short"
+        ],
+        [
+          10,
+          18,
+          3,
+          "short"
+        ],
+        [
+          11,
+          30,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          30,
+          "mix"
+        ],
+        [
+          13,
+          9,
+          2,
+          "mix"
+        ],
+        [
+          14,
+          14,
+          50,
+          "mix"
+        ],
+        [
+          15,
+          22,
+          4,
+          "looks"
+        ],
+        [
+          16,
+          26,
+          6,
+          "looks"
+        ],
+        [
+          17,
+          35,
+          7,
+          "mix"
+        ],
+        [
+          18,
+          40,
+          5,
+          "short"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          45000,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          45000,
+          40000,
+          "mix"
+        ],
+        [
+          23,
+          45000,
+          30000,
+          "looks"
+        ],
+        [
+          24,
+          40000,
+          1,
+          "mix"
+        ],
+        [
+          25,
+          45000,
+          500,
+          "short"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          0,
+          "fresh"
+        ],
+        [
+          32,
+          40000,
+          0,
+          "fresh"
+        ],
+        [
+          33,
+          38000,
+          0,
+          "fresh"
+        ],
+        [
+          34,
+          40000,
+          0,
+          "fresh"
+        ],
+        [
+          35,
+          39000,
+          0,
+          "fresh"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "C++ lets a class have two `operator[]`, one of them marked `const`. Which one runs depends on the object.",
+    "The writing one returns a reference into your storage; the reading one only searches and never inserts.",
+    "Keep a `map<string, int>`: the non-const operator is `m[name]`, the const one uses `m.find(name)` and returns `0` at `m.end()`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Keep the pairs in a list and walk through all of it to find a name; with tens of thousands of names this is too slow."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log n)",
+      "space": "O(n)",
+      "summary": "A map finds a name in logarithmic time; the non-const operator inserts and returns a reference, the const one only searches."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When a class has `operator[]` and a `const` `operator[]`, which one runs?",
+    "back": "The const one for a const object or const reference, the other one otherwise. The writing one returns a reference; the reading one returns a value and changes nothing."
+  },
+  "related": [
+    "cpp-mess-reading-spread-meter",
+    "cpp-film-set-call-sheet-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Padhne aur likhne wala fine register",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek ek command hai:\n- `add name x`: `name` ke amount mein `x` jodo;\n- `set name x`: `name` ka amount `x` kar do;\n- `copy name other`: `name` ka amount wahi kar do jo `other` ko padhne par milta hai;\n- `look name`: `name` ka padha hua amount print karo;\n- `size`: naamon ki ginti print karo.",
+      "output_format": "Har `look` aur har `size` command ke liye ek line, order mein. Aakhri command ke baad ek aur line mein naamon ki ginti.",
+      "constraints": "- `1 ≤ q ≤ 50000`\n- a name has `1` to `8` lowercase letters\n- `0 ≤ x ≤ 10000`\n- an amount never passes `10^9`",
+      "statement_rules": {
+        "output_when_empty": "Naamon ki ginti wali aakhri line hamesha print hoti hai."
+      },
+      "hints": [
+        "C++ mein ek class ke do `operator[]` ho sakte hain, ek `const` wala. Kaunsa chalega ye object par depend karta hai.",
+        "Likhne wala aapke storage ka reference deta hai; padhne wala sirf dhoondhta hai, kabhi insert nahi karta.",
+        "Ek `map<string, int>` rakho: non-const operator `m[name]` hai, const wala `m.find(name)` use karta hai aur `m.end()` par `0` deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pairs ek list mein rakho aur naam dhoondhne ke liye poori list chalo; hazaaron naam hone par ye bahut slow hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Map naam ko logarithmic time mein dhoondhta hai; non-const operator insert karke reference deta hai, const wala sirf search karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`asha` ko `20` aur phir `15` aur milta hai, to uska fine `35` hai. Register mein do naam hain."
+            },
+            {
+              "explanation": "`amar` ko dekhne par `0` print hota hai aur kuch add nahi hota. Copy se `bina` add hota hai, to naam `zoya` aur `bina` hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Class mein `operator[]` aur `const` `operator[]` dono hon to kaunsa chalta hai?",
+        "back": "Const object ya const reference ke liye const wala, baaki mein doosra. Likhne wala reference deta hai; padhne wala value deta hai aur kuch nahi badalta."
+      }
+    }
+  }
+}

@@ -1,0 +1,541 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-sports-store-repair-queue",
+  "version": 1,
+  "title": "The repair queue at the sports store",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "move-semantics",
+      "templates",
+      "exception-safety"
+    ],
+    "patterns": [
+      "vector-reallocation",
+      "move-if-noexcept",
+      "strong-guarantee"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own sports store story and tests; a growable ring buffer that relocates like a vector does.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Operators, copies and moves",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` operations; `t` is `0` for bats and `1` for nets:\n`1 t id` adds a new item with that `id` by move; `2 t id` adds a named item with that `id` by copy; `3 t` calls `add(front())`; `4 t` takes one item; `5 k` arranges that the `k`-th copy from now throws (once; a new `5` replaces the old one). Kind `3` on an empty queue does nothing.",
+  "output_format": "For kinds `1`, `2` and `3`: the size, the capacity, the copies and the moves made by this operation, and the front `id`. If it threw, print `failed`, the size, the capacity and the front `id` (`-1` when empty). Kind `4` prints the `id` taken and the moves made, or `empty`. Kind `3` on an empty queue prints `empty` too. At the end, each queue is emptied: one line with its ids, bats first, or `-` if it is empty.",
+  "constraints": "- `1 ≤ q ≤ 30000`\n- `t` is `0` or `1`, `0 ≤ id ≤ 1000000`\n- `1 ≤ k ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A queue with nothing left prints `-` on its last line."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-grows-by-one.cpp"
+      },
+      "expect": "TLE",
+      "why": "The capacity grows by one, so every full add transfers the whole queue."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-old-items-first.cpp"
+      },
+      "expect": "WA",
+      "why": "The old items are transferred before the new one, so front() is already emptied and a failed copy loses items."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-always-moves.cpp"
+      },
+      "expect": "WA",
+      "why": "Growth moves even the items whose move may throw."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-always-copies.cpp"
+      },
+      "expect": "WA",
+      "why": "Growth copies every item, also the ones that could be moved safely."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-head-not-reset.cpp"
+      },
+      "expect": "WA",
+      "why": "After growth the items start at place 0, but the front index keeps its old value."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n1 0 7\n1 0 8\n2 1 5\n",
+          "expected": "1 1 0 1 7\n2 2 0 2 7\n1 1 1 0 5\n7 8\n5\n",
+          "explanation": "The second bat finds the queue full, so it grows to 2: one move for the new bat and one for the old. The net is added by copy."
+        },
+        {
+          "input": "5\n1 1 3\n5 2\n3 1\n3 1\n4 1\n",
+          "expected": "1 1 0 1 3\nfailed 1 1 3\n2 2 2 0 3\n3 1\n-\n3\n",
+          "explanation": "The second copy from now fails: the growth for `add(front())` needs two, so nothing changes. The next try makes both copies and succeeds."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 0\n",
+          "note": "take from an empty queue"
+        },
+        {
+          "input": "1\n3 1\n",
+          "note": "add front of an empty queue"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n5 1\n2 0 1000000\n1 1 0\n",
+          "note": "the largest id, the first copy fails"
+        },
+        {
+          "input": "3\n5 100000\n2 1 1\n2 1 2\n",
+          "note": "a countdown never reached"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 0 4\n3 0\n3 0\n",
+          "note": "front added again while the bat queue grows"
+        },
+        {
+          "input": "5\n1 0 1\n1 0 2\n5 1\n2 0 3\n4 0\n",
+          "note": "a failed copy of a bat during growth with a named item"
+        },
+        {
+          "input": "8\n1 1 1\n1 1 2\n1 1 3\n1 1 4\n5 3\n1 1 5\n4 1\n1 1 6\n",
+          "note": "a net copy fails half way through growth"
+        },
+        {
+          "input": "9\n1 0 1\n1 0 2\n1 0 3\n1 0 4\n4 0\n4 0\n1 0 5\n1 0 6\n1 0 7\n",
+          "note": "the front wraps round before growth"
+        },
+        {
+          "input": "7\n5 4\n2 1 1\n2 1 2\n2 1 3\n2 1 4\n2 0 5\n4 1\n",
+          "note": "a countdown that lasts over operations"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 0 1\n4 0\n4 0\n4 1\n",
+          "note": "both queues end empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "mix",
+          10
+        ],
+        [
+          2,
+          "mix",
+          14
+        ],
+        [
+          3,
+          "mix",
+          18
+        ],
+        [
+          4,
+          "mix",
+          25
+        ],
+        [
+          5,
+          "wrap",
+          12
+        ],
+        [
+          6,
+          "wrap",
+          18
+        ],
+        [
+          7,
+          "wrap",
+          25
+        ],
+        [
+          8,
+          "wrap",
+          40
+        ],
+        [
+          9,
+          "fail",
+          10
+        ],
+        [
+          10,
+          "fail",
+          15
+        ],
+        [
+          11,
+          "fail",
+          20
+        ],
+        [
+          12,
+          "fail",
+          30
+        ],
+        [
+          13,
+          "fail",
+          40
+        ],
+        [
+          14,
+          "drain",
+          15
+        ],
+        [
+          15,
+          "drain",
+          25
+        ],
+        [
+          16,
+          "mix",
+          12
+        ],
+        [
+          17,
+          "wrap",
+          30
+        ],
+        [
+          18,
+          "fail",
+          25
+        ],
+        [
+          19,
+          "mix",
+          30
+        ],
+        [
+          20,
+          "fill",
+          20
+        ],
+        [
+          21,
+          "nets",
+          20
+        ],
+        [
+          22,
+          "fail",
+          12
+        ],
+        [
+          23,
+          "mix",
+          40
+        ],
+        [
+          24,
+          "wrap",
+          50
+        ],
+        [
+          25,
+          "fail",
+          50
+        ],
+        [
+          26,
+          "drain",
+          40
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "mix",
+          30000
+        ],
+        [
+          32,
+          "wrap",
+          30000
+        ],
+        [
+          33,
+          "fail",
+          30000
+        ],
+        [
+          34,
+          "drain",
+          30000
+        ],
+        [
+          35,
+          "wrap",
+          8000
+        ],
+        [
+          36,
+          "fail",
+          5000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "fill",
+          30000
+        ],
+        [
+          42,
+          "nets",
+          30000
+        ],
+        [
+          43,
+          "fill",
+          29000
+        ],
+        [
+          44,
+          "nets",
+          28000
+        ],
+        [
+          45,
+          "fill",
+          25000
+        ],
+        [
+          46,
+          "nets",
+          25000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Taking from the front must not shift the other items. Let the front move around a circular array.",
+    "On growth, build the new array aside and replace the old one only when nothing can fail any more. `std::move_if_noexcept` chooses move or copy.",
+    "Put the new item into the new array first, then transfer the old ones: it works for `add(front())` and for a throwing copy."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Grow by one place at every full add, so every such add transfers the whole queue again."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) on average",
+      "space": "O(n)",
+      "summary": "A circular array that doubles; the new item is placed first and the old storage dies only at the end."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How can a container grow and still leave everything unchanged when a copy throws?",
+    "back": "Build the new storage aside, move only what cannot throw and copy the rest, and replace the old storage at the very end."
+  },
+  "related": [
+    "cpp-festival-garlands-longer-table",
+    "cpp-farm-seed-store-exchange"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sports store ki repair queue",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q`. Phir `q` operations; `t` bats ke liye `0` aur nets ke liye `1`:\n`1 t id` us `id` ka naya item move se add karta hai; `2 t id` us `id` ka naam wala item copy se add karta hai; `3 t` `add(front())` bulata hai; `4 t` ek item nikalta hai; `5 k` tay karta hai ki ab se `k`-th copy throw karegi (ek baar; naya `5` purane ki jagah leta hai). Khali queue par kind `3` kuch nahi karta.",
+      "output_format": "Kind `1`, `2` aur `3` ke liye: size, capacity, is operation mein hui copies aur moves, aur front `id`. Agar throw hua to `failed`, size, capacity aur front `id` print hota hai (khali ho to `-1`). Kind `4` nikala gaya `id` aur hui moves print karta hai, ya `empty`. Khali queue par kind `3` bhi `empty` print karta hai. Ant mein har queue khali ki jaati hai: ids wali ek line, pehle bats, ya khali ho to `-`.",
+      "constraints": "- `1 ≤ q ≤ 30000`\n- `t` ki value `0` ya `1` hai, `0 ≤ id ≤ 1000000`\n- `1 ≤ k ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Jis queue mein kuch na bacha ho uski aakhri line `-` hoti hai."
+      },
+      "hints": [
+        "Aage se nikalne par baaki items khisakne nahi chahiye. Front ko circular array mein ghoomne do.",
+        "Growth par naya array alag banao aur purana tabhi badlo jab kuch fail na ho sake. `std::move_if_noexcept` move ya copy chunta hai.",
+        "Naye array mein pehle naya item rakho, phir purane le jaao: isse `add(front())` aur throw karne wali copy dono sahi chalte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har bhare add par capacity ek se badhao, to har aisa add poori queue dobara le jaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Double hone wala circular array; naya item pehle rakha jaata hai aur purani storage sirf ant mein hatti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosre bat ko queue bhari milti hai, isliye wo 2 tak badhti hai: naye bat ka ek move aur purane ka ek. Net copy se add hota hai."
+            },
+            {
+              "explanation": "Ab se doosri copy fail hoti hai: `add(front())` ki growth ko do copies chahiye, isliye kuch nahi badalta. Agli koshish dono copies karke safal hoti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Container badhe aur copy throw hone par bhi sab pehle jaisa rahe, ye kaise hota hai?",
+        "back": "Nayi storage alag banao, sirf wahi move karo jo throw nahi kar sakta, baaki copy karo, aur purani storage sabse ant mein badlo."
+      }
+    }
+  }
+}
