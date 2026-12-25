@@ -1,0 +1,431 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-post-office-letters-by-area",
+  "version": 1,
+  "title": "Pigeon holes for every area",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 950,
+  "tags": {
+    "topics": [
+      "hash-map",
+      "collections"
+    ],
+    "patterns": [
+      "compute-if-absent",
+      "map-of-lists"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of grouping values into a map of lists.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Collections in depth",
+      "position": 106
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one of `put c area id`, `show c area`, `take c area` or `areas c`, where `c` is the counter, `1` or `2`.",
+  "output_format": "For `show` and `take`, the letters on one line with single spaces, or `empty`. For `areas`, the number. `put` prints nothing.",
+  "constraints": "- `1 ≤ q ≤ 20000`\n- `area` is 1 to 10 small letters\n- `1 ≤ id ≤ 1000000`\n- All lists printed hold at most `100000` letters together",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "area",
+      "type": "string"
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print `empty` when a list has no letters. If there is no `show`, `take` or `areas`, print nothing."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-show-makes-a-hole.java"
+      },
+      "expect": "WA",
+      "why": "`show` also uses `computeIfAbsent`, so asking about an unknown area creates it and `areas` counts it."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-hands-out-own-list.java"
+      },
+      "expect": "WA",
+      "why": "`show` returns the stored list itself, so the caller's change lands in the hole."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-take-leaves-empty-hole.java"
+      },
+      "expect": "WA",
+      "why": "`take` empties the list but keeps the key, so the area is still counted."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nput 1 agra 7\nput 1 kota 3\nput 1 agra 9\nshow 1 agra\nareas 1\n",
+          "expected": "7 9\n2\n",
+          "explanation": "Letters 7 and 9 went to agra in that order. Two areas, agra and kota, hold letters."
+        },
+        {
+          "input": "5\nput 2 bhuj 5\ntake 2 bhuj\nshow 2 bhuj\nareas 1\nput 2 bhuj 6\n",
+          "expected": "5\nempty\n0\n",
+          "explanation": "After `take` the hole of bhuj is gone, so `show` prints `empty`. Counter 1 never got a letter."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nareas 1\n",
+          "note": "one question on an empty counter"
+        },
+        {
+          "input": "1\nshow 2 agra\n",
+          "note": "one show of an unknown area"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nput 1 abcdefghij 1000000\nshow 1 abcdefghij\nareas 1\n",
+          "note": "largest id and longest name"
+        },
+        {
+          "input": "3\nput 2 a 1\ntake 2 a\nareas 2\n",
+          "note": "smallest id and one letter name"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nshow 1 agra\ntake 1 kota\nshow 1 bhuj\nareas 1\n",
+          "note": "asking about unknown areas must not create them"
+        },
+        {
+          "input": "3\nput 1 agra 4\nshow 1 agra\nshow 1 agra\n",
+          "note": "show twice gives the same letters"
+        },
+        {
+          "input": "5\nput 1 agra 4\nput 1 kota 8\ntake 1 agra\nareas 1\nshow 1 agra\n",
+          "note": "take then count"
+        },
+        {
+          "input": "6\nput 1 agra 1\nput 2 agra 2\nshow 1 agra\nshow 2 agra\ntake 1 agra\nshow 2 agra\n",
+          "note": "the same area at two counters"
+        },
+        {
+          "input": "6\nput 1 agra 5\nput 1 agra 5\ntake 1 agra\nput 1 agra 6\nshow 1 agra\nareas 1\n",
+          "note": "same letter id twice and reuse after take"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nput 1 agra 1\nput 2 kota 2\n",
+          "note": "nothing is printed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          12,
+          "one"
+        ],
+        [
+          4,
+          15,
+          "takes"
+        ],
+        [
+          5,
+          20,
+          "mix"
+        ],
+        [
+          6,
+          8,
+          "nothing"
+        ],
+        [
+          7,
+          25,
+          "single"
+        ],
+        [
+          8,
+          30,
+          "takes"
+        ],
+        [
+          9,
+          20,
+          "one"
+        ],
+        [
+          10,
+          40,
+          "mix"
+        ],
+        [
+          11,
+          30,
+          "mix"
+        ],
+        [
+          12,
+          50,
+          "takes"
+        ],
+        [
+          13,
+          35,
+          "single"
+        ],
+        [
+          14,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          "many"
+        ],
+        [
+          22,
+          20000,
+          "mix"
+        ],
+        [
+          23,
+          20000,
+          "takes"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          "nothing"
+        ],
+        [
+          32,
+          20000,
+          "one"
+        ],
+        [
+          33,
+          20000,
+          "single"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each area needs its own list. Which structure finds a list by a name?",
+    "`computeIfAbsent` makes the list the first time and gives it back every time.",
+    "Only `put` may create a hole. `show` must only look, and `take` must `remove` the key."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Keep every letter in one long list and search the whole list for each question."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q + printed)",
+      "space": "O(q)",
+      "summary": "A `HashMap` from area to list; `computeIfAbsent` creates, `getOrDefault` looks, `remove` takes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you build a map of lists in Java, and how do you only look at it?",
+    "back": "`map.computeIfAbsent(key, k -> new ArrayList<>()).add(x)` to add; `getOrDefault` to look, which never creates the key."
+  },
+  "related": [
+    "java-sets-and-maps",
+    "java-lists-and-iterators"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har area ka apna khana",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek `put c area id`, `show c area`, `take c area` ya `areas c` hai, jahan `c` counter hai, `1` ya `2`.",
+      "output_format": "`show` aur `take` ke liye letters ek line mein single space ke saath, ya `empty`. `areas` ke liye number. `put` kuch print nahi karta.",
+      "constraints": "- `1 ≤ q ≤ 20000`\n- `area` mein 1 se 10 small letters\n- `1 ≤ id ≤ 1000000`\n- Print hone wali saari lists mein milakar `100000` se zyada letters nahi",
+      "statement_rules": {
+        "output_when_empty": "List mein letter na ho to `empty` print karo. `show`, `take` ya `areas` na ho to kuch print mat karo."
+      },
+      "hints": [
+        "Har area ko apni list chahiye. Naam se list kaunsa structure dhoondhta hai?",
+        "`computeIfAbsent` pehli baar list banata hai aur har baar wahi lautata hai.",
+        "Khaana sirf `put` bana sakta hai. `show` sirf dekhe, aur `take` key ko `remove` kare."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare letters ek lambi list mein rakho aur har sawaal par poori list dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Area se list ka `HashMap`; `computeIfAbsent` banata hai, `getOrDefault` dekhta hai, `remove` nikalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Letters 7 aur 9 isi order mein agra gaye. Do areas, agra aur kota, mein letters hain."
+            },
+            {
+              "explanation": "`take` ke baad bhuj ka khaana nahi raha, isliye `show` `empty` deta hai. Counter 1 par koi letter aaya hi nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Java mein lists ka map kaise banate hain, aur sirf dekhte kaise hain?",
+        "back": "Jodne ke liye `map.computeIfAbsent(key, k -> new ArrayList<>()).add(x)`; dekhne ke liye `getOrDefault`, jo key kabhi nahi banata."
+      }
+    }
+  }
+}

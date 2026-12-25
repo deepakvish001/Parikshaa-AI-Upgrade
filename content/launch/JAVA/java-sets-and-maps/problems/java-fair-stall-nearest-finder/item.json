@@ -1,0 +1,487 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-fair-stall-nearest-finder",
+  "version": 1,
+  "title": "Nearest stall at the fair",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "collections",
+      "maps"
+    ],
+    "patterns": [
+      "treemap",
+      "floor-ceiling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of finding the closest key on both sides in a sorted map.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Collections in depth",
+      "position": 110
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `open pos name`, `close pos` or `find x r`.",
+  "output_format": "One line for every `find`: a stall name or `none`.",
+  "constraints": "- `1 ≤ q ≤ 60000`\n- `0 ≤ pos, x, r ≤ 1000000`\n- `name` has 1 to 8 lowercase letters or digits and is never `none`.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "pos",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is no `find`, nothing is printed.",
+    "ties": "Equal distance: the smaller position wins."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-strict-neighbours.java"
+      },
+      "expect": "WA",
+      "why": "lowerEntry and higherEntry skip a stall standing exactly at x."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-tie-goes-right.java"
+      },
+      "expect": "WA",
+      "why": "On equal distance the stall with the larger position is taken."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-walks-all-stalls.java"
+      },
+      "expect": "TLE",
+      "why": "Every find looks at every open stall."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nopen 10 chaat\nopen 20 kulfi\nfind 15 9\nfind 20 0\nfind 40 5\n",
+          "expected": "chaat\nkulfi\nnone\n",
+          "explanation": "At 15 both stalls are 5 metres away, so the smaller position 10 wins. At 20 the kulfi stall is right there. Nothing is within 5 metres of 40."
+        },
+        {
+          "input": "4\nopen 7 toys\nopen 7 books\nclose 3\nfind 0 7\n",
+          "expected": "books\n",
+          "explanation": "The books stall replaced the toys stall. Closing metre 3 does nothing, and metre 7 is exactly 7 metres away."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nfind 0 0\n",
+          "note": "only a find"
+        },
+        {
+          "input": "1\nopen 5 a\n",
+          "note": "only an open, nothing printed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nopen 0 first\nopen 1000000 last\nfind 1000000 1000000\nfind 500000 1000000\n",
+          "note": "the ends of the lane"
+        },
+        {
+          "input": "3\nopen 100 a\nfind 105 4\nfind 105 5\n",
+          "note": "r one short and exact"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nopen 3 a\nclose 3\nfind 3 1000000\nclose 3\n",
+          "note": "closed stall is gone"
+        },
+        {
+          "input": "3\nopen 2 a\nfind 9 7\nfind 9 6\n",
+          "note": "only a left neighbour"
+        },
+        {
+          "input": "3\nopen 9 a\nfind 2 7\nfind 2 6\n",
+          "note": "only a right neighbour"
+        },
+        {
+          "input": "5\nopen 4 a\nclose 4\nfind 4 0\nopen 4 b\nfind 4 0\n",
+          "note": "reopen after close"
+        },
+        {
+          "input": "3\nopen 10 a\nopen 20 b\nfind 16 100\n",
+          "note": "right is strictly closer"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nfind 1 1\nfind 2 2\nfind 3 3\n",
+          "note": "every answer none"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12,
+          "tiny"
+        ],
+        [
+          2,
+          15,
+          "tiny"
+        ],
+        [
+          3,
+          20,
+          "tiny"
+        ],
+        [
+          4,
+          30,
+          "tie"
+        ],
+        [
+          5,
+          30,
+          "tie"
+        ],
+        [
+          6,
+          40,
+          "tie"
+        ],
+        [
+          7,
+          10,
+          "same"
+        ],
+        [
+          8,
+          25,
+          "same"
+        ],
+        [
+          9,
+          40,
+          "mix"
+        ],
+        [
+          10,
+          40,
+          "mix"
+        ],
+        [
+          11,
+          50,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          "few"
+        ],
+        [
+          13,
+          40,
+          "few"
+        ],
+        [
+          14,
+          50,
+          "few"
+        ],
+        [
+          15,
+          20,
+          "big"
+        ],
+        [
+          16,
+          6,
+          "tie"
+        ],
+        [
+          17,
+          8,
+          "tiny"
+        ],
+        [
+          18,
+          60,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          60000,
+          "big"
+        ],
+        [
+          22,
+          60000,
+          "mix"
+        ],
+        [
+          23,
+          60000,
+          "tie"
+        ],
+        [
+          24,
+          59999,
+          "few"
+        ],
+        [
+          25,
+          40000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60000,
+          "far"
+        ],
+        [
+          32,
+          59999,
+          "far"
+        ],
+        [
+          33,
+          58000,
+          "far"
+        ],
+        [
+          34,
+          56000,
+          "far"
+        ],
+        [
+          35,
+          60000,
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Only two stalls can ever be the answer: the nearest on the left and the nearest on the right.",
+    "Keep the stalls in a map that is sorted by position.",
+    "`TreeMap` has `floorEntry` and `ceilingEntry`; either may be `null`, so check before comparing distances."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Look at every open stall on each find and remember the best one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log n)",
+      "space": "O(n)",
+      "summary": "A TreeMap gives the closest position on each side directly; compare those two only."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Which TreeMap calls give the closest key on both sides of x?",
+    "back": "floorEntry(x) is the largest key at most x, ceilingEntry(x) the smallest key at least x. Either can be null."
+  },
+  "related": [
+    "java-hospital-medicine-expiry-watch",
+    "java-hospital-triage-waiting-set"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mele mein sabse paas ka stall",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek `open pos name`, `close pos` ya `find x r` hai.",
+      "output_format": "Har `find` ke liye ek line: stall ka naam ya `none`.",
+      "constraints": "- `1 ≤ q ≤ 60000`\n- `0 ≤ pos, x, r ≤ 1000000`\n- `name` mein 1 se 8 lowercase letters ya digits hain aur wo kabhi `none` nahi hota.",
+      "statement_rules": {
+        "output_when_empty": "Koi `find` na ho to kuch print nahi hota.",
+        "ties": "Barabar doori: chhoti position jeetti hai."
+      },
+      "hints": [
+        "Jawab sirf do stalls mein se ek ho sakta hai: baayi taraf ka sabse paas wala ya daayi taraf ka.",
+        "Stalls ko aise map mein rakho jo position se sorted rehta ho.",
+        "`TreeMap` mein `floorEntry` aur `ceilingEntry` hain; dono mein se koi bhi `null` ho sakta hai, isliye doori compare karne se pehle check karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har find par saare khule stalls dekho aur sabse achha yaad rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "TreeMap dono taraf ki sabse paas wali position seedha deta hai; sirf un do ko compare karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "15 par dono stalls 5 metre door hain, isliye chhoti position 10 jeetti hai. 20 par kulfi stall wahin hai. 40 ke 5 metre mein kuch nahi."
+            },
+            {
+              "explanation": "Books stall ne toys stall ki jagah li. Metre 3 band karne se kuch nahi hota, aur metre 7 theek 7 metre door hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "x ke dono taraf ki sabse paas wali key TreeMap se kaise milti hai?",
+        "back": "floorEntry(x) sabse badi key jo x se badi nahi, ceilingEntry(x) sabse chhoti key jo x se chhoti nahi. Dono null ho sakti hain."
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        int q = in.nextInt();
+        DuesBook book = new DuesBook();
+        StringBuilder out = new StringBuilder();
+        while (q-- > 0) {
+            String cmd = in.next();
+            String name = in.next();
+            if (cmd.equals("eat")) out.append(book.eat(name, in.nextInt()));
+            else if (cmd.equals("pay")) out.append(book.pay(name, in.nextInt()));
+            else if (cmd.equals("due")) out.append(book.due(name));
+            else out.append(book.sameDue(name, in.next()));
+            out.append(' ').append(book.open()).append('\n');
+        }
+        System.out.print(out);
+    }
+}
+
+// Write the class DuesBook here.
+class DuesBook {
+    int eat(String name, int rupees) { return 0; }
+    int pay(String name, int rupees) { return 0; }
+    int due(String name) { return 0; }
+    boolean sameDue(String a, String b) { return false; }
+    int open() { return 0; }
+}
+
+// Reads numbers fast. You only call in.nextInt() / in.nextLong() / in.next().
+class In {
+    private final BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+    private StringTokenizer st;
+
+    String next() throws IOException {
+        while (st == null || !st.hasMoreTokens()) st = new StringTokenizer(br.readLine());
+        return st.nextToken();
+    }
+
+    int nextInt() throws IOException { return Integer.parseInt(next()); }
+
+    long nextLong() throws IOException { return Long.parseLong(next()); }
+}

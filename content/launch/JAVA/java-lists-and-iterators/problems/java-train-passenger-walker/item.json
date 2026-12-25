@@ -1,0 +1,516 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-train-passenger-walker",
+  "version": 1,
+  "title": "Walking through the whole rake",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "collections",
+      "iterators"
+    ],
+    "patterns": [
+      "iterable",
+      "lazy-iteration"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own railway story and tests; the classic idea of a flattening iterator over rows of different lengths.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Collections in depth",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `c` and `q`. Each of the next `c` lines holds `m` and then `m` ages. Then `q` lines follow, each `kind k`.",
+  "output_format": "One line per command with the values separated by spaces (and `END` if reached). The last line holds the count and the sum.",
+  "constraints": "- `1 ≤ c ≤ 1000`\n- `0 ≤ total passengers ≤ 100000`\n- `1 ≤ age ≤ 100`\n- `0 ≤ q ≤ 20000`\n- `1 ≤ k`, and the sum of all `k` is at most `100000`",
+  "constraints_structured": [
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 20000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no passengers the last line is `0 0`."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-empty-coach.java"
+      },
+      "expect": "RE",
+      "why": "Steps over only one finished coach, so two empty coaches in a row break it."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-shared-position.java"
+      },
+      "expect": "WA",
+      "why": "The position lives in the rake, so two walkers move each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-copies-everyone.java"
+      },
+      "expect": "TLE",
+      "why": "Every call of iterator() copies all passengers before the first one is read."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2\n2 30 41\n0\n1 9\nF 5\nT 2\n",
+          "expected": "30 41 9 END\n30 30 41 41 9 -\n3 80\n",
+          "explanation": "There are three passengers, so `F 5` ends early. In `T 2` walker `a` takes 30 and 41, while `b` takes 30, 41 in round 1 and 9, then nobody."
+        },
+        {
+          "input": "2 1\n0\n2 18 19\nF 2\n",
+          "expected": "18 19\n2 37\n",
+          "explanation": "The first coach is empty, and two passengers are asked for, so no `END`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n0\nF 1\n",
+          "note": "one empty coach, one walker"
+        },
+        {
+          "input": "1 2\n1 50\nF 1\nF 2\n",
+          "note": "one passenger"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1 1\n1 100\nF 2\nF 3\n",
+          "note": "exactly everyone, then one more"
+        },
+        {
+          "input": "1 1\n3 100 100 100\nT 3\n",
+          "note": "oldest ages only"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n0\n0\n0\n2 5 6\nF 3\nT 1\n",
+          "note": "empty coaches in a row at the start"
+        },
+        {
+          "input": "4 1\n2 5 6\n0\n0\n0\nF 9\n",
+          "note": "empty coaches at the end"
+        },
+        {
+          "input": "5 2\n1 1\n0\n0\n0\n1 2\nT 2\nF 2\n",
+          "note": "empty coaches in the middle"
+        },
+        {
+          "input": "3 2\n0\n0\n0\nT 2\nF 1\n",
+          "note": "all coaches empty"
+        },
+        {
+          "input": "2 0\n1 7\n1 8\n",
+          "note": "no command"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n0\n0\nT 5\n",
+          "note": "only dashes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          0,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          6,
+          6,
+          "gaps"
+        ],
+        [
+          5,
+          8,
+          5,
+          6,
+          "gaps"
+        ],
+        [
+          6,
+          5,
+          5,
+          5,
+          "last"
+        ],
+        [
+          7,
+          5,
+          5,
+          5,
+          "first"
+        ],
+        [
+          8,
+          6,
+          12,
+          8,
+          "mix"
+        ],
+        [
+          9,
+          7,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          10,
+          10,
+          4,
+          7,
+          "mix"
+        ],
+        [
+          11,
+          4,
+          10,
+          4,
+          "one"
+        ],
+        [
+          12,
+          3,
+          9,
+          9,
+          "mix"
+        ],
+        [
+          13,
+          12,
+          20,
+          10,
+          "gaps"
+        ],
+        [
+          14,
+          2,
+          1,
+          6,
+          "mix"
+        ],
+        [
+          15,
+          6,
+          8,
+          8,
+          "mix"
+        ],
+        [
+          16,
+          9,
+          2,
+          5,
+          "mix"
+        ],
+        [
+          17,
+          8,
+          15,
+          6,
+          "last"
+        ],
+        [
+          18,
+          5,
+          7,
+          9,
+          "first"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          100000,
+          200,
+          "mix"
+        ],
+        [
+          22,
+          1000,
+          100000,
+          20000,
+          "mix"
+        ],
+        [
+          23,
+          1000,
+          50000,
+          50,
+          "gaps"
+        ],
+        [
+          24,
+          1,
+          100000,
+          20,
+          "mix"
+        ],
+        [
+          25,
+          500,
+          100000,
+          1000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          100000,
+          20000,
+          "one"
+        ],
+        [
+          32,
+          1,
+          100000,
+          20000,
+          "one"
+        ],
+        [
+          33,
+          100,
+          100000,
+          20000,
+          "one"
+        ],
+        [
+          34,
+          1000,
+          100000,
+          20000,
+          "last"
+        ],
+        [
+          35,
+          1000,
+          100000,
+          20000,
+          "gaps"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A walker needs to remember two numbers: the coach and the seat.",
+    "Keep these inside the iterator object, not inside the rake.",
+    "In `hasNext()` use a `while` to step over finished and empty coaches, without taking a passenger."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * total)",
+      "space": "O(total)",
+      "summary": "Every `iterator()` call copies all passengers into one list and walks that list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * c + values printed)",
+      "space": "O(1)",
+      "summary": "The iterator keeps a coach index and a seat index and moves them only when asked."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What must your own `Iterable` give on each `iterator()` call?",
+    "back": "A new iterator with its own position; `hasNext` moves nothing past an element, `next` throws `NoSuchElementException` at the end."
+  },
+  "related": [
+    "java-coach-block-shunting",
+    "java-catalogue-cursor-tidy"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Poori rake mein chalna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `c` aur `q` hain. Agli `c` lines mein har ek mein `m` aur phir `m` umar hain. Phir `q` lines, har ek `kind k`.",
+      "output_format": "Har command ke liye ek line, values space se alag (aur `END` agar pahunche). Aakhri line mein ginti aur sum.",
+      "constraints": "- `1 ≤ c ≤ 1000`\n- `0 ≤ total passengers ≤ 100000`\n- `1 ≤ age ≤ 100`\n- `0 ≤ q ≤ 20000`\n- `1 ≤ k`, and the sum of all `k` is at most `100000`",
+      "statement_rules": {
+        "output_when_empty": "Koi passenger na ho to aakhri line `0 0` hai."
+      },
+      "hints": [
+        "Walker ko do numbers yaad rakhne hain: coach aur seat.",
+        "Inhe iterator object ke andar rakho, rake ke andar nahi.",
+        "`hasNext()` mein `while` se khatam aur khaali coaches paar karo, koi passenger liye bina."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har `iterator()` call saare passengers ko ek list mein copy karti hai aur us par chalti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Iterator coach index aur seat index rakhta hai aur maangne par hi aage badhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen passengers hain, isliye `F 5` pehle khatam hota hai. `T 2` mein `a` 30 aur 41 leta hai, aur `b` pehle 30, 41 phir 9 aur phir koi nahi."
+            },
+            {
+              "explanation": "Pehla coach khaali hai, aur do hi passengers maange gaye, isliye `END` nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Apni `Iterable` har `iterator()` call par kya de?",
+        "back": "Apni position wala naya iterator; `hasNext` koi element paar na kare, `next` ant mein `NoSuchElementException` de."
+      }
+    }
+  }
+}

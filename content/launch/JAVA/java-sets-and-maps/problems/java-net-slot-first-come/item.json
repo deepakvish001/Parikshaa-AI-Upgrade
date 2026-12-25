@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-net-slot-first-come",
+  "version": 1,
+  "title": "First come at the practice nets",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 950,
+  "tags": {
+    "topics": [
+      "maps"
+    ],
+    "patterns": [
+      "hashmap",
+      "put-if-absent",
+      "get-or-default"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a booking table where the first owner of a key stays.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Collections in depth",
+      "position": 102
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines follow. Each starts with a ground (`1` or `2`), then one of `book slot name`, `who slot` or `cancel slot`.",
+  "output_format": "One line for every command: the result of the method (`true` or `false` for `cancel`), then the number of slots held on that ground after the command.",
+  "constraints": "- `1 ≤ q ≤ 20000`\n- `1 ≤ slot ≤ 1000000000`\n- `name` has 1 to 10 small letters and is never `free`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "slot",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 10
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one command.",
+    "no_answer": "A slot that nobody holds is answered with `free`."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-last-booking-wins.java"
+      },
+      "expect": "WA",
+      "why": "Uses put, so a later player takes over a slot that was already held."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-cancel-writes-free.java"
+      },
+      "expect": "WA",
+      "why": "Cancel stores the word free as a value, so the key stays and the slot can never be booked again."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-book-for-all.java"
+      },
+      "expect": "WA",
+      "why": "The map is static, so both grounds write into one booking book."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n1 book 5 asha\n1 book 5 ravi\n1 who 5\n1 cancel 5\n",
+          "expected": "asha 1\nasha 1\nasha 1\ntrue 0\n",
+          "explanation": "Ravi comes second, so slot 5 stays with asha. The cancel frees it."
+        },
+        {
+          "input": "3\n1 book 2 om\n2 who 2\n2 cancel 2\n",
+          "expected": "om 1\nfree 0\nfalse 0\n",
+          "explanation": "The booking is in the book of ground 1. Ground 2 knows nothing about it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 who 1\n",
+          "note": "one question on an empty book"
+        },
+        {
+          "input": "1\n2 cancel 7\n",
+          "note": "one cancel on an empty book"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 book 1000000000 jai\n1 who 1000000000\n1 cancel 1000000000\n",
+          "note": "the largest slot"
+        },
+        {
+          "input": "2\n2 book 1 abcdefghij\n2 book 1 om\n",
+          "note": "the longest name in the smallest slot"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 book 3 asha\n1 cancel 3\n1 book 3 ravi\n1 who 3\n",
+          "note": "book again after cancel"
+        },
+        {
+          "input": "3\n1 book 4 om\n1 cancel 4\n1 cancel 4\n",
+          "note": "cancel twice"
+        },
+        {
+          "input": "4\n1 book 9 asha\n2 book 9 ravi\n1 who 9\n2 who 9\n",
+          "note": "same slot on both grounds"
+        },
+        {
+          "input": "3\n1 book 5000 meena\n1 book 5000 jai\n1 cancel 5000\n",
+          "note": "equal large slot numbers read twice"
+        },
+        {
+          "input": "4\n2 book 1 om\n2 book 2 om\n2 book 1 om\n2 cancel 2\n",
+          "note": "the same player books many slots"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 who 1\n2 who 1\n1 cancel 1\n2 cancel 1\n",
+          "note": "nothing is ever held"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "tight"
+        ],
+        [
+          2,
+          6,
+          "tight"
+        ],
+        [
+          3,
+          8,
+          "tight"
+        ],
+        [
+          4,
+          10,
+          "tight"
+        ],
+        [
+          5,
+          12,
+          "tight"
+        ],
+        [
+          6,
+          6,
+          "mid"
+        ],
+        [
+          7,
+          9,
+          "mid"
+        ],
+        [
+          8,
+          12,
+          "mid"
+        ],
+        [
+          9,
+          15,
+          "mid"
+        ],
+        [
+          10,
+          5,
+          "huge"
+        ],
+        [
+          11,
+          8,
+          "huge"
+        ],
+        [
+          12,
+          12,
+          "huge"
+        ],
+        [
+          13,
+          16,
+          "tight"
+        ],
+        [
+          14,
+          16,
+          "mid"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          "wide"
+        ],
+        [
+          22,
+          20000,
+          "huge"
+        ],
+        [
+          23,
+          19999,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          "allbook"
+        ],
+        [
+          32,
+          20000,
+          "tight"
+        ],
+        [
+          33,
+          20000,
+          "mid"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A slot number points to one name: which structure pairs a key with a value?",
+    "`putIfAbsent` writes only when the key is missing, and `getOrDefault` gives a fallback when it is missing.",
+    "After `putIfAbsent`, read the slot again to return its holder; cancel with `remove`, so the key is really gone."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Keep a list of booked pairs and search the whole list at every command."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "A HashMap from slot to name, written with putIfAbsent, read with getOrDefault and freed with remove."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you write into a map only when the key is missing, and read it with a fallback?",
+    "back": "`putIfAbsent(k, v)` keeps the old value; `getOrDefault(k, d)` gives `d` for a missing key without adding it."
+  },
+  "related": [
+    "java-mess-gate-one-plate",
+    "java-mess-dues-running-book"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Practice nets par pehle aao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` lines hain. Har ek ground (`1` ya `2`) se shuru hoti hai, phir `book slot name`, `who slot` ya `cancel slot` mein se ek.",
+      "output_format": "Har command ke liye ek line: method ka result (`cancel` ke liye `true` ya `false`), phir command ke baad us ground par liye hue slots ki ginti.",
+      "constraints": "- `1 ≤ q ≤ 20000`\n- `1 ≤ slot ≤ 1000000000`\n- `name` mein 1 se 10 small letters hain aur wo kabhi `free` nahi hota",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command hamesha hoti hai.",
+        "no_answer": "Jis slot ko kisi ne nahi liya uska jawab `free` hai."
+      },
+      "hints": [
+        "Ek slot number ek naam se juda hai: key ko value se kaunsa structure jodta hai?",
+        "`putIfAbsent` tabhi likhta hai jab key na ho, aur `getOrDefault` key na hone par fallback deta hai.",
+        "`putIfAbsent` ke baad slot dobara padh kar uska holder return karo; cancel `remove` se karo, taaki key sach mein hat jaaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Booked pairs ki list rakho aur har command par poori list mein dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Slot se naam tak ek HashMap: putIfAbsent se likho, getOrDefault se padho aur remove se khali karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ravi baad mein aaya, isliye slot 5 asha ke paas hi rehta hai. Cancel use khali kar deta hai."
+            },
+            {
+              "explanation": "Booking ground 1 ki book mein hai. Ground 2 ko uske baare mein kuch nahi pata."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Map mein tabhi kaise likhte ho jab key na ho, aur fallback ke saath kaise padhte ho?",
+        "back": "`putIfAbsent(k, v)` purani value rehne deta hai; `getOrDefault(k, d)` key na ho to `d` deta hai, key jodta nahi."
+      }
+    }
+  }
+}
