@@ -1,0 +1,371 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-hospital-ward-round-top-scores",
+  "version": 1,
+  "title": "The ward round list",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "pandas",
+      "drop-duplicates",
+      "rank",
+      "sorting"
+    ],
+    "patterns": [
+      "latest-then-rank"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; it joins keeping the latest record with ranking by score.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Tables",
+      "position": 110
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with a line `n k`, then `n` lines, each with a name, a status and a score.",
+  "output_format": "For each case one line with `name:score` for every patient to visit, or `none`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n ≤ 1000`, and the sum of `n` over all cases is at most `3000`\n- `1 ≤ k ≤ 1000`\n- `0 ≤ score ≤ 100`\n- names are lowercase letters and digits",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "score",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print none when no patient is in.",
+    "ties": "Equal scores are listed by name."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-filters-before-latest.py"
+      },
+      "expect": "WA",
+      "why": "It drops the out rows first, so a discharged patient comes back with an older row."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-patients-not-scores.py"
+      },
+      "expect": "WA",
+      "why": "nlargest takes k patients, not the patients of the k highest different scores."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ties-left-in-row-order.py"
+      },
+      "expect": "WA",
+      "why": "It sorts by score only, so equal scores are not listed by name."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 1\nasha in 4\nbala in 9\nchetan in 2\n",
+          "expected": "bala:9\n",
+          "explanation": "Every patient has one row and is in. With k = 1 only the highest score, 9, is visited."
+        },
+        {
+          "input": "1\n6 2\nom in 9\ntara in 7\nneel in 7\numa in 3\nom out 9\nravi in 5\n",
+          "expected": "neel:7 tara:7 ravi:5\n",
+          "explanation": "om is out now, so his 9 does not count. The two highest different scores are 7 and 5, which gives three patients."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\na out 100\n",
+          "note": "the only patient is out"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1000\na in 0\nb in 100\nc in 0\n",
+          "note": "k far beyond the number of scores"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2\na in 5\nb in 6\na out 5\nb out 6\n",
+          "note": "everyone left"
+        },
+        {
+          "input": "1\n3 1\na out 9\nb in 3\na in 2\n",
+          "note": "came back after leaving"
+        },
+        {
+          "input": "1\n4 1\na in 90\nb in 50\na in 10\nc in 40\n",
+          "note": "older score was higher"
+        },
+        {
+          "input": "2\n4 1\nd in 7\nb in 7\nc in 7\na in 7\n3 2\nz in 1\ny in 2\nx in 3\n",
+          "note": "many equal scores, names out of order"
+        },
+        {
+          "input": "1\n4 1\np10 in 5\np2 in 5\np1 in 5\np9 in 4\n",
+          "note": "name order is text order"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          6,
+          "small"
+        ],
+        [
+          2,
+          10,
+          8,
+          "small"
+        ],
+        [
+          3,
+          12,
+          10,
+          "small"
+        ],
+        [
+          4,
+          6,
+          8,
+          "gone"
+        ],
+        [
+          5,
+          15,
+          9,
+          "flat"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3,
+          1000,
+          "big"
+        ],
+        [
+          22,
+          200,
+          15,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          3,
+          1000,
+          "gone"
+        ],
+        [
+          32,
+          3,
+          1000,
+          "flat"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Do the steps in the right order: first find what is true now, only then filter and rank.",
+    "Keep the last row of each name, then the `in` rows, then give the scores a rank without gaps.",
+    "`drop_duplicates(\"name\", keep=\"last\")`, a mask on `status`, `rank(method=\"dense\", ascending=False) <= k`, then `sort_values`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n) per case",
+      "space": "O(n)",
+      "summary": "Store the newest row of each name in a dictionary, keep the ones that are in, collect the k highest different scores and sort."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n) per case",
+      "space": "O(n)",
+      "summary": "Keep the last row per name, filter the in rows, keep dense rank at most k, then sort by score down and name up."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In what order do you deduplicate, filter and rank a log of updates?",
+    "back": "Keep the newest row per key first, then filter on its values, then rank, then sort."
+  },
+  "related": [
+    "pd-library-latest-slip-per-book",
+    "pd-library-reading-places"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ward round ki list",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n k` wali line se shuru hota hai, phir `n` lines, har ek mein name, status aur score.",
+      "output_format": "Har case ke liye ek line, har visit wale patient ka `name:score`, ya `none`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n ≤ 1000`, aur sab cases ke `n` ka jod zyada se zyada `3000`\n- `1 ≤ k ≤ 1000`\n- `0 ≤ score ≤ 100`\n- names mein chhote letters aur digits hain",
+      "statement_rules": {
+        "output_when_empty": "Koi patient in na ho to none print karo.",
+        "ties": "Barabar score wale name ke order mein aate hain."
+      },
+      "hints": [
+        "Steps sahi order mein karo: pehle pata karo abhi kya sach hai, tab filter aur rank.",
+        "Har name ki aakhri row rakho, phir `in` wali rows, phir scores ko bina gap wala rank do.",
+        "`drop_duplicates(\"name\", keep=\"last\")`, `status` par mask, `rank(method=\"dense\", ascending=False) <= k`, phir `sort_values`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dictionary mein har name ki sabse nayi row rakho, in walon ko lo, k sabse bade alag scores nikalo aur sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har name ki aakhri row rakho, in wali rows chuno, dense rank k tak rakho, phir score ulta aur name seedha sort karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har patient ki ek row hai aur sab in hain. k = 1 par sirf sabse bada score 9 dekha jaata hai."
+            },
+            {
+              "explanation": "om ab out hai, to uska 9 nahi ginta. Do sabse bade alag scores 7 aur 5 hain, jisse teen patients aate hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Updates wale log mein dedup, filter aur rank kis order mein karte ho?",
+        "back": "Pehle har key ki sabse nayi row, phir uski values par filter, phir rank, phir sort."
+      }
+    }
+  }
+}
