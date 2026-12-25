@@ -1,0 +1,702 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "exactly-one-ballot-box-opens",
+  "version": 1,
+  "title": "Two ballot boxes and one row of clerks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "bit-manipulation",
+      "linear-algebra"
+    ],
+    "patterns": [
+      "xor-basis",
+      "latest-position-basis",
+      "offline-ranges"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of clerks whose keys toggle the latches of two ballot boxes, with our own tests; a XOR basis that keeps the latest vectors is a classic idea, and here it is asked about two targets, one of which may be zero.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `a` and `b`. The second line has `n` integers `key[1], ..., key[n]`.",
+  "output_format": "Print one integer: the number of teams that can open exactly one box.",
+  "constraints": "- `1 ≤ n ≤ 80000`\n- `0 ≤ a, b < 2^30`\n- `0 ≤ key[i] < 2^30`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1073741823
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 1073741823
+    },
+    {
+      "name": "key",
+      "type": "int",
+      "min": 0,
+      "max": 1073741823
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no team opens exactly one box, print 0. If a equals b, the answer is always 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-left-end.py"
+      },
+      "expect": "TLE",
+      "why": "Builds a basis again from every left end, which is about 3 billion clerk steps."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-first-vector.cpp"
+      },
+      "expect": "WA",
+      "why": "Never replaces an old basis vector with a newer one, so the left end it finds is too small."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-zero-code-is-free.cpp"
+      },
+      "expect": "WA",
+      "why": "Treats code 0 as opened by every team, forgetting that at least one clerk must be chosen."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-last-cancel-only.cpp"
+      },
+      "expect": "WA",
+      "why": "For code 0 remembers only the latest dependency found, not the one that starts furthest to the right."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-narrow-count.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the number of teams in a 32-bit integer."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 3 5\n4 1 2 8\n",
+          "expected": "3\n",
+          "explanation": "Code 3 needs the keys 1 and 2, and code 5 needs 4 and 1. Teams 1..2 (only code 5), 2..3 (only code 3) and 2..4 (only code 3) open exactly one; teams 1..3 and 1..4 open both."
+        },
+        {
+          "input": "2 0 5\n0 0\n",
+          "expected": "3\n",
+          "explanation": "A key `0` alone already cancels, so all three teams open box 0, and none can make 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 7 3\n7\n",
+          "note": "one clerk, opens one box"
+        },
+        {
+          "input": "1 0 3\n5\n",
+          "note": "one clerk, opens neither"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1073741823 0\n1073741823 1073741823\n",
+          "note": "largest code and keys"
+        },
+        {
+          "input": "3 6 6\n6 6 6\n",
+          "note": "equal codes"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 0 1\n2 3 1\n",
+          "note": "the pair cancels only as a whole"
+        },
+        {
+          "input": "6 0 9\n4 1 2 1 2 4\n",
+          "note": "an old cancel must not be forgotten"
+        },
+        {
+          "input": "5 0 2\n8 1 1 8 4\n",
+          "note": "the dependency found last starts further left"
+        },
+        {
+          "input": "4 7 1\n1 2 4 1\n",
+          "note": "one code is the XOR of three keys"
+        },
+        {
+          "input": "6 3 4\n1 2 1 2 4 4\n",
+          "note": "newer copies replace older keys"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 8 16\n1 2 4\n",
+          "note": "no team opens anything"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "mix",
+          5,
+          2
+        ],
+        [
+          2,
+          "mix",
+          8,
+          3
+        ],
+        [
+          3,
+          "zero",
+          6,
+          3
+        ],
+        [
+          4,
+          "zero",
+          10,
+          4
+        ],
+        [
+          5,
+          "basis",
+          9,
+          4
+        ],
+        [
+          6,
+          "basis",
+          12,
+          5
+        ],
+        [
+          7,
+          "same",
+          8,
+          3
+        ],
+        [
+          8,
+          "units",
+          10,
+          3
+        ],
+        [
+          9,
+          "units",
+          14,
+          4
+        ],
+        [
+          10,
+          "once",
+          7,
+          3
+        ],
+        [
+          11,
+          "far",
+          10,
+          5
+        ],
+        [
+          12,
+          "mix",
+          15,
+          4
+        ],
+        [
+          13,
+          "zero",
+          20,
+          5
+        ],
+        [
+          14,
+          "basis",
+          20,
+          6
+        ],
+        [
+          15,
+          "mix",
+          25,
+          5
+        ],
+        [
+          16,
+          "units",
+          30,
+          5
+        ],
+        [
+          17,
+          "far",
+          20,
+          8
+        ],
+        [
+          18,
+          "basis",
+          30,
+          30
+        ],
+        [
+          19,
+          "mix",
+          12,
+          1
+        ],
+        [
+          20,
+          "zero",
+          15,
+          2
+        ],
+        [
+          21,
+          "mix",
+          40,
+          6
+        ],
+        [
+          22,
+          "basis",
+          40,
+          8
+        ],
+        [
+          23,
+          "zero",
+          40,
+          30
+        ],
+        [
+          24,
+          "spike",
+          30,
+          6
+        ],
+        [
+          25,
+          "basis",
+          60,
+          4
+        ],
+        [
+          26,
+          "mix",
+          60,
+          3
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "mix",
+          80000,
+          30
+        ],
+        [
+          42,
+          "mix",
+          80000,
+          8
+        ],
+        [
+          43,
+          "zero",
+          80000,
+          20
+        ],
+        [
+          44,
+          "basis",
+          80000,
+          30
+        ],
+        [
+          45,
+          "units",
+          80000,
+          30
+        ],
+        [
+          46,
+          "far",
+          80000,
+          30
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          "once",
+          80000,
+          30
+        ],
+        [
+          52,
+          "once",
+          79999,
+          30
+        ],
+        [
+          53,
+          "spike",
+          80000,
+          30
+        ],
+        [
+          54,
+          "far",
+          80000,
+          2
+        ],
+        [
+          55,
+          "basis",
+          80000,
+          12
+        ],
+        [
+          56,
+          "mix",
+          80000,
+          1
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Fix the right end `r`. If a team can open a box, every longer team with the same right end can too.",
+    "So you only need, for each box, the largest left end that still works. A XOR basis can remember, for each of its vectors, how recent it is.",
+    "Keep the newer vector in each slot of the basis. For code `0`, watch the vectors that get reduced to nothing."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n² · 30)",
+      "space": "O(30)",
+      "summary": "For every left end, extend the team one clerk at a time, keeping the XOR values it can make as a small basis, and check both codes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(30 · n)",
+      "space": "O(30)",
+      "summary": "For each right end keep a basis holding the newest possible vectors; it gives the largest working left end of each code, and the teams that open exactly one box are the left ends between the two."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "exactly-one-ballot-box-opens-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The four keys are read one by one. At each right end the two largest left ends are compared, and the count reaches 3.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "key",
+          "r",
+          "ends",
+          "total"
+        ],
+        "steps": {
+          "clerk": {
+            "caption": "Right end {r}: the largest left ends for the two codes are {ends[0]} and {ends[1]}, so the count becomes {total}.",
+            "focus": {
+              "layer": "key",
+              "at": "r - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the total over all right ends."
+        },
+        "view": [
+          {
+            "id": "key",
+            "layer": "array",
+            "label": "keys of the clerks",
+            "value": "key"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "r",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "For every block l..r of an array, can some subset XOR to x? How do you do all right ends in one pass?",
+    "back": "Keep a XOR basis where each slot holds the newest possible vector and its position. Reduce x: the smallest position used is the largest working l. For x = 0 keep the largest position of a vector that reduced to nothing."
+  },
+  "related": [
+    "retiring-room-nearest-wanted-number-queue",
+    "equal-sum-one-swap",
+    "forest-guard-stretches-pieces-and-share",
+    "shortest-first-vs-best"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do ballot box aur clerks ki ek line",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `a` aur `b` hain. Doosri line me `n` integers `key[1], ..., key[n]` hain.",
+      "output_format": "Ek integer print karo: theek ek box khol sakne wali teams ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 80000`\n- `0 ≤ a, b < 2^30`\n- `0 ≤ key[i] < 2^30`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi team theek ek box nahi kholti, to 0 print karo. Agar a aur b barabar hain, to jawab hamesha 0 hai."
+      },
+      "hints": [
+        "Right end `r` fix karo. Agar ek team box khol sakti hai, to usi right end wali har lambi team bhi khol sakti hai.",
+        "To har box ke liye bas sabse bada left end chahiye jo abhi bhi kaam kare. XOR basis apne har vector ke saath yaad rakh sakta hai ki wo kitna naya hai.",
+        "Basis ke har slot me naya vector rakho. Code `0` ke liye un vectors par nazar rakho jo reduce hokar kuch nahi bachte."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har left end se team ko ek-ek clerk badhao, ban sakne wale XOR values ko chhote basis me rakho, aur dono codes jaancho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har right end ke liye sabse naye vectors wala basis rakho; usse har code ka sabse bada kaam karne wala left end milta hai, aur theek ek box wali teams dono ke beech ke left ends hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Code 3 ko keys 1 aur 2 chahiye, aur code 5 ko 4 aur 1. Teams 1..2 (sirf code 5), 2..3 (sirf code 3) aur 2..4 (sirf code 3) theek ek kholti hain; teams 1..3 aur 1..4 dono."
+            },
+            {
+              "explanation": "Akeli key `0` hi cancel ho jaati hai, to teeno teams box 0 kholti hain, aur 5 koi nahi bana sakti."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "exactly-one-ballot-box-opens-run",
+          "alt": "Pehla sample. Chaar keys ek-ek karke padhi jaati hain. Har right end par dono bade left ends milaaye jaate hain, aur ginti 3 ho jaati hai.",
+          "data": {
+            "steps": {
+              "clerk": {
+                "caption": "Right end {r}: dono codes ke sabse bade left end {ends[0]} aur {ends[1]} hain, to ginti {total} ho jaati hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: saare right ends ka total."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Array ke har block l..r me kya kisi subset ka XOR x ban sakta hai? Saare right ends ek pass me kaise karoge?",
+        "back": "Aisa XOR basis rakho jisme har slot me sabse naya vector aur uski position ho. x ko reduce karo: use hui sabse chhoti position hi sabse bada l hai. x = 0 ke liye khatam hue vector ki sabse badi position rakho."
+      }
+    }
+  }
+}

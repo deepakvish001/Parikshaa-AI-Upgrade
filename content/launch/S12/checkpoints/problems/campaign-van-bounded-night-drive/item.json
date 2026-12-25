@@ -1,0 +1,875 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "campaign-van-bounded-night-drive",
+  "version": 1,
+  "title": "The campaign van on the highway",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "data-structures"
+    ],
+    "patterns": [
+      "slope-trick",
+      "two-heaps",
+      "lazy-shift",
+      "convex-function"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an election campaign van on a straight highway, with our own tests; keeping a convex piecewise linear cost in two heaps is a classic idea, here with weights and a different allowed drive every night.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has `a[1]` and `w[1]`. Each of the next `n - 1` lines describes a day `i = 2, ..., n` with four integers `a[i]`, `w[i]`, `lo[i]`, `hi[i]`.",
+  "output_format": "Print one integer: the smallest total loss.",
+  "constraints": "- `1 ≤ n ≤ 30000`\n- `-10^6 ≤ a[i] ≤ 10^6`\n- `1 ≤ w[i] ≤ 20`\n- `-10^4 ≤ lo[i] ≤ hi[i] ≤ 10^4`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "lo",
+      "type": "int",
+      "min": -10000,
+      "max": 10000
+    },
+    {
+      "name": "hi",
+      "type": "int",
+      "min": -10000,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one day the van stands at the rally, and the answer is 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-lists-without-heaps.py"
+      },
+      "expect": "TLE",
+      "why": "Keeps the break points in plain lists and searches them for the top each time, which is quadratic."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-stay-close-each-day.py"
+      },
+      "expect": "WA",
+      "why": "Each day goes as near to that day's rally as the drive allows, without looking ahead."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-break-point.cpp"
+      },
+      "expect": "WA",
+      "why": "Moves only the top break point for a rally, although the weight may reach past it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-shifts-swapped.cpp"
+      },
+      "expect": "WA",
+      "why": "Shifts the falling side by hi and the rising side by lo."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-narrow-loss.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the total loss in a 32-bit integer."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n0 5\n10 1 -2 3\n4 2 -2 3\n4 1 -2 3\n4 3 -2 3\n",
+          "expected": "7\n",
+          "explanation": "The van stands at 0, 3, 4, 4, 4. Only day 2 loses supporters: 1 · |3 - 10| = 7."
+        },
+        {
+          "input": "3\n5 5\n5 4 1 2\n9 1 1 2\n",
+          "expected": "5\n",
+          "explanation": "The van must move forward every night. Places 5, 6, 8 lose 0 + 4 · 1 + 1 · 1 = 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n-7 20\n",
+          "note": "one day"
+        },
+        {
+          "input": "2\n0 1\n5 1 0 0\n",
+          "note": "two days, no movement"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n-1000000 20\n1000000 20 0 0\n",
+          "note": "largest places and weights, the van cannot move"
+        },
+        {
+          "input": "2\n0 20\n0 20 10000 10000\n",
+          "note": "largest forced drive"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n0 1\n10 20 -1 1\n10 20 -1 1\n",
+          "note": "the van should start away from the first rally"
+        },
+        {
+          "input": "3\n4 3\n4 3 -5 -5\n4 3 -5 -5\n",
+          "note": "forced to drive back"
+        },
+        {
+          "input": "6\n0 1\n1 1 -1 1\n2 1 -1 1\n3 1 -1 1\n4 1 -1 1\n-9 20 -1 1\n",
+          "note": "one heavy day moves past many light ones"
+        },
+        {
+          "input": "4\n3 2\n3 2 -3 3\n3 2 -3 3\n3 2 -3 3\n",
+          "note": "ties of equal rally places"
+        },
+        {
+          "input": "4\n9 2\n1 3 0 4\n7 1 0 4\n2 5 0 4\n",
+          "note": "forward only"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 20\n3 20 0 5\n-2 20 -5 0\n8 20 10 10\n",
+          "note": "nothing is lost"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "mix",
+          2,
+          5,
+          2,
+          3
+        ],
+        [
+          2,
+          "mix",
+          3,
+          6,
+          3,
+          3
+        ],
+        [
+          3,
+          "mix",
+          4,
+          6,
+          2,
+          5
+        ],
+        [
+          4,
+          "free",
+          5,
+          8,
+          2,
+          4
+        ],
+        [
+          5,
+          "stay",
+          6,
+          6,
+          3,
+          5
+        ],
+        [
+          6,
+          "forced",
+          5,
+          6,
+          3,
+          4
+        ],
+        [
+          7,
+          "forward",
+          6,
+          8,
+          3,
+          4
+        ],
+        [
+          8,
+          "zig",
+          7,
+          6,
+          2,
+          3
+        ],
+        [
+          9,
+          "mix",
+          7,
+          10,
+          3,
+          10
+        ],
+        [
+          10,
+          "free",
+          8,
+          10,
+          1,
+          20
+        ],
+        [
+          11,
+          "build",
+          8,
+          8,
+          1,
+          8
+        ],
+        [
+          12,
+          "climb",
+          8,
+          16,
+          1,
+          3
+        ],
+        [
+          13,
+          "fall",
+          8,
+          16,
+          1,
+          3
+        ],
+        [
+          14,
+          "mix",
+          9,
+          4,
+          4,
+          2
+        ],
+        [
+          15,
+          "mix",
+          10,
+          12,
+          2,
+          6
+        ],
+        [
+          16,
+          "away",
+          8,
+          8,
+          2,
+          5
+        ],
+        [
+          17,
+          "free",
+          10,
+          6,
+          3,
+          6
+        ],
+        [
+          18,
+          "forced",
+          9,
+          10,
+          2,
+          9
+        ],
+        [
+          19,
+          "forward",
+          10,
+          5,
+          2,
+          3
+        ],
+        [
+          20,
+          "mix",
+          12,
+          8,
+          3,
+          5
+        ],
+        [
+          21,
+          "build",
+          12,
+          10,
+          1,
+          10
+        ],
+        [
+          22,
+          "zig",
+          10,
+          8,
+          4,
+          7
+        ],
+        [
+          23,
+          "mix",
+          12,
+          6,
+          2,
+          20
+        ],
+        [
+          24,
+          "stay",
+          12,
+          10,
+          1,
+          20
+        ],
+        [
+          25,
+          "march",
+          6,
+          5,
+          2,
+          3
+        ],
+        [
+          26,
+          "climb",
+          12,
+          24,
+          2,
+          4
+        ],
+        [
+          27,
+          "mix",
+          11,
+          15,
+          5,
+          4
+        ],
+        [
+          28,
+          "free",
+          14,
+          8,
+          2,
+          3
+        ],
+        [
+          29,
+          "mix",
+          14,
+          9,
+          3,
+          4
+        ],
+        [
+          30,
+          "build",
+          14,
+          12,
+          1,
+          9
+        ],
+        [
+          31,
+          "forced",
+          13,
+          9,
+          2,
+          5
+        ],
+        [
+          32,
+          "away",
+          10,
+          7,
+          3,
+          8
+        ],
+        [
+          33,
+          "zig",
+          11,
+          9,
+          1,
+          5
+        ],
+        [
+          34,
+          "mix",
+          16,
+          5,
+          2,
+          4
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "mix",
+          30000,
+          1000000,
+          10000,
+          20
+        ],
+        [
+          42,
+          "free",
+          30000,
+          1000000,
+          100,
+          20
+        ],
+        [
+          43,
+          "forward",
+          30000,
+          1000000,
+          50,
+          20
+        ],
+        [
+          44,
+          "forced",
+          30000,
+          1000000,
+          10000,
+          20
+        ],
+        [
+          45,
+          "mix",
+          16384,
+          1000,
+          5,
+          10
+        ],
+        [
+          46,
+          "stay",
+          30000,
+          1000000,
+          0,
+          20
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          "march",
+          30000,
+          1000000,
+          10000,
+          20
+        ],
+        [
+          52,
+          "away",
+          30000,
+          1000000,
+          10,
+          20
+        ],
+        [
+          53,
+          "zig",
+          30000,
+          1000000,
+          10000,
+          20
+        ],
+        [
+          54,
+          "build",
+          30000,
+          1000000,
+          1,
+          20
+        ],
+        [
+          55,
+          "climb",
+          30000,
+          900000,
+          10000,
+          20
+        ],
+        [
+          56,
+          "fall",
+          30000,
+          900000,
+          10000,
+          20
+        ],
+        [
+          57,
+          "free",
+          30000,
+          1000000,
+          1,
+          3
+        ],
+        [
+          58,
+          "zig",
+          29999,
+          1000000,
+          0,
+          20
+        ],
+        [
+          59,
+          "mix",
+          30000,
+          1000000,
+          1,
+          1
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Let `g(x)` be the smallest loss so far if today the van ends at `x`. What shape does this function have?",
+    "It is convex and piecewise linear. A night's drive moves its falling part by `lo` and its rising part by `hi`.",
+    "Keep the break points left of the minimum in a max-heap and those right of it in a min-heap, each with a weight and a shared shift. Adding `w · |x - a|` moves weight across the two heaps."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · R · D)",
+      "space": "O(R)",
+      "summary": "Keep for every place on the highway the smallest loss when the van ends there, and update all places day by day."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · w · log n)",
+      "space": "O(n)",
+      "summary": "Store the convex cost by its break points in two heaps; each night shifts the two heaps, and each rally moves at most w units of weight between them while adding to the minimum."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "campaign-van-bounded-night-dri-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Five rallies are added one by one, and the smallest loss grows to 7.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "a",
+          "w",
+          "best",
+          "shift_left",
+          "shift_right"
+        ],
+        "steps": {
+          "day": {
+            "caption": "Day {i+1}: rally at {a[i]} with weight {w[i]}; the smallest loss so far is {best}.",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the minimum after the last day."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "rally places",
+            "value": "a"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Minimise the sum of w·|x[i] − a[i]| where x[i] − x[i−1] lies in [lo, hi]. How?",
+    "back": "Slope trick. The cost is convex: a max-heap of left break points and a min-heap of right ones. A step shifts the left by lo and the right by hi. Adding w·|x − a| moves up to w units across and adds the gaps to the answer."
+  },
+  "related": [
+    "retiring-room-nearest-wanted-number-queue",
+    "equal-sum-one-swap",
+    "forest-guard-stretches-pieces-and-share",
+    "shortest-first-vs-best"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Highway par prachar van",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `a[1]` aur `w[1]` hain. Agli `n - 1` lines me din `i = 2, ..., n` ke chaar integers `a[i]`, `w[i]`, `lo[i]`, `hi[i]` hain.",
+      "output_format": "Ek integer print karo: sabse chhota total loss.",
+      "constraints": "- `1 ≤ n ≤ 30000`\n- `-10^6 ≤ a[i] ≤ 10^6`\n- `1 ≤ w[i] ≤ 20`\n- `-10^4 ≤ lo[i] ≤ hi[i] ≤ 10^4`",
+      "statement_rules": {
+        "output_when_empty": "Ek hi din ho to van rally par khadi hoti hai aur jawab 0 hai."
+      },
+      "hints": [
+        "`g(x)` maano: agar aaj van `x` par khatam ho to ab tak ka sabse chhota loss. Is function ki shakl kaisi hai?",
+        "Ye convex aur piecewise linear hai. Raat ki drive iske girne wale hisse ko `lo` se aur badhne wale hisse ko `hi` se khiskati hai.",
+        "Minimum ke baayein wale break points max-heap me aur daayein wale min-heap me rakho, har ek ke saath weight aur ek saanjha shift. `w · |x - a|` jodne par weight dono heaps ke beech jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Highway ki har jagah ke liye sabse chhota loss rakho jab van wahan khatam ho, aur har din saari jagahen update karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Convex cost ko uske break points se do heaps me rakho; har raat dono heaps khisakte hain, aur har rally zyada se zyada w units weight unke beech le jaati hai aur minimum badhati hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Van 0, 3, 4, 4, 4 par khadi hoti hai. Sirf din 2 par supporters jaate hain: 1 · |3 - 10| = 7."
+            },
+            {
+              "explanation": "Van ko har raat aage badhna hi hai. Jagah 5, 6, 8 par loss 0 + 4 · 1 + 1 · 1 = 5 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "campaign-van-bounded-night-dri-run",
+          "alt": "Pehla sample. Paanch rallies ek-ek karke judti hain aur sabse chhota loss 7 tak badhta hai.",
+          "data": {
+            "steps": {
+              "day": {
+                "caption": "Din {i+1}: rally {a[i]} par, weight {w[i]}; ab tak ka sabse chhota loss {best} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: aakhri din ke baad ka minimum."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "w·|x[i] − a[i]| ka sum minimise karo jahan x[i] − x[i−1], [lo, hi] me ho. Kaise?",
+        "back": "Slope trick. Cost convex hai: baayein break points ka max-heap, daayein ka min-heap. Step par baaya lo se aur daaya hi se khisakta hai. w·|x − a| jodne par w units tak idhar-udhar jaate hain aur gaps answer me judte hain."
+      }
+    }
+  }
+}
