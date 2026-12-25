@@ -1,0 +1,642 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "parade-float-visible-heights-sum",
+  "version": 1,
+  "title": "The children the judge can see",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "constructive",
+      "permutations",
+      "greedy"
+    ],
+    "patterns": [
+      "subset-sum-interval",
+      "lexicographically-smallest",
+      "direct-construction"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a festival parade float, with our own tests; visible elements of a permutation is a classic idea, here with a fixed count, a fixed sum and the smallest order.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Greedy proofs, constructive and bits",
+      "position": 109
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line with three integers `n`, `m` and `k`.",
+  "output_format": "Print the `n` heights from front to back, separated by spaces. Print `-1` when no line works.",
+  "constraints": "- `1 ≤ m ≤ n ≤ 10^5`\n- `1 ≤ k ≤ 10^10`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "at most n"
+    },
+    {
+      "name": "k",
+      "type": "int64",
+      "min": 1,
+      "max": 10000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no line works, print -1.",
+    "ties": "Among all working lines, only the lexicographically smallest one is correct."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sum-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the needed sum and its bounds in 32-bit integers, which overflow when the seen heights add up to billions."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-spread-evenly.py"
+      },
+      "expect": "WA",
+      "why": "Shares the extra sum equally among all chosen heights, which gives a valid line but not the smallest one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-upper-bound.py"
+      },
+      "expect": "WA",
+      "why": "Checks only that the sum is large enough, so a sum that no line can reach is still answered with a line."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-try-every-height.py"
+      },
+      "expect": "TLE",
+      "why": "Picks each seen height by testing candidates one by one and adding up the largest remaining heights in a loop, about n times m work."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 3 11\n",
+          "expected": "1 4 2 3 6 5\n",
+          "explanation": "The judge sees 1, 4 and 6, and 1 + 4 + 6 = 11. Children 2 and 3 hide behind 4, and child 5 hides behind 6."
+        },
+        {
+          "input": "4 2 8\n",
+          "expected": "-1\n",
+          "explanation": "Child 4 is always seen. The other seen child would need height 4 too, and heights do not repeat."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n",
+          "note": "one child, right sum"
+        },
+        {
+          "input": "1 1 2\n",
+          "note": "one child, wrong sum"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 1 6\n",
+          "note": "only the tallest is seen"
+        },
+        {
+          "input": "6 6 21\n",
+          "note": "everyone is seen"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 6 20\n",
+          "note": "everyone seen but the sum is one short"
+        },
+        {
+          "input": "6 1 7\n",
+          "note": "one seen but sum too large"
+        },
+        {
+          "input": "10 4 27\n",
+          "note": "extra spills over two chosen heights"
+        },
+        {
+          "input": "10 4 34\n",
+          "note": "the largest possible sum"
+        },
+        {
+          "input": "10 4 35\n",
+          "note": "one more than the largest sum"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "100000 100000 5000050000\n",
+          "note": "the largest n with everyone seen"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "any"
+        ],
+        [
+          2,
+          5,
+          "any"
+        ],
+        [
+          3,
+          6,
+          "any"
+        ],
+        [
+          4,
+          7,
+          "inside"
+        ],
+        [
+          5,
+          7,
+          "inside"
+        ],
+        [
+          6,
+          6,
+          "inside"
+        ],
+        [
+          7,
+          7,
+          "low"
+        ],
+        [
+          8,
+          6,
+          "high"
+        ],
+        [
+          9,
+          7,
+          "under"
+        ],
+        [
+          10,
+          6,
+          "over"
+        ],
+        [
+          11,
+          5,
+          "one"
+        ],
+        [
+          12,
+          7,
+          "all"
+        ],
+        [
+          13,
+          7,
+          "half"
+        ],
+        [
+          14,
+          6,
+          "big"
+        ],
+        [
+          15,
+          7,
+          "inside"
+        ],
+        [
+          16,
+          5,
+          "inside"
+        ],
+        [
+          17,
+          3,
+          "any"
+        ],
+        [
+          18,
+          7,
+          "high"
+        ],
+        [
+          19,
+          6,
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          20,
+          100000,
+          "inside"
+        ],
+        [
+          21,
+          99999,
+          "half"
+        ],
+        [
+          22,
+          100000,
+          "big"
+        ],
+        [
+          23,
+          70000,
+          "inside"
+        ],
+        [
+          24,
+          100000,
+          "inside"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          25,
+          100000,
+          "nearhigh"
+        ],
+        [
+          26,
+          100000,
+          "high"
+        ],
+        [
+          27,
+          100000,
+          "half"
+        ],
+        [
+          28,
+          99998,
+          "nearhigh"
+        ],
+        [
+          29,
+          100000,
+          "over"
+        ],
+        [
+          30,
+          100000,
+          "low"
+        ],
+        [
+          31,
+          100000,
+          "all"
+        ],
+        [
+          32,
+          100000,
+          "one"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which child is always seen? In what order do the seen heights appear from front to back?",
+    "Any set of `m` heights that contains `n` can be the seen set. So the question is only about choosing `m − 1` numbers below `n` with a fixed sum.",
+    "Start with `1, 2, ..., m−1` and push the missing sum onto the largest ones. Then, after each seen child, place all smaller unused heights in increasing order."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n! · n)",
+      "space": "O(n)",
+      "summary": "Try every order of the heights from the smallest order upwards and stop at the first one that fits."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "The seen heights are any m-set containing n, in increasing order. Pick the smallest set with sum k by arithmetic, then fill the smaller unused heights after each seen one."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "parade-float-visible-heights-s-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The seen heights 1, 4, 6 are placed in turn, and the hidden heights fill in behind them.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "line",
+          "tall",
+          "low_h",
+          "seen"
+        ],
+        "steps": {
+          "tall": {
+            "caption": "{tall} is the next seen height, so it goes to the end of the line.",
+            "focus": {
+              "layer": "line",
+              "at": "len(line)-1"
+            }
+          },
+          "fill": {
+            "caption": "Height {low_h} is smaller than {tall}, so it can hide behind it.",
+            "focus": {
+              "layer": "line",
+              "at": "len(line)-1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "line",
+            "layer": "array",
+            "label": "the float, front to back",
+            "value": "line"
+          },
+          {
+            "id": "seen",
+            "layer": "array",
+            "label": "heights the judge sees",
+            "value": "seen"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "tall"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Which sets of heights can be exactly the \"taller than all before\" ones in a permutation of 1..n?",
+    "back": "Any set that contains n, in increasing order; the rest hide after a taller one. With size m the sums form one unbroken range, so check two bounds and build."
+  },
+  "related": [
+    "distinct-count-sweets-box",
+    "k-distinct-gaps-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Judge ko dikhne wale bachche",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line me teen integers `n`, `m` aur `k`.",
+      "output_format": "Aage se peeche tak `n` heights space se alag karke print karo. Koi line na bane to `-1` print karo.",
+      "constraints": "- `1 ≤ m ≤ n ≤ 10^5`\n- `1 ≤ k ≤ 10^10`",
+      "statement_rules": {
+        "output_when_empty": "Koi line na bane to -1 print karo.",
+        "ties": "Sab sahi lines me se sirf lexicographically sabse chhoti sahi hai."
+      },
+      "hints": [
+        "Kaunsa bachcha hamesha dikhta hai? Dikhne wali heights aage se peeche kis kram me aati hain?",
+        "`n` wala koi bhi `m` heights ka set dikhne wala set ban sakta hai. To sawaal bas `n` se chhote `m − 1` numbers ek tay jod ke saath chunne ka hai.",
+        "`1, 2, ..., m−1` se shuru karo aur bacha hua jod sabse bade numbers par daalo. Phir har dikhne wale bachche ke baad saari chhoti bachi heights badhte kram me rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Heights ke saare orders sabse chhote se shuru karke aazmao aur pehle sahi order par ruko."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dikhne wali heights n wala koi bhi m-set hain, badhte kram me. Jod k wala sabse chhota set hisaab se chuno, phir har dikhne wali height ke baad chhoti bachi heights bharo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Judge ko 1, 4 aur 6 dikhte hain, aur 1 + 4 + 6 = 11. Bachche 2 aur 3, 4 ke peeche chhupte hain, aur 5, 6 ke peeche."
+            },
+            {
+              "explanation": "Bachcha 4 hamesha dikhta hai. Doosre dikhne wale ki height bhi 4 honi padegi, aur height dohrati nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "parade-float-visible-heights-s-run",
+          "alt": "Pehla sample. Dikhne wali heights 1, 4, 6 baari baari lagti hain, aur chhupi heights unke peeche bharti hain.",
+          "data": {
+            "steps": {
+              "tall": {
+                "caption": "{tall} agli dikhne wali height hai, to line ke aakhir me jaati hai."
+              },
+              "fill": {
+                "caption": "Height {low_h}, {tall} se chhoti hai, to uske peeche chhup sakti hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "1..n ke permutation me \"apne se pehle sabse bade\" wale elements kaunse set ho sakte hain?",
+        "back": "n wala koi bhi set, badhte kram me; baaki kisi bade ke peeche chhupte hain. Size m par sums ek lagataar range hain, to do bounds check karke banao."
+      }
+    }
+  }
+}
