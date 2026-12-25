@@ -1,0 +1,876 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "landslide-closes-a-hillside-from-store",
+  "version": 1,
+  "title": "One landslide, one whole hillside",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "graphs",
+      "strongly-connected-components",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "condensation",
+      "dominator-tree",
+      "lowest-common-ancestor"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of grain carried from a mountain store while landslides close whole hillsides, with our own numbers and tests; dominators in a directed acyclic graph are a classic idea, used here on the condensation with weights.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs II and trees",
+      "position": 508
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. Each of the next `m` lines has two integers `u` and `v`: a one-way track from `u` to `v`.",
+  "output_format": "Print `n` integers in one line: the number for village `1`, then village `2`, and so on.",
+  "constraints": "- `1 ≤ n ≤ 40000`\n- `0 ≤ m ≤ 60000`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- several tracks may join the same two villages",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "edges",
+      "type": "int",
+      "min": 1,
+      "max": 40000,
+      "note": "pairs u v"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no track, village 1 gets 1 and every other village gets 0.",
+    "no_answer": "A village that the store could never reach gets 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-feeder-is-enough.py"
+      },
+      "expect": "WA",
+      "why": "Hangs each hillside below the last hillside that leads into it, as if it were the only way in."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-joins-fall-to-the-store.py"
+      },
+      "expect": "WA",
+      "why": "When two different hillsides lead into one, jumps straight to the store and forgets a shared hillside further down."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-counts-hillsides-not-villages.py"
+      },
+      "expect": "WA",
+      "why": "Adds 1 for every hillside on the way instead of the number of villages in it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-dead-villages-feed.cpp"
+      },
+      "expect": "WA",
+      "why": "Lets tracks from villages the store never reaches take part, as if they were another way from the store."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-climbs-one-step-at-a-time.py"
+      },
+      "expect": "TLE",
+      "why": "Finds the meeting point by walking up one parent at a time, which is quadratic when many hillsides join a deep one with the store."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 7\n1 2\n1 3\n2 4\n3 4\n4 5\n5 4\n6 5\n",
+          "expected": "1 2 2 3 3 0\n",
+          "explanation": "Villages 4 and 5 are one hillside. It can be reached through 2 or through 3, so only its own landslide and the store's cut it off: 2 + 1 = 3 villages. Village 6 is never reached."
+        },
+        {
+          "input": "4 4\n1 2\n2 3\n3 2\n3 4\n",
+          "expected": "1 3 3 4\n",
+          "explanation": "The hillsides are {1}, {2, 3} and {4}, in one line. Village 4 is cut off by all three, which hold 4 villages."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n",
+          "note": "only the store"
+        },
+        {
+          "input": "2 0\n",
+          "note": "two villages with no track"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1 2\n",
+          "note": "one track out of the store"
+        },
+        {
+          "input": "2 1\n2 1\n",
+          "note": "one track into the store"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 6\n1 2\n1 3\n2 4\n3 4\n4 5\n5 6\n",
+          "note": "two separate ways that join, then a tail"
+        },
+        {
+          "input": "6 6\n1 2\n2 3\n2 4\n3 5\n4 5\n5 6\n",
+          "note": "the two ways share their first village, which stays needed"
+        },
+        {
+          "input": "4 4\n1 2\n2 3\n4 3\n3 4\n",
+          "note": "a village nobody reaches also leads into the line"
+        },
+        {
+          "input": "4 4\n1 2\n2 3\n3 4\n4 1\n",
+          "note": "everything is one hillside"
+        },
+        {
+          "input": "5 5\n1 2\n2 3\n3 4\n4 5\n1 4\n",
+          "note": "a shortcut from the store skips a whole chain"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 7\n1 2\n2 3\n3 4\n4 5\n5 6\n6 7\n7 8\n",
+          "note": "the longest numbers: a line of hillsides"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          5,
+          "random"
+        ],
+        [
+          2,
+          5,
+          7,
+          "random"
+        ],
+        [
+          3,
+          6,
+          9,
+          "random"
+        ],
+        [
+          4,
+          7,
+          10,
+          "random"
+        ],
+        [
+          5,
+          8,
+          12,
+          "random"
+        ],
+        [
+          6,
+          10,
+          14,
+          "random"
+        ],
+        [
+          7,
+          12,
+          16,
+          "random"
+        ],
+        [
+          8,
+          6,
+          8,
+          "tree"
+        ],
+        [
+          9,
+          9,
+          14,
+          "tree"
+        ],
+        [
+          10,
+          12,
+          16,
+          "tree"
+        ],
+        [
+          11,
+          8,
+          11,
+          "back"
+        ],
+        [
+          12,
+          10,
+          15,
+          "back"
+        ],
+        [
+          13,
+          13,
+          20,
+          "back"
+        ],
+        [
+          14,
+          10,
+          12,
+          "diamonds"
+        ],
+        [
+          15,
+          7,
+          8,
+          "diamonds"
+        ],
+        [
+          16,
+          9,
+          12,
+          "comb"
+        ],
+        [
+          17,
+          8,
+          11,
+          "shortcuts"
+        ],
+        [
+          18,
+          10,
+          13,
+          "shortcuts"
+        ],
+        [
+          19,
+          6,
+          6,
+          "ring"
+        ],
+        [
+          20,
+          9,
+          12,
+          "outsiders"
+        ],
+        [
+          21,
+          11,
+          16,
+          "outsiders"
+        ],
+        [
+          22,
+          7,
+          12,
+          "star"
+        ],
+        [
+          23,
+          12,
+          14,
+          "random"
+        ],
+        [
+          24,
+          14,
+          18,
+          "tree"
+        ],
+        [
+          101,
+          4,
+          5,
+          "random"
+        ],
+        [
+          102,
+          5,
+          7,
+          "random"
+        ],
+        [
+          103,
+          6,
+          9,
+          "random"
+        ],
+        [
+          104,
+          7,
+          10,
+          "random"
+        ],
+        [
+          105,
+          8,
+          12,
+          "random"
+        ],
+        [
+          106,
+          10,
+          14,
+          "random"
+        ],
+        [
+          107,
+          12,
+          16,
+          "random"
+        ],
+        [
+          108,
+          6,
+          8,
+          "tree"
+        ],
+        [
+          109,
+          9,
+          14,
+          "tree"
+        ],
+        [
+          110,
+          12,
+          16,
+          "tree"
+        ],
+        [
+          111,
+          8,
+          11,
+          "back"
+        ],
+        [
+          112,
+          10,
+          15,
+          "back"
+        ],
+        [
+          113,
+          13,
+          20,
+          "back"
+        ],
+        [
+          114,
+          10,
+          12,
+          "diamonds"
+        ],
+        [
+          115,
+          7,
+          8,
+          "diamonds"
+        ],
+        [
+          116,
+          9,
+          12,
+          "comb"
+        ],
+        [
+          117,
+          8,
+          11,
+          "shortcuts"
+        ],
+        [
+          118,
+          10,
+          13,
+          "shortcuts"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40000,
+          60000,
+          "random"
+        ],
+        [
+          42,
+          30000,
+          60000,
+          "random"
+        ],
+        [
+          43,
+          40000,
+          60000,
+          "tree"
+        ],
+        [
+          44,
+          40000,
+          60000,
+          "back"
+        ],
+        [
+          45,
+          40000,
+          52000,
+          "diamonds"
+        ],
+        [
+          46,
+          40000,
+          60000,
+          "outsiders"
+        ],
+        [
+          47,
+          40000,
+          45000,
+          "random"
+        ],
+        [
+          146,
+          40000,
+          60000,
+          "outsiders"
+        ],
+        [
+          147,
+          40000,
+          45000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          40000,
+          39999,
+          "path"
+        ],
+        [
+          52,
+          40000,
+          59999,
+          "comb"
+        ],
+        [
+          53,
+          40000,
+          60000,
+          "shortcuts"
+        ],
+        [
+          54,
+          40000,
+          60000,
+          "asis"
+        ],
+        [
+          55,
+          40000,
+          40000,
+          "ring"
+        ],
+        [
+          56,
+          40000,
+          60000,
+          "star"
+        ],
+        [
+          57,
+          39999,
+          60000,
+          "comb"
+        ],
+        [
+          58,
+          40000,
+          60000,
+          "diamonds"
+        ],
+        [
+          152,
+          40000,
+          59999,
+          "comb"
+        ],
+        [
+          153,
+          40000,
+          60000,
+          "shortcuts"
+        ],
+        [
+          154,
+          40000,
+          60000,
+          "asis"
+        ],
+        [
+          155,
+          40000,
+          40000,
+          "ring"
+        ],
+        [
+          156,
+          40000,
+          60000,
+          "star"
+        ],
+        [
+          157,
+          39999,
+          60000,
+          "comb"
+        ],
+        [
+          158,
+          40000,
+          60000,
+          "diamonds"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Shrink every hillside to one point. What is left has no loops, and closing a hillside removes one point.",
+    "Point `x` must be crossed to reach point `c` only if it must be crossed to reach every point that has a track into `c`.",
+    "Visit the points in topological order and give each a parent: the lowest common ancestor of all reachable points that lead into it. The answer is the sum of sizes on the way up to the store."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · (n + m))",
+      "space": "O(n + m)",
+      "summary": "Find the hillsides by searching from every village, then close them one by one and search from the store again."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) log n)",
+      "space": "O(n + m)",
+      "summary": "Condense the villages reachable from the store, build the dominator tree in topological order with jump pointers, and add the hillside sizes down the tree."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "landslide-closes-a-hillside-fr-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Hillsides are taken from the store downwards, and each one is hung below the meeting point of the hillsides that lead into it.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "c",
+          "p",
+          "q",
+          "value"
+        ],
+        "steps": {
+          "meet": {
+            "caption": "Hillside {c} is entered from hillside {q}, so its parent moves up to hillside {p}.",
+            "focus": {
+              "layer": "value",
+              "at": "p"
+            }
+          },
+          "place": {
+            "caption": "Hillside {c} hangs below hillside {p}, so its number is {value[c]}.",
+            "focus": {
+              "layer": "value",
+              "at": "c"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the number for every village."
+        },
+        "view": [
+          {
+            "id": "value",
+            "layer": "array",
+            "label": "number for each hillside, the store's hillside last",
+            "value": "value"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "c",
+              "p"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "In a one-way map, which strong groups must every route from the start pass through to reach a village?",
+    "back": "Condense, then take components in topological order: parent = LCA of all reachable predecessors. That tree is the dominator tree; sum sizes down it."
+  },
+  "related": [
+    "earliest-and-latest-gate-turn",
+    "close-one-lane-to-end-every-loop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek bhooskhalan, poori pahadi band",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Agli `m` lines me se har ek me do integers `u` aur `v` hain: `u` se `v` ka one-way raasta.",
+      "output_format": "Ek line me `n` integers print karo: pehle gaon `1` ka number, phir gaon `2` ka, aur aage.",
+      "constraints": "- `1 ≤ n ≤ 40000`\n- `0 ≤ m ≤ 60000`\n- `1 ≤ u, v ≤ n`, `u ≠ v`\n- do gaon ke beech kai raaste ho sakte hain",
+      "statement_rules": {
+        "output_when_empty": "Koi raasta na ho to gaon 1 ko 1 aur baaki har gaon ko 0 milta hai.",
+        "no_answer": "Jis gaon tak store se kabhi pahunch hi nahi sakte, uska number 0 hai."
+      },
+      "hints": [
+        "Har pahadi ko ek point bana do. Jo bacha usme koi loop nahi, aur pahadi band karna ek point hatana hai.",
+        "Point `c` tak pahunchne ke liye `x` se guzarna zaroori tabhi hai jab `c` me aane wale har point ke liye bhi zaroori ho.",
+        "Points ko topological order me lo aur har ek ko ek parent do: us me aane wale saare reachable points ka lowest common ancestor. Jawab store tak upar ke raaste ke sizes ka sum hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har gaon se search karke pahadiyan nikaalo, phir unhe ek ek karke band karo aur store se dobara search karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Store se reachable gaon ko condense karo, topological order me jump pointers ke saath dominator tree banao, aur pahadiyon ke size tree me neeche jodte jao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Gaon 4 aur 5 ek pahadi hain. Wahan 2 se ya 3 se pahunch sakte hain, to sirf uska apna aur store ka bhooskhalan use kaatta hai: 2 + 1 = 3 gaon. Gaon 6 tak kabhi nahi pahunchte."
+            },
+            {
+              "explanation": "Pahadiyan {1}, {2, 3} aur {4} ek line me hain. Gaon 4 ko teeno kaat deti hain, jinme 4 gaon hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "landslide-closes-a-hillside-fr-run",
+          "alt": "Pehla sample. Pahadiyan store se neeche ki taraf li jaati hain, aur har ek apne aane wale raaston ke meeting point ke neeche lagti hai.",
+          "data": {
+            "steps": {
+              "meet": {
+                "caption": "Pahadi {c} me pahadi {q} se raasta aata hai, to uska parent pahadi {p} ho jaata hai."
+              },
+              "place": {
+                "caption": "Pahadi {c} pahadi {p} ke neeche lagti hai, to uska number {value[c]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har gaon ka number."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "One-way map me start se kisi gaon tak har route ko kin strong groups se guzarna padta hai?",
+        "back": "Condense karo, phir components topological order me lo: parent = saare reachable predecessors ka LCA. Yahi dominator tree hai; sizes neeche jodte jao."
+      }
+    }
+  }
+}

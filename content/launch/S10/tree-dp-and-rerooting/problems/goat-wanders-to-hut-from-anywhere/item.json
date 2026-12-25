@@ -1,0 +1,892 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "goat-wanders-to-hut-from-anywhere",
+  "version": 1,
+  "title": "Where will the goat be caught, and when?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2050,
+  "tags": {
+    "topics": [
+      "trees",
+      "dynamic-programming",
+      "probability"
+    ],
+    "patterns": [
+      "tree-dp",
+      "expected-value",
+      "linear-elimination",
+      "rerooting"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a goat on mountain trails and shepherds' huts, with our own numbers and tests; hitting times of a random walk on a tree are a classic idea, here with trail lengths and widths.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs II and trees",
+      "position": 713
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `k`. The second line has `k` different villages with a hut. Each of the next `n - 1` lines has four integers `u`, `v`, `t` and `w`: a trail between `u` and `v`.",
+  "output_format": "Print `n` numbers in one line: the answer for village `1`, then village `2`, and so on. An answer is accepted if its absolute or relative error is at most `10^-6`.",
+  "constraints": "- `1 ≤ k ≤ n ≤ 30000`\n- `1 ≤ u, v ≤ n`, the trails form a tree\n- `1 ≤ t, w ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "huts",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "villages with a hut"
+    },
+    {
+      "name": "trails",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "u v t w"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A village with a hut has answer 0.",
+    "floating": "Print at least 6 digits after the point. An absolute or relative error of 10^-6 is accepted."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-trails-equally-likely.py"
+      },
+      "expect": "WA",
+      "why": "Treats every trail of a village as equally likely and ignores the widths."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-way-back-time.py"
+      },
+      "expect": "WA",
+      "why": "Counts the minutes of a trail only from its upper end, so the walk back up to the parent costs nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-hut-only-below.py"
+      },
+      "expect": "WA",
+      "why": "Fills every village from its own subtree and never passes a hut on the parent side downwards."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-thousand-rounds-of-averaging.py"
+      },
+      "expect": "WA",
+      "why": "Repeats the averaging equations a fixed number of rounds, which is far from enough on long routes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-averages-until-nothing-moves.py"
+      },
+      "expect": "TLE",
+      "why": "Repeats the averaging equations until they stop changing, which needs millions of rounds when the huts are far."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 1\n3\n1 2 1 1\n2 3 1 1\n",
+          "expected": "4.000000000 3.000000000 0.000000000\n",
+          "explanation": "From village 1 the goat must go to 2. So E1 = 1 + E2. From village 2 it goes to 1 or to the hut with equal chance: E2 = 1 + E1 / 2. So E2 = 3 and E1 = 4."
+        },
+        {
+          "input": "3 1\n2\n1 2 2 1\n1 3 1 3\n",
+          "expected": "8.000000000 0.000000000 9.000000000\n",
+          "explanation": "From village 1 the goat reaches the hut with probability 1/4 in 2 minutes. With probability 3/4 it goes to 3 and comes back, 2 minutes. So E1 = 2/4 + 3 (2 + E1) / 4, which gives E1 = 8. Then E3 = 9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1\n",
+          "note": "one village, which has the hut"
+        },
+        {
+          "input": "2 1\n2\n1 2 7 5\n",
+          "note": "two villages, the hut at the second"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1 2\n1 2 1000 1000\n",
+          "note": "two villages, both with a hut"
+        },
+        {
+          "input": "2 1\n1\n2 1 1000 1\n",
+          "note": "the hut at village 1, the root of the search"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n2 3 4\n1 2 5 1\n1 3 5 2\n1 4 5 3\n",
+          "note": "every leaf has a hut and the middle does not"
+        },
+        {
+          "input": "5 1\n1\n1 2 1 1\n2 3 1 1\n3 4 10 100\n4 5 10 100\n",
+          "note": "a branch with no hut behind the start"
+        },
+        {
+          "input": "5 2\n1 5\n1 2 1 1000\n2 3 1 1\n3 4 1 1000\n4 5 1 1\n",
+          "note": "huts on both ends of a line with uneven widths"
+        },
+        {
+          "input": "6 1\n6\n1 2 1 1\n2 3 1 1\n3 4 1 1\n4 5 1 1\n5 6 1 1\n",
+          "note": "only the far end of a line has a hut"
+        },
+        {
+          "input": "5 1\n1\n1 2 3 9\n1 3 4 1\n1 4 5 500\n1 5 6 2\n",
+          "note": "the hut in the middle of a star"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 1\n6\n1 2 1000 1\n2 3 1000 1000\n3 4 1000 1\n4 5 1000 1000\n5 6 1000 1\n",
+          "note": "very large expected times on a short line that pushes the goat away"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "random",
+          1
+        ],
+        [
+          2,
+          5,
+          "path",
+          1
+        ],
+        [
+          3,
+          6,
+          "star",
+          1
+        ],
+        [
+          4,
+          7,
+          "binary",
+          2
+        ],
+        [
+          5,
+          8,
+          "deep",
+          1
+        ],
+        [
+          6,
+          9,
+          "random-unit",
+          2
+        ],
+        [
+          7,
+          9,
+          "random-split",
+          1
+        ],
+        [
+          8,
+          8,
+          "path-split-ends",
+          1
+        ],
+        [
+          9,
+          7,
+          "path-unit-first",
+          1
+        ],
+        [
+          10,
+          9,
+          "broom-mixed-first",
+          1
+        ],
+        [
+          11,
+          9,
+          "broom-mixed-ends",
+          2
+        ],
+        [
+          12,
+          9,
+          "caterpillar",
+          1
+        ],
+        [
+          13,
+          9,
+          "deep-split",
+          3
+        ],
+        [
+          14,
+          6,
+          "random",
+          6
+        ],
+        [
+          15,
+          9,
+          "random",
+          8
+        ],
+        [
+          16,
+          8,
+          "star-split",
+          3
+        ],
+        [
+          17,
+          9,
+          "path-max-ends",
+          1
+        ],
+        [
+          18,
+          9,
+          "path-pull-first",
+          1
+        ],
+        [
+          19,
+          9,
+          "binary-split",
+          1
+        ],
+        [
+          20,
+          2,
+          "random",
+          1
+        ],
+        [
+          21,
+          9,
+          "random",
+          2
+        ],
+        [
+          22,
+          9,
+          "deep",
+          1
+        ],
+        [
+          23,
+          7,
+          "caterpillar-unit",
+          2
+        ],
+        [
+          24,
+          9,
+          "binary-max",
+          4
+        ],
+        [
+          101,
+          4,
+          "random",
+          1
+        ],
+        [
+          102,
+          5,
+          "path",
+          1
+        ],
+        [
+          103,
+          6,
+          "star",
+          1
+        ],
+        [
+          104,
+          7,
+          "binary",
+          2
+        ],
+        [
+          105,
+          8,
+          "deep",
+          1
+        ],
+        [
+          106,
+          9,
+          "random-unit",
+          2
+        ],
+        [
+          107,
+          9,
+          "random-split",
+          1
+        ],
+        [
+          108,
+          8,
+          "path-split-ends",
+          1
+        ],
+        [
+          109,
+          7,
+          "path-unit-first",
+          1
+        ],
+        [
+          110,
+          9,
+          "broom-mixed-first",
+          1
+        ],
+        [
+          111,
+          9,
+          "broom-mixed-ends",
+          2
+        ],
+        [
+          112,
+          9,
+          "caterpillar",
+          1
+        ],
+        [
+          113,
+          9,
+          "deep-split",
+          3
+        ],
+        [
+          114,
+          6,
+          "random",
+          6
+        ],
+        [
+          115,
+          9,
+          "random",
+          8
+        ],
+        [
+          116,
+          8,
+          "star-split",
+          3
+        ],
+        [
+          117,
+          9,
+          "path-max-ends",
+          1
+        ],
+        [
+          118,
+          9,
+          "path-pull-first",
+          1
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          "random",
+          1
+        ],
+        [
+          42,
+          30000,
+          "random",
+          100
+        ],
+        [
+          43,
+          30000,
+          "binary",
+          3
+        ],
+        [
+          44,
+          30000,
+          "deep",
+          2
+        ],
+        [
+          45,
+          30000,
+          "caterpillar",
+          5
+        ],
+        [
+          46,
+          29999,
+          "random-split",
+          1000
+        ],
+        [
+          47,
+          30000,
+          "star",
+          1
+        ],
+        [
+          146,
+          29999,
+          "random-split",
+          1000
+        ],
+        [
+          147,
+          30000,
+          "star",
+          1
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          30000,
+          "path-unit-ends",
+          1
+        ],
+        [
+          52,
+          30000,
+          "path-max-ends",
+          1
+        ],
+        [
+          53,
+          30000,
+          "path-unit-first",
+          1
+        ],
+        [
+          54,
+          30000,
+          "path-split-ends",
+          2
+        ],
+        [
+          55,
+          30000,
+          "broom-max-ends",
+          1
+        ],
+        [
+          56,
+          30000,
+          "broom-mixed-first",
+          1
+        ],
+        [
+          57,
+          30000,
+          "star-max",
+          29999
+        ],
+        [
+          58,
+          30000,
+          "path-pull-first",
+          1
+        ],
+        [
+          59,
+          30000,
+          "deep-max",
+          1
+        ],
+        [
+          153,
+          30000,
+          "path-unit-first",
+          1
+        ],
+        [
+          154,
+          30000,
+          "path-split-ends",
+          2
+        ],
+        [
+          155,
+          30000,
+          "broom-max-ends",
+          1
+        ],
+        [
+          156,
+          30000,
+          "broom-mixed-first",
+          1
+        ],
+        [
+          157,
+          30000,
+          "star-max",
+          29999
+        ],
+        [
+          158,
+          30000,
+          "path-pull-first",
+          1
+        ],
+        [
+          159,
+          30000,
+          "deep-max",
+          1
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write one equation for every village: its time is the time of one step plus the average time from where the step leads.",
+    "Root the tree. In a subtree, the answer of the top village depends on only one unknown: the answer of its parent.",
+    "Write `E(v) = a(v) + b(v) · E(parent)`. Compute `a` and `b` from the leaves up, then fill in `E` from the root down. Keep `1 − b` as its own number so that nothing is subtracted."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n³)",
+      "space": "O(n²)",
+      "summary": "Write the n equations as a table and solve them by elimination."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Express each answer through its parent's answer from the leaves up, solve the root, and fill the rest from the top down."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "goat-wanders-to-hut-from-anywh-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each village is first written in terms of its parent, from the leaves up, and then the answers are filled from the root down.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "p",
+          "a",
+          "b",
+          "answer"
+        ],
+        "steps": {
+          "fold": {
+            "caption": "Village {v} is summed up: its answer is {a[v]} plus {b[v]} times its parent's answer.",
+            "focus": {
+              "layer": "a",
+              "at": "v"
+            }
+          },
+          "fill": {
+            "caption": "Now the parent's answer is known, so village {v} gets {answer[v]} minutes.",
+            "focus": {
+              "layer": "a",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the expected minutes for each village."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "own part of each village (index 0 is not used)",
+            "value": "a"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "p"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A random walk on a tree stops at some vertices. How do you get the expected time from every start in O(n)?",
+    "back": "E(v) = a(v) + b(v) · E(parent), computed from the leaves up; solve the root, then fill downwards. Keep 1 − b as its own sum so nothing cancels."
+  },
+  "related": [
+    "headworks-site-with-least-relining",
+    "shared-trench-from-any-substation"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bhatakti bakri kab pakdi jayegi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `k` hain. Doosri line me jhopdi wale `k` alag gaon hain. Agli `n - 1` lines me se har ek me chaar integers `u`, `v`, `t` aur `w` hain: `u` aur `v` ke beech ek pagdandi.",
+      "output_format": "Ek line me `n` numbers print karo: pehle gaon `1` ka jawab, phir gaon `2` ka, aur aage. Jawab maana jaata hai agar uska absolute ya relative error zyada se zyada `10^-6` ho.",
+      "constraints": "- `1 ≤ k ≤ n ≤ 30000`\n- `1 ≤ u, v ≤ n`, pagdandiyan ek tree banati hain\n- `1 ≤ t, w ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Jhopdi wale gaon ka jawab 0 hai.",
+        "floating": "Point ke baad kam se kam 6 digits print karo. 10^-6 tak ka absolute ya relative error chalega."
+      },
+      "hints": [
+        "Har gaon ke liye ek equation likho: uska time ek step ka time plus step ke baad wali jagah ke times ka average hai.",
+        "Tree ko root karo. Subtree me upar wale gaon ka jawab sirf ek unknown par tika hai: uske parent ka jawab.",
+        "`E(v) = a(v) + b(v) · E(parent)` likho. `a` aur `b` leaves se upar nikaalo, phir `E` root se neeche bharo. `1 − b` ko alag number rakho taaki kuch ghataana na pade."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "n equations ko table me likho aur elimination se solve karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Leaves se upar har jawab ko parent ke jawab se likho, root solve karo, aur baaki upar se neeche bharo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Gaon 1 se bakri ko 2 jaana hi padta hai. To E1 = 1 + E2. Gaon 2 se wo barabar chance se 1 ya jhopdi jaati hai: E2 = 1 + E1 / 2. To E2 = 3 aur E1 = 4."
+            },
+            {
+              "explanation": "Gaon 1 se bakri 1/4 probability se 2 minute me jhopdi pahunchti hai. 3/4 probability se wo 3 jaakar wapas aati hai, 2 minute. To E1 = 2/4 + 3 (2 + E1) / 4, yaani E1 = 8. Phir E3 = 9."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "goat-wanders-to-hut-from-anywh-run",
+          "alt": "Pehla sample. Pehle leaves se upar har gaon ko uske parent se likha jaata hai, phir root se neeche jawab bhare jaate hain.",
+          "data": {
+            "steps": {
+              "fold": {
+                "caption": "Gaon {v} ka hisaab ho gaya: uska jawab {a[v]} plus {b[v]} guna parent ka jawab hai."
+              },
+              "fill": {
+                "caption": "Ab parent ka jawab pata hai, to gaon {v} ko {answer[v]} minute milte hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har gaon ke expected minute."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tree par random walk kuch vertices par rukti hai. Har start ka expected time O(n) me kaise?",
+        "back": "E(v) = a(v) + b(v) · E(parent), leaves se upar; root solve karo, phir neeche bharo. 1 − b ko alag sum rakho taaki kuch cancel na ho."
+      }
+    }
+  }
+}
