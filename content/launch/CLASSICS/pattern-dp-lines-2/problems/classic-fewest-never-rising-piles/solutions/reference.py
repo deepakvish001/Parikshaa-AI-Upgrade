@@ -6,11 +6,7 @@ def min_piles(h):
     tops = []
     for x in h:
         i = bisect_left(tops, x)
-        if i == len(tops):
-            tops.append(x)
-        else:
-            tops[i] = x
-        last = i  # viz: place
+        tops[i:i + 1] = [x]  # viz: place
     return len(tops)
 
 
