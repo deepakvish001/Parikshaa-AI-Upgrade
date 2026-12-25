@@ -1,0 +1,796 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "the-day-two-file-rooms-part",
+  "version": 1,
+  "title": "The day two file rooms part",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "dsu",
+      "graphs"
+    ],
+    "patterns": [
+      "disjoint-set-union",
+      "offline-reverse",
+      "union-by-size",
+      "path-minimum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of doors being bricked up in a town record room, with our own numbers and tests; the classic idea of reading deletions backwards is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Advanced data structures",
+      "position": 601
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has four integers `n m d k`. Each of the next `m` lines has two integers `u v`: the rooms joined by door `1`, `2`, ..., `m` in this order. Each of the last `k` lines has two integers `x y`, one pair.",
+  "output_format": "Print `k` integers on one line, the answers in the order of the pairs.",
+  "constraints": "- `1 ≤ n ≤ 30000`\n- `0 ≤ d ≤ m ≤ 30000`\n- `1 ≤ k ≤ 30000`\n- `1 ≤ u, v, x, y ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 30000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 0,
+      "max": 30000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one pair. With m = 0 every pair of two different rooms has the answer 0.",
+    "ties": "Two doors may join the same two rooms, and a door may lead from a room back to itself."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-safe-doors.cpp"
+      },
+      "expect": "WA",
+      "why": "Reads only the doors that get bricked, so the doors that stay open forever are missing."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-compresses-the-paths.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses path compression, which throws away links, so the days on the path are no longer the right ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-union-by-size.cpp"
+      },
+      "expect": "TLE",
+      "why": "Hangs one root under the other without looking at sizes, so without path compression the path of a pair can be tens of thousands of links long."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rebuild-every-day.py"
+      },
+      "expect": "TLE",
+      "why": "Builds all the groups again for every day, about 2 billion steps at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 4 3 3\n1 2\n2 3\n1 3\n3 4\n1 2\n1 3\n3 4\n",
+          "expected": "2 3 -1\n",
+          "explanation": "After day 1 rooms 1 and 2 are still linked through room 3. Day 2 closes door 2-3, so they part on day 2. Rooms 1 and 3 part on day 3. Door 3-4 is never touched."
+        },
+        {
+          "input": "3 1 1 3\n1 2\n1 2\n1 3\n2 2\n",
+          "expected": "1 0 -1\n",
+          "explanation": "Rooms 1 and 2 part on day 1. Room 3 has no door, so 1 and 3 were never linked. A room is always linked to itself."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 0 1\n1 1\n",
+          "note": "one room, no door"
+        },
+        {
+          "input": "2 0 0 1\n1 2\n",
+          "note": "two rooms, no door"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 0 2\n1 2\n2 1\n1 1\n",
+          "note": "one door, never bricked"
+        },
+        {
+          "input": "2 1 1 2\n2 1\n2 2\n1 2\n",
+          "note": "one door, bricked"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 2 1\n1 2\n2 1\n1 2\n",
+          "note": "two doors between the same rooms"
+        },
+        {
+          "input": "3 3 2 2\n1 1\n1 2\n2 3\n1 3\n1 1\n",
+          "note": "a door from a room to itself"
+        },
+        {
+          "input": "4 4 2 3\n1 2\n2 3\n3 4\n4 1\n1 2\n2 4\n1 3\n",
+          "note": "a safe door keeps a cycle together"
+        },
+        {
+          "input": "4 2 0 3\n1 2\n3 4\n1 3\n4 3\n2 4\n",
+          "note": "all pairs never linked or always linked"
+        },
+        {
+          "input": "5 4 4 4\n1 2\n2 3\n3 4\n4 5\n1 5\n2 5\n4 5\n3 4\n",
+          "note": "a path where the first door goes first"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 4 4 5\n4 5\n3 4\n2 3\n1 2\n1 5\n1 4\n1 3\n1 2\n5 5\n",
+          "note": "every door is bricked and the answers cover 0 to d"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          4,
+          3,
+          8,
+          "any"
+        ],
+        [
+          2,
+          5,
+          6,
+          6,
+          10,
+          "alld"
+        ],
+        [
+          3,
+          5,
+          6,
+          0,
+          10,
+          "nod"
+        ],
+        [
+          4,
+          6,
+          9,
+          5,
+          12,
+          "any"
+        ],
+        [
+          5,
+          6,
+          5,
+          3,
+          12,
+          "islands"
+        ],
+        [
+          6,
+          7,
+          6,
+          6,
+          12,
+          "path"
+        ],
+        [
+          7,
+          7,
+          6,
+          4,
+          12,
+          "pathrev"
+        ],
+        [
+          8,
+          8,
+          7,
+          7,
+          12,
+          "pathmix"
+        ],
+        [
+          9,
+          8,
+          7,
+          4,
+          12,
+          "star"
+        ],
+        [
+          10,
+          8,
+          7,
+          7,
+          15,
+          "pyramid"
+        ],
+        [
+          11,
+          9,
+          14,
+          10,
+          15,
+          "any"
+        ],
+        [
+          12,
+          9,
+          14,
+          14,
+          15,
+          "alld"
+        ],
+        [
+          13,
+          10,
+          9,
+          9,
+          15,
+          "pathmix"
+        ],
+        [
+          14,
+          16,
+          15,
+          15,
+          20,
+          "pyramid"
+        ],
+        [
+          15,
+          12,
+          10,
+          6,
+          20,
+          "islands"
+        ],
+        [
+          16,
+          12,
+          30,
+          20,
+          20,
+          "any"
+        ],
+        [
+          17,
+          3,
+          8,
+          5,
+          9,
+          "any"
+        ],
+        [
+          18,
+          2,
+          4,
+          4,
+          4,
+          "any"
+        ],
+        [
+          19,
+          13,
+          12,
+          12,
+          25,
+          "path"
+        ],
+        [
+          20,
+          14,
+          13,
+          9,
+          25,
+          "star"
+        ],
+        [
+          21,
+          15,
+          22,
+          22,
+          25,
+          "alld"
+        ],
+        [
+          22,
+          20,
+          30,
+          11,
+          30,
+          "any"
+        ],
+        [
+          23,
+          16,
+          15,
+          8,
+          25,
+          "pyramid"
+        ],
+        [
+          24,
+          25,
+          24,
+          24,
+          30,
+          "pathmix"
+        ],
+        [
+          25,
+          11,
+          13,
+          7,
+          20,
+          "islands"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          30000,
+          20000,
+          30000,
+          "any"
+        ],
+        [
+          32,
+          20000,
+          30000,
+          30000,
+          30000,
+          "alld"
+        ],
+        [
+          33,
+          30000,
+          29999,
+          29999,
+          30000,
+          "pathmix"
+        ],
+        [
+          34,
+          30000,
+          29999,
+          15000,
+          30000,
+          "star"
+        ],
+        [
+          35,
+          30000,
+          30000,
+          25000,
+          30000,
+          "islands"
+        ],
+        [
+          36,
+          29000,
+          30000,
+          30000,
+          30000,
+          "pyramid"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          29999,
+          29999,
+          30000,
+          "path"
+        ],
+        [
+          42,
+          30000,
+          29999,
+          29999,
+          30000,
+          "pathrev"
+        ],
+        [
+          43,
+          30000,
+          29999,
+          29999,
+          30000,
+          "pathmix"
+        ],
+        [
+          44,
+          16384,
+          30000,
+          30000,
+          30000,
+          "pyramid"
+        ],
+        [
+          45,
+          30000,
+          30000,
+          30000,
+          30000,
+          "alld"
+        ],
+        [
+          46,
+          5000,
+          30000,
+          30000,
+          30000,
+          "any"
+        ],
+        [
+          47,
+          30000,
+          29999,
+          29999,
+          30000,
+          "star"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Bricking up a door is hard to undo in a data structure. What do the days look like if you read them backwards?",
+    "Backwards, doors only open. Join groups with union by size, without path compression, and write on each new link the day of the door that made it.",
+    "Two rooms part on the smallest day written on the path between them in that forest, and the path is only about 15 links long."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O((d + 1) · (n + m + k))",
+      "space": "O(n + m + k)",
+      "summary": "For every day from 0 to d, label the groups with the doors still open and mark the pairs that have just parted."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m + k) log n)",
+      "space": "O(n + m + k)",
+      "summary": "Add the doors from m down to 1 with union by size and stamp every new link with its day; a pair parts on the smallest stamp on its path."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "the-day-two-file-rooms-part-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Doors 4, 3 and 2 make links with days 4, 3 and 2. Then the three pairs read the smallest day on their paths.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "parent",
+          "size",
+          "stamp",
+          "answer",
+          "u",
+          "v",
+          "best",
+          "d",
+          "i"
+        ],
+        "steps": {
+          "join": {
+            "caption": "Going backwards, door {i} opens: room {v} goes under room {u} and its link gets day {stamp[v]}.",
+            "focus": {
+              "layer": "stamp",
+              "at": "v"
+            }
+          },
+          "pair": {
+            "caption": "The smallest day on this pair's path is {best}, so its answer is {answer[len(answer)-1]}.",
+            "focus": {
+              "layer": "stamp",
+              "at": "best - best"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "stamp",
+            "layer": "array",
+            "label": "day written on the link above each room (index 0 unused)",
+            "value": "stamp"
+          },
+          {
+            "id": "parent",
+            "layer": "array",
+            "label": "parent of each room",
+            "value": "parent"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "d"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Edges are deleted one by one and you must know when each pair stops being connected. How?",
+    "back": "Add the edges backwards with union by size and no path compression. Stamp each link with the time. The answer is the smallest stamp on the forest path, O(log n)."
+  },
+  "related": [
+    "when-towers-lose-control-room",
+    "students-switching-project-groups"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do file rooms kis din alag hue",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me chaar integers `n m d k` hain. Agli `m` lines me har ek me do integers `u v` hain: door `1`, `2`, ..., `m` isi kram me jin rooms ko jodte hain. Aakhri `k` lines me har ek me do integers `x y` hain, ek pair.",
+      "output_format": "Ek line me `k` integers print karo, pairs ke kram me jawab.",
+      "constraints": "- `1 ≤ n ≤ 30000`\n- `0 ≤ d ≤ m ≤ 30000`\n- `1 ≤ k ≤ 30000`\n- `1 ≤ u, v, x, y ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek pair hamesha hota hai. m = 0 ho to do alag rooms wale har pair ka jawab 0 hai.",
+        "ties": "Do doors ek hi do rooms ko jod sakte hain, aur koi door room se usi room me bhi khul sakta hai."
+      },
+      "hints": [
+        "Door band hone ko data structure me ulatna mushkil hai. Agar dinon ko ulta padho to kya dikhta hai?",
+        "Ulta chalne par doors sirf khulte hain. Union by size se groups jodo, path compression ke bina, aur har naye link par us door ka din likho.",
+        "Do rooms us sabse chhote din par alag hote hain jo forest me unke beech ke path par likha hai, aur wo path sirf karib 15 links ka hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Day 0 se d tak har din khule doors se groups banao aur jo pairs abhi alag hue unhe mark karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Doors ko m se 1 tak union by size se jodo aur har naye link par uska din likho; pair apne path ke sabse chhote din par alag hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Day 1 ke baad bhi room 1 aur 2, room 3 ke raaste linked hain. Day 2 par door 2-3 band hota hai, to wo day 2 par alag hote hain. Room 1 aur 3 day 3 par alag hote hain. Door 3-4 kabhi band nahi hota."
+            },
+            {
+              "explanation": "Room 1 aur 2 day 1 par alag hote hain. Room 3 ka koi door nahi, to 1 aur 3 kabhi linked nahi the. Room khud se hamesha linked hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "the-day-two-file-rooms-part-run",
+          "alt": "Pehla sample. Door 4, 3 aur 2 se day 4, 3 aur 2 wale links bante hain. Phir teeno pairs apne path ka sabse chhota din padhte hain.",
+          "data": {
+            "steps": {
+              "join": {
+                "caption": "Ulta chalte hue door {i} khulta hai: room {v}, room {u} ke neeche jaata hai aur link par day {stamp[v]} likha jaata hai."
+              },
+              "pair": {
+                "caption": "Is pair ke path ka sabse chhota din {best} hai, to jawab {answer[len(answer)-1]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Edges ek-ek karke delete hote hain aur har pair kab toota ye jaanna hai. Kaise?",
+        "back": "Edges ko ulte kram me union by size se jodo, path compression nahi. Har link par time likho. Jawab forest path ka sabse chhota stamp hai, O(log n)."
+      }
+    }
+  }
+}
