@@ -4,12 +4,12 @@
 
 ```text
 Input       Output
-5 3 2       22
+5 4 2       22
 9 8 7 5 4
-2 2 2 1 3
+2 2 2 1 2
 ```
 
-Score ke kram me 9 aur 8 subject 2 se khareede jaate hain. Score 7 bhi subject 2 ka hai, jo ab bhar gaya hai, to wo chhoot jaata hai. Score 5 teesri jagah leta hai, aur total 22 hai.
+Score ke kram me 9 aur 8 subject 2 se khareede jaate hain. Score 7 bhi subject 2 ka hai, jo ab bhar gaya hai, to wo chhoot jaata hai. Score 5 khareeda jaata hai, score 4 chhoot jaata hai, aur total 22 hai, ek jagah khaali rehti hai.
 
 ## Samasya samjho
 

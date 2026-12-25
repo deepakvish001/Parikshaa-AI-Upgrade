@@ -7,12 +7,12 @@ Input   Output
 4       YES
 5 7 6
 5 2 1
-3 7 2
-9 7 6
-1 4 6
+3 7 6
+1 4 2
+2 2 2
 ```
 
-Jar 3 has salt 9 while the target salt is 5, so it can never be part of the mix. The other three jars together give salt 5, chilli 7 and sour 6.
+No jar is above the target (5, 7, 6). Jar 1 supplies the salt 5, and jar 2 supplies the chilli 7 and the sour 6, so mixing them gives the target.
 
 ## Understand The Problem
 

@@ -3,12 +3,12 @@
 **Kam se kam token khareedo taaki 1 se target tak har amount chuka sako.**
 
 ```text
-Input    Output
-3 20     2
-1 5 10
+Input   Output
+3 16    2
+2 5 6
 ```
 
-Token 1 se sirf 1 banta hai. Amount 2 nahi banta, to 2 khareedo, ab 1 se 3. Phir 4 khareedo, 1 se 7. Ab 5 fit hota hai aur 12 deta hai, aur 10 se 22.
+Amount 1 nahi banta, to 1 khareedo. Token 2 se 1 se 3. Token 5 par 4 chhoot jaata hai, to 4 khareedo, 1 se 7. Ab 5 se 12 aur 6 se 18.
 
 ## Samasya samjho
 
