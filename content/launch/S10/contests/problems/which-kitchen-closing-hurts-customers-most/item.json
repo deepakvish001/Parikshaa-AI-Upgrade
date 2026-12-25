@@ -1,0 +1,795 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "which-kitchen-closing-hurts-customers-most",
+  "version": 1,
+  "title": "The kitchen that cannot close",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "shortest-path",
+      "graphs"
+    ],
+    "patterns": [
+      "multi-source-dijkstra",
+      "two-best-distinct-sources"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a delivery control room judging which kitchen closure would hurt most, with our own numbers and tests; keeping the two nearest distinct sources in Dijkstra is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`, `m` and `k`: junctions, roads and kitchens. The second line has `n` integers, the customers at junctions `1..n`. The third line has `k` different junctions with a kitchen. Each of the next `m` lines has `u v w`: a road from `u` to `v` that takes `w` minutes.",
+  "output_format": "Print three integers: the kitchen's junction, stranded and extra.",
+  "constraints": "- `1 ≤ n ≤ 20000`\n- `0 ≤ m ≤ 40000`\n- `1 ≤ k ≤ n`\n- `0 ≤ customers[i] ≤ 1000`\n- `1 ≤ w ≤ 10000`\n- two junctions may have several roads between them",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 40000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "customers",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no closing does any damage, print the smallest kitchen junction followed by 0 0.",
+    "ties": "More stranded first, then more extra minutes, then the smallest junction number."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-second-from-same-kitchen.py"
+      },
+      "expect": "WA",
+      "why": "Takes the second label even when it comes from the same kitchen by another route, so the fallback is not a different kitchen."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-roads-both-ways.py"
+      },
+      "expect": "WA",
+      "why": "Treats every one-way road as a two-way road."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-minutes-before-stranded.py"
+      },
+      "expect": "WA",
+      "why": "Ranks kitchens by extra minutes first, although stranded customers count before any number of minutes."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-junctions-not-customers.py"
+      },
+      "expect": "WA",
+      "why": "Counts stranded junctions instead of the customers waiting at them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-close-one-and-rerun.py"
+      },
+      "expect": "TLE",
+      "why": "Runs a full shortest path search once for every kitchen, which is quadratic when there are thousands of kitchens."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 3 2\n1 2 3 1\n1 4\n1 2 5\n2 3 1\n4 3 9\n",
+          "expected": "1 3 9\n",
+          "explanation": "Kitchen 1 serves junctions 1, 2 and 3 (minutes 0, 5, 6). Without it, the 1 customer at junction 1 and the 2 at junction 2 are stranded, and the 3 at junction 3 wait 3 minutes more each: extra 9. Closing kitchen 4 strands only 1 customer."
+        },
+        {
+          "input": "3 4 2\n0 0 5\n2 1\n1 3 4\n2 3 4\n3 1 2\n3 2 2\n",
+          "expected": "1 0 0\n",
+          "explanation": "Both kitchens reach junction 3 in 4 minutes, and junctions 1 and 2 have no customers. Closing either does no damage, so the smaller junction, 1, is printed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 1\n5\n1\n",
+          "note": "one junction with its kitchen"
+        },
+        {
+          "input": "2 0 2\n0 0\n2 1\n",
+          "note": "no customers at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2 1\n1 2 3 4\n2\n2 3 10000\n3 4 10000\n",
+          "note": "one kitchen strands everything it reaches, the rest is ignored"
+        },
+        {
+          "input": "3 3 3\n1000 1000 1000\n1 2 3\n1 2 10000\n2 3 10000\n3 1 10000\n",
+          "note": "every junction has a kitchen"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4 2\n0 0 0 7\n1 4\n1 2 1\n1 3 1\n2 4 1\n3 4 1\n",
+          "note": "the same kitchen reaches by two routes before another does"
+        },
+        {
+          "input": "5 5 2\n0 0 0 10 0\n1 5\n1 2 1\n1 3 1\n2 4 1\n3 4 2\n5 4 100\n",
+          "note": "two routes from one kitchen, the other kitchen is far"
+        },
+        {
+          "input": "3 2 2\n0 4 0\n1 3\n1 2 3\n2 3 3\n",
+          "note": "one-way road points the wrong way for a backup"
+        },
+        {
+          "input": "6 3 3\n0 0 1000 0 0 1\n1 2 4\n1 3 1\n2 3 10000\n4 6 5\n",
+          "note": "stranded beats a huge number of extra minutes"
+        },
+        {
+          "input": "6 3 2\n0 1 1 1 0 100\n1 5\n1 2 1\n1 3 1\n5 6 1\n",
+          "note": "many junctions against many customers"
+        },
+        {
+          "input": "3 4 2\n2 2 2\n1 3\n1 3 9\n1 2 4\n3 2 5\n2 2 1\n",
+          "note": "parallel roads and a self loop"
+        },
+        {
+          "input": "6 2 2\n0 0 0 0 3 3\n4 2\n4 6 2\n2 5 2\n",
+          "note": "tie between kitchens with real damage"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 2\n4 4\n2 1\n1 2 1\n2 1 1\n",
+          "note": "nothing is stranded and nothing is extra"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "small",
+          4,
+          5,
+          2,
+          5,
+          3
+        ],
+        [
+          2,
+          "small",
+          4,
+          6,
+          3,
+          3,
+          1
+        ],
+        [
+          3,
+          "small",
+          5,
+          8,
+          2,
+          5,
+          2
+        ],
+        [
+          4,
+          "small",
+          5,
+          8,
+          3,
+          5,
+          3
+        ],
+        [
+          5,
+          "small",
+          6,
+          10,
+          2,
+          9,
+          5
+        ],
+        [
+          6,
+          "small",
+          6,
+          10,
+          3,
+          3,
+          2
+        ],
+        [
+          7,
+          "small",
+          6,
+          4,
+          4,
+          9,
+          5
+        ],
+        [
+          8,
+          "small",
+          7,
+          14,
+          3,
+          5,
+          2
+        ],
+        [
+          9,
+          "small",
+          7,
+          14,
+          2,
+          5,
+          9
+        ],
+        [
+          10,
+          "small",
+          8,
+          16,
+          4,
+          3,
+          1
+        ],
+        [
+          11,
+          "small",
+          8,
+          12,
+          2,
+          20,
+          20
+        ],
+        [
+          12,
+          "small",
+          8,
+          20,
+          3,
+          1,
+          3
+        ],
+        [
+          13,
+          "small",
+          10,
+          20,
+          5,
+          9,
+          4
+        ],
+        [
+          14,
+          "small",
+          10,
+          30,
+          2,
+          9,
+          2
+        ],
+        [
+          15,
+          "small",
+          10,
+          9,
+          3,
+          5,
+          5
+        ],
+        [
+          16,
+          "small",
+          5,
+          12,
+          5,
+          4,
+          1
+        ],
+        [
+          17,
+          "small",
+          12,
+          30,
+          4,
+          5,
+          3
+        ],
+        [
+          18,
+          "small",
+          4,
+          4,
+          2,
+          1,
+          1
+        ],
+        [
+          19,
+          "small",
+          9,
+          25,
+          3,
+          100,
+          100
+        ],
+        [
+          20,
+          "small",
+          9,
+          15,
+          9,
+          9,
+          9
+        ],
+        [
+          21,
+          "small",
+          3,
+          6,
+          2,
+          2,
+          2
+        ],
+        [
+          22,
+          "small",
+          15,
+          30,
+          6,
+          9,
+          3
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "random",
+          1000,
+          10000
+        ],
+        [
+          32,
+          "random",
+          10000,
+          10000
+        ],
+        [
+          33,
+          "random",
+          2,
+          10000
+        ],
+        [
+          34,
+          "random",
+          100,
+          3
+        ],
+        [
+          35,
+          "hubs",
+          5000
+        ],
+        [
+          36,
+          "tails",
+          2000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "chains",
+          2
+        ],
+        [
+          42,
+          "chains",
+          200
+        ],
+        [
+          43,
+          "hubs",
+          2
+        ],
+        [
+          44,
+          "hubs",
+          9000
+        ],
+        [
+          45,
+          "tails",
+          5
+        ],
+        [
+          46,
+          "random",
+          20000,
+          10000
+        ],
+        [
+          47,
+          "ring",
+          0
+        ],
+        [
+          48,
+          "random",
+          4000,
+          1
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Closing a kitchen changes something only for the junctions that it serves fastest. What do those junctions fall back to?",
+    "For every junction you need the best kitchen and the best time from a **different** kitchen. You never need a third.",
+    "Run one Dijkstra from all kitchens together with labels (time, kitchen). Each junction accepts at most two labels, and only if their kitchens differ."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k · n · m)",
+      "space": "O(n + m)",
+      "summary": "Close each kitchen in turn, recompute all shortest times by relaxing roads again and again, and compare."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) log(n + m))",
+      "space": "O(n + m)",
+      "summary": "One Dijkstra keeps the two nearest different kitchens of every junction, then each junction adds its loss to its nearest kitchen."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "which-kitchen-closing-hurts-cu-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Kitchens 1 and 4 spread along the roads; each junction keeps its two nearest kitchens, then the losses are added.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "time",
+          "v",
+          "source",
+          "u",
+          "w",
+          "first",
+          "second",
+          "stranded",
+          "extra"
+        ],
+        "steps": {
+          "push": {
+            "caption": "Junction {v} accepted kitchen {source} at minute {time} and offers it to junction {u} at minute {time + w}.",
+            "focus": {
+              "layer": "first",
+              "at": "v"
+            }
+          },
+          "loss": {
+            "caption": "Junction {v} has only one kitchen: {customers[v - 1]} customers would be stranded without kitchen {source}.",
+            "focus": {
+              "layer": "first",
+              "at": "v"
+            }
+          },
+          "loss2": {
+            "caption": "Without kitchen {source}, junction {v} waits {second[v][0] - time} more minutes per customer.",
+            "focus": {
+              "layer": "first",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "first",
+            "layer": "array",
+            "label": "nearest (minutes, kitchen); index 0 unused",
+            "value": "first"
+          },
+          {
+            "id": "second",
+            "layer": "array",
+            "label": "second (minutes, kitchen)",
+            "value": "second"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "time",
+              "v",
+              "source"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Removing one source: what does each node fall back to?",
+    "back": "Keep the two nearest distinct sources per node with one Dijkstra (at most two accepted labels). Charge the difference to the nearest source. O((n+m) log)."
+  },
+  "related": [
+    "roll-the-treasure-box-lid-up",
+    "ferry-companies-two-friends-meet",
+    "treasure-walk-far-from-the-guards",
+    "keep-shortest-roads-cheapest-upkeep"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jo kitchen band nahi honi chahiye",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n`, `m` aur `k` hain: junctions, roads aur kitchens. Doosri line me `n` integers hain, junctions `1..n` ke customers. Teesri line me `k` alag junctions hain jahan kitchen hai. Agli `m` lines me har ek me `u v w` hai: `u` se `v` tak ek road jo `w` minute leti hai.",
+      "output_format": "Teen integers print karo: kitchen ka junction, stranded aur extra.",
+      "constraints": "- `1 ≤ n ≤ 20000`\n- `0 ≤ m ≤ 40000`\n- `1 ≤ k ≤ n`\n- `0 ≤ customers[i] ≤ 1000`\n- `1 ≤ w ≤ 10000`\n- do junctions ke beech kai roads ho sakti hain",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi ke band hone se damage na ho, to sabse chhota kitchen junction aur 0 0 print karo.",
+        "ties": "Pehle zyada stranded, phir zyada extra minutes, phir sabse chhota junction number."
+      },
+      "hints": [
+        "Kitchen band hone se sirf un junctions par farak padta hai jinhe wo sabse jaldi serve karti hai. Wo junctions phir kis par jaate hain?",
+        "Har junction ke liye best kitchen aur ek **doosri** kitchen ka best time chahiye. Teesri ki kabhi zarurat nahi.",
+        "Saari kitchens se ek saath Dijkstra chalao, labels (time, kitchen) ke saath. Har junction zyada se zyada do labels leta hai, aur tabhi jab unki kitchens alag hon."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har kitchen ko baari-baari band karo, roads ko baar-baar relax karke saare shortest times nikaalo aur compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek Dijkstra har junction ki do sabse kareebi alag kitchens rakhta hai, phir har junction apna nuksaan nearest kitchen me jodta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Kitchen 1 junctions 1, 2 aur 3 ko serve karti hai (minutes 0, 5, 6). Uske bina junction 1 ka 1 aur junction 2 ke 2 customers stranded hain, aur junction 3 ke 3 customers ko 3 minute zyada lagte hain: extra 9. Kitchen 4 band karne se sirf 1 customer stranded hota hai."
+            },
+            {
+              "explanation": "Dono kitchens junction 3 tak 4 minute me pahunchti hain, aur junctions 1 aur 2 par koi customer nahi. Koi bhi band ho to damage nahi, to chhota junction 1 print hota hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "which-kitchen-closing-hurts-cu-run",
+          "alt": "Pehla sample. Kitchens 1 aur 4 roads par failti hain; har junction do sabse kareebi kitchens rakhta hai, phir nuksaan judta hai.",
+          "data": {
+            "steps": {
+              "push": {
+                "caption": "Junction {v} ne kitchen {source} ko minute {time} par liya aur junction {u} ko minute {time + w} par offer kiya."
+              },
+              "loss": {
+                "caption": "Junction {v} ke paas ek hi kitchen hai: kitchen {source} ke bina {customers[v - 1]} customers stranded honge."
+              },
+              "loss2": {
+                "caption": "Kitchen {source} ke bina junction {v} par har customer ko {second[v][0] - time} minute zyada lagenge."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek source hatao: har node kis par wapas jaata hai?",
+        "back": "Ek Dijkstra me har node ke do sabse kareebi alag sources rakho (zyada se zyada do labels). Fark nearest source me jodo. O((n+m) log)."
+      }
+    }
+  }
+}
