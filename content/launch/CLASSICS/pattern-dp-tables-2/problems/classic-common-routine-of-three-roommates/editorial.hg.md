@@ -33,7 +33,7 @@ Pehli string ki har subsequence try karo aur baaki dono me check karo. 150 lette
 
 ### Optimal
 
-Value pehle `i`, `j` aur `k` letters ka jawab hai. Agar teeno ke aakhri letters barabar hain, to har string se ek letter kam wali value lekar ek jodo. Nahi to teeno me se kam se kam ek aakhri letter bekaar hai, isliye kisi ek string ka ek letter chhodo aur teeno choices me sabse badi lo. Ye karib 34 lakh cells hain. Sirf `i` ki pichhli layer chahiye, isliye memory kam lagti hai.
+Value pehle `i`, `j` aur `k` letters ka jawab hai. Agar teeno ke aakhri letters barabar hain, to har string se ek letter kam wali value lekar ek jodo. Nahi to teeno me se kam se kam ek aakhri letter bekaar hai, isliye kisi ek string ka ek letter chhodo aur teeno choices me sabse badi lo. Ye karib 3.4 million cells hain. Sirf `i` ki pichhli layer chahiye, isliye memory kam lagti hai.
 
 ## Code likho
 
