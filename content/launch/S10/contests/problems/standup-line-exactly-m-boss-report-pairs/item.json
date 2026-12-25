@@ -1,0 +1,765 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "standup-line-exactly-m-boss-report-pairs",
+  "version": 1,
+  "title": "Exactly m boss and report neighbours",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2250,
+  "tags": {
+    "topics": [
+      "combinatorics",
+      "trees",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "inclusion-exclusion",
+      "binomial-inversion",
+      "tree-knapsack",
+      "path-cover"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a photo line at an IT helpdesk, with our own tests; counting orders by gluing forced neighbours and inverting is a classic idea, here over the edges of a reporting tree with an exact count asked.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `m`. The second line has `n - 1` integers `p[2..n]` (it is empty if `n = 1`).",
+  "output_format": "Print one integer: the number of orders modulo `998244353`.",
+  "constraints": "- `1 ≤ n ≤ 2500`\n- `0 ≤ m ≤ n - 1`\n- `1 ≤ p[i] < i`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 2500
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 2499,
+      "note": "at most n - 1"
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 2499,
+      "note": "smaller than its agent"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no order has exactly m close pairs, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-stops-at-glued-count.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the sum for exactly m chosen links as the answer, but an order with more close pairs is counted there several times."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-inversion-without-binomial.cpp"
+      },
+      "expect": "WA",
+      "why": "Alternates the signs but forgets that an order with j close pairs is counted C(j, m) times."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-link-to-full-boss.cpp"
+      },
+      "expect": "WA",
+      "why": "Lets an agent take a third link, so the chosen links do not form paths any more."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-full-length-tables.cpp"
+      },
+      "expect": "TLE",
+      "why": "Gives every agent tables of length n from the start, so all the merges cost n cubed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 3\n1 1 2 2\n",
+          "expected": "16\n",
+          "explanation": "The boss links are 1-2, 1-3, 2-4 and 2-5. Agent 2 has three of them, so at most 3 links can be used at once. The three ways give the lines 3-1-2-4 with 5 apart (4 orders), 3-1-2-5 with 4 apart (4 orders), and 3-1 with 4-2-5 (8 orders)."
+        },
+        {
+          "input": "3 2\n1 2\n",
+          "expected": "2\n",
+          "explanation": "Agent 2 must stand between 1 and 3, so the lines are 1-2-3 and 3-2-1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n",
+          "note": "one agent"
+        },
+        {
+          "input": "2 0\n1\n",
+          "note": "two agents side by side always"
+        },
+        {
+          "input": "2 1\n1\n",
+          "note": "two agents, the pair"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 0\n1 2\n",
+          "note": "three agents in a line, no close pair"
+        },
+        {
+          "input": "6 3\n1 1 1 1 1\n",
+          "note": "a star, two pairs at most"
+        },
+        {
+          "input": "6 0\n1 1 1 1 1\n",
+          "note": "a star with no close pair"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 0\n1 2 3\n",
+          "note": "a path of four with no close pair"
+        },
+        {
+          "input": "8 7\n1 2 3 4 5 6 7\n",
+          "note": "a path, all pairs"
+        },
+        {
+          "input": "7 2\n1 1 1 1 1 1\n",
+          "note": "a star, exactly two"
+        },
+        {
+          "input": "8 4\n1 1 1 2 2 2 2\n",
+          "note": "two hubs"
+        },
+        {
+          "input": "7 1\n1 1 2 2 3 3\n",
+          "note": "exactly one close pair"
+        },
+        {
+          "input": "8 7\n1 1 1 1 2 2 2\n",
+          "note": "m above what paths allow"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 4\n1 1 1 1\n",
+          "note": "nothing has that many close pairs"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "random",
+          6,
+          "any",
+          "any"
+        ],
+        [
+          2,
+          "random",
+          7,
+          "any",
+          "any"
+        ],
+        [
+          3,
+          "random",
+          8,
+          "any",
+          "max"
+        ],
+        [
+          4,
+          "random",
+          8,
+          "zero",
+          "max"
+        ],
+        [
+          5,
+          "random",
+          8,
+          "low",
+          "max"
+        ],
+        [
+          6,
+          "star",
+          7,
+          "any",
+          "max"
+        ],
+        [
+          7,
+          "star",
+          8,
+          "low",
+          "any"
+        ],
+        [
+          8,
+          "path",
+          8,
+          "any",
+          "max"
+        ],
+        [
+          9,
+          "path",
+          8,
+          "zero",
+          "max"
+        ],
+        [
+          10,
+          "binary",
+          8,
+          "any",
+          "max"
+        ],
+        [
+          11,
+          "binary",
+          7,
+          "low",
+          "max"
+        ],
+        [
+          12,
+          "deep",
+          8,
+          "any",
+          "max"
+        ],
+        [
+          13,
+          "deep",
+          8,
+          "top",
+          "max"
+        ],
+        [
+          14,
+          "spider",
+          8,
+          "any",
+          "max"
+        ],
+        [
+          15,
+          "spider",
+          8,
+          "low",
+          "max"
+        ],
+        [
+          16,
+          "broom",
+          8,
+          "any",
+          "max"
+        ],
+        [
+          17,
+          "doublestar",
+          8,
+          "any",
+          "max"
+        ],
+        [
+          18,
+          "doublestar",
+          8,
+          "low",
+          "max"
+        ],
+        [
+          19,
+          "caterpillar",
+          8,
+          "any",
+          "max"
+        ],
+        [
+          20,
+          "caterpillar",
+          8,
+          "one",
+          "max"
+        ],
+        [
+          21,
+          "random",
+          8,
+          "one",
+          "max"
+        ],
+        [
+          22,
+          "random",
+          5,
+          "any",
+          "any"
+        ],
+        [
+          23,
+          "binary",
+          8,
+          "zero",
+          "max"
+        ],
+        [
+          24,
+          "deep",
+          8,
+          "one",
+          "max"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "random",
+          2500,
+          "low",
+          "max"
+        ],
+        [
+          32,
+          "random",
+          2500,
+          "mid",
+          "max"
+        ],
+        [
+          33,
+          "binary",
+          2500,
+          "mid",
+          "max"
+        ],
+        [
+          34,
+          "deep",
+          2500,
+          "mid",
+          "max"
+        ],
+        [
+          35,
+          "caterpillar",
+          2500,
+          "low",
+          "max"
+        ],
+        [
+          36,
+          "spider",
+          2500,
+          "mid",
+          "max"
+        ],
+        [
+          37,
+          "random",
+          1800,
+          "any",
+          "any"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "path",
+          2500,
+          "zero",
+          "max"
+        ],
+        [
+          42,
+          "path",
+          2500,
+          "mid",
+          "max"
+        ],
+        [
+          43,
+          "path",
+          2500,
+          "top",
+          "max"
+        ],
+        [
+          44,
+          "star",
+          2500,
+          "zero",
+          "max"
+        ],
+        [
+          45,
+          "star",
+          2500,
+          "one",
+          "max"
+        ],
+        [
+          46,
+          "broom",
+          2500,
+          "mid",
+          "max"
+        ],
+        [
+          47,
+          "doublestar",
+          2500,
+          "low",
+          "max"
+        ],
+        [
+          48,
+          "binary",
+          2500,
+          "zero",
+          "max"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "\"Exactly\" is hard. Choose some boss links first and force their two agents to stand together. How many orders are there then?",
+    "The chosen links must form simple paths, so every agent has at most 2 of them. With `j` chosen links there are `n - j` blocks, and every block of two or more agents can face either way.",
+    "Let `f(j)` be the sum over all choices of `j` links. A tree knapsack with the number of chosen links at each agent (0, 1 or 2) gives it in `O(n^2)`. The answer is the sum of `(-1)^(j-m) · C(j, m) · f(j)` over `j ≥ m`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n! · n)",
+      "space": "O(n)",
+      "summary": "Try every order of the agents and count the close pairs of each."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2)",
+      "space": "O(n^2)",
+      "summary": "Tree knapsack counts the ways to pick j links that form paths, gluing gives (n - j)! orders, and binomial inversion turns \"at least\" sums into \"exactly\"."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "standup-line-exactly-m-boss-re-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Agents are merged into their bosses from 5 down to 2, and three tables by number of chosen links grow.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "child",
+          "parent",
+          "new0",
+          "new1",
+          "new2",
+          "total",
+          "answer",
+          "m"
+        ],
+        "steps": {
+          "merge": {
+            "caption": "Agent {child} is added under agent {parent}: the link is either cut or chosen.",
+            "focus": {
+              "layer": "new1",
+              "at": "1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the sums for each number of links, after inversion."
+        },
+        "view": [
+          {
+            "id": "new0",
+            "layer": "array",
+            "label": "parent uses no link, by number of links",
+            "value": "new0"
+          },
+          {
+            "id": "new1",
+            "layer": "array",
+            "label": "parent uses 1 link",
+            "value": "new1"
+          },
+          {
+            "id": "new2",
+            "layer": "array",
+            "label": "parent uses 2 links",
+            "value": "new2"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "child",
+              "parent",
+              "m"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count orders with exactly m neighbouring pairs that are tree edges. How?",
+    "back": "f(j) = (ways to pick j edges forming paths, times 2 per path) x (n - j)!. Tree knapsack with the degree 0/1/2 gives it in O(n^2). Exactly m = sum of (-1)^(j-m) C(j,m) f(j)."
+  },
+  "related": [
+    "shortest-stretch-or-at-least-k",
+    "pottery-channels-one-free-reversal",
+    "distinct-or-of-stretches",
+    "theatre-aisle-guards-marked-spots"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Theek m boss-report padosi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `m`. Doosri line me `n - 1` integers `p[2..n]` (`n = 1` ho to ye line khali hai).",
+      "output_format": "Ek integer print karo: orders ki ginti modulo `998244353`.",
+      "constraints": "- `1 ≤ n ≤ 2500`\n- `0 ≤ m ≤ n - 1`\n- `1 ≤ p[i] < i`",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi order me theek m close pairs nahi hain, to 0 print karo."
+      },
+      "hints": [
+        "\"Theek\" mushkil hai. Pehle kuch boss links chuno aur unke dono agents ko saath khada karna zaroori kar do. Tab kitne orders hain?",
+        "Chune hue links simple paths banane chahiye, to har agent par zyada se zyada 2. `j` links chunne par `n - j` blocks bante hain, aur do ya zyada agents wala har block dono taraf se khada ho sakta hai.",
+        "`f(j)` maano `j` links ke saare chunaav ka jod. Har agent par chune links ki ginti (0, 1 ya 2) wala tree knapsack ise `O(n^2)` me deta hai. Jawab `j ≥ m` par `(-1)^(j-m) · C(j, m) · f(j)` ka jod hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Agents ka har order try karo aur har ek ke close pairs gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Tree knapsack paths banane wale j links ke tareeke ginta hai, jodne se (n - j)! orders aate hain, aur binomial inversion \"kam se kam\" wale jodon ko \"theek\" me badalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Boss links 1-2, 1-3, 2-4 aur 2-5 hain. Agent 2 ke teen links hain, to ek saath zyada se zyada 3 links use ho sakte hain. Teen tareeke hain: 3-1-2-4 aur 5 alag (4 orders), 3-1-2-5 aur 4 alag (4 orders), aur 3-1 ke saath 4-2-5 (8 orders)."
+            },
+            {
+              "explanation": "Agent 2 ko 1 aur 3 ke beech khada hona padega, to lines 1-2-3 aur 3-2-1 hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "standup-line-exactly-m-boss-re-run",
+          "alt": "Pehla sample. Agents 5 se 2 tak apne boss me merge hote hain, aur chune links ki ginti wali teen tables badhti hain.",
+          "data": {
+            "steps": {
+              "merge": {
+                "caption": "Agent {child} ko agent {parent} ke neeche joda: link ya to kata ya chuna gaya."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har links ginti ke jod, inversion ke baad."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Theek m padosi pairs tree edges hon, aise orders kaise gino?",
+        "back": "f(j) = (paths banane wale j edges ke tareeke, har path ka 2) x (n - j)!. Degree 0/1/2 wala tree knapsack O(n^2) me deta hai. Theek m = (-1)^(j-m) C(j,m) f(j) ka jod."
+      }
+    }
+  }
+}
