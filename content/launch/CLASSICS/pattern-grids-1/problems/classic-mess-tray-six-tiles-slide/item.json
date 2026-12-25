@@ -1,0 +1,614 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "classic-mess-tray-six-tiles-slide",
+  "version": 1,
+  "title": "Five coupons in a six-slot tray",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "graphs",
+      "bfs",
+      "puzzles"
+    ],
+    "patterns": [
+      "bfs",
+      "state-space-search",
+      "encode-state"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of coupons sliding in a mess tray, with our own numbers and tests; the fewest moves of a 2 by 3 sliding tile puzzle is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "interview-classics",
+      "module": "Grids and fewest steps",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "Two lines with three integers each: the top row and the bottom row of the tray. They are the numbers `0` to `5`, each once.",
+  "output_format": "Print one integer: the fewest slides, or `-1`.",
+  "constraints": "- `board` holds each of `0, 1, 2, 3, 4, 5` exactly once",
+  "constraints_structured": [
+    {
+      "name": "board",
+      "type": "int",
+      "min": 0,
+      "max": 5,
+      "note": "six distinct values"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the tray already looks like the target, print 0.",
+    "no_answer": "If the target can never be reached, print -1."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-slides-wrap-around-rows.py"
+      },
+      "expect": "WA",
+      "why": "Treats the tray as one long strip, so the last slot of the top row touches the first slot of the bottom row."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-level-when-unsolvable.py"
+      },
+      "expect": "WA",
+      "why": "Prints the depth of the last tray it visited when the target never appears, instead of -1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-follow-the-nearest-looking.py"
+      },
+      "expect": "WA",
+      "why": "Always expands the tray with the fewest misplaced coupons first, so the first path found can be longer than needed."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-deepen-without-memory.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every slide sequence of growing length without remembering trays, which explodes when the answer is long or missing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1 2 3\n4 0 5\n",
+          "expected": "1\n",
+          "explanation": "Slide coupon 5 left into the empty slot. The tray now matches the target."
+        },
+        {
+          "input": "4 1 3\n0 2 5\n",
+          "expected": "4\n",
+          "explanation": "Slide 4 down, 1 left, 2 up and 5 left. After these 4 slides the tray is in order."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2 3\n4 5 0\n",
+          "note": "already in order"
+        },
+        {
+          "input": "1 2 3\n0 4 5\n",
+          "note": "two slides"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 2 3\n1 4 5\n",
+          "note": "the empty slot in the top left corner"
+        },
+        {
+          "input": "0 1 2\n3 4 5\n",
+          "note": "the empty slot first, in order otherwise"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2 3\n5 4 0\n",
+          "note": "two coupons swapped, so it can never be solved"
+        },
+        {
+          "input": "2 1 3\n4 0 5\n",
+          "note": "swapped pair with the empty slot in the middle"
+        },
+        {
+          "input": "1 2 0\n4 5 3\n",
+          "note": "the empty slot above the right column"
+        },
+        {
+          "input": "5 4 3\n2 1 0\n",
+          "note": "fully reversed"
+        },
+        {
+          "input": "4 5 3\n1 2 0\n",
+          "note": "rows exchanged"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 5 0\n1 2 3\n",
+          "note": "the other hardest tray, with the largest answer"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          7,
+          5
+        ],
+        [
+          8,
+          5
+        ],
+        [
+          9,
+          6
+        ],
+        [
+          10,
+          6
+        ],
+        [
+          11,
+          7
+        ],
+        [
+          12,
+          7
+        ],
+        [
+          13,
+          8
+        ],
+        [
+          14,
+          8
+        ],
+        [
+          15,
+          9
+        ],
+        [
+          16,
+          9
+        ],
+        [
+          17,
+          10
+        ],
+        [
+          18,
+          10
+        ],
+        [
+          19,
+          11
+        ],
+        [
+          20,
+          12
+        ],
+        [
+          21,
+          13
+        ],
+        [
+          22,
+          14
+        ],
+        [
+          23,
+          -1
+        ],
+        [
+          24,
+          -1
+        ],
+        [
+          25,
+          -1
+        ],
+        [
+          26,
+          15
+        ],
+        [
+          27,
+          16
+        ],
+        [
+          28,
+          2
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          17
+        ],
+        [
+          32,
+          18
+        ],
+        [
+          33,
+          19
+        ],
+        [
+          34,
+          16
+        ],
+        [
+          35,
+          -1
+        ],
+        [
+          36,
+          18
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          -1
+        ],
+        [
+          42,
+          -1
+        ],
+        [
+          43,
+          -1
+        ],
+        [
+          44,
+          20
+        ],
+        [
+          45,
+          17
+        ],
+        [
+          46,
+          19
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do not think about one coupon at a time. The whole tray is one situation, and a slide turns it into another.",
+    "How many different trays can exist? Few enough to visit every one of them once, level by level.",
+    "Write a tray as a 6-character string, keep a set of trays already seen, and search from the start until the target appears or nothing new is left."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(720 · 720)",
+      "space": "O(720)",
+      "summary": "Make all 720 arrangements and improve their distances from the target again and again until nothing changes."
+    },
+    {
+      "name": "optimal",
+      "time": "O(720 · 6)",
+      "space": "O(720)",
+      "summary": "Breadth-first search over whole trays: each tray is a node and each slide is an edge."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "classic-mess-tray-six-tiles-sl-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Three trays are one slide away, and one of them is the target.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "tray",
+          "after",
+          "z",
+          "y"
+        ],
+        "steps": {
+          "slide": {
+            "caption": "Sliding slot {y} into slot {z} of {tray} gives the new tray {after}, after {slides[tray] + 1} slides.",
+            "focus": {
+              "layer": "slides",
+              "at": "after"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: one slide is enough."
+        },
+        "view": [
+          {
+            "id": "slides",
+            "layer": "map",
+            "label": "trays seen, with the slides needed",
+            "value": "slides"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "tray"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Fewest slides to solve a 2 by 3 tile board, or say it cannot be done?",
+    "back": "The whole board is one BFS state (a string). Neighbours = swap 0 with an adjacent slot. Only 720 boards; 360 are reachable. Queue empty without target means -1."
+  },
+  "related": [
+    "classic-chess-club-knight-fewest-moves",
+    "classic-hostel-array-equal-value-jumps"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhe khaano wali tray me paanch coupon",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Do lines, har ek me teen integers: tray ki upar wali aur neeche wali row. Ye `0` se `5` tak ke numbers hain, har ek ek baar.",
+      "output_format": "Ek integer print karo: kam se kam slides, ya `-1`.",
+      "constraints": "- `board` me `0, 1, 2, 3, 4, 5` har ek theek ek baar hai",
+      "statement_rules": {
+        "output_when_empty": "Agar tray pehle se target jaisi hai, to 0 print karo.",
+        "no_answer": "Agar target tak kabhi nahi pahunch sakte, to -1 print karo."
+      },
+      "hints": [
+        "Ek ek coupon ke baare me mat socho. Poori tray ek haalat hai, aur ek slide use doosri haalat banati hai.",
+        "Kitni alag trays ho sakti hain? Itni kam ki har ek ko level by level ek baar dekh sakte ho.",
+        "Tray ko 6 characters ki string likho, dekhi hui trays ka set rakho, aur start se tab tak search karo jab tak target na mile ya kuch naya na bache."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare 720 arrangements banao aur target se unki doori baar baar sudhaaro jab tak kuch na badle."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poori trays par breadth-first search: har tray ek node hai aur har slide ek edge."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Coupon 5 ko left me khaali khaane me khisko. Tray target jaisi ho gayi."
+            },
+            {
+              "explanation": "4 ko neeche, 1 ko left, 2 ko upar aur 5 ko left khisko. In 4 slides ke baad tray sahi ho jaati hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "classic-mess-tray-six-tiles-sl-run",
+          "alt": "Pehla sample. Teen trays ek slide door hain, aur unme se ek target hai.",
+          "data": {
+            "steps": {
+              "slide": {
+                "caption": "{tray} me slot {y} ko slot {z} me khiskane se nayi tray {after} milti hai, {slides[tray] + 1} slides me."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: ek slide kaafi hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "2 by 3 tile board solve karne ki kam se kam slides, ya namumkin batao?",
+        "back": "Poora board ek BFS state hai (string). Neighbours = 0 ko bagal wale slot se swap. Sirf 720 boards, 360 pahunche ja sakte hain. Target bina queue khaali ho to -1."
+      }
+    }
+  }
+}
