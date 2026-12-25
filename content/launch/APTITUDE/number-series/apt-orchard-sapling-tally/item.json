@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "apt-orchard-sapling-tally",
+  "version": 1,
+  "title": "The sapling tally of an orchard",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "aptitude-logical",
+  "topic": "number-series",
+  "tags": {
+    "topics": [
+      "number-series"
+    ],
+    "patterns": [
+      "number-series-third-differences"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "An orchard keeps a weekly tally of saplings: 2, 5, 12, 28, 58, 107, ... If the pattern holds, what is the next tally?",
+  "options": [
+    "175",
+    "156",
+    "180",
+    "185"
+  ],
+  "correct": 2,
+  "explanation": "### Understand\nNeither the gaps nor the gaps of the gaps are fixed, so go one level deeper.\n\n### Plan\nTake differences three times until a level is constant, then build back up.\n\n### Solve\n1. First differences: 3, 7, 16, 30, 49.\n2. Second differences: 4, 9, 14, 19.\n3. Third differences: 5, 5, 5.\n4. Next second difference: 24; next gap: 49 + 24 = 73.\n5. Next tally: 107 + 73 = **180**.\n\n### Check\n175 stops the second differences at 19, though they rise by 5. 156 keeps the gap at 49. 185 uses a second difference of 29, which is two steps ahead.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "reused the last second difference, 19"
+    },
+    {
+      "option": 1,
+      "mistake": "added the last gap, 49, again"
+    },
+    {
+      "option": 3,
+      "mistake": "raised the second difference by 10 instead of 5"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json\nfrom fractions import Fraction as F\na = [2, 5, 12, 28, 58, 107]\ndef diffs(s): return [y - x for x, y in zip(s, s[1:])]\nfound = set()\n# k-th differences constant (k = 1..3), seen at least twice\nfor k in (1, 2, 3):\n    rows = [a]\n    for _ in range(k): rows.append(diffs(rows[-1]))\n    if len(rows[k]) > 1 and len(set(rows[k])) == 1:\n        v = rows[k][-1]\n        for row in reversed(rows[:-1]): v = row[-1] + v\n        found.add(F(v))\n# ratios that stay equal or grow by a fixed step\nq = [F(y, x) for x, y in zip(a, a[1:])]\nif len(set(diffs(q))) == 1:\n    found.add(a[-1] * (q[-1] + q[1] - q[0]))\n# n**p plus or minus a fixed offset, sign fixed or alternating\nfor p in (2, 3):\n    for s in range(1, 30):\n        for flip in (1, -1):\n            c = a[0] - s ** p\n            if all(a[i] == (s + i) ** p + c * flip ** i for i in range(len(a))):\n                found.add(F((s + len(a)) ** p + c * flip ** len(a)))\nassert len(found) == 1, found\nv = found.pop()\nassert v.denominator == 1\nprint(json.dumps({\"answer\": str(int(v))}))\n",
+  "revision_card": {
+    "front": "Second differences still not equal?",
+    "back": "Go one level more; a constant third level lets you build the next term."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Bagiche ke paudhon ka hisaab",
+      "stem": "Ek bagicha paudhon ka haftewaar hisaab rakhta hai: 2, 5, 12, 28, 58, 107, ... Pattern bana rahe to agla hisaab kya hoga?",
+      "options": [
+        "175",
+        "156",
+        "180",
+        "185"
+      ],
+      "explanation": "### Samjho\nNa gaps fixed hain na gaps ke gaps, to ek level aur neeche jao.\n\n### Plan\nTeen baar difference lo jab tak ek level constant na ho, phir wapas upar banao.\n\n### Hal\n1. Pehle differences: 3, 7, 16, 30, 49.\n2. Doosre differences: 4, 9, 14, 19.\n3. Teesre differences: 5, 5, 5.\n4. Agla doosra difference: 24; agla gap: 49 + 24 = 73.\n5. Agla hisaab: 107 + 73 = **180**.\n\n### Jaancho\n175 doosre difference ko 19 par rok deta hai, jabki woh 5 se badhta hai. 156 gap ko 49 par rakhta hai. 185 me doosra difference 29 hai, jo do step aage ka hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "aakhri doosra difference 19 dobara liya"
+        },
+        {
+          "option": 1,
+          "mistake": "aakhri gap 49 dobara joda"
+        },
+        {
+          "option": 3,
+          "mistake": "doosre difference ko 5 ke bajay 10 badhaya"
+        }
+      ],
+      "revision_card": {
+        "front": "Doosre difference bhi barabar nahi?",
+        "back": "Ek level aur jao; constant teesra level agla term bana deta hai."
+      }
+    }
+  }
+}
