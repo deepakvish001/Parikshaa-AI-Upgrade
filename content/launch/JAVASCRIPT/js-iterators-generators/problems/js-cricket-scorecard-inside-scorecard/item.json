@@ -1,0 +1,488 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-cricket-scorecard-inside-scorecard",
+  "version": 1,
+  "title": "A scorecard inside a scorecard",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "generators",
+      "recursion"
+    ],
+    "patterns": [
+      "yield-delegation",
+      "lazy-evaluation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of walking a tree with a delegating generator.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Collections, iterators and errors",
+      "position": 103
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `k`, the number of values the driver asks for. The second line holds the match as words: `(` and a name open a group, `)` closes it, and a number is a ball with those runs. The outermost item is one group.",
+  "output_format": "For each of at most `k` calls of `next()`: the value, then the number of balls read so far. If a call reports `done` within these `k` calls, print `total` and the returned value, and stop.",
+  "constraints": "- `1 ≤ k ≤ 5000`\n- At most `4000` words describe the match\n- Groups are nested at most `200` deep\n- `0 ≤ runs ≤ 6`; a name is 1 to 8 lowercase letters",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 5000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The outermost group always yields its own line, so there is at least one line."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-direct-balls-only.js"
+      },
+      "expect": "WA",
+      "why": "The total returned by yield* is thrown away for inner groups."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-walk-everything-first.js"
+      },
+      "expect": "WA",
+      "why": "All values are collected before the first one is handed out, so every ball is read at once."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-silent-empty-group.js"
+      },
+      "expect": "WA",
+      "why": "A group with no parts yields no line of its own."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "10\n( match ( over 4 0 ) 6 )\n",
+          "expected": "4 1\n0 2\nover 4 2\n6 3\nmatch 10 3\ntotal 10\n",
+          "explanation": "The over gives 4 and 0, then its own line. The 6 is read only after that. The sixth call reports the total of the match."
+        },
+        {
+          "input": "3\n( match ( a ) ( b ( c 1 ) 2 ) )\n",
+          "expected": "a 0 0\n1 1\nc 1 1\n",
+          "explanation": "Only three values are asked for, so only one ball is ever read."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n( match )\n",
+          "note": "empty match"
+        },
+        {
+          "input": "5\n( m 6 )\n",
+          "note": "one ball"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n( m 1 2 )\n",
+          "note": "exactly as many calls as values, so no total line"
+        },
+        {
+          "input": "4\n( m 1 2 )\n",
+          "note": "one call more than the values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n( m ( a ) ( b ( c ) ) )\n",
+          "note": "only empty groups"
+        },
+        {
+          "input": "20\n( m ( a ( b ( c 5 ) ) ) )\n",
+          "note": "nested three deep"
+        },
+        {
+          "input": "1\n( m 3 4 5 6 1 2 )\n",
+          "note": "one value only from a long match"
+        },
+        {
+          "input": "20\n( m ( a 0 0 ) ( b 0 ) 0 )\n",
+          "note": "all zeros"
+        },
+        {
+          "input": "12\n( a ( a 1 ( a 2 ) ) ( a 3 ) 4 )\n",
+          "note": "same names inside each other"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9\n( x ( x ) ( x ) ( x ) )\n",
+          "note": "every value is a zero total"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "mix",
+          30
+        ],
+        [
+          2,
+          8,
+          "mix",
+          4
+        ],
+        [
+          3,
+          10,
+          "empty",
+          30
+        ],
+        [
+          4,
+          6,
+          "flat",
+          30
+        ],
+        [
+          5,
+          12,
+          "mix",
+          30
+        ],
+        [
+          6,
+          12,
+          "mix",
+          7
+        ],
+        [
+          7,
+          10,
+          "zero",
+          30
+        ],
+        [
+          8,
+          15,
+          "empty",
+          10
+        ],
+        [
+          9,
+          3,
+          "mix",
+          2
+        ],
+        [
+          10,
+          20,
+          "mix",
+          50
+        ],
+        [
+          11,
+          9,
+          "flat",
+          5
+        ],
+        [
+          12,
+          14,
+          "empty",
+          30
+        ],
+        [
+          13,
+          16,
+          "mix",
+          30
+        ],
+        [
+          14,
+          18,
+          "mix",
+          1
+        ],
+        [
+          15,
+          7,
+          "mix",
+          30
+        ],
+        [
+          16,
+          11,
+          "zero",
+          6
+        ],
+        [
+          17,
+          25,
+          "mix",
+          60
+        ],
+        [
+          18,
+          4,
+          "empty",
+          30
+        ],
+        [
+          19,
+          13,
+          "mix",
+          8
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1500,
+          "mix",
+          5000
+        ],
+        [
+          22,
+          1500,
+          "empty",
+          5000
+        ],
+        [
+          23,
+          3000,
+          "flat",
+          5000
+        ],
+        [
+          24,
+          1500,
+          "zero",
+          5000
+        ],
+        [
+          25,
+          1500,
+          "mix",
+          700
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1500,
+          "deep",
+          5000
+        ],
+        [
+          32,
+          3500,
+          "flat",
+          5000
+        ],
+        [
+          33,
+          1500,
+          "deep",
+          1
+        ],
+        [
+          34,
+          1500,
+          "flat",
+          3
+        ],
+        [
+          35,
+          1400,
+          "empty",
+          9
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A group is the same job again for each of its parts.",
+    "`yield*` passes on every value of another generator, and it also has a value: what that generator returned.",
+    "`for (const part of node.parts) total += yield* innings(part);` and then yield the group's line."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(size) before the first value",
+      "space": "O(size)",
+      "summary": "Walk the whole match first, store every value in an array and then yield it; every ball is read before the first value comes out."
+    },
+    {
+      "name": "optimal",
+      "time": "O(size * depth)",
+      "space": "O(depth)",
+      "summary": "A generator delegates to itself with yield*, adds up the returned totals and yields the group line after its parts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does `const t = yield* other()` do?",
+    "back": "It yields every value of `other()` to the caller, and `t` becomes the value that `other()` returned."
+  },
+  "related": [
+    "js-hostel-wash-days-register",
+    "js-mess-counter-lazy-line",
+    "js-school-roll-call-by-hand"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Scorecard ke andar scorecard",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `k` hai, driver kitni values maangega. Doosri line mein match words mein hai: `(` aur ek naam group kholta hai, `)` band karta hai, aur number utne runs wali ball hai. Sabse bahar ek group hai.",
+      "output_format": "`next()` ki zyada se zyada `k` calls mein se har ek ke liye: value, phir ab tak padhi balls ki ginti. Agar in `k` calls ke andar koi call `done` bataye, to `total` aur returned value print karke ruk jaao.",
+      "constraints": "- `1 ≤ k ≤ 5000`\n- Match batane wale words zyada se zyada `4000` hain\n- Groups zyada se zyada `200` level tak andar hote hain\n- `0 ≤ runs ≤ 6`; naam 1 se 8 lowercase letters ka hota hai",
+      "statement_rules": {
+        "output_when_empty": "Sabse bahar ka group apni line hamesha yield karta hai, isliye kam se kam ek line hoti hai."
+      },
+      "hints": [
+        "Group mein har part ke liye wahi kaam dobara karna hai.",
+        "`yield*` doosre generator ki har value aage deta hai, aur uski apni value bhi hoti hai: jo us generator ne return kiya.",
+        "`for (const part of node.parts) total += yield* innings(part);` aur phir group ki line yield karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle poora match chalo, har value array mein rakho aur phir yield karo; pehli value aane se pehle saari balls padh li jaati hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Generator yield* se khud ko delegate karta hai, returned totals jodta hai aur parts ke baad group ki line yield karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Over 4 aur 0 deta hai, phir apni line. 6 uske baad hi padha jaata hai. Chhati call match ka total batati hai."
+            },
+            {
+              "explanation": "Sirf teen values maangi gayi hain, isliye ek hi ball padhi jaati hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`const t = yield* other()` kya karta hai?",
+        "back": "`other()` ki har value caller ko deta hai, aur `t` mein wo value aati hai jo `other()` ne return ki."
+      }
+    }
+  }
+}

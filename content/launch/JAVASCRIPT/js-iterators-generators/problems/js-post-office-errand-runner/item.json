@@ -1,0 +1,563 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-post-office-errand-runner",
+  "version": 1,
+  "title": "The postmaster's errand runner",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1650,
+  "tags": {
+    "topics": [
+      "generators"
+    ],
+    "patterns": [
+      "coroutine-runner",
+      "generator-next-value",
+      "generator-return-throw"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a small runner that drives a generator and its sub-tasks.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Collections, iterators and errors",
+      "position": 110
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `r`, the size of the register, then `r` lines `key value`. The next line holds `m`, the number of jobs, then `m` lines, one job each: `f s` followed by `s` steps. The program builds job 1 and gives it to `run`. A job keeps a number `total`, starting at 0:\n\n- `add k`: asks for key `k` and adds the answer.\n- `try k`: the same, but if an error comes it logs `lost k` and subtracts 1.\n- `call j`: runs job `j` as a sub-job and adds its result.\n- `safe j`: the same, but if an error comes it logs `failed j`.\n- `stop`: yields `{ stop: total }`.\n\nAfter the last step it returns `total`. If `f > 0`, the steps are inside `try`, and the `finally` block asks for key `f` and logs `receipt v` with the answer `v`.",
+  "output_format": "The log in order: every `lookup(k)` call prints `ask k`, and the jobs print their `lost`, `failed` and `receipt` lines. Then one last line: `result v`, or `error no k` if `run` threw because key `k` is not in the register.",
+  "constraints": "- `0 ≤ r ≤ 1000`, keys are different, `1 ≤ key ≤ 2000`, `-1000 ≤ value ≤ 1000`\n- `1 ≤ m ≤ 500`\n- `0 ≤ f ≤ 2000`\n- the sum of `s` over all jobs is at most `20000`\n- in job `i`, every `call j` and `safe j` has `i < j ≤ m`, and each job is named at most once in the whole input",
+  "constraints_structured": [
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 0,
+      "max": 20000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The last line, with the result or the error, is always printed."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-stops-without-finishing.js"
+      },
+      "expect": "WA",
+      "why": "Calls return and leaves at once, so a finally block that yields is never finished."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-stop-skips-cleanup.js"
+      },
+      "expect": "WA",
+      "why": "Returns the value without calling return on the job, so its finally block never runs."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-errors-pass-the-job.js"
+      },
+      "expect": "WA",
+      "why": "An error of lookup or of a sub-job leaves run directly, so the job cannot catch it."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-forgets-what-throw-returns.js"
+      },
+      "expect": "WA",
+      "why": "Ignores the request that throw gives back and resumes the job with next instead."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n1 10\n2 5\n2\n0 3 add 1 call 2 add 2\n2 3 add 1 stop add 1\n",
+          "expected": "ask 1\nask 1\nask 2\nreceipt 5\nask 2\nresult 25\n",
+          "explanation": "Job 2 asks for key 1 and stops with total 10. Its finally asks for key 2 before it really ends. Job 1 gets 10 and ends with 10 + 10 + 5 = 25."
+        },
+        {
+          "input": "1\n1 4\n2\n0 3 try 9 safe 2 add 1\n1 2 add 7 add 1\n",
+          "expected": "ask 9\nlost 9\nask 7\nask 1\nreceipt 4\nfailed 2\nask 1\nresult 3\n",
+          "explanation": "Key 9 is missing, so job 1 subtracts 1. Job 2 fails on key 7, still fetches its receipt, and the error then reaches job 1, which catches it. The result is -1 + 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\n1\n0 0\n",
+          "note": "a job with no steps"
+        },
+        {
+          "input": "0\n1\n0 1 add 1\n",
+          "note": "one missing key, not caught"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 2\n1\n9 1 add 1\n",
+          "note": "a finally whose own key is missing"
+        },
+        {
+          "input": "1\n3 -7\n1\n3 2 stop add 3\n",
+          "note": "stop as the very first step"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1\n2 2\n3\n0 1 safe 2\n1 1 call 3\n2 1 add 8\n",
+          "note": "the error crosses two jobs, both fetch receipts"
+        },
+        {
+          "input": "1\n1 1\n2\n0 1 safe 2\n6 1 add 5\n",
+          "note": "the receipt key is missing while another error travels"
+        },
+        {
+          "input": "1\n1 3\n2\n0 3 call 2 add 1 add 1\n0 3 add 1 stop add 1\n",
+          "note": "stop in a sub job does not stop the caller"
+        },
+        {
+          "input": "1\n1 3\n3\n1 2 call 2 add 1\n0 2 add 1 call 3\n0 1 add 2\n",
+          "note": "a sub job that fails without a catch"
+        },
+        {
+          "input": "1\n1 3\n2\n0 2 safe 2 add 1\n4 1 stop\n",
+          "note": "stop with a missing receipt"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\n3\n0 2 call 2 safe 3\n0 1 stop\n0 0\n",
+          "note": "nothing is asked"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          3,
+          2,
+          "bad"
+        ],
+        [
+          5,
+          4,
+          3,
+          "bad"
+        ],
+        [
+          6,
+          3,
+          3,
+          "stop"
+        ],
+        [
+          7,
+          4,
+          3,
+          "stop"
+        ],
+        [
+          8,
+          5,
+          2,
+          "good"
+        ],
+        [
+          9,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          10,
+          4,
+          2,
+          "deep"
+        ],
+        [
+          11,
+          6,
+          2,
+          "deep"
+        ],
+        [
+          12,
+          4,
+          3,
+          "flat"
+        ],
+        [
+          13,
+          2,
+          3,
+          "bad"
+        ],
+        [
+          14,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          15,
+          7,
+          2,
+          "stop"
+        ],
+        [
+          16,
+          3,
+          4,
+          "good"
+        ],
+        [
+          17,
+          8,
+          2,
+          "bad"
+        ],
+        [
+          18,
+          5,
+          4,
+          "flat"
+        ],
+        [
+          19,
+          6,
+          3,
+          "stop"
+        ],
+        [
+          20,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          21,
+          1,
+          4,
+          "stop"
+        ],
+        [
+          22,
+          2,
+          3,
+          "stop"
+        ],
+        [
+          23,
+          3,
+          2,
+          "bad"
+        ],
+        [
+          24,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          25,
+          7,
+          3,
+          "mix"
+        ],
+        [
+          26,
+          4,
+          4,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          500,
+          30,
+          "mix"
+        ],
+        [
+          32,
+          300,
+          40,
+          "stop"
+        ],
+        [
+          33,
+          500,
+          20,
+          "bad"
+        ],
+        [
+          34,
+          200,
+          60,
+          "good"
+        ],
+        [
+          35,
+          500,
+          30,
+          "flat"
+        ],
+        [
+          36,
+          100,
+          100,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          500,
+          39,
+          "good"
+        ],
+        [
+          42,
+          500,
+          35,
+          "deep"
+        ],
+        [
+          43,
+          1,
+          15000,
+          "good"
+        ],
+        [
+          44,
+          500,
+          25,
+          "bad"
+        ],
+        [
+          45,
+          500,
+          30,
+          "stop"
+        ],
+        [
+          46,
+          50,
+          300,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`next`, `throw` and `return` all give back the same kind of object. What does it tell you?",
+    "Keep one variable with the latest result of the job, and loop while it is not done.",
+    "Compute the answer inside `try`; on an error set the variable to `job.throw(error)`, else to `job.next(answer)`; for stop set it to `job.return(v)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total steps)",
+      "space": "O(m)",
+      "summary": "Keep your own stack of waiting jobs and remember for each whether it is to receive a value or an error next."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total steps)",
+      "space": "O(m)",
+      "summary": "One loop per job that always continues from the result of next, throw or return until it says done; sub-jobs are run by recursion."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What must a generator runner do with the result of `throw()` and `return()`?",
+    "back": "Treat it like the result of `next()`: if it is not done, the generator yielded again (from a `catch` or `finally`), so keep serving it."
+  },
+  "related": [
+    "js-festival-donation-tin-generator",
+    "js-hospital-night-round-log"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Postmaster ka kaam chalane wala",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein register ka size `r` hai, phir `r` lines `key value`. Agli line mein jobs ki ginti `m` hai, phir `m` lines, har ek ek job: `f s` aur uske baad `s` steps. Program job 1 banakar `run` ko deta hai. Har job ek number `total` rakhta hai jo 0 se shuru hota hai:\n\n- `add k`: key `k` maangta hai aur jawab jodta hai.\n- `try k`: wahi, par error aaye to `lost k` log karta hai aur 1 ghatata hai.\n- `call j`: job `j` ko sub-job ki tarah chalata hai aur uska result jodta hai.\n- `safe j`: wahi, par error aaye to `failed j` log karta hai.\n- `stop`: `{ stop: total }` yield karta hai.\n\nAakhri step ke baad wo `total` return karta hai. `f > 0` ho to steps `try` ke andar hain, aur `finally` block key `f` maangta hai aur jawab `v` ke saath `receipt v` log karta hai.",
+      "output_format": "Log order mein: har `lookup(k)` call `ask k` print karti hai, aur jobs apni `lost`, `failed` aur `receipt` lines. Phir ek aakhri line: `result v`, ya key `k` register mein na hone se `run` ne throw kiya to `error no k`.",
+      "constraints": "- `0 ≤ r ≤ 1000`, keys alag alag hain, `1 ≤ key ≤ 2000`, `-1000 ≤ value ≤ 1000`\n- `1 ≤ m ≤ 500`\n- `0 ≤ f ≤ 2000`\n- saari jobs mein `s` ka jod zyada se zyada `20000`\n- job `i` mein har `call j` aur `safe j` mein `i < j ≤ m`, aur har job ka naam poore input mein zyada se zyada ek baar aata hai",
+      "statement_rules": {
+        "output_when_empty": "Result ya error wali aakhri line hamesha print hoti hai."
+      },
+      "hints": [
+        "`next`, `throw` aur `return` teeno ek jaisa object lautate hain. Wo kya batata hai?",
+        "Job ka sabse naya result ek variable mein rakho, aur jab tak done nahi tab tak loop chalao.",
+        "Jawab `try` ke andar nikalo; error par variable mein `job.throw(error)` rakho, warna `job.next(answer)`; stop par `job.return(v)`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Intezaar karte jobs ka apna stack rakho aur har ek ke liye yaad rakho ki use agla value dena hai ya error."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har job ka ek loop jo next, throw ya return ke result se tab tak chalta hai jab tak done na ho; sub-jobs recursion se chalte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Job 2 key 1 maangta hai aur total 10 ke saath stop karta hai. Uska finally sach mein khatam hone se pehle key 2 maangta hai. Job 1 ko 10 milta hai aur wo 10 + 10 + 5 = 25 par khatam hota hai."
+            },
+            {
+              "explanation": "Key 9 nahi hai, to job 1 apne total se 1 ghatata hai. Job 2 key 7 par fail hota hai, phir bhi receipt laata hai, aur error job 1 tak pahunchta hai jo use catch karta hai. Result -1 + 4 hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Generator runner ko `throw()` aur `return()` ke result ka kya karna chahiye?",
+        "back": "Use `next()` ke result jaisa maano: done nahi hai to generator ne `catch` ya `finally` se phir yield kiya hai, to kaam jaari rakho."
+      }
+    }
+  }
+}

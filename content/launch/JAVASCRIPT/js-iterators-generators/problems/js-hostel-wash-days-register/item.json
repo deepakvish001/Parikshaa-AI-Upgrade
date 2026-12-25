@@ -1,0 +1,437 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-hostel-wash-days-register",
+  "version": 1,
+  "title": "The washing days register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "generators"
+    ],
+    "patterns": [
+      "generator-functions",
+      "lazy-evaluation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a generator whose body runs only when a value is asked for.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Collections, iterators and errors",
+      "position": 102
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `first`, `gap`, `off` and `last`. The second line holds `q`. Then `q` commands follow. A slot is used only after it was made.",
+  "output_format": "Each register note prints as the word and the slot, for example `open 0`, at the moment it is written. `next s` prints the day, or `done`. `rest s k` prints its days on one line, or `none`.",
+  "constraints": "- `1 ≤ first, gap ≤ 1000`\n- `2 ≤ off ≤ 10`\n- `0 ≤ last ≤ 10^5`\n- `1 ≤ q ≤ 1000`\n- `1 ≤ k ≤ 50`",
+  "constraints_structured": [
+    {
+      "name": "first",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "gap",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "off",
+      "type": "int",
+      "min": 2,
+      "max": 10
+    },
+    {
+      "name": "last",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "`rest` prints `none` when it gets no day. A finished generator prints no register note again."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-list-first.js"
+      },
+      "expect": "WA",
+      "why": "All days are collected before the first one is handed out, so the close note comes too early."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-stops-at-closed-day.js"
+      },
+      "expect": "WA",
+      "why": "A closed day ends the whole list instead of being skipped."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-last-day-left-out.js"
+      },
+      "expect": "WA",
+      "why": "Day last itself is never given."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1 2 3 7\n6\nmake 0\nnext 0\nnext 0\nnext 0\nnext 0\nnext 0\n",
+          "expected": "made\nopen 0\n1\n5\n7\nclose 0\ndone\ndone\n",
+          "explanation": "The days are 1, 3, 5, 7 and day 3 is closed. `open` appears only at the first `next`, `close` at the call that finds nothing."
+        },
+        {
+          "input": "2 2 4 10\n5\nmake 1\nmake 0\nnext 0\nrest 0 2\nnext 1\n",
+          "expected": "made\nmade\nopen 0\n2\n6 10\nopen 1\n2\n",
+          "explanation": "Each generator keeps its own place. `rest` took two days and stopped, so slot 0 has not closed yet."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 1 2 0\n2\nmake 0\nnext 0\n",
+          "note": "no day at all"
+        },
+        {
+          "input": "1 1 2 1\n4\nmake 0\nnext 0\nnext 0\nnext 0\n",
+          "note": "one day"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 10 100000\n4\nmake 2\nrest 2 50\nnext 2\nnext 2\n",
+          "note": "largest last day"
+        },
+        {
+          "input": "1000 1000 9 100000\n3\nmake 0\nrest 0 50\nrest 0 50\n",
+          "note": "largest first and gap"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 2 9\n3\nmake 0\nmake 1\nmake 2\n",
+          "note": "made and never read"
+        },
+        {
+          "input": "4 4 2 40\n4\nmake 0\nrest 0 3\nnext 0\nrest 0 1\n",
+          "note": "every day is closed"
+        },
+        {
+          "input": "1 2 2 5\n3\nmake 0\nrest 0 3\nnext 0\n",
+          "note": "rest gets exactly all days, then next closes"
+        },
+        {
+          "input": "3 3 2 9\n6\nmake 0\nnext 0\nnext 0\nmake 0\nnext 0\nnext 0\n",
+          "note": "remade slot opens again"
+        },
+        {
+          "input": "1 1 5 5\n4\nmake 1\nrest 1 4\nnext 1\nnext 1\n",
+          "note": "last day is a closed one"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 7 7 70\n4\nmake 0\nmake 0\nmake 0\nmake 0\n",
+          "note": "only the word made"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "norm"
+        ],
+        [
+          2,
+          10,
+          "norm"
+        ],
+        [
+          3,
+          12,
+          "exact"
+        ],
+        [
+          4,
+          6,
+          "before"
+        ],
+        [
+          5,
+          12,
+          "closed"
+        ],
+        [
+          6,
+          15,
+          "norm"
+        ],
+        [
+          7,
+          15,
+          "exact"
+        ],
+        [
+          8,
+          5,
+          "norm"
+        ],
+        [
+          9,
+          20,
+          "norm"
+        ],
+        [
+          10,
+          20,
+          "exact"
+        ],
+        [
+          11,
+          9,
+          "closed"
+        ],
+        [
+          12,
+          14,
+          "norm"
+        ],
+        [
+          13,
+          16,
+          "closed"
+        ],
+        [
+          14,
+          18,
+          "before"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          "big"
+        ],
+        [
+          22,
+          1000,
+          "norm"
+        ],
+        [
+          23,
+          1000,
+          "exact"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          "big"
+        ],
+        [
+          32,
+          100,
+          "bigclosed"
+        ],
+        [
+          33,
+          1000,
+          "closed"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A `function*` does not run a single line until `next()` is called.",
+    "Put the `open` note at the top of the body and the `close` note after the loop.",
+    "Loop `for (let day = first; day <= last; day += gap)` and `yield day` only when `day % off` is not zero."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(length) before the first day",
+      "space": "O(length)",
+      "summary": "Collect all days in an array and then yield them; the register is closed before the first day is handed out, which is wrong."
+    },
+    {
+      "name": "optimal",
+      "time": "O(off) work per day given in the usual case",
+      "space": "O(1)",
+      "summary": "A generator pauses at each yield and keeps its local variables, so one loop with yield is the whole list."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When does the body of a generator function start to run?",
+    "back": "Not when the function is called, only at the first `next()`; it then pauses at each `yield`, and code after the loop runs at the call that finds no more values."
+  },
+  "related": [
+    "js-school-roll-call-by-hand",
+    "js-mess-counter-lazy-line",
+    "js-bus-stand-endless-timetable"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Washing days ka register",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `first`, `gap`, `off` aur `last` hain. Doosri line mein `q` hai. Phir `q` commands hain. Slot banne ke baad hi use hota hai.",
+      "output_format": "Har register note word aur slot ke saath us samay print hota hai jab wo likha jaaye, jaise `open 0`. `next s` din print karta hai, ya `done`. `rest s k` apne din ek line mein print karta hai, ya `none`.",
+      "constraints": "- `1 ≤ first, gap ≤ 1000`\n- `2 ≤ off ≤ 10`\n- `0 ≤ last ≤ 10^5`\n- `1 ≤ q ≤ 1000`\n- `1 ≤ k ≤ 50`",
+      "statement_rules": {
+        "output_when_empty": "Koi din na mile to `rest` `none` print karta hai. Khatam generator dobara koi note print nahi karta."
+      },
+      "hints": [
+        "`function*` ki ek bhi line tab tak nahi chalti jab tak `next()` call na ho.",
+        "`open` note body ke top par rakho aur `close` note loop ke baad.",
+        "`for (let day = first; day <= last; day += gap)` chalao aur `yield day` tabhi karo jab `day % off` zero na ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare din array mein bhar ke phir yield karo; register pehla din dene se pehle hi band ho jaata hai, jo galat hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Generator har yield par ruk jaata hai aur local variables sambhal ke rakhta hai, isliye yield wala ek loop hi poori list hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 1, 3, 5, 7 hain aur din 3 band hai. `open` pehle `next` par hi aata hai, `close` us call par jise kuch nahi milta."
+            },
+            {
+              "explanation": "Har generator ki apni jagah hai. `rest` do din lekar ruk gaya, isliye slot 0 abhi band nahi hua."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Generator function ki body kab chalna shuru hoti hai?",
+        "back": "Function call karne par nahi, pehle `next()` par; phir har `yield` par rukti hai, aur loop ke baad ka code us call par chalta hai jise aur value nahi milti."
+      }
+    }
+  }
+}

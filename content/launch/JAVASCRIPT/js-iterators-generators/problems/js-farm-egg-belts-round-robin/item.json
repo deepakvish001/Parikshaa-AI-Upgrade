@@ -1,0 +1,646 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-farm-egg-belts-round-robin",
+  "version": 1,
+  "title": "One packer, many egg belts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "generators",
+      "iterators"
+    ],
+    "patterns": [
+      "lazy-merge",
+      "iterator-return",
+      "try-finally"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of lazily interleaving several iterators and closing them all.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Collections, iterators and errors",
+      "position": 109
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with a line `k L`: the number of belts and the number of eggs the packer wants. The program reads with `for…of` and breaks after `L` eggs (with `L = 0` it does not read at all). Then `k` lines follow, one per belt:\n\n- `list c w1 … wc`: gives these `c` eggs, then says done.\n- `endless a d`: gives `a`, `a + d`, `a + 2d`, … forever.\n- `jam c w1 … wc`: gives these eggs, and the next call of `next()` throws.",
+  "output_format": "For each case five lines. `eggs` followed by the weights received. `calls` followed by how often `next()` was called on each belt. `opened` followed by the number of belts opened. `closed` followed by the belt numbers (from 1) in the order `return()` was called on them. Then `ok`, or `jam b` if the reader got the error of belt `b`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ k ≤ 1000`, the sum of `k` over all cases is at most `3000`\n- `0 ≤ L`, the sum of `L` over all cases is at most `30000`\n- the sum of `c` over all belts is at most `30000`\n- `1 ≤ w, a ≤ 1000`, `0 ≤ d ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 0,
+      "max": 30000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 0,
+      "max": 30000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A line with nothing to list holds only its first word."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-no-finally.js"
+      },
+      "expect": "WA",
+      "why": "Belts are closed only after the loop, which is never reached when the reader breaks or a belt jams."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-reads-one-round-ahead.js"
+      },
+      "expect": "WA",
+      "why": "Pulls a whole round of eggs before yielding the first, so belts are called more often than needed."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-closes-every-belt.js"
+      },
+      "expect": "WA",
+      "why": "Closes all belts at the end, also the ones that already said done or threw."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-jammed-belt-stays-in-the-list.js"
+      },
+      "expect": "WA",
+      "why": "The belt that threw is not taken out of the list, so it is closed too."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 5\nlist 1 7\nendless 10 5\nlist 3 1 2 3\n",
+          "expected": "eggs 7 10 1 15 2\ncalls 2 2 2\nopened 3\nclosed 2 3\nok\n",
+          "explanation": "The first belt is asked a second time, says done and is dropped. After the fifth egg the packer stops, so belts 2 and 3 are closed."
+        },
+        {
+          "input": "2\n3 9\nlist 2 4 4\njam 1 8\nendless 1 1\n2 0\nendless 5 0\nlist 0\n",
+          "expected": "eggs 4 8 1 4\ncalls 2 2 1\nopened 3\nclosed 1 3\njam 2\neggs\ncalls 0 0\nopened 0\nclosed\nok\n",
+          "explanation": "Belt 2 jams on its second call, so belts 1 and 3 are closed and the error reaches the reader. A packer who wants nothing never starts the generator."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\nlist 0\n",
+          "note": "one empty belt"
+        },
+        {
+          "input": "1\n1 1\nendless 3 2\n",
+          "note": "one egg wanted from an endless belt"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 2\nlist 1 5\nlist 1 6\n",
+          "note": "stop right after a belt's last egg, it is still open"
+        },
+        {
+          "input": "1\n2 3\nlist 1 5\nlist 1 6\n",
+          "note": "one more egg wanted than there is"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 4\nlist 2 1 2\njam 0\nendless 9 0\n",
+          "note": "jam at the very first call"
+        },
+        {
+          "input": "1\n1 2\njam 2 3 4\n",
+          "note": "jam after the reader has stopped is never seen"
+        },
+        {
+          "input": "1\n3 4\nendless 1 1\nendless 100 1\nlist 0\n",
+          "note": "the last belt empty, order of closing"
+        },
+        {
+          "input": "1\n3 50\nlist 2 1 1\nlist 0\nlist 4 2 2 2 2\n",
+          "note": "all belts finish before the limit"
+        },
+        {
+          "input": "1\n3 8\nlist 1 9\nlist 1 8\nendless 1 1\n",
+          "note": "only one belt stays"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 0\nendless 1 1\njam 0\n1 0\nlist 1 5\n",
+          "note": "nothing wanted"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          2,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          3,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          3,
+          10,
+          2,
+          "mix"
+        ],
+        [
+          4,
+          2,
+          4,
+          10,
+          3,
+          "jam"
+        ],
+        [
+          5,
+          3,
+          4,
+          12,
+          2,
+          "jam"
+        ],
+        [
+          6,
+          2,
+          3,
+          12,
+          4,
+          "list"
+        ],
+        [
+          7,
+          3,
+          5,
+          15,
+          3,
+          "list"
+        ],
+        [
+          8,
+          2,
+          4,
+          9,
+          2,
+          "end"
+        ],
+        [
+          9,
+          4,
+          4,
+          14,
+          3,
+          "mix"
+        ],
+        [
+          10,
+          3,
+          2,
+          10,
+          1,
+          "jam"
+        ],
+        [
+          11,
+          2,
+          5,
+          20,
+          2,
+          "mix"
+        ],
+        [
+          12,
+          3,
+          3,
+          6,
+          4,
+          "end"
+        ],
+        [
+          13,
+          4,
+          5,
+          25,
+          3,
+          "list"
+        ],
+        [
+          14,
+          3,
+          6,
+          18,
+          2,
+          "mix"
+        ],
+        [
+          15,
+          2,
+          2,
+          7,
+          3,
+          "jam"
+        ],
+        [
+          16,
+          5,
+          3,
+          12,
+          3,
+          "mix"
+        ],
+        [
+          17,
+          3,
+          4,
+          20,
+          4,
+          "end"
+        ],
+        [
+          18,
+          2,
+          6,
+          30,
+          2,
+          "jam"
+        ],
+        [
+          19,
+          4,
+          3,
+          16,
+          2,
+          "list"
+        ],
+        [
+          20,
+          5,
+          5,
+          20,
+          3,
+          "mix"
+        ],
+        [
+          23,
+          3,
+          4,
+          11,
+          1,
+          "mix"
+        ],
+        [
+          24,
+          4,
+          2,
+          8,
+          0,
+          "mix"
+        ],
+        [
+          25,
+          3,
+          3,
+          9,
+          3,
+          "jam"
+        ],
+        [
+          26,
+          2,
+          4,
+          14,
+          2,
+          "mix"
+        ],
+        [
+          27,
+          4,
+          4,
+          18,
+          3,
+          "end"
+        ],
+        [
+          28,
+          3,
+          5,
+          22,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100,
+          30,
+          100,
+          10,
+          "mix"
+        ],
+        [
+          32,
+          50,
+          60,
+          500,
+          8,
+          "list"
+        ],
+        [
+          33,
+          100,
+          25,
+          250,
+          20,
+          "jam"
+        ],
+        [
+          34,
+          30,
+          100,
+          1000,
+          15,
+          "end"
+        ],
+        [
+          35,
+          3,
+          1000,
+          10000,
+          20,
+          "big"
+        ],
+        [
+          36,
+          200,
+          15,
+          150,
+          10,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1,
+          1000,
+          30000,
+          0,
+          "long"
+        ],
+        [
+          42,
+          1,
+          1000,
+          30000,
+          30,
+          "drop"
+        ],
+        [
+          43,
+          3,
+          1000,
+          10000,
+          10,
+          "big"
+        ],
+        [
+          44,
+          200,
+          10,
+          150,
+          3,
+          "jam"
+        ],
+        [
+          45,
+          1,
+          3,
+          30000,
+          0,
+          "long"
+        ],
+        [
+          46,
+          1,
+          1000,
+          30000,
+          10,
+          "drop"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Some belts never end, so what may you never do with a belt?",
+    "Keep an array of the iterators that are still open, and take one out as soon as it says done or throws.",
+    "Wrap the whole work in `try` and close what is left in the array in `finally`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(L * k)",
+      "space": "O(k)",
+      "summary": "Keep a done flag for every belt and walk over all k flags in every round, closing the unfinished ones at the end."
+    },
+    {
+      "name": "optimal",
+      "time": "O(L + k * k)",
+      "space": "O(k)",
+      "summary": "Keep only the open iterators in an array, pull one value right before yielding it, and close the rest in finally."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How should a generator that reads several iterators clean up?",
+    "back": "Keep the list of the ones still open, remove each when it says done or throws, and call `return()` on the rest in a `finally`."
+  },
+  "related": [
+    "js-shop-shelf-early-exit",
+    "js-hospital-night-round-log"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek packer, kai egg belts",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein cases ki ginti `t` hai. Har case `k L` wali line se shuru hota hai: belts ki ginti aur packer ko kitne ande chahiye. Program `for…of` se padhta hai aur `L` andon ke baad break karta hai (`L = 0` ho to padhta hi nahi). Phir `k` lines hain, har belt ki ek:\n\n- `list c w1 … wc`: ye `c` ande deti hai, phir done kehti hai.\n- `endless a d`: `a`, `a + d`, `a + 2d`, … hamesha deti hai.\n- `jam c w1 … wc`: ye ande deti hai, aur `next()` ki agli call throw karti hai.",
+      "output_format": "Har case ke liye paanch lines. `eggs` ke baad mile hue weights. `calls` ke baad har belt par `next()` kitni baar call hua. `opened` ke baad khuli belts ki ginti. `closed` ke baad belt numbers (1 se) usi order mein jisme un par `return()` call hua. Phir `ok`, ya padhne wale ko belt `b` ka error mila to `jam b`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ k ≤ 1000`, saare cases mein `k` ka jod zyada se zyada `3000`\n- `0 ≤ L`, saare cases mein `L` ka jod zyada se zyada `30000`\n- saari belts mein `c` ka jod zyada se zyada `30000`\n- `1 ≤ w, a ≤ 1000`, `0 ≤ d ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Jis line mein list karne ko kuch na ho usme sirf pehla shabd hota hai."
+      },
+      "hints": [
+        "Kuch belts kabhi khatam nahi hoti, to belt ke saath kya kabhi nahi kar sakte?",
+        "Abhi tak khule iterators ki ek array rakho, aur jo done kahe ya throw kare use turant nikal do.",
+        "Poora kaam `try` mein rakho aur `finally` mein array mein bache hue band karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har belt ka done flag rakho aur har round mein saare k flags par ghoomo, ant mein jo khatam nahi hui unhe band karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sirf khule iterators array mein rakho, yield se theek pehle ek value lo, aur baaki finally mein band karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli belt se doosri baar maanga jaata hai, wo done kehti hai aur hat jaati hai. Paanchve ande ke baad packer rukta hai, to belt 2 aur 3 band hoti hain."
+            },
+            {
+              "explanation": "Belt 2 doosri call par jam hoti hai, isliye belt 1 aur 3 band hoti hain aur error padhne wale tak jaata hai. Jise kuch nahi chahiye wo generator shuru hi nahi karta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kai iterators padhne wala generator safai kaise kare?",
+        "back": "Jo abhi khule hain unki list rakho, done ya throw par hata do, aur baaki par `finally` mein `return()` call karo."
+      }
+    }
+  }
+}

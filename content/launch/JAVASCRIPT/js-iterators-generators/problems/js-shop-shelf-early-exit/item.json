@@ -1,0 +1,505 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-shop-shelf-early-exit",
+  "version": 1,
+  "title": "The shelf that must be closed",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "iterators"
+    ],
+    "patterns": [
+      "iterator-protocol",
+      "iterator-return"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of an iterator whose return method is called when a loop stops early.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Collections, iterators and errors",
+      "position": 108
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. The second line holds the `n` items. Then `q` lines follow, each a command:\n\n- `take k`: a `for…of` loop that breaks after `k` items.\n- `first k`: destructuring into `k` names, `k` from 0 to 3, as in `const [a, b] = shelf`.\n- `bad x`: a `for…of` loop that throws an error when it meets item `x`, caught outside.\n- `all`: `[...shelf]`.\n- `hand k`: one iterator; `next` `k` times, then `return` twice, then `next` once.\n- `two k`: two iterators at once, `next` on them by turns, `k` times each, then `return` on the first and then on the second.",
+  "output_format": "For every command: the log lines in the order written, then the line `got c s`, where `c` is how many items the program received in this command (both iterators together) and `s` is their sum.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ item ≤ 1000`, items may repeat\n- `take`: `1 ≤ k ≤ 1001`\n- `hand`, `two`: `0 ≤ k ≤ 1001`\n- `1 ≤ x ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 1001
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every command prints its `got` line, even `got 0 0`."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-return-logs-again.js"
+      },
+      "expect": "WA",
+      "why": "return logs \"stopped\" even when the iterator is already closed."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-position-shared.js"
+      },
+      "expect": "WA",
+      "why": "All iterators of one shelf share the position, so two readers split the items between them."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-next-after-return-goes-on.js"
+      },
+      "expect": "WA",
+      "why": "next looks only at the position, so a stopped iterator still gives items."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3\n5 7 9\ntake 2\nall\nfirst 1\n",
+          "expected": "open\nstopped 2\ngot 2 12\nopen\nfinished 3\ngot 3 21\nopen\nstopped 1\ngot 1 5\n",
+          "explanation": "The break and the destructuring stop early, so `return` is called. The spread reads until done."
+        },
+        {
+          "input": "2 4\n4 6\nfirst 3\ntwo 1\nhand 3\nfirst 0\n",
+          "expected": "open\nfinished 2\ngot 2 10\nopen\nopen\nstopped 1\nstopped 1\ngot 2 8\nopen\nfinished 2\ngot 2 10\nopen\nstopped 0\ngot 0 0\n",
+          "explanation": "Three names ask once more than there are items, so the iterator finishes by itself. With no names at all the shelf is still opened and stopped."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n8\nall\n",
+          "note": "one item, spread"
+        },
+        {
+          "input": "1 1\n8\nhand 0\n",
+          "note": "hand with no next"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\n1 2 3\ntake 3\n",
+          "note": "break exactly at the last item"
+        },
+        {
+          "input": "3 1\n1 2 3\ntake 4\n",
+          "note": "break asks for one more than there is"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\n4 4 4\nfirst 3\n",
+          "note": "destructuring as many names as items"
+        },
+        {
+          "input": "3 2\n2 5 8\nbad 2\nbad 8\n",
+          "note": "thrown at the first and at the last item"
+        },
+        {
+          "input": "3 1\n2 5 8\nbad 3\n",
+          "note": "the missing item"
+        },
+        {
+          "input": "2 2\n9 1\ntwo 2\ntwo 3\n",
+          "note": "two readers to the very end"
+        },
+        {
+          "input": "2 2\n9 1\nhand 3\nhand 2\n",
+          "note": "return after finished"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\n3 3\nfirst 0\nhand 0\ntwo 0\nfirst 0\n",
+          "note": "nothing is ever received"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          6,
+          "mix"
+        ],
+        [
+          4,
+          3,
+          8,
+          "hand"
+        ],
+        [
+          5,
+          4,
+          8,
+          "dup"
+        ],
+        [
+          6,
+          2,
+          8,
+          "stop"
+        ],
+        [
+          7,
+          5,
+          10,
+          "mix"
+        ],
+        [
+          8,
+          1,
+          8,
+          "hand"
+        ],
+        [
+          9,
+          6,
+          10,
+          "dup"
+        ],
+        [
+          10,
+          3,
+          12,
+          "stop"
+        ],
+        [
+          11,
+          4,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          5,
+          10,
+          "hand"
+        ],
+        [
+          13,
+          7,
+          12,
+          "mix"
+        ],
+        [
+          14,
+          2,
+          10,
+          "dup"
+        ],
+        [
+          15,
+          8,
+          15,
+          "mix"
+        ],
+        [
+          16,
+          3,
+          9,
+          "hand"
+        ],
+        [
+          17,
+          6,
+          14,
+          "stop"
+        ],
+        [
+          18,
+          9,
+          16,
+          "mix"
+        ],
+        [
+          19,
+          4,
+          10,
+          "big"
+        ],
+        [
+          20,
+          5,
+          12,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          1000,
+          2000,
+          "hand"
+        ],
+        [
+          23,
+          1000,
+          2000,
+          "stop"
+        ],
+        [
+          24,
+          999,
+          2000,
+          "big"
+        ],
+        [
+          25,
+          1000,
+          2000,
+          "dup"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          2000,
+          "big"
+        ],
+        [
+          32,
+          1,
+          2000,
+          "mix"
+        ],
+        [
+          33,
+          2,
+          2000,
+          "hand"
+        ],
+        [
+          34,
+          3,
+          2000,
+          "stop"
+        ],
+        [
+          35,
+          1000,
+          1000,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which method does a `for…of` loop call when you leave it early?",
+    "Keep the position and a closed flag inside the function that makes one iterator, not outside it.",
+    "The iterator needs `next` and `return`; both look at the flag first, and only the one that closes it logs."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * q)",
+      "space": "O(n)",
+      "summary": "Copy the items into a new array for every iterator and remove the first item on each next call."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * q)",
+      "space": "O(1)",
+      "summary": "A factory makes each iterator with its own position and closed flag, and gives it both next and return."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When does JavaScript call an iterator's `return()`?",
+    "back": "When the consumer stops before the iterator said done: `break`, `return`, a `throw` in a `for…of`, or destructuring with fewer names than needed to reach done."
+  },
+  "related": [
+    "js-hospital-night-round-log",
+    "js-farm-egg-belts-round-robin"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Shelf band karni hi hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Doosri line mein `n` items hain. Phir `q` lines hain, har ek ek command:\n\n- `take k`: `for…of` loop jo `k` items ke baad break karta hai.\n- `first k`: `k` naamon mein destructuring, `k` 0 se 3, jaise `const [a, b] = shelf`.\n- `bad x`: `for…of` loop jo item `x` milte hi error throw karta hai, bahar catch hota hai.\n- `all`: `[...shelf]`.\n- `hand k`: ek iterator; `k` baar `next`, phir do baar `return`, phir ek baar `next`.\n- `two k`: ek saath do iterators, baari baari `next`, har ek par `k` baar, phir pehle aur phir doosre par `return`.",
+      "output_format": "Har command ke liye: log lines likhne ke order mein, phir line `got c s`, jahan `c` is command mein program ko mile items ki ginti (dono iterators milakar) aur `s` unka sum hai.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ item ≤ 1000`, items may repeat\n- `take`: `1 ≤ k ≤ 1001`\n- `hand`, `two`: `0 ≤ k ≤ 1001`\n- `1 ≤ x ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Har command apni `got` line print karti hai, chahe `got 0 0` ho."
+      },
+      "hints": [
+        "`for…of` loop se jaldi bahar aane par wo kaunsa method call karta hai?",
+        "Position aur closed flag us function ke andar rakho jo ek iterator banata hai, bahar nahi.",
+        "Iterator ko `next` aur `return` chahiye; dono pehle flag dekhte hain, aur sirf band karne wala log karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har iterator ke liye items ko nayi array mein copy karo aur har next call par pehla item nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Factory har iterator ko apni position aur closed flag ke saath banati hai, aur use next aur return dono deti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Break aur destructuring jaldi rukte hain, isliye `return` call hota hai. Spread done tak padhta hai."
+            },
+            {
+              "explanation": "Teen naam items se ek baar zyada maangte hain, isliye iterator khud finish hota hai. Koi naam na ho tab bhi shelf khulti aur stop hoti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "JavaScript iterator ka `return()` kab call karta hai?",
+        "back": "Jab lene wala done se pehle ruk jaaye: `for…of` mein `break`, `return`, `throw`, ya itne kam naamon wali destructuring ki done tak na pahunche."
+      }
+    }
+  }
+}
