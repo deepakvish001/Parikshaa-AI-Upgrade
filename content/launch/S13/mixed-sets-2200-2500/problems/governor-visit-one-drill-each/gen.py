@@ -14,9 +14,10 @@ if kind == "big":
     fee, top = 1, 10**9
 if kind == "costly":
     fee = 9
-if kind in ("slide", "ends", "short") and days > 1000:
+if kind in ("slide", "ends", "short", "ownshort") and days > 1000:
     fee, top = 1000, 10**9
 print(days, fee, m)
+own = rng.sample(range(1, days + 1), n) if kind.startswith("own") else []
 for c in range(m):
     w = top if kind == "big" else rng.randint(1, top)
     print(w, k[c])
@@ -28,6 +29,12 @@ for c in range(m):
         if kind == "short":
             a = rng.randint(1, days)
             b = min(days, a + rng.randint(0, 2))
+        elif kind == "ownshort":
+            a = own.pop()
+            b = min(days, a + rng.randint(0, 9))
+        elif kind == "ownfar":
+            a = own.pop()
+            b = rng.randint(a, days)
         elif kind == "slide":
             a = rng.randint(1, days - span)
             b = a + span

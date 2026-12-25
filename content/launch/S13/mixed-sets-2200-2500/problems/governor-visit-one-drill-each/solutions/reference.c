@@ -60,8 +60,8 @@ int main(void) {
     int days, m, n = 0;
     long long fee;
     if (scanf("%d %lld %d", &days, &fee, &m) != 3) return 0;
-    static long long w[60001];
-    static int owner[60001], a[60001], b[60001];
+    static long long w[75001];
+    static int owner[75001], a[75001], b[75001];
     for (int c = 0; c < m; c++) {
         int k;
         scanf("%lld %d", &w[c], &k);

@@ -57,7 +57,7 @@ public class Main {
         long fee = in.nextLong();
         int m = in.nextInt(), n = 0;
         long[] w = new long[m];
-        int[] owner = new int[60001], a = new int[60001], b = new int[60001];
+        int[] owner = new int[75001], a = new int[75001], b = new int[75001];
         for (int c = 0; c < m; c++) {
             w[c] = in.nextLong();
             int k = in.nextInt();

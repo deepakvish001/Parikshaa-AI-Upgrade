@@ -33,7 +33,7 @@ Drills 4-8, 5-10 aur 6-7 lo, aur tohfa 20. Pehla din 6 ho to sirf end 7 pata hai
 
 ### Brute force
 
-Pehle aur aakhri din ke saare jode try karo aur andar ki drills gino. 60000 dinon me 1.8 billion jode hain, ginti se pehle hi.
+Pehle aur aakhri din ke saare jode try karo aur andar ki drills gino. 100000 dinon me 5 billion jode hain, ginti se pehle hi.
 
 ### Optimal
 

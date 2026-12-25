@@ -33,7 +33,7 @@ Take the drills 4-8, 5-10 and 6-7 and the gift 20. With first day 6 only the end
 
 ### Brute force
 
-Try all pairs of first and last day and count the drills inside. With 60000 days there are 1.8 billion pairs, before any counting.
+Try all pairs of first and last day and count the drills inside. With 100000 days there are 5 billion pairs, before any counting.
 
 ### Optimal
 

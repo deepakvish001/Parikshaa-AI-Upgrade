@@ -33,13 +33,13 @@ def ints(count=None, lo=None, hi=None):
 
 
 days, fee, m = ints(3, 1, 10**9)
-need(days <= 60000, "days is at most 60000")
-need(m <= 60000, "m is at most 60000")
+need(days <= 100000, "days is at most 100000")
+need(m <= 75000, "m is at most 75000")
 n = 0
 for _ in range(m):
     w, k = ints(2, 1, 10**9)
     n += k
-    need(n <= 60000, "at most 60000 drills in all")
+    need(n <= 75000, "at most 75000 drills in all")
     row = ints(2 * k, 1, days)
     for i in range(k):
         need(row[2 * i] <= row[2 * i + 1], "a drill must not end before it starts")
