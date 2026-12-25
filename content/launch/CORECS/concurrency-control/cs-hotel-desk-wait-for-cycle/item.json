@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-hotel-desk-wait-for-cycle",
+  "version": 1,
+  "title": "Who is deadlocked at the hotel desk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-dbms",
+  "topic": "concurrency-control",
+  "tags": {
+    "topics": [
+      "concurrency-control"
+    ],
+    "patterns": [
+      "wait-for-graph"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A hotel system uses rigorous two-phase locking and detects deadlocks. No transaction has committed. These lock requests arrive in order:\n\n| No. | Transaction | Request |\n|---|---|---|\n| 1 | T1 | X(A) |\n| 2 | T2 | X(B) |\n| 3 | T3 | S(C) |\n| 4 | T4 | S(C) |\n| 5 | T1 | S(B) |\n| 6 | T2 | X(C) |\n| 7 | T3 | S(A) |\n\nWhich transactions are part of a deadlock?",
+  "options": [
+    "T1 and T2 only",
+    "T1, T2 and T3 only",
+    "T1, T2, T3 and T4",
+    "None of the four transactions"
+  ],
+  "correct": 1,
+  "explanation": "Requests 1 to 4 are granted; the two S locks on C are compatible. Then draw an edge from each waiter to each holder that blocks it.\n\n- T1 wants S(B), held in X by T2: T1 → T2.\n- T2 wants X(C), held in S by T3 and T4: T2 → T3 and T2 → T4.\n- T3 wants S(A), held in X by T1: T3 → T1.\n\nThe cycle is T1 → T2 → T3 → T1. T4 waits for nobody, so it is in no cycle.\n\n\"None of the four transactions\" fails because even after T4 releases C, T3 still holds it, and T3 cannot move. \"T1 and T2 only\" stops before following T2's edge to T3.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "missed that T2 waits for T3, which then waits for T1"
+    },
+    {
+      "option": 2,
+      "mistake": "counted every holder of C as part of the cycle"
+    },
+    {
+      "option": 3,
+      "mistake": "thought T4 finishing would free C for T2"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nreqs = [(\"T1\",\"X\",\"A\"),(\"T2\",\"X\",\"B\"),(\"T3\",\"S\",\"C\"),(\"T4\",\"S\",\"C\"),(\"T1\",\"S\",\"B\"),(\"T2\",\"X\",\"C\"),(\"T3\",\"S\",\"A\")]\nheld, edges = {}, {}\nfor t, m, item in reqs:\n    block = [o for o, om in held.get(item, []) if o != t and (m == \"X\" or om == \"X\")]\n    if block:\n        edges[t] = block\n    else:\n        held.setdefault(item, []).append((t, m))\ndef reach(a):\n    seen, todo = set(), list(edges.get(a, []))\n    while todo:\n        x = todo.pop()\n        if x not in seen:\n            seen.add(x)\n            todo += edges.get(x, [])\n    return seen\ndead = sorted(t for t in [\"T1\",\"T2\",\"T3\",\"T4\"] if t in reach(t))\ntext = \"None of the four transactions\" if not dead else \", \".join(dead[:-1]) + \" and \" + dead[-1] + (\" only\" if len(dead) < 4 else \"\")\nprint(json.dumps({\"answer\": text}))\n",
+  "revision_card": {
+    "front": "How do you find a deadlock among lock requests?",
+    "back": "Draw waiter → holder edges; the transactions on a cycle are deadlocked."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Hotel desk par kaun deadlock me hai",
+      "stem": "Ek hotel system rigorous two-phase locking use karta hai aur deadlock detect karta hai. Koi transaction commit nahi hua hai. Lock requests is order me aati hain:\n\n| No. | Transaction | Request |\n|---|---|---|\n| 1 | T1 | X(A) |\n| 2 | T2 | X(B) |\n| 3 | T3 | S(C) |\n| 4 | T4 | S(C) |\n| 5 | T1 | S(B) |\n| 6 | T2 | X(C) |\n| 7 | T3 | S(A) |\n\nKaunse transactions deadlock ka hissa hain?",
+      "options": [
+        "Sirf T1 aur T2",
+        "Sirf T1, T2 aur T3",
+        "T1, T2, T3 aur T4",
+        "Chaaron me se koi nahi"
+      ],
+      "explanation": "Requests 1 se 4 mil jaati hain; C par dono S locks compatible hain. Ab har wait karne wale se rokne wale holder tak edge banao.\n\n- T1 ko S(B) chahiye, B par T2 ka X hai: T1 → T2.\n- T2 ko X(C) chahiye, C par T3 aur T4 ke S hain: T2 → T3 aur T2 → T4.\n- T3 ko S(A) chahiye, A par T1 ka X hai: T3 → T1.\n\nCycle hai T1 → T2 → T3 → T1. T4 kisi ka wait nahi karta, isliye kisi cycle me nahi.\n\n\"Chaaron me se koi nahi\" galat hai kyunki T4 ke C chhodne ke baad bhi T3 use pakde hai, aur T3 aage nahi badh sakta. \"Sirf T1 aur T2\" me T2 se T3 wali edge follow hi nahi hui.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "ye chhoot gaya ki T2 T3 ka wait karta hai aur woh aage T1 ka"
+        },
+        {
+          "option": 2,
+          "mistake": "C ke har holder ko cycle me gin liya"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki T4 ke khatam hote hi T2 ko C mil jaayega"
+        }
+      ],
+      "revision_card": {
+        "front": "Lock requests me deadlock kaise dhoondhein?",
+        "back": "Waiter → holder edges banao; cycle wale transactions deadlock me hain."
+      }
+    }
+  }
+}

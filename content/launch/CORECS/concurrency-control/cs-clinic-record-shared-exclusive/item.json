@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-clinic-record-shared-exclusive",
+  "version": 1,
+  "title": "Three requests for one patient record",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "cs-dbms",
+  "topic": "concurrency-control",
+  "tags": {
+    "topics": [
+      "concurrency-control"
+    ],
+    "patterns": [
+      "lock-compatibility"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "In a clinic database, transaction T1 holds a shared (S) lock on one patient record. T2 then requests an S lock on it, and after that T3 requests an exclusive (X) lock on it. Nobody releases a lock in between. The lock manager grants any request that is compatible with the locks other transactions hold. What happens?",
+  "options": [
+    "T2 waits; T3 waits",
+    "T2 gets its lock; T3 gets its lock",
+    "T2 waits; T3 gets its lock",
+    "T2 gets its lock; T3 waits"
+  ],
+  "correct": 3,
+  "explanation": "Only one pair of locks is compatible: shared with shared.\n\n| Held \\ Requested | S | X |\n|---|---|---|\n| S | yes | no |\n| X | no | no |\n\nT2 asks for S while T1 holds S. Both only read, so T2 gets it. T3 asks for X while T1 and T2 hold S. A writer needs the record alone, so T3 waits until **both** readers release.\n\n\"T2 waits; T3 waits\" treats every lock as exclusive, which would stop readers from reading together. \"T2 gets its lock; T3 gets its lock\" would let T3 change the record while others are reading it.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought one lock of any kind blocks everyone else"
+    },
+    {
+      "option": 1,
+      "mistake": "thought a writer can join readers"
+    },
+    {
+      "option": 2,
+      "mistake": "swapped the behaviour of shared and exclusive locks"
+    }
+  ],
+  "time_target_sec": 45,
+  "solver": "import json\nheld = [\"S\"]\nout = []\nfor name, mode in [(\"T2\", \"S\"), (\"T3\", \"X\")]:\n    ok = all(mode == \"S\" and h == \"S\" for h in held)\n    if ok:\n        held.append(mode)\n    out.append(f\"{name} gets its lock\" if ok else f\"{name} waits\")\nprint(json.dumps({\"answer\": \"; \".join(out)}))\n",
+  "revision_card": {
+    "front": "Which lock pair is compatible?",
+    "back": "Only shared with shared. An exclusive lock is compatible with nothing."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek patient record ke liye teen requests",
+      "stem": "Ek clinic database me transaction T1 ke paas ek patient record par shared (S) lock hai. Phir T2 usi par S lock maangta hai, aur uske baad T3 exclusive (X) lock maangta hai. Beech me koi lock release nahi hota. Lock manager har woh request de deta hai jo doosre transactions ke locks ke saath compatible ho. Kya hoga?",
+      "options": [
+        "T2 wait karta hai; T3 wait karta hai",
+        "T2 ko lock milta hai; T3 ko bhi lock milta hai",
+        "T2 wait karta hai; T3 ko lock milta hai",
+        "T2 ko lock milta hai; T3 wait karta hai"
+      ],
+      "explanation": "Sirf ek jodi compatible hai: shared ke saath shared.\n\n| Held \\ Requested | S | X |\n|---|---|---|\n| S | yes | no |\n| X | no | no |\n\nT1 ke paas S hai aur T2 bhi S maangta hai. Dono sirf padhte hain, isliye T2 ko lock milta hai. T3 X maangta hai jab T1 aur T2 ke paas S hai. Writer ko record akele chahiye, isliye T3 tab tak rukta hai jab tak **dono** readers release na karein.\n\n\"T2 wait karta hai; T3 wait karta hai\" har lock ko exclusive maanta hai, jisse readers saath nahi padh paate. \"T2 ko lock milta hai; T3 ko bhi lock milta hai\" T3 ko padhte waqt record badalne deta.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki kisi bhi type ka ek lock sabko rok deta hai"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki writer readers ke saath aa sakta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "shared aur exclusive locks ka behaviour ulta kar diya"
+        }
+      ],
+      "revision_card": {
+        "front": "Kaunsi lock jodi compatible hai?",
+        "back": "Sirf shared ke saath shared. Exclusive lock kisi ke saath compatible nahi."
+      }
+    }
+  }
+}
