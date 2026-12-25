@@ -23,6 +23,8 @@ export function editorialVisualMarkers(md: string, visuals: readonly { readonly 
 export function visualProblems(type: ContentType, item: unknown, r: RuleReport, _context: RuleContext = {}): void {
   if (type === "dsa-problem") {
     const dsa = item as DsaItem;
+    // A dry run traces the Python reference; a language track's problem is about its own language, so it may have none.
+    if (dsa.languages.length === 1 && (dsa.visuals ?? []).length === 0) return;
     if (!(dsa.visuals ?? []).some((v) => v.kind === "dry-run")) r.errors.push("visuals: at least one dry-run visual");
     if (!dsa.editorial.includes("[[visual:")) r.errors.push("editorial: no [[visual:...]] marker");
   } else if (type === "lesson") {

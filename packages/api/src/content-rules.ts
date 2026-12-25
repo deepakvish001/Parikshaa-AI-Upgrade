@@ -340,7 +340,11 @@ function dsa(item: DsaItem, r: RuleReport) {
     if (item.limits.time_ms[lang] === undefined) r.errors.push(`limits.time_ms: no ${lang}`);
   }
   if (!item.solutions.some((s) => s.role === "reference" && s.lang === "python")) r.errors.push("solutions: a Python reference is required (it makes the expected outputs)");
-  if (!item.solutions.some((s) => s.role === "brute")) r.errors.push("solutions: no brute");
+  // A second opinion on every small test: a brute, or, in a language track's problem, the Python reference beside the
+  // track's own language (docs/content/SESSION-BRIEF-LANGUAGES.md). A course problem always has its brute.
+  const track = item.languages.length === 1 && new Set(item.solutions.filter((s) => s.role === "reference").map((s) => s.lang)).size > 1;
+  if (!track && !item.solutions.some((s) => s.role === "brute")) r.errors.push("solutions: no brute");
+  if (item.languages.length > 1 && item.languages.length < LANGS.length) r.errors.push(`languages: ${item.languages.length}; a problem is in all ${LANGS.length}, or in the one of its language track`);
   const wrong = item.solutions.filter((s) => s.role === "wrong");
   if (wrong.length < 2) r.errors.push(`solutions: ${wrong.length} wrong solutions, need at least 2`);
   for (const w of wrong) if (w.expect === undefined || w.why === undefined) r.errors.push("solutions: every wrong solution needs expect and why");

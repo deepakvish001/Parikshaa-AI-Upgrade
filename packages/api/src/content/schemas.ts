@@ -1520,7 +1520,7 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
       },
       "languages": {
         "type": "array",
-        "minItems": 5,
+        "minItems": 1,
         "uniqueItems": true,
         "items": {
           "$ref": "common.schema.json#/$defs/code_language"
@@ -1531,9 +1531,9 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
         "$ref": "common.schema.json#/$defs/starters"
       },
       "solutions": {
-        "description": "At least one reference per language in languages, one brute, two wrong.",
+        "description": "At least one reference per language in languages, a Python reference (it makes the expected outputs, also of a problem of a language track in another language), two wrong, and a brute where all the references are in one language.",
         "type": "array",
-        "minItems": 8,
+        "minItems": 4,
         "items": {
           "$ref": "common.schema.json#/$defs/solution"
         }
