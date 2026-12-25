@@ -1,0 +1,490 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-film-reel-reverse-inserters",
+  "version": 1,
+  "title": "Joining the film reel",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "iterators",
+      "deque",
+      "stl-algorithms"
+    ],
+    "patterns": [
+      "insert-iterators",
+      "reverse-iterators"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of insert iterators and reverse iterators on a sequence.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "The STL in depth",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `1 x k` (add at front), `2 x k` (add at back), `3 x k` (add after the title) or `4 m` (show the last `m`).",
+  "output_format": "For each request of kind `4`, print the frames on one line, or `-` if the reel is empty. At the end print two numbers: the length of the reel, and a check number made from all frames in order.",
+  "constraints": "- `1 ≤ q ≤ 20000`\n- `1 ≤ x ≤ 100000`\n- `1 ≤ k ≤ 1000`, and all `k` together are at most `1000000`\n- `1 ≤ m`, and all `m` together are at most `50000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A request of kind `4` on an empty reel prints `-`; the final line is then `0 0`."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-front-reverses.cpp"
+      },
+      "expect": "WA",
+      "why": "Copies the clip forwards through front_inserter, which leaves the clip reversed."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-before-the-title.cpp"
+      },
+      "expect": "WA",
+      "why": "Inserts at begin, so the clip goes before the title."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-last-in-reel-order.cpp"
+      },
+      "expect": "WA",
+      "why": "Gives the last frames in reel order, not the very last one first."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-rebuilds-the-reel.cpp"
+      },
+      "expect": "TLE",
+      "why": "Makes a new reel for every clip added at the front, which costs the whole length each time."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n2 10 2\n1 1 3\n3 7 2\n4 4\n",
+          "expected": "11 10 3 2\n7 330082910\n",
+          "explanation": "The reel is 10, 11, then 1, 2, 3, 10, 11 after the front clip, and then 1, 7, 8, 2, 3, 10, 11. The last four frames are read from the end."
+        },
+        {
+          "input": "5\n4 5\n3 5 1\n2 6 1\n3 20 2\n4 2\n",
+          "expected": "-\n6 21\n4 11586432\n",
+          "explanation": "The reel is empty at first. Frame 5 becomes the reel, 6 goes behind it, and 20, 21 go right after the title 5."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 1\n",
+          "note": "look at an empty reel"
+        },
+        {
+          "input": "2\n1 1 1\n4 1\n",
+          "note": "one frame"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 100000 1000\n4 1\n",
+          "note": "largest clip and largest frame number"
+        },
+        {
+          "input": "2\n1 100000 2\n4 50000\n",
+          "note": "largest m on a short reel"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n3 4 3\n4 3\n",
+          "note": "after the title of an empty reel"
+        },
+        {
+          "input": "3\n2 9 1\n3 1 3\n4 4\n",
+          "note": "after a title that is the only frame"
+        },
+        {
+          "input": "3\n1 10 2\n1 20 2\n4 4\n",
+          "note": "two front clips"
+        },
+        {
+          "input": "4\n2 1 2\n3 30 2\n3 40 2\n4 6\n",
+          "note": "two clips after the title"
+        },
+        {
+          "input": "3\n2 3 4\n4 4\n4 5\n",
+          "note": "m equal to the length, then one more"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n4 1\n4 2\n4 3\n",
+          "note": "no clip at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "small"
+        ],
+        [
+          2,
+          8,
+          "small"
+        ],
+        [
+          3,
+          10,
+          "small"
+        ],
+        [
+          4,
+          12,
+          "small"
+        ],
+        [
+          5,
+          15,
+          "small"
+        ],
+        [
+          6,
+          20,
+          "small"
+        ],
+        [
+          7,
+          25,
+          "small"
+        ],
+        [
+          8,
+          30,
+          "small"
+        ],
+        [
+          9,
+          30,
+          "mix"
+        ],
+        [
+          10,
+          40,
+          "mix"
+        ],
+        [
+          11,
+          50,
+          "small"
+        ],
+        [
+          12,
+          6,
+          "small"
+        ],
+        [
+          13,
+          60,
+          "mix"
+        ],
+        [
+          14,
+          70,
+          "small"
+        ],
+        [
+          15,
+          100,
+          "mix"
+        ],
+        [
+          16,
+          200,
+          "small"
+        ],
+        [
+          17,
+          40,
+          "small"
+        ],
+        [
+          18,
+          9,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          "mix"
+        ],
+        [
+          22,
+          20000,
+          "small"
+        ],
+        [
+          23,
+          5000,
+          "mix"
+        ],
+        [
+          24,
+          19999,
+          "title"
+        ],
+        [
+          25,
+          2000,
+          "heavy"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          "front"
+        ],
+        [
+          32,
+          20000,
+          "front"
+        ],
+        [
+          33,
+          20000,
+          "front"
+        ],
+        [
+          34,
+          20000,
+          "title"
+        ],
+        [
+          35,
+          1500,
+          "heavy"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A `deque` is cheap to grow at both ends; building a new deque for every clip is not.",
+    "`back_inserter` keeps the clip order, `front_inserter` turns it around. `inserter(reel, position)` keeps the order at any position.",
+    "For the last frames walk with `rbegin()` towards `rend()`; to add at the front, copy the clip from `clip.rbegin()` to `clip.rend()` through `front_inserter`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * L)",
+      "space": "O(L)",
+      "summary": "Build a brand new reel for every clip; each request then costs the whole length of the reel."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total frames)",
+      "space": "O(total frames)",
+      "summary": "A deque grows at both ends in constant time per frame, and the insert iterators put each clip in the right place."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What do `back_inserter`, `front_inserter` and `inserter` do?",
+    "back": "Writing through them calls `push_back`, `push_front` or `insert`. `front_inserter` leaves a copied range reversed; the other two keep its order."
+  },
+  "related": [
+    "cpp-platform-queue-both-ends",
+    "cpp-library-shelf-row-lists",
+    "cpp-hospital-wards-list-splice"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Film reel jodna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek `1 x k` (front par jodo), `2 x k` (back par jodo), `3 x k` (title ke baad jodo) ya `4 m` (aakhri `m` dikhao) hai.",
+      "output_format": "Kind `4` ki har request ke liye frames ek line mein, ya reel khali ho to `-`. Ant mein do numbers: reel ki lambai, aur saare frames se order mein bana ek check number.",
+      "constraints": "- `1 ≤ q ≤ 20000`\n- `1 ≤ x ≤ 100000`\n- `1 ≤ k ≤ 1000`, and all `k` together are at most `1000000`\n- `1 ≤ m`, and all `m` together are at most `50000`",
+      "statement_rules": {
+        "output_when_empty": "Khali reel par kind `4` ki request `-` print karti hai; tab aakhri line `0 0` hoti hai."
+      },
+      "hints": [
+        "`deque` dono ends par sasta badhta hai; har clip ke liye nayi deque banana sasta nahi.",
+        "`back_inserter` clip ka order rakhta hai, `front_inserter` use ulta kar deta hai. `inserter(reel, position)` kisi bhi jagah par order rakhta hai.",
+        "Aakhri frames ke liye `rbegin()` se `rend()` ki taraf chalo; front par jodne ke liye clip ko `clip.rbegin()` se `clip.rend()` tak `front_inserter` se copy karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har clip ke liye poori nayi reel banao; har request ka kharcha reel ki poori lambai jitna hota hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Deque dono ends par har frame ke liye constant time mein badhti hai, aur insert iterators har clip ko sahi jagah rakhte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Reel pehle 10, 11 hai, front clip ke baad 1, 2, 3, 10, 11, aur phir 1, 7, 8, 2, 3, 10, 11. Aakhri chaar frames end se padhe jaate hain."
+            },
+            {
+              "explanation": "Shuru mein reel khali hai. Frame 5 hi reel ban jaata hai, 6 uske peeche jaata hai, aur 20, 21 title 5 ke theek baad."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`back_inserter`, `front_inserter` aur `inserter` kya karte hain?",
+        "back": "Inme likhne par `push_back`, `push_front` ya `insert` call hota hai. `front_inserter` copy ki gayi range ko ulta chhodta hai; baaki do order rakhte hain."
+      }
+    }
+  }
+}

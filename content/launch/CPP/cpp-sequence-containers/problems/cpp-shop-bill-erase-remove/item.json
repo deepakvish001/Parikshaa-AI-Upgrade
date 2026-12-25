@@ -1,0 +1,426 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-shop-bill-erase-remove",
+  "version": 1,
+  "title": "Striking items off the bill",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "vectors",
+      "algorithms"
+    ],
+    "patterns": [
+      "erase-remove",
+      "lambdas"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic erase-remove idiom.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "The STL in depth",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines follow, each with a kind and a number: `1 p` adds an item of price `p`, `2 p` cancels price `p`, `3 m` drops the items cheaper than `m`.",
+  "output_format": "For every kind `2` or `3` line: `removed count total last`, where `last` is `-1` if the bill is empty. The final line is `bill` followed by the prices left.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ p ≤ 1000000`\n- `1 ≤ m ≤ 1000001`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000001
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty bill shows count 0, total 0 and last -1; the final line is then only `bill`."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-remove-without-erase.cpp"
+      },
+      "expect": "WA",
+      "why": "Calls remove but never erases, so the bill keeps its old length."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-drops-equal-price.cpp"
+      },
+      "expect": "WA",
+      "why": "Also removes the items priced exactly m."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-partition-breaks-order.cpp"
+      },
+      "expect": "WA",
+      "why": "partition moves the kept items to the front without keeping their order."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\n1 40\n1 10\n1 40\n1 25\n2 40\n1 8\n3 10\n",
+          "expected": "2 2 35 25\n1 2 35 25\nbill 10 25\n",
+          "explanation": "Cancelling 40 leaves 10 and 25. Later 8 is added and then dropped, while 10 stays because it is not less than 10."
+        },
+        {
+          "input": "3\n1 5\n2 9\n3 6\n",
+          "expected": "0 1 5 5\n1 0 0 -1\nbill\n",
+          "explanation": "No item costs 9. Then the only item is cheaper than 6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 5\n",
+          "note": "cancel on an empty bill"
+        },
+        {
+          "input": "1\n1 7\n",
+          "note": "only one item added"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 1000000\n3 1000000\n3 1000001\n2 1\n",
+          "note": "the largest price and limit"
+        },
+        {
+          "input": "2\n1 1\n3 1\n",
+          "note": "nothing is cheaper than 1"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 6\n1 5\n1 7\n3 6\n",
+          "note": "equal price stays"
+        },
+        {
+          "input": "6\n1 3\n1 3\n1 3\n1 4\n1 3\n2 3\n",
+          "note": "same price in a row"
+        },
+        {
+          "input": "6\n1 1\n1 9\n1 2\n1 8\n1 7\n3 5\n",
+          "note": "order must stay"
+        },
+        {
+          "input": "5\n1 2\n1 2\n2 2\n1 4\n3 2\n",
+          "note": "everything cancelled then more added"
+        },
+        {
+          "input": "5\n1 3\n1 4\n2 3\n2 3\n3 4\n",
+          "note": "the same cancel twice"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1 1000000\n1 1000000\n1 1000000\n2 5\n3 1\n",
+          "note": "totals above the int range"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "same"
+        ],
+        [
+          2,
+          8,
+          "small"
+        ],
+        [
+          3,
+          10,
+          "small"
+        ],
+        [
+          4,
+          12,
+          "mix"
+        ],
+        [
+          5,
+          12,
+          "removes"
+        ],
+        [
+          6,
+          15,
+          "mix"
+        ],
+        [
+          7,
+          10,
+          "removes"
+        ],
+        [
+          8,
+          14,
+          "small"
+        ],
+        [
+          9,
+          20,
+          "mix"
+        ],
+        [
+          10,
+          9,
+          "bulk"
+        ],
+        [
+          11,
+          7,
+          "bulk"
+        ],
+        [
+          12,
+          18,
+          "removes"
+        ],
+        [
+          13,
+          20,
+          "same"
+        ],
+        [
+          14,
+          16,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "removes"
+        ],
+        [
+          23,
+          2000,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "big"
+        ],
+        [
+          32,
+          2000,
+          "bulk"
+        ],
+        [
+          33,
+          2000,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`std::remove` does not make a vector shorter; it only moves the kept items to the front.",
+    "It returns where the kept items end, and `bill.erase(that, bill.end())` cuts the rest off.",
+    "Use `remove` for one exact price and `remove_if` with a lambda `[m](int x) { return x < m; }` for the cheap ones."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Copy the items you keep into a new vector and put it back in place of the bill."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * q)",
+      "space": "O(1)",
+      "summary": "remove or remove_if shifts the kept items forward in one pass, and one erase cuts the tail."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why does `std::remove` not shrink a vector, and what do you do?",
+    "back": "It only moves kept elements forward and returns the new end; call `v.erase(newEnd, v.end())`."
+  },
+  "related": [
+    "cpp-bus-seats-erase-while-walking",
+    "cpp-platform-queue-both-ends"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bill se items kaatna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` lines hain, har ek mein kind aur ek number: `1 p` price `p` ka item jodta hai, `2 p` price `p` cancel karta hai, `3 m` `m` se saste items hataata hai.",
+      "output_format": "Har kind `2` ya `3` line ke liye: `removed count total last`, jahan bill khali ho to `last` `-1` hota hai. Aakhri line `bill` aur uske baad bache prices.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ p ≤ 1000000`\n- `1 ≤ m ≤ 1000001`",
+      "statement_rules": {
+        "output_when_empty": "Khali bill mein count 0, total 0 aur last -1 hota hai; tab aakhri line sirf `bill` hoti hai."
+      },
+      "hints": [
+        "`std::remove` vector ko chhota nahi karta; wo bas rakhe jaane wale items ko aage le aata hai.",
+        "Wo batata hai ki rakhe items kahan khatam hote hain, aur `bill.erase(that, bill.end())` baaki kaat deta hai.",
+        "Ek theek price ke liye `remove` aur saste items ke liye lambda `[m](int x) { return x < m; }` ke saath `remove_if` lagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jo items rakhne hain unhe nayi vector mein copy karo aur bill ki jagah rakh do."
+        },
+        {
+          "name": "optimal",
+          "summary": "remove ya remove_if ek pass mein rakhe items aage sarkata hai, aur ek erase poonch kaat deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "40 cancel karne par 10 aur 25 bachte hain. Baad mein 8 judta hai aur hat jaata hai, jabki 10 rehta hai kyunki wo 10 se kam nahi hai."
+            },
+            {
+              "explanation": "9 wala koi item nahi. Phir akela item 6 se sasta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`std::remove` vector ko chhota kyun nahi karta, aur kya karte ho?",
+        "back": "Wo bas rakhe elements aage sarkata hai aur naya end lautata hai; `v.erase(newEnd, v.end())` call karo."
+      }
+    }
+  }
+}

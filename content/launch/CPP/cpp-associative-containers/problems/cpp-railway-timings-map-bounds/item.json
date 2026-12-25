@@ -1,0 +1,475 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-railway-timings-map-bounds",
+  "version": 1,
+  "title": "The station time board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "associative-containers"
+    ],
+    "patterns": [
+      "map-bounds",
+      "range-erase"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of nearest-key search and range removal in an ordered map.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "The STL in depth",
+      "position": 106
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one of: `1 t train` (put), `2 t` (fromTime), `3 t` (afterTime), `4 t` (uptoTime), `5 a b` (cancel).",
+  "output_format": "Print the returned number for kinds `2`, `3`, `4` and `5`, one per line. At the end print the number of departures still on the board.",
+  "constraints": "- `1 ≤ q ≤ 80000`\n- `0 ≤ t, a, b ≤ 1000000000`\n- `1 ≤ train ≤ 99999`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "train",
+      "type": "int",
+      "min": 1,
+      "max": 99999
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The last line is always printed; it may be `0`.",
+    "no_answer": "A question with no matching train gives `-1`."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-generic-lower-bound.cpp"
+      },
+      "expect": "TLE",
+      "why": "std::lower_bound on map iterators walks one node at a time, so every call is linear."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-after-includes-now.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses lower_bound for \"strictly after\", so a train at exactly t is given."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-upto-skips-now.cpp"
+      },
+      "expect": "WA",
+      "why": "Steps back from lower_bound, so a train at exactly t is missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-cancel-keeps-last.cpp"
+      },
+      "expect": "WA",
+      "why": "The range ends at lower_bound(b), so a train at time b survives."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\n1 600 111\n1 720 222\n2 600\n3 600\n4 700\n5 600 600\n4 700\n",
+          "expected": "111\n222\n111\n1\n-1\n1\n",
+          "explanation": "At 600 the train 111 counts for \"from 600\" but not for \"after 600\". After it is cancelled, nothing is at or before 700, and one departure stays."
+        },
+        {
+          "input": "4\n1 10 5\n1 10 8\n2 0\n3 10\n",
+          "expected": "8\n-1\n1\n",
+          "explanation": "The second train replaces the first one at time 10. Nothing leaves after 10."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 0\n",
+          "note": "ask an empty board"
+        },
+        {
+          "input": "1\n1 0 1\n",
+          "note": "one departure only"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1 0 1\n1 1000000000 99999\n4 0\n3 0\n2 1000000000\n3 1000000000\n",
+          "note": "times 0 and 1e9"
+        },
+        {
+          "input": "4\n1 0 3\n1 1000000000 4\n5 0 1000000000\n2 0\n",
+          "note": "cancel the whole range"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 50 9\n2 50\n3 50\n4 50\n",
+          "note": "all three questions on the exact time"
+        },
+        {
+          "input": "3\n1 5 1\n1 9 2\n5 7 7\n",
+          "note": "cancel a single point that is missing"
+        },
+        {
+          "input": "7\n1 4 1\n1 5 2\n1 6 3\n1 7 4\n5 5 6\n2 5\n4 6\n",
+          "note": "cancel keeps the neighbours"
+        },
+        {
+          "input": "3\n1 100 7\n4 99\n4 100\n",
+          "note": "upto before the first train"
+        },
+        {
+          "input": "4\n5 1 2\n1 1 5\n5 1 1\n4 9\n",
+          "note": "cancel on an empty board and put again"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 1 1\n1 2 2\n1 3 3\n",
+          "note": "no question at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          10,
+          "tiny"
+        ],
+        [
+          2,
+          12,
+          "tiny"
+        ],
+        [
+          3,
+          15,
+          "tiny"
+        ],
+        [
+          4,
+          18,
+          "tiny"
+        ],
+        [
+          5,
+          20,
+          "small"
+        ],
+        [
+          6,
+          22,
+          "small"
+        ],
+        [
+          7,
+          25,
+          "small"
+        ],
+        [
+          8,
+          30,
+          "small"
+        ],
+        [
+          9,
+          30,
+          "tiny"
+        ],
+        [
+          10,
+          40,
+          "tiny"
+        ],
+        [
+          11,
+          40,
+          "small"
+        ],
+        [
+          12,
+          15,
+          "ends"
+        ],
+        [
+          13,
+          20,
+          "ends"
+        ],
+        [
+          14,
+          30,
+          "ends"
+        ],
+        [
+          15,
+          25,
+          "mid"
+        ],
+        [
+          16,
+          35,
+          "mid"
+        ],
+        [
+          17,
+          50,
+          "mid"
+        ],
+        [
+          18,
+          60,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          30000,
+          "big"
+        ],
+        [
+          22,
+          30000,
+          "small"
+        ],
+        [
+          23,
+          20000,
+          "mid"
+        ],
+        [
+          24,
+          40000,
+          "big"
+        ],
+        [
+          25,
+          40000,
+          "ends"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60000,
+          "late"
+        ],
+        [
+          32,
+          60000,
+          "early"
+        ],
+        [
+          33,
+          60000,
+          "sweep"
+        ],
+        [
+          34,
+          60000,
+          "late"
+        ],
+        [
+          35,
+          50000,
+          "late"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A `map` keeps the times sorted, and it has its own functions to jump to a time.",
+    "`m.lower_bound(t)` is the first key `≥ t`, `m.upper_bound(t)` the first key `> t`. The latest key `≤ t` is just before `upper_bound(t)`.",
+    "Check `begin()` before stepping back and `end()` before reading. The range `lower_bound(a)` to `upper_bound(b)` is exactly what `cancel` removes."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Scan every departure for each question and keep the best one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log n)",
+      "space": "O(n)",
+      "summary": "The member lower_bound and upper_bound of map walk down the tree; cancel erases the range between two of them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In a `std::map`, how do you get the first key `≥ t`, the first key `> t` and the last key `≤ t`?",
+    "back": "`m.lower_bound(t)`, `m.upper_bound(t)`, and the one before `upper_bound(t)` if it is not `begin()`. Use the members, not `std::lower_bound`."
+  },
+  "related": [
+    "cpp-bus-stop-set-bounds",
+    "cpp-mess-order-kept-or-fast"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Station ka time board",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek hai: `1 t train` (put), `2 t` (fromTime), `3 t` (afterTime), `4 t` (uptoTime), `5 a b` (cancel).",
+      "output_format": "Kind `2`, `3`, `4` aur `5` ka return number print karo, ek line mein ek. Aakhir mein board par bachi departures ki ginti print karo.",
+      "constraints": "- `1 ≤ q ≤ 80000`\n- `0 ≤ t, a, b ≤ 1000000000`\n- `1 ≤ train ≤ 99999`",
+      "statement_rules": {
+        "output_when_empty": "Aakhri line hamesha print hoti hai; wo `0` ho sakti hai.",
+        "no_answer": "Matching train na ho to sawal `-1` deta hai."
+      },
+      "hints": [
+        "`map` times ko sorted rakhta hai, aur time par seedha jaane ke apne functions deta hai.",
+        "`m.lower_bound(t)` pehli key `≥ t` hai, `m.upper_bound(t)` pehli key `> t`. Sabse badi key `≤ t` `upper_bound(t)` se theek pehle hai.",
+        "Peeche jaane se pehle `begin()` aur padhne se pehle `end()` check karo. `lower_bound(a)` se `upper_bound(b)` tak ki range hi `cancel` hatata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawal par saari departures dekho aur sabse achhi wali rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "map ke apne lower_bound aur upper_bound tree mein neeche chalte hain; cancel unke beech ki range erase karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "600 par train 111 \"600 se\" mein gini jaati hai, \"600 ke baad\" mein nahi. Cancel ke baad 700 tak kuch nahi, aur ek departure bachti hai."
+            },
+            {
+              "explanation": "Time 10 par doosri train pehli ki jagah leti hai. 10 ke baad koi train nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`std::map` mein pehli key `≥ t`, pehli key `> t` aur aakhri key `≤ t` kaise nikaalte hain?",
+        "back": "`m.lower_bound(t)`, `m.upper_bound(t)`, aur `upper_bound(t)` se pehle wala agar wo `begin()` nahi. Member functions use karo, `std::lower_bound` nahi."
+      }
+    }
+  }
+}

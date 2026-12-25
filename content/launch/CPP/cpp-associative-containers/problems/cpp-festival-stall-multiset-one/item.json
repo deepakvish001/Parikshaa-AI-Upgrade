@@ -1,0 +1,418 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-festival-stall-multiset-one",
+  "version": 1,
+  "title": "One box from the sweet stall",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "associative-containers"
+    ],
+    "patterns": [
+      "multiset",
+      "iterator-erase"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of removing a single copy from a sorted bag.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "The STL in depth",
+      "position": 104
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines holds a kind and a weight `w`. Kind `1` puts a new box of `w` grams on the counter. Kind `2` asks to sell one box of `w` grams.",
+  "output_format": "For kind `1`, print the number of boxes on the counter. For kind `2`, print `yes` or `no`, then the number of boxes, then the number of boxes of weight `w` that are left.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ w ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one step."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-erases-every-copy.cpp"
+      },
+      "expect": "WA",
+      "why": "erase with a value removes all boxes of that weight, not one."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sells-a-heavier-box.cpp"
+      },
+      "expect": "WA",
+      "why": "lower_bound gives the next heavier box when the asked weight is missing."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sells-a-lighter-box.cpp"
+      },
+      "expect": "WA",
+      "why": "Stepping back from upper_bound gives a lighter box when the asked weight is missing."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n1 250\n1 250\n1 500\n2 250\n2 100\n",
+          "expected": "1\n2\n3\nyes 2 1\nno 2 0\n",
+          "explanation": "Two boxes weigh 250 g. Selling one leaves the other on the counter. There is no 100 g box, so nothing changes."
+        },
+        {
+          "input": "3\n2 400\n1 400\n2 400\n",
+          "expected": "no 0 0\n1\nyes 0 0\n",
+          "explanation": "The counter is empty at first, so the first sale fails. Then one box arrives and is sold."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 1\n",
+          "note": "sell from an empty counter"
+        },
+        {
+          "input": "1\n1 1\n",
+          "note": "one box only"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 1000000000\n1 1000000000\n2 1000000000\n",
+          "note": "largest weight"
+        },
+        {
+          "input": "3\n1 1\n2 1\n2 1\n",
+          "note": "smallest weight"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 50\n1 60\n2 10\n",
+          "note": "asked weight is lighter than all boxes"
+        },
+        {
+          "input": "3\n1 50\n1 60\n2 90\n",
+          "note": "asked weight is heavier than all boxes"
+        },
+        {
+          "input": "3\n1 50\n1 90\n2 70\n",
+          "note": "asked weight is between two boxes"
+        },
+        {
+          "input": "8\n1 5\n1 5\n1 5\n1 5\n2 5\n2 5\n2 5\n2 5\n",
+          "note": "many copies, sold one by one"
+        },
+        {
+          "input": "4\n1 8\n2 8\n1 8\n1 8\n",
+          "note": "a sold box comes back"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n2 3\n2 4\n2 5\n",
+          "note": "every sale fails"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          "few"
+        ],
+        [
+          2,
+          8,
+          "few"
+        ],
+        [
+          3,
+          10,
+          "few"
+        ],
+        [
+          4,
+          12,
+          "same"
+        ],
+        [
+          5,
+          9,
+          "same"
+        ],
+        [
+          6,
+          10,
+          "mid"
+        ],
+        [
+          7,
+          15,
+          "mid"
+        ],
+        [
+          8,
+          20,
+          "few"
+        ],
+        [
+          9,
+          20,
+          "mid"
+        ],
+        [
+          10,
+          25,
+          "few"
+        ],
+        [
+          11,
+          8,
+          "sellempty"
+        ],
+        [
+          12,
+          20,
+          "fill"
+        ],
+        [
+          13,
+          30,
+          "few"
+        ],
+        [
+          14,
+          30,
+          "mid"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mid"
+        ],
+        [
+          22,
+          2000,
+          "big"
+        ],
+        [
+          23,
+          2000,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "same"
+        ],
+        [
+          32,
+          2000,
+          "fill"
+        ],
+        [
+          33,
+          2000,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A `multiset` has two forms of `erase`: one takes a value, one takes an iterator. They do different things.",
+    "First find one box of weight `w`, and check that you really found one.",
+    "`find(w)` gives an iterator to one copy, or `end()`. Erase that iterator only when it is not `end()`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Keep the boxes in a plain list, scan it for the first box of weight w and remove that one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * (log n + c))",
+      "space": "O(n)",
+      "summary": "Find one copy in the multiset in log n time and erase by iterator; c is the number of copies that the driver counts."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you remove only one copy of a value from a `multiset`?",
+    "back": "`auto it = s.find(x); if (it != s.end()) s.erase(it);` because `s.erase(x)` removes every copy."
+  },
+  "related": [
+    "cpp-mess-order-kept-or-fast",
+    "cpp-bus-stop-set-bounds"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sweet stall se sirf ek dabba",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek par kind aur weight `w` hai. Kind `1` counter par `w` gram ka naya dabba rakhta hai. Kind `2` `w` gram ka ek dabba bechne ko kehta hai.",
+      "output_format": "Kind `1` ke liye counter par dabbon ki ginti print karo. Kind `2` ke liye `yes` ya `no`, phir dabbon ki ginti, phir `w` weight ke bache dabbon ki ginti print karo.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `1 ≤ w ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek step hamesha hota hai."
+      },
+      "hints": [
+        "`multiset` mein `erase` ke do roop hain: ek value leta hai, ek iterator. Dono alag kaam karte hain.",
+        "Pehle `w` weight ka ek dabba dhoondho, aur check karo ki sach mein mila.",
+        "`find(w)` ek copy ka iterator deta hai, ya `end()`. Us iterator ko tabhi erase karo jab wo `end()` na ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dabbe ek simple list mein rakho, w weight ka pehla dabba dhoondho aur use hata do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Multiset mein ek copy log n mein dhoondho aur iterator se erase karo; c wo copies hain jo driver ginta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Do dabbe 250 g ke hain. Ek bikne par doosra counter par rehta hai. 100 g ka koi dabba nahi, to kuch nahi badalta."
+            },
+            {
+              "explanation": "Shuru mein counter khaali hai, to pehli sale fail hoti hai. Phir ek dabba aata hai aur bik jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`multiset` se kisi value ki sirf ek copy kaise hatate hain?",
+        "back": "`auto it = s.find(x); if (it != s.end()) s.erase(it);` kyunki `s.erase(x)` saari copies hata deta hai."
+      }
+    }
+  }
+}
