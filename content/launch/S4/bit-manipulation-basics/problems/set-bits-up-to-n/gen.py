@@ -11,6 +11,7 @@
 #   rand   - uniform in 1..10^15
 #   logu   - 10^e for a random real e in 0..15 (every size of N)
 #   max    - every N = 10^15 (the largest answer)
+#   alt    - N with the bits 1010... or 0101... (the part cycle is under half for every other bit), +- 1
 #   top    - N in the last 10^6 values up to 10^15
 import random
 import sys
@@ -38,6 +39,9 @@ def pick():
         return rng.randint(1, M)
     if nmode == "logu":
         return max(1, min(M, int(10 ** rng.uniform(0, 15))))
+    if nmode == "alt":
+        v = int("10" * 25, 2) >> rng.randint(0, 48)
+        return max(1, min(M, v + rng.choice([-1, 0, 0, 1])))
     if nmode == "max":
         return M
     if nmode == "top":

@@ -10,6 +10,8 @@
 #   prefix   - l and r share a random high prefix and differ below a random bit k (1..59)
 #   long     - a nonzero high prefix and a range of length about 2^30..2^50 below it: the AND stays nonzero,
 #              so a loop from l to r runs for ages even when it stops at 0
+#   nearpow  - l is a multiple of 2^k and r = l + 2^k - 1 with k in 49..58, so l ^ r is all ones (a floating
+#              point log2 rounds it up to the next power of two)
 #   rand     - l <= r uniform in 0..10^18
 import random
 import sys
@@ -66,6 +68,10 @@ def query():
         l = base + rng.randint(0, 1 << 20)
         r = base + (1 << k) - 1 - rng.randint(0, 1 << 20)
         return l, min(M, r)
+    if qmode == "nearpow":
+        k = rng.randint(49, 58)
+        l = rng.randint(1, (M >> k) - 1) << k
+        return l, l + (1 << k) - 1
     if qmode == "rand":
         a, b = rng.randint(0, M), rng.randint(0, M)
         return min(a, b), max(a, b)

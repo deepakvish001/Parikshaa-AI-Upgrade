@@ -23,6 +23,7 @@
 #   miss   - only numbers not on the sheet (between, below and above)
 #   edge   - the first, last, smallest and largest numbers of the sheet, and their neighbours
 #   lastpart - numbers on the sheet in the last 10% of it, or missing (the most work for a scan)
+#   drop   - the numbers right around the drop and at both ends of the sheet, and their neighbours
 #   tiny   - missing numbers of 1 digit (2 bytes each, so very many questions fit), and about 1 in 33 on the sheet
 import random
 import sys
@@ -83,6 +84,11 @@ def ask():
     if qmode == "edge":
         base = rng.choice([sheet[0], sheet[-1], s[0], s[-1]])
         c = base + rng.choice([-1, 0, 0, 1])
+        return c if 1 <= c <= V else base
+    if qmode == "drop":
+        t = (n - r) % n   # sheet index of the smallest number
+        base = sheet[(t + rng.choice([-2, -1, 0, 1])) % n] if rng.random() < 0.7 else sheet[rng.choice([0, n - 1])]
+        c = base + rng.choice([-1, 0, 0, 0, 1])
         return c if 1 <= c <= V else base
     if qmode == "lastpart":
         if rng.random() < 0.5:
