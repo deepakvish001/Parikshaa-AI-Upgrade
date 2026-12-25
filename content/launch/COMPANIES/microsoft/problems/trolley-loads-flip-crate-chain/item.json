@@ -1,0 +1,618 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "trolley-loads-flip-crate-chain",
+  "version": 1,
+  "title": "Flip every trolley load of crates",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "linked-list",
+      "stack",
+      "simulation"
+    ],
+    "patterns": [
+      "linked-list-reversal",
+      "group-by-running-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of crates chained in a godown, with our own numbers and tests; reversing a linked list in groups is a classic, here the groups are cut by total weight and not by a fixed count.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`, `limit` and `head`. The second line has `n` integers, the weights of crates `1` to `n`. The third line has `n` integers, `next[1]` to `next[n]`.",
+  "output_format": "Print the `n` crate numbers in one line, in the order they come out.",
+  "constraints": "- `1 ≤ n ≤ 50000`\n- `1 ≤ weight[i] ≤ 10^6`\n- `1 ≤ limit ≤ 10^11`\n- `0 ≤ next[i] ≤ n`, and the chain from `head` visits every crate exactly once",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "limit",
+      "type": "int64",
+      "min": 1,
+      "max": 100000000000
+    },
+    {
+      "name": "head",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "next",
+      "type": "int",
+      "min": 0,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one crate, so the line is never empty."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-flips-the-leftover.py"
+      },
+      "expect": "WA",
+      "why": "Reverses the crates left at the end too, although they never reach the limit."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-closes-only-above-limit.cpp"
+      },
+      "expect": "WA",
+      "why": "Closes a load only when the total passes the limit, so a load that hits it exactly swallows one more crate."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-int-total.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the running total and the limit in 32 bits, which overflows for large limits."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-from-head-every-time.py"
+      },
+      "expect": "TLE",
+      "why": "Finds the i-th crate by walking from the head again for every i, which is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 5 3\n2 3 4 1 2\n4 5 1 2 0\n",
+          "expected": "1 3 5 2 4\n",
+          "explanation": "The chain is 3, 1, 4, 2, 5. Crates 3 and 1 weigh 6, so they close and come out as 1, 3. Crates 4, 2 and 5 weigh 1, 3 and 2: the total reaches 6 at crate 5, so they come out as 5, 2, 4."
+        },
+        {
+          "input": "3 100 2\n7 8 9\n0 3 1\n",
+          "expected": "2 3 1\n",
+          "explanation": "The chain is 2, 3, 1 with total weight 24. It never reaches 100, so nothing is reversed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1\n5\n0\n",
+          "note": "one crate that closes its load"
+        },
+        {
+          "input": "1 10 1\n5\n0\n",
+          "note": "one crate below the limit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4 1\n2 2\n2 0\n",
+          "note": "two crates hit the limit exactly"
+        },
+        {
+          "input": "2 5 2\n2 2\n0 1\n",
+          "note": "two crates one short of the limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1 4\n3 3 3 3\n0 1 2 3\n",
+          "note": "every crate is its own load"
+        },
+        {
+          "input": "5 4 1\n2 2 2 2 2\n2 3 4 5 0\n",
+          "note": "exact hits one after another, with a leftover"
+        },
+        {
+          "input": "4 10 1\n1 2 3 4\n2 3 4 0\n",
+          "note": "the last crate closes the only load"
+        },
+        {
+          "input": "5 5 1\n1 9 1 1 1\n2 3 4 5 0\n",
+          "note": "one heavy crate inside light ones"
+        },
+        {
+          "input": "3 100000000000 3\n1000000 1000000 1000000\n0 1 2\n",
+          "note": "the total of a load passes 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 6 6\n1 1 1 1 1 1\n0 1 2 3 4 5\n",
+          "note": "the whole chain is one load and comes out backwards"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "small"
+        ],
+        [
+          2,
+          2,
+          "small"
+        ],
+        [
+          3,
+          3,
+          "small"
+        ],
+        [
+          4,
+          4,
+          "small"
+        ],
+        [
+          5,
+          5,
+          "small"
+        ],
+        [
+          6,
+          6,
+          "small"
+        ],
+        [
+          7,
+          7,
+          "small"
+        ],
+        [
+          8,
+          8,
+          "small"
+        ],
+        [
+          9,
+          9,
+          "small"
+        ],
+        [
+          10,
+          10,
+          "small"
+        ],
+        [
+          11,
+          6,
+          "sorted"
+        ],
+        [
+          12,
+          7,
+          "each"
+        ],
+        [
+          13,
+          8,
+          "one"
+        ],
+        [
+          14,
+          9,
+          "exact"
+        ],
+        [
+          15,
+          10,
+          "exact"
+        ],
+        [
+          16,
+          8,
+          "never"
+        ],
+        [
+          17,
+          7,
+          "heavy"
+        ],
+        [
+          18,
+          9,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          50000,
+          "small"
+        ],
+        [
+          22,
+          50000,
+          "big"
+        ],
+        [
+          23,
+          50000,
+          "exact"
+        ],
+        [
+          24,
+          50000,
+          "each"
+        ],
+        [
+          25,
+          40000,
+          "sorted"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          "one"
+        ],
+        [
+          32,
+          50000,
+          "never"
+        ],
+        [
+          33,
+          50000,
+          "heavy"
+        ],
+        [
+          34,
+          50000,
+          "heavy"
+        ],
+        [
+          35,
+          49999,
+          "one"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First read the crates in chain order. The crate numbers themselves say nothing about the order.",
+    "Keep the current load in a list with its running total. Decide what happens at the moment the total reaches the limit.",
+    "When the total reaches the limit, pop the load from its end into the answer and reset the total. After the walk, add what is left without reversing it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "summary": "Write the chain as a list, then again and again count the first crates that reach the limit and cut them off the front."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Follow the next tags once. Push each crate on the current load; when the load reaches the limit, pop it all into the answer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "trolley-loads-flip-crate-chain-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Crates 3 and 1 form a load and come out as 1, 3. Crates 4, 2 and 5 form a load and come out as 5, 2, 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "node",
+          "total",
+          "load",
+          "taken",
+          "limit"
+        ],
+        "steps": {
+          "take": {
+            "caption": "Crate {node} goes on the load. Its weight is added next to the total {total}.",
+            "focus": {
+              "layer": "load",
+              "at": "len(load) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "load",
+            "layer": "stack",
+            "label": "crates in the current load",
+            "value": "load"
+          },
+          {
+            "id": "taken",
+            "layer": "array",
+            "label": "crates that have come out",
+            "value": "taken"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "node",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you reverse groups of a linked list when a group ends at a total weight, not at a count?",
+    "back": "Walk once, push nodes on a stack with a running sum. Sum reaches the limit: pop all to the answer and reset. Leftover keeps its order. O(n)."
+  },
+  "related": [
+    "bahi-khata-long-sum",
+    "abacus-digit-chains",
+    "cyber-cafe-undo-redo",
+    "banner-one-card-off"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har trolley load ke crates ulto",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n`, `limit` aur `head` hain. Doosri line me `n` integers hain, crate `1` se `n` ke weights. Teesri line me `n` integers hain, `next[1]` se `next[n]`.",
+      "output_format": "`n` crate numbers ek line me print karo, nikalne ke order me.",
+      "constraints": "- `1 ≤ n ≤ 50000`\n- `1 ≤ weight[i] ≤ 10^6`\n- `1 ≤ limit ≤ 10^11`\n- `0 ≤ next[i] ≤ n`, aur `head` se chain har crate par theek ek baar jaati hai",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek crate hamesha hota hai, to line kabhi khaali nahi hoti."
+      },
+      "hints": [
+        "Pehle crates ko chain ke order me padho. Crate number se order ka kuch pata nahi chalta.",
+        "Abhi wale load ko ek list me rakho, uske running total ke saath. Socho total limit tak pahunchte hi kya hota hai.",
+        "Total limit tak pahunche to load ko peeche se pop karke jawab me daalo aur total reset karo. Walk ke baad bacha hua bina ulte jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chain ko list me likho, phir baar baar aage ke utne crates gino jo limit tak pahunchein aur unhe aage se kaat do."
+        },
+        {
+          "name": "optimal",
+          "summary": "next tags par ek baar chalo. Har crate abhi wale load par push karo; load limit tak pahunche to poora pop karke jawab me daalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chain 3, 1, 4, 2, 5 hai. Crates 3 aur 1 ka weight 6 hai, to load band hota hai aur 1, 3 nikalta hai. Crates 4, 2, 5 ke weight 1, 3, 2 hain: total crate 5 par 6 hota hai, to 5, 2, 4 nikalta hai."
+            },
+            {
+              "explanation": "Chain 2, 3, 1 hai aur total weight 24. 100 tak kabhi nahi pahunchta, to kuch nahi ulatta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "trolley-loads-flip-crate-chain-run",
+          "alt": "Pehla sample. Crates 3 aur 1 ek load bante hain aur 1, 3 nikalte hain. Crates 4, 2 aur 5 ek load bante hain aur 5, 2, 4 nikalte hain.",
+          "data": {
+            "steps": {
+              "take": {
+                "caption": "Crate {node} load par gaya. Ab iska weight total {total} me judega."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Linked list ke groups ulatne hain, aur group count par nahi, total weight par khatam hota hai. Kaise?",
+        "back": "Ek baar chalo, nodes stack par push karo aur running sum rakho. Sum limit tak pahunche to sab pop karke jawab me daalo aur reset karo. Bacha hua order me rehta hai. O(n)."
+      }
+    }
+  }
+}
