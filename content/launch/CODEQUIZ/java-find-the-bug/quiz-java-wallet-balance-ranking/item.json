@@ -1,0 +1,87 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "quiz-java-wallet-balance-ranking",
+  "version": 1,
+  "title": "Ranking wallet balances",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "lang-java",
+  "topic": "java-find-the-bug",
+  "tags": {
+    "topics": [
+      "java-find-the-bug"
+    ],
+    "patterns": [
+      "comparator-overflow"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A wallet service sorts balances in paise from lowest to highest. A balance can be any `int`, negative too (money owed).\n\n```java\nstatic void rank(List<Integer> balances) {\n    balances.sort((a, b) -> a - b);\n}\n```\n\nNo element is `null`. For which list does `rank` leave the balances in the wrong order?",
+  "options": [
+    "`[500_000_000, -2_000_000_000]`",
+    "`[2_000_000_000, 100_000_000]`",
+    "`[-100_000_000, -2_000_000_000]`",
+    "`[1_500_000_000, -500_000_000]`"
+  ],
+  "correct": 0,
+  "explanation": "The comparator trusts the sign of `a - b`, but the subtraction is done in `int`, whose range ends near 2.147 billion on each side. For `500_000_000` and `-2_000_000_000` the true difference is 2.5 billion. It does not fit, wraps to a negative number, and the sort believes 500 million is the smaller one, so the list stays as it is.\n\nThe other differences are 1.9 billion, 1.9 billion and exactly 2 billion. All fit in an `int`, so their signs are right. Size alone is not the problem: two large values with the same sign never overflow.\n\nThe repair is `Integer.compare(a, b)` or `Comparator.naturalOrder()`.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "thought any very large value overflows"
+    },
+    {
+      "option": 2,
+      "mistake": "thought two negative values overflow when subtracted"
+    },
+    {
+      "option": 3,
+      "mistake": "did not check that a difference of 2 billion still fits in an int"
+    }
+  ],
+  "time_target_sec": 75,
+  "revision_card": {
+    "front": "Why is (a, b) -> a - b a risky comparator?",
+    "back": "The subtraction can overflow and flip the sign. Use Integer.compare(a, b)."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Wallet balances ki ranking",
+      "stem": "Ek wallet service paise me balances ko chhote se bade order me sort karti hai. Balance koi bhi `int` ho sakta hai, negative bhi (udhaar).\n\n```java\nstatic void rank(List<Integer> balances) {\n    balances.sort((a, b) -> a - b);\n}\n```\n\nKoi element `null` nahi hai. Kis list par `rank` balances ko galat order me chhodta hai?",
+      "options": [
+        "`[500_000_000, -2_000_000_000]`",
+        "`[2_000_000_000, 100_000_000]`",
+        "`[-100_000_000, -2_000_000_000]`",
+        "`[1_500_000_000, -500_000_000]`"
+      ],
+      "explanation": "Comparator `a - b` ke sign par bharosa karta hai, par ghatana `int` me hota hai, jiski range dono taraf lagbhag 2.147 billion tak hai. `500_000_000` aur `-2_000_000_000` ka asli difference 2.5 billion hai. Woh fit nahi hota, ghoom kar negative ban jata hai, aur sort maan leta hai ki 500 million chhota hai, to list waisi hi reh jati hai.\n\nBaaki differences 1.9 billion, 1.9 billion aur theek 2 billion hain. Sab `int` me aa jate hain, isliye unke sign sahi hain. Sirf bada hona problem nahi hai: same sign ki do badi values kabhi overflow nahi karti.\n\nFix hai `Integer.compare(a, b)` ya `Comparator.naturalOrder()`.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "socha ki har bahut badi value overflow karti hai"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki do negative values ghatane par overflow hota hai"
+        },
+        {
+          "option": 3,
+          "mistake": "yeh check nahi kiya ki 2 billion ka difference int me aa jata hai"
+        }
+      ],
+      "revision_card": {
+        "front": "(a, b) -> a - b wala comparator risky kyon hai?",
+        "back": "Ghatane me overflow hokar sign ulta ho sakta hai. Integer.compare(a, b) use karo."
+      }
+    }
+  }
+}

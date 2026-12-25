@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "quiz-java-expired-login-sessions",
+  "version": 1,
+  "title": "Purging expired login sessions",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "lang-java",
+  "topic": "java-find-the-bug",
+  "tags": {
+    "topics": [
+      "java-find-the-bug"
+    ],
+    "patterns": [
+      "concurrent-modification",
+      "map-views"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A server keeps sessions in a `HashMap` from token to expiry time. No value is `null` and only one thread uses the map. This should remove every expired session, but it can throw `ConcurrentModificationException`.\n\n```java\nstatic void purge(Map<String, Long> sessions, long now) {\n    for (String token : sessions.keySet()) {\n        if (sessions.get(token) < now) {\n            sessions.remove(token);\n        }\n    }\n}\n```\n\nWhich change repairs it for every such map?",
+  "options": [
+    "Replace the loop with `sessions.values().removeIf(t -> t < now);`",
+    "Loop over `sessions.entrySet()` and call `sessions.remove(e.getKey())`",
+    "Add `break;` right after `sessions.remove(token);` in the loop",
+    "Mark the `purge` method `synchronized` and keep the loop"
+  ],
+  "correct": 0,
+  "explanation": "`keySet()`, `values()` and `entrySet()` are live views of the map, not copies. The for-each loop walks a view with an iterator; `sessions.remove` changes the map behind that iterator, and its next step throws. One thread is enough for this.\n\n`sessions.values().removeIf(t -> t < now)` removes through the view's own iterator, and removing a value from the view removes its whole entry. Every entry is checked once.\n\nLooping over `entrySet()` and calling `sessions.remove` is the same mistake on another view. With `break` the loop ends before the iterator notices, but only one expired session goes. `synchronized` locks out other threads and does nothing about a loop that changes its own map.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "thought the entry set is a separate copy of the map"
+    },
+    {
+      "option": 2,
+      "mistake": "stopped the exception but left the other expired sessions"
+    },
+    {
+      "option": 3,
+      "mistake": "thought this exception only comes from two threads"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "How to delete map entries by value safely?",
+    "back": "map.values().removeIf(...) removes the whole entry through the live view."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Expired login sessions hatana",
+      "stem": "Ek server sessions ko token se expiry time wale `HashMap` me rakhta hai. Koi value `null` nahi hai aur map sirf ek thread use karta hai. Isse har expired session hatana hai, par yeh `ConcurrentModificationException` de sakta hai.\n\n```java\nstatic void purge(Map<String, Long> sessions, long now) {\n    for (String token : sessions.keySet()) {\n        if (sessions.get(token) < now) {\n            sessions.remove(token);\n        }\n    }\n}\n```\n\nKis badlaav se har aise map ke liye yeh theek ho jata hai?",
+      "options": [
+        "Replace the loop with `sessions.values().removeIf(t -> t < now);`",
+        "Loop over `sessions.entrySet()` and call `sessions.remove(e.getKey())`",
+        "Add `break;` right after `sessions.remove(token);` in the loop",
+        "Mark the `purge` method `synchronized` and keep the loop"
+      ],
+      "explanation": "`keySet()`, `values()` aur `entrySet()` map ke live views hain, copies nahi. For-each loop view par iterator se chalta hai; `sessions.remove` us iterator ke peeche se map badal deta hai, aur agla step exception deta hai. Iske liye ek hi thread kaafi hai.\n\n`sessions.values().removeIf(t -> t < now)` view ke apne iterator se hatata hai, aur view se value hatane par poori entry hat jati hai. Har entry ek baar check hoti hai.\n\n`entrySet()` par loop karke `sessions.remove` bulana doosre view par wahi galti hai. `break` se loop iterator ke pakadne se pehle khatam ho jata hai, par sirf ek expired session hatta hai. `synchronized` doosre threads ko rokta hai, apne hi map ko badalne wale loop ka kuch nahi karta.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "socha ki entry set map ki alag copy hai"
+        },
+        {
+          "option": 2,
+          "mistake": "exception to ruk gaya par baaki expired sessions reh gaye"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki yeh exception sirf do threads se aata hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Value ke hisaab se map entries safely kaise hatayein?",
+        "back": "map.values().removeIf(...) live view se poori entry hata deta hai."
+      }
+    }
+  }
+}

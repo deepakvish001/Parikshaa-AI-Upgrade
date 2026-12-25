@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "quiz-java-nightly-backup-copy",
+  "version": 1,
+  "title": "The nightly backup copier",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "lang-java",
+  "topic": "java-find-the-bug",
+  "tags": {
+    "topics": [
+      "java-find-the-bug"
+    ],
+    "patterns": [
+      "resource-leak",
+      "exception-paths"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A code review is looking at this backup method. It must never leave `from` open, whatever fails. Writing and closing `out` can fail, for example on a full disk.\n\n```java\nstatic void backup(Path from, Path to) throws IOException {\n    InputStream in = null;\n    OutputStream out = null;\n    try {\n        in = Files.newInputStream(from);\n        out = new BufferedOutputStream(Files.newOutputStream(to));\n        in.transferTo(out);\n    } finally {\n        if (out != null) out.close();\n        if (in != null) in.close();\n    }\n}\n```\n\nIn each case below, only the named call fails. In which case does `in` stay open after the method ends?",
+  "options": [
+    "`in.transferTo(out)` throws half way through",
+    "`out.close()` throws an `IOException`",
+    "`Files.newOutputStream(to)` cannot open `to`",
+    "`Files.newInputStream(from)` cannot open `from`"
+  ],
+  "correct": 1,
+  "explanation": "A `finally` block is ordinary code: if one statement in it throws, the statements after it are skipped. `out.close()` flushes the last buffered bytes, so it can throw on a full disk, and then `in.close()` never runs.\n\nIf `transferTo` throws, `finally` runs and closes both, as long as the closes succeed. If `to` cannot be opened, `out` is still null, so only `in.close()` runs. If `from` cannot be opened, nothing was opened at all.\n\nTry-with-resources, `try (InputStream in = ...; OutputStream out = ...)`, closes each resource even when closing another one throws, and keeps the extra exception as a suppressed one.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought an exception in the body skips the finally block"
+    },
+    {
+      "option": 2,
+      "mistake": "thought nothing is cleaned up when the second open fails"
+    },
+    {
+      "option": 3,
+      "mistake": "thought a stream that never opened still needs closing"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "Two `close()` calls in one `finally`: what can go wrong?",
+    "back": "If the first throws, the second is skipped. Use try-with-resources."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Raat ka backup copier",
+      "stem": "Code review me yeh backup method dekha ja raha hai. Kuch bhi fail ho, `from` kabhi khula nahin rehna chahiye. `out` me likhna aur use band karna fail ho sakta hai, jaise disk bhar jaane par.\n\n```java\nstatic void backup(Path from, Path to) throws IOException {\n    InputStream in = null;\n    OutputStream out = null;\n    try {\n        in = Files.newInputStream(from);\n        out = new BufferedOutputStream(Files.newOutputStream(to));\n        in.transferTo(out);\n    } finally {\n        if (out != null) out.close();\n        if (in != null) in.close();\n    }\n}\n```\n\nNeeche har case me sirf wahi ek call fail hoti hai. Kis case me method khatam hone ke baad `in` khula reh jaata hai?",
+      "options": [
+        "`in.transferTo(out)` throws half way through",
+        "`out.close()` throws an `IOException`",
+        "`Files.newOutputStream(to)` cannot open `to`",
+        "`Files.newInputStream(from)` cannot open `from`"
+      ],
+      "explanation": "`finally` block saadharan code hai: uske andar ek statement throw kare to baad wale chhoot jaate hain. `out.close()` buffer ke aakhri bytes flush karta hai, isliye bhari disk par throw kar sakta hai, aur tab `in.close()` chalta hi nahin.\n\n`transferTo` throw kare to `finally` chalta hai aur dono band karta hai, bas close safal hon. `to` na khule to `out` abhi null hai, sirf `in.close()` chalta hai. `from` na khule to kuch khula hi nahin.\n\nTry-with-resources, `try (InputStream in = ...; OutputStream out = ...)`, har resource band karta hai chahe doosre ka close throw kare, aur extra exception ko suppressed rakhta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki body ka exception finally block chhod deta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki doosra open fail ho to kuch saaf nahin hota"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki jo stream khula hi nahin use bhi band karna padta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Ek `finally` me do `close()`: kya bigad sakta hai?",
+        "back": "Pehla throw kare to doosra chhoot jaata hai. try-with-resources lagao."
+      }
+    }
+  }
+}
