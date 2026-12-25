@@ -1,0 +1,466 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-hospital-ward-next-patient",
+  "version": 1,
+  "title": "Next patient, please",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "priority-queue"
+    ],
+    "patterns": [
+      "lazy-deletion",
+      "tie-breaking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a priority queue with stale entries that are skipped later.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "The STL in depth",
+      "position": 208
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `A id level`, `C id level`, `L id` or `N`.",
+  "output_format": "For every `N` print what `next()` returns. At the end print `waiting` and the number still waiting.",
+  "constraints": "- `1 ≤ q ≤ 30000`\n- `1 ≤ id ≤ 1000000000`\n- `1 ≤ level ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "level",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The last line `waiting k` is always printed.",
+    "ties": "Equal levels: the one whose level was set longest ago."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-level-as-version.cpp"
+      },
+      "expect": "WA",
+      "why": "Calls an entry fresh when its level is the current level, so an old entry with the same number comes back to life."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-never-checks-stale.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes any entry of a waiting patient, so a lowered level still counts as high."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-ties-by-id.cpp"
+      },
+      "expect": "WA",
+      "why": "Breaks equal levels by the smaller id and not by who was set first."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nA 5 2\nA 3 2\nC 5 2\nN\nA 9 8\nN\nN\n",
+          "expected": "3\n9\n5\nwaiting 0\n",
+          "explanation": "Changing patient 5 to the same level sets it again, so patient 3 now has waited longer. Then 9 has the highest level."
+        },
+        {
+          "input": "6\nA 1 9\nA 2 5\nC 1 1\nN\nN\nN\n",
+          "expected": "2\n1\n-1\nwaiting 0\n",
+          "explanation": "After the change patient 1 has level 1, so the old level 9 must not count."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nN\n",
+          "note": "nobody at all"
+        },
+        {
+          "input": "1\nA 1 1\n",
+          "note": "one admit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nA 1000000000 1000000000\nA 1 999999999\nN\n",
+          "note": "largest id and level"
+        },
+        {
+          "input": "4\nA 1 1\nA 1 1000000000\nN\nN\n",
+          "note": "smallest values, admitted twice"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nC 4 9\nL 4\nN\nA 4 1\nN\n",
+          "note": "change and leave of strangers"
+        },
+        {
+          "input": "7\nA 1 9\nA 2 5\nL 1\nA 1 2\nN\nN\nN\n",
+          "note": "leave then admit again lower"
+        },
+        {
+          "input": "8\nA 1 7\nA 2 7\nC 1 3\nC 1 7\nN\nN\nN\nA 1 7\n",
+          "note": "level goes down and back"
+        },
+        {
+          "input": "7\nA 6 4\nC 6 4\nN\nA 6 1\nA 7 1\nN\nN\n",
+          "note": "seen then admitted again"
+        },
+        {
+          "input": "6\nA 1 5\nA 2 4\nC 2 6\nN\nN\nN\n",
+          "note": "raised past everyone"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nA 1 2\nA 2 3\nC 1 4\nL 2\n",
+          "note": "nobody is ever called"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          40,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          "few"
+        ],
+        [
+          3,
+          17,
+          "mid"
+        ],
+        [
+          4,
+          43,
+          "flat"
+        ],
+        [
+          5,
+          8,
+          "two"
+        ],
+        [
+          6,
+          15,
+          "change"
+        ],
+        [
+          7,
+          46,
+          "wide"
+        ],
+        [
+          8,
+          6,
+          "mix"
+        ],
+        [
+          9,
+          13,
+          "few"
+        ],
+        [
+          10,
+          49,
+          "mid"
+        ],
+        [
+          11,
+          4,
+          "flat"
+        ],
+        [
+          12,
+          11,
+          "two"
+        ],
+        [
+          13,
+          52,
+          "change"
+        ],
+        [
+          14,
+          25,
+          "wide"
+        ],
+        [
+          15,
+          9,
+          "mix"
+        ],
+        [
+          16,
+          55,
+          "few"
+        ],
+        [
+          17,
+          23,
+          "mid"
+        ],
+        [
+          18,
+          7,
+          "flat"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          30000,
+          "mix"
+        ],
+        [
+          102,
+          29999,
+          "wide"
+        ],
+        [
+          103,
+          29998,
+          "change"
+        ],
+        [
+          104,
+          29997,
+          "flat"
+        ],
+        [
+          105,
+          29996,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          30000,
+          "flat"
+        ],
+        [
+          202,
+          30000,
+          "few"
+        ],
+        [
+          203,
+          30000,
+          "change"
+        ],
+        [
+          204,
+          30000,
+          "big"
+        ],
+        [
+          205,
+          30000,
+          "two"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A `priority_queue` cannot reach into its middle. What if an old entry simply stays there?",
+    "Push a new entry on every admit and change. Remember in a map which entry of each patient is the true one.",
+    "Give every entry a running number; in `next`, throw away tops whose number is not the one in the map."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Keep the waiting patients in a map and look at all of them for every call."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "Push a numbered entry for every level set, and drop entries whose number is out of date when they reach the top."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you delete or update an item inside a `priority_queue`?",
+    "back": "You do not. Push the new version, note the current version number in a map, and skip old entries when they reach the top."
+  },
+  "related": [
+    "cpp-post-office-parcel-window-order",
+    "cpp-cricket-selection-top-third"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Agla patient, please",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein `A id level`, `C id level`, `L id` ya `N` hota hai.",
+      "output_format": "Har `N` ke liye `next()` ka jawab print karo. Ant mein `waiting` aur bache hue patients ki ginti print karo.",
+      "constraints": "- `1 ≤ q ≤ 30000`\n- `1 ≤ id ≤ 1000000000`\n- `1 ≤ level ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Aakhri line `waiting k` hamesha print hoti hai.",
+        "ties": "Barabar level: jiska level sabse pehle set hua tha."
+      },
+      "hints": [
+        "`priority_queue` beech ke item tak nahi pahunch sakti. Agar purani entry wahin padi rahe to?",
+        "Har admit aur change par nayi entry push karo. Map mein yaad rakho ki har patient ki asli entry kaunsi hai.",
+        "Har entry ko ek chalta number do; `next` mein wo tops phenk do jinka number map wale se match nahi karta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Wait karne wale patients map mein rakho aur har call par sabko dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har level set par numbered entry push karo, aur top par aane par purane number wali entries phenk do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Patient 5 ko same level par change karna use dobara set karta hai, isliye ab patient 3 zyada purana hai. Phir 9 ka level sabse ooncha hai."
+            },
+            {
+              "explanation": "Change ke baad patient 1 ka level 1 hai, isliye purana level 9 nahi ginna."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`priority_queue` ke andar item ko delete ya update kaise karte ho?",
+        "back": "Nahi karte. Naya version push karo, current version number map mein likho, aur purani entries top par aane par chhod do."
+      }
+    }
+  }
+}

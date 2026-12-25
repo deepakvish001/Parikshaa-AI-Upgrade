@@ -1,0 +1,473 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-canteen-undo-last-serve",
+  "version": 1,
+  "title": "The canteen counter with undo",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "stl",
+      "stack",
+      "priority-queue"
+    ],
+    "patterns": [
+      "min-heap",
+      "stack",
+      "comparator",
+      "class-design"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic ideas of a priority order and an undo history, joined in one class.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "The STL in depth",
+      "position": 205
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `1 minutes` (a new order), `2` (serve) or `3` (undo).",
+  "output_format": "For every line `2` or `3` print the number returned.",
+  "constraints": "- `1 ≤ q ≤ 90000`\n- `1 ≤ minutes ≤ 100000`\n- At least one line is `2` or `3`.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 90000
+    },
+    {
+      "name": "minutes",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Serving with no waiting order, or undo with nothing to take back, prints `-1`.",
+    "ties": "Fewest minutes first, then the smaller token."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-oldest-serve-undone.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the served orders in a queue, so undo takes back the oldest serve."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-one-undo.cpp"
+      },
+      "expect": "WA",
+      "why": "Remembers just the last served order, so a second undo finds nothing."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sort-at-every-serve.cpp"
+      },
+      "expect": "TLE",
+      "why": "Sorts all waiting orders again at every serve."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8\n1 7\n1 3\n2\n3\n2\n2\n3\n3\n",
+          "expected": "2\n2\n2\n1\n1\n2\n",
+          "explanation": "Order 2 is quicker and is served; undo brings it back and it is served again, then order 1. Two undos take back 1 and then 2."
+        },
+        {
+          "input": "6\n3\n1 5\n1 5\n2\n1 2\n2\n",
+          "expected": "-1\n1\n3\n",
+          "explanation": "There is nothing to undo at first. Orders 1 and 2 tie, so token 1 goes first. Then the quicker order 3 passes order 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\n",
+          "note": "serve with nothing"
+        },
+        {
+          "input": "1\n3\n",
+          "note": "undo with nothing"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n1 100000\n1 1\n2\n2\n2\n",
+          "note": "smallest and largest minutes"
+        },
+        {
+          "input": "7\n1 4\n1 4\n1 4\n2\n2\n2\n2\n",
+          "note": "all equal"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10\n1 3\n1 1\n1 2\n2\n2\n2\n3\n3\n3\n3\n",
+          "note": "many undos in a row"
+        },
+        {
+          "input": "8\n1 10\n1 20\n2\n3\n1 1\n2\n2\n2\n",
+          "note": "a quicker order arrives after an undo"
+        },
+        {
+          "input": "9\n1 2\n1 1\n2\n2\n3\n3\n2\n2\n3\n",
+          "note": "undo twice with a serve between"
+        },
+        {
+          "input": "6\n1 5\n2\n1 5\n3\n2\n2\n",
+          "note": "an undone order meets an equal newer one"
+        },
+        {
+          "input": "5\n1 9\n2\n2\n3\n3\n",
+          "note": "undo after a failed serve"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n2\n3\n2\n3\n",
+          "note": "every answer is -1"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small"
+        ],
+        [
+          2,
+          6,
+          "undo"
+        ],
+        [
+          3,
+          8,
+          "small"
+        ],
+        [
+          4,
+          10,
+          "same"
+        ],
+        [
+          5,
+          12,
+          "empty"
+        ],
+        [
+          6,
+          14,
+          "unwind"
+        ],
+        [
+          7,
+          16,
+          "fill"
+        ],
+        [
+          8,
+          18,
+          "small"
+        ],
+        [
+          9,
+          20,
+          "undo"
+        ],
+        [
+          10,
+          22,
+          "down"
+        ],
+        [
+          11,
+          24,
+          "up"
+        ],
+        [
+          12,
+          26,
+          "same"
+        ],
+        [
+          13,
+          28,
+          "small"
+        ],
+        [
+          14,
+          30,
+          "unwind"
+        ],
+        [
+          15,
+          32,
+          "undo"
+        ],
+        [
+          16,
+          34,
+          "fill"
+        ],
+        [
+          17,
+          36,
+          "empty"
+        ],
+        [
+          18,
+          38,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          90000,
+          "mix"
+        ],
+        [
+          22,
+          90000,
+          "small"
+        ],
+        [
+          23,
+          89999,
+          "undo"
+        ],
+        [
+          24,
+          90000,
+          "empty"
+        ],
+        [
+          25,
+          90000,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          90000,
+          "fill"
+        ],
+        [
+          32,
+          90000,
+          "unwind"
+        ],
+        [
+          33,
+          80000,
+          "fill"
+        ],
+        [
+          34,
+          90000,
+          "down"
+        ],
+        [
+          35,
+          90000,
+          "up"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two questions are asked: which waiting order is smallest, and which serve was the latest. Each needs its own container.",
+    "A min heap holds the waiting orders; a stack holds the served ones.",
+    "Serve moves the top of the heap onto the stack; undo moves the top of the stack back into the heap."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Keep the waiting orders in a list, search it for the smallest at each serve, and keep the served ones in a second list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log q)",
+      "space": "O(q)",
+      "summary": "A min heap of orders for serving and a stack of served orders for undo."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Which containers give a smallest-first order with an undo of the latest removals?",
+    "back": "A min heap for what waits and a stack for what was removed; undo moves the top of the stack back to the heap."
+  },
+  "related": [
+    "cpp-mess-lines-smallest-roll",
+    "cpp-hostel-repair-turn-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Undo wala canteen counter",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli har `q` lines mein `1 minutes` (naya order), `2` (serve) ya `3` (undo) hota hai.",
+      "output_format": "Har `2` ya `3` wali line ke liye return hua number print hota hai.",
+      "constraints": "- `1 ≤ q ≤ 90000`\n- `1 ≤ minutes ≤ 100000`\n- Kam se kam ek line `2` ya `3` hai.",
+      "statement_rules": {
+        "output_when_empty": "Bina waiting order ke serve, ya wapas lene ko kuch na hone par undo, `-1` print karta hai.",
+        "ties": "Sabse kam minutes pehle, phir chhota token."
+      },
+      "hints": [
+        "Do sawaal hain: kaunsa waiting order sabse chhota hai, aur kaunsa serve sabse haal ka tha. Har ek ko apna container chahiye.",
+        "Min heap waiting orders rakhta hai; stack serve ho chuke orders.",
+        "Serve heap ka top stack par rakhta hai; undo stack ka top wapas heap mein daalta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Waiting orders ek list mein rakho, har serve par sabse chhota dhoondo, aur serve hue orders dusri list mein rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Serve ke liye orders ka min heap aur undo ke liye serve hue orders ka stack."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Order 2 jaldi banta hai aur serve hota hai; undo use wapas laata hai aur wo phir serve hota hai, phir order 1. Do undo pehle 1 aur phir 2 wapas lete hain."
+            },
+            {
+              "explanation": "Shuru mein undo karne ko kuch nahi. Order 1 aur 2 barabar hain, to token 1 pehle. Phir jaldi wala order 3, order 2 se aage jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Sabse chhota pehle aur haal ke removals ka undo, iske liye kaunse containers?",
+        "back": "Jo wait kar raha hai uske liye min heap aur jo hata uske liye stack; undo stack ka top wapas heap mein daalta hai."
+      }
+    }
+  }
+}
