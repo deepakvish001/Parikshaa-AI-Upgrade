@@ -1,0 +1,713 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "court-scattered-case-files-spread",
+  "version": 1,
+  "title": "How far the case files are scattered",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2250,
+  "tags": {
+    "topics": [
+      "divide-and-conquer",
+      "offline-queries",
+      "binary-indexed-tree",
+      "data-structures"
+    ],
+    "patterns": [
+      "cdq-divide-and-conquer",
+      "neighbour-links",
+      "offline-deletions"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of files being refiled under other case numbers on a court shelf; turning changes into added and removed points is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Advanced data structures",
+      "position": 407
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `q`. The second line has `n` integers, the case numbers of the files at places 1 to n. Each of the next `q` lines is `1 p c` or `2 l r`.",
+  "output_format": "For every entry of kind 2, print the total spread on its own line.",
+  "constraints": "- `1 ≤ n, q ≤ 30000`\n- `1 ≤ case number ≤ 10^9`\n- `1 ≤ p ≤ n` and `1 ≤ l ≤ r ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A stretch in which no case has two files has total 0. If there is no entry of kind 2, print nothing.",
+    "ties": "An entry may give a file the case number it already has. Then nothing changes."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-neighbours-not-joined.cpp"
+      },
+      "expect": "WA",
+      "why": "When a file leaves a case, removes its two gaps but forgets the new gap between the two files around it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-old-gap-kept.cpp"
+      },
+      "expect": "WA",
+      "why": "When a file joins a case between two of its files, keeps the old gap that it splits."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-file-at-l-lost.cpp"
+      },
+      "expect": "WA",
+      "why": "Handles a question before the gaps that start at the same place, so gaps beginning at place l are lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-walk-the-stretch.cpp"
+      },
+      "expect": "TLE",
+      "why": "Walks over the whole stretch for every question, about 450 million hash look-ups."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 5\n7 4 7 4 7\n2 1 5\n1 3 4\n2 1 5\n1 5 4\n2 3 5\n",
+          "expected": "6\n6\n2\n",
+          "explanation": "At first case 7 spans places 1 to 5 (4) and case 4 spans places 2 to 4 (2): 6. After the change, case 7 spans 1 to 5 (4) and case 4 spans 2 to 4 (2): still 6. Then places 3 to 5 all hold case 4: spread 2."
+        },
+        {
+          "input": "4 4\n9 9 9 9\n2 2 3\n1 2 5\n2 1 4\n2 2 3\n",
+          "expected": "1\n3\n0\n",
+          "explanation": "Places 2 and 3 are 1 apart. After place 2 gets case 5, case 9 still reaches from place 1 to 4. In places 2 to 3 the two files now belong to different cases."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5\n2 1 1\n",
+          "note": "one place, one question"
+        },
+        {
+          "input": "1 1\n5\n1 1 6\n",
+          "note": "one place and only a change"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1000000000 999999999 1000000000\n2 1 3\n1 2 1000000000\n2 1 3\n",
+          "note": "largest case numbers"
+        },
+        {
+          "input": "3 4\n2 2 2\n2 1 3\n1 2 2\n2 1 3\n2 2 2\n",
+          "note": "a change to the same number"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 5\n4 4 4 4 4\n2 1 5\n1 3 1\n2 1 5\n2 3 5\n2 1 3\n",
+          "note": "the middle file leaves, the outer two stay linked"
+        },
+        {
+          "input": "4 6\n8 8 8 8\n1 2 3\n2 1 4\n1 2 8\n2 1 4\n2 2 4\n2 1 2\n",
+          "note": "a file leaves and comes back"
+        },
+        {
+          "input": "6 6\n1 2 1 2 1 2\n2 1 6\n1 1 2\n2 1 6\n1 6 1\n2 1 6\n2 2 5\n",
+          "note": "the first and the last file of a case change"
+        },
+        {
+          "input": "5 7\n1 2 3 4 5\n2 1 5\n1 5 100\n1 1 100\n2 1 5\n1 3 100\n2 2 5\n2 3 3\n",
+          "note": "a brand new case number appears and grows"
+        },
+        {
+          "input": "3 2\n1 1 1\n1 1 2\n1 2 2\n",
+          "note": "no question at all"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n1 2 3 4\n2 1 4\n2 2 3\n2 4 4\n",
+          "note": "every answer is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          6,
+          "two"
+        ],
+        [
+          2,
+          6,
+          8,
+          "two"
+        ],
+        [
+          3,
+          8,
+          10,
+          "three"
+        ],
+        [
+          4,
+          8,
+          12,
+          "pairs"
+        ],
+        [
+          5,
+          10,
+          12,
+          "two"
+        ],
+        [
+          6,
+          12,
+          15,
+          "three"
+        ],
+        [
+          7,
+          9,
+          20,
+          "one"
+        ],
+        [
+          8,
+          15,
+          18,
+          "pairs"
+        ],
+        [
+          9,
+          20,
+          25,
+          "two"
+        ],
+        [
+          10,
+          25,
+          30,
+          "three"
+        ],
+        [
+          11,
+          30,
+          40,
+          "pairs"
+        ],
+        [
+          12,
+          40,
+          40,
+          "two"
+        ],
+        [
+          13,
+          60,
+          60,
+          "three"
+        ],
+        [
+          14,
+          70,
+          70,
+          "one"
+        ],
+        [
+          15,
+          90,
+          80,
+          "pairs"
+        ],
+        [
+          16,
+          120,
+          90,
+          "few"
+        ],
+        [
+          17,
+          16,
+          30,
+          "distinct"
+        ],
+        [
+          18,
+          50,
+          60,
+          "few"
+        ],
+        [
+          19,
+          7,
+          25,
+          "two"
+        ],
+        [
+          20,
+          11,
+          40,
+          "three"
+        ],
+        [
+          21,
+          130,
+          100,
+          "two"
+        ],
+        [
+          22,
+          100,
+          120,
+          "pairs"
+        ],
+        [
+          23,
+          36,
+          50,
+          "few"
+        ],
+        [
+          24,
+          14,
+          14,
+          "one"
+        ],
+        [
+          25,
+          80,
+          100,
+          "random"
+        ],
+        [
+          26,
+          110,
+          80,
+          "three"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          30000,
+          "random"
+        ],
+        [
+          32,
+          30000,
+          30000,
+          "two"
+        ],
+        [
+          33,
+          30000,
+          30000,
+          "pairs"
+        ],
+        [
+          34,
+          30000,
+          30000,
+          "one"
+        ],
+        [
+          35,
+          20000,
+          30000,
+          "three"
+        ],
+        [
+          36,
+          30000,
+          30000,
+          "distinct"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          30000,
+          "wide"
+        ],
+        [
+          42,
+          30000,
+          30000,
+          "spread"
+        ],
+        [
+          43,
+          30000,
+          30000,
+          "wide"
+        ],
+        [
+          44,
+          30000,
+          30000,
+          "spread"
+        ],
+        [
+          45,
+          30000,
+          30000,
+          "random"
+        ],
+        [
+          46,
+          29999,
+          30000,
+          "few"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write last minus first as a sum of smaller gaps. Which gaps?",
+    "It is the sum of `v − u` over every two files `u < v` of the case that are neighbours among that case. A gap counts for the stretch exactly when `l ≤ u` and `v ≤ r`. One changed case number adds and removes only a few gaps.",
+    "So a gap is a point `(u, v)` with weight `v − u`, added or removed with weight `+` or `−`. Answer the rectangle sums offline: divide and conquer over time, sweep by `u`, Fenwick tree over `v`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "For every question, walk over the stretch, remember the first place of each case and add the steps to its later files."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log (n + q) log n)",
+      "space": "O(n + q)",
+      "summary": "Keep the places of every case sorted. A spread is the sum of gaps between neighbours, so each gap is a weighted point, and a change adds or removes at most six points. Count the points inside l..r offline with divide and conquer over time."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "court-scattered-case-files-spr-run",
+      "kind": "dry-run",
+      "alt": "The first sample. A question, then place 3 gets another case number, then the same question again, and one more change and question.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "now",
+          "x",
+          "y",
+          "events",
+          "answers"
+        ],
+        "steps": {
+          "ask": {
+            "caption": "A question about places {x} to {y} is added to the timeline.",
+            "focus": {
+              "layer": "events",
+              "at": "len(events) - 1"
+            }
+          },
+          "change": {
+            "caption": "Place {x} now belongs to case {y}. The gaps that vanish and appear were added to the timeline.",
+            "focus": {
+              "layer": "now",
+              "at": "x"
+            }
+          }
+        },
+        "end": {
+          "caption": "The divide and conquer then adds up, for each question, the gaps before it that lie inside: {join($out)}."
+        },
+        "view": [
+          {
+            "id": "now",
+            "layer": "array",
+            "label": "case number at each place (index 0 is not used)",
+            "value": "now"
+          },
+          {
+            "id": "events",
+            "layer": "array",
+            "label": "gaps (left, right, weight) and questions, in time order",
+            "value": "events"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "y"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Point updates of colours, and the query asks for the sum over colours of (last - first) inside [l, r]. How?",
+    "back": "Spread = sum of gaps between neighbours of the same colour. A gap (u, v) counts iff l ≤ u and v ≤ r. A change adds or removes O(1) gaps: offline weighted points, CDQ over time."
+  },
+  "related": [
+    "court-cabinets-within-walking-distance",
+    "court-urgent-tray-best-file",
+    "court-record-bundle-averages"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Case ki files kitni door tak bikhri hain",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `q` hain. Doosri line me `n` integers hain, jagah 1 se n tak ki files ke case numbers. Agli `q` lines me se har ek `1 p c` ya `2 l r` hai.",
+      "output_format": "Kind 2 ki har entry ke liye total spread apni alag line par print karo.",
+      "constraints": "- `1 ≤ n, q ≤ 30000`\n- `1 ≤ case number ≤ 10^9`\n- `1 ≤ p ≤ n` and `1 ≤ l ≤ r ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Jis hisse me kisi case ki do files nahi, uska total 0 hai. Kind 2 ki koi entry na ho to kuch print mat karo.",
+        "ties": "Koi entry file ko wahi case number de sakti hai jo uska pehle se hai. Tab kuch nahi badalta."
+      },
+      "hints": [
+        "Aakhri minus pehli ko chhote gaps ke jod ki tarah likho. Kaunse gaps?",
+        "Wo case ki har do padosi files `u < v` ke `v − u` ka jod hai. Ek gap hisse me tabhi ginta hai jab `l ≤ u` aur `v ≤ r`. Ek case number badalne se sirf kuch hi gaps judte aur hat-te hain.",
+        "To har gap ek point `(u, v)` hai jiska weight `v − u` hai, jo `+` ya `−` weight se judta hai. Rectangle sums offline nikaalo: time par divide and conquer, `u` se sweep, `v` par Fenwick tree."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal par hisse me chalo, har case ki pehli jagah yaad rakho aur baad wali files tak ki doori jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har case ki jagahein sorted rakho. Spread padosiyon ke gaps ka jod hai, to har gap ek weight wala point hai, aur ek badlaav zyada se zyada chhe points jodta-hatata hai. l..r ke andar ke points time par divide and conquer se offline gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shuru me case 7 jagah 1 se 5 tak (4) aur case 4 jagah 2 se 4 tak (2) hai: 6. Badlaav ke baad case 7 jagah 1 se 5 tak (4) aur case 4 jagah 2 se 4 tak (2) hai: ab bhi 6. Phir jagah 3 se 5 sab case 4 ki hain: spread 2."
+            },
+            {
+              "explanation": "Jagah 2 aur 3 ke beech 1 ki doori hai. Jagah 2 ko case 5 milne ke baad bhi case 9 jagah 1 se 4 tak hai. Jagah 2 se 3 me ab dono files alag case ki hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "court-scattered-case-files-spr-run",
+          "alt": "Pehla sample. Ek sawaal, phir jagah 3 ka case number badalta hai, phir wahi sawaal, aur ek aur badlaav aur sawaal.",
+          "data": {
+            "steps": {
+              "ask": {
+                "caption": "Jagah {x} se {y} ka sawaal timeline me juda."
+              },
+              "change": {
+                "caption": "Jagah {x} ab case {y} ki hai. Jo gaps hate aur bane, wo timeline me jud gaye."
+              }
+            },
+            "end": {
+              "caption": "Phir divide and conquer har sawaal ke liye usse pehle wale andar ke gaps jodta hai: {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Colours par point updates, aur query [l, r] ke andar har colour ke (last - first) ka jod maangti hai. Kaise?",
+        "back": "Spread = same colour ke padosiyon ke gaps ka jod. Gap (u, v) tabhi ginta hai jab l ≤ u aur v ≤ r. Ek badlaav O(1) gaps jodta-hatata hai: offline weighted points, time par CDQ."
+      }
+    }
+  }
+}
