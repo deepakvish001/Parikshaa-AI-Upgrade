@@ -1,0 +1,430 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-school-roll-call-by-hand",
+  "version": 1,
+  "title": "Roll call, one number at a time",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "iterators"
+    ],
+    "patterns": [
+      "iterator-protocol"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of an iterable range written by hand.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Collections, iterators and errors",
+      "position": 101
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `first`, `step` and `last`. The second line holds `q`. Then `q` commands follow, one a line. A slot is used only after it was made.",
+  "output_format": "`make` prints nothing. `next s` prints the value and `done` (`true` or `false`), with `-` for an undefined value. `take` and `rest` print their numbers on one line, or `none`.",
+  "constraints": "- `-10^12 ≤ first, last ≤ 10^12`\n- `1 ≤ step ≤ 10^9`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ k ≤ 50`",
+  "constraints_structured": [
+    {
+      "name": "first",
+      "type": "int64",
+      "min": -1000000000000,
+      "max": 1000000000000
+    },
+    {
+      "name": "step",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "last",
+      "type": "int64",
+      "min": -1000000000000,
+      "max": 1000000000000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one command that prints. `take` and `rest` print `none` when they get no number."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-shared-position.js"
+      },
+      "expect": "WA",
+      "why": "The position is kept on the RollCall object, so a new iterator does not start at first and two iterators move each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-value-after-done.js"
+      },
+      "expect": "WA",
+      "why": "The result past the end still carries the number that was too big."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-last-left-out.js"
+      },
+      "expect": "WA",
+      "why": "Stops before last even when last itself is in the list."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 4 13\n5\nmake 0\nnext 0\nnext 0\nnext 0\nnext 0\n",
+          "expected": "5 false\n9 false\n13 false\n- true\n",
+          "explanation": "The numbers are 5, 9 and 13. The fourth call finds nothing left."
+        },
+        {
+          "input": "1 2 9\n6\nmake 0\nnext 0\nmake 1\nnext 1\nrest 0 2\ntake 3\n",
+          "expected": "1 false\n1 false\n3 5\n1 3 5\n",
+          "explanation": "Slot 1 starts again at 1. Slot 0 goes on from 3, and `take` begins a new iterator of its own."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 1 7\n3\nmake 0\nnext 0\nnext 0\n",
+          "note": "one number"
+        },
+        {
+          "input": "3 1 2\n1\ntake 1\n",
+          "note": "nothing in the list"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "999999999998 1 1000000000000\n2\ntake 50\ntake 2\n",
+          "note": "largest numbers"
+        },
+        {
+          "input": "-1000000000000 1000000000 1000000000000\n4\nmake 2\nnext 2\nrest 2 3\nnext 2\n",
+          "note": "smallest numbers, biggest step"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 1 1\n6\nmake 0\nnext 0\nnext 0\nnext 0\nnext 0\nnext 0\n",
+          "note": "next again and again after the end"
+        },
+        {
+          "input": "4 2 6\n5\nmake 1\nrest 1 50\nrest 1 1\nnext 1\ntake 50\n",
+          "note": "rest after the end"
+        },
+        {
+          "input": "1 5 10\n3\ntake 50\nmake 0\nrest 0 50\n",
+          "note": "last not on a step"
+        },
+        {
+          "input": "2 2 8\n5\nmake 0\nrest 0 3\nmake 0\nnext 0\nnext 0\n",
+          "note": "remaking a slot starts again"
+        },
+        {
+          "input": "-2 1 2\n9\nmake 0\nmake 1\nnext 0\nmake 2\nnext 0\nnext 1\nnext 2\nrest 1 2\nnext 0\n",
+          "note": "three iterators by turns, through zero"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3 4\n4\ntake 1\nmake 0\nrest 0 5\ntake 9\n",
+          "note": "every line is none"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "norm"
+        ],
+        [
+          2,
+          10,
+          "norm"
+        ],
+        [
+          3,
+          12,
+          "exact"
+        ],
+        [
+          4,
+          6,
+          "empty"
+        ],
+        [
+          5,
+          12,
+          "exact"
+        ],
+        [
+          6,
+          15,
+          "norm"
+        ],
+        [
+          7,
+          15,
+          "exact"
+        ],
+        [
+          8,
+          5,
+          "norm"
+        ],
+        [
+          9,
+          20,
+          "norm"
+        ],
+        [
+          10,
+          20,
+          "exact"
+        ],
+        [
+          11,
+          9,
+          "empty"
+        ],
+        [
+          12,
+          14,
+          "norm"
+        ],
+        [
+          13,
+          16,
+          "exact"
+        ],
+        [
+          14,
+          18,
+          "norm"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "huge"
+        ],
+        [
+          22,
+          2000,
+          "norm"
+        ],
+        [
+          23,
+          2000,
+          "exact"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "huge"
+        ],
+        [
+          32,
+          300,
+          "huge"
+        ],
+        [
+          33,
+          2000,
+          "empty"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Where must the current position live so that two iterators do not share it?",
+    "`[Symbol.iterator]()` returns a fresh object with its own current number and a `next` method.",
+    "Give that object its own `[Symbol.iterator]() { return this; }`, and compare the current number with `last` before handing it out."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(length)",
+      "space": "O(length)",
+      "summary": "Build an array of all roll numbers and return its iterator; the list may hold trillions of numbers, so memory runs out."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per number",
+      "space": "O(1)",
+      "summary": "Each iterator keeps only the next number to give, so its memory does not grow with the length of the list."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What makes an object work with `for...of`?",
+    "back": "A `[Symbol.iterator]()` method that returns an object whose `next()` gives `{ value, done }`; keep the position inside that new object."
+  },
+  "related": [
+    "js-hostel-wash-days-register",
+    "js-cricket-scorecard-inside-scorecard",
+    "js-bus-stand-endless-timetable"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Roll call, ek number ek baar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `first`, `step` aur `last` hain. Doosri line mein `q` hai. Phir `q` commands hain, ek line mein ek. Slot banne ke baad hi use hota hai.",
+      "output_format": "`make` kuch print nahi karta. `next s` value aur `done` (`true` ya `false`) print karta hai, undefined value ke liye `-`. `take` aur `rest` apne numbers ek line mein print karte hain, ya `none`.",
+      "constraints": "- `-10^12 ≤ first, last ≤ 10^12`\n- `1 ≤ step ≤ 10^9`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ k ≤ 50`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command hamesha print karti hai. Koi number na mile to `take` aur `rest` `none` print karte hain."
+      },
+      "hints": [
+        "Current position kahan rakhein ki do iterators use share na karein?",
+        "`[Symbol.iterator]()` ek naya object return kare jiska apna current number aur `next` method ho.",
+        "Us object ko bhi `[Symbol.iterator]() { return this; }` do, aur number dene se pehle use `last` se compare karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare roll numbers ka array banao aur uska iterator do; list mein trillions numbers ho sakte hain, memory khatam ho jaayegi."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har iterator sirf agla number yaad rakhta hai, isliye list ki lambai se memory nahi badhti."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Numbers 5, 9 aur 13 hain. Chauthi call ko kuch nahi bachta."
+            },
+            {
+              "explanation": "Slot 1 phir 1 se shuru hota hai. Slot 0 3 se aage chalta hai, aur `take` apna naya iterator banata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Object `for...of` ke saath kaise chalta hai?",
+        "back": "`[Symbol.iterator]()` method jo aisa object de jiska `next()` `{ value, done }` de; position usi naye object ke andar rakho."
+      }
+    }
+  }
+}

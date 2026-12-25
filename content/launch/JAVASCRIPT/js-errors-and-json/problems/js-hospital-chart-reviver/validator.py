@@ -1,0 +1,55 @@
+import sys
+
+DATA = sys.stdin.read().split("\n")
+if DATA and DATA[-1] == "":
+    DATA.pop()
+AT = 0
+
+
+def need(ok, message):
+    if not ok:
+        print(f"line {AT}: {message}", file=sys.stderr)
+        sys.exit(1)
+
+
+def line():
+    global AT
+    need(AT < len(DATA), "a line is missing")
+    AT += 1
+    text = DATA[AT - 1]
+    need(text == text.strip() and "  " not in text, "spaces at an end, or two together")
+    return text
+
+
+def ints(count=None, lo=None, hi=None):
+    out = []
+    for x in line().split(" "):
+        need(x.lstrip("-").isdigit() and str(int(x)) == x, f"{x!r} is not a plain integer")
+        out.append(int(x))
+    need(count is None or len(out) == count, f"expected {count} numbers, found {len(out)}")
+    need(lo is None or min(out) >= lo, f"a number is below {lo}")
+    need(hi is None or max(out) <= hi, f"a number is above {hi}")
+    return out
+
+
+import json
+t = ints(1, 1, 500)[0]
+def check(v, depth):
+    need(depth <= 8, "deep")
+    if isinstance(v, dict):
+        for k, x in v.items():
+            need(k.isalpha(), "key")
+            check(x, depth + 1)
+    elif isinstance(v, list):
+        for x in v:
+            check(x, depth + 1)
+    elif isinstance(v, str):
+        need(" " not in v, "space")
+    else:
+        need(v is None or isinstance(v, int), "number")
+for _ in range(t):
+    s = line()
+    need(len(s) <= 1500, "long")
+    check(json.loads(s), 0)
+
+need(AT == len(DATA), "extra lines at the end")

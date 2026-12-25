@@ -1,0 +1,501 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-hostel-wiring-safe-print",
+  "version": 1,
+  "title": "Printing the hostel map",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "json",
+      "javascript",
+      "recursion"
+    ],
+    "patterns": [
+      "replacer",
+      "cycle-detection"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hostel story and tests; the classic idea of printing an object graph that has cycles.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Collections, iterators and errors",
+      "position": 209
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`, the number of objects, numbered `0` to `n-1`; object `0` is the root. Line `i` is `o k` followed by `k` pairs `key value`, or `a k` followed by `k` values. A value is `n5` (number 5), `shello` (string), `u` (undefined), `z` (null) or `@3` (object 3).",
+  "output_format": "One line: the JSON text, or `not stable` if the two calls differ.",
+  "constraints": "- `1 ≤ n ≤ 200`\n- `0 ≤ k ≤ 20`\n- keys in one object are different and start with a letter\n- the printed text has at most `200000` characters",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty root prints `{}` or `[]`."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-seen-forever.js"
+      },
+      "expect": "WA",
+      "why": "It remembers every object ever visited, so a shared object is called circular."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-only-root.js"
+      },
+      "expect": "RE",
+      "why": "It looks only for the root and the holder, so a longer loop inside still throws."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-drops-undefined.js"
+      },
+      "expect": "WA",
+      "why": "It lets JSON drop undefined values instead of writing them."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\no 2 room n12 floor @1\no 2 first @0 lift u\n",
+          "expected": "{\"room\":12,\"floor\":{\"first\":\"[Circular]\",\"lift\":\"[Missing]\"}}\n",
+          "explanation": "The floor points back to the root, which is still open, and `lift` is `undefined`."
+        },
+        {
+          "input": "3\na 3 @1 @1 @0\no 1 bed @2\na 2 u z\n",
+          "expected": "[{\"bed\":[\"[Missing]\",null]},{\"bed\":[\"[Missing]\",null]},\"[Circular]\"]\n",
+          "explanation": "Object 1 appears twice side by side, so it is written twice; only the last item is circular."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\no 0\n",
+          "note": "empty object"
+        },
+        {
+          "input": "1\na 0\n",
+          "note": "empty array"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\no 2 me @0 you @0\n",
+          "note": "object points to itself"
+        },
+        {
+          "input": "1\na 20 n1 n-2 n0 u z s sab u u u n999 @0 n5 n6 n7 n8 n9 u z sx\n",
+          "note": "twenty items"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\no 2 l @1 r @2\no 1 d @3\no 1 d @3\no 1 x n1\n",
+          "note": "diamond"
+        },
+        {
+          "input": "3\no 1 a @1\no 1 b @2\no 1 c @1\n",
+          "note": "loop between two children only"
+        },
+        {
+          "input": "3\na 2 @1 @2\na 2 @0 @2\no 1 up @1\n",
+          "note": "shared object inside a loop"
+        },
+        {
+          "input": "2\no 3 a u b @1 c u\na 3 u u u\n",
+          "note": "undefined everywhere"
+        },
+        {
+          "input": "1\no 3 q sa\"b bs sc\\d e s\n",
+          "note": "strings needing escapes"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\na 2 @0 @1\na 3 @0 @1 @1\n",
+          "note": "only circular items"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          4,
+          2,
+          "back"
+        ],
+        [
+          4,
+          4,
+          3,
+          "shared"
+        ],
+        [
+          5,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          6,
+          6,
+          4,
+          "mix"
+        ],
+        [
+          7,
+          3,
+          1,
+          "chain"
+        ],
+        [
+          8,
+          5,
+          2,
+          "chain"
+        ],
+        [
+          9,
+          6,
+          2,
+          "shared"
+        ],
+        [
+          10,
+          7,
+          3,
+          "back"
+        ],
+        [
+          11,
+          1,
+          5,
+          "mix"
+        ],
+        [
+          12,
+          2,
+          6,
+          "back"
+        ],
+        [
+          13,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          14,
+          8,
+          2,
+          "shared"
+        ],
+        [
+          15,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          6,
+          3,
+          "chain"
+        ],
+        [
+          17,
+          4,
+          4,
+          "back"
+        ],
+        [
+          18,
+          7,
+          2,
+          "mix"
+        ],
+        [
+          19,
+          9,
+          3,
+          "shared"
+        ],
+        [
+          20,
+          10,
+          2,
+          "back"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          3,
+          "mix"
+        ],
+        [
+          22,
+          150,
+          6,
+          "back"
+        ],
+        [
+          23,
+          100,
+          8,
+          "shared"
+        ],
+        [
+          24,
+          200,
+          10,
+          "back"
+        ],
+        [
+          25,
+          120,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          200,
+          1,
+          "chain"
+        ],
+        [
+          32,
+          200,
+          2,
+          "back"
+        ],
+        [
+          33,
+          40,
+          4,
+          "shared"
+        ],
+        [
+          34,
+          200,
+          15,
+          "chain"
+        ],
+        [
+          35,
+          30,
+          6,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A replacer is called for each value, and `this` is the object that holds it.",
+    "Remembering every object ever seen is too strict; remember only the open path.",
+    "Keep a stack: pop until its top is `this`, check whether `value` is inside, then push it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(size * depth)",
+      "space": "O(depth)",
+      "summary": "Recurse over the graph yourself, carrying the list of parents, and glue the text together."
+    },
+    {
+      "name": "optimal",
+      "time": "O(size * depth)",
+      "space": "O(depth)",
+      "summary": "The replacer keeps the stack of open objects, trimmed to the current holder before each check."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How is a cycle different from a shared object?",
+    "back": "A cycle points back to something still open on the current path; a shared object is only seen again elsewhere."
+  },
+  "related": [
+    "js-mess-bill-json-report",
+    "js-cricket-scorebook-own-stringify"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel ka naksha print karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai, objects ki ginti, numbers `0` se `n-1`; object `0` root hai. Line `i` hai `o k` aur phir `k` pairs `key value`, ya `a k` aur phir `k` values. Value `n5` (number 5), `shello` (string), `u` (undefined), `z` (null) ya `@3` (object 3) hoti hai.",
+      "output_format": "Ek line: JSON text, ya `not stable` agar do calls ke jawab alag hon.",
+      "constraints": "- `1 ≤ n ≤ 200`\n- `0 ≤ k ≤ 20`\n- ek object ki keys alag hain aur letter se shuru hoti hain\n- print hone wala text zyada se zyada `200000` characters ka hai",
+      "statement_rules": {
+        "output_when_empty": "Khaali root `{}` ya `[]` print karta hai."
+      },
+      "hints": [
+        "Replacer har value par chalta hai, aur `this` wo object hai jisme value hai.",
+        "Ab tak dekhe har object ko yaad rakhna zyada sakht hai; sirf khula raasta yaad rakho.",
+        "Ek stack rakho: top `this` hone tak pop karo, dekho `value` andar hai ya nahi, phir push karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Graph par khud recursion chalao, parents ki list saath rakho, aur text jodte jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Replacer khule objects ka stack rakhta hai, aur har check se pehle use current holder tak chhota karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Floor wapas root ko point karta hai, jo abhi khula hai, aur `lift` `undefined` hai."
+            },
+            {
+              "explanation": "Object 1 do baar saath saath aata hai, isliye do baar likha jaata hai; sirf aakhri item circular hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Cycle aur shared object mein kya farq hai?",
+        "back": "Cycle current raaste par abhi khuli cheez par wapas aata hai; shared object bas kahin aur dobara dikhta hai."
+      }
+    }
+  }
+}
