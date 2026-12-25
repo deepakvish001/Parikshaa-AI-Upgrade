@@ -1,0 +1,757 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "refrain-sung-twice-after-pause",
+  "version": 1,
+  "title": "Phrases that can return after a pause",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2250,
+  "tags": {
+    "topics": [
+      "strings",
+      "suffix-array",
+      "monotonic-stack"
+    ],
+    "patterns": [
+      "suffix-array",
+      "lcp-array",
+      "lcp-intervals",
+      "first-and-last-occurrence"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a folk song with refrains with our own numbers and tests; counting substrings with two occurrences far enough apart is a classic idea, here with a required gap.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings III",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has the song `s`. The second line has the integer `g`.",
+  "output_format": "Print one integer: the number of different refrains.",
+  "constraints": "- `1 ≤ |s| ≤ 10^5`\n- `0 ≤ g ≤ 10^5`\n- `s` has only lowercase English letters",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 100000,
+      "note": "lowercase letters"
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no phrase can return after the pause, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-neighbour-pairs-only.cpp"
+      },
+      "expect": "WA",
+      "why": "Checks each shared length only with the two starts of neighbouring suffixes, not the first and last start of the whole block."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-whole-block-or-nothing.cpp"
+      },
+      "expect": "WA",
+      "why": "Counts a block only when its longest phrase fits, although shorter phrases of the block may still fit."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-outer-is-the-stack-only.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the outer depth from the stack alone and forgets that the next LCP may be deeper, so lengths are counted twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-child-starts-not-passed-up.cpp"
+      },
+      "expect": "WA",
+      "why": "A closed block does not hand its smallest and largest start to the block around it."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-length-again.py"
+      },
+      "expect": "TLE",
+      "why": "Cuts every phrase of every length, which copies far too many letters on a repetitive song."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "abcab\n1\n",
+          "expected": "3\n",
+          "explanation": "The refrains are `a`, `b` and `ab`. The copies of `ab` start at places 1 and 4, and 4 is at least 1 + 2 + 1."
+        },
+        {
+          "input": "aaaa\n1\n",
+          "expected": "1\n",
+          "explanation": "Only `a` works. The copies of `aa` that are farthest apart start at places 1 and 3, which leaves no note between them."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\n0\n",
+          "note": "one note"
+        },
+        {
+          "input": "aa\n0\n",
+          "note": "two equal notes, no pause"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcda\n3\n",
+          "note": "the pause is just possible"
+        },
+        {
+          "input": "abcda\n4\n",
+          "note": "the pause is one too long"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcdefgh\n0\n",
+          "note": "every note different"
+        },
+        {
+          "input": "abcabc\n0\n",
+          "note": "copies touch and no pause is asked"
+        },
+        {
+          "input": "abcdexabcde\n3\n",
+          "note": "a short phrase of a long block fits"
+        },
+        {
+          "input": "abazabayabaqaba\n4\n",
+          "note": "first and last copy are not neighbours in sorted order"
+        },
+        {
+          "input": "aaaaaaaaab\n7\n",
+          "note": "overlapping copies only"
+        },
+        {
+          "input": "aaaaabbaa\n4\n",
+          "note": "a deeper block must hand its far start to the block around it"
+        },
+        {
+          "input": "aaaabaabaaabbabb\n7\n",
+          "note": "the same, on a longer mixed song"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcdefghabcdefgh\n0\n",
+          "note": "a doubled song"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "random",
+          "zero"
+        ],
+        [
+          2,
+          2,
+          "same",
+          "zero"
+        ],
+        [
+          3,
+          3,
+          "same",
+          "one"
+        ],
+        [
+          4,
+          5,
+          "random",
+          "zero"
+        ],
+        [
+          5,
+          6,
+          "same",
+          "edge"
+        ],
+        [
+          6,
+          7,
+          "period",
+          "zero"
+        ],
+        [
+          7,
+          8,
+          "period",
+          "one"
+        ],
+        [
+          8,
+          9,
+          "rare",
+          "zero"
+        ],
+        [
+          9,
+          10,
+          "rare",
+          "rand"
+        ],
+        [
+          10,
+          12,
+          "fib",
+          "zero"
+        ],
+        [
+          11,
+          12,
+          "fib",
+          "one"
+        ],
+        [
+          12,
+          13,
+          "thue",
+          "zero"
+        ],
+        [
+          13,
+          14,
+          "thue",
+          "rand"
+        ],
+        [
+          14,
+          15,
+          "double",
+          "zero"
+        ],
+        [
+          15,
+          16,
+          "double",
+          "rand"
+        ],
+        [
+          16,
+          17,
+          "mirror",
+          "zero"
+        ],
+        [
+          17,
+          18,
+          "mirror",
+          "one"
+        ],
+        [
+          18,
+          19,
+          "few",
+          "zero"
+        ],
+        [
+          19,
+          20,
+          "few",
+          "rand"
+        ],
+        [
+          20,
+          22,
+          "random",
+          "one"
+        ],
+        [
+          21,
+          24,
+          "same",
+          "half"
+        ],
+        [
+          22,
+          25,
+          "period",
+          "rand"
+        ],
+        [
+          23,
+          26,
+          "rare",
+          "one"
+        ],
+        [
+          24,
+          28,
+          "double",
+          "one"
+        ],
+        [
+          25,
+          30,
+          "few",
+          "one"
+        ],
+        [
+          26,
+          32,
+          "random",
+          "rand"
+        ],
+        [
+          27,
+          34,
+          "fib",
+          "rand"
+        ],
+        [
+          28,
+          36,
+          "same",
+          "rand"
+        ],
+        [
+          29,
+          40,
+          "double",
+          "half"
+        ],
+        [
+          30,
+          40,
+          "random",
+          "none"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          "random",
+          "zero"
+        ],
+        [
+          42,
+          100000,
+          "few",
+          "one"
+        ],
+        [
+          43,
+          100000,
+          "double",
+          "zero"
+        ],
+        [
+          44,
+          100000,
+          "thue",
+          "rand"
+        ],
+        [
+          45,
+          99999,
+          "mirror",
+          "zero"
+        ],
+        [
+          46,
+          100000,
+          "period",
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          100000,
+          "same",
+          "zero"
+        ],
+        [
+          52,
+          100000,
+          "same",
+          "one"
+        ],
+        [
+          53,
+          100000,
+          "same",
+          "half"
+        ],
+        [
+          54,
+          100000,
+          "period",
+          "zero"
+        ],
+        [
+          55,
+          100000,
+          "fib",
+          "zero"
+        ],
+        [
+          56,
+          100000,
+          "double",
+          "half"
+        ],
+        [
+          57,
+          100000,
+          "rare",
+          "zero"
+        ],
+        [
+          58,
+          100000,
+          "few",
+          "zero"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one phrase, which two copies give it the best chance?",
+    "Only the first and the last copy matter. Phrases that begin the same set of suffixes share both, and in sorted order such a set is one block.",
+    "Walk the LCP array with a stack. Each block stands for the lengths between its outer LCP and its inner LCP; merge the smallest and largest start upward and count the lengths that fit."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3)",
+      "space": "O(n^2)",
+      "summary": "For every length, remember the first start of each phrase and mark the phrase when a later start is far enough."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Visit every LCP interval with a stack, keep its smallest and largest start, and count its lengths that are at most largest - smallest - g."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "refrain-sung-twice-after-pause-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Blocks of suffixes open and close on a stack, and the refrains a, b and ab are counted.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "sa",
+          "lcp",
+          "p",
+          "depth",
+          "low",
+          "high",
+          "stack",
+          "total"
+        ],
+        "steps": {
+          "open": {
+            "caption": "A deeper block of shared length {depth} opens with starts from {low} to {high}.",
+            "focus": {
+              "layer": "lcp",
+              "at": "p"
+            }
+          },
+          "close": {
+            "caption": "A block closes with starts from {low} to {high}; its lengths that fit are added and the total is {total}.",
+            "focus": {
+              "layer": "lcp",
+              "at": "p"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: three phrases can return after one note of pause."
+        },
+        "view": [
+          {
+            "id": "lcp",
+            "layer": "array",
+            "label": "common prefix with the previous suffix in sorted order",
+            "value": "lcp"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "depth",
+              "low",
+              "high",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you count the substrings that have two occurrences far enough apart?",
+    "back": "For each LCP interval keep the smallest and largest start with a stack. It stands for lengths (outer depth, inner depth]; count those at most largest - smallest - gap."
+  },
+  "related": [
+    "duplicate-segments-count",
+    "window-distinct-anti-hash"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pause ke baad lautne wale tukde",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me geet `s` hai. Doosri line me integer `g` hai.",
+      "output_format": "Ek integer print karo: alag tek ki ginti.",
+      "constraints": "- `1 ≤ |s| ≤ 10^5`\n- `0 ≤ g ≤ 10^5`\n- `s` me sirf chhote English letters hain",
+      "statement_rules": {
+        "output_when_empty": "Agar koi tukda pause ke baad laut nahi sakta, to 0 print karo."
+      },
+      "hints": [
+        "Ek tukde ke liye kaunsi do copies se sabse achha mauka milta hai?",
+        "Sirf pehli aur aakhri copy matter karti hai. Jo tukde same suffixes ko shuru karte hain unki dono ek hi hoti hain, aur sorted order me aisa set ek block hai.",
+        "LCP array par stack ke saath chalo. Har block bahari LCP aur andar ke LCP ke beech ki lengths dikhata hai; sabse chhota aur bada start upar merge karo aur fit hone wali lengths gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har length ke liye har tukde ka pehla start yaad rakho aur door wala start milne par tukde ko mark karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Stack se har LCP interval dekho, uska sabse chhota aur bada start rakho, aur wo lengths gino jo bada - chhota - g tak hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Tek `a`, `b` aur `ab` hain. `ab` ki copies jagah 1 aur 4 se shuru hoti hain, aur 4 kam se kam 1 + 2 + 1 hai."
+            },
+            {
+              "explanation": "Sirf `a` chalta hai. `aa` ki sabse door wali copies jagah 1 aur 3 se shuru hoti hain, beech me koi sur nahi bachta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "refrain-sung-twice-after-pause-run",
+          "alt": "Pehla sample. Suffixes ke block stack par khulte aur band hote hain, aur tek a, b, ab gini jaati hain.",
+          "data": {
+            "steps": {
+              "open": {
+                "caption": "{depth} common length wala gehra block khula, starts {low} se {high} tak."
+              },
+              "close": {
+                "caption": "Ek block band hua, starts {low} se {high} tak; uski fit hone wali lengths judi aur total {total} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: teen tukde ek sur ke pause ke baad laut sakte hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Aise substrings kaise ginoge jinke do occurrences kaafi door hon?",
+        "back": "Stack se har LCP interval ka sabse chhota aur bada start rakho. Wo lengths (bahari depth, andar ki depth] dikhata hai; jo bada - chhota - gap tak hain unhe gino."
+      }
+    }
+  }
+}
