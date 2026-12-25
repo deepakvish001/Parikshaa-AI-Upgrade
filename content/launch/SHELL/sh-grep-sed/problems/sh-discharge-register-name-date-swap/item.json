@@ -1,0 +1,454 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-discharge-register-name-date-swap",
+  "version": 1,
+  "title": "The discharge register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "sed",
+      "regular-expressions"
+    ],
+    "patterns": [
+      "capture-groups",
+      "anchors"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of reordering fields with capture groups.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "grep, sed and awk",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The lines of the register.",
+  "output_format": "The same number of lines, rewritten where the shape fits.",
+  "constraints": "- `1 ≤ lines ≤ 3000`\n- `1 ≤ length of a line ≤ 100`\n- Printable ASCII; no space at the start or end of a line.",
+  "constraints_structured": [
+    {
+      "name": "lines",
+      "type": "string",
+      "min": 1,
+      "max": 3000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one line, so something is always printed."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-no-anchor.sh"
+      },
+      "expect": "WA",
+      "why": "Without ^ a line that only has the shape somewhere in the middle is rewritten too."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-dots-for-digits.sh"
+      },
+      "expect": "WA",
+      "why": "A dot matches any character, so a date made of letters or other signs is accepted."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-two-separate-rules.sh"
+      },
+      "expect": "WA",
+      "why": "Names and dates are swapped by two free rules, so dates and names inside the note change as well."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "Rao, Asha | 05-03-2025 | fever\nWard B checked\n",
+          "expected": "Asha Rao | 2025-03-05 | fever\nWard B checked\n",
+          "explanation": "Line 1 has the shape, so the names swap and the date is turned round. Line 2 does not."
+        },
+        {
+          "input": "Khan, Imran | 31-12-2024 | next visit 07-01-2025, bring file\nDr Sen, Ravi | 01-01-2025 | on duty\n",
+          "expected": "Imran Khan | 2024-12-31 | next visit 07-01-2025, bring file\nDr Sen, Ravi | 01-01-2025 | on duty\n",
+          "explanation": "The date in the note stays. Line 2 does not start with a surname and a comma."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "hello\n",
+          "note": "one plain line"
+        },
+        {
+          "input": "Das, Meena | 02-11-2023 |\n",
+          "note": "one line of the shape with nothing after it"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "Nair, Ravi | 09-09-2009 | zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\n",
+          "note": "a line of the longest length"
+        },
+        {
+          "input": "A, B | 00-00-0000 | c\n",
+          "note": "one-letter names"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "Rao, Asha | ab-cd-efgh | none\nRao, Asha | 1 -02-2025 | none\n",
+          "note": "dots would accept letters"
+        },
+        {
+          "input": "Note: Rao, Asha | 05-03-2025 | x\nDr Sen, Ravi | 01-01-2025 | y\n",
+          "note": "shape in the middle only"
+        },
+        {
+          "input": "Gill, Paul | 10-10-2010 | 11-11-2011 and 12-12-2012\nseen 01-02-2003 today\n",
+          "note": "dates inside the note"
+        },
+        {
+          "input": "Gill, Paul | 10-10-2010 | Shah, Nita called\nShah, Nita called at 5\n",
+          "note": "names inside the note"
+        },
+        {
+          "input": "Iyer,Asha | 05-03-2025 |\nIyer, Asha | 05-03-2025\nIyer, Asha |05-03-2025 |\nIyer, Asha | 05-03-20255 |\n",
+          "note": "missing bars and spaces"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "ward list\nnight shift\n12-12-2012\n",
+          "note": "nothing changes at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          "mix",
+          1
+        ],
+        [
+          102,
+          "mix",
+          2
+        ],
+        [
+          103,
+          "mix",
+          3
+        ],
+        [
+          104,
+          "mix",
+          3
+        ],
+        [
+          105,
+          "mix",
+          4
+        ],
+        [
+          106,
+          "mix",
+          4
+        ],
+        [
+          107,
+          "mix",
+          5
+        ],
+        [
+          108,
+          "mix",
+          5
+        ],
+        [
+          109,
+          "mix",
+          6
+        ],
+        [
+          110,
+          "mix",
+          6
+        ],
+        [
+          111,
+          "mix",
+          7
+        ],
+        [
+          112,
+          "mix",
+          8
+        ],
+        [
+          113,
+          "good",
+          3
+        ],
+        [
+          114,
+          "good",
+          5
+        ],
+        [
+          115,
+          "near",
+          4
+        ],
+        [
+          116,
+          "near",
+          6
+        ],
+        [
+          117,
+          "near",
+          8
+        ],
+        [
+          118,
+          "near",
+          10
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          119,
+          "mix",
+          800
+        ],
+        [
+          120,
+          "mix",
+          1200
+        ],
+        [
+          121,
+          "good",
+          900
+        ],
+        [
+          122,
+          "near",
+          1000
+        ],
+        [
+          123,
+          "mix",
+          1500
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          124,
+          "near",
+          1500
+        ],
+        [
+          125,
+          "good",
+          2500
+        ],
+        [
+          126,
+          "mix",
+          2500
+        ],
+        [
+          127,
+          "mix",
+          3000
+        ],
+        [
+          128,
+          "near",
+          2000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One substitution is enough: match the start of the line and put the pieces back in a new order.",
+    "Put round brackets around the two names and the three parts of the date; `\\1`, `\\2`, ... give them back.",
+    "Use `sed -E` with `^` at the start, `[A-Za-z]+` for a name, `[0-9]{2}` for two digits and `\\|` for a real bar."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total length)",
+      "space": "O(1)",
+      "summary": "Read line by line in bash, split each line by hand and rebuild it; correct but long and slow."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length)",
+      "space": "O(1)",
+      "summary": "One anchored substitution with five groups rewrites only the start of a line that fits, and leaves all else alone."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you reorder parts of a line with `sed`?",
+    "back": "Catch each part in `( )` with `sed -E` and write `\\1`, `\\2` in the new order. Anchor with `^` so only the right lines change."
+  },
+  "related": [
+    "sh-night-report-draft-removal",
+    "sh-helpline-call-log-check"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Discharge register",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Register ki lines.",
+      "output_format": "Utni hi lines, jahan shape mile wahan badli hui.",
+      "constraints": "- `1 ≤ lines ≤ 3000`\n- `1 ≤ length of a line ≤ 100`\n- Printable ASCII; line ke shuru ya end mein space nahi.",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek line hamesha hoti hai, to kuch na kuch print hota hai."
+      },
+      "hints": [
+        "Ek substitution kaafi hai: line ki shuruaat match karo aur tukde naye order mein wapas rakho.",
+        "Dono naam aur date ke teeno hisson par round brackets lagao; `\\1`, `\\2`, ... unhe wapas dete hain.",
+        "`sed -E` lo: shuru mein `^`, naam ke liye `[A-Za-z]+`, do digits ke liye `[0-9]{2}` aur asli bar ke liye `\\|`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bash mein line by line padho, haath se todo aur dobara jodo; sahi hai par lamba aur dheema."
+        },
+        {
+          "name": "optimal",
+          "summary": "Paanch groups wala ek anchored substitution sirf shape wali line ki shuruaat badalta hai, baaki sab chhod deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Line 1 shape ki hai, to naam badalte hain aur date ulti hoti hai. Line 2 nahi hai."
+            },
+            {
+              "explanation": "Note wali date waisi hi rehti hai. Line 2 surname aur comma se shuru nahi hoti."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`sed` se line ke hisson ka order kaise badalte hain?",
+        "back": "`sed -E` mein har hissa `( )` mein pakdo aur `\\1`, `\\2` naye order mein likho. `^` se anchor karo taaki sirf sahi lines badlein."
+      }
+    }
+  }
+}

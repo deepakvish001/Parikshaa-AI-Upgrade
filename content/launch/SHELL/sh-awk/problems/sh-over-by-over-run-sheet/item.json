@@ -1,0 +1,399 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-over-by-over-run-sheet",
+  "version": 1,
+  "title": "The over by over run sheet",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "awk",
+      "text-processing"
+    ],
+    "patterns": [
+      "awk-nr-nf",
+      "begin-end"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own cricket story and tests; the classic idea of numbering records and totalling in END.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "grep, sed and awk",
+      "position": 102
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line is the match name. Every later line is one over: whole numbers separated by single spaces.",
+  "output_format": "The line `Match: name`, then `over balls runs` for each over, then `total R overs N`.",
+  "constraints": "- `0 ≤ overs ≤ 2000`\n- `1 ≤` balls in an over `≤ 12`\n- `0 ≤` runs of a ball `≤ 7`\n- The match name has at most `40` characters.",
+  "constraints_structured": [
+    {
+      "name": "overs",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "balls",
+      "type": "int",
+      "min": 1,
+      "max": 12
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no overs, print the `Match:` line and `total 0 overs 0`."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-last-ball-missed.sh"
+      },
+      "expect": "WA",
+      "why": "The loop stops one field early, so the last ball of every over is not added."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-sum-not-reset.sh"
+      },
+      "expect": "WA",
+      "why": "The sum of an over is never set back to zero, so each over also carries the earlier ones."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-blank-total.sh"
+      },
+      "expect": "WA",
+      "why": "A variable that was never set prints as empty text, so a match with no overs shows no total."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "Sunday cup\n1 4 0 6 2 0\n",
+          "expected": "Match: Sunday cup\n1 6 13\ntotal 13 overs 1\n",
+          "explanation": "One over of six balls gives 1 + 4 + 0 + 6 + 2 + 0 = 13 runs."
+        },
+        {
+          "input": "Lane 4 final\n4 4 1 0 0 2 1\n6 0\n",
+          "expected": "Match: Lane 4 final\n1 7 12\n2 2 6\ntotal 18 overs 2\n",
+          "explanation": "The first over had a wide, so seven balls; the totals are 12 and 6."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "Rain match\n",
+          "note": "rain: no overs"
+        },
+        {
+          "input": "X\n7\n",
+          "note": "one ball"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "Big over\n7 7 7 7 7 7 7 7 7 7 7 7\n",
+          "note": "twelve balls of seven"
+        },
+        {
+          "input": "Abcdefghij Abcdefghij Abcdefghij Abcdefg\n",
+          "note": "name of forty characters and no overs"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "Dots\n0 0 0 0 0 0\n0 0 0 0 0 0\n",
+          "note": "all dot balls"
+        },
+        {
+          "input": "Twins\n1 1 1\n1 1 1\n",
+          "note": "equal overs"
+        },
+        {
+          "input": "1 2 3\n4 5\n",
+          "note": "name that looks like numbers"
+        },
+        {
+          "input": "Finish\n0 0 0 0 0 6\n",
+          "note": "last ball is the only scoring one"
+        },
+        {
+          "input": "Tiny\n1\n2\n3\n",
+          "note": "one ball overs"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "Maiden\n0\n",
+          "note": "total is zero with overs played"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "small"
+        ],
+        [
+          2,
+          "small"
+        ],
+        [
+          3,
+          "small"
+        ],
+        [
+          4,
+          "small"
+        ],
+        [
+          5,
+          "small"
+        ],
+        [
+          6,
+          "none"
+        ],
+        [
+          7,
+          "one"
+        ],
+        [
+          8,
+          "one"
+        ],
+        [
+          9,
+          "six"
+        ],
+        [
+          10,
+          "six"
+        ],
+        [
+          11,
+          "dot"
+        ],
+        [
+          12,
+          "small"
+        ],
+        [
+          13,
+          "small"
+        ],
+        [
+          14,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          15,
+          "big"
+        ],
+        [
+          16,
+          "big"
+        ],
+        [
+          17,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          18,
+          "none"
+        ],
+        [
+          19,
+          "dot"
+        ],
+        [
+          20,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The first line is not an over. How does awk know which line it is on?",
+    "Use `NR == 1` for the name, and a loop from 1 to `NF` for the balls of an over.",
+    "The over number is `NR - 1`; reset the sum on every line and print the grand total in `END`, adding `0` so that nothing becomes `0`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total balls)",
+      "space": "O(1)",
+      "summary": "A shell loop reads each over and adds the balls with arithmetic; right but slow to run and long."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total balls)",
+      "space": "O(1)",
+      "summary": "One awk pass handles line 1 alone, sums the fields of every other line and prints the total in END."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In awk, how do you treat the first line differently and print a total at the end?",
+    "back": "`NR == 1 { ...; next }` for the first line, and `END { print t + 0 }` for the total."
+  },
+  "related": [
+    "sh-innings-card-from-colon-lines",
+    "sh-strike-rate-honour-board"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Over by over run sheet",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line match ka naam hai. Baad ki har line ek over hai: single spaces se alag poore numbers.",
+      "output_format": "Line `Match: name`, phir har over ke liye `over balls runs`, phir `total R overs N`.",
+      "constraints": "- `0 ≤ overs ≤ 2000`\n- `1 ≤` ek over ki balls `≤ 12`\n- `0 ≤` ek ball ke runs `≤ 7`\n- Match ke naam mein zyada se zyada `40` characters hain.",
+      "statement_rules": {
+        "output_when_empty": "Koi over na ho to `Match:` line aur `total 0 overs 0` print karo."
+      },
+      "hints": [
+        "Pehli line over nahi hai. awk ko kaise pata ki wo kis line par hai?",
+        "Naam ke liye `NR == 1`, aur over ki balls ke liye 1 se `NF` tak loop.",
+        "Over number `NR - 1` hai; har line par sum reset karo aur poora total `END` mein print karo, `0` jodkar taaki khaali bhi `0` bane."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Shell loop har over padhkar arithmetic se balls jodta hai; sahi hai par slow aur lamba."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek awk pass line 1 ko alag sambhalta hai, baaki har line ke fields jodta hai aur END mein total print karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Chhe balls ka ek over 1 + 4 + 0 + 6 + 2 + 0 = 13 runs deta hai."
+            },
+            {
+              "explanation": "Pehle over mein wide thi, isliye saat balls; totals 12 aur 6 hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "awk mein pehli line ko alag kaise sambhalein aur aakhir mein total kaise print karein?",
+        "back": "Pehli line ke liye `NR == 1 { ...; next }`, aur total ke liye `END { print t + 0 }`."
+      }
+    }
+  }
+}

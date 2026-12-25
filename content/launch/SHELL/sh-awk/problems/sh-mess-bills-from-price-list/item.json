@@ -1,0 +1,474 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "sh-mess-bills-from-price-list",
+  "version": 1,
+  "title": "Bills from the price list",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "awk",
+      "shell"
+    ],
+    "patterns": [
+      "two-file-join",
+      "associative-arrays"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own mess story and tests; the classic idea of joining two files in awk, with an empty first file and free items.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-shell",
+      "module": "grep, sed and awk",
+      "position": 106
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `p` and `q`. Then `p` price lines follow, then `q` order lines. The program around your function puts them into two files.",
+  "output_format": "One line for every student who has an order: the name, the total and the missing count.",
+  "constraints": "- `0 ≤ p ≤ 1000`\n- `1 ≤ q ≤ 4000`\n- `0 ≤ price ≤ 1000`\n- `1 ≤ qty ≤ 20`\n- names of students and items are lowercase letters",
+  "constraints_structured": [
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 4000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "qty",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one order.",
+    "ties": "Students keep the order of their first order line."
+  },
+  "languages": [
+    "bash"
+  ],
+  "starters": {
+    "bash": {
+      "$file": "starters/starter.sh"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/reference.sh"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-nr-equals-fnr.sh"
+      },
+      "expect": "WA",
+      "why": "With an empty price list, NR == FNR is true for the orders file too, so the orders are read as prices."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-free-item-missing.sh"
+      },
+      "expect": "WA",
+      "why": "Testing the price as true or false treats a free item as not listed."
+    },
+    {
+      "role": "wrong",
+      "lang": "bash",
+      "src": {
+        "$file": "solutions/wrong-first-price-wins.sh"
+      },
+      "expect": "WA",
+      "why": "Keeps the first price line of an item, so a later change of price is ignored."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 3\nidli 10\nchai 8\nravi idli 2\nmeena chai 1\nravi dosa 1\n",
+          "expected": "ravi 20 1\nmeena 8 0\n",
+          "explanation": "Ravi pays 2 * 10 for idli. Dosa is not listed, so it is one missing line. Meena pays 8."
+        },
+        {
+          "input": "3 4\npoha 15\nwater 0\npoha 20\ntara poha 1\nom water 3\ntara water 1\nom poha 2\n",
+          "expected": "tara 20 0\nom 40 0\n",
+          "explanation": "The later price of poha, 20, counts. Water is free but listed, so nothing is missing."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nchai 5\na chai 1\n",
+          "note": "one price, one order"
+        },
+        {
+          "input": "0 1\na chai 1\n",
+          "note": "no price list at all"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\nthali 1000\na thali 20\na thali 20\n",
+          "note": "largest price and quantity"
+        },
+        {
+          "input": "1 2\nwater 0\na water 20\nb water 1\n",
+          "note": "only price zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 4\nb chai 1\na chai 2\nb dosa 1\nc idli 1\n",
+          "note": "empty price list with several students"
+        },
+        {
+          "input": "1 3\nchai 5\na dosa 1\na idli 2\nb poha 1\n",
+          "note": "every item unknown"
+        },
+        {
+          "input": "3 2\nchai 5\nchai 9\nchai 7\na chai 2\nb chai 1\n",
+          "note": "price changes twice"
+        },
+        {
+          "input": "1 5\nchai 5\nzoya chai 1\nyash chai 1\namit chai 1\nzoya chai 2\nneel chai 1\n",
+          "note": "students not in alphabetical order"
+        },
+        {
+          "input": "2 2\ndosa 40\ndosa 0\na dosa 3\nb vada 1\n",
+          "note": "a price line becomes zero"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 12\nchai 3\np chai 1\no chai 2\nn chai 3\nm chai 4\nl chai 5\nk chai 6\nj chai 7\ni chai 8\nh chai 9\ng chai 10\nf chai 11\ne chai 12\n",
+          "note": "twelve students, one line each"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          100,
+          1,
+          "mix"
+        ],
+        [
+          101,
+          2,
+          "empty"
+        ],
+        [
+          102,
+          4,
+          "free"
+        ],
+        [
+          103,
+          6,
+          "big"
+        ],
+        [
+          104,
+          9,
+          "mix"
+        ],
+        [
+          105,
+          1,
+          "mix"
+        ],
+        [
+          106,
+          2,
+          "empty"
+        ],
+        [
+          107,
+          4,
+          "free"
+        ],
+        [
+          108,
+          6,
+          "big"
+        ],
+        [
+          109,
+          9,
+          "mix"
+        ],
+        [
+          110,
+          1,
+          "mix"
+        ],
+        [
+          111,
+          2,
+          "empty"
+        ],
+        [
+          112,
+          4,
+          "free"
+        ],
+        [
+          113,
+          6,
+          "big"
+        ],
+        [
+          114,
+          9,
+          "mix"
+        ],
+        [
+          115,
+          1,
+          "mix"
+        ],
+        [
+          116,
+          2,
+          "empty"
+        ],
+        [
+          117,
+          4,
+          "free"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          500,
+          1500,
+          "mix"
+        ],
+        [
+          501,
+          2500,
+          "empty"
+        ],
+        [
+          502,
+          4000,
+          "free"
+        ],
+        [
+          503,
+          3000,
+          "big"
+        ],
+        [
+          504,
+          4000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          900,
+          1500,
+          "empty"
+        ],
+        [
+          901,
+          2500,
+          "free"
+        ],
+        [
+          902,
+          4000,
+          "mix"
+        ],
+        [
+          903,
+          3000,
+          "big"
+        ],
+        [
+          904,
+          4000,
+          "empty"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "bash": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Read the price list first and remember each price under its item name.",
+    "Give awk both files and tell them apart. Think about what `NR == FNR` says when the first file has no lines.",
+    "Use `FILENAME == ARGV[1]` for the price list, test items with `in`, and keep a numbered list of students."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(p * q)",
+      "space": "O(p)",
+      "summary": "For every order line, search the whole price file again with a new command."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p + q)",
+      "space": "O(p + q)",
+      "summary": "One awk run stores the prices from the first file, then adds up every order with one array lookup."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does awk join a price file with an order file, and when does `NR == FNR` fail?",
+    "back": "Store the first file in an array and look it up while reading the second. `NR == FNR` fails when the first file is empty; `FILENAME == ARGV[1]` does not."
+  },
+  "related": [
+    "sh-canteen-counter-report",
+    "sh-hostel-wise-meal-report"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Price list se bill",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `p` aur `q` hain. Phir `p` price lines aati hain, uske baad `q` order lines. Aapke function ke bahar ka program inhe do files mein daalta hai.",
+      "output_format": "Jis student ka order hai uske liye ek line: naam, total aur missing ki ginti.",
+      "constraints": "- `0 ≤ p ≤ 1000`\n- `1 ≤ q ≤ 4000`\n- `0 ≤ price ≤ 1000`\n- `1 ≤ qty ≤ 20`\n- student aur item ke naam lowercase letters hain",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek order hamesha hota hai.",
+        "ties": "Students apni pehli order line ke order mein hi rehte hain."
+      },
+      "hints": [
+        "Pehle price list padho aur har price ko item ke naam par yaad rakho.",
+        "awk ko dono files do aur unhe pehchano. Socho ki pehli file mein koi line na ho to `NR == FNR` kya bolta hai.",
+        "Price list ke liye `FILENAME == ARGV[1]` lo, item ko `in` se check karo, aur students ki numbered list rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har order line ke liye nayi command se poori price file dobara dhoondo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek hi awk run pehli file se prices store karta hai, phir har order ko ek array lookup se jodta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ravi idli ke 2 * 10 deta hai. Dosa listed nahi hai, isliye ek missing line. Meena 8 deti hai."
+            },
+            {
+              "explanation": "Poha ka baad wala price 20 chalta hai. Water free hai par listed hai, isliye kuch missing nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "awk price file aur order file ko kaise jodta hai, aur `NR == FNR` kab fail hota hai?",
+        "back": "Pehli file array mein rakho aur doosri padhte waqt usme dekho. Pehli file khaali ho to `NR == FNR` fail hota hai; `FILENAME == ARGV[1]` nahi hota."
+      }
+    }
+  }
+}
