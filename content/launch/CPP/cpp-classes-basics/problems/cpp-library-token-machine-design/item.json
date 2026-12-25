@@ -1,0 +1,507 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-library-token-machine-design",
+  "version": 1,
+  "title": "The token machine at the counter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "classes",
+      "class-design"
+    ],
+    "patterns": [
+      "class-design",
+      "class-invariants"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a ticket queue, with leaving the queue added.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Classes and objects",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `limit` and `q`. Then `q` lines follow: `1` take, `2` call, `3 t` cancel token `t`, `4` count, `5 t` is `t` waiting.",
+  "output_format": "One line for every request: the number for `1`, `2` and `4`, `OK` or `NO` for `3`, and `YES` or `NO` for `5`.",
+  "constraints": "- `1 ≤ limit ≤ 100000`\n- `1 ≤ q ≤ 100000`\n- `-1000000000 ≤ t ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request.",
+    "no_answer": "`take` and `callNext` return `-1` when they cannot work."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-number-reused.cpp"
+      },
+      "expect": "WA",
+      "why": "A cancelled last token is thrown away, so its number is given out again."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-limit-counts-gone.cpp"
+      },
+      "expect": "WA",
+      "why": "The limit is checked against the range of numbers, so people who cancelled still take up room."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-searches-from-one.cpp"
+      },
+      "expect": "TLE",
+      "why": "Every call walks through all tickets ever given, from the first one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 7\n1\n1\n1\n3 1\n1\n2\n4\n",
+          "expected": "1\n2\n-1\nOK\n3\n2\n1\n",
+          "explanation": "With room for 2, the third take is refused. After token 1 leaves, the next token is 3, not 1."
+        },
+        {
+          "input": "3 5\n2\n1\n5 1\n2\n3 1\n",
+          "expected": "-1\n1\nYES\n1\nNO\n",
+          "explanation": "Nobody waits at first. A called token cannot be cancelled."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n2\n",
+          "note": "call on an empty machine"
+        },
+        {
+          "input": "1 1\n1\n",
+          "note": "one take"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 5\n1\n1\n2\n1\n1\n",
+          "note": "limit one"
+        },
+        {
+          "input": "100000 5\n1\n3 1000000000\n5 -1000000000\n3 0\n5 2\n",
+          "note": "the largest limit and token numbers far outside"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\n1\n3 1\n3 1\n4\n",
+          "note": "cancel twice"
+        },
+        {
+          "input": "3 5\n1\n1\n3 2\n1\n5 2\n",
+          "note": "the last token leaves, the next gets a new number"
+        },
+        {
+          "input": "2 6\n1\n1\n3 2\n1\n1\n4\n",
+          "note": "cancelled tokens free the room"
+        },
+        {
+          "input": "5 9\n1\n1\n1\n1\n3 1\n3 2\n3 3\n2\n4\n",
+          "note": "skip several cancelled tokens at the front"
+        },
+        {
+          "input": "2 6\n1\n1\n3 1\n3 2\n2\n1\n",
+          "note": "all leave, then call"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 5\n2\n3 1\n5 1\n2\n4\n",
+          "note": "only refusals"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          15,
+          "leave"
+        ],
+        [
+          4,
+          2,
+          15,
+          "leave"
+        ],
+        [
+          5,
+          3,
+          20,
+          "full"
+        ],
+        [
+          6,
+          1,
+          20,
+          "full"
+        ],
+        [
+          7,
+          4,
+          25,
+          "drain"
+        ],
+        [
+          8,
+          2,
+          14,
+          "drain"
+        ],
+        [
+          9,
+          5,
+          30,
+          "mix"
+        ],
+        [
+          10,
+          3,
+          30,
+          "leave"
+        ],
+        [
+          11,
+          8,
+          30,
+          "leave"
+        ],
+        [
+          12,
+          2,
+          25,
+          "mix"
+        ],
+        [
+          13,
+          6,
+          30,
+          "full"
+        ],
+        [
+          14,
+          10,
+          30,
+          "mix"
+        ],
+        [
+          15,
+          4,
+          30,
+          "leave"
+        ],
+        [
+          16,
+          1,
+          25,
+          "leave"
+        ],
+        [
+          17,
+          3,
+          30,
+          "drain"
+        ],
+        [
+          18,
+          7,
+          30,
+          "mix"
+        ],
+        [
+          19,
+          2,
+          30,
+          "full"
+        ],
+        [
+          20,
+          5,
+          30,
+          "leave"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100000,
+          100000,
+          "mix"
+        ],
+        [
+          22,
+          10,
+          100000,
+          "full"
+        ],
+        [
+          23,
+          100000,
+          100000,
+          "leave"
+        ],
+        [
+          24,
+          500,
+          100000,
+          "mix"
+        ],
+        [
+          25,
+          1,
+          100000,
+          "leave"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          100000,
+          "drain"
+        ],
+        [
+          32,
+          100000,
+          99999,
+          "drain"
+        ],
+        [
+          33,
+          100000,
+          99998,
+          "drain"
+        ],
+        [
+          34,
+          100000,
+          100000,
+          "full"
+        ],
+        [
+          35,
+          1000,
+          100000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep a state for every number given out, and a separate count of people waiting.",
+    "The smallest waiting number only moves upwards, so never search from `1` again.",
+    "Remember where the last search stopped; skip cancelled and called numbers from there."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Look through all numbers from 1 for the first one still waiting on every call."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "A state for each number, a waiting count, and a front mark that only moves forward."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you design a queue where numbers never repeat and people can leave from the middle?",
+    "back": "Keep a state per number, a count of those waiting and a front mark that only moves forward."
+  },
+  "related": [
+    "cpp-library-shelf-capacity-rule",
+    "cpp-library-book-issue-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Counter ki token machine",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `limit` aur `q`. Phir `q` lines: `1` take, `2` call, `3 t` token `t` cancel, `4` count, `5 t` kya `t` waiting hai.",
+      "output_format": "Har request ke liye ek line: `1`, `2`, `4` ka number, `3` ke liye `OK` ya `NO`, `5` ke liye `YES` ya `NO`.",
+      "constraints": "- `1 ≤ limit ≤ 100000`\n- `1 ≤ q ≤ 100000`\n- `-1000000000 ≤ t ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai.",
+        "no_answer": "`take` aur `callNext` kaam na ho paaye to `-1` return karte hain."
+      },
+      "hints": [
+        "Har diye gaye number ki state rakho, aur wait karne walon ki alag ginti.",
+        "Sabse chhota waiting number sirf upar jaata hai, isliye `1` se dobara mat dhoondho.",
+        "Yaad rakho pichhli search kahan ruki thi; wahan se cancel aur call hue numbers chhodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har call par 1 se saare numbers mein pehla waiting dhoondho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har number ki state, waiting ki ginti, aur ek front mark jo sirf aage badhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "2 ki jagah hai, to teesra take refuse. Token 1 ke jaane ke baad agla token 3 hai, 1 nahi."
+            },
+            {
+              "explanation": "Shuru mein koi wait nahi karta. Call ho chuka token cancel nahi hota."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Aisi line kaise design karoge jahan number repeat na ho aur beech se koi bhi ja sake?",
+        "back": "Har number ki state, waiting ki ginti aur sirf aage badhne wala front mark rakho."
+      }
+    }
+  }
+}

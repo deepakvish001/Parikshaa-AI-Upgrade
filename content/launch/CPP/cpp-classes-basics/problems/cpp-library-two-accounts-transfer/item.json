@@ -1,0 +1,460 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-library-two-accounts-transfer",
+  "version": 1,
+  "title": "Sharing page credits",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "classes",
+      "objects"
+    ],
+    "patterns": [
+      "object-interaction",
+      "class-invariants"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of one object moving an amount to another object of the same class.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Classes and objects",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. The second line holds the `n` starting credits. Then `q` lines follow, each with `from`, `to` and `amount`.",
+  "output_format": "For every request print `OK` or `NO`, then the balance of card `from` and of card `to` after it. In the last line print all `n` balances.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 20000`\n- `0 ≤ start ≤ 500`\n- `-1000 ≤ amount ≤ 1000`\n- `1 ≤ from, to ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "start",
+      "type": "int",
+      "min": 0,
+      "max": 500
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-takes-a-copy.cpp"
+      },
+      "expect": "WA",
+      "why": "`other` is taken by value, so only a copy of the receiving card gets the credits."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-subtracts-first.cpp"
+      },
+      "expect": "WA",
+      "why": "The credits leave the sender before the receiver's limit is checked, so a refused request loses them."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-negative-allowed.cpp"
+      },
+      "expect": "WA",
+      "why": "A negative amount is accepted, so a card can pull credits out of another one."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-self-allowed.cpp"
+      },
+      "expect": "WA",
+      "why": "A card giving to itself is accepted instead of refused."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3\n100 450 0\n1 2 60\n1 3 60\n3 3 10\n",
+          "expected": "NO 100 450\nOK 40 60\nNO 60 60\n40 450 60\n",
+          "explanation": "Card 2 would reach 510, so the first request is refused. The second moves 60. The third is a card giving to itself."
+        },
+        {
+          "input": "2 2\n30 0\n1 2 -5\n1 2 30\n",
+          "expected": "NO 30 0\nOK 0 30\n0 30\n",
+          "explanation": "A negative amount is refused. Giving all 30 is allowed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n10\n1 1 1\n",
+          "note": "one card giving to itself"
+        },
+        {
+          "input": "2 1\n1 0\n1 2 1\n",
+          "note": "the smallest move"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n500 400\n1 2 100\n1 2 1\n",
+          "note": "the receiver reaches exactly 500, then one more"
+        },
+        {
+          "input": "2 2\n500 0\n1 2 500\n1 2 1\n",
+          "note": "give everything, then one more"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n5 5\n1 2 0\n",
+          "note": "zero amount"
+        },
+        {
+          "input": "2 1\n0 500\n1 2 -1000\n",
+          "note": "large negative amount"
+        },
+        {
+          "input": "2 2\n300 300\n1 2 201\n2 1 200\n",
+          "note": "refused for the limit, the sender keeps its credits"
+        },
+        {
+          "input": "3 3\n50 0 0\n1 2 50\n2 3 50\n3 1 50\n",
+          "note": "credits go round three cards"
+        },
+        {
+          "input": "2 3\n200 1\n1 1 200\n1 1 201\n1 2 200\n",
+          "note": "self with a valid amount, repeated"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n0 0 0\n1 2 1\n2 3 1\n3 1 1\n",
+          "note": "every request refused"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          8,
+          "full"
+        ],
+        [
+          3,
+          3,
+          8,
+          "empty"
+        ],
+        [
+          4,
+          2,
+          8,
+          "neg"
+        ],
+        [
+          5,
+          1,
+          4,
+          "self"
+        ],
+        [
+          6,
+          4,
+          9,
+          "self"
+        ],
+        [
+          7,
+          5,
+          9,
+          "mix"
+        ],
+        [
+          8,
+          2,
+          9,
+          "full"
+        ],
+        [
+          9,
+          6,
+          9,
+          "mix"
+        ],
+        [
+          10,
+          3,
+          9,
+          "neg"
+        ],
+        [
+          11,
+          4,
+          9,
+          "empty"
+        ],
+        [
+          12,
+          7,
+          9,
+          "full"
+        ],
+        [
+          13,
+          2,
+          9,
+          "self"
+        ],
+        [
+          14,
+          8,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          20000,
+          "mix"
+        ],
+        [
+          22,
+          2,
+          20000,
+          "full"
+        ],
+        [
+          23,
+          1000,
+          20000,
+          "full"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          20000,
+          "self"
+        ],
+        [
+          32,
+          1000,
+          20000,
+          "neg"
+        ],
+        [
+          33,
+          3,
+          20000,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`give` has two cards to think about: the one it is called on, and `other`.",
+    "Check every reason to refuse before you change anything.",
+    "Compare `&other` with `this` to find a card giving to itself, then subtract here and add to `other`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "summary": "Keep all balances in one array and change them by hand in the program; every place that changes them must repeat the checks."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "summary": "The balance is private, and `give` checks all the rules first and only then changes both objects."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Can a method of one object change the private data of another object of the same class?",
+    "back": "Yes, private is per class, not per object; take the other object by reference."
+  },
+  "related": [
+    "cpp-library-shelf-capacity-rule",
+    "cpp-cricket-scoreboard-never-negative"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Page credits baantna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Doosri line mein `n` starting credits hain. Phir `q` lines hain, har ek mein `from`, `to` aur `amount`.",
+      "output_format": "Har request ke liye `OK` ya `NO`, phir uske baad card `from` aur card `to` ka balance print karo. Aakhri line mein saare `n` balances.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 20000`\n- `0 ≤ start ≤ 500`\n- `-1000 ≤ amount ≤ 1000`\n- `1 ≤ from, to ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai."
+      },
+      "hints": [
+        "`give` mein do cards hain: jis par call hua, aur `other`.",
+        "Kuch bhi badalne se pehle refuse karne ki har wajah check karo.",
+        "`&other` ko `this` se compare karke khud ko dena pakdo, phir yahan ghatao aur `other` mein jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare balances ek array mein rakho aur program mein haath se badlo; har badalne wali jagah par checks dobara likhne padte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Balance private hai, aur `give` pehle saare rules check karta hai, tabhi dono objects badalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Card 2 510 ho jaata, isliye pehli request refuse. Doosri 60 bhejti hai. Teesri mein card khud ko de raha hai."
+            },
+            {
+              "explanation": "Negative amount refuse hota hai. Poore 30 dena allowed hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kya ek object ka method usi class ke doosre object ka private data badal sakta hai?",
+        "back": "Haan, private class ke hisaab se hota hai, object ke hisaab se nahi; doosre object ko reference se lo."
+      }
+    }
+  }
+}
