@@ -12,6 +12,7 @@ the idea new enough. Best read by someone rated 2200 or more on Codeforces, S13 
 **Rating may be too high**
 - S13: `camels-that-reach-their-oasis`, `one-trail-may-vanish-tonight`, `cinnamon-dryer-equal-batches`, `mine-phones-worst-cable-bill`,
   `rock-crusher-least-start`, `dust-beside-the-drilled-route`, `six-caves-six-rocks`, `rope-partners-deep-well`, the chapter `generating-functions`.
+- Contests: S10 `sick-elephant-few-test-kits`, `bird-notebook-full-study-days`; S11 `planetarium-picture-ring-show`; S12 `drum-calls-heard-apart-times`.
 - S12 tests: `ballot-boxes-reach-together`, `local-toppers-on-an-audited-stretch`.
 - S11: `ladder-1900-2200` numbers 1, 8, 16, 40; `most-pumps-running-far-apart`. S10: `ladder-1700-1900` numbers 1, 2, 4, 18; `lots-needed-for-target-rank`,
   the S10 contest problems `onboarding-order-pending-pull-requests`, `scanner-code-with-one-noise-burst`, `lockers-with-solar-power-today`,
@@ -37,7 +38,8 @@ the hidden data is not what catches them. Ties and boundaries were chosen by the
 **Times measured on a busy machine, to measure again**: S11 geometry III 11 and 12 (Python 2.3 to 2.7 s of 3 s), linear algebra 7, the hull chapter.
 
 **No mutation run** (how many small changes of the solution the tests catch is not measured): the S10 contest problems
-`scanner-code-with-one-noise-burst`, `lockers-with-solar-power-today`, `cable-run-past-the-cold-enclosure`.
+`scanner-code-with-one-noise-burst`, `lockers-with-solar-power-today`, `cable-run-past-the-cold-enclosure`; the S11 ones
+`closest-clashing-sensors-per-assembly`, `minutes-each-satellite-reaches-home` (compared with the brute force instead).
 
 **S4 to S8, the harder tests**: each new test names the mistake it is for, but not every one has a wrong solution of its own that shows the
 test catches it.
