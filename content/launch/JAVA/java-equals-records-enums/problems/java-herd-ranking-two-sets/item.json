@@ -1,0 +1,557 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-herd-ranking-two-sets",
+  "version": 1,
+  "title": "The dairy herd ranking",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "equals-hashcode",
+      "comparable",
+      "tree-set",
+      "hash-set"
+    ],
+    "patterns": [
+      "consistent-with-equals",
+      "remove-mutate-reinsert"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of one ordering and one equality that agree, with mutable keys re-inserted.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Value objects and errors",
+      "position": 13
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `add s t L`, `milk s t L`, `move s t s2`, `gone s t`, `best`, or `twin s t L s2 t2 L2`.",
+  "output_format": "For `add`, `milk`, `move` and `gone` print `YES` or `NO`. For `best` print `shed tag litres`, or `NONE`. For `twin` print the size of the `HashSet` and then of the `TreeSet`.",
+  "constraints": "- `1 ≤ q ≤ 60000`\n- `1 ≤ shed, tag ≤ 100000`\n- `0 ≤ litres ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every command prints one line.",
+    "ties": "Among cows with equal litres the smaller shed comes first, then the smaller tag."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-order-by-litres-only.java"
+      },
+      "expect": "WA",
+      "why": "compareTo looks at litres alone, so the TreeSet drops cows that give the same amount."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-equals-by-name-only.java"
+      },
+      "expect": "WA",
+      "why": "equals ignores litres while compareTo uses them, so HashSet and TreeSet disagree."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-changes-inside-the-set.java"
+      },
+      "expect": "WA",
+      "why": "Changes the litres while the cow is still inside the TreeSet, so it stays in its old place."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-scan-for-best.java"
+      },
+      "expect": "TLE",
+      "why": "Keeps no order and walks every cow for each best question."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nadd 2 7 10\nadd 1 9 10\nbest\nmilk 2 7 12\nbest\ntwin 1 1 5 1 1 6\n",
+          "expected": "YES\nYES\n1 9 10\nYES\n2 7 12\n2 2\n",
+          "explanation": "Both cows give 10 litres, so the smaller shed wins. Then cow (2, 7) gives 12. The twins differ in litres, so both sets hold two."
+        },
+        {
+          "input": "5\nadd 1 4 3\nmove 1 4 5\ngone 1 4\ngone 5 4\nbest\n",
+          "expected": "YES\nYES\nNO\nYES\nNONE\n",
+          "explanation": "After the move the cow is (5, 4), so (1, 4) is not there. Removing (5, 4) empties the herd."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nbest\n",
+          "note": "best of an empty herd"
+        },
+        {
+          "input": "1\nmilk 1 1 5\n",
+          "note": "milk a missing cow"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nadd 100000 100000 1000\nmove 100000 100000 1\nbest\n",
+          "note": "largest numbers"
+        },
+        {
+          "input": "3\nadd 1 1 0\nmilk 1 1 0\nbest\n",
+          "note": "zero litres"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nadd 3 5 4\nadd 3 2 4\nbest\ngone 3 2\n",
+          "note": "equal litres, smaller tag wins"
+        },
+        {
+          "input": "5\nadd 1 1 2\nadd 2 1 3\nmove 1 1 2\nmove 1 1 1\nbest\n",
+          "note": "move onto a taken name, and onto itself"
+        },
+        {
+          "input": "6\nadd 1 1 9\nadd 1 2 8\nmilk 1 1 0\nbest\nmilk 1 2 0\nbest\n",
+          "note": "the best cow loses its milk"
+        },
+        {
+          "input": "5\nadd 2 1 5\nadd 3 1 5\nmove 2 1 4\nbest\nmove 3 1 9\n",
+          "note": "a move changes who wins a tie"
+        },
+        {
+          "input": "5\nadd 1 1 1\nadd 1 1 9\nbest\ngone 1 1\nadd 1 1 9\n",
+          "note": "add the same name twice"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\ntwin 1 1 1 1 1 1\ntwin 1 2 3 2 1 3\ntwin 1 1 0 1 2 0\ntwin 4 4 4 4 4 5\n",
+          "note": "equal twins and different twins"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "tight"
+        ],
+        [
+          2,
+          12,
+          "tight"
+        ],
+        [
+          3,
+          16,
+          "tight"
+        ],
+        [
+          4,
+          20,
+          "tight"
+        ],
+        [
+          5,
+          30,
+          "tight"
+        ],
+        [
+          6,
+          40,
+          "tight"
+        ],
+        [
+          7,
+          10,
+          "ties"
+        ],
+        [
+          8,
+          20,
+          "ties"
+        ],
+        [
+          9,
+          30,
+          "ties"
+        ],
+        [
+          10,
+          40,
+          "ties"
+        ],
+        [
+          11,
+          50,
+          "ties"
+        ],
+        [
+          12,
+          60,
+          "ties"
+        ],
+        [
+          13,
+          10,
+          "mix"
+        ],
+        [
+          14,
+          20,
+          "mix"
+        ],
+        [
+          15,
+          30,
+          "mix"
+        ],
+        [
+          16,
+          40,
+          "mix"
+        ],
+        [
+          17,
+          50,
+          "mix"
+        ],
+        [
+          18,
+          60,
+          "mix"
+        ],
+        [
+          19,
+          80,
+          "mix"
+        ],
+        [
+          20,
+          30,
+          "same"
+        ],
+        [
+          21,
+          60,
+          "same"
+        ],
+        [
+          22,
+          25,
+          "big"
+        ],
+        [
+          23,
+          45,
+          "tight"
+        ],
+        [
+          24,
+          55,
+          "ties"
+        ],
+        [
+          25,
+          70,
+          "mix"
+        ],
+        [
+          26,
+          15,
+          "same"
+        ],
+        [
+          27,
+          35,
+          "tight"
+        ],
+        [
+          28,
+          45,
+          "ties"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          "big",
+          "nobrute"
+        ],
+        [
+          32,
+          40000,
+          "mix",
+          "nobrute"
+        ],
+        [
+          33,
+          40000,
+          "ties",
+          "nobrute"
+        ],
+        [
+          34,
+          50000,
+          "same",
+          "nobrute"
+        ],
+        [
+          35,
+          45000,
+          "tight",
+          "nobrute"
+        ],
+        [
+          36,
+          30000,
+          "big",
+          "nobrute"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          60000,
+          "poll",
+          "nobrute"
+        ],
+        [
+          42,
+          60000,
+          "poll",
+          "nobrute"
+        ],
+        [
+          43,
+          60000,
+          "poll",
+          "nobrute"
+        ],
+        [
+          44,
+          56000,
+          "poll",
+          "nobrute"
+        ],
+        [
+          45,
+          60000,
+          "same",
+          "nobrute"
+        ],
+        [
+          46,
+          52000,
+          "poll",
+          "nobrute"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A sorted set decides that two cows are the same when `compareTo` returns `0`, not by `equals`.",
+    "A sorted set cannot see that a field changed inside an object it holds.",
+    "Keep a map from `(shed, tag)` to the cow and a `TreeSet` of cows; to change a cow, remove it from the set, change it, add it back."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Keep the cows in a plain list, search it for every command and scan it fully for the best cow."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log n)",
+      "space": "O(n)",
+      "summary": "A HashMap finds a cow by name and a TreeSet keeps the order; a change takes the cow out first and puts it back after."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When does a TreeSet treat two objects as the same, and how do you change a field it sorts by?",
+    "back": "When `compareTo` returns 0, so it must agree with `equals`. Remove the object, change it, add it again."
+  },
+  "related": [
+    "java-two-barn-crop-ledger",
+    "java-pharmacy-order-record-desk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Dairy herd ki ranking",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek `add s t L`, `milk s t L`, `move s t s2`, `gone s t`, `best`, ya `twin s t L s2 t2 L2` hai.",
+      "output_format": "`add`, `milk`, `move` aur `gone` ke liye `YES` ya `NO` print karo. `best` ke liye `shed tag litres`, ya `NONE`. `twin` ke liye pehle `HashSet` ka size, phir `TreeSet` ka.",
+      "constraints": "- `1 ≤ q ≤ 60000`\n- `1 ≤ shed, tag ≤ 100000`\n- `0 ≤ litres ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Har command ek line print karti hai.",
+        "ties": "Barabar litres wali gaayon mein chhota shed pehle, phir chhota tag."
+      },
+      "hints": [
+        "Sorted set do gaayon ko same tab maanta hai jab `compareTo` `0` de, `equals` se nahi.",
+        "Sorted set ko pata nahi chalta ki uske andar ke object ka field badal gaya.",
+        "`(shed, tag)` se gaay ka map aur gaayon ka `TreeSet` rakho; gaay badalni ho to set se nikalo, badlo, wapas daalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Gaayon ko seedhi list mein rakho, har command par usme dhoondo aur best ke liye poori list dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "HashMap naam se gaay dhoondta hai aur TreeSet order rakhta hai; badlav se pehle gaay nikalo aur baad mein wapas daalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Dono gaayein 10 litre deti hain, to chhota shed jeetta hai. Phir gaay (2, 7) 12 deti hai. Twins ke litres alag hain, to dono sets mein do hain."
+            },
+            {
+              "explanation": "Move ke baad gaay (5, 4) hai, to (1, 4) nahi hai. (5, 4) hatane par herd khali ho jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "TreeSet do objects ko same kab maanta hai, aur jis field se sort hota hai use kaise badalte ho?",
+        "back": "Jab `compareTo` 0 de, isliye wo `equals` se match kare. Object nikalo, badlo, phir daalo."
+      }
+    }
+  }
+}
