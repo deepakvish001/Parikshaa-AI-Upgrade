@@ -3,6 +3,8 @@
 # Modes: random (default), rejoin (players often leave and come back at once: old tickets stay in the queue),
 #        burst (several players next in turn leave together), empty (the line is often empty),
 #        anti (a long line first, then leave-and-rejoin pairs: kills the search-and-remove idea).
+# More modes: flicker (the next player leaves and rejoins again and again), stale (a long run of old
+# tickets at the front), drain (the line empties while old tickets are still queued).
 import random
 import sys
 from collections import deque
@@ -11,6 +13,41 @@ args = sys.stdin.readline().split()
 seed, q = int(args[0]), int(args[1])
 mode = args[2] if len(args) > 2 else "random"
 rng = random.Random(seed)
+if mode in ("flicker", "stale", "drain"):
+    out = []
+    if mode == "flicker":
+        # a tiny line; the player next in turn leaves and rejoins (often twice) before N and T
+        ids = rng.sample(range(1, 100001), 5)
+        order = list(ids)
+        out = [f"J {x}" for x in ids]
+        while len(out) < q - 8:
+            x = order.pop(0)
+            for _ in range(rng.randint(1, 2)):
+                out += [f"L {x}", f"J {x}"]
+            order.append(x)
+            y = order[0]
+            out += ["N", "T"]
+            order.append(order.pop(0))
+    elif mode == "stale":
+        # almost everyone at the front leaves: stale tickets must be thrown away, not stepped over
+        m = q * 2 // 5
+        ids = rng.sample(range(1, 100001), m)
+        out = [f"J {x}" for x in ids] + [f"L {x}" for x in ids[:m - 3]]
+        while len(out) < q:
+            out.append("T" if rng.random() < 0.6 else "N")
+    else:
+        # the line keeps becoming empty while old tickets are still queued
+        while len(out) < q - 12:
+            ids = rng.sample(range(1, 8), rng.randint(1, 4))
+            out += [f"J {x}" for x in ids]
+            if rng.random() < 0.5:
+                out.append("T")
+            rng.shuffle(ids)
+            out += [f"L {x}" for x in ids] + [rng.choice("TN"), rng.choice("TN")]
+    out = out[:q]
+    print(len(out))
+    print("\n".join(out))
+    sys.exit()
 pool = list(range(1, 100001)) if mode != "anti" else list(range(1, 45001))
 rng.shuffle(pool)
 inline = []          # players in the line (any order), for random picks
