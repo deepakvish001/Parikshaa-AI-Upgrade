@@ -18,6 +18,7 @@
 #   single - l = r
 #   short  - r - l < 5
 #   first  - l = 1
+#   wrap   - mostly queries where the prefix remainder at r is below the one at l - 1 (the difference is negative)
 import random
 import sys
 
@@ -44,7 +45,18 @@ else:
     raise SystemExit("unknown vmode " + vmode)
 
 
+pre = [0]
+for x in a:
+    pre.append((pre[-1] + x) % 1000000007)
+
+
 def query():
+    if qmode == "wrap":
+        for _ in range(40):
+            l, r = sorted((rng.randint(1, n), rng.randint(1, n)))
+            if pre[r] < pre[l - 1]:
+                break
+        return l, r
     if qmode == "full":
         return 1, n
     if qmode == "late":

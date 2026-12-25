@@ -10,6 +10,7 @@
 #   max   - every code is 1000000006 (that is -1 modulo M)
 #   one   - every code is 1
 #   two   - every code is 2 (the product is a power of 2)
+#   pairs - codes come in pairs x, x^(-1): every even prefix product is 1 modulo M, though the true product is huge
 #   mix   - mostly big, some 1 and some 1000000006
 # qmode (the queries):
 #   rand   - l <= r uniform
@@ -40,6 +41,12 @@ elif vmode == "one":
     a = [1] * n
 elif vmode == "two":
     a = [2] * n
+elif vmode == "pairs":
+    a = []
+    while len(a) < n:
+        x = rng.randint(2, M - 2)
+        a += [x, pow(x, M - 2, M)]
+    a = a[:n]
 elif vmode == "mix":
     a = [rng.choice([1, M - 1]) if rng.random() < 0.2 else rng.randint(1, M - 1) for _ in range(n)]
 else:

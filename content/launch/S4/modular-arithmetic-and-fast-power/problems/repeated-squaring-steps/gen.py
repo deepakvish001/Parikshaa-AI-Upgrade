@@ -16,6 +16,7 @@
 #   small  - random in 0..20
 #   zero   - k = 0
 #   bits   - k = 2^t or 2^t - 1 for a random t up to 59, or near 10^18
+#   period - k = j * (M - 1) + d or j * M + d with d in 0..40 (catches k reduced mod M - 1 or mod M)
 #   brute  - random in 0..60 (the brute force squares k times)
 import random
 import sys
@@ -65,6 +66,9 @@ def make_k(mode):
         if c == 1:
             return 2 ** rng.randint(1, 59) - 1
         return TOP - rng.randint(0, 1000)
+    if mode == "period":
+        base = rng.choice([M - 1, M])
+        return base * rng.randint(1, TOP // base - 1) + rng.randint(0, 40)
     if mode == "brute":
         return rng.randint(0, 60)
     raise SystemExit("unknown kmode " + mode)

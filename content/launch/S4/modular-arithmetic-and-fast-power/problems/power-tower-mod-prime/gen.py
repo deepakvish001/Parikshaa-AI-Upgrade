@@ -8,6 +8,8 @@
 #   zero   - the 0 cases: a a multiple of 1000000007 (0 included), b in {0, 1, small}, c in {0, 1, small}
 #   bigc   - c in 9 * 10^8..10^9 (the most work for computing b^c by repeated multiplication)
 #   minus1 - a = k * 1000000007 + 1000000006 (that is -1), b odd, c small: every answer is 1000000006
+#   legendre - b = 500000003 = (M - 1) / 2, c = 1: the answer is 1 or M - 1 (or 0) by whether a is a square
+#   shifted - a = k * 1000000006 + small (catches a reduced mod M - 1 instead of M)
 #   mixed  - each query picks one of rand, zero, minus1, small
 #   maxall - a, b, c all near their limits
 import random
@@ -38,6 +40,11 @@ def one(m):
     if m == "minus1":
         a = M * rng.randint(0, A // M - 1) + M - 1
         return a, rng.randrange(1, B, 2), rng.randint(0, 6)
+    if m == "legendre":
+        return rng.randint(0, A), 500000003, 1
+    if m == "shifted":
+        a = (M - 1) * rng.randint(1, A // (M - 1) - 1) + rng.randint(0, 20)
+        return a, rng.randint(2, B), rng.randint(1, B)
     if m == "mixed":
         return one(rng.choice(["rand", "zero", "minus1", "small"]))
     if m == "maxall":
