@@ -24,11 +24,11 @@ def lamp_neighbours(x):
 
 def main():
     data = sys.stdin.read().split()
-    out = []
+    answers = []
     for x in map(int, data[1:]):
         larger, smaller = lamp_neighbours(x)
-        out.append(str(larger) + " " + str(smaller))  # viz: ask
-    print("\n".join(out))
+        answers.append(str(larger) + " " + str(smaller))  # viz: ask
+    print("\n".join(answers))
 
 
 main()
