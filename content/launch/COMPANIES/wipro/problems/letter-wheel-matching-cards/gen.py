@@ -43,6 +43,8 @@ elif kind == 'distinct':
     show([word_of('abcdefghijklmnopqrstuvwxyz', 3) for _ in range(10**5)])
 elif kind == 'two':
     show([chr(97 + k) + chr(97 + (k + 1) % 26) for k in (rng.randrange(26) for _ in range(10**5))])
+elif kind == 'manykeys':
+    show([word_of('abcdefghijklmnopqrstuvwxyz', 10) for _ in range(3 * 10**4)])
 elif kind == 'onelong':
     show([word_of('abcz', 3 * 10**5)])
 elif kind == 'twolong':

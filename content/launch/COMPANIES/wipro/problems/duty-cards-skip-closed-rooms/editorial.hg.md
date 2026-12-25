@@ -29,7 +29,7 @@ Cards `7 8 9 5` lo, sirf kamra 3 band, aur `k = 7`. Khule kamron me 7, 8 aur 5 h
 
 ### Brute force
 
-Har Sunday ke liye saare cards ek baar chalao. `k` `10^15` ke paas ho to ye kabhi khatam nahi hoga.
+Har Sunday ke liye saare cards ek baar chalao. `k` `10^15` ke paas ho to ye kabhi khatam nahi hoga. Pehle `k` ko `k % m` kar do, tab bhi `m` tak moves bachte hain aur har move me `m` cards, yaani karib `4 · 10^10` steps.
 
 ### Optimal
 
