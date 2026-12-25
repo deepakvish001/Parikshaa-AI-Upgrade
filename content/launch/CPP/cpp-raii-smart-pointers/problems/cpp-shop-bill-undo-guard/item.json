@@ -1,0 +1,453 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-shop-bill-undo-guard",
+  "version": 1,
+  "title": "The bill that was never paid",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "raii",
+      "exceptions"
+    ],
+    "patterns": [
+      "guard-class",
+      "rollback",
+      "destructors"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a guard object that rolls changes back unless they are committed.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Memory and errors",
+      "position": 3
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `b`. The second holds the `n` stock numbers. Then `b` bills follow. A bill starts with a line `end k`, followed by `k` lines `who item qty`. `who` is `1` or `2`: the bill keeps two open `Bill` objects, and this line goes to one of them. After the last line, `end = 1` pays both, `end = 2` pays only the first, and `end = 3` throws an exception before any payment. A failed `take` ends the whole bill at once.",
+  "output_format": "For every bill print one line: `ok` if it reached its end without an exception and `failed` otherwise, then the total number of pieces in the shop after both `Bill` objects are gone. At the end print the `n` stock numbers on one line.",
+  "constraints": "- `1 ≤ n ≤ 100`\n- `1 ≤ b ≤ 500`\n- `0 ≤ k ≤ 20`\n- `0 ≤ stock[i] ≤ 1000`\n- `1 ≤ qty ≤ 1000`, `1 ≤ item ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 20
+    },
+    {
+      "name": "qty",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one bill. A bill with `0` lines takes nothing."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-remembers-only-last.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeping just the last line returns only that one."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-pay-forgets-nothing.cpp"
+      },
+      "expect": "WA",
+      "why": "The destructor returns the pieces even after the bill was paid."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-notes-before-check.cpp"
+      },
+      "expect": "WA",
+      "why": "Noting the line before the check gives back pieces that were never taken."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 2\n5 1\n1 2\n1 1 2\n2 2 3\n2 2\n1 1 2\n2 2 1\n",
+          "expected": "failed 6\nok 4\n3 1\n",
+          "explanation": "Item 2 has only 1 piece, so the first bill fails and the 2 pieces of item 1 go back. The second pays only its first part."
+        },
+        {
+          "input": "1 1\n9\n3 1\n1 1 4\n",
+          "expected": "failed 9\n9\n",
+          "explanation": "The bill is cancelled before payment, so all 4 pieces return."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n0\n1 0\n",
+          "note": "a bill with no lines"
+        },
+        {
+          "input": "1 1\n0\n1 1\n1 1 1\n",
+          "note": "nothing to take"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1000\n1 1\n1 1 1000\n",
+          "note": "take the whole stock at the limit"
+        },
+        {
+          "input": "1 1\n999\n1 1\n2 1 1000\n",
+          "note": "one more than there is"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n9 9\n3 4\n1 1 2\n2 2 3\n1 2 1\n1 1 1\n",
+          "note": "several lines then a cancel"
+        },
+        {
+          "input": "2 1\n5 2\n1 4\n1 1 1\n1 1 2\n2 2 2\n2 2 1\n",
+          "note": "several lines then a short one"
+        },
+        {
+          "input": "3 1\n4 4 4\n2 3\n1 1 1\n2 2 2\n1 3 3\n",
+          "note": "pay only the first object"
+        },
+        {
+          "input": "1 3\n6\n1 1\n1 1 4\n1 1\n1 1 4\n1 1\n2 1 2\n",
+          "note": "paid bills stay paid for later bills"
+        },
+        {
+          "input": "1 2\n3\n1 2\n1 1 5\n2 1 1\n1 1\n1 1 3\n",
+          "note": "the short line is the first"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n7 0\n1 0\n2 0\n3 0\n",
+          "note": "every bill is empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          2,
+          "short"
+        ],
+        [
+          3,
+          5,
+          1,
+          "rich"
+        ],
+        [
+          4,
+          5,
+          3,
+          "cancel"
+        ],
+        [
+          5,
+          6,
+          2,
+          "short"
+        ],
+        [
+          6,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          7,
+          7,
+          1,
+          "short"
+        ],
+        [
+          8,
+          8,
+          4,
+          "rich"
+        ],
+        [
+          9,
+          4,
+          2,
+          "cancel"
+        ],
+        [
+          10,
+          8,
+          2,
+          "mix"
+        ],
+        [
+          11,
+          9,
+          3,
+          "short"
+        ],
+        [
+          12,
+          10,
+          2,
+          "rich"
+        ],
+        [
+          13,
+          10,
+          5,
+          "mix"
+        ],
+        [
+          14,
+          6,
+          1,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          100,
+          "rich"
+        ],
+        [
+          22,
+          500,
+          100,
+          "mix"
+        ],
+        [
+          23,
+          400,
+          5,
+          "short"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          500,
+          100,
+          "cancel"
+        ],
+        [
+          32,
+          500,
+          2,
+          "short"
+        ],
+        [
+          33,
+          500,
+          100,
+          "short"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which function of a class runs even when an exception leaves the block?",
+    "Let the bill remember every line it took, and give them back in the destructor.",
+    "`pay()` only needs to forget that list. Remember a line only after the check passed."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(b * k * n)",
+      "space": "O(n)",
+      "summary": "Copy the stock before each bill and rebuild it afterwards from the paid lines only."
+    },
+    {
+      "name": "optimal",
+      "time": "O(b * (k + n))",
+      "space": "O(k)",
+      "summary": "The guard stores what it took; the destructor returns it, and pay clears the store."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does a guard undo work unless you confirm it?",
+    "back": "It notes each change it makes. The destructor undoes the noted changes, and `commit` (here `pay`) clears the notes."
+  },
+  "related": [
+    "cpp-lab-bench-single-owner",
+    "cpp-cricket-club-shared-bags"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo bill jo pay nahi hua",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `b`. Doosri mein `n` stock numbers. Phir `b` bills. Har bill `end k` line se shuru hota hai, uske baad `k` lines `who item qty`. `who` `1` ya `2` hai: bill do khule `Bill` objects rakhta hai, aur line unmein se ek ko jaati hai. Aakhri line ke baad `end = 1` dono ko pay karta hai, `end = 2` sirf pehle ko, aur `end = 3` kisi payment se pehle exception throw karta hai. Fail hua `take` poora bill wahin khatam karta hai.",
+      "output_format": "Har bill ke liye ek line: bina exception ke ant tak pahuncha to `ok`, warna `failed`, phir dono `Bill` objects ke jaane ke baad dukaan ke kul pieces. Aakhir mein `n` stock numbers ek line mein.",
+      "constraints": "- `1 ≤ n ≤ 100`\n- `1 ≤ b ≤ 500`\n- `0 ≤ k ≤ 20`\n- `0 ≤ stock[i] ≤ 1000`\n- `1 ≤ qty ≤ 1000`, `1 ≤ item ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek bill hota hai. `0` lines wala bill kuch nahi uthata."
+      },
+      "hints": [
+        "Class ka kaunsa function exception se block chhodne par bhi chalta hai?",
+        "Bill har uthayi line yaad rakhe, aur destructor mein wapas kare.",
+        "`pay()` ko bas wo list bhoolni hai. Line tabhi yaad rakho jab check pass ho jaaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har bill se pehle stock copy karo aur baad mein sirf paid lines se use dobara banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Guard uthayi cheezein rakhta hai; destructor unhe wapas karta hai, aur pay list saaf kar deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Item 2 ka sirf 1 piece hai, to pehla bill fail hota hai aur item 1 ke 2 pieces wapas aate hain. Doosra sirf pehla hissa pay karta hai."
+            },
+            {
+              "explanation": "Bill payment se pehle cancel hota hai, to sabhi 4 pieces wapas aate hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Guard kaam ko confirm na hone par wapas kaise karta hai?",
+        "back": "Wo har change note karta hai. Destructor noted changes wapas karta hai, aur `commit` (yahan `pay`) notes saaf karta hai."
+      }
+    }
+  }
+}

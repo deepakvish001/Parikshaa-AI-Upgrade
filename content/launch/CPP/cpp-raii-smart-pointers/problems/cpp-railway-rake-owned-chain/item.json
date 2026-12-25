@@ -1,0 +1,489 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-railway-rake-owned-chain",
+  "version": 1,
+  "title": "Coupling coaches in the yard",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "smart-pointers",
+      "linked-list"
+    ],
+    "patterns": [
+      "unique-ptr-list",
+      "std-move",
+      "ownership"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic linked list, here owned by unique_ptr with two lists that exchange nodes.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "Memory and errors",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `op r` or `op r x`, with rake `r` equal to `1` or `2`: `1 r no` addFront, `2 r no` addBack, `3 r` removeFront, `4 r` reverse, `5 r no` removeAll, `6 r s` couple rake `s` to rake `r`.",
+  "output_format": "After every operation print `length`, `front`, `back` of rake `r`, then `Coach::alive`. At the end print one line for rake 1 and one for rake 2: the word `rake` and then its numbers.",
+  "constraints": "- `1 ≤ q ≤ 10000`\n- `1 ≤ no ≤ 10^9`\n- `r` and `s` are `1` or `2`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "no",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one operation. An empty rake prints `0 -1 -1`, and its last line is just `rake`."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-reverse-keeps-old-tail.cpp"
+      },
+      "expect": "WA",
+      "why": "After reversing, the tail still points to the coach that is now in front."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-couple-keeps-old-tail.cpp"
+      },
+      "expect": "WA",
+      "why": "The tail is not moved to the last coupled coach."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-removes-skip-neighbour.cpp"
+      },
+      "expect": "WA",
+      "why": "After destroying a coach it steps past the next one without looking at it."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n2 1 4\n2 1 7\n2 2 9\n6 1 2\n4 1\n",
+          "expected": "1 4 4 1\n2 4 7 2\n1 9 9 3\n3 4 9 3\n3 9 4 3\nrake 9 7 4\nrake\n",
+          "explanation": "Coupling moves coach 9 behind 7, so rake 2 is empty and still 3 coaches exist. Reversing gives 9, 7, 4."
+        },
+        {
+          "input": "5\n1 1 5\n1 1 5\n2 1 8\n5 1 5\n3 1\n",
+          "expected": "1 5 5 1\n2 5 5 2\n3 5 8 3\n1 8 8 1\n0 -1 -1 0\nrake\nrake\n",
+          "explanation": "Both coaches numbered 5 are destroyed, though they stand next to each other. Then coach 8 goes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 1\n",
+          "note": "remove from an empty rake"
+        },
+        {
+          "input": "1\n4 2\n",
+          "note": "reverse an empty rake"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n2 2 1000000000\n5 2 1000000000\n",
+          "note": "the largest number"
+        },
+        {
+          "input": "4\n1 1 1\n4 1\n6 1 1\n2 1 2\n",
+          "note": "one coach reversed and coupled to itself"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n2 1 1\n2 1 2\n2 1 3\n4 1\n2 1 4\n",
+          "note": "add at the back after reversing"
+        },
+        {
+          "input": "5\n2 1 1\n2 2 2\n6 1 2\n2 1 3\n2 2 4\n",
+          "note": "add at the back after coupling"
+        },
+        {
+          "input": "4\n2 2 5\n2 2 6\n6 1 2\n2 1 7\n",
+          "note": "couple onto an empty rake"
+        },
+        {
+          "input": "7\n2 1 3\n2 1 3\n2 1 3\n2 1 4\n2 1 3\n5 1 3\n2 1 9\n",
+          "note": "remove three equal coaches and the tail"
+        },
+        {
+          "input": "3\n2 1 8\n6 1 2\n2 1 9\n",
+          "note": "couple an empty rake"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n6 1 2\n5 2 1\n4 1\n3 2\n",
+          "note": "nothing ever"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          3,
+          "rev"
+        ],
+        [
+          3,
+          12,
+          2,
+          "remove"
+        ],
+        [
+          4,
+          12,
+          3,
+          "couple"
+        ],
+        [
+          5,
+          15,
+          1,
+          "remove"
+        ],
+        [
+          6,
+          15,
+          4,
+          "mix"
+        ],
+        [
+          7,
+          20,
+          3,
+          "rev"
+        ],
+        [
+          8,
+          20,
+          2,
+          "couple"
+        ],
+        [
+          9,
+          25,
+          5,
+          "grow"
+        ],
+        [
+          10,
+          25,
+          2,
+          "remove"
+        ],
+        [
+          11,
+          30,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          30,
+          4,
+          "couple"
+        ],
+        [
+          13,
+          10,
+          2,
+          "rev"
+        ],
+        [
+          14,
+          30,
+          2,
+          "grow"
+        ],
+        [
+          15,
+          18,
+          3,
+          "couple"
+        ],
+        [
+          16,
+          22,
+          2,
+          "mix"
+        ],
+        [
+          17,
+          28,
+          1,
+          "remove"
+        ],
+        [
+          18,
+          30,
+          3,
+          "rev"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          10000,
+          100,
+          "mix"
+        ],
+        [
+          22,
+          10000,
+          1000000,
+          "grow"
+        ],
+        [
+          23,
+          10000,
+          5,
+          "couple"
+        ],
+        [
+          24,
+          10000,
+          3,
+          "remove"
+        ],
+        [
+          25,
+          10000,
+          1000,
+          "rev"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          10000,
+          1000000,
+          "grow"
+        ],
+        [
+          32,
+          10000,
+          2,
+          "remove"
+        ],
+        [
+          33,
+          10000,
+          10,
+          "rev"
+        ],
+        [
+          34,
+          10000,
+          10,
+          "couple"
+        ],
+        [
+          35,
+          10000,
+          1,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each coach owns the next one, so the rake owns only the head. A raw pointer can watch the last coach.",
+    "To move a node, move its `unique_ptr`: take `next` out first, then re-attach.",
+    "After `reverse`, `couple` and `removeAll` the tail pointer must be right again."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "Keep each rake as a plain list and use list operations."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q^2)",
+      "space": "O(q)",
+      "summary": "A head unique_ptr plus a raw tail; links are moved, never rebuilt, and coaches are destroyed in a loop."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How is a linked list built with `unique_ptr`?",
+    "back": "The list owns the head and each node owns the next. Move the pointers to relink, keep a raw pointer only to watch, and destroy long lists in a loop."
+  },
+  "related": [
+    "cpp-lab-bench-single-owner",
+    "cpp-depot-trip-chain-archive"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Yard mein coaches jodna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q`. Agli `q` lines `op r` ya `op r x` hain, rake `r` `1` ya `2`: `1 r no` addFront, `2 r no` addBack, `3 r` removeFront, `4 r` reverse, `5 r no` removeAll, `6 r s` rake `s` ko rake `r` se jodo.",
+      "output_format": "Har operation ke baad rake `r` ka `length`, `front`, `back`, phir `Coach::alive`. Aakhir mein rake 1 aur rake 2 ki ek ek line: word `rake` aur phir uske numbers.",
+      "constraints": "- `1 ≤ q ≤ 10000`\n- `1 ≤ no ≤ 10^9`\n- `r` and `s` are `1` or `2`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek operation hota hai. Khaali rake `0 -1 -1` print karta hai, aur uski aakhri line sirf `rake` hai."
+      },
+      "hints": [
+        "Har coach agle ka owner hai, to rake sirf head ka. Aakhri coach par ek raw pointer nazar rakh sakta hai.",
+        "Node move karne ke liye uska `unique_ptr` move karo: pehle `next` nikaalo, phir jodo.",
+        "`reverse`, `couple` aur `removeAll` ke baad tail pointer phir sahi hona chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har rake ko simple list rakho aur list operations lagao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Head unique_ptr aur ek raw tail; links move hote hain, naye nahi bante, aur coaches loop mein destroy hote hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Jodne se coach 9, 7 ke peeche aata hai, rake 2 khaali hai aur coaches ab bhi 3 hain. Ulta karne par 9, 7, 4."
+            },
+            {
+              "explanation": "Number 5 wale dono coaches destroy hote hain, chahe paas paas hon. Phir coach 8 jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`unique_ptr` se linked list kaise banti hai?",
+        "back": "List head ki owner hai aur har node agle ka. Relink ke liye pointers move karo, raw pointer sirf dekhne ke liye, aur lambi list loop mein destroy karo."
+      }
+    }
+  }
+}
