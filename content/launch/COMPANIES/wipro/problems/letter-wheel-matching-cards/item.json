@@ -1,0 +1,583 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "letter-wheel-matching-cards",
+  "version": 1,
+  "title": "Cards that match after turning the letter wheel",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "strings",
+      "hashing"
+    ],
+    "patterns": [
+      "frequency-count",
+      "canonical-rotation",
+      "hash-map"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own treasure hunt story; it joins two classic ideas, words with the same letters and words that are shifts of each other, into one new matching rule.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`, the number of cards. Each of the next `n` lines has the word of one card.",
+  "output_format": "Print one integer: the number of matching pairs.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- every word has at least 1 letter, only `a` to `z`\n- the total length of all words is at most `3 · 10^5`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "words",
+      "type": "string",
+      "min": 1,
+      "max": 300000,
+      "note": "one word a line"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no two cards match, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-every-pair-every-turn.cpp"
+      },
+      "expect": "TLE",
+      "why": "Compares every card with every earlier card and every turn, about 5 billion pairs at the largest size."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-smallest-letter-becomes-a.py"
+      },
+      "expect": "WA",
+      "why": "Turns every card until its smallest letter is a, which misses matches that wrap around from z to a."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-most-common-letter-first-only.py"
+      },
+      "expect": "WA",
+      "why": "Turns the first most common letter to a, so cards with several equally common letters get different keys."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-pairs-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the pairs in a 32-bit int, which overflows when about 100000 cards all match."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nabb\nddc\nccd\nab\nyx\n",
+          "expected": "2\n",
+          "explanation": "abb turned twice is cdd, which rearranges to ddc. ab turned 23 times is xy, which rearranges to yx. ccd has two of its first letter, so it matches none of them."
+        },
+        {
+          "input": "3\naab\nbba\nabb\n",
+          "expected": "1\n",
+          "explanation": "bba and abb have the same letters. aab has two a's and one b, and no turn gives one a and two b's."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na\n",
+          "note": "one card"
+        },
+        {
+          "input": "2\na\nq\n",
+          "note": "two cards of one letter always match"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\naz\nab\n",
+          "note": "the match wraps from z to a"
+        },
+        {
+          "input": "3\na\naa\naaa\n",
+          "note": "different lengths never match"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nyza\nabc\nzab\nbcd\n",
+          "note": "equal counts on letters around the wheel"
+        },
+        {
+          "input": "4\naaab\nabbb\naabb\nbbbc\n",
+          "note": "same letters as a set, different counts"
+        },
+        {
+          "input": "4\nac\nab\nay\nza\n",
+          "note": "the gap between letters differs"
+        },
+        {
+          "input": "2\nabcdefghijklmnopqrstuvwxyz\nzyxwvutsrqponmlkjihgfedcba\n",
+          "note": "all 26 letters, any turn matches"
+        },
+        {
+          "input": "2\nabbbbbbbbbbb\naaaaaaaaaaab\n",
+          "note": "counts 1 and 11 against 11 and 1"
+        },
+        {
+          "input": "4\nmat\nmat\nmat\nmat\n",
+          "note": "identical cards"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\na\nab\nac\nabd\n",
+          "note": "no pair at all"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "family"
+        ],
+        [
+          2,
+          "family"
+        ],
+        [
+          3,
+          "family"
+        ],
+        [
+          4,
+          "family"
+        ],
+        [
+          5,
+          "family"
+        ],
+        [
+          6,
+          "wrap"
+        ],
+        [
+          7,
+          "wrap"
+        ],
+        [
+          8,
+          "wrap"
+        ],
+        [
+          9,
+          "wrap"
+        ],
+        [
+          10,
+          "ties"
+        ],
+        [
+          11,
+          "ties"
+        ],
+        [
+          12,
+          "ties"
+        ],
+        [
+          13,
+          "ties"
+        ],
+        [
+          14,
+          "random"
+        ],
+        [
+          15,
+          "random"
+        ],
+        [
+          16,
+          "random"
+        ],
+        [
+          17,
+          "random"
+        ],
+        [
+          18,
+          "none"
+        ],
+        [
+          19,
+          "lone"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          "large"
+        ],
+        [
+          22,
+          "large"
+        ],
+        [
+          23,
+          "large"
+        ],
+        [
+          24,
+          "largefew"
+        ],
+        [
+          25,
+          "onelong"
+        ],
+        [
+          26,
+          "twolong"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "allmatch"
+        ],
+        [
+          32,
+          "allmatch"
+        ],
+        [
+          33,
+          "distinct"
+        ],
+        [
+          34,
+          "distinct"
+        ],
+        [
+          35,
+          "two"
+        ],
+        [
+          36,
+          "two"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "After rearranging is allowed, only one thing about a card matters: how many times each letter is on it.",
+    "Turning the wheel once rotates that list of 26 counts by one place. Two cards match when one list is a rotation of the other.",
+    "Give every card one fixed form of its list, for example the largest of its rotations, and count equal forms with a map."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n² · 26 · L), L is the length of a word",
+      "space": "O(total length)",
+      "summary": "Take every pair, try all 26 turns of the first card, and compare the sorted letters."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total length + n · 26²)",
+      "space": "O(n · 26)",
+      "summary": "Count the letters of each card, keep the largest rotation of the 26 counts as its key, and count equal keys in a map."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "letter-wheel-matching-cards-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The cards are read one by one. ddc finds abb, and yx finds ab. The answer is 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "words",
+          "word",
+          "pairs",
+          "before",
+          "i"
+        ],
+        "steps": {
+          "card": {
+            "caption": "Card {word} has {before} earlier cards with its key, so the pairs become {pairs}.",
+            "focus": {
+              "layer": "words",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: abb matches ddc, and ab matches yx."
+        },
+        "view": [
+          {
+            "id": "words",
+            "layer": "array",
+            "label": "the cards",
+            "value": "words"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "word",
+              "pairs"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Two words count as equal after any common letter shift and any rearranging. What key do you store?",
+    "back": "The 26 letter counts, in one fixed rotation (for example the largest). Equal keys match; add the number of earlier equal keys. Use 64-bit for the pairs."
+  },
+  "related": [
+    "aligned-lamp-posts-pairs",
+    "anagram-shelves",
+    "best-pair-same-digit-sum",
+    "app-version-compare"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Letter wheel ghumane par milne wale cards",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai, cards ki ginti. Agli har `n` lines me ek card ka word hai.",
+      "output_format": "Ek integer print karo: match karne wale pairs ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- har word me kam se kam 1 letter hai, sirf `a` se `z`\n- saare words ki kul length zyada se zyada `3 · 10^5` hai",
+      "statement_rules": {
+        "output_when_empty": "Koi do cards match na karein to 0 print karo."
+      },
+      "hints": [
+        "Rearrange allowed hai, to card ki bas ek baat matter karti hai: har letter us par kitni baar hai.",
+        "Wheel ko ek baar ghumane se 26 counts ki wo list ek jagah rotate hoti hai. Do cards tab match karte hain jab ek list doosri ka rotation ho.",
+        "Har card ko uski list ka ek tay roop do, jaise saare rotations me sabse bada, aur barabar roop map se gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har pair lo, pehle card ke saare 26 turns try karo, aur sorted letters milao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har card ke letters gino, 26 counts ka sabse bada rotation uski key rakho, aur barabar keys map me gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "abb ko do baar turn karo to cdd, jise rearrange karke ddc. ab ko 23 baar turn karo to xy, jise rearrange karke yx. ccd me pehla letter do baar hai, to wo kisi se match nahi karta."
+            },
+            {
+              "explanation": "bba aur abb me same letters hain. aab me do a aur ek b hai, aur kisi turn se ek a aur do b nahi bante."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "letter-wheel-matching-cards-run",
+          "alt": "Pehla sample. Cards ek-ek karke padhe jaate hain. ddc ko abb milta hai, aur yx ko ab. Jawab 2 hai.",
+          "data": {
+            "steps": {
+              "card": {
+                "caption": "Card {word} ki key wale {before} purane cards hain, to pairs ho jaate hain {pairs}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: abb ka match ddc hai, aur ab ka yx."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Do words common letter shift aur rearrange ke baad barabar maane jaate hain. Key kya rakhoge?",
+        "back": "26 letter counts, ek tay rotation me (jaise sabse bada). Barabar keys match; pehle aayi barabar keys ki ginti jodo. Pairs ke liye 64-bit lo."
+      }
+    }
+  }
+}
