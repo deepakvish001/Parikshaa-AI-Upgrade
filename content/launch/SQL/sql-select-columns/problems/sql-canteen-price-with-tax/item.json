@@ -1,0 +1,181 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-canteen-price-with-tax",
+  "version": 1,
+  "title": "Canteen board: price with tax",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "select",
+      "expressions"
+    ],
+    "patterns": [
+      "computed-column",
+      "alias"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Reading one table",
+      "position": 2
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The college canteen must now add **5 percent tax** to every dish, and wants the new prices for its board.\n\n**Table**\n\n`menu`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `item_id` | INTEGER, primary key |  |\n| `name` | TEXT, not null | Dish name |\n| `price` | INTEGER, not null | Price in rupees, without tax; always a multiple of 20 |\n\n**Task:** for every row of `menu`, return `name` and `price_with_tax` (the `price` plus 5 percent of it, in rupees). The answer is always a whole number. Any order.",
+  "schema_sql": "CREATE TABLE menu (\n  item_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  price INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO menu VALUES (1, 'Thali', 100), (2, 'Biryani', 200), (3, 'Family Pizza', 300);",
+      "explanation": "5 percent of 100 is 5, so Thali becomes 105. In the same way 200 becomes 210 and 300 becomes 315."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "small-prices",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO menu VALUES (1, 'Chai', 20), (2, 'Samosa', 40), (3, 'Idli', 60), (4, 'Vada Pav', 80);"
+    },
+    {
+      "id": "same-price",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO menu VALUES (1, 'Poha', 40), (2, 'Upma', 40), (3, 'Dosa', 140), (4, 'Uttapam', 140);"
+    },
+    {
+      "id": "same-name",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO menu VALUES (1, 'Lassi', 60), (2, 'Lassi', 60), (3, 'Lassi', 80), (4, 'Maggi', 120);"
+    },
+    {
+      "id": "one-dish",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO menu VALUES (9, 'Kachori', 180);"
+    },
+    {
+      "id": "free-and-large",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO menu VALUES (1, 'Water', 0), (2, 'Party Tray', 4980), (3, 'Sweet Box', 1220);"
+    },
+    {
+      "id": "long-menu",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 250"
+      }
+    },
+    {
+      "id": "longer-menu",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "12 1000"
+      }
+    }
+  ],
+  "order_matters": false,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-one-factor.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-divide-first.sql"
+      },
+      "why": "Integer division first: price / 100 drops the rupees under a hundred, so a 40 rupee dish gets no tax."
+    },
+    {
+      "src": {
+        "$file": "wrong-distinct.sql"
+      },
+      "why": "DISTINCT merges two menu rows that have the same name and price."
+    },
+    {
+      "src": {
+        "$file": "wrong-group-by-name.sql"
+      },
+      "why": "Grouping by name loses a dish sold in two sizes at two prices."
+    }
+  ],
+  "starter": "-- name, then price_with_tax (price plus 5 percent).\nSELECT name, price AS price_with_tax\nFROM menu;",
+  "hints": [
+    "A column in the result can be a sum, not only a stored value. What is the new price of a dish that costs 100?",
+    "The tax is `price * 5 / 100`. Multiply before you divide: dividing whole numbers throws away the part after the point.",
+    "Select `name` and `price + price * 5 / 100`, and name the second column with `AS price_with_tax`."
+  ],
+  "approaches": [
+    {
+      "name": "Add the tax",
+      "summary": "Work out 5 percent of the price, multiplying first, and add it to the price."
+    },
+    {
+      "name": "One factor",
+      "summary": "Multiply the price by 105 and divide by 100 in one step."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Canteen board: tax ke saath daam",
+      "stem": "College canteen ko ab har dish par **5 percent tax** jodna hai, aur board ke liye naye daam chahiye.\n\n**Table**\n\n`menu`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `item_id` | INTEGER, primary key |  |\n| `name` | TEXT, not null | Dish ka naam |\n| `price` | INTEGER, not null | Rupees me daam, tax ke bina; hamesha 20 ka multiple |\n\n**Task:** `menu` ki har row ke liye `name` aur `price_with_tax` do (`price` aur uska 5 percent jod kar, rupees me). Answer hamesha poora number hota hai. Order koi bhi chalega.",
+      "hints": [
+        "Result ka column koi hisaab bhi ho sakta hai, sirf stored value nahi. 100 wali dish ka naya daam kya hoga?",
+        "Tax hai `price * 5 / 100`. Pehle multiply karo, phir divide: poore numbers ko divide karne par point ke baad wala hissa gir jaata hai.",
+        "`name` aur `price + price * 5 / 100` select karo, aur doosre column ko `AS price_with_tax` se naam do."
+      ],
+      "approaches": [
+        {
+          "name": "Add the tax",
+          "summary": "Pehle multiply karke price ka 5 percent nikalo aur price me jodo."
+        },
+        {
+          "name": "One factor",
+          "summary": "Price ko 105 se multiply karke ek hi step me 100 se divide karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-school-name-list",
+  "version": 1,
+  "title": "School office: the name list",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L0",
+  "tags": {
+    "topics": [
+      "select"
+    ],
+    "patterns": [
+      "pick-columns"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Reading one table",
+      "position": 1
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The school office wants a simple list to pin outside the classrooms.\n\n**Table**\n\n`students`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `admission_no` | INTEGER, primary key | One per student |\n| `section` | TEXT, not null | `'A'`, `'B'`, ... |\n| `name` | TEXT, not null | Student's name |\n| `village` | TEXT, not null | Where the student comes from |\n\n**Task:** return the `name` and then the `section` of **every student**. One row per student, even when two students have the same name. Any order.",
+  "schema_sql": "CREATE TABLE students (\n  admission_no INTEGER PRIMARY KEY,\n  section TEXT NOT NULL,\n  name TEXT NOT NULL,\n  village TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO students VALUES (1, 'A', 'Meena', 'Rampur'), (2, 'B', 'Ravi', 'Sonpur'), (3, 'A', 'Kabir', 'Rampur');",
+      "explanation": "Three students give three rows: the name first, then the section. `admission_no` and `village` are not asked."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "same-name-two-sections",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO students VALUES (11, 'A', 'Asha', 'Rampur'), (12, 'B', 'Asha', 'Rampur'), (13, 'A', 'Irfan', 'Kheda');"
+    },
+    {
+      "id": "twins-on-paper",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO students VALUES (21, 'C', 'Pooja', 'Kheda'), (22, 'C', 'Pooja', 'Sonpur'), (23, 'C', 'Pooja', 'Kheda');"
+    },
+    {
+      "id": "one-student",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO students VALUES (7, 'D', 'Gurpreet', 'Lalganj');"
+    },
+    {
+      "id": "odd-names",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO students VALUES (5, 'A', 'D''Souza', 'Goa Colony'), (6, 'B', 'Anne Marie', 'Sonpur'), (9, 'a', 'd''souza', 'Goa Colony');"
+    },
+    {
+      "id": "big-school",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 300"
+      }
+    },
+    {
+      "id": "bigger-school",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "8 1200"
+      }
+    }
+  ],
+  "order_matters": false,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-table-alias.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-distinct.sql"
+      },
+      "why": "DISTINCT merges two different students who share a name and a section."
+    },
+    {
+      "src": {
+        "$file": "wrong-group-by-name.sql"
+      },
+      "why": "Grouping by name keeps only one student for each name."
+    },
+    {
+      "src": {
+        "$file": "wrong-limit.sql"
+      },
+      "why": "A preview LIMIT left in the query cuts the list at 10 students."
+    }
+  ],
+  "starter": "-- Only two columns are asked: name, then section.\nSELECT *\nFROM students;",
+  "hints": [
+    "You do not want the whole table. Which two columns does the office ask for?",
+    "Write the column names after `SELECT`, with a comma between them. Their order there is their order in the result.",
+    "Write `SELECT`, then `name`, a comma, `section`, then `FROM students`. Add nothing else."
+  ],
+  "approaches": [
+    {
+      "name": "Name the columns",
+      "summary": "List the wanted columns after SELECT, in the order asked, and read from the table."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "School office: naamon ki list",
+      "stem": "School office ko classrooms ke bahar lagane ke liye ek seedhi list chahiye.\n\n**Table**\n\n`students`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `admission_no` | INTEGER, primary key | Har student ka alag |\n| `section` | TEXT, not null | `'A'`, `'B'`, ... |\n| `name` | TEXT, not null | Student ka naam |\n| `village` | TEXT, not null | Student kahan se aata hai |\n\n**Task:** **har student** ka `name` aur uske baad `section` do. Har student ki ek row, chahe do students ka naam same ho. Order koi bhi chalega.",
+      "hints": [
+        "Poori table nahi chahiye. Office kaunse do columns maang raha hai?",
+        "`SELECT` ke baad column ke naam likho, beech me comma ke saath. Wahan jo order hai, result me wahi order aata hai.",
+        "`SELECT` likho, phir `name`, ek comma, `section`, phir `FROM students`. Aur kuch mat jodo."
+      ],
+      "approaches": [
+        {
+          "name": "Name the columns",
+          "summary": "SELECT ke baad chahiye wale columns usi order me likho aur table se padho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}
