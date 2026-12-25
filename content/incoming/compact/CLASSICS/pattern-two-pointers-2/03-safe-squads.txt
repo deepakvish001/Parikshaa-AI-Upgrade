@@ -44,11 +44,11 @@ output_when_empty: If no squad is safe, print 0.
 output_when_empty: Koi squad safe na ho to 0 print karo.
 === hints.en
 - Only the smallest and the largest value of a squad matter, so the order of the players does not. You may sort.
-- Fix the smallest member of the squad. How far to the right can the largest one go? Every player in between is free: in or out.
+- Fix the smallest member of the squad. How far to the right can the largest one go? Every other player up to that point is free: in or out.
 - Use two pointers from both ends. If the two values fit, add `2^(j − i)` and move the left one, else move the right one.
 === hints.hg
 - Squad me sirf sabse chhoti aur sabse badi value matter karti hai, players ka order nahi. Tum sort kar sakte ho.
-- Squad ka sabse chhota member fix karo. Sabse bada kitna right tak ja sakta hai? Beech ka har player azaad hai: andar ya bahar.
+- Squad ka sabse chhota member fix karo. Sabse bada kitna right tak ja sakta hai? Wahan tak ka har doosra player azaad hai: andar ya bahar.
 - Dono siron se do pointers chalao. Dono values fit hon to `2^(j − i)` jodo aur left wala badhao, warna right wala ghatao.
 === brute
 time: O(2^n · n)
@@ -72,8 +72,8 @@ main()
 === optimal
 time: O(n log n)
 space: O(n)
-en: After sorting, if the smallest at `i` fits with the largest at `j`, then each of the `2^(j − i)` choices of the players in between gives one safe squad. Precompute the powers. An interviewer may ask for subarrays instead, which needs a different window.
-hg: Sort karne ke baad agar `i` wala sabse chhota `j` wale sabse bade ke saath fit hai, to beech ke players ke `2^(j − i)` choices me se har ek ek safe squad hai. Powers pehle se bana lo. Interviewer subarrays pooch sakta hai, uske liye alag window chahiye.
+en: After sorting, if the smallest at `i` fits with the largest at `j`, then each of the `2^(j − i)` choices of the players after `i` up to `j` gives one safe squad. Precompute the powers. An interviewer may ask for subarrays instead, which needs a different window.
+hg: Sort karne ke baad agar `i` wala sabse chhota `j` wale sabse bade ke saath fit hai, to `i` ke baad se `j` tak ke players ke `2^(j − i)` choices me se har ek ek safe squad hai. Powers pehle se bana lo. Interviewer subarrays pooch sakta hai, uske liye alag window chahiye.
 === py
 def count_squads(speed, limit):
     # Return the number of safe squads modulo 998244353.
@@ -421,10 +421,10 @@ hg: Value 6 wale player ki akeli squad me bhi 6 + 6 = 12 hai, jo 11 se zyada hai
 35 99999 all
 === card.en
 front: How do you count groups whose smallest plus largest value is at most a limit?
-back: Sort. With pointers i and j: if a[i]+a[j] fits, add 2^(j-i) (the players between are free) and move i, else move j. Modulo a prime. O(n log n).
+back: Sort. With pointers i and j: if a[i]+a[j] fits, add 2^(j-i) (the players after i up to j are free) and move i, else move j. Modulo a prime. O(n log n).
 === card.hg
 front: Jin groups ka sabse chhota plus sabse bada limit ke andar ho, unhe kaise gino?
-back: Sort karo. Pointers i aur j: a[i]+a[j] fit ho to 2^(j-i) jodo (beech ke players azaad hain) aur i badhao, warna j ghatao. Prime se modulo. O(n log n).
+back: Sort karo. Pointers i aur j: a[i]+a[j] fit ho to 2^(j-i) jodo (i ke baad se j tak ke players azaad hain) aur i badhao, warna j ghatao. Prime se modulo. O(n log n).
 === editorial.en
 task: Count the non-empty squads whose smallest plus largest speed value is at most the limit.
 sample: Sorted values are `1, 3, 5, 9, 11`. Smallest 1 can go with largest up to 9, so the three players 3, 5, 9 are free: 8 squads. Smallest 3 can only reach 5: 2 squads. Smallest 5 is alone: 1. Total 11.
@@ -433,10 +433,10 @@ points: - A squad is chosen by players, so equal values at different places coun
 - The answer is taken modulo `998244353`.
 note: The order of the players in the input does not change which squads are safe.
 example: four players and one limit
-walk: Take values `2, 4, 6, 7` with limit 9. Player 2 can go with 7, so 4 and 6 are free: `2^3 = 8` squads. Then 4 with 7 is 11, so drop 7. With 6 it is 10, drop 6. Now 4 alone is 8, which fits: 1 squad. Total 9.
+walk: Take values `2, 4, 6, 7` with limit 9. Player 2 can go with 7, so 4, 6 and 7 are free: `2^3 = 8` squads. Then 4 with 7 is 11, so drop 7. With 6 it is 10, drop 6. Now 4 alone is 8, which fits: 1 squad. Total 9.
 why: It has a right pointer move and ends with one player alone, the case that is easy to lose.
 brute: Make every group and check it. With n players there are 2^n groups, so only about 20 players are possible.
-optimal: Sort the values. Keep `i` at the smallest and `j` at the largest. If `a[i] + a[j]` fits, then every choice from the `j - i` players in between, with `a[i]` kept, is safe: add `2^(j - i)` and move `i`. Otherwise `a[j]` is too big for any later `i` too, so move `j`. Precompute the powers of two modulo the prime.
+optimal: Sort the values. Keep `i` at the smallest and `j` at the largest. If `a[i] + a[j]` fits, then keeping `a[i]`, every choice from the `j - i` players after it up to `j` is safe: add `2^(j - i)` and move `i`. Otherwise `a[j]` is too big for any later `i` too, so move `j`. Precompute the powers of two modulo the prime.
 mistake: using `i < j`, which loses the squad of one player, or a shift that overflows.
 last: After sorting, a whole set of squads is counted by one power of two.
 === editorial.hg
@@ -447,9 +447,9 @@ points: - Squad players se banti hai, isliye alag jagah par barabar values alag 
 - Jawab `998244353` se modulo hota hai.
 note: Input me players ka order badalne se safe squads nahi badalti.
 example: chaar players aur ek limit
-walk: Values `2, 4, 6, 7` aur limit 9 lo. 2 wala player 7 ke saath chal jaata hai, to 4 aur 6 azaad hain: `2^3 = 8` squads. Phir 4 aur 7 se 11, to 7 hatao. 6 ke saath 10, to 6 hatao. Ab akela 4 se 8 banta hai, fit: 1 squad. Kul 9.
+walk: Values `2, 4, 6, 7` aur limit 9 lo. 2 wala player 7 ke saath chal jaata hai, to 4, 6 aur 7 azaad hain: `2^3 = 8` squads. Phir 4 aur 7 se 11, to 7 hatao. 6 ke saath 10, to 6 hatao. Ab akela 4 se 8 banta hai, fit: 1 squad. Kul 9.
 why: Isme right pointer chalta hai aur aakhir me ek akela player bachta hai, jo aksar chhoot jaata hai.
 brute: Har group banao aur check karo. n players ke 2^n groups hote hain, to sirf karib 20 players chal sakte hain.
-optimal: Values sort karo. `i` sabse chhote par aur `j` sabse bade par rakho. `a[i] + a[j]` fit ho to beech ke `j - i` players ka har choice, `a[i]` ko rakhte hue, safe hai: `2^(j - i)` jodo aur `i` badhao. Warna `a[j]` aage ke kisi `i` ke liye bhi bada hai, to `j` ghatao. Do ki powers prime se modulo karke pehle bana lo.
+optimal: Values sort karo. `i` sabse chhote par aur `j` sabse bade par rakho. `a[i] + a[j]` fit ho to `a[i]` ko rakhte hue uske baad se `j` tak ke `j - i` players ka har choice safe hai: `2^(j - i)` jodo aur `i` badhao. Warna `a[j]` aage ke kisi `i` ke liye bhi bada hai, to `j` ghatao. Do ki powers prime se modulo karke pehle bana lo.
 mistake: `i < j` likhna, jisse ek player wali squad chhoot jaati hai, ya shift jo overflow kare.
 last: Sort karne ke baad squads ka poora set ek power of two se gin jaata hai.

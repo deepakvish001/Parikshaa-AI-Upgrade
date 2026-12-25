@@ -22,7 +22,7 @@ Sorted values are `1, 3, 5, 9, 11`. Smallest 1 can go with largest up to 9, so t
 
 ### Example 1: four players and one limit
 
-Take values `2, 4, 6, 7` with limit 9. Player 2 can go with 7, so 4 and 6 are free: `2^3 = 8` squads. Then 4 with 7 is 11, so drop 7. With 6 it is 10, drop 6. Now 4 alone is 8, which fits: 1 squad. Total 9.
+Take values `2, 4, 6, 7` with limit 9. Player 2 can go with 7, so 4, 6 and 7 are free: `2^3 = 8` squads. Then 4 with 7 is 11, so drop 7. With 6 it is 10, drop 6. Now 4 alone is 8, which fits: 1 squad. Total 9.
 
 **Why this example?** It has a right pointer move and ends with one player alone, the case that is easy to lose.
 
@@ -32,7 +32,7 @@ Make every group and check it. With n players there are 2^n groups, so only abou
 
 ### Optimal
 
-Sort the values. Keep `i` at the smallest and `j` at the largest. If `a[i] + a[j]` fits, then every choice from the `j - i` players in between, with `a[i]` kept, is safe: add `2^(j - i)` and move `i`. Otherwise `a[j]` is too big for any later `i` too, so move `j`. Precompute the powers of two modulo the prime.
+Sort the values. Keep `i` at the smallest and `j` at the largest. If `a[i] + a[j]` fits, then keeping `a[i]`, every choice from the `j - i` players after it up to `j` is safe: add `2^(j - i)` and move `i`. Otherwise `a[j]` is too big for any later `i` too, so move `j`. Precompute the powers of two modulo the prime.
 
 ## Writing The Solution
 

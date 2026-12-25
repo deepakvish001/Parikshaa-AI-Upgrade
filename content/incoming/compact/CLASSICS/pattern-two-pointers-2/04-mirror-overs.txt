@@ -1,0 +1,476 @@
+=== meta
+n: 4
+slug: classic-fewest-merges-mirror-overs
+title: Make the run chart read the same both ways
+title_hg: Run chart ko dono taraf se same banao
+level: L2
+rating: 1400
+topics: arrays, greedy
+patterns: merge-to-palindrome, two-pointers, greedy
+fn: fewestMerges
+related: classic-count-safe-squads, classic-three-picks-near-target, classic-squash-scorer-ball-log
+origin: Our own story of a printed cricket run chart, with our own numbers and tests; the fewest adjacent merges that turn a row of positive numbers into a palindrome is a classic idea.
+=== statement.en
+A cricket board has a row of `n` blocks, and each block shows the runs of one spell. The mess wall poster must look neat: the row must read the same from the left and from the right.
+
+In one **merge** you take two **neighbouring** blocks and put one block with their **sum** in their place. The row gets one block shorter.
+
+**Find the fewest merges that make the row read the same from both ends.** A row with one block already does.
+
+Write the function `fewestMerges(runs)` (in Python and C: `fewest_merges`) that returns this number.
+=== statement.hg
+Cricket board par `n` blocks ki ek row hai, aur har block ek spell ke runs dikhata hai. Mess ki deewar ka poster saaf dikhna chahiye: row left se aur right se same padhi jaani chahiye.
+
+Ek **merge** me tum do **padosi** blocks lete ho aur unki jagah unke **jod** wala ek block rakhte ho. Row ek block chhoti ho jaati hai.
+
+**Kam se kam kitne merges se row dono siron se same padhi jaayegi, ye batao.** Ek block wali row pehle se aisi hi hai.
+
+Function `fewestMerges(runs)` likho (Python aur C me: `fewest_merges`) jo ye ginti lautaye.
+=== input.en
+The first line has one integer `n`. The second line has `n` integers, the runs shown on the blocks from left to right.
+=== input.hg
+Pehli line me ek integer `n` hai. Doosri line me `n` integers hain, left se right blocks par likhe runs.
+=== output.en
+Print one integer: the fewest merges.
+=== output.hg
+Ek integer print karo: kam se kam merges.
+=== constraints
+- `1 ≤ n ≤ 10^5`
+- `1 ≤ runs[i] ≤ 10^9`
+=== vars
+n int 1 1e5
+runs int 1 1000000000
+=== rules.en
+output_when_empty: If the row already reads the same from both ends, print 0.
+=== rules.hg
+output_when_empty: Row pehle se dono siron se same ho to 0 print karo.
+=== hints.en
+- Look only at the first and the last block of the final row. They must be equal.
+- If the two end sums are already equal, those two blocks can be left as they are. Otherwise the smaller one must still grow.
+- Keep one pointer at each end with its running sum. Add the next block to the smaller side and count one merge.
+=== hints.hg
+- Sirf final row ke pehle aur aakhri block ko dekho. Unhe barabar hona hai.
+- Dono siron ke jod barabar ho chuke hon to wo do blocks waise hi chhode ja sakte hain. Warna chhote wale ko abhi badhna hai.
+- Har sire par ek pointer aur uska chalta jod rakho. Chhote side me agla block jodo aur ek merge gino.
+=== brute
+time: O(2^n · n)
+space: O(n)
+en: Try every way to cut the row into neighbouring groups and keep the way with the most groups whose sums read the same both ways.
+hg: Row ko padosi groups me kaatne ka har tareeka try karo aur wo rakho jisme sabse zyada groups hon aur jod dono taraf se same padhe jaayein.
+code:
+def main():
+    data = sys.stdin.read().split()
+    n = int(data[0])
+    runs = [int(x) for x in data[1:]]
+    most = 1
+    for mask in range(1 << (n - 1)):
+        sums, here = [], 0
+        for i in range(n):
+            here += runs[i]
+            if i == n - 1 or mask >> i & 1:
+                sums.append(here)
+                here = 0
+        if sums == sums[::-1]:
+            most = max(most, len(sums))
+    print(n - most)
+
+
+main()
+=== optimal
+time: O(n)
+space: O(1)
+en: Grow a block from each end. If one side has the smaller sum it can never stay as it is, because everything it could match is at least the other sum, so merge its neighbour. Equal sums are matched and left behind. An interviewer may ask why merging more on an equal pair never helps, or for the same task on a linked list.
+hg: Dono siron se ek block badhao. Jis side ka jod chhota hai wo waisa reh hi nahi sakta, kyunki saamne kam se kam doosra jod hai, to uska padosi merge karo. Barabar jod match ho kar peeche chhoot jaate hain. Interviewer pooch sakta hai ki barabar jodi par aur merge karne se faayda kyun nahi, ya yahi kaam linked list par.
+=== py
+def fewest_merges(runs):
+    # Return the fewest merges of neighbours that make runs a palindrome.
+    #> # TODO: your code here ~ return 0
+    i = 0
+    j = len(runs) - 1
+    left = runs[i]
+    right = runs[j]
+    merges = 0
+    while i < j:
+        if left == right:  # viz: ends
+            i += 1
+            j -= 1
+            left = runs[i]
+            right = runs[j]
+        elif left < right:
+            i += 1
+            left += runs[i]
+            merges += 1
+        else:
+            j -= 1
+            right += runs[j]
+            merges += 1
+    return merges
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    data = sys.stdin.read().split()
+    runs = [int(x) for x in data[1:]]
+    print(fewest_merges(runs))
+    #<
+
+
+main()
+=== cpp
+// Return the fewest merges of neighbours that make runs a palindrome.
+int fewestMerges(const vector<int>& runs) {
+    //> // TODO: your code here ~ return 0;
+    int i = 0, j = (int)runs.size() - 1;
+    long long left = runs[i], right = runs[j];
+    int merges = 0;
+    while (i < j) {
+        if (left == right) {  // viz: ends
+            i++;
+            j--;
+            left = runs[i];
+            right = runs[j];
+        } else if (left < right) {
+            left += runs[++i];
+            merges++;
+        } else {
+            right += runs[--j];
+            merges++;
+        }
+    }
+    return merges;
+    //<
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    //> // read the input, solve, print
+    int n;
+    cin >> n;
+    vector<int> runs(n);
+    for (int& x : runs) cin >> x;
+    cout << fewestMerges(runs) << '\n';
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    // Return the fewest merges of neighbours that make runs a palindrome.
+    static int fewestMerges(int[] runs) {
+        //> // TODO: your code here ~ return 0;
+        int i = 0, j = runs.length - 1;
+        long left = runs[i], right = runs[j];
+        int merges = 0;
+        while (i < j) {
+            if (left == right) {  // viz: ends
+                i++;
+                j--;
+                left = runs[i];
+                right = runs[j];
+            } else if (left < right) {
+                left += runs[++i];
+                merges++;
+            } else {
+                right += runs[--j];
+                merges++;
+            }
+        }
+        return merges;
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        int n = in.nextInt();
+        int[] runs = new int[n];
+        for (int i = 0; i < n; i++) runs[i] = in.nextInt();
+        System.out.println(fewestMerges(runs));
+        //<
+    }
+}
+=== c
+/* Return the fewest merges of neighbours that make the n runs a palindrome. */
+int fewest_merges(const int* runs, int n) {
+    //> /* TODO: your code here */ ~ return 0;
+    int i = 0, j = n - 1;
+    long long left = runs[i], right = runs[j];
+    int merges = 0;
+    while (i < j) {
+        if (left == right) {
+            i++;
+            j--;
+            left = runs[i];
+            right = runs[j];
+        } else if (left < right) {
+            left += runs[++i];
+            merges++;
+        } else {
+            right += runs[--j];
+            merges++;
+        }
+    }
+    return merges;
+    //<
+}
+
+int main(void) {
+    //> /* read the input, solve, print */
+    int n;
+    if (scanf("%d", &n) != 1) return 0;
+    int* runs = (int*)malloc(sizeof(int) * n);
+    for (int i = 0; i < n; i++) scanf("%d", &runs[i]);
+    printf("%d\n", fewest_merges(runs, n));
+    free(runs);
+    //<
+    return 0;
+}
+=== js
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean).map(Number);
+
+// Return the fewest merges of neighbours that make runs a palindrome.
+function fewestMerges(runs) {
+  //> // TODO: your code here ~ return 0;
+  let i = 0;
+  let j = runs.length - 1;
+  let left = runs[i];
+  let right = runs[j];
+  let merges = 0;
+  while (i < j) {
+    if (left === right) {
+      i++;
+      j--;
+      left = runs[i];
+      right = runs[j];
+    } else if (left < right) {
+      left += runs[++i];
+      merges++;
+    } else {
+      right += runs[--j];
+      merges++;
+    }
+  }
+  return merges;
+  //<
+}
+
+//> // read the input, solve, print
+console.log(fewestMerges(data.slice(1)));
+//<
+=== wrong side-by-single-blocks py WA
+why: Chooses the side to grow by comparing the two single blocks at the pointers, not the two sums.
+<<<
+        elif left < right:
+---
+        elif runs[i] < runs[j]:
+>>>
+=== wrong sums-in-int java WA
+why: Keeps the block sums in 32-bit int, which overflows once a side passes about two billion.
+<<<
+long left = runs[i], right = runs[j];
+---
+int left = runs[i], right = runs[j];
+>>>
+=== wrong sums-in-float cpp WA
+why: Keeps the sums in a 32-bit float, so two different large sums look equal.
+<<<
+long long left = runs[i], right = runs[j];
+---
+float left = runs[i], right = runs[j];
+>>>
+=== wrong add-up-again py TLE
+why: Adds up the whole right block again after every merge, which is quadratic.
+<<<
+            right += runs[j]
+---
+            right = sum(runs[j:])
+>>>
+=== gen
+n, kind = A[1], A[2]
+if kind == "small":
+    a = arr(n, 1, 3)
+elif kind == "equal":
+    a = [rng.randint(1, 9)] * n
+elif kind == "pal":
+    half = arr((n + 1) // 2, 1, 9)
+    a = half + half[: n // 2][::-1]
+elif kind == "split":
+    half = arr((n + 1) // 2, 2, 9)
+    full = half + half[: n // 2][::-1]
+    a = []
+    for x in full:
+        if len(a) < n and rng.random() < 0.4:
+            y = rng.randint(1, x - 1)
+            a += [y, x - y]
+        else:
+            a.append(x)
+    a = a[:n]
+elif kind == "one":
+    a = [1 << k for k in range(n)]
+elif kind == "distinct":
+    a = arr(n, 1, 100)
+elif kind == "big":
+    a = arr(n, 9 * 10**8, 10**9)
+elif kind == "heavy":
+    a = [n - 1] + [1] * (n - 1)
+elif kind == "near":
+    half = arr(n // 2, 10**8, 10**9)
+    a = half + [x + rng.randint(0, 1) for x in half[::-1]]
+    a += [1] * (n - len(a))
+elif kind == "bigsplit":
+    def cut(total):
+        x = rng.randint(total - 2 * 10**9 if total > 2 * 10**9 else 1, 10**9)
+        y = rng.randint(max(1, total - x - 10**9), min(10**9, total - x - 1))
+        return [x, y, total - x - y]
+
+    left, right = [], []
+    for _ in range(n // 6):
+        total = rng.randint(22 * 10**8, 28 * 10**8)
+        left += cut(total)
+        right = cut(total) + right
+    a = left + right
+    a = a or [1]
+else:
+    a = arr(n, 1, 10**9)
+print(len(a))
+print(*a)
+=== valid
+n = ints(1, 1, 10**5)[0]
+ints(n, 1, 10**9)
+=== dry
+watch: i, j, left, right, merges, runs
+vars: left, right, merges
+array: runs | runs on the blocks
+step: ends | runs @ i | Left block sum is {left}, right block sum is {right}. Merges before this step: {merges}. | Left block ka jod {left} hai, right block ka {right}. Is step se pehle merges: {merges}.
+end_en: Printed {join($out)}: the fewest merges.
+end_hg: Print hua {join($out)}: kam se kam merges.
+alt_en: The first sample. 5 meets 5. Then 2 is smaller than 4, so it takes in 3. Then 4 takes in 1 to reach 5. Two merges in all.
+alt_hg: Pehla sample. 5 ko 5 milta hai. Phir 2, 4 se chhota hai to 3 ko jodta hai. Phir 4, 1 ko jodkar 5 banta hai. Kul do merges.
+=== sample
+6
+5 2 3 1 4 5
+->
+2
+en: The row becomes `5 5 5 5`: merge 2 with 3, and merge 1 with 4.
+hg: Row `5 5 5 5` ban jaati hai: 2 ko 3 se aur 1 ko 4 se merge karo.
+=== sample
+3
+1 2 3
+->
+1
+en: Merging 1 and 2 gives `3 3`, which reads the same both ways.
+hg: 1 aur 2 ko merge karne par `3 3` banta hai, jo dono taraf se same hai.
+=== tests minimal
+# one block
+1
+7
+---
+# two equal blocks
+2
+4 4
+=== tests boundary
+# two different blocks
+2
+1 1000000000
+---
+# largest values, sums need 64 bits
+6
+1000000000 1000000000 1000000000 1000000000 1000000000 705032704
+=== tests edge
+# already reads the same
+5
+2 7 9 7 2
+---
+# everything into one block
+4
+1 2 4 8
+---
+# the middle block is free
+5
+3 1 100 2 2
+---
+# large sums that differ by one
+2
+100000000 100000001
+---
+# sides that match only past two billion
+7
+1000000000 1000000000 500000000 7 800000000 800000000 900000000
+---
+# many small against one large
+5
+4 1 1 1 1
+=== tests output_edge
+# the most merges for 8 blocks
+8
+1 2 4 8 16 32 64 128
+=== args random_small
+1 2 small
+2 3 small
+3 4 small
+4 5 small
+5 6 small
+6 7 small
+7 8 small
+8 9 small
+9 10 small
+10 12 small
+11 6 equal
+12 9 pal
+13 8 split
+14 10 split
+15 12 split
+16 7 one
+17 10 distinct
+18 8 big
+19 9 near
+20 12 heavy
+=== args random_large nobrute
+21 100000 small
+22 100000 split
+23 90000 big
+24 90000 wide
+25 100000 equal
+26 90000 bigsplit
+=== args anti nobrute
+31 100000 heavy
+32 99999 heavy
+33 90000 big
+34 90000 near
+35 100000 pal
+36 90000 bigsplit
+=== card.en
+front: What is the fewest adjacent merges that make a row of positive numbers a palindrome?
+back: Two pointers with block sums. Equal: move both in. Else add the neighbour to the smaller side and count a merge. O(n), sums in 64-bit.
+=== card.hg
+front: Positive numbers ki row ko palindrome banane ke liye kam se kam padosi merges kaise?
+back: Do pointers aur block sums. Barabar ho to dono andar. Warna chhote side me padosi jodo aur merge gino. O(n), sums 64-bit me.
+=== editorial.en
+task: Find the fewest merges of neighbours that make the row read the same both ways.
+sample: The ends 5 and 5 match. Then 2 is smaller than 4, so it takes in 3 and becomes 5. Now 4 is smaller than 5, so it takes in 1 and becomes 5. Two merges.
+points: - A merge always replaces two neighbours, so every block of the result is a run of the original blocks.
+- All values are positive, so a block only grows.
+- The answer is at most `n - 1`, when everything becomes one block.
+note: Fewer merges means more blocks left in the final row.
+example: a short row with uneven ends
+walk: Take `4, 1, 2, 3, 4`. Both ends are 4, so match them. Inside are `1, 2, 3`: 1 is smaller than 3, so merge 1 and 2 into 3. Now 3 and 3 match. One merge in total.
+why: It shows both moves: matching equal ends and growing the smaller side.
+brute: Try every way of cutting the row into neighbouring groups and test whether the sums form a palindrome. There are `2^(n-1)` cuts, so only tiny rows work.
+optimal: Keep a sum at each end. If the left sum is smaller, its block cannot be final, because the block opposite is at least the right sum and values only grow. So merge the next block into it. Do the same on the right. When the sums are equal, that pair is done, so step both pointers in and start new sums. Each step moves a pointer, so it is O(n).
+mistake: keeping the sums in a 32-bit integer or in a float.
+last: With positive numbers, the smaller end must always grow first.
+=== editorial.hg
+task: Kam se kam padosi merges batao jisse row dono taraf se same padhi jaaye.
+sample: Sire 5 aur 5 match hote hain. Phir 2, 4 se chhota hai, to wo 3 ko jodkar 5 banta hai. Ab 4, 5 se chhota hai, to 1 ko jodkar 5 banta hai. Do merges.
+points: - Merge hamesha do padosiyon ko badalta hai, isliye result ka har block original blocks ka ek lagataar tukda hai.
+- Saari values positive hain, to block sirf badhta hai.
+- Jawab zyada se zyada `n - 1` hai, jab sab ek block ban jaaye.
+note: Kam merges ka matlab hai final row me zyada blocks bachna.
+example: ek chhoti row jiske andar ke sire alag hain
+walk: `4, 1, 2, 3, 4` lo. Dono sire 4 hain, to match karo. Andar `1, 2, 3` hain: 1, 3 se chhota hai, to 1 aur 2 ko merge karke 3 banao. Ab 3 aur 3 match karte hain. Kul ek merge.
+why: Isme dono chaalein dikhti hain: barabar sire match karna aur chhote side ko badhana.
+brute: Row ko padosi groups me kaatne ka har tareeka try karo aur dekho ki jod palindrome bante hain ya nahi. `2^(n-1)` cuts hote hain, to sirf bahut chhoti rows chalti hain.
+optimal: Har sire par ek jod rakho. Left jod chhota ho to wo block final nahi ho sakta, kyunki saamne ka block kam se kam right jod hai aur values sirf badhti hain. To agla block usme merge karo. Right par bhi yahi karo. Jod barabar hon to wo jodi poori hui, to dono pointers andar le jao aur naye jod shuru karo. Har step par ek pointer chalta hai, to O(n).
+mistake: jod ko 32-bit integer ya float me rakhna.
+last: Positive numbers me chhote sire ko hamesha pehle badhna padta hai.

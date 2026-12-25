@@ -22,7 +22,7 @@ Sorted values `1, 3, 5, 9, 11` hain. Sabse chhota 1 ho to sabse bada 9 tak ja sa
 
 ### Example 1: chaar players aur ek limit
 
-Values `2, 4, 6, 7` aur limit 9 lo. 2 wala player 7 ke saath chal jaata hai, to 4 aur 6 azaad hain: `2^3 = 8` squads. Phir 4 aur 7 se 11, to 7 hatao. 6 ke saath 10, to 6 hatao. Ab akela 4 se 8 banta hai, fit: 1 squad. Kul 9.
+Values `2, 4, 6, 7` aur limit 9 lo. 2 wala player 7 ke saath chal jaata hai, to 4, 6 aur 7 azaad hain: `2^3 = 8` squads. Phir 4 aur 7 se 11, to 7 hatao. 6 ke saath 10, to 6 hatao. Ab akela 4 se 8 banta hai, fit: 1 squad. Kul 9.
 
 **Kyun ye example?** Isme right pointer chalta hai aur aakhir me ek akela player bachta hai, jo aksar chhoot jaata hai.
 
@@ -32,7 +32,7 @@ Har group banao aur check karo. n players ke 2^n groups hote hain, to sirf karib
 
 ### Optimal
 
-Values sort karo. `i` sabse chhote par aur `j` sabse bade par rakho. `a[i] + a[j]` fit ho to beech ke `j - i` players ka har choice, `a[i]` ko rakhte hue, safe hai: `2^(j - i)` jodo aur `i` badhao. Warna `a[j]` aage ke kisi `i` ke liye bhi bada hai, to `j` ghatao. Do ki powers prime se modulo karke pehle bana lo.
+Values sort karo. `i` sabse chhote par aur `j` sabse bade par rakho. `a[i] + a[j]` fit ho to `a[i]` ko rakhte hue uske baad se `j` tak ke `j - i` players ka har choice safe hai: `2^(j - i)` jodo aur `i` badhao. Warna `a[j]` aage ke kisi `i` ke liye bhi bada hai, to `j` ghatao. Do ki powers prime se modulo karke pehle bana lo.
 
 ## Code likho
 
