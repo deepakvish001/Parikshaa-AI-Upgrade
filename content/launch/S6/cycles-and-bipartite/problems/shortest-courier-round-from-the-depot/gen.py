@@ -1,3 +1,5 @@
+# Args: seed n m kind. kind: random, tree, bigring, far, star, starring,
+# away (rings only far from the depot, answer -1), race (an even round listed before an odd round one road shorter).
 import random
 import sys
 
@@ -54,6 +56,23 @@ elif kind == "tree":
     es = [(p, i + 2) for i, p in enumerate(parents(n, "random"))]
     es += edges(n, m)
     es = list(dict.fromkeys((min(u, v), max(u, v)) for u, v in es))
+elif kind == "away":
+    k = n // 2
+    es = [(i, i + 1) for i in range(1, k)]
+    for i in range(k, n - 1, 2):
+        es += [(i, i + 1), (i + 1, i + 2), (i + 2, i)]
+    rng.shuffle(es)
+elif kind == "race":
+    d = (n - 2) // 4
+    es = []
+    ends = []
+    at = 2
+    for _ in range(4):
+        path = [1] + list(range(at, at + d))
+        at += d
+        es += [(path[i], path[i + 1]) for i in range(d)]
+        ends.append(path[-1])
+    es += [(ends[0], at), (ends[1], at), (ends[2], ends[3])]
 else:
     es = edges(n, m)
 es = es[:60000]

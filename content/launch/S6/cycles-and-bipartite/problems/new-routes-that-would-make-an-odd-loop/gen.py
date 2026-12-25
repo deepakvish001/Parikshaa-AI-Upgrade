@@ -1,3 +1,5 @@
+# Args: seed n m kind. kind: random, bip, path, star, ring, tree,
+# lateodd (bipartite network, one triangle in the last zone), zones (two large stars).
 import random
 import sys
 
@@ -66,6 +68,16 @@ elif kind == "ring":
     es = [(i, i + 1) for i in range(1, n)] + [(n, 1)]
 elif kind == "tree":
     es = [(p, i + 2) for i, p in enumerate(parents(n, "random"))]
+elif kind == "lateodd":
+    half = (n - 3) // 2
+    seen = set((rng.randint(1, half), rng.randint(half + 1, n - 3)) for _ in range(m - 3))
+    es = sorted(seen)
+    rng.shuffle(es)
+    es += [(n - 2, n - 1), (n - 1, n), (n, n - 2)]
+elif kind == "zones":
+    half = n // 2
+    es = [(1, i) for i in range(2, half + 1)] + [(n, i) for i in range(half + 1, n)]
+    rng.shuffle(es)
 else:
     es = edges(n, m)
 es = es[:70000]
