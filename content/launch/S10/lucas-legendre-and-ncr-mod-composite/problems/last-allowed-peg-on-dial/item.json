@@ -1,0 +1,632 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "last-allowed-peg-on-dial",
+  "version": 1,
+  "title": "The last usable peg",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1930,
+  "tags": {
+    "topics": [
+      "math",
+      "number-theory",
+      "greedy"
+    ],
+    "patterns": [
+      "lucas-theorem",
+      "digit-greedy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own clock-dial story with our own numbers and tests; it uses the classic digit rule for a binomial coefficient modulo a prime and asks for the largest index under a limit.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Maths III and geometry I",
+      "position": 202
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `t` and `p`. Each of the next `t` lines has two integers `n` and `K`.",
+  "output_format": "For each test case print `k` and the mark on one line.",
+  "constraints": "- `1 ≤ t ≤ 20000`\n- `2 ≤ p ≤ 10^5`, `p` is prime\n- `0 ≤ K ≤ n ≤ 10^18`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 2,
+      "max": 100000
+    },
+    {
+      "name": "n",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000000000
+    },
+    {
+      "name": "K",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Peg 0 is always usable, because C(n, 0) = 1. So an answer always exists."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-digit-by-digit-minimum.py"
+      },
+      "expect": "WA",
+      "why": "Takes the smaller digit at every place, even after k is already below K, when the full digit of n is allowed."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-free-too-early.cpp"
+      },
+      "expect": "WA",
+      "why": "Thinks k is below the limit as soon as a digit is below the digit of n, not the digit of K."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-product-without-mod.cpp"
+      },
+      "expect": "WA",
+      "why": "Builds each digit binomial in a 64-bit number without taking the remainder, so large digits overflow."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-down.py"
+      },
+      "expect": "TLE",
+      "why": "Tries the pegs one by one downwards from K, which can take 10^18 steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 5\n13 9\n10 7\n24 24\n",
+          "expected": "8 2\n5 2\n24 1\n",
+          "explanation": "In row 13 the value `C(13, 9) = 715` is divisible by 5, but `C(13, 8) = 1287` leaves 2. In row 10, pegs 6 and 7 give 0 and peg 5 gives `252 mod 5 = 2`. `C(24, 24) = 1`."
+        },
+        {
+          "input": "2 7\n6 3\n14 10\n",
+          "expected": "3 6\n7 2\n",
+          "explanation": "`C(6, 3) = 20` leaves 6 when divided by 7, so peg 3 is usable. In base 7, `14` is `(2,0)`, so in row 14 only pegs 0, 7 and 14 are usable. The largest one up to 10 is 7, with mark 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n0 0\n",
+          "note": "only peg 0"
+        },
+        {
+          "input": "1 7\n100 0\n",
+          "note": "limit zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 99991\n1000000000000000000 1000000000000000000\n",
+          "note": "largest n and largest prime"
+        },
+        {
+          "input": "1 2\n1000000000000000000 999999999999999999\n",
+          "note": "largest n with p = 2 and limit one below"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n1024 1023\n1024 1024\n1024 1\n",
+          "note": "only the two ends of the row are usable"
+        },
+        {
+          "input": "3 3\n26 17\n26 25\n80 41\n",
+          "note": "every peg is usable"
+        },
+        {
+          "input": "2 5\n38 27\n63 40\n",
+          "note": "a low digit opens again after a higher digit fell"
+        },
+        {
+          "input": "2 3\n17 11\n17 12\n",
+          "note": "the limit is exactly usable"
+        },
+        {
+          "input": "3 101\n100 50\n57 57\n99 98\n",
+          "note": "one digit only"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n2048 2047\n2049 2047\n",
+          "note": "the answer is far below the limit"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "small"
+        ],
+        [
+          2,
+          "small"
+        ],
+        [
+          3,
+          "small"
+        ],
+        [
+          4,
+          "small"
+        ],
+        [
+          5,
+          "small"
+        ],
+        [
+          6,
+          "small"
+        ],
+        [
+          7,
+          "small"
+        ],
+        [
+          8,
+          "small"
+        ],
+        [
+          9,
+          "small"
+        ],
+        [
+          10,
+          "small"
+        ],
+        [
+          11,
+          "tiny"
+        ],
+        [
+          12,
+          "tiny"
+        ],
+        [
+          13,
+          "tiny"
+        ],
+        [
+          14,
+          "tiny"
+        ],
+        [
+          15,
+          "tiny"
+        ],
+        [
+          16,
+          "deep"
+        ],
+        [
+          17,
+          "deep"
+        ],
+        [
+          18,
+          "deep"
+        ],
+        [
+          19,
+          "deep"
+        ],
+        [
+          20,
+          "deep"
+        ],
+        [
+          21,
+          "deep"
+        ],
+        [
+          22,
+          "small"
+        ],
+        [
+          23,
+          "tiny"
+        ],
+        [
+          24,
+          "deep"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "large"
+        ],
+        [
+          32,
+          "large"
+        ],
+        [
+          33,
+          "large"
+        ],
+        [
+          34,
+          "large"
+        ],
+        [
+          35,
+          "large"
+        ],
+        [
+          36,
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "walk2"
+        ],
+        [
+          42,
+          "walk2"
+        ],
+        [
+          43,
+          "walk3"
+        ],
+        [
+          44,
+          "walk3"
+        ],
+        [
+          45,
+          "big"
+        ],
+        [
+          46,
+          "big"
+        ],
+        [
+          47,
+          "big"
+        ],
+        [
+          48,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write `n` and `k` in base `p`. When is `C(n, k)` not divisible by `p`?",
+    "Exactly when every digit of `k` is at most the matching digit of `n`. So you want the largest such number that is at most `K`.",
+    "Walk from the highest digit. While you still match `K`, take the smaller of the two digits. Once you are below `K`, take the digit of `n` every time."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²) to build the row",
+      "space": "O(n)",
+      "summary": "Build row n of Pascal's triangle modulo p, then walk down from peg K until the value is not zero."
+    },
+    {
+      "name": "optimal",
+      "time": "O(p + t · log n · log p)",
+      "space": "O(p)",
+      "summary": "Take digits from the top, keeping k as large as possible under K, and multiply the small binomials of the digit pairs with factorials below p."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "last-allowed-peg-on-dial-run",
+      "kind": "dry-run",
+      "alt": "The first sample in base 5. Each test takes two digits from the top and builds the peg and the mark.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "n",
+          "K",
+          "p",
+          "top",
+          "a",
+          "b",
+          "d",
+          "k",
+          "mark",
+          "tight"
+        ],
+        "steps": {
+          "digit": {
+            "caption": "At place value {top} the digits are {a} for n and {b} for K. We take {d}, so k is {k} and the mark is {mark}.",
+            "focus": {
+              "layer": "array1",
+              "at": "2"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the peg and its mark for each test."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "digit of n, digit of K, chosen digit",
+            "value": "[a, b, d]"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "top",
+              "a",
+              "b",
+              "d",
+              "k",
+              "mark",
+              "tight"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "What is the largest k ≤ K with C(n, k) not divisible by the prime p?",
+    "back": "Each base-p digit of k must be at most that of n. From the top: while equal to K take min of the digits; once below K take n's digit. The value is the product of the digit binomials mod p."
+  },
+  "related": [
+    "stretch-product-queries-mod",
+    "repeated-squaring-steps"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aakhri kaam ka peg",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `t` aur `p` hain. Agli `t` lines me har ek me do integers `n` aur `K` hain.",
+      "output_format": "Har test case ke liye ek line me `k` aur nishaan print karo.",
+      "constraints": "- `1 ≤ t ≤ 20000`\n- `2 ≤ p ≤ 10^5`, `p` is prime\n- `0 ≤ K ≤ n ≤ 10^18`",
+      "statement_rules": {
+        "output_when_empty": "Peg 0 hamesha kaam ka hai, kyunki C(n, 0) = 1. To jawab hamesha hota hai."
+      },
+      "hints": [
+        "`n` aur `k` ko base `p` me likho. `C(n, k)`, `p` se kab divide nahi hota?",
+        "Tabhi jab `k` ka har digit `n` ke usi digit se chhota ya barabar ho. To aise numbers me se `K` tak ka sabse bada chahiye.",
+        "Sabse upar wale digit se chalo. Jab tak `K` ke barabar ho, dono digits me se chhota lo. Ek baar `K` se neeche aa gaye to har baar `n` ka digit lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pascal triangle ki row n modulo p me banao, phir peg K se neeche chalo jab tak value zero na rahe."
+        },
+        {
+          "name": "optimal",
+          "summary": "Upar se digits lo, k ko K ke andar jitna bada ho sake rakho, aur digit jodon ke chhote binomials ko p se chhote factorials se guna karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Row 13 me `C(13, 9) = 715`, 5 se divide hota hai, par `C(13, 8) = 1287` ka remainder 2 hai. Row 10 me peg 6 aur 7 par 0 aata hai aur peg 5 par `252 mod 5 = 2`. `C(24, 24) = 1`."
+            },
+            {
+              "explanation": "`C(6, 3) = 20` ko 7 se divide karo to 6 bachta hai, to peg 3 kaam ka hai. Base 7 me `14` hai `(2,0)`, to row 14 me sirf pegs 0, 7 aur 14 kaam ke hain. 10 tak sabse bada 7 hai, nishaan 2."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "last-allowed-peg-on-dial-run",
+          "alt": "Pehla sample base 5 me. Har test upar se do digits leta hai aur peg aur nishaan banata hai.",
+          "data": {
+            "steps": {
+              "digit": {
+                "caption": "Place value {top} par n ka digit {a} hai aur K ka {b}. Hum {d} lete hain, to k {k} aur nishaan {mark}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: har test ka peg aur nishaan."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Sabse bada k ≤ K kaunsa hai jiske liye C(n, k) prime p se divide nahi hota?",
+        "back": "k ka har base-p digit n ke digit se chhota ya barabar ho. Upar se: K ke barabar ho to dono me chhota lo; K se neeche aate hi n ka digit lo. Value digit binomials ka product mod p hai."
+      }
+    }
+  }
+}
