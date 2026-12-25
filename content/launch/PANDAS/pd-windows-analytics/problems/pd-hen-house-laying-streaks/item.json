@@ -1,0 +1,382 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-hen-house-laying-streaks",
+  "version": 1,
+  "title": "The hen house streaks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "pandas",
+      "window-functions"
+    ],
+    "patterns": [
+      "streaks",
+      "gaps-and-islands",
+      "group-cumsum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of finding runs of consecutive days, with missing days breaking a run.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Groups, joins and shapes",
+      "position": 303
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with `n`, followed by `n` lines `hen day eggs`.",
+  "output_format": "For every case print one line per hen: `hen longest current`.",
+  "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ n`, and the sum of `n` over all cases is at most `20000`\n- `hen` is 1 to 8 lowercase letters\n- `1 ≤ day ≤ 1000000`\n- `0 ≤ eggs ≤ 3`\n- the pair (`hen`, `day`) does not repeat inside a case",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "hen",
+      "type": "string"
+    },
+    {
+      "name": "day",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "eggs",
+      "type": "int",
+      "min": 0,
+      "max": 3
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every case has at least one row, so at least one hen is printed."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-missing-days-ignored.py"
+      },
+      "expect": "WA",
+      "why": "Only a zero ends a streak, so days with no row are jumped over."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rows-not-sorted.py"
+      },
+      "expect": "WA",
+      "why": "The rows are read in register order as if it were day order."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-laying-days.py"
+      },
+      "expect": "WA",
+      "why": "Counts every laying day of a hen instead of the longest run of days."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-current-is-longest.py"
+      },
+      "expect": "WA",
+      "why": "Reports the longest streak also as the current one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5\nrani 3 1\nrani 1 2\nrani 2 1\nrani 5 1\nkali 4 0\n",
+          "expected": "kali 0 0\nrani 3 1\n",
+          "explanation": "`rani` laid on days 1, 2, 3, then day 4 is missing and day 5 starts a new streak of 1. `kali` never laid."
+        },
+        {
+          "input": "1\n4\nmoti 7 1\nmoti 8 1\nmoti 9 0\nmoti 10 2\n",
+          "expected": "moti 2 1\n",
+          "explanation": "The zero on day 9 ends the first streak. Day 10 is a streak of 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\nsona 1 0\n",
+          "note": "one row without eggs"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\nlali 999999 3\nlali 1000000 1\nlali 1 2\n",
+          "note": "the last possible days"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\na 1 1\na 2 1\nb 3 1\nb 4 1\n",
+          "note": "days next to each other but of different hens"
+        },
+        {
+          "input": "1\n4\nmoti 4 1\nmoti 3 1\nmoti 2 1\nmoti 1 1\n",
+          "note": "given in reverse order"
+        },
+        {
+          "input": "1\n4\nkali 2 1\nkali 4 1\nkali 6 1\nkali 8 1\n",
+          "note": "only every second day"
+        },
+        {
+          "input": "1\n5\nrani 1 1\nrani 2 1\nrani 3 1\nrani 4 0\nrani 9 0\n",
+          "note": "longest at the start, latest day empty"
+        },
+        {
+          "input": "2\n1\nsona 5 1\n1\nsona 6 1\n",
+          "note": "same hen in two cases"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          10,
+          "dense"
+        ],
+        [
+          2,
+          5,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          4,
+          10,
+          "one"
+        ],
+        [
+          4,
+          4,
+          8,
+          "zero"
+        ],
+        [
+          5,
+          5,
+          14,
+          "dense"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          20,
+          1000,
+          "big"
+        ],
+        [
+          12,
+          25,
+          600,
+          "dense"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1,
+          20000,
+          "long"
+        ],
+        [
+          22,
+          2,
+          10000,
+          "big"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "First put the rows in an order where the days of one hen stand together.",
+    "Mark every row that cannot continue the streak of the row before it; a running count of these marks numbers the streaks.",
+    "After the mark's `cumsum`, group by that number and count the laying rows inside each group with another `cumsum`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "For each hen, sort her rows by day and walk them, growing a counter and resetting it on a gap or a zero."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort by hen and day, start a new block at a new hen, a gap or a zero, and count the laying rows inside each block."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you number streaks in pandas?",
+    "back": "Sort, mark every row that cannot continue the row before, and cumsum the marks; each number is one streak."
+  },
+  "related": [
+    "pd-kirana-weekly-price-moves",
+    "pd-milk-shed-running-record"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Murgi ghar ki streaks",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` se shuru hota hai, phir `n` lines `hen day eggs`.",
+      "output_format": "Har case mein har murgi ki ek line print karo: `hen longest current`.",
+      "constraints": "- `1 ≤ t ≤ 100`\n- `1 ≤ n`, aur saare cases ke `n` ka sum zyada se zyada `20000` hai\n- `hen` mein 1 se 8 lowercase letters hain\n- `1 ≤ day ≤ 1000000`\n- `0 ≤ eggs ≤ 3`\n- ek case mein (`hen`, `day`) ki jodi repeat nahi hoti",
+      "statement_rules": {
+        "output_when_empty": "Har case mein kam se kam ek row hai, isliye kam se kam ek murgi print hoti hai."
+      },
+      "hints": [
+        "Pehle rows ko aise order mein lao ki ek murgi ke din saath aa jaayein.",
+        "Har us row ko mark karo jo pichhli row ki streak aage nahi badha sakti; in marks ka running count streaks ko number deta hai.",
+        "Mark ke `cumsum` ke baad us number se group karo aur har group mein ande wali rows ko ek aur `cumsum` se gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har murgi ki rows day se sort karke un par chalo, counter badhao aur gap ya zero par reset karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Hen aur day se sort karo, nayi murgi, gap ya zero par naya block shuru karo, aur har block mein ande wali rows gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`rani` ne din 1, 2, 3 par ande diye, din 4 missing hai, aur din 5 se 1 ki nayi streak. `kali` ne kabhi nahi diya."
+            },
+            {
+              "explanation": "Din 9 ka zero pehli streak tod deta hai. Din 10 akeli 1 ki streak hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "pandas mein streaks ko number kaise dete hain?",
+        "back": "Sort karo, har us row ko mark karo jo pichhli ko aage nahi badhati, aur marks ka cumsum lo; har number ek streak hai."
+      }
+    }
+  }
+}
