@@ -1,0 +1,361 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-library-latest-slip-per-book",
+  "version": 1,
+  "title": "Only the latest slip counts",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "pandas",
+      "drop-duplicates"
+    ],
+    "patterns": [
+      "keep-last-per-key"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of keeping the newest record for every key.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Tables",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with a line `n`, then `n` lines, each with a member, a book and a fine, in the order the slips were written.",
+  "output_format": "For each case one line: the number of rows returned, then `slip:fine` for each row.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n ≤ 1000`, and the sum of `n` over all cases is at most `3000`\n- `0 ≤ fine ≤ 500`\n- member and book are lowercase letters and digits",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "fine",
+      "type": "int",
+      "min": 0,
+      "max": 500
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one slip, so at least one row is returned."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keeps-the-oldest.py"
+      },
+      "expect": "WA",
+      "why": "keep defaults to \"first\", which leaves the oldest slip of every pair."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-row-compared.py"
+      },
+      "expect": "WA",
+      "why": "Without subset the slip number makes every row different, or only equal fines are merged."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-column-only.py"
+      },
+      "expect": "WA",
+      "why": "Only the book is compared, so two members of the same book are merged."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3\nravi atlas 10\nsana atlas 20\nravi comics 5\n",
+          "expected": "3 1:10 2:20 3:5\n",
+          "explanation": "All three pairs are different, so every slip is the newest of its pair."
+        },
+        {
+          "input": "1\n5\nravi atlas 10\nsana atlas 20\nravi atlas 30\nravi comics 5\nsana atlas 20\n",
+          "expected": "3 3:30 4:5 5:20\n",
+          "explanation": "Slip 3 replaces slip 1, and slip 5 replaces slip 2 even though the fine did not change."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\na b 0\n",
+          "note": "one slip"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\na b 500\na b 0\na b 7\n",
+          "note": "the same pair three times, largest fine first"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\na x 1\na y 1\na z 1\na x 2\n",
+          "note": "one member, many books"
+        },
+        {
+          "input": "1\n4\na x 3\nb x 3\nc x 3\na x 3\n",
+          "note": "one book, many members"
+        },
+        {
+          "input": "2\n2\na x 5\na x 5\n3\na x 5\na x 9\na x 5\n",
+          "note": "equal fines must still merge"
+        },
+        {
+          "input": "1\n4\na b 1\nb a 2\na a 3\nb b 4\n",
+          "note": "swapped names are different pairs"
+        },
+        {
+          "input": "1\n5\na x 1\nb y 2\nc z 3\nb y 4\na x 5\n",
+          "note": "newest of the first pair is the very last row"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          6,
+          "small"
+        ],
+        [
+          2,
+          10,
+          8,
+          "small"
+        ],
+        [
+          3,
+          12,
+          10,
+          "small"
+        ],
+        [
+          4,
+          6,
+          5,
+          "distinct"
+        ],
+        [
+          5,
+          15,
+          9,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3,
+          1000,
+          "big"
+        ],
+        [
+          22,
+          200,
+          15,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          3,
+          1000,
+          "same"
+        ],
+        [
+          32,
+          3,
+          1000,
+          "distinct"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "What makes two slips \"the same thing\"? Not every column takes part.",
+    "pandas can remove repeated rows, looking only at the columns you name, and you choose which copy stays.",
+    "Use `drop_duplicates` with `subset=[\"member\", \"book\"]` and `keep=\"last\"`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Remember in a dictionary the last row number of every member and book pair, then list those rows in order."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "drop_duplicates on member and book together, keeping the last copy, leaves the newest slip of every pair in slip order."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you keep the newest row for every pair of two columns?",
+    "back": "`df.drop_duplicates(subset=[\"a\", \"b\"], keep=\"last\")`."
+  },
+  "related": [
+    "pd-hospital-ward-round-top-scores",
+    "pd-hospital-most-urgent-with-ties"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sirf sabse nayi slip chalegi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` wali line se shuru hota hai, phir `n` lines, har ek mein member, book aur fine, slips likhne ke order mein.",
+      "output_format": "Har case ke liye ek line: return hui rows ki ginti, phir har row ke liye `slip:fine`.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n ≤ 1000`, aur sab cases ke `n` ka jod zyada se zyada `3000`\n- `0 ≤ fine ≤ 500`\n- member aur book mein chhote letters aur digits hain",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek slip hamesha hoti hai, isliye kam se kam ek row aati hai."
+      },
+      "hints": [
+        "Do slips \"ek hi cheez\" kab hain? Har column isme shaamil nahi hai.",
+        "pandas repeat rows hata sakta hai, sirf aapke bataye columns dekh kar, aur kaunsi copy rahe ye aap chunte ho.",
+        "`drop_duplicates` ko `subset=[\"member\", \"book\"]` aur `keep=\"last\"` ke saath use karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dictionary mein har member aur book pair ka aakhri row number yaad rakho, phir un rows ko order mein likho."
+        },
+        {
+          "name": "optimal",
+          "summary": "member aur book dono par drop_duplicates, aakhri copy rakhte hue, har pair ki sabse nayi slip slip order mein chhodta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teeno pair alag hain, isliye har slip apne pair ki sabse nayi hai."
+            },
+            {
+              "explanation": "Slip 3 slip 1 ki jagah leti hai, aur slip 5 slip 2 ki, chahe fine nahi badla."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Do columns ke har pair ke liye sabse nayi row kaise rakhte ho?",
+        "back": "`df.drop_duplicates(subset=[\"a\", \"b\"], keep=\"last\")`."
+      }
+    }
+  }
+}

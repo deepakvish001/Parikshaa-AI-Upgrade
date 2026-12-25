@@ -1,0 +1,380 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-railway-concession-in-place",
+  "version": 1,
+  "title": "Change the ticket table itself",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "pandas",
+      "loc",
+      "copy-on-write"
+    ],
+    "patterns": [
+      "conditional-assignment"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of updating selected rows of a table in place.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Tables",
+      "position": 108
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with a line `n off limit`, then `n` lines, each with an age and a fare.",
+  "output_format": "For each case one line with `fare:mark` for every ticket, in the given order.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n ≤ 1000`, and the sum of `n` over all cases is at most `3000`\n- `1 ≤ age ≤ 100`\n- `0 ≤ fare ≤ 5000`, `0 ≤ off ≤ 5000`, `0 ≤ limit ≤ 5000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "off",
+      "type": "int",
+      "min": 0,
+      "max": 5000
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 0,
+      "max": 5000
+    },
+    {
+      "name": "age",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "fare",
+      "type": "int",
+      "min": 0,
+      "max": 5000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one ticket, and every ticket is printed, changed or not."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-writes-on-a-chained-copy.py"
+      },
+      "expect": "WA",
+      "why": "The mark is written with chained indexing, which changes a temporary copy and not the table."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-mask-after-the-change.py"
+      },
+      "expect": "WA",
+      "why": "The second rule is judged on the fare after the discount."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-floor.py"
+      },
+      "expect": "WA",
+      "why": "The discount is taken without stopping at zero."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 50 400\n30 450\n65 200\n40 100\n",
+          "expected": "450:CHECK 150:- 100:-\n",
+          "explanation": "Only the passenger aged 65 gets the discount. Only the fare 450 reaches the limit 400."
+        },
+        {
+          "input": "1\n4 100 300\n60 300\n70 80\n59 299\n80 500\n",
+          "expected": "200:CHECK 0:- 299:- 400:CHECK\n",
+          "explanation": "The first ticket is marked because its old fare was 300, although it is 200 now. The fare 80 stops at 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 0 5000\n1 0\n",
+          "note": "one ticket, nothing changes"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2 5000 5000\n100 5000\n1 5000\n",
+          "note": "largest numbers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3 10 1000\n59 100\n60 100\n61 100\n",
+          "note": "ages just around 60"
+        },
+        {
+          "input": "1\n3 5 0\n20 0\n60 3\n90 9\n",
+          "note": "limit zero marks everyone"
+        },
+        {
+          "input": "1\n3 500 200\n60 0\n60 200\n75 499\n",
+          "note": "discount larger than every fare"
+        },
+        {
+          "input": "2\n2 100 100\n65 100\n65 99\n1 1 1\n60 1\n",
+          "note": "old fare reaches the limit, new does not"
+        },
+        {
+          "input": "1\n3 100 900\n20 10\n30 20\n59 899\n",
+          "note": "no senior, no costly ticket"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          6,
+          "small"
+        ],
+        [
+          2,
+          10,
+          8,
+          "small"
+        ],
+        [
+          3,
+          12,
+          10,
+          "small"
+        ],
+        [
+          4,
+          6,
+          5,
+          "floor"
+        ],
+        [
+          5,
+          15,
+          7,
+          "edgeage"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3,
+          1000,
+          "big"
+        ],
+        [
+          22,
+          200,
+          15,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          3,
+          1000,
+          "floor"
+        ],
+        [
+          32,
+          3,
+          1000,
+          "edgeage"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "Writing into a filtered piece of a table does not change the table itself.",
+    "Choose rows and column in one step: `tickets.loc[rows, \"column\"] = value`.",
+    "Build the two masks first, before the fare changes, and then assign with `loc`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Go through the tickets one by one, decide the mark from the old fare, then work out the new fare."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n) per case",
+      "space": "O(n)",
+      "summary": "Take both masks from the untouched table, then write through loc with rows and column named together."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you change some rows of a DataFrame so that the change stays?",
+    "back": "`df.loc[mask, \"col\"] = value`, in one step; chained indexing writes on a copy."
+  },
+  "related": [
+    "pd-hospital-most-urgent-with-ties",
+    "pd-library-reading-places"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ticket table ko hi badlo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n off limit` wali line se shuru hota hai, phir `n` lines, har ek mein age aur fare.",
+      "output_format": "Har case ke liye ek line, har ticket ka `fare:mark`, diye hue order mein.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n ≤ 1000`, and the sum of `n` over all cases is at most `3000`\n- `1 ≤ age ≤ 100`\n- `0 ≤ fare ≤ 5000`, `0 ≤ off ≤ 5000`, `0 ≤ limit ≤ 5000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek ticket hamesha hoti hai, aur har ticket print hoti hai, badli ho ya nahi."
+      },
+      "hints": [
+        "Filter kiye hue tukde mein likhne se asli table nahi badalti.",
+        "Rows aur column ek hi step mein chuno: `tickets.loc[rows, \"column\"] = value`.",
+        "Fare badalne se pehle dono masks bana lo, phir `loc` se assign karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Tickets ko ek ek karke dekho, purane fare se mark tay karo, phir naya fare nikalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dono masks bina badli table se lo, phir loc se rows aur column saath mein bata kar likho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sirf 65 saal wale passenger ko discount milta hai. Sirf fare 450 limit 400 tak pahunchta hai."
+            },
+            {
+              "explanation": "Pehli ticket ka purana fare 300 tha, isliye mark hoti hai, chahe ab 200 hai. Fare 80 0 par ruk jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "DataFrame ki kuch rows aise kaise badlo ki badlaav tike?",
+        "back": "`df.loc[mask, \"col\"] = value`, ek hi step mein; chained indexing copy par likhti hai."
+      }
+    }
+  }
+}

@@ -1,0 +1,391 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-rangoli-results-missing-scores",
+  "version": 1,
+  "title": "The rangoli notice board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "pandas",
+      "sorting",
+      "sort-values",
+      "missing-values"
+    ],
+    "patterns": [
+      "multi-key-sort",
+      "na-position"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a sort with several keys and missing values.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Tables",
+      "position": 105
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`. Each case starts with `n`, followed by `n` lines `eid score minutes`. A missing score is written as `?`.",
+  "output_format": "For each case one line: `eid:score` for every entry in board order, with one space between them. Print a missing score as `NaN`.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n`, and the sum of `n` over all cases is at most `5000`\n- `1 ≤ eid ≤ 10^6`, different inside one case\n- `0 ≤ score ≤ 100` or missing\n- `1 ≤ minutes ≤ 300`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 5000,
+      "note": "the sum over all cases is at most 5000"
+    },
+    {
+      "name": "eid",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "score",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    },
+    {
+      "name": "minutes",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every case has at least one entry.",
+    "ties": "Equal score, then fewer minutes, then the smaller `eid`."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-missing-left-at-end.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the default `na_position`, which puts unmarked entries last."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-missing-counted-as-zero.py"
+      },
+      "expect": "WA",
+      "why": "Fills the missing scores with 0, which changes them and ranks them low."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-entry-number-tie-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out `eid`, so entries equal in score and time stay in table order."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3\n4 70 30\n2 ? 50\n9 90 45\n",
+          "expected": "2:NaN 9:90 4:70\n",
+          "explanation": "Entry 2 has no score yet, so it leads. Then 90 comes before 70."
+        },
+        {
+          "input": "1\n5\n8 60 20\n3 60 20\n5 60 15\n6 ? 40\n1 ? 10\n",
+          "expected": "1:NaN 6:NaN 5:60 3:60 8:60\n",
+          "explanation": "The two unmarked entries are ordered by minutes. Among the scores of 60, 15 minutes is first, and entries 3 and 8 are ordered by number."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n7 ? 1\n",
+          "note": "one unmarked entry"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n1000000 100 300\n1 0 1\n2 100 1\n3 ? 300\n",
+          "note": "smallest and largest values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n3\n1 0 5\n2 ? 9\n3 1 5\n",
+          "note": "a zero score against a missing one"
+        },
+        {
+          "input": "1\n4\n9 ? 4\n8 ? 4\n7 ? 2\n6 ? 6\n",
+          "note": "all missing"
+        },
+        {
+          "input": "1\n4\n40 55 12\n10 55 12\n30 55 12\n20 55 12\n",
+          "note": "everything equal except the number"
+        },
+        {
+          "input": "1\n4\n1 10 100\n2 100 200\n3 100 100\n4 9 1\n",
+          "note": "no score missing"
+        },
+        {
+          "input": "3\n1\n1 50 50\n2\n2 ? 1\n1 ? 1\n2\n5 3 3\n6 4 9\n",
+          "note": "several cases"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          5,
+          8,
+          "ties"
+        ],
+        [
+          3,
+          5,
+          7,
+          "nomiss"
+        ],
+        [
+          4,
+          4,
+          8,
+          "allmiss"
+        ],
+        [
+          5,
+          6,
+          8,
+          "ties"
+        ],
+        [
+          10,
+          6,
+          9,
+          "mix"
+        ],
+        [
+          11,
+          4,
+          9,
+          "nomiss"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          6,
+          200,
+          25,
+          "mix"
+        ],
+        [
+          7,
+          200,
+          25,
+          "ties"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          8,
+          1,
+          5000,
+          "big"
+        ],
+        [
+          9,
+          200,
+          25,
+          "allmiss"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "One sort call can take all three columns at once.",
+    "Each column gets its own direction; only one of them goes downwards.",
+    "By default missing values are put at the end; an argument of the sort moves them."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Insert the entries one by one into a list, comparing by the four rules."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort by `score`, `minutes` and `eid` with their directions, and `na_position=\"first\"`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Where do missing values go in `sort_values`, and how do you change that?",
+    "back": "They go last in both directions; `na_position=\"first\"` puts them at the top without changing them."
+  },
+  "related": [
+    "pd-post-beat-delivery-order",
+    "pd-diwali-mela-stall-picks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Rangoli ka notice board",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t`. Har case `n` se shuru hota hai, phir `n` lines `eid score minutes`. Missing score `?` likha jaata hai.",
+      "output_format": "Har case ke liye ek line: board order mein har entry ka `eid:score`, beech mein ek space. Missing score `NaN` print hota hai.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n`, aur saare cases ke `n` ka jod zyada se zyada `5000` hai\n- `1 ≤ eid ≤ 10^6`, ek case ke andar alag alag\n- `0 ≤ score ≤ 100` ya missing\n- `1 ≤ minutes ≤ 300`",
+      "statement_rules": {
+        "output_when_empty": "Har case mein kam se kam ek entry hoti hai.",
+        "ties": "Score barabar ho to kam minutes, phir chhota `eid`."
+      },
+      "hints": [
+        "Ek hi sort call teeno columns ek saath le sakti hai.",
+        "Har column ki apni direction hoti hai; sirf ek neeche ki taraf jaata hai.",
+        "Default mein missing values ant mein jaati hain; sort ka ek argument unhe hata sakta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Entries ko ek ek karke list mein daalo aur chaar rules se compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "`score`, `minutes` aur `eid` par unki directions ke saath sort karo, aur `na_position=\"first\"` do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Entry 2 ka score abhi nahi hai, isliye wo sabse upar. Phir 90, 70 se pehle."
+            },
+            {
+              "explanation": "Dono bina marks wali entries minutes se lagti hain. 60 wali entries mein 15 minute pehle, aur 3 aur 8 number se."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`sort_values` mein missing values kahan jaati hain, aur ise kaise badalte ho?",
+        "back": "Dono directions mein ant mein; `na_position=\"first\"` unhe bina badle upar le aata hai."
+      }
+    }
+  }
+}

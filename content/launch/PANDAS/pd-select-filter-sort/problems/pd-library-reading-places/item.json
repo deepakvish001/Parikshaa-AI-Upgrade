@@ -1,0 +1,363 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pd-library-reading-places",
+  "version": 1,
+  "title": "Four numbers on every certificate",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "pandas",
+      "rank"
+    ],
+    "patterns": [
+      "rank-tie-methods"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic ways of ranking values that tie.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-pandas",
+      "module": "Tables",
+      "position": 109
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. A case starts with a line `n`, then one line with `n` page counts.",
+  "output_format": "For each case one line with `place,shelf,share,token` for every reader. `place`, `shelf` and `token` are integers; `share` has one digit after the point.",
+  "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n ≤ 1000`, and the sum of `n` over all cases is at most `3000`\n- `0 ≤ pages ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "pages",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one reader.",
+    "ties": "place, shelf and share are equal for equal pages; token is not."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-place-takes-the-lowest-position.py"
+      },
+      "expect": "WA",
+      "why": "method=\"max\" gives equal readers the last position they hold, not one plus the number ahead."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shelf-has-gaps.py"
+      },
+      "expect": "WA",
+      "why": "The shelf is ranked with min, which leaves gaps after a tie."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-token-from-a-reversed-ranking.py"
+      },
+      "expect": "WA",
+      "why": "The token is ranked from low to high and flipped, so among equal pages the later reader gets the smaller token."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3\n120 300 90\n",
+          "expected": "2,2,2.0,2 1,1,1.0,1 3,3,3.0,3\n",
+          "explanation": "No two readers are equal, so all four numbers agree: 300 is first, 120 second, 90 third."
+        },
+        {
+          "input": "1\n4\n50 80 50 20\n",
+          "expected": "2,2,2.5,2 1,1,1.0,1 2,2,2.5,3 4,3,4.0,4\n",
+          "explanation": "The two readers with 50 hold positions 2 and 3: place 2, share 2.5, tokens 2 and 3. The reader with 20 is in place 4 but on shelf 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n0\n",
+          "note": "one reader"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4\n0 100000 0 100000\n",
+          "note": "smallest and largest page counts"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n4\n7 7 7 7\n2\n0 0\n",
+          "note": "everyone equal"
+        },
+        {
+          "input": "1\n5\n1 2 3 4 5\n",
+          "note": "rising order of sign up"
+        },
+        {
+          "input": "1\n5\n9 9 9 4 1\n",
+          "note": "falling order with a tie at the top"
+        },
+        {
+          "input": "1\n5\n8 6 2 2 2\n",
+          "note": "tie at the bottom"
+        },
+        {
+          "input": "1\n6\n3 8 3 5 8 1\n",
+          "note": "two ties apart from each other"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          6,
+          "small"
+        ],
+        [
+          2,
+          10,
+          8,
+          "small"
+        ],
+        [
+          3,
+          12,
+          10,
+          "pairs"
+        ],
+        [
+          4,
+          6,
+          5,
+          "distinct"
+        ],
+        [
+          5,
+          15,
+          9,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          3,
+          1000,
+          "big"
+        ],
+        [
+          22,
+          200,
+          15,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          3,
+          1000,
+          "flat"
+        ],
+        [
+          32,
+          3,
+          1000,
+          "pairs"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "One pandas method numbers the values of a column, and has several ways to treat ties.",
+    "Look at `rank` with `ascending=False` and its `method` argument.",
+    "The four numbers are the methods `min`, `dense`, `average` and `first`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n log n) per case",
+      "space": "O(n)",
+      "summary": "Sort the reader positions by pages, then for each page value note its first and last position in the sorted list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n) per case",
+      "space": "O(n)",
+      "summary": "Call rank from high to low four times, with the methods min, dense, average and first."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What do the `method` choices of `rank` give to equal values?",
+    "back": "`min` the first position, `max` the last, `average` the middle, `first` different positions by row order, `dense` no gaps."
+  },
+  "related": [
+    "pd-hospital-ward-round-top-scores",
+    "pd-hospital-most-urgent-with-ties"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Har certificate par chaar number",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, cases ki ginti. Har case `n` wali line se shuru hota hai, phir ek line mein `n` page counts.",
+      "output_format": "Har case ke liye ek line, har reader ka `place,shelf,share,token`. `place`, `shelf` aur `token` integers hain; `share` mein point ke baad ek digit.",
+      "constraints": "- `1 ≤ t ≤ 200`\n- `1 ≤ n ≤ 1000`, and the sum of `n` over all cases is at most `3000`\n- `0 ≤ pages ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek reader hamesha hota hai.",
+        "ties": "Barabar pages par place, shelf aur share barabar hote hain; token nahi."
+      },
+      "hints": [
+        "pandas ka ek method column ki values ko number deta hai, aur ties ke kai tareeke hain.",
+        "`rank` ko `ascending=False` ke saath aur uska `method` argument dekho.",
+        "Chaar numbers methods `min`, `dense`, `average` aur `first` hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Readers ko pages se sort karo, phir har page value ki sorted list mein pehli aur aakhri position note karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "rank ko bade se chhote order mein chaar baar chalao, methods min, dense, average aur first ke saath."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Koi do readers barabar nahi, isliye chaaron numbers same hain: 300 pehla, 120 doosra, 90 teesra."
+            },
+            {
+              "explanation": "50 wale do readers positions 2 aur 3 par hain: place 2, share 2.5, token 2 aur 3. 20 wala place 4 par hai par shelf 3 par."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`rank` ke `method` barabar values ko kya dete hain?",
+        "back": "`min` pehli position, `max` aakhri, `average` beech wali, `first` row order se alag positions, `dense` bina gap."
+      }
+    }
+  }
+}
