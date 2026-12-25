@@ -1,0 +1,181 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-shop-size-short-stock",
+  "version": 1,
+  "title": "Warehouse alert: which order lines ask for more than we have?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "joins"
+    ],
+    "patterns": [
+      "composite-key-join"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code (claude-sonnet-5-6)",
+    "originality": "Written for Parikshaa: our own online shop story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Joins",
+      "position": 3
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "An online clothing shop keeps stock **for each size of each product**. Before packing, the warehouse wants the order lines that ask for more units than that exact product and size has.\n\n**Tables**\n\n`variants`, primary key (`product_id`, `size`)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `product_id` | INTEGER, not null | The product |\n| `size` | TEXT, not null | `'S'`, `'M'`, `'L'`, ... |\n| `stock` | INTEGER | Units on the shelf; **NULL if not counted yet** |\n\n`order_lines`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `line_id` | INTEGER, primary key | |\n| `product_id` | INTEGER, not null | |\n| `size` | TEXT, not null | |\n| `quantity` | INTEGER, not null | Units ordered |\n\n**Task:** return `line_id`, `product_id`, `size`, `quantity` and `stock` for every line whose `quantity` is greater than the `stock` of the same `product_id` and `size`. Check each line on its own: do not add up lines of the same variant. A line with exactly the stock quantity is fine. Leave out lines whose stock is NULL and lines with no row in `variants`. Sort by `line_id` from low to high.",
+  "schema_sql": "CREATE TABLE variants (\n  product_id INTEGER NOT NULL,\n  size TEXT NOT NULL,\n  stock INTEGER,\n  PRIMARY KEY (product_id, size)\n);\nCREATE TABLE order_lines (\n  line_id INTEGER PRIMARY KEY,\n  product_id INTEGER NOT NULL,\n  size TEXT NOT NULL,\n  quantity INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO variants VALUES (10, 'M', 5), (10, 'L', 1), (11, 'M', 0), (11, 'L', 8);\nINSERT INTO order_lines VALUES (1, 10, 'M', 3), (2, 10, 'L', 2), (3, 11, 'L', 8), (4, 11, 'M', 1);",
+      "expected": "2\t10\tL\t2\t1\n4\t11\tM\t1\t0\n",
+      "explanation": "Line 2 wants 2 of product 10 in size L, but only 1 is there. Line 4 wants 1 of product 11 in size M, which has 0. Line 3 takes exactly the 8 in stock, so it is fine."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "not-counted",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO variants VALUES (1, 'S', NULL), (1, 'M', 2);\nINSERT INTO order_lines VALUES (1, 1, 'S', 4), (2, 1, 'M', 4), (3, 1, 'S', 1);"
+    },
+    {
+      "id": "same-quantity",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO variants VALUES (5, 'S', 2), (5, 'M', 3), (5, 'L', 4);\nINSERT INTO order_lines VALUES (3, 5, 'L', 3), (1, 5, 'S', 3), (2, 5, 'M', 3);"
+    },
+    {
+      "id": "repeat-lines",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO variants VALUES (7, 'XL', 1), (7, 'S', 9);\nINSERT INTO order_lines VALUES (1, 7, 'XL', 2), (2, 7, 'XL', 2), (3, 7, 'S', 2), (4, 7, 'XL', 1);"
+    },
+    {
+      "id": "all-packable",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO variants VALUES (2, 'M', 10), (3, 'M', 10);\nINSERT INTO order_lines VALUES (1, 2, 'M', 10), (2, 3, 'M', 1);"
+    },
+    {
+      "id": "unknown-variant",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO variants VALUES (1, 'M', 0), (2, 'L', 3), (3, 'S', 1);\nINSERT INTO order_lines VALUES (1, 1, 'L', 5), (2, 2, 'M', 5), (3, 1, 'M', 1), (4, 4, 'M', 9), (5, 2, 'L', 3), (6, 2, 'L', 4);"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 40 300"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "42 250 2000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-using.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-product-only.sql"
+      },
+      "why": "Matches a line with every size of the product, so it compares with the wrong stock."
+    },
+    {
+      "src": {
+        "$file": "wrong-at-least.sql"
+      },
+      "why": "A line that takes exactly the remaining units can be packed, but is reported."
+    },
+    {
+      "src": {
+        "$file": "wrong-null-as-zero.sql"
+      },
+      "why": "Treats an uncounted variant as empty and raises a false alert."
+    }
+  ],
+  "starter": "-- line_id, product_id, size, quantity, stock for lines that cannot be packed.\n-- Sorted by line_id.\nSELECT line_id, product_id, size, quantity\nFROM order_lines;",
+  "hints": [
+    "One product has several rows in `variants`. What else, besides `product_id`, picks the right one?",
+    "A join condition can have two parts joined with AND. Check both `product_id` and `size`.",
+    "Join ON `product_id` AND `size`, keep `quantity > stock`, and sort by `line_id`."
+  ],
+  "approaches": [
+    {
+      "name": "Two-column ON",
+      "summary": "Match each line to the one variant with the same product and size, then compare quantity with stock."
+    },
+    {
+      "name": "JOIN ... USING",
+      "summary": "When both columns have the same names in both tables, USING lists them once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Warehouse alert: kaunsi order lines stock se zyada maang rahi hain?",
+      "stem": "Ek online kapdon ki shop **har product ke har size** ka stock alag rakhti hai. Packing se pehle warehouse ko woh order lines chahiye jo us exact product aur size ke stock se zyada units maang rahi hain.\n\n**Tables**\n\n`variants`, primary key (`product_id`, `size`)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `product_id` | INTEGER, not null | Product |\n| `size` | TEXT, not null | `'S'`, `'M'`, `'L'`, ... |\n| `stock` | INTEGER | Shelf par units; **NULL agar abhi gine nahi gaye** |\n\n`order_lines`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `line_id` | INTEGER, primary key | |\n| `product_id` | INTEGER, not null | |\n| `size` | TEXT, not null | |\n| `quantity` | INTEGER, not null | Order kiye gaye units |\n\n**Task:** har us line ke liye `line_id`, `product_id`, `size`, `quantity` aur `stock` return karo jiski `quantity` same `product_id` aur `size` ke `stock` se badi hai. Har line ko alag check karo: same variant ki lines ko jodo mat. Jis line ki quantity stock ke exactly barabar hai woh theek hai. Jin lines ka stock NULL hai aur jinki `variants` mein koi row nahi hai, unhe chhod do. `line_id` se low se high sort karo.",
+      "hints": [
+        "Ek product ki `variants` mein kai rows hain. `product_id` ke alawa aur kya sahi row chunta hai?",
+        "Join condition mein AND se jude do hisse ho sakte hain. `product_id` aur `size` dono check karo.",
+        "`product_id` AND `size` par join karo, `quantity > stock` rakho, aur `line_id` se sort karo."
+      ],
+      "approaches": [
+        {
+          "name": "Two-column ON",
+          "summary": "Har line ko same product aur size wale ek variant se milao, phir quantity ko stock se compare karo."
+        },
+        {
+          "name": "JOIN ... USING",
+          "summary": "Jab dono tables mein dono columns ke naam same hon, to USING unhe ek baar likhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}
