@@ -1,0 +1,517 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-library-scanners-k-at-once",
+  "version": 1,
+  "title": "The library scanners",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "asyncio"
+    ],
+    "patterns": [
+      "semaphore",
+      "bounded-concurrency"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of limiting how many coroutines work at the same time.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in Python",
+      "position": 105
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `k`. Then `n` lines follow, book `0` first. Each holds `d`, the time the scan takes, `j`, which is `1` if the book jams and `0` if not, and `c`, the catalogue code.",
+  "output_format": "Three lines: `peak P`, then `start` followed by the entry time of every book, then `codes` followed by your list. If the program cannot go on, it prints `STUCK`.",
+  "constraints": "- `0 ≤ n ≤ 300`\n- `1 ≤ k ≤ 300`\n- `1 ≤ d ≤ 9`\n- `0 ≤ j ≤ 1`\n- `1 ≤ c ≤ 1000000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 300
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 9
+    },
+    {
+      "name": "j",
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no books the peak is `0` and the two lists are empty."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-in-groups.py"
+      },
+      "expect": "WA",
+      "why": "Scans the books in groups of k, so a free scanner waits until the whole group is over."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-jam-keeps-token.py"
+      },
+      "expect": "WA",
+      "why": "A jammed book leaves without giving its token back, so the later books wait for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-own-semaphore.py"
+      },
+      "expect": "WA",
+      "why": "Every task makes its own semaphore, so nothing limits the number of books inside."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2\n4 0 11\n1 0 22\n2 0 33\n",
+          "expected": "peak 2\nstart 0 0 1\ncodes 11 22 33\n",
+          "explanation": "Books 0 and 1 enter at time 0. Book 1 leaves at time 1, and book 2 takes its scanner at once."
+        },
+        {
+          "input": "2 1\n2 1 7\n3 0 8\n",
+          "expected": "peak 1\nstart 0 2\ncodes -1 8\n",
+          "explanation": "There is one scanner. Book 0 jams, so its code is -1, but the scanner is free again at time 2."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0 3\n",
+          "note": "no books"
+        },
+        {
+          "input": "1 1\n5 0 42\n",
+          "note": "one book, one scanner"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 300\n2 0 1\n2 0 2\n2 0 3\n",
+          "note": "more scanners than books"
+        },
+        {
+          "input": "3 1\n9 0 1\n9 0 2\n9 1 1000000\n",
+          "note": "the longest scans in a single scanner, the last one jams"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2\n9 0 1\n1 0 2\n1 0 3\n1 0 4\n1 0 5\n",
+          "note": "one long book, many short ones"
+        },
+        {
+          "input": "4 2\n2 1 1\n3 1 2\n1 1 3\n1 1 4\n",
+          "note": "every book jams"
+        },
+        {
+          "input": "3 1\n1 1 5\n1 0 6\n1 0 7\n",
+          "note": "one jam first, one scanner"
+        },
+        {
+          "input": "6 3\n2 0 1\n2 0 2\n2 0 3\n2 0 4\n2 0 5\n2 0 6\n",
+          "note": "all end together"
+        },
+        {
+          "input": "3 3\n3 0 1\n2 1 2\n1 0 3\n",
+          "note": "k equals n"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\n1 1 9\n1 1 9\n",
+          "note": "every code is minus one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          6,
+          2,
+          "long"
+        ],
+        [
+          5,
+          6,
+          1,
+          "mix"
+        ],
+        [
+          6,
+          7,
+          3,
+          "long"
+        ],
+        [
+          7,
+          8,
+          2,
+          "jam"
+        ],
+        [
+          8,
+          5,
+          2,
+          "clean"
+        ],
+        [
+          9,
+          7,
+          2,
+          "same"
+        ],
+        [
+          10,
+          9,
+          4,
+          "mix"
+        ],
+        [
+          11,
+          10,
+          3,
+          "mix"
+        ],
+        [
+          12,
+          4,
+          1,
+          "jam"
+        ],
+        [
+          13,
+          8,
+          8,
+          "mix"
+        ],
+        [
+          14,
+          9,
+          2,
+          "long"
+        ],
+        [
+          15,
+          10,
+          4,
+          "jam"
+        ],
+        [
+          16,
+          6,
+          3,
+          "mix"
+        ],
+        [
+          17,
+          1,
+          1,
+          "jam"
+        ],
+        [
+          18,
+          10,
+          2,
+          "mix"
+        ],
+        [
+          19,
+          12,
+          5,
+          "clean"
+        ],
+        [
+          20,
+          12,
+          3,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          7,
+          "mix"
+        ],
+        [
+          22,
+          300,
+          1,
+          "mix"
+        ],
+        [
+          23,
+          300,
+          50,
+          "long"
+        ],
+        [
+          24,
+          299,
+          299,
+          "mix"
+        ],
+        [
+          25,
+          300,
+          3,
+          "clean"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          300,
+          1,
+          "jam"
+        ],
+        [
+          32,
+          300,
+          2,
+          "jam"
+        ],
+        [
+          33,
+          300,
+          10,
+          "long"
+        ],
+        [
+          34,
+          300,
+          17,
+          "mix"
+        ],
+        [
+          35,
+          300,
+          300,
+          "same"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Think of `k` tokens: a book takes one before it enters and gives it back when it leaves.",
+    "Start one task per book, and let each task wait for a token that all of them share.",
+    "Use one `asyncio.Semaphore(k)` with `async with`, so the token comes back even when `Jam` is raised."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * k)",
+      "space": "O(n + k)",
+      "summary": "Keep the free time of every scanner and give each book, in order, to the scanner that is free first."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "One task per book, all sharing one semaphore of k; the semaphore wakes waiting tasks in the order they asked."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you let at most k coroutines do something at the same time?",
+    "back": "Share one `asyncio.Semaphore(k)` and wrap the work in `async with`; the place is given back even on an exception."
+  },
+  "related": [
+    "cc-film-reel-async-takes",
+    "cc-library-return-trolley-helpers"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Library ke scanners",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `k` hain. Phir `n` lines hain, pehle book `0`. Har line mein `d` (scan ka time), `j` (book jam karti hai to `1`, warna `0`) aur `c` (catalogue code) hai.",
+      "output_format": "Teen lines: `peak P`, phir `start` ke baad har book ka andar jaane ka time, phir `codes` ke baad tumhari list. Agar program aage nahi badh sakta, to wo `STUCK` print karta hai.",
+      "constraints": "- `0 ≤ n ≤ 300`\n- `1 ≤ k ≤ 300`\n- `1 ≤ d ≤ 9`\n- `0 ≤ j ≤ 1`\n- `1 ≤ c ≤ 1000000`",
+      "statement_rules": {
+        "output_when_empty": "Koi book na ho to peak `0` hai aur dono lists khaali hain."
+      },
+      "hints": [
+        "`k` tokens socho: book andar jaane se pehle ek token leti hai aur bahar aate waqt wapas karti hai.",
+        "Har book ke liye ek task shuru karo, aur har task ek saanjhe token ka wait kare.",
+        "Ek `asyncio.Semaphore(k)` ko `async with` ke saath use karo, taaki `Jam` aane par bhi token wapas aaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har scanner ka free hone ka time rakho aur har book ko order mein sabse pehle free hone wale scanner ko do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har book ka ek task, sab k wala ek semaphore share karte hain; semaphore waiting tasks ko maangne ke order mein jagata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Books 0 aur 1 time 0 par andar jaati hain. Book 1 time 1 par nikalti hai aur book 2 turant uska scanner leti hai."
+            },
+            {
+              "explanation": "Ek hi scanner hai. Book 0 jam karti hai, isliye code -1 hai, par time 2 par scanner phir khaali hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek saath zyada se zyada k coroutines ko kaam kaise karne doge?",
+        "back": "Ek `asyncio.Semaphore(k)` share karo aur kaam ko `async with` mein rakho; exception par bhi jagah wapas milti hai."
+      }
+    }
+  }
+}
