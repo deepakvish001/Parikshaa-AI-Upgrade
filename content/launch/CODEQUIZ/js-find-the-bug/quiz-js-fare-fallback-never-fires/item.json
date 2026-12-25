@@ -1,0 +1,87 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "quiz-js-fare-fallback-never-fires",
+  "version": 1,
+  "title": "The fare fallback that never fires",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "lang-javascript",
+  "topic": "js-find-the-bug",
+  "tags": {
+    "topics": [
+      "js-find-the-bug"
+    ],
+    "patterns": [
+      "missing-await"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "```js\nasync function fare(route, fetchFare) {\n  try {\n    return fetchFare(route);\n  } catch (err) {\n    return 0; // show \"fare not available\"\n  }\n}\n```\n\n`fetchFare` is an async function that rejects when the server is down. In that case `fare` should resolve to 0, but the caller gets the rejection instead. Which change repairs it?",
+  "options": [
+    "Write `return Promise.resolve(fetchFare(route));`",
+    "Move the `return 0;` into a `finally` block",
+    "Write `const p = fetchFare(route); return p;`",
+    "Write `return await fetchFare(route);`"
+  ],
+  "correct": 3,
+  "explanation": "`try` catches only what is thrown while the code inside it is running. `return fetchFare(route)` hands the pending Promise out and leaves the `try` before it fails, so the later rejection goes straight to the caller. `return await` keeps the function inside `try` until the Promise settles; a rejection is then thrown there and `catch` returns 0. `Promise.resolve` and a named variable pass the same Promise out. A `return 0` in `finally` overrides the earlier return, so even a working server would show 0.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "resolving a Promise gives the same rejecting Promise"
+    },
+    {
+      "option": 1,
+      "mistake": "a return in finally also replaces every successful fare with 0"
+    },
+    {
+      "option": 2,
+      "mistake": "naming the Promise does not wait for it"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "try around a returned Promise?",
+    "back": "Write return await, so catch can see the rejection."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kiraye ka fallback jo kabhi chalta hi nahi",
+      "stem": "```js\nasync function fare(route, fetchFare) {\n  try {\n    return fetchFare(route);\n  } catch (err) {\n    return 0; // show \"fare not available\"\n  }\n}\n```\n\n`fetchFare` ek async function hai jo server down hone par reject karta hai. Tab `fare` ko 0 dena chahiye, par caller ko rejection milta hai. Kaunsa badlaav ise theek karta hai?",
+      "options": [
+        "`return Promise.resolve(fetchFare(route));` likho",
+        "`return 0;` ko `finally` block me le jao",
+        "`const p = fetchFare(route); return p;` likho",
+        "`return await fetchFare(route);` likho"
+      ],
+      "explanation": "`try` sirf wahi pakadta hai jo andar ka code chalte waqt throw ho. `return fetchFare(route)` pending Promise bahar de deta hai aur uske fail hone se pehle hi `try` chhod deta hai, isliye baad ka rejection seedha caller ko jata hai. `return await` se function Promise ke settle hone tak `try` ke andar rehta hai; rejection wahin throw hota hai aur `catch` 0 lautata hai. `Promise.resolve` aur variable me rakhna wahi Promise bahar dete hain. `finally` ka `return 0` pehle wale return ko dabaa deta hai, to chalte server par bhi 0 dikhega.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "Promise ko resolve karne par wahi reject hone wala Promise milta hai"
+        },
+        {
+          "option": 1,
+          "mistake": "finally ka return har sahi kiraye ko bhi 0 bana deta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "Promise ko naam dene se uska intezaar nahi hota"
+        }
+      ],
+      "revision_card": {
+        "front": "Return kiye Promise par try?",
+        "back": "return await likho, taaki catch rejection dekh sake."
+      }
+    }
+  }
+}
