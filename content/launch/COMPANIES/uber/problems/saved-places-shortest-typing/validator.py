@@ -32,7 +32,7 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
-n, k = ints(2, 1, 2 * 10**4)
+n, k = ints(2, 1, 5 * 10**4)
 need(k <= n, "k must be at most n")
 seen = set()
 total = 0
@@ -45,6 +45,6 @@ for _ in range(n):
     need(name not in seen, "names must differ")
     seen.add(name)
     total += len(name)
-need(total <= 2 * 10**5, "names too long together")
+need(total <= 5 * 10**5, "names too long together")
 
 need(AT == len(DATA), "extra lines at the end")

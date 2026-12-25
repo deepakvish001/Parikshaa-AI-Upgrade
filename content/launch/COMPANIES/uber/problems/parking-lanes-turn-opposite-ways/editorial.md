@@ -31,7 +31,7 @@ Take the rows 1 2 3 and 4 5 6 with k = 2. The ring in clockwise order is 1 2 3 6
 
 ### Brute force
 
-Shift each ring by one cell, again and again, k modulo its length times. A ring can have 1196 cells, so this costs hundreds of millions of steps in the worst case.
+Shift each ring by one cell, again and again, k modulo its length times. A ring can have 1196 cells, so over all rings this can cost about 70 million single-cell moves in the worst case.
 
 ### Optimal
 

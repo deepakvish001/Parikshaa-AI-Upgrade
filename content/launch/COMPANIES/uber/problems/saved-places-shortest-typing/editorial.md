@@ -31,7 +31,7 @@ With k = 2 and places "a" (1), "ab" (9), "ac" (8), the empty list holds "ab" and
 
 ### Brute force
 
-For every place and every prefix, scan all places and count the better ones with that prefix. With 20000 places this is billions of letter checks.
+For every place and every prefix, scan all places and count the better ones with that prefix. With 50000 places this is billions of letter checks. Even one look at every pair of places is over a billion steps.
 
 ### Optimal
 

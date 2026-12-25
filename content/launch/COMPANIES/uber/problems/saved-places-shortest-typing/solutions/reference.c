@@ -47,9 +47,9 @@ int main(void) {
     char** names = (char**)malloc(n * sizeof(char*));
     int* score = (int*)malloc(n * sizeof(int));
     int* answer = (int*)malloc(n * sizeof(int));
-    static char word[200005];
+    static char word[500005];
     for (int i = 0; i < n; i++) {
-        scanf("%200000s %d", word, &score[i]);
+        scanf("%500000s %d", word, &score[i]);
         names[i] = (char*)malloc(strlen(word) + 1);
         strcpy(names[i], word);
     }
