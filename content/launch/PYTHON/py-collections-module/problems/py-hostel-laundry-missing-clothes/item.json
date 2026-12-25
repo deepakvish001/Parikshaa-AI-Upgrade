@@ -1,0 +1,472 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "py-hostel-laundry-missing-clothes",
+  "version": 1,
+  "title": "The missing laundry",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1150,
+  "tags": {
+    "topics": [
+      "collections"
+    ],
+    "patterns": [
+      "defaultdict",
+      "counter",
+      "multiset-difference"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own hostel laundry story and tests; it joins grouping by key with subtracting counts and ordering by frequency.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-python",
+      "module": "The standard library",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Then `n` lines hold `G` or `R`, a room number and an item.",
+  "output_format": "One line a room that misses something: `room: item=count ...`. If no room misses anything, print `all returned`.",
+  "constraints": "- `0 ≤ n ≤ 20000`\n- `1 ≤ room ≤ 1000`\n- an item has `1` to `8` lowercase letters",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 20000
+    },
+    {
+      "name": "room",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print `all returned`.",
+    "ties": "Same missing count: the item the room gave first comes first."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-empty-rooms-kept.py"
+      },
+      "expect": "WA",
+      "why": "Keeps rooms whose list of missing items is empty."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-negatives-kept.py"
+      },
+      "expect": "WA",
+      "why": "Uses subtract(), so items with zero or negative counts stay in the list."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-ties-by-name.py"
+      },
+      "expect": "WA",
+      "why": "Orders equal counts by item name instead of by the first time the room gave them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-pile-of-returns.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the room of a returned cloth and subtracts all returns from every room."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nG 3 sock\nG 3 towel\nG 3 towel\nR 3 sock\nG 5 shirt\n",
+          "expected": "3: towel=2\n5: shirt=1\n",
+          "explanation": "Room 3 got its sock back but neither towel. Room 5 has not got its shirt."
+        },
+        {
+          "input": "2\nR 8 cap\nG 8 cap\n",
+          "expected": "all returned\n",
+          "explanation": "The cap that room 8 gave came back; the order of the lines does not matter."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\n",
+          "note": "nothing"
+        },
+        {
+          "input": "1\nG 1 cap\n",
+          "note": "one cloth given"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nR 1000 cap\nR 1 sock\nR 1 sock\n",
+          "note": "only returns"
+        },
+        {
+          "input": "3\nG 100 cap\nG 9 cap\nG 20 cap\n",
+          "note": "room numbers that sort differently as text"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nG 2 towel\nG 2 cap\nG 2 towel\nG 2 cap\n",
+          "note": "tie, first given order is not alphabetical"
+        },
+        {
+          "input": "3\nG 1 shirt\nR 2 shirt\nG 2 sock\n",
+          "note": "same item, returned to the wrong room"
+        },
+        {
+          "input": "4\nG 4 cap\nR 4 cap\nR 4 cap\nG 4 sock\n",
+          "note": "more returned than given"
+        },
+        {
+          "input": "5\nG 6 bag\nR 6 bag\nG 7 bag\nG 7 bag\nR 7 bag\n",
+          "note": "one room clean, one not"
+        },
+        {
+          "input": "6\nG 3 cap\nG 3 sock\nG 3 sock\nG 3 tie\nG 3 tie\nG 3 tie\n",
+          "note": "bigger count comes first even if given later"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nG 1 a\nG 2 a\nG 3 b\nR 3 b\nR 2 a\nR 1 a\n",
+          "note": "everything returned in every room"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          10,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          12,
+          2,
+          4,
+          "lost"
+        ],
+        [
+          5,
+          14,
+          1,
+          5,
+          "lost"
+        ],
+        [
+          6,
+          9,
+          3,
+          2,
+          "lost"
+        ],
+        [
+          7,
+          8,
+          2,
+          2,
+          "extra"
+        ],
+        [
+          8,
+          10,
+          2,
+          3,
+          "extra"
+        ],
+        [
+          9,
+          8,
+          2,
+          2,
+          "clean"
+        ],
+        [
+          10,
+          12,
+          3,
+          2,
+          "clean"
+        ],
+        [
+          11,
+          0,
+          2,
+          2,
+          "mix"
+        ],
+        [
+          12,
+          15,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          13,
+          11,
+          4,
+          2,
+          "mix"
+        ],
+        [
+          14,
+          16,
+          1,
+          6,
+          "lost"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          5000,
+          100,
+          20,
+          "mix"
+        ],
+        [
+          22,
+          8000,
+          500,
+          10,
+          "lost"
+        ],
+        [
+          23,
+          10000,
+          50,
+          100,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          1000,
+          30,
+          "lost"
+        ],
+        [
+          32,
+          20000,
+          3,
+          3000,
+          "lost"
+        ],
+        [
+          33,
+          20000,
+          500,
+          5,
+          "clean"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 3000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Keep two counts for every room: what it gave and what came back.",
+    "A `defaultdict(Counter)` gives each room its own counter. Subtracting counters keeps only what is missing.",
+    "`(given[room] - back[room]).most_common()` is already in the right order; skip a room if it is empty."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * d)",
+      "space": "O(n)",
+      "summary": "For each room and item given, count the given and returned lines by walking the whole list, then sort."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + d log d)",
+      "space": "O(d)",
+      "summary": "Count given and returned per room in two defaultdicts of Counters, subtract, and take most_common(); d counts the room and item pairs."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does `defaultdict(Counter)` give you?",
+    "back": "A separate counter for each key, made on first use, so `d[key][item] += 1` just works."
+  },
+  "related": [
+    "py-mess-store-after-dinner",
+    "py-house-late-comers-list",
+    "py-hostel-room-register"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gayab laundry",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Phir `n` lines mein `G` ya `R`, room number aur item.",
+      "output_format": "Har us room ki ek line jiska kuch gayab hai: `room: item=count ...`. Kisi room ka kuch gayab na ho to `all returned` print karo.",
+      "constraints": "- `0 ≤ n ≤ 20000`\n- `1 ≤ room ≤ 1000`\n- item mein `1` se `8` lowercase letters",
+      "statement_rules": {
+        "output_when_empty": "`all returned` print karo.",
+        "ties": "Same gayab count par room ne jo item pehle diya wo pehle."
+      },
+      "hints": [
+        "Har room ke liye do ginti rakho: kya diya aur kya wapas aaya.",
+        "`defaultdict(Counter)` har room ko apna counter deta hai. Counters minus karne par sirf gayab cheezein bachti hain.",
+        "`(given[room] - back[room]).most_common()` pehle se sahi order mein hai; khali ho to room chhod do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har room ke har diye gaye item ke liye poori list par chal kar diye aur wapas aaye gino, phir sort karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do defaultdict of Counter mein room ke hisaab se diye aur wapas aaye gino, minus karo aur most_common() lo; d room-item pairs hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Room 3 ko sock wapas mila par dono towel nahi. Room 5 ko shirt nahi mili."
+            },
+            {
+              "explanation": "Room 8 ki di hui cap wapas aa gayi; lines ka order matter nahi karta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`defaultdict(Counter)` se kya milta hai?",
+        "back": "Har key ka alag counter, pehli baar use par banta hai, isliye `d[key][item] += 1` seedha chalta hai."
+      }
+    }
+  }
+}
