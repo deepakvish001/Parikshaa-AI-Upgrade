@@ -1,0 +1,204 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-cricket-innings-labels",
+  "version": 1,
+  "title": "Name every innings on the scorecard",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "conditional-logic",
+      "null-handling"
+    ],
+    "patterns": [
+      "case-labelling"
+    ],
+    "extra": [
+      "boundaries"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Text, dates and CASE",
+      "position": 1
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The Sunrise Cricket League prints a one-word tag beside every innings on its website.\n\n**Table** `innings`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `innings_id` | INTEGER, primary key | |\n| `player` | TEXT, not null | Batter's name |\n| `runs` | INTEGER | Runs scored; **NULL if the player did not bat** |\n| `not_out` | INTEGER, not null | `1` if the batter was still in at the end, else `0` |\n\n**Task:** return `innings_id`, `player`, `runs` and `tag` for every row. The tag is:\n\n- `'did not bat'` when `runs` is NULL;\n- `'century'` when `runs` is 100 or more;\n- `'fifty'` when `runs` is from 50 to 99;\n- `'duck'` when `runs` is 0 **and** the batter got out;\n- `'other'` for everything else (so 0 not out is `'other'`).\n\nSort by `innings_id` ascending.",
+  "schema_sql": "CREATE TABLE innings (\n  innings_id INTEGER PRIMARY KEY,\n  player TEXT NOT NULL,\n  runs INTEGER,\n  not_out INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO innings VALUES (1, 'Arjun', 112, 0), (2, 'Meera', 64, 1), (3, 'Kabir', 0, 0), (4, 'Zoya', 23, 0);",
+      "explanation": "112 is a century, 64 is a fifty, Kabir got out on 0 (duck), and 23 is 'other'."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO innings VALUES (1, 'Ira', 99, 0), (2, 'Dev', 140, 1), (3, 'Sana', 7, 1);",
+      "explanation": "99 is still a fifty, 140 is a century and 7 is 'other'."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "bench",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO innings VALUES (1, 'Arjun', NULL, 0), (2, 'Meera', 0, 0), (3, 'Kabir', NULL, 0), (4, 'Zoya', 55, 0);"
+    },
+    {
+      "id": "on-the-edges",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO innings VALUES (1, 'A', 49, 0), (2, 'B', 50, 0), (3, 'C', 99, 1), (4, 'D', 100, 0), (5, 'E', 101, 0), (6, 'F', 1, 0);"
+    },
+    {
+      "id": "zero-not-out",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO innings VALUES (1, 'A', 0, 1), (2, 'B', 0, 0), (3, 'C', 0, 1);"
+    },
+    {
+      "id": "same-player-same-score",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO innings VALUES (5, 'Arjun', 50, 0), (2, 'Arjun', 50, 0), (9, 'Arjun', 0, 1), (3, 'Arjun', 0, 0), (7, 'Arjun', NULL, 0);"
+    },
+    {
+      "id": "equal-scores",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO innings VALUES (4, 'Tara', 50, 0), (2, 'Dev', 50, 1), (3, 'Ira', 0, 0), (1, 'Sana', 0, 1);"
+    },
+    {
+      "id": "one-innings",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO innings VALUES (1, 'Zoya', 100, 1);"
+    },
+    {
+      "id": "season",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 400"
+      }
+    },
+    {
+      "id": "long-season",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "42 2000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-union.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-strict-bands.sql"
+      },
+      "why": "Uses > at the band edges, so exactly 50 and exactly 100 drop into the band below."
+    },
+    {
+      "src": {
+        "$file": "wrong-every-zero-duck.sql"
+      },
+      "why": "Calls 0 not out a duck."
+    },
+    {
+      "src": {
+        "$file": "wrong-case-when-null.sql"
+      },
+      "why": "CASE runs WHEN NULL compares with =, which is never true, so a player who did not bat is tagged 'other'."
+    }
+  ],
+  "starter": "-- innings_id, player, runs, tag for every innings.\nSELECT innings_id, player, runs, '' AS tag\nFROM innings;",
+  "hints": [
+    "Every row stays in the result. Only a new column has to be worked out from the row's own values.",
+    "Write the conditions in one CASE, top to bottom. The first condition that is true wins, so put the missing value and the higher band first.",
+    "Test `runs IS NULL`, then `runs >= 100`, then `runs >= 50`, then `runs = 0 AND not_out = 0`, else `'other'`."
+  ],
+  "approaches": [
+    {
+      "name": "Searched CASE",
+      "summary": "One CASE with conditions from the most special to the most general."
+    },
+    {
+      "name": "One SELECT per tag",
+      "summary": "Select each group with its own WHERE and glue them with UNION ALL; every condition must exclude the others."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How do you label rows into bands, and where does a NULL value go?",
+    "back": "One CASE, most special condition first; the first true branch wins. Test NULL with IS NULL (CASE x WHEN NULL never matches) and check both edges of every band."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Scorecard par har innings ko naam do",
+      "stem": "Sunrise Cricket League apni website par har innings ke saath ek chhota tag chhaapti hai.\n\n**Table** `innings`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `innings_id` | INTEGER, primary key | |\n| `player` | TEXT, not null | Batter ka naam |\n| `runs` | INTEGER | Banaye gaye runs; **NULL agar player ne batting nahi ki** |\n| `not_out` | INTEGER, not null | `1` agar batter aakhir tak out nahi hua, warna `0` |\n\n**Kaam:** har row ke liye `innings_id`, `player`, `runs` aur `tag` return karo. Tag aise banta hai:\n\n- `'did not bat'` jab `runs` NULL ho;\n- `'century'` jab `runs` 100 ya zyada ho;\n- `'fifty'` jab `runs` 50 se 99 tak ho;\n- `'duck'` jab `runs` 0 ho **aur** batter out hua ho;\n- baaki sab ke liye `'other'` (yaani 0 not out `'other'` hai).\n\n`innings_id` ke ascending order mein sort karo.",
+      "hints": [
+        "Result mein har row rehti hai. Bas row ki apni values se ek naya column banana hai.",
+        "Saari conditions ek CASE mein upar se neeche likho. Pehli true condition jeetti hai, isliye gayab value aur uncha band pehle rakho.",
+        "Pehle `runs IS NULL`, phir `runs >= 100`, phir `runs >= 50`, phir `runs = 0 AND not_out = 0`, baaki `'other'`."
+      ],
+      "approaches": [
+        {
+          "name": "Searched CASE",
+          "summary": "Ek CASE jisme conditions sabse khaas se sabse aam tak likhi hain."
+        },
+        {
+          "name": "One SELECT per tag",
+          "summary": "Har group ko apne WHERE se select karo aur UNION ALL se jodo; har condition baaki sab ko bahar rakhe."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Rows ko bands mein label kaise karte hain, aur NULL value kahan jaati hai?",
+        "back": "Ek CASE, sabse khaas condition pehle; pehli true branch jeetti hai. NULL ko IS NULL se check karo (CASE x WHEN NULL kabhi match nahi hota) aur har band ke dono kinare dekho."
+      }
+    }
+  }
+}
