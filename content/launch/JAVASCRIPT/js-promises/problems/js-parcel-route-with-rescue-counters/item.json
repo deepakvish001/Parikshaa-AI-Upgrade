@@ -1,0 +1,495 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-parcel-route-with-rescue-counters",
+  "version": 1,
+  "title": "The parcel route with rescue counters",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1220,
+  "tags": {
+    "topics": [
+      "promises",
+      "error-handling"
+    ],
+    "patterns": [
+      "promise-chaining",
+      "error-propagation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of building a promise chain from a list of steps.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Asynchronous JavaScript",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of parcels. A parcel starts with a line `ok v k` or `bad v k` (start value or code `v`, then `k` counters). Each of the next `k` lines is `W op x` (work), `R op x` (rescue) or `B op x op2 y` (both: `op x` for fine, `op2 y` for trouble). Work ops on value `v`: `add x` returns `v + x`; `later x` returns a promise of `v + x`; `limit x` returns `v` if `v ≤ x`, else throws `v - x`; `fail x` throws `x`; `reject x` returns a rejected promise of `x`. Rescue ops on code `c`: `give x` returns `c + x`; `later x` returns a promise of `c + x`; `again x` throws `c + x`; `reject x` returns a rejected promise of `c + x`.",
+  "output_format": "For every parcel one line: `ok` or `bad`, the final number, `:`, then the positions (from 1) of the counters that called a function, in the order of the calls, or `-` if none did.",
+  "constraints": "- `1 ≤ t ≤ 500`\n- `0 ≤ k`, and the sum of `k` over all parcels is at most `3000`\n- `0 ≤ v, x, y ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 3000,
+      "note": "the sum over all parcels"
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A parcel with no counters prints its start outcome and `-`."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-zero-code-forgotten.js"
+      },
+      "expect": "WA",
+      "why": "The loop asks `if (err)`, so trouble code 0 counts as a fine parcel."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-catch-after-then.js"
+      },
+      "expect": "WA",
+      "why": "A \"both\" counter is written as then(ok).catch(fail), so fail also runs for what ok has just thrown."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-rescues-at-the-end.js"
+      },
+      "expect": "WA",
+      "why": "All work is chained first and all rescues after it, so work behind a rescue is never done."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\nok 5 4\nW add 3\nW fail 7\nW add 1\nR give 100\n",
+          "expected": "ok 107 : 1 2 4\n",
+          "explanation": "Counter 1 makes 8, counter 2 throws 7, counter 3 is skipped, and the rescue returns 7 + 100."
+        },
+        {
+          "input": "2\nbad 4 2\nW add 9\nR again 1\nok 2 2\nB fail 3 give 50\nR give 10\n",
+          "expected": "bad 5 : 2\nok 13 : 1 2\n",
+          "explanation": "The first parcel skips the work and leaves with 4 + 1. The second is thrown into trouble by the \"both\" counter, and only the next counter rescues it: 3 + 10."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nok 0 0\n",
+          "note": "one fine parcel, no counters"
+        },
+        {
+          "input": "1\nbad 0 0\n",
+          "note": "one parcel already in trouble with code 0, no counters"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nok 1000 3\nW add 1000\nW later 1000\nW limit 1000\n",
+          "note": "largest numbers"
+        },
+        {
+          "input": "2\nok 7 2\nW limit 7\nR give 1\nok 8 2\nW limit 7\nR give 1\n",
+          "note": "limit exactly met gives no trouble"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nok 3 3\nW fail 0\nW add 5\nR give 2\n",
+          "note": "code 0 thrown, then work must be skipped and rescued"
+        },
+        {
+          "input": "1\nok 1 2\nB fail 8 give 100\nW add 1\n",
+          "note": "the fail side of a both counter must not see its own ok error"
+        },
+        {
+          "input": "1\nbad 2 3\nR give 1\nW add 10\nW later 10\n",
+          "note": "work after a rescue is done"
+        },
+        {
+          "input": "1\nok 1 4\nW reject 4\nR reject 1\nR later 2\nW add 1\n",
+          "note": "rescue that rejects, then another rescue"
+        },
+        {
+          "input": "1\nok 9 2\nW reject 0\nW add 1\n",
+          "note": "code 0 at the end stays trouble"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nok 5 2\nR give 1\nR again 2\nbad 6 2\nW add 1\nW later 2\n",
+          "note": "no function is ever called"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          4,
+          10,
+          "mix"
+        ],
+        [
+          4,
+          2,
+          6,
+          "zero"
+        ],
+        [
+          5,
+          3,
+          9,
+          "zero"
+        ],
+        [
+          6,
+          4,
+          12,
+          "zero"
+        ],
+        [
+          7,
+          3,
+          9,
+          "both"
+        ],
+        [
+          8,
+          2,
+          8,
+          "both"
+        ],
+        [
+          9,
+          4,
+          12,
+          "both"
+        ],
+        [
+          10,
+          3,
+          8,
+          "quiet"
+        ],
+        [
+          11,
+          3,
+          9,
+          "stuck"
+        ],
+        [
+          12,
+          4,
+          12,
+          "stuck"
+        ],
+        [
+          13,
+          1,
+          10,
+          "mix"
+        ],
+        [
+          14,
+          5,
+          10,
+          "mix"
+        ],
+        [
+          15,
+          2,
+          12,
+          "zero"
+        ],
+        [
+          16,
+          6,
+          12,
+          "mix"
+        ],
+        [
+          17,
+          1,
+          12,
+          "both"
+        ],
+        [
+          18,
+          3,
+          12,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          300,
+          3000,
+          "mix"
+        ],
+        [
+          22,
+          500,
+          2500,
+          "big"
+        ],
+        [
+          23,
+          100,
+          3000,
+          "zero"
+        ],
+        [
+          24,
+          500,
+          3000,
+          "both"
+        ],
+        [
+          25,
+          200,
+          3000,
+          "stuck"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          3000,
+          "one"
+        ],
+        [
+          32,
+          500,
+          3000,
+          "zero"
+        ],
+        [
+          33,
+          50,
+          3000,
+          "both"
+        ],
+        [
+          34,
+          500,
+          0,
+          "mix"
+        ],
+        [
+          35,
+          3,
+          3000,
+          "quiet"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A promise can be built one link at a time: keep the latest promise in a variable.",
+    "The three sorts of counter are three ways of attaching to a promise.",
+    "Start from `start` and replace it for each step with `then(ok)`, `catch(fail)` or `then(ok, fail)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k)",
+      "space": "O(1)",
+      "summary": "Await each step in a loop with two variables for value and code; it works but every case must be handled by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k)",
+      "space": "O(k)",
+      "summary": "Each step becomes one link of a promise chain, so a rejection skips work links until a handler catches it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In `then(ok).catch(fail)` and `then(ok, fail)`, which fail sees an error thrown by ok?",
+    "back": "Only the one in `then(ok).catch(fail)`. In `then(ok, fail)` the two handlers watch the promise before them, not each other."
+  },
+  "related": [
+    "js-values-and-types",
+    "js-errors-and-json"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Rescue counters wala parcel route",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, parcels ki ginti. Har parcel `ok v k` ya `bad v k` line se shuru hota hai (start value ya code `v`, phir `k` counters). Agli `k` lines mein har ek `W op x` (work), `R op x` (rescue) ya `B op x op2 y` (both: theek ke liye `op x`, trouble ke liye `op2 y`) hai. Value `v` par work ops: `add x` `v + x` return karta hai; `later x` `v + x` ka promise return karta hai; `limit x` `v ≤ x` ho to `v` return karta hai, warna `v - x` throw karta hai; `fail x` `x` throw karta hai; `reject x` `x` ka rejected promise return karta hai. Code `c` par rescue ops: `give x` `c + x` return karta hai; `later x` `c + x` ka promise; `again x` `c + x` throw karta hai; `reject x` `c + x` ka rejected promise.",
+      "output_format": "Har parcel ke liye ek line: `ok` ya `bad`, aakhri number, `:`, phir un counters ki positions (1 se) jinhone function call kiya, call ke order mein, aur koi na ho to `-`.",
+      "constraints": "- `1 ≤ t ≤ 500`\n- `0 ≤ k`, and the sum of `k` over all parcels is at most `3000`\n- `0 ≤ v, x, y ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Bina counters wala parcel apna start outcome aur `-` print karta hai."
+      },
+      "hints": [
+        "Promise ko ek ek kadi karke banaya ja sakta hai: latest promise ek variable mein rakho.",
+        "Teen tarah ke counters promise se judne ke teen tareeke hain.",
+        "`start` se shuru karo aur har step par use `then(ok)`, `catch(fail)` ya `then(ok, fail)` se badlo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Loop mein har step ko await karo, value aur code ke do variables ke saath; chalta hai par har case haath se sambhalna padta hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har step promise chain ki ek kadi banta hai, isliye rejection work kadiyon ko chhod kar handler tak jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Counter 1 se 8 banta hai, counter 2 7 throw karta hai, counter 3 chhoot jaata hai, aur rescue 7 + 100 return karta hai."
+            },
+            {
+              "explanation": "Pehla parcel work chhodta hai aur 4 + 1 ke saath nikalta hai. Doosre ko \"both\" counter trouble mein daalta hai, aur agla counter hi use bachata hai: 3 + 10."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`then(ok).catch(fail)` aur `then(ok, fail)` mein, ok ka phenka error kaunsa fail dekhta hai?",
+        "back": "Sirf `then(ok).catch(fail)` wala. `then(ok, fail)` mein dono handlers pichle promise ko dekhte hain, ek doosre ko nahi."
+      }
+    }
+  }
+}

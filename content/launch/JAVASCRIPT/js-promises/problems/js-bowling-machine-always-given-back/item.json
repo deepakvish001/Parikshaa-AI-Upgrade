@@ -1,0 +1,481 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-bowling-machine-always-given-back",
+  "version": 1,
+  "title": "The bowling machine is always given back",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1280,
+  "tags": {
+    "topics": [
+      "promises",
+      "error-handling"
+    ],
+    "patterns": [
+      "promise-finally",
+      "resource-cleanup"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of releasing a resource however the work ends.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Asynchronous JavaScript",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines describes one practice with six words: `tm tv jm jv gm gv`. `tm` is `ok` (`take` gives number `tv`) or `bad` (it rejects with `tv`). `jm` is `ret` (returns `jv` at once), `later` (a promise of `jv`), `throw` (throws `jv`) or `reject` (a promise that rejects with `jv`). `gm` is `done` (returns `gv` at once), `slow` (a promise of `gv`), `throw` (throws `gv`) or `reject` (a promise that rejects with `gv`).",
+  "output_format": "One line per practice: the events in the order they happened. `T` means `take` was called, `Jn` that `job` got `n`, `E` that the job's work finished, `Gn` that `give` got `n`, `D` that giving back finished, and `= ok v` or `= bad r` that your promise settled.",
+  "constraints": "- `1 ≤ q ≤ 500`\n- `0 ≤ tv, jv, gv ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "tv",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "jv",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "gv",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one practice."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-returned-without-await.js"
+      },
+      "expect": "WA",
+      "why": "`return job(number)` inside try runs finally at once, so the machine is given back while the job is still running."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-give-not-awaited.js"
+      },
+      "expect": "WA",
+      "why": "finally calls give but does not await it, so the practice settles before the machine is back."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-take-inside-try.js"
+      },
+      "expect": "WA",
+      "why": "take is inside the try, so give is called although no machine was taken."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-only-on-success.js"
+      },
+      "expect": "WA",
+      "why": "give is chained with then only, so a failed job never gives the machine back."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\nok 4 ret 30 done 7\n",
+          "expected": "T J4 E G4 D = ok 30\n",
+          "explanation": "The machine 4 is used and given back. The result is the job's 30, not the 7 that `give` returns."
+        },
+        {
+          "input": "3\nok 2 later 50 slow 0\nok 2 reject 9 done 1\nbad 6 ret 1 done 1\n",
+          "expected": "T J2 E G2 D = ok 50\nT J2 E G2 D = bad 9\nT = bad 6\n",
+          "explanation": "In the first line the promise waits for the slow return. In the second the job fails and the machine still goes back. In the third nothing was taken, so nothing is given back."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nok 0 ret 0 done 0\n",
+          "note": "smallest values"
+        },
+        {
+          "input": "1\nbad 0 later 0 slow 0\n",
+          "note": "take fails with 0"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nok 1000 later 1000 slow 1000\n",
+          "note": "largest values"
+        },
+        {
+          "input": "2\nok 1 ret 5 reject 0\nok 1 ret 5 throw 0\n",
+          "note": "give fails with 0 after a good job"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nok 3 throw 8 throw 9\nok 3 reject 8 reject 9\n",
+          "note": "job fails and give fails: give wins"
+        },
+        {
+          "input": "1\nok 5 reject 0 slow 4\n",
+          "note": "a slow job that rejects with 0"
+        },
+        {
+          "input": "1\nok 5 throw 2 slow 4\n",
+          "note": "job throws at once and give is slow"
+        },
+        {
+          "input": "3\nbad 1 reject 1 reject 1\nbad 2 throw 1 throw 1\nbad 0 ret 1 done 1\n",
+          "note": "several takes fail in a row"
+        },
+        {
+          "input": "1\nok 6 later 12 done 1\n",
+          "note": "later job with at once give"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\nok 2 later 0 slow 999\nok 2 ret 0 done 999\n",
+          "note": "result zero with a give that returns a number"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "small"
+        ],
+        [
+          2,
+          5,
+          "small"
+        ],
+        [
+          3,
+          6,
+          "small"
+        ],
+        [
+          4,
+          4,
+          "mix"
+        ],
+        [
+          5,
+          6,
+          "mix"
+        ],
+        [
+          6,
+          8,
+          "mix"
+        ],
+        [
+          7,
+          5,
+          "taken"
+        ],
+        [
+          8,
+          8,
+          "taken"
+        ],
+        [
+          9,
+          5,
+          "lost"
+        ],
+        [
+          10,
+          8,
+          "lost"
+        ],
+        [
+          11,
+          6,
+          "calm"
+        ],
+        [
+          12,
+          8,
+          "calm"
+        ],
+        [
+          13,
+          6,
+          "stormy"
+        ],
+        [
+          14,
+          8,
+          "stormy"
+        ],
+        [
+          15,
+          6,
+          "badgive"
+        ],
+        [
+          16,
+          8,
+          "badgive"
+        ],
+        [
+          17,
+          10,
+          "mix"
+        ],
+        [
+          18,
+          10,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "mix"
+        ],
+        [
+          22,
+          500,
+          "taken"
+        ],
+        [
+          23,
+          400,
+          "stormy"
+        ],
+        [
+          24,
+          500,
+          "badgive"
+        ],
+        [
+          25,
+          450,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          500,
+          "calm"
+        ],
+        [
+          32,
+          500,
+          "lost"
+        ],
+        [
+          33,
+          500,
+          "small"
+        ],
+        [
+          34,
+          300,
+          "taken"
+        ],
+        [
+          35,
+          500,
+          "mix"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which block of an `async` function runs however the `try` block ends?",
+    "Take the machine before the `try`, and wait for the job inside it.",
+    "Use `return await job(n)` inside `try`, and `await give(n)` inside `finally` without a `return` there."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Call give in two places, after success and in the catch; it works but the two paths must be kept the same by hand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Take before try, await the job inside it, and await give in finally, which keeps the outcome unless it fails itself."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What happens to the outcome of a try block when finally runs?",
+    "back": "It is kept, and finally's returned value is ignored, unless finally itself throws (or an awaited promise in it rejects) or says return. In an async function use `return await` inside try, or finally runs before the work is done."
+  },
+  "related": [
+    "js-parcel-route-with-rescue-counters",
+    "js-errors-and-json"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bowling machine hamesha wapas hoti hai",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein har ek practice chhe words se likhi hai: `tm tv jm jv gm gv`. `tm` `ok` hai (`take` number `tv` deta hai) ya `bad` (wo `tv` se reject karta hai). `jm` `ret` (turant `jv` return), `later` (`jv` ka promise), `throw` (`jv` throw) ya `reject` (`jv` se reject hone wala promise) hai. `gm` `done` (turant `gv` return), `slow` (`gv` ka promise), `throw` (`gv` throw) ya `reject` (`gv` se reject hone wala promise) hai.",
+      "output_format": "Har practice ke liye ek line: events usi order mein jisme hue. `T` matlab `take` call hua, `Jn` matlab `job` ko `n` mila, `E` matlab job ka kaam khatam hua, `Gn` matlab `give` ko `n` mila, `D` matlab wapas dene ka kaam khatam hua, aur `= ok v` ya `= bad r` matlab aapka promise settle hua.",
+      "constraints": "- `1 ≤ q ≤ 500`\n- `0 ≤ tv, jv, gv ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek practice hamesha hoti hai."
+      },
+      "hints": [
+        "`async` function ka kaunsa block `try` kaise bhi khatam ho, chalta hi hai?",
+        "Machine `try` se pehle lo, aur job ka intezaar uske andar karo.",
+        "`try` ke andar `return await job(n)` likho, aur `finally` mein `await give(n)`, wahan `return` ke bina."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "give do jagah call karo, success ke baad aur catch mein; chalta hai par dono raaste haath se ek jaise rakhne padte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "try se pehle lo, job ko try ke andar await karo, aur finally mein give ko await karo, jo fail na ho to outcome waisa hi rakhta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Machine 4 use hoti hai aur wapas hoti hai. Result job ka 30 hai, `give` ka 7 nahi."
+            },
+            {
+              "explanation": "Pehli line mein promise slow return ka intezaar karta hai. Doosri mein job fail hoti hai phir bhi machine wapas jaati hai. Teesri mein kuch liya hi nahi, isliye kuch wapas nahi."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "finally chalne par try block ke outcome ka kya hota hai?",
+        "back": "Wo waisa hi rehta hai, jab tak finally khud throw na kare (ya uske andar await kiya promise reject na ho) ya return na likhe. async function mein try ke andar `return await` likho, warna finally kaam khatam hone se pehle chal jaata hai."
+      }
+    }
+  }
+}

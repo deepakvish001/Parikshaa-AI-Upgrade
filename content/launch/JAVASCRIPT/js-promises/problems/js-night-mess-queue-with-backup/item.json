@@ -1,0 +1,492 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-night-mess-queue-with-backup",
+  "version": 1,
+  "title": "The night mess queue and the tiffin room",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "promises",
+      "error-handling"
+    ],
+    "patterns": [
+      "then-chaining",
+      "catch-recovery",
+      "rethrow"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of recovering only from the expected error and letting the rest travel.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Asynchronous JavaScript",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines follow in queue order, each with `roll a p b r`: the counter gives the result `a` with price `p`, and the tiffin room gives the result `b` with price `r`. A result is `ok`, `empty`, `closed` or `fire`; the price counts only with `ok`.",
+  "output_format": "First a line `calls` with every call in order, `C` for the counter and `T` for the tiffin room, followed by the roll. Then either the strings, one a line, or `stopped code`.",
+  "constraints": "- `0 ≤ q ≤ 2000`\n- `1 ≤ roll ≤ 100000`, all different\n- `0 ≤ p, r ≤ 500`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "roll",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 500
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 500
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With an empty queue only the line `calls` is printed."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-catches-everything.js"
+      },
+      "expect": "WA",
+      "why": "Treats every rejection as an empty counter, so a closed mess or a fire does not stop the queue."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-closed-only.js"
+      },
+      "expect": "WA",
+      "why": "Stops only for the code closed and treats a fire like an empty counter."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-new-error.js"
+      },
+      "expect": "WA",
+      "why": "Throws a fresh Error with the same text, so the original error object is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-all-at-once.js"
+      },
+      "expect": "WA",
+      "why": "Starts every student at once, so calls overlap and go on after a fatal error."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n14 ok 40 ok 25\n9 empty 0 ok 30\n21 empty 0 empty 0\n",
+          "expected": "calls C14 C9 T9 C21 T21\n14 counter 40\n9 tiffin 30\n21 none 0\n",
+          "explanation": "Student 14 eats at the counter, student 9 at the tiffin room, and student 21 finds both empty."
+        },
+        {
+          "input": "3\n5 ok 20 ok 20\n6 empty 0 closed 0\n7 ok 35 ok 10\n",
+          "expected": "calls C5 C6 T6\nstopped closed\n",
+          "explanation": "The tiffin room is closed for student 6, so the job ends and student 7 is never called."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\n",
+          "note": "empty queue"
+        },
+        {
+          "input": "1\n1 ok 0 empty 0\n",
+          "note": "one student, counter serves"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n100000 ok 500 ok 500\n",
+          "note": "largest roll and price"
+        },
+        {
+          "input": "1\n100000 empty 0 ok 500\n",
+          "note": "largest price at the tiffin room"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n3 closed 0 ok 10\n4 ok 10 ok 10\n5 ok 10 ok 10\n",
+          "note": "closed at the very first call"
+        },
+        {
+          "input": "3\n3 ok 10 ok 10\n4 fire 0 ok 10\n5 ok 10 ok 10\n",
+          "note": "fire at the counter in the middle"
+        },
+        {
+          "input": "2\n8 ok 1 ok 1\n9 empty 0 fire 0\n",
+          "note": "fire at the tiffin room on the last student"
+        },
+        {
+          "input": "2\n8 ok 1 closed 0\n9 ok 2 fire 0\n",
+          "note": "a closed tiffin room that nobody needs"
+        },
+        {
+          "input": "3\n1 empty 0 empty 0\n2 empty 0 empty 0\n3 empty 0 empty 0\n",
+          "note": "everything empty"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n77 empty 9 empty 9\n",
+          "note": "nobody gets food"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "small"
+        ],
+        [
+          2,
+          3,
+          "small"
+        ],
+        [
+          3,
+          4,
+          "mix"
+        ],
+        [
+          4,
+          5,
+          "calm"
+        ],
+        [
+          5,
+          6,
+          "dry"
+        ],
+        [
+          6,
+          7,
+          "backup"
+        ],
+        [
+          7,
+          1,
+          "late"
+        ],
+        [
+          8,
+          2,
+          "small"
+        ],
+        [
+          9,
+          3,
+          "mix"
+        ],
+        [
+          10,
+          4,
+          "small"
+        ],
+        [
+          11,
+          5,
+          "late"
+        ],
+        [
+          12,
+          6,
+          "small"
+        ],
+        [
+          13,
+          7,
+          "mix"
+        ],
+        [
+          14,
+          1,
+          "small"
+        ],
+        [
+          15,
+          2,
+          "dry"
+        ],
+        [
+          16,
+          3,
+          "small"
+        ],
+        [
+          17,
+          4,
+          "late"
+        ],
+        [
+          18,
+          5,
+          "backup"
+        ],
+        [
+          19,
+          6,
+          "small"
+        ],
+        [
+          20,
+          7,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          2000,
+          "calm"
+        ],
+        [
+          42,
+          2000,
+          "backup"
+        ],
+        [
+          43,
+          2000,
+          "dry"
+        ],
+        [
+          44,
+          1500,
+          "late"
+        ],
+        [
+          45,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          2000,
+          "late"
+        ],
+        [
+          52,
+          1999,
+          "calm"
+        ],
+        [
+          53,
+          2000,
+          "dry"
+        ],
+        [
+          54,
+          1000,
+          "late"
+        ],
+        [
+          55,
+          1500,
+          "backup"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A recovery step should repair only the failure it understands.",
+    "Inside `catch`, look at the code and throw the error again when it is not the expected one.",
+    "Chain the students one behind the other; for each, `counter`, a `catch` that tries `tiffin`, and a second `catch` around that."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Nest the callbacks of each student by hand and pass a stopped flag to every later step."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "One chain over the queue; each catch handles only empty and rethrows the rest, which skips all later students."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How should a catch treat an error it did not expect?",
+    "back": "Throw the same error again. It then travels down the chain and skips the later then callbacks."
+  },
+  "related": [
+    "js-gate-pass-desks-and-wardens",
+    "js-thali-through-the-counters"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Night mess ki line aur tiffin room",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir line ke order mein `q` lines hain, har ek mein `roll a p b r`: counter result `a` deta hai price `p` ke saath, aur tiffin room result `b` price `r` ke saath. Result `ok`, `empty`, `closed` ya `fire` hai; price sirf `ok` par maani jaati hai.",
+      "output_format": "Pehle ek line `calls` jismein har call order mein hai, counter ke liye `C` aur tiffin room ke liye `T`, saath mein roll. Phir ya to strings, har line mein ek, ya `stopped code`.",
+      "constraints": "- `0 ≤ q ≤ 2000`\n- `1 ≤ roll ≤ 100000`, sab alag\n- `0 ≤ p, r ≤ 500`",
+      "statement_rules": {
+        "output_when_empty": "Line khaali ho to sirf `calls` wali line print hoti hai."
+      },
+      "hints": [
+        "Recovery step sirf wahi failure theek kare jo wo samajhta hai.",
+        "`catch` ke andar code dekho, aur expected na ho to error dobara throw karo.",
+        "Students ko ek ke peechhe ek chain karo; har ek ke liye `counter`, ek `catch` jo `tiffin` try kare, aur uske upar doosra `catch`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har student ke callbacks haath se nest karo aur har agle step ko ek stopped flag pass karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Poori line par ek chain; har catch sirf empty sambhalta hai aur baaki dobara throw karta hai, jisse aage ke saare students skip ho jaate hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Student 14 counter par khata hai, student 9 tiffin room par, aur student 21 ko dono khaali milte hain."
+            },
+            {
+              "explanation": "Student 6 ke liye tiffin room closed hai, isliye kaam khatam hota hai aur student 7 ko kabhi call nahi karte."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Jo error expected nahi tha, catch uske saath kya kare?",
+        "back": "Wahi error dobara throw kare. Phir wo chain mein neeche jaata hai aur baad ke then callbacks skip hote hain."
+      }
+    }
+  }
+}
