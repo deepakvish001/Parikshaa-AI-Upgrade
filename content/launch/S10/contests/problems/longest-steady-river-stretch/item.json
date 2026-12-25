@@ -1,0 +1,776 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "longest-steady-river-stretch",
+  "version": 1,
+  "title": "The longest steady stretch",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "range-queries",
+      "two-pointers"
+    ],
+    "patterns": [
+      "sparse-table",
+      "two-pointers",
+      "binary-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of river readings at an elephant crossing, with our own numbers and tests; longest window with bounded spread, asked inside query ranges, is built from classic two pointers and range maximum.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `q` and `d`. The second line has `n` integers `h[1..n]`. Each of the next `q` lines has two integers `l` and `r`.",
+  "output_format": "Print `q` lines: the length for each question, in order.",
+  "constraints": "- `1 ≤ n, q ≤ 30000`\n- `0 ≤ d ≤ 10^6`\n- `0 ≤ h[i] ≤ 10^6`\n- `1 ≤ l ≤ r ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "l ≤ r ≤ n"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every answer is at least 1, because a single day is steady.",
+    "ties": "If several stretches have the same longest length, the answer is that length."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-cap-the-best-length.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the longest full stretch starting inside the range and only caps it by the range length, so a stretch that runs past r is trusted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-greedy-blocks.py"
+      },
+      "expect": "WA",
+      "why": "Cuts the range into blocks, each starting where the previous one ended, and so misses stretches that overlap two blocks."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-tail.cpp"
+      },
+      "expect": "WA",
+      "why": "Uses only the stretches that end before r and drops the one that is cut off at r."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-neighbours-only.py"
+      },
+      "expect": "WA",
+      "why": "Compares only neighbouring days with d instead of the highest and lowest reading of the whole stretch."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-window-per-question.py"
+      },
+      "expect": "TLE",
+      "why": "Slides a window through the whole range again for every question."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 2 1\n5 6 5 6 9 8\n2 6\n1 3\n",
+          "expected": "3\n3\n",
+          "explanation": "With d = 1, days 1 to 4 are steady, and so are days 5 to 6. Inside days 2 to 6 the longest is days 2 to 4. Inside days 1 to 3 all three days are steady."
+        },
+        {
+          "input": "4 3 0\n7 7 3 3\n1 4\n2 3\n3 4\n",
+          "expected": "2\n1\n2\n",
+          "explanation": "With d = 0 only equal readings in a row are steady."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 0\n4\n1 1\n",
+          "note": "one day"
+        },
+        {
+          "input": "2 2 3\n0 4\n1 2\n2 2\n",
+          "note": "two days too far apart"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 5\n10 15 10\n1 3\n2 3\n",
+          "note": "difference exactly d"
+        },
+        {
+          "input": "4 1 1000000\n0 1000000 0 1000000\n1 4\n",
+          "note": "largest readings and largest d"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 2 2\n1 2 3 4 5 6 7 8\n1 8\n3 6\n",
+          "note": "slow rise: neighbours are close but the ends are far"
+        },
+        {
+          "input": "7 1 2\n1 3 4 5 5 1 1\n1 7\n",
+          "note": "the best stretch overlaps two greedy blocks"
+        },
+        {
+          "input": "8 2 0\n2 5 5 9 9 9 9 9\n1 4\n2 5\n",
+          "note": "a long stretch that runs past r"
+        },
+        {
+          "input": "7 2 0\n3 8 4 4 4 4 4\n1 4\n1 5\n",
+          "note": "the answer is the part cut off at r"
+        },
+        {
+          "input": "8 3 2\n5 1 3 3 5 5 7 3\n2 8\n4 7\n1 8\n",
+          "note": "the low reading leaves the window late"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3 0\n9 9 9 9 9\n1 5\n2 4\n3 3\n",
+          "note": "every question covers a fully steady river"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          10,
+          1,
+          "random"
+        ],
+        [
+          2,
+          10,
+          12,
+          2,
+          "random"
+        ],
+        [
+          3,
+          12,
+          15,
+          0,
+          "random"
+        ],
+        [
+          4,
+          12,
+          15,
+          3,
+          "walk"
+        ],
+        [
+          5,
+          15,
+          20,
+          4,
+          "walk"
+        ],
+        [
+          6,
+          10,
+          10,
+          0,
+          "flat"
+        ],
+        [
+          7,
+          14,
+          20,
+          4,
+          "ramp"
+        ],
+        [
+          8,
+          14,
+          20,
+          4,
+          "fall"
+        ],
+        [
+          9,
+          16,
+          20,
+          3,
+          "saw"
+        ],
+        [
+          10,
+          18,
+          25,
+          6,
+          "saw"
+        ],
+        [
+          11,
+          15,
+          20,
+          2,
+          "spikes"
+        ],
+        [
+          12,
+          20,
+          30,
+          5,
+          "spikes"
+        ],
+        [
+          13,
+          18,
+          25,
+          3,
+          "blocks"
+        ],
+        [
+          14,
+          25,
+          30,
+          8,
+          "blocks"
+        ],
+        [
+          15,
+          30,
+          30,
+          2,
+          "walk"
+        ],
+        [
+          16,
+          30,
+          40,
+          10,
+          "random"
+        ],
+        [
+          17,
+          40,
+          40,
+          6,
+          "ramp"
+        ],
+        [
+          18,
+          3,
+          6,
+          1,
+          "random"
+        ],
+        [
+          19,
+          5,
+          10,
+          0,
+          "random"
+        ],
+        [
+          20,
+          25,
+          30,
+          1,
+          "walk"
+        ],
+        [
+          21,
+          33,
+          40,
+          5,
+          "fall"
+        ],
+        [
+          22,
+          40,
+          40,
+          0,
+          "blocks"
+        ],
+        [
+          23,
+          30,
+          40,
+          5,
+          "saw"
+        ],
+        [
+          24,
+          24,
+          30,
+          2,
+          "ramp"
+        ],
+        [
+          25,
+          35,
+          40,
+          4,
+          "spikes"
+        ],
+        [
+          26,
+          12,
+          20,
+          1000000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          30000,
+          1000,
+          "walk"
+        ],
+        [
+          32,
+          30000,
+          30000,
+          100000,
+          "random"
+        ],
+        [
+          33,
+          30000,
+          30000,
+          300000,
+          "random"
+        ],
+        [
+          34,
+          30000,
+          30000,
+          50,
+          "saw"
+        ],
+        [
+          35,
+          30000,
+          30000,
+          7,
+          "spikes"
+        ],
+        [
+          36,
+          30000,
+          30000,
+          100,
+          "blocks"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          30000,
+          0,
+          "flat"
+        ],
+        [
+          42,
+          30000,
+          30000,
+          1000000,
+          "random"
+        ],
+        [
+          43,
+          30000,
+          30000,
+          60,
+          "ramp"
+        ],
+        [
+          44,
+          30000,
+          30000,
+          1000,
+          "blocks"
+        ],
+        [
+          45,
+          29999,
+          30000,
+          20000,
+          "walk"
+        ],
+        [
+          46,
+          30000,
+          30000,
+          40,
+          "fall"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For each starting day, how far can a steady stretch go? How does that end day change when the start moves right?",
+    "The furthest end `f(i)` never decreases. Inside `l..r`, the starts split into two groups: those with `f(i) < r` and those whose stretch reaches `r`.",
+    "Binary search the first start `p` with `f(p) ≥ r`: it gives `r - p + 1`. For starts before `p`, take the largest `f(i) - i + 1` with a sparse table."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "For every question, slide a window from l to r and keep the longest one that stays steady."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n log n)",
+      "summary": "Find each start's furthest end with two pointers; per query binary search the first start reaching r and use a range maximum for the rest."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "longest-steady-river-stretch-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The furthest steady end of each start is found first, then each question uses the first start reaching r and the best length before it.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "h",
+          "i",
+          "far",
+          "k",
+          "a",
+          "b",
+          "lo",
+          "best"
+        ],
+        "steps": {
+          "reach": {
+            "caption": "From index {i} the stretch stays steady up to index {far[i]}.",
+            "focus": {
+              "layer": "far",
+              "at": "i"
+            }
+          },
+          "ask": {
+            "caption": "Question {k + 1}: index {lo} is the first start that reaches r, and the longest stretch inside has {best} days.",
+            "focus": {
+              "layer": "h",
+              "at": "a"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out, ' ')}: the longest steady stretch inside each range."
+        },
+        "view": [
+          {
+            "id": "h",
+            "layer": "array",
+            "label": "river height of each day (index 0 is day 1)",
+            "value": "h"
+          },
+          {
+            "id": "far",
+            "layer": "array",
+            "label": "furthest steady end of each start",
+            "value": "far"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "lo",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Longest window with max − min ≤ d, asked inside many ranges [l, r].",
+    "back": "f(i), the furthest end from i, never decreases (two pointers with deques). Binary search the first p with f(p) ≥ r: that gives r − p + 1. For starts in [l, p) take the range maximum of f(i) − i + 1."
+  },
+  "related": [
+    "best-and-pair",
+    "p-pairs-closest-heights",
+    "set-bits-up-to-n",
+    "torches-for-night-patrol"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse lamba steady stretch",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `q` aur `d` hain. Doosri line me `n` integers `h[1..n]` hain. Agli `q` lines me har ek me do integers `l` aur `r` hain.",
+      "output_format": "`q` lines print karo: har sawaal ki length, kram se.",
+      "constraints": "- `1 ≤ n, q ≤ 30000`\n- `0 ≤ d ≤ 10^6`\n- `0 ≤ h[i] ≤ 10^6`\n- `1 ≤ l ≤ r ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Har jawab kam se kam 1 hai, kyunki ek akela din steady hota hai.",
+        "ties": "Agar kai stretches ki sabse badi length same ho, to jawab wahi length hai."
+      },
+      "hints": [
+        "Har shuruaati din ke liye steady stretch kitni door ja sakta hai? Start right khisakne par wo aakhri din kaise badalta hai?",
+        "Sabse door wala end `f(i)` kabhi ghatta nahi. `l..r` me starts do hisson me bante hain: jinka `f(i) < r` hai aur jinka stretch `r` tak pahunchta hai.",
+        "`f(p) ≥ r` wala pehla start `p` binary search karo: wo `r - p + 1` deta hai. `p` se pehle wale starts ke liye sparse table se sabse bada `f(i) - i + 1` lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal ke liye l se r tak window khisakao aur sabse lambi steady window yaad rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Two pointers se har start ka sabse door end nikaalo; har query me r tak pahunchne wala pehla start binary search karo aur baaki par range maximum lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "d = 1 par din 1 se 4 steady hain, aur din 5 se 6 bhi. Din 2 se 6 ke andar sabse lamba din 2 se 4 hai. Din 1 se 3 ke andar teeno din steady hain."
+            },
+            {
+              "explanation": "d = 0 par sirf lagataar barabar readings steady hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "longest-steady-river-stretch-run",
+          "alt": "Pehla sample. Pehle har start ka sabse door steady end nikalta hai, phir har sawaal r tak pahunchne wala pehla start aur usse pehle ki best length leta hai.",
+          "data": {
+            "steps": {
+              "reach": {
+                "caption": "Index {i} se stretch index {far[i]} tak steady rehta hai."
+              },
+              "ask": {
+                "caption": "Sawaal {k + 1}: index {lo} pehla start hai jo r tak pahunchta hai, aur andar sabse lamba stretch {best} din ka hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out, ' ')}: har range ke andar sabse lamba steady stretch."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "max − min ≤ d wali sabse lambi window, bahut saari ranges [l, r] ke andar.",
+        "back": "f(i), yaani i se sabse door end, kabhi ghatta nahi (deques wale two pointers). f(p) ≥ r wala pehla p binary search karo: r − p + 1. [l, p) ke starts par f(i) − i + 1 ka range maximum lo."
+      }
+    }
+  }
+}
