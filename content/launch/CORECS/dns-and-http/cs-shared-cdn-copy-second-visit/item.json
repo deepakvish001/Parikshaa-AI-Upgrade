@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-shared-cdn-copy-second-visit",
+  "version": 1,
+  "title": "An old copy from the college CDN",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-cn",
+  "topic": "dns-and-http",
+  "tags": {
+    "topics": [
+      "dns-and-http"
+    ],
+    "patterns": [
+      "s-maxage",
+      "age-header"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A browser reaches a server through a CDN, which is a shared cache. The server sends a notice with `Cache-Control: max-age=30, s-maxage=100`. Both caches follow the HTTP caching standard, the CDN adds a correct `Age` header, and there is no network delay.\n\n- t = 0 s: student A asks. Nothing is cached anywhere.\n- t = 20 s: student B asks, for the first time.\n- t = 40 s: B asks again, in the normal way.\n\nWhere is B's request at t = 40 answered?",
+  "options": [
+    "The CDN's copy, without contacting the server",
+    "B's own browser copy, without contacting the CDN",
+    "The server, after the CDN revalidates its copy",
+    "The server directly, with the CDN passing it by"
+  ],
+  "correct": 0,
+  "explanation": "1. t = 0: the CDN has nothing, fetches from the server and stores the notice.\n2. t = 20: the CDN's copy is 20 s old. For a shared cache `s-maxage=100` overrides `max-age`, so it is fresh. It is sent to B with `Age: 20`.\n3. B's browser is a private cache: it ignores `s-maxage` and uses `max-age=30`. The response was already 20 s old on arrival, so only 10 s of freshness remain, until t = 30.\n4. t = 40: B's copy is 40 s old, so stale. B asks the CDN. The CDN's copy is 40 s old, under 100, so **the CDN answers**.\n\n\"B's own browser copy, without contacting the CDN\" wrongly starts B's clock at zero. \"The server, after the CDN revalidates its copy\" uses 30 s for the CDN. \"The server directly, with the CDN passing it by\" is wrong: every request still goes through the CDN.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "counted B's 30 s from t = 20 and ignored Age"
+    },
+    {
+      "option": 2,
+      "mistake": "applied max-age to the CDN although s-maxage is set"
+    },
+    {
+      "option": 3,
+      "mistake": "thought a stale browser copy bypasses the CDN"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\ncdn = browser = None  # time the server generated the stored copy\nfor who, t in ((\"A\", 0), (\"B\", 20), (\"B\", 40)):\n    if who == \"B\" and browser is not None and t - browser < 30:\n        where = \"B's own browser copy, without contacting the CDN\"\n        continue\n    if cdn is None or t - cdn >= 100:\n        where = \"The server, after the CDN revalidates its copy\"\n        cdn = t\n    else:\n        where = \"The CDN's copy, without contacting the server\"\n    if who == \"B\":\n        browser = cdn\nprint(json.dumps({\"answer\": where}))\n",
+  "revision_card": {
+    "front": "A response arrives with Age: 20 and max-age=30. Fresh for how long?",
+    "back": "10 more seconds: Age counts against freshness."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "College CDN se mili purani copy",
+      "stem": "Browser ek CDN ke through server tak pahunchta hai, aur CDN ek shared cache hai. Server ek notice `Cache-Control: max-age=30, s-maxage=100` ke saath bhejta hai. Dono cache HTTP caching standard follow karte hain, CDN sahi `Age` header lagata hai, aur network delay nahi hai.\n\n- t = 0 s: student A maangta hai. Kahin kuch cached nahi hai.\n- t = 20 s: student B pehli baar maangta hai.\n- t = 40 s: B normal tareeke se dobara maangta hai.\n\nt = 40 par B ki request ka jawab kahan se aata hai?",
+      "options": [
+        "CDN ki copy se, server se baat kiye bina",
+        "B ke apne browser ki copy se, CDN se baat kiye bina",
+        "Server se, jab CDN apni copy revalidate karta hai",
+        "Seedhe server se, CDN ko side me chhodkar"
+      ],
+      "explanation": "1. t = 0: CDN ke paas kuch nahi, woh server se laata hai aur notice rakh leta hai.\n2. t = 20: CDN ki copy 20 s purani hai. Shared cache ke liye `s-maxage=100`, `max-age` ki jagah leta hai, isliye fresh; B ko `Age: 20` ke saath milti hai.\n3. B ka browser private cache hai: woh `s-maxage` ko chhodkar `max-age=30` leta hai. Response pehle hi 20 s purana tha, isliye t = 30 tak hi fresh.\n4. t = 40: B ki copy stale, to CDN se poochta hai. CDN ki copy 40 s purani hai, 100 se kam, isliye **CDN jawab deta hai**.\n\n\"B ke apne browser ki copy se, CDN se baat kiye bina\" B ki ghadi zero se shuru karta hai. \"Server se, jab CDN apni copy revalidate karta hai\" CDN ke liye 30 s leta hai. \"Seedhe server se, CDN ko side me chhodkar\" galat: har request CDN se hi jaati hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "B ke 30 s t = 20 se gine aur Age chhod diya"
+        },
+        {
+          "option": 2,
+          "mistake": "s-maxage hote hue CDN par max-age lagaya"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki browser copy stale ho to request CDN ko chhod deti hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Response Age: 20 aur max-age=30 ke saath aayi. Kitni der fresh?",
+        "back": "Aur 10 second: Age freshness me se ghatti hai."
+      }
+    }
+  }
+}
