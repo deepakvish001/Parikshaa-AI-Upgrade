@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-twin-units-cycle-check",
+  "version": 1,
+  "title": "A cycle with two units of each resource",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-os",
+  "topic": "deadlocks",
+  "tags": {
+    "topics": [
+      "deadlocks"
+    ],
+    "patterns": [
+      "resource-allocation-graph",
+      "multiple-instances"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "Resources R1 and R2 have 2 units each. One unit of R1 is held by P2 and the other by P3. One unit of R2 is held by P1 and the other by P4. P1 is waiting for one unit of R1, and P3 is waiting for one unit of R2. P2 and P4 are waiting for nothing and will finish. Which statement is true?",
+  "options": [
+    "The graph has a cycle, so P1 and P3 deadlock",
+    "The graph has no cycle and no deadlock",
+    "The graph has a cycle but no deadlock",
+    "The graph has no cycle but P1 is deadlocked"
+  ],
+  "correct": 2,
+  "explanation": "The edges P1 → R1 → P3 → R2 → P1 form a cycle. But each resource has two units, and the other holders, P2 and P4, are not waiting. When P2 finishes, its unit of R1 goes to P1. P1 then finishes and frees R2, so P3 gets it. Everyone completes, so \"The graph has a cycle but no deadlock\".\n\nWith several units a cycle is necessary for deadlock but not sufficient, so \"The graph has a cycle, so P1 and P3 deadlock\" is wrong. \"The graph has no cycle and no deadlock\" misses the path above. \"The graph has no cycle but P1 is deadlocked\" cannot happen at all: deadlock needs a cycle.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "applied the single-instance rule to resources with two units"
+    },
+    {
+      "option": 1,
+      "mistake": "missed the path from P1 through R1, P3 and R2 back to P1"
+    },
+    {
+      "option": 3,
+      "mistake": "took a blocked process to be a deadlocked one"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nfrom itertools import permutations\nhold = {\"P1\": {\"R2\": 1}, \"P2\": {\"R1\": 1}, \"P3\": {\"R1\": 1}, \"P4\": {\"R2\": 1}}\nwant = {\"P1\": {\"R1\": 1}, \"P3\": {\"R2\": 1}}\ndef runs(order):\n    free = {\"R1\": 0, \"R2\": 0}\n    for p in order:\n        if any(free[r] < n for r, n in want.get(p, {}).items()):\n            return False\n        for r, n in hold[p].items():\n            free[r] += n\n    return True\ndead = not any(runs(o) for o in permutations(hold))\nedges = {}\nfor p, rs in want.items():\n    edges.setdefault(p, []).extend(rs)\nfor p, rs in hold.items():\n    for r in rs:\n        edges.setdefault(r, []).append(p)\ndef reach(a, goal, seen):\n    return any(b == goal or (b not in seen and reach(b, goal, seen | {b})) for b in edges.get(a, []))\ncycle = any(reach(n, n, set()) for n in edges)\nassert cycle and not dead\nprint(json.dumps({\"answer\": \"The graph has a cycle but no deadlock\"}))\n",
+  "revision_card": {
+    "front": "Cycle in a graph with multi-unit resources: deadlock?",
+    "back": "Maybe. The cycle is necessary, not sufficient."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Do-do units wale resources me cycle",
+      "stem": "Resources R1 aur R2 ke 2 units each hain. R1 ka ek unit P2 ke paas hai aur doosra P3 ke paas. R2 ka ek unit P1 ke paas hai aur doosra P4 ke paas. P1 ko R1 ka ek unit chahiye, aur P3 ko R2 ka. P2 aur P4 kisi cheez ka wait nahi kar rahe aur khatam ho jayenge. Kaunsa statement sahi hai?",
+      "options": [
+        "Graph me cycle hai, isliye P1 aur P3 deadlock me hain",
+        "Graph me na cycle hai na deadlock",
+        "Graph me cycle hai par deadlock nahi",
+        "Graph me cycle nahi par P1 deadlock me hai"
+      ],
+      "explanation": "Edges P1 → R1 → P3 → R2 → P1 ek cycle banate hain. Par har resource ke do units hain, aur doosre holders P2 aur P4 wait nahi kar rahe. P2 khatam hoga to uska R1 wala unit P1 ko milega. Phir P1 khatam hokar R2 chhodega, jo P3 ko milega. Sab poore ho jaate hain, isliye \"The graph has a cycle but no deadlock\".\n\nKai units ho to cycle deadlock ke liye zaroori hai par kaafi nahi, isliye \"The graph has a cycle, so P1 and P3 deadlock\" galat hai. \"The graph has no cycle and no deadlock\" upar wala raasta chhod deta hai. \"The graph has no cycle but P1 is deadlocked\" ho hi nahi sakta: deadlock ko cycle chahiye.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "single-instance wala rule do units wale resources par laga diya"
+        },
+        {
+          "option": 1,
+          "mistake": "P1 se R1, P3, R2 hote hue wapas P1 wala raasta chhoot gaya"
+        },
+        {
+          "option": 3,
+          "mistake": "blocked process ko deadlocked samajh liya"
+        }
+      ],
+      "revision_card": {
+        "front": "Kai units wale graph me cycle: deadlock?",
+        "back": "Ho bhi sakta hai, nahi bhi. Cycle zaroori hai, kaafi nahi."
+      }
+    }
+  }
+}

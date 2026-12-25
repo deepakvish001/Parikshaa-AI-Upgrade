@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-abort-one-to-unjam",
+  "version": 1,
+  "title": "Kill one process to clear the jam",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-os",
+  "topic": "deadlocks",
+  "tags": {
+    "topics": [
+      "deadlocks"
+    ],
+    "patterns": [
+      "detection",
+      "recovery"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "Types A, B and C have no free units. The table shows what each process holds and what it is waiting for now. A process with nothing to wait for finishes and returns its units. A deadlock is found, and the system will abort exactly one process, taking back its units. Aborting which one lets all the others finish?\n\n| Process | Holds (A B C) | Waiting for (A B C) |\n|---|---|---|\n| P0 | 0 0 1 | 0 0 0 |\n| P1 | 2 0 0 | 0 2 1 |\n| P2 | 0 1 0 | 1 0 0 |\n| P3 | 0 0 1 | 1 0 0 |\n| P4 | 0 1 0 | 0 0 2 |",
+  "options": [
+    "P2",
+    "P3",
+    "P4",
+    "P1"
+  ],
+  "correct": 3,
+  "explanation": "P0 waits for nothing, so it finishes and one C becomes free: (0,0,1). Nobody else can go on, so P1 to P4 are deadlocked. Try each abort.\n\nAbort \"P1\": free (2,0,1). P2 gets A and finishes (2,1,1). P3 finishes (2,1,2). P4 gets 2 units of C and finishes. All done.\n\nAbort \"P2\": free (0,1,1), but P1 needs 2 of B: stuck. Abort \"P3\": free (0,0,2), so only P4 finishes, giving (0,1,2): still one B short for P1. Abort \"P4\": free (0,1,1), again one B short. P1 holds the A units that P2 and P3 both wait for.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "saw that P2 returns a B unit but P1 needs two"
+    },
+    {
+      "option": 1,
+      "mistake": "saw that P4 can then finish but its one B unit helps nobody enough"
+    },
+    {
+      "option": 2,
+      "mistake": "thought the process with the biggest C request is the cause"
+    }
+  ],
+  "time_target_sec": 180,
+  "solver": "import json\nfrom itertools import permutations\nH = [(0,0,1),(2,0,0),(0,1,0),(0,0,1),(0,1,0)]\nW = [(0,0,0),(0,2,1),(1,0,0),(1,0,0),(0,0,2)]\ndef clears(dead):\n    rest = [i for i in range(5) if i != dead]\n    start = list(H[dead]) if dead is not None else [0,0,0]\n    for order in permutations(rest):\n        f = start[:]\n        for i in order:\n            if any(W[i][k] > f[k] for k in range(3)):\n                break\n            f = [f[k]+H[i][k] for k in range(3)]\n        else:\n            return True\n    return False\nassert not clears(None)\ngood = [i for i in range(5) if clears(i)]\nassert len(good) == 1\nprint(json.dumps({\"answer\": f\"P{good[0]}\"}))\n",
+  "revision_card": {
+    "front": "How to choose a victim in recovery?",
+    "back": "Its freed units must let the others finish; then weigh the cost of killing it."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek process maar kar jam hatao",
+      "stem": "Types A, B aur C ka koi unit free nahi hai. Table me har process ke paas kya hai aur wo abhi kiska wait kar raha hai, ye diya hai. Jise kisi cheez ka wait nahi, wo khatam hokar apne units lauta deta hai. Deadlock mila hai, aur system theek ek process ko abort karke uske units wapas lega. Kise abort karne par baaki sab khatam ho payenge?\n\n| Process | Holds (A B C) | Waiting for (A B C) |\n|---|---|---|\n| P0 | 0 0 1 | 0 0 0 |\n| P1 | 2 0 0 | 0 2 1 |\n| P2 | 0 1 0 | 1 0 0 |\n| P3 | 0 0 1 | 1 0 0 |\n| P4 | 0 1 0 | 0 0 2 |",
+      "options": [
+        "P2",
+        "P3",
+        "P4",
+        "P1"
+      ],
+      "explanation": "P0 kisi ka wait nahi karta, to wo khatam hota hai aur ek C free: (0,0,1). Aur koi aage nahi badh sakta, yaani P1 se P4 deadlocked hain. Har abort try karo.\n\n\"P1\" abort: free (2,0,1). P2 ko A milta hai, khatam (2,1,1). P3 khatam (2,1,2). P4 ko C ke 2 units milte hain, khatam. Sab ho gaye.\n\n\"P2\" abort: free (0,1,1), par P1 ko B ke 2 chahiye: atka. \"P3\" abort: free (0,0,2), sirf P4 khatam hota hai, (0,1,2): P1 ko ab bhi ek B kam. \"P4\" abort: free (0,1,1), phir ek B kam. P1 ke paas wahi A units hain jinka P2 aur P3 dono wait kar rahe hain.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "dekha ki P2 ek B unit lautata hai par P1 ko do chahiye"
+        },
+        {
+          "option": 1,
+          "mistake": "P4 khatam hota hai par uska ek B unit kisi ke liye kaafi nahi"
+        },
+        {
+          "option": 2,
+          "mistake": "sabse badi C request wale ko wajah maan liya"
+        }
+      ],
+      "revision_card": {
+        "front": "Recovery me victim kaise chunein?",
+        "back": "Uske units se baaki khatam ho sakein; phir use maarne ka kharch dekho."
+      }
+    }
+  }
+}
