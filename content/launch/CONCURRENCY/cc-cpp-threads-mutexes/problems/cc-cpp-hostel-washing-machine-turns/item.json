@@ -1,0 +1,542 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-cpp-hostel-washing-machine-turns",
+  "version": 1,
+  "title": "Turns at the hostel washing machines",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "condition-variable"
+    ],
+    "patterns": [
+      "unique-lock",
+      "resource-pool"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a small pool of resources shared by many threads.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in C++",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of days. Each day has a line `m k` and a line with `k` numbers, the minutes each student washes.",
+  "output_format": "One line a day: `washed W peak P shared no` (or `shared yes`).",
+  "constraints": "- `1 ≤ t ≤ 4`\n- `1 ≤ m ≤ 8`\n- `1 ≤ k ≤ 8`\n- `1 ≤ minutes ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "minutes",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every day has at least one student."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-lock-held-while-washing.cpp"
+      },
+      "expect": "WA",
+      "why": "The mutex stays locked during the wash, so only one machine is ever in use."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-gives-back-before-washing.cpp"
+      },
+      "expect": "WA",
+      "why": "The machine is put back in the free list before it is used, so another student takes it too."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forgets-to-notify.cpp"
+      },
+      "expect": "WA",
+      "why": "Nobody is woken when a machine comes back, so the waiting students sleep for ever."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 3\n5 6 7\n",
+          "expected": "washed 18 peak 2 shared no\n",
+          "explanation": "Three students, two machines: two wash together and the third waits for a free one."
+        },
+        {
+          "input": "2\n3 1\n9\n1 2\n4 4\n",
+          "expected": "washed 9 peak 1 shared no\nwashed 8 peak 1 shared no\n",
+          "explanation": "One student needs one machine; with one machine the two students go in turn."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n1\n",
+          "note": "one machine one student"
+        },
+        {
+          "input": "1\n1 2\n3 4\n",
+          "note": "one machine two students"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8 8\n100 100 100 100 100 100 100 100\n",
+          "note": "eight and eight"
+        },
+        {
+          "input": "1\n1 8\n1 2 3 4 5 6 7 8\n",
+          "note": "one machine eight students"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n8 2\n10 20\n",
+          "note": "more machines than students"
+        },
+        {
+          "input": "1\n4 5\n1 1 1 1 1\n",
+          "note": "one more student than machines"
+        },
+        {
+          "input": "1\n3 3\n7 7 7\n",
+          "note": "as many students as machines"
+        },
+        {
+          "input": "4\n1 3\n1 1 1\n2 4\n2 2 2 2\n3 5\n3 3 3 3 3\n4 8\n4 4 4 4 4 4 4 4\n",
+          "note": "four days"
+        },
+        {
+          "input": "1\n2 8\n9 8 7 6 5 4 3 2\n",
+          "note": "two machines eight students"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 1\n1\n1 1\n1\n1 1\n1\n1 1\n1\n",
+          "note": "smallest numbers, four days"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          2,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          3,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          4,
+          5,
+          "mix"
+        ],
+        [
+          4,
+          1,
+          5,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          2,
+          6,
+          7,
+          "mix"
+        ],
+        [
+          6,
+          3,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          7,
+          1,
+          3,
+          3,
+          "mix"
+        ],
+        [
+          8,
+          2,
+          4,
+          4,
+          "mix"
+        ],
+        [
+          9,
+          3,
+          5,
+          5,
+          "mix"
+        ],
+        [
+          10,
+          1,
+          6,
+          6,
+          "mix"
+        ],
+        [
+          11,
+          2,
+          2,
+          7,
+          "mix"
+        ],
+        [
+          12,
+          3,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          13,
+          1,
+          4,
+          3,
+          "mix"
+        ],
+        [
+          14,
+          2,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          15,
+          3,
+          6,
+          5,
+          "mix"
+        ],
+        [
+          16,
+          1,
+          2,
+          6,
+          "mix"
+        ],
+        [
+          17,
+          2,
+          3,
+          7,
+          "mix"
+        ],
+        [
+          18,
+          3,
+          4,
+          8,
+          "mix"
+        ],
+        [
+          19,
+          1,
+          5,
+          3,
+          "mix"
+        ],
+        [
+          20,
+          2,
+          6,
+          4,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          4,
+          8,
+          8,
+          "full"
+        ],
+        [
+          22,
+          4,
+          8,
+          8,
+          "mix"
+        ],
+        [
+          23,
+          4,
+          4,
+          8,
+          "full"
+        ],
+        [
+          24,
+          3,
+          8,
+          8,
+          "mix"
+        ],
+        [
+          25,
+          4,
+          8,
+          8,
+          "scarce"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          26,
+          4,
+          1,
+          8,
+          "full"
+        ],
+        [
+          27,
+          4,
+          2,
+          8,
+          "full"
+        ],
+        [
+          28,
+          4,
+          7,
+          8,
+          "full"
+        ],
+        [
+          29,
+          4,
+          8,
+          8,
+          "scarce"
+        ],
+        [
+          30,
+          2,
+          3,
+          8,
+          "full"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 2000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "A wash has three parts: take a machine, wash, give it back. Which of them touch shared data?",
+    "Lock for taking and for giving back, and unlock in between.",
+    "`std::unique_lock` can do `unlock()` and `lock()` again; wake a sleeper after the machine is back."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k) washes, one at a time",
+      "space": "O(1)",
+      "summary": "Keep the mutex locked for the whole wash; no machine is ever shared but only one machine is ever used."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k * m)",
+      "space": "O(m)",
+      "summary": "A list of free machines; wait on a predicate, take one, unlock, wash, lock, give back, notify."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When do you need unique_lock instead of lock_guard?",
+    "back": "When the lock must be released and taken again, or handed to a condition variable wait."
+  },
+  "related": [
+    "cc-cpp-school-assembly-speaking-order",
+    "cc-cpp-canteen-order-slip-queue"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel ki washing machines par baari",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, dinon ki ginti. Har din ki ek line `m k` aur ek line mein `k` numbers, har student ke dhulai ke minutes.",
+      "output_format": "Har din ki ek line: `washed W peak P shared no` (ya `shared yes`).",
+      "constraints": "- `1 ≤ t ≤ 4`\n- `1 ≤ m ≤ 8`\n- `1 ≤ k ≤ 8`\n- `1 ≤ minutes ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Har din kam se kam ek student hota hai."
+      },
+      "hints": [
+        "Wash ke teen hisse hain: machine lena, dhona, wapas dena. Inmein shared data kaun chhuta hai?",
+        "Lene aur dene ke waqt lock karo, beech mein unlock.",
+        "`std::unique_lock` mein `unlock()` aur phir `lock()` ho sakta hai; machine wapas aane ke baad sote hue ko jagao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poori dhulai ke dauraan mutex locked rakho; machine share nahi hoti par sirf ek hi machine use hoti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Free machines ki list; predicate par wait, ek lo, unlock, dhoyo, lock, wapas do, notify."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teen students, do machines: do saath dhote hain aur teesra free machine ka wait karta hai."
+            },
+            {
+              "explanation": "Ek student ko ek machine chahiye; ek machine par dono students baari se dhote hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "lock_guard ki jagah unique_lock kab chahiye?",
+        "back": "Jab lock chhod kar phir lena ho, ya condition variable ke wait ko dena ho."
+      }
+    }
+  }
+}

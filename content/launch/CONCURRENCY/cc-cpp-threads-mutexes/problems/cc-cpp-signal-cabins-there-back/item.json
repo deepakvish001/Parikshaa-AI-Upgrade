@@ -1,0 +1,476 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-cpp-signal-cabins-there-back",
+  "version": 1,
+  "title": "Signal cabins, there and back",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "condition-variable"
+    ],
+    "patterns": [
+      "ordered-printing",
+      "turn-taking"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own railway story and tests; the classic idea of threads taking turns, with a back and forth order.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in C++",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, the number of lines. Each of the next `q` lines holds `k` and `m`.",
+  "output_format": "For each line, `m` pairs `t:cabin` separated by spaces, on one output line.",
+  "constraints": "- `1 ≤ q ≤ 4`\n- `1 ≤ k ≤ 6`\n- `1 ≤ m ≤ 90`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 90
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every line has at least one turn."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-plain-circle.cpp"
+      },
+      "expect": "WA",
+      "why": "Goes round the cabins in a circle and never turns back at the end of the line."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-repeats-end-cabins.cpp"
+      },
+      "expect": "WA",
+      "why": "Rings each end cabin twice when the direction changes."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-passes-before-ringing.cpp"
+      },
+      "expect": "WA",
+      "why": "Hands the turn on and releases the lock before ringing, so a later turn can finish first."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n3 7\n",
+          "expected": "1:0 2:1 3:2 4:1 5:0 6:1 7:2\n",
+          "explanation": "The turn goes 0, 1, 2, back to 1 and 0, then forward again."
+        },
+        {
+          "input": "2\n2 4\n1 3\n",
+          "expected": "1:0 2:1 3:0 4:1\n1:0 2:0 3:0\n",
+          "explanation": "With two cabins the turns alternate. A single cabin takes them all."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n",
+          "note": "one cabin, one turn"
+        },
+        {
+          "input": "1\n2 1\n",
+          "note": "two cabins, one turn"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 90\n",
+          "note": "six cabins, many turns"
+        },
+        {
+          "input": "4\n6 1\n1 14\n2 2\n5 5\n",
+          "note": "four short lines"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 5\n",
+          "note": "turns stop exactly at the far end"
+        },
+        {
+          "input": "1\n5 6\n",
+          "note": "one past the far end"
+        },
+        {
+          "input": "1\n4 7\n",
+          "note": "exactly back at the start"
+        },
+        {
+          "input": "2\n6 3\n6 2\n",
+          "note": "fewer turns than cabins"
+        },
+        {
+          "input": "1\n3 13\n",
+          "note": "the middle cabin of three is rung twice as often"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n6 90\n5 90\n4 90\n3 90\n",
+          "note": "the longest output"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          "ends"
+        ],
+        [
+          4,
+          3,
+          "ends"
+        ],
+        [
+          5,
+          2,
+          "two"
+        ],
+        [
+          6,
+          2,
+          "one"
+        ],
+        [
+          7,
+          4,
+          "short"
+        ],
+        [
+          8,
+          3,
+          "mix"
+        ],
+        [
+          9,
+          2,
+          "ends"
+        ],
+        [
+          10,
+          4,
+          "mix"
+        ],
+        [
+          11,
+          3,
+          "two"
+        ],
+        [
+          12,
+          2,
+          "mix"
+        ],
+        [
+          13,
+          4,
+          "ends"
+        ],
+        [
+          14,
+          1,
+          "mix"
+        ],
+        [
+          15,
+          3,
+          "short"
+        ],
+        [
+          16,
+          2,
+          "ends"
+        ],
+        [
+          17,
+          4,
+          "mix"
+        ],
+        [
+          18,
+          3,
+          "ends"
+        ],
+        [
+          19,
+          2,
+          "short"
+        ],
+        [
+          20,
+          4,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2,
+          "long"
+        ],
+        [
+          22,
+          3,
+          "long"
+        ],
+        [
+          23,
+          4,
+          "long"
+        ],
+        [
+          24,
+          3,
+          "long"
+        ],
+        [
+          25,
+          2,
+          "long"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          4,
+          "long"
+        ],
+        [
+          32,
+          3,
+          "ends"
+        ],
+        [
+          33,
+          4,
+          "ends"
+        ],
+        [
+          34,
+          4,
+          "short"
+        ],
+        [
+          35,
+          1,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 2000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "A thread must sleep until the shared turn number points at its own cabin.",
+    "The path repeats every 2k - 2 turns. Work out the cabin of a turn from that, and treat one cabin apart.",
+    "Wait with a predicate on the turn number, ring, only then add one, and notify_all."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m * k)",
+      "space": "O(1)",
+      "summary": "Let one thread ring every turn in a loop; it is simple but the other cabins never ring their own."
+    },
+    {
+      "name": "optimal",
+      "time": "O(m * k)",
+      "space": "O(1)",
+      "summary": "A shared turn counter guarded by a mutex; each thread waits for its turn, rings, advances and wakes all."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do several threads take turns in a fixed order?",
+    "back": "One shared turn number, wait with a predicate for your turn, do the work, advance, notify_all."
+  },
+  "related": [
+    "cc-cpp-night-sorter-clean-stop",
+    "cc-cpp-shunting-crew-barrier"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Signal cabins, jaana aur aana",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai, lines ki ginti. Agli `q` lines mein `k` aur `m` hain.",
+      "output_format": "Har line ke liye `m` jode `t:cabin`, space se alag, ek output line mein.",
+      "constraints": "- `1 ≤ q ≤ 4`\n- `1 ≤ k ≤ 6`\n- `1 ≤ m ≤ 90`",
+      "statement_rules": {
+        "output_when_empty": "Har line mein kam se kam ek turn hota hai."
+      },
+      "hints": [
+        "Thread ko tab tak sona chahiye jab tak shared turn number uske cabin par na aaye.",
+        "Raasta har 2k - 2 turns mein dohrata hai. Turn ka cabin isi se nikalo, aur ek cabin wala case alag rakho.",
+        "Turn number par predicate ke saath wait karo, ring karo, tabhi ek badhao, aur notify_all karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Ek thread loop mein har turn baja de; aasaan hai par baaki cabins apne turn kabhi nahi bajaate."
+        },
+        {
+          "name": "optimal",
+          "summary": "Mutex se guarded shared turn counter; har thread apne turn ka wait karta hai, ring karta hai, aage badhata hai aur sabko jagata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Turn 0, 1, 2 jaata hai, 1 aur 0 par lautta hai, phir aage badhta hai."
+            },
+            {
+              "explanation": "Do cabins mein turns baari baari aate hain. Akela cabin saare leta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kai threads ek tay order mein turn kaise lete hain?",
+        "back": "Ek shared turn number, apne turn ka predicate ke saath wait, kaam, aage badhao, notify_all."
+      }
+    }
+  }
+}

@@ -1,0 +1,426 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-cpp-mess-plate-counter-lock",
+  "version": 1,
+  "title": "Many hands on the plate count",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "mutex"
+    ],
+    "patterns": [
+      "lock-guard",
+      "race-condition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a shared counter guarded by a lock.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in C++",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `k`. Then `k` lines follow, one a counter: a number `m` and then `m` numbers, the plates it adds, in order.",
+  "output_format": "One number: the total plates.",
+  "constraints": "- `1 ≤ k ≤ 8`\n- `1 ≤ m ≤ 200`\n- `1 ≤ plates ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 8
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "plates",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every counter adds at least once, so the total is at least 1."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-lock.cpp"
+      },
+      "expect": "WA",
+      "why": "The total is read and written without any lock, so two threads start from the same old value."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-two-separate-locks.cpp"
+      },
+      "expect": "WA",
+      "why": "The read and the write are locked one at a time, so another thread gets in between."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-lock-of-its-own.cpp"
+      },
+      "expect": "WA",
+      "why": "The mutex is made inside add, so every call locks a different one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2\n2 3 4\n1 5\n",
+          "expected": "12\n",
+          "explanation": "Counter 0 adds 3 and 4, counter 1 adds 5: 12 plates in any order of running."
+        },
+        {
+          "input": "3\n1 10\n1 10\n1 10\n",
+          "expected": "30\n",
+          "explanation": "Three threads add 10 each and none of the three may be lost."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1\n",
+          "note": "one counter one plate"
+        },
+        {
+          "input": "1\n2 1 2\n",
+          "note": "one counter two adds"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8\n1 1\n1 1\n1 1\n1 1\n1 1\n1 1\n1 1\n1 1\n",
+          "note": "eight counters"
+        },
+        {
+          "input": "2\n1 100\n1 100\n",
+          "note": "largest value"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n5 1 2 3 4 5\n1 1\n",
+          "note": "two counters different lengths"
+        },
+        {
+          "input": "4\n2 7 7\n2 7 7\n2 7 7\n2 7 7\n",
+          "note": "equal adds"
+        },
+        {
+          "input": "1\n6 9 9 9 9 9 9\n",
+          "note": "one long counter"
+        },
+        {
+          "input": "2\n1 100\n3 1 1 1\n",
+          "note": "one large one small"
+        },
+        {
+          "input": "3\n1 2\n2 3 4\n3 5 6 7\n",
+          "note": "three counters"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 1\n1 1\n",
+          "note": "smallest total with two counters"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          "mix"
+        ],
+        [
+          3,
+          4,
+          "mix"
+        ],
+        [
+          4,
+          5,
+          "mix"
+        ],
+        [
+          5,
+          6,
+          "mix"
+        ],
+        [
+          6,
+          7,
+          "mix"
+        ],
+        [
+          7,
+          8,
+          "mix"
+        ],
+        [
+          8,
+          2,
+          "one"
+        ],
+        [
+          9,
+          3,
+          "ones"
+        ],
+        [
+          10,
+          5,
+          "big"
+        ],
+        [
+          11,
+          6,
+          "one"
+        ],
+        [
+          12,
+          7,
+          "ones"
+        ],
+        [
+          13,
+          4,
+          "mix"
+        ],
+        [
+          14,
+          8,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          15,
+          8,
+          "full"
+        ],
+        [
+          16,
+          7,
+          "mix"
+        ],
+        [
+          17,
+          8,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          18,
+          8,
+          "one"
+        ],
+        [
+          19,
+          2,
+          "one"
+        ],
+        [
+          20,
+          8,
+          "ones"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 2000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "`add` is really two steps, a read and a write. What if another thread runs between them?",
+    "The read and the write must happen under one and the same lock.",
+    "Keep a `Mutex` as a member of the class and make a `lock_guard` at the top of `add`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total adds)",
+      "space": "O(1)",
+      "summary": "Let the counters work one at a time, so no two adds ever meet; correct but nothing runs together."
+    },
+    {
+      "name": "optimal",
+      "time": "O(total adds)",
+      "space": "O(1)",
+      "summary": "One member mutex, and a lock_guard that covers the read and the write together."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Why is total = total + x unsafe with many threads, and what fixes it?",
+    "back": "It is a read and then a write; hold one shared mutex across both, with a lock_guard."
+  },
+  "related": [
+    "cc-cpp-mess-rows-served-at-once",
+    "cc-cpp-hostel-washing-machine-turns"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Plate ki ginti par kai haath",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `k` hai. Phir `k` lines hain, har counter ki ek: number `m` aur phir `m` numbers, jo plates wo order mein jodta hai.",
+      "output_format": "Ek number: total plates.",
+      "constraints": "- `1 ≤ k ≤ 8`\n- `1 ≤ m ≤ 200`\n- `1 ≤ plates ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Har counter kam se kam ek baar jodta hai, isliye total kam se kam 1 hai."
+      },
+      "hints": [
+        "`add` asal mein do steps hai, read aur write. Beech mein doosra thread chal jaaye to?",
+        "Read aur write dono ek hi lock ke andar hone chahiye.",
+        "Class mein `Mutex` member rakho aur `add` ke shuru mein `lock_guard` banao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Counters ko ek ek karke chalao taaki do add kabhi na takrayein; sahi hai par kuch saath nahi chalta."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek member mutex, aur ek lock_guard jo read aur write dono ko saath cover kare."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Counter 0 3 aur 4 jodta hai, counter 1 5: kisi bhi order mein chalein, total 12."
+            },
+            {
+              "explanation": "Teen threads 10, 10 jodte hain aur teeno mein se koi gum nahi hona chahiye."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kai threads mein total = total + x unsafe kyun hai, aur fix kya hai?",
+        "back": "Wo pehle read phir write hai; ek shared mutex dono ke upar lock_guard se pakde rakho."
+      }
+    }
+  }
+}

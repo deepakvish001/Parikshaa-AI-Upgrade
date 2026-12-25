@@ -1,0 +1,538 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cc-cpp-trolley-belt-close",
+  "version": 1,
+  "title": "The parcel belt that closes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "concurrency",
+      "condition-variable"
+    ],
+    "patterns": [
+      "bounded-queue",
+      "producer-consumer",
+      "graceful-shutdown"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own parcel office story and tests; the classic idea of a bounded producer consumer queue with a close operation.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "concurrency",
+      "module": "Concurrency in C++",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of days. Each day is one line: `cap p c n`, followed by `n` parcel numbers. There are `p` loaders and `c` porters; loader `i` (from 0) pushes the parcels at positions `i`, `i + p`, `i + 2p`, and so on.",
+  "output_format": "For each day one line: parcels taken and their sum on the normal day; `ok` or `disorder` for the order; parcels accepted by the closed full belt and then taken from it; and porters that got `false` on the empty belt.",
+  "constraints": "- `1 ≤ t ≤ 4`\n- `1 ≤ cap ≤ 50`\n- `1 ≤ p, c ≤ 4`\n- `0 ≤ n ≤ 300`\n- `-1000000000 ≤ x ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "cap",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 300
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A day with no parcels prints zeros for the counts and still counts the porters."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-drops-on-close.cpp"
+      },
+      "expect": "WA",
+      "why": "pop gives up as soon as the belt is closed, although parcels are still on it."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-close-wakes-one.cpp"
+      },
+      "expect": "WA",
+      "why": "close wakes only one waiter on each side, so the others sleep for ever."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-loaders-never-told.cpp"
+      },
+      "expect": "WA",
+      "why": "A loader waiting for room does not wake up for the close, only for free space."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-no-limit.cpp"
+      },
+      "expect": "WA",
+      "why": "The belt takes any number of parcels, so a loader never waits for room."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n2 1 1 3 7 8 9\n",
+          "expected": "3 24 ok 2 2 1\n",
+          "explanation": "All three parcels get through on the normal day. With no porters only two fit, so the third push is told the belt is closed. One porter waits at the empty belt and is sent home."
+        },
+        {
+          "input": "1\n5 2 3 4 1 2 3 -4\n",
+          "expected": "4 2 ok 4 4 3\n",
+          "explanation": "The belt has room for all four parcels, and three porters are sent home."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 0\n",
+          "note": "nothing to carry"
+        },
+        {
+          "input": "1\n1 1 1 1 5\n",
+          "note": "one parcel"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 4 4 12 1 2 3 4 5 6 7 8 9 10 11 12\n",
+          "note": "room for one, four loaders and porters"
+        },
+        {
+          "input": "1\n50 4 4 3 1 1 1\n",
+          "note": "wide belt"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 2 2 4 1 2 3 4\n",
+          "note": "exactly as many parcels as room"
+        },
+        {
+          "input": "1\n4 2 2 5 1 2 3 4 5\n",
+          "note": "one more than the room"
+        },
+        {
+          "input": "1\n3 1 1 8 8 7 6 5 4 3 2 1\n",
+          "note": "order matters with one loader and one porter"
+        },
+        {
+          "input": "2\n2 4 4 0\n3 1 2 0\n",
+          "note": "porters waiting, no parcels"
+        },
+        {
+          "input": "1\n2 3 2 6 5 -5 5 -5 5 -5\n",
+          "note": "values that cancel"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n10 2 2 4 1000000000 1000000000 1000000000 1000000000\n",
+          "note": "sum past 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          "single"
+        ],
+        [
+          5,
+          2,
+          "single"
+        ],
+        [
+          6,
+          3,
+          "tight"
+        ],
+        [
+          7,
+          2,
+          "tight"
+        ],
+        [
+          8,
+          4,
+          "wide"
+        ],
+        [
+          9,
+          2,
+          "wide"
+        ],
+        [
+          10,
+          3,
+          "waiting"
+        ],
+        [
+          11,
+          4,
+          "waiting"
+        ],
+        [
+          12,
+          3,
+          "mix"
+        ],
+        [
+          13,
+          4,
+          "mix"
+        ],
+        [
+          14,
+          1,
+          "tight"
+        ],
+        [
+          15,
+          2,
+          "waiting"
+        ],
+        [
+          16,
+          3,
+          "single"
+        ],
+        [
+          17,
+          1,
+          "wide"
+        ],
+        [
+          18,
+          4,
+          "tight"
+        ],
+        [
+          19,
+          1,
+          "waiting"
+        ],
+        [
+          20,
+          2,
+          "mix"
+        ],
+        [
+          41,
+          3,
+          "mix"
+        ],
+        [
+          42,
+          4,
+          "mix"
+        ],
+        [
+          43,
+          3,
+          "mix"
+        ],
+        [
+          44,
+          2,
+          "single"
+        ],
+        [
+          45,
+          3,
+          "tight"
+        ],
+        [
+          46,
+          4,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2,
+          "big"
+        ],
+        [
+          22,
+          3,
+          "big"
+        ],
+        [
+          23,
+          2,
+          "plus"
+        ],
+        [
+          24,
+          4,
+          "big"
+        ],
+        [
+          25,
+          3,
+          "plus"
+        ],
+        [
+          26,
+          4,
+          "plus"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          4,
+          "waiting"
+        ],
+        [
+          32,
+          4,
+          "tight"
+        ],
+        [
+          33,
+          4,
+          "single"
+        ],
+        [
+          34,
+          4,
+          "big"
+        ],
+        [
+          35,
+          4,
+          "plus"
+        ],
+        [
+          36,
+          3,
+          "waiting"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 2000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "There are two different reasons to sleep: no room, and nothing to take. Closing ends both.",
+    "Every wait needs a predicate that also becomes true when the belt is closed.",
+    "Use two condition variables; after waking, push checks closed first and pop checks empty first; close calls notify_all on both."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "A belt with no limit and no close is easy, but loaders never wait and porters sleep for ever at the end of the day."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(cap)",
+      "summary": "A queue with a closed flag and two condition variables; close wakes all, and the queue is drained before pop gives up."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How does close() work on a bounded blocking queue?",
+    "back": "Set closed under the lock, notify_all on both condition variables; push refuses, pop drains what is left, then returns false."
+  },
+  "related": [
+    "cc-cpp-night-sorter-clean-stop",
+    "cc-cpp-shunting-crew-barrier"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Band hone wala parcel belt",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai, dinon ki ginti. Har din ek line hai: `cap p c n`, uske baad `n` parcel numbers. `p` loaders aur `c` porters hain; loader `i` (0 se) positions `i`, `i + p`, `i + 2p`, aur aage ke parcels push karta hai.",
+      "output_format": "Har din ke liye ek line: normal din mein liye gaye parcels aur unka sum; order ke liye `ok` ya `disorder`; band hue bhare belt ne kitne parcels liye aur phir usse kitne nikle; aur khaali belt par kitne porters ko `false` mila.",
+      "constraints": "- `1 ≤ t ≤ 4`\n- `1 ≤ cap ≤ 50`\n- `1 ≤ p, c ≤ 4`\n- `0 ≤ n ≤ 300`\n- `-1000000000 ≤ x ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Bina parcels wale din mein counts zero hote hain, porters phir bhi gine jaate hain."
+      },
+      "hints": [
+        "Sone ki do alag wajah hain: jagah nahi, aur lene ko kuch nahi. Close dono khatam karta hai.",
+        "Har wait ka predicate belt close hone par bhi true hona chahiye.",
+        "Do condition variables rakho; jaagne ke baad push pehle closed dekhe aur pop pehle empty; close dono par notify_all kare."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Bina limit aur bina close ka belt aasaan hai, par loaders kabhi rukte nahi aur porters din ke ant mein hamesha sote rehte hain."
+        },
+        {
+          "name": "optimal",
+          "summary": "Closed flag aur do condition variables wali queue; close sabko jagata hai, aur pop haar maanne se pehle queue khaali karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Normal din mein teeno parcels nikal jaate hain. Porters na hon to sirf do aate hain, to teesre push ko belt band milta hai. Ek porter khaali belt par wait karta hai aur ghar bheja jaata hai."
+            },
+            {
+              "explanation": "Belt mein chaaron ki jagah hai, aur teen porters ghar jaate hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Bounded blocking queue par close() kaise kaam karta hai?",
+        "back": "Lock mein closed set karo, dono condition variables par notify_all; push mana kare, pop bacha hua nikaale, phir false de."
+      }
+    }
+  }
+}
