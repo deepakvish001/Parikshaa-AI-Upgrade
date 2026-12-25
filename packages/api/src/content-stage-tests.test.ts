@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { orgId, type OrgId } from "@parikshaa/core";
 import { ContentStore, IdentityStore, pgliteExecutor, PracticeStore, practiceLearner, practiceStaff, PrepStore } from "@parikshaa/store";
 import { formatReport, importStages } from "./content-import.js";
+import { CURRICULA } from "./content/curricula.js";
 import { reprojectLive } from "./content-reproject.js";
 import { ContentUploads } from "./content-uploads.js";
 import { dsaItem, fakeRunner, MANIFEST, storyMcq } from "./testing/content-fixtures.js";
@@ -49,6 +50,7 @@ const reserved = (n: number, over: Record<string, unknown> = {}): Item => ({ ...
 /** A practice problem of the course, so that the bundle makes its track. */
 const placed = dsaItem({ placement: [{ track: "dsa-cp", module: "How to learn", position: 1 }] }) as unknown as Item;
 const TEST = { id: "checkpoint-s0", title: "S0 test: first programs", after_module: "First program and first mistakes", minutes: 120, pass_percent: 80, sets: [["apt-story-0", "apt-story-1"], ["apt-story-2", "apt-story-3"]] };
+const S1_MODULE = CURRICULA["dsa-cp"]!.stages.find((s) => s.id === "S1")!.modules[0]!.slug;
 const SETS = [["apt-story-0", "apt-story-1"], ["apt-story-2", "apt-story-3"]];
 
 function folder(name: string, items: readonly Item[], tests: readonly object[]): string {
@@ -140,6 +142,71 @@ describe("a stage's timed tests through the import", () => {
     // And back again: a version without the flag is an ordinary problem.
     await run(folder("OPEN", [{ ...storyMcq(1), version: 3 } as unknown as Item], []));
     expect((await practice.problemBriefs(practiceLearner(ORG, null))).map((p) => p.slug).sort()).toEqual(["apt-story-1", "list-total"]);
+  });
+
+  it("closes a test whose problem lost its flag, and opens it again with the flag", async () => {
+    await run(folder("S0", [placed, ...pool], [TEST]));
+    const open = async () => (await content.stageTests.tests(ORG)).map((t) => t.id);
+    expect(await open()).toEqual(["checkpoint-s0"]);
+    // By a bundle that says nothing of tests, then by the stage's own.
+    await run(folder("FIX", [{ ...storyMcq(1), version: 2 } as unknown as Item], []));
+    expect(await open()).toEqual([]);
+    const report = await run(folder("S0", [placed, pool[0]!, { ...storyMcq(1), version: 2 } as unknown as Item, pool[2]!, pool[3]!], [TEST]));
+    expect(report.stages[0]!.stageTests).toEqual({ saved: [], warnings: [expect.stringMatching(/^stage test checkpoint-s0 is left out: 1 of its 4 problems is not reserved.* \(it is closed until then\)$/)] });
+    expect(await open()).toEqual([]);
+    await run(folder("S0", [placed, pool[0]!, reserved(1, { version: 3 }), pool[2]!, pool[3]!], [TEST]));
+    expect(await open()).toEqual(["checkpoint-s0"]);
+  });
+
+  it("keeps a test as it was while its new version waits for a problem", async () => {
+    await run(folder("S0", [placed, ...pool], [TEST]));
+    const report = await run(folder("S0", [placed, ...pool], [{ ...TEST, minutes: 90, sets: [["apt-story-0", "apt-story-9"], ["apt-story-2"]] }]));
+    expect(report.stages[0]!.stageTests).toEqual({ saved: [], warnings: [expect.stringMatching(/1 of its 3 problems is not on the site \(apt-story-9\).* \(it stays as it was before\)$/)] });
+    expect(await content.stageTests.tests(ORG)).toMatchObject([{ id: "checkpoint-s0", minutes: 120 }]);
+  });
+
+  it("closes a test its stage's manifest names no more, never another stage's, and opens it again when it is back", async () => {
+    await run(folder("S0", [placed, ...pool], [TEST]));
+    // Another stage's, as its own import wrote it.
+    const [s0] = await content.stageTests.tests(ORG);
+    const { track: _, texts: __, ...same } = s0!;
+    await content.stageTests.saveTests(ORG, [{ ...same, id: "checkpoint-s1", afterModule: S1_MODULE, stage: "S1", position: 900, textLanguage: "en", titles: {} }]);
+    const ids = async () => (await content.stageTests.tests(ORG)).map((t) => t.id);
+    expect(await ids()).toEqual(["checkpoint-s0", "checkpoint-s1"]);
+    // A bundle that says nothing of tests closes none.
+    await run(folder("PLAIN", [storyMcq(5) as unknown as Item], []));
+    expect(await ids()).toEqual(["checkpoint-s0", "checkpoint-s1"]);
+    const renamed = await run(folder("S0", [placed, ...pool], [{ ...TEST, id: "checkpoint-s0-new" }]));
+    expect(renamed.stages[0]!.stageTests).toEqual({ saved: ["checkpoint-s0-new"], warnings: [], retired: ["checkpoint-s0"] });
+    expect(formatReport(renamed)).toContain("stage tests closed, as the manifest names them no more: checkpoint-s0");
+    expect(await ids()).toEqual(["checkpoint-s0-new", "checkpoint-s1"]);
+    // Its row stays, for the attempts at it.
+    expect(await content.stageTests.test(ORG, "checkpoint-s0")).toMatchObject({ id: "checkpoint-s0" });
+    // Run again it has nothing to close; and back in the manifest it is open again.
+    expect((await run(folder("S0", [placed, ...pool], [{ ...TEST, id: "checkpoint-s0-new" }]))).stages[0]!.stageTests).toEqual({ saved: ["checkpoint-s0-new"], warnings: [] });
+    expect((await run(folder("S0", [placed, ...pool], [TEST]))).stages[0]!.stageTests).toEqual({ saved: ["checkpoint-s0"], warnings: [], retired: ["checkpoint-s0-new"] });
+    expect(await ids()).toEqual(["checkpoint-s0", "checkpoint-s1"]);
+  });
+
+  it("does not let an older upload's leftover draft bring back the older tests", async () => {
+    const { readFolder } = await import("./content-import.js");
+    const up = async (dir: string) => {
+      const read = readFolder(dir);
+      const { id } = await uploads.importBundle(actor, read.bundle, { name: "x", bytes: read.bytes }, { gates: "produce" });
+      await uploads.idle(ORG);
+      return id;
+    };
+    const old = await up(folder("OLD", [placed, ...pool, storyMcq(5) as unknown as Item], [TEST]));
+    await uploads.publish(actor, old, ["list-total"].map((slug) => ({ namespace: "problem" as const, slug })));
+    await uploads.publish(actor, old, SETS.flat().map((slug) => ({ namespace: "problem" as const, slug })));
+    await new Promise((r) => setTimeout(r, 5));
+    const next = await up(folder("NEXT", [storyMcq(6) as unknown as Item], [{ ...TEST, minutes: 90 }]));
+    expect((await uploads.publish(actor, next)).stageTests).toEqual({ saved: ["checkpoint-s0"], warnings: [] });
+    // The draft left of the first goes live; its word on the test does not.
+    const left = await uploads.publish(actor, old);
+    expect(left.published.map((p) => p.slug)).toEqual(["apt-story-5"]);
+    expect(left.stageTests).toEqual({ saved: [], warnings: ["stage test checkpoint-s0 is left as it is: a newer upload has said what it is"] });
+    expect(await content.stageTests.tests(ORG)).toMatchObject([{ minutes: 90 }]);
   });
 
   it("answers the console's publish with the tests too, and nothing of them for a manifest without one", async () => {

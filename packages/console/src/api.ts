@@ -2944,7 +2944,7 @@ export interface ContentPublished {
   /** `code` when the publish rules refused it: a part Learn cannot show yet, a premium problem, a lesson's tier against its place. */
   readonly refused: readonly (ContentKey & { readonly message: string; readonly code?: "needs_platform" | "premium_unsupported" | "placement_tier" })[];
   /** The timed tests its manifest declares: in place now, and why each other one is left out. */
-  readonly stageTests?: { readonly saved: readonly string[]; readonly warnings: readonly string[] };
+  readonly stageTests?: { readonly saved: readonly string[]; readonly warnings: readonly string[]; readonly retired?: readonly string[] };
 }
 
 export interface StaffCompany {

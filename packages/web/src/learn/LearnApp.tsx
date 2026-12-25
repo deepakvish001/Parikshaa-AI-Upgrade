@@ -18,14 +18,14 @@ import { Placeholder } from "./placeholder.tsx";
 import { FORGOT, isRecoverPath, RESET } from "./reset-link.ts";
 import { screenOn } from "./screen-on.ts";
 import { useSignOut } from "./sign-out.tsx";
-import { lanePage } from "./lane-pages.tsx";
+import { lanePage, TestWorkspace } from "./lane-pages.tsx";
 import { ShellSlot } from "./lane-slots.tsx";
 import { useCourseIdValid } from "./catalog-id.ts";
 import { courseFromAddress, FULL_CONFIG, homeOf, LAUNCH_HOME, launchRoute, launchShows, learnFullOn, placeQuery, screenSetting } from "./launch.ts";
 import { dropScreenEarly } from "./early.ts";
 import { CHUNKS, fromChunk } from "./screen-chunks.tsx";
 import { NewCount, useNews } from "./news.tsx";
-import { EDITORIAL_ROUTE, LANE_ROUTE, LEARN_GROUPS, navScreens, screenById, screenOfRoute, SUB_ROUTE, tabOf, type LearnScreen, type Tri } from "./screens.ts";
+import { EDITORIAL_ROUTE, LANE_ROUTE, LEARN_GROUPS, navScreens, screenById, screenOfRoute, SUB_ROUTE, tabOf, TEST_WORK_ROUTE, type LearnScreen, type Tri } from "./screens.ts";
 import { A, AI, D, fill, T, useLearnLang } from "./text.ts";
 import { TopStreak } from "./top-streak.tsx";
 import "./learn.css";
@@ -170,6 +170,11 @@ function useLearnTheme(): ["dark" | "light", (theme: "dark" | "light") => void] 
 /** The pages shown without the side bar: signing in and up, a forgotten password's two, and onboarding. */
 export const BARE = ["signin", "signup", FORGOT, RESET, "onboarding"] as const;
 export type BareRoute = (typeof BARE)[number];
+/** A stage test's problem is one too: null for its editorial, which the shell shows. */
+const testWorkOf = (route: string | null): RegExpExecArray | null => {
+  const work = route === null ? null : TEST_WORK_ROUTE.exec(route);
+  return work === null || work[3] !== undefined ? null : work;
+};
 const isBare = (route: string | null): route is BareRoute => BARE.some((id) => id === route);
 /** A problem's workspace is a focus screen (DESIGN-SYSTEM §7): its own bar and panes, no side bar (K2-5). */
 const FOCUS = /^problems\/([a-z0-9][a-z0-9-]{0,120})$/;
@@ -186,7 +191,7 @@ export function routeOf(site: string, pathname: string): string | null {
   const rest = pathname.slice(base.length).replace(/^\/+|\/+$/g, "");
   if (rest === "") return "aaj";
   if (rest === "store" || rest === "coins") return SPEND;
-  if (SUB_ROUTE.test(rest) || EDITORIAL_ROUTE.test(rest) || LANE_ROUTE.test(rest)) return rest;
+  if (SUB_ROUTE.test(rest) || EDITORIAL_ROUTE.test(rest) || LANE_ROUTE.test(rest) || TEST_WORK_ROUTE.test(rest)) return rest;
   return screenById(rest) === undefined && !isBare(rest) ? null : rest;
 }
 
@@ -407,7 +412,8 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
   ) : null;
 
   const focus = route === null ? null : FOCUS.exec(route);
-  if (focus !== null) {
+  const work = testWorkOf(route);
+  if (focus !== null || work !== null) {
     return (
       <LearnProvider value={state}>
         <div className="ln-app ln-focus" lang="en">
@@ -425,7 +431,11 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
             {noticeLine}
             <Broken at={path}>
               <Suspense fallback={<Loading shape="workspace" />}>
-                <FocusWorkspace key={focus[1]} slug={focus[1]!} from={from} launch={launch} ai={ai} setAi={setAi} />
+                {work !== null ? (
+                  <TestWorkspace key={`${work[1]} ${work[2]}`} attempt={work[1]!} slug={work[2]!} more={<MoreMenu />} />
+                ) : (
+                  <FocusWorkspace key={focus![1]} slug={focus![1]!} from={from} launch={launch} ai={ai} setAi={setAi} />
+                )}
               </Suspense>
             </Broken>
           </main>

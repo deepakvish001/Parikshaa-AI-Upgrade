@@ -1,9 +1,9 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type { PGlite } from "@electric-sql/pglite";
 import type { FastifyInstance } from "fastify";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { DEFAULT_LEARN_CONFIG, EMPTY_PROBLEM_EXTRAS, type CodeQuestion, type OrgId, type StageTestAttemptView, type StageTestList } from "@parikshaa/core";
-import type { CodeRunner, RunRequest, RunResult } from "@parikshaa/runner";
+import { RunnerUnavailable, type CodeRunner, type RunRequest, type RunResult } from "@parikshaa/runner";
 import { LearnStageTestsStore, learnScoped, pgliteExecutor, PracticeStore, practiceLearner, PrepStore, readLearnerData, practiceStaff, type StageTestDraft } from "@parikshaa/store";
 import type { LearnLanes } from "./learn-lanes.js";
 import { addOrganisation, addStaff, bearer, enrolTotp, freshDatabase, signIn, wire } from "./testing/harness.js";
@@ -22,8 +22,11 @@ const SECRET_WORDS = ["reserved-a1", "reserved-a2", "reserved-b1", "reserved-b2"
 /** WRONG fails; anything else passes. While `held`, the judge does not answer until it is let go. */
 let held: Promise<void> | null = null;
 let reached: (() => void) | null = null;
+/** The judge has no room: it turns every program away. */
+let down = false;
 const runner: CodeRunner = {
   run: async (request: RunRequest): Promise<RunResult> => {
+    if (down) throw new RunnerUnavailable("away");
     reached?.();
     if (held !== null) await held;
     return { compiled: true, tests: request.tests.map((t) => ({ id: t.id, status: request.source.includes("WRONG") ? ("wrong_answer" as const) : ("passed" as const), timeMs: 5, memoryKb: 100, stdout: "", stderr: "" })) };
@@ -105,7 +108,7 @@ beforeAll(async () => {
   owner = await signIn(app, "owner@nit.test");
   await enrolTotp(app, owner, now);
   await ok("PUT", "/practice-admin/site", owner, { slug: "nit-practice", title: "NIT", welcome: "", open: true });
-  for (const name of ["Asha", "Bala", "Chitra", "Dev", "Esha"]) {
+  for (const name of ["Asha", "Bala", "Chitra", "Dev", "Esha", "Farah", "Gopal", "Hema"]) {
     const made = await ok("POST", `${S}/signup`, null, { name, email: `${name.toLowerCase()}@example.com`, password: "a long enough password" });
     token[name] = made.token;
     learnerId[name] = made.learner.id;
@@ -331,12 +334,88 @@ describe("an attempt", () => {
 
   it("keeps an attempt as it started when the test changes under it", async () => {
     const { id } = await ok<StageTestAttemptView>("POST", `${T}/checkpoint-s1/start`, token["Chitra"]!);
-    expect(await store.saveTests(org, [{ ...draft, minutes: 30, passPercent: 50, sets: [[problem["reserved-b1"]!], [problem["reserved-a1"]!]] }])).toBe(1);
+    expect(await store.saveTests(org, [{ ...draft, minutes: 30, passPercent: 50, sets: [[problem["reserved-b1"]!], [problem["reserved-a1"]!]] }])).toMatchObject({ wrote: 1 });
     expect(await attemptOf("Chitra", id)).toMatchObject({ minutes: 60, need: 2, problems: [{ slug: "reserved-a1" }, { slug: "reserved-a2" }] });
     expect((await ok<StageTestList>("GET", T, null)).stages[0]!.stageTests[0]).toMatchObject({ minutes: 30, problems: 1, need: 1 });
     // The same again writes nothing.
-    expect([await store.saveTests(org, [draft]), await store.saveTests(org, [draft])]).toEqual([1, 0]);
+    expect([(await store.saveTests(org, [draft])).wrote, (await store.saveTests(org, [draft])).wrote]).toEqual([1, 0]);
     await ok("POST", `${T}/attempts/${id}/finish`, token["Chitra"]!);
+  });
+});
+
+describe("the day a test keeps, and the judge's lane", () => {
+  it("gives the streak's badge with the day, and judges ahead of practice", async () => {
+    const badges = vi.spyOn(lanes.badges.streak, "checkBadges");
+    const served = () => lanes.stageTests.base.practice.judgeStats()!.served;
+    const before = served();
+    const { id } = await ok<StageTestAttemptView>("POST", `${T}/checkpoint-s1/start`, token["Hema"]!);
+    await submit("Hema", id, "reserved-a1");
+    expect(badges.mock.calls.filter(([, learner, types]) => learner === learnerId["Hema"] && types.join() === "streak")).toHaveLength(1);
+    // The day is kept already: nothing new to look for.
+    await submit("Hema", id, "reserved-a2");
+    expect(badges.mock.calls.filter(([, learner, types]) => learner === learnerId["Hema"] && types.join() === "streak")).toHaveLength(1);
+    expect(served()).toMatchObject({ contest: before.contest + 2, practice: before.practice });
+    await ok("POST", `${T}/attempts/${id}/finish`, token["Hema"]!);
+    badges.mockRestore();
+  });
+});
+
+describe("an answer the judge turned away", () => {
+  const begin = async (who: string) => (await ok<StageTestAttemptView>("POST", `${T}/checkpoint-s1/start`, token[who]!)).id;
+
+  it("is kept, and judged as the attempt is read once the judge is back, by when it came in", async () => {
+    const id = await begin("Farah");
+    const endsAt = Date.parse((await attemptOf("Farah", id)).endsAt);
+    await submit("Farah", id, "reserved-a1");
+    now = endsAt - 10_000;
+    down = true;
+    const away = await submit("Farah", id, "reserved-a2");
+    expect([away.statusCode, away.json().error]).toEqual([503, "runner_unavailable"]);
+    now = endsAt + 1000;
+    const over = await attemptOf("Farah", id);
+    expect(over).toMatchObject({ result: { solved: 1, passed: false }, problems: [{ checking: false }, { status: "attempted", tries: 1, verdict: null, checking: true }] });
+    // Not in the list of what was judged.
+    expect((await ok("GET", `${T}/attempts/${id}/problems/reserved-a2/submissions`, token["Farah"]!)).submissions).toEqual([]);
+    down = false;
+    // The read sends it to the judge and does not wait for it.
+    now = endsAt + 2 * MIN;
+    await attemptOf("Farah", id);
+    await expect.poll(async () => (await attemptOf("Farah", id)).result).toMatchObject({ solved: 2, passed: true, finishedAt: new Date(endsAt).toISOString() });
+    expect((await attemptOf("Farah", id)).problems[1]).toMatchObject({ status: "solved", solvedAfter: 60 * 60 - 10, checking: false });
+  });
+
+  it("is judged at once when the same answer is sent again, also after the end; another answer is refused then", async () => {
+    const id = await begin("Gopal");
+    const endsAt = Date.parse((await attemptOf("Gopal", id)).endsAt);
+    now = endsAt - 1000;
+    down = true;
+    expect((await submit("Gopal", id, "reserved-a1")).statusCode).toBe(503);
+    now = endsAt + 1000;
+    expect((await submit("Gopal", id, "reserved-a1")).statusCode).toBe(503);
+    down = false;
+    expect((await submit("Gopal", id, "reserved-a1", "print(2)")).json()).toMatchObject({ error: "test_over" });
+    expect((await submit("Gopal", id, "reserved-a1")).json()).toMatchObject({ status: "passed", firstSolve: true });
+    expect(await attemptOf("Gopal", id)).toMatchObject({ result: { solved: 1 }, problems: [{ status: "solved", tries: 1 }, { tries: 0 }] });
+    // Judged, it is no way in any more.
+    expect((await submit("Gopal", id, "reserved-a1")).json()).toMatchObject({ error: "test_over" });
+  });
+
+  it("is not kept when it was never one: a language the problem does not take", async () => {
+    const id = await begin("Gopal");
+    expect((await call("POST", `${T}/attempts/${id}/problems/reserved-b1/submit`, token["Gopal"]!, { answer: "x", language: "java" })).statusCode).toBeLessThan(500);
+    expect((await attemptOf("Gopal", id)).problems[0]).toMatchObject({ tries: 0, checking: false });
+    await ok("POST", `${T}/attempts/${id}/finish`, token["Gopal"]!);
+  });
+});
+
+describe("a test taken down", () => {
+  it("cannot be started, and the attempt under way and its result stay", async () => {
+    const { id } = await ok<StageTestAttemptView>("POST", `${T}/checkpoint-s1/start`, token["Farah"]!);
+    expect(await store.saveTests(org, [], { retire: ["checkpoint-s1"] })).toMatchObject({ retired: ["checkpoint-s1"] });
+    expect(await ok<StageTestList>("GET", T, token["Farah"]!)).toMatchObject({ stages: [], running: { attemptId: id, title: "S1 test" } });
+    await refused(404, "not_found", "POST", `${T}/checkpoint-s1/start`, token["Dev"]!);
+    expect(await ok("POST", `${T}/attempts/${id}/finish`, token["Farah"]!)).toMatchObject({ title: "S1 test", state: "over" });
+    await store.saveTests(org, [draft]);
   });
 });
 

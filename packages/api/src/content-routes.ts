@@ -180,9 +180,9 @@ export function registerContentRoutes(routes: Routes, deps: ContentRouteDeps): v
               )
               .readonly(),
             stageTests: z
-              .object({ saved: z.array(z.string()).readonly(), warnings: z.array(z.string()).readonly() })
+              .object({ saved: z.array(z.string()).readonly(), warnings: z.array(z.string()).readonly(), retired: z.array(z.string()).readonly().optional().describe("Closed: the manifest names them no more. Absent for none.") })
               .optional()
-              .describe("The timed tests the upload's manifest declares: the ids in place now, and why each other one is left out (a problem of it not on the site yet, or not reserved). Absent for a manifest without one."),
+              .describe("The timed tests the upload's manifest declares: the ids in place now, and why each other one is left out (a problem of it not on the site yet, or not reserved; or a newer upload has said what it is). Absent for a manifest that says nothing of tests."),
           }),
           ...refusals,
         },

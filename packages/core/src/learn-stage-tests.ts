@@ -74,10 +74,12 @@ export interface StageTestProblem {
   readonly status: "solved" | "attempted" | null;
   /** My submissions of it in this attempt. */
   readonly tries: number;
-  /** The newest one's verdict (`passed`, `wrong_answer`, …); null for none. */
+  /** The newest judged one's verdict (`passed`, `wrong_answer`, …); null for none. */
   readonly verdict: string | null;
   /** Seconds from the start to its first accepted submission; null when not solved. */
   readonly solvedAfter: number | null;
+  /** One of mine came in in time and has no verdict yet: it still counts, so a result may change. */
+  readonly checking: boolean;
 }
 
 /** A chapter to go over again, with problems of it I have not solved. */

@@ -8,11 +8,11 @@ import {
   type StageTestProblem,
   type StageTestRepairChapter,
   type StageTestRow,
-  type StageTestRunning,
   type TextLanguage,
 } from "@parikshaa/core";
 import {
   LearnStageTestsStore,
+  STAGE_TEST_PENDING,
   PracticeStore,
   practiceStaff,
   type Learner,
@@ -28,7 +28,7 @@ import { CURRICULA } from "./content/curricula.js";
 import { COURSE_TRACK, stageTitle } from "./course-problems.js";
 import type { LaneBase, LaneService } from "./learn-lane-base.js";
 import type { StreakEngine } from "./learn-streak.js";
-import { istDay, PracticeError, type ProblemView, type ReadingOptions, type Verdict } from "./practice.js";
+import { istDay, PracticeError, type JudgedAnswer, type ProblemView, type ReadingOptions, type Verdict } from "./practice.js";
 
 /**
  * Stage tests (P44, P45; docs/content/curriculum/DSA-CP.md §8): the timed tests at the end of a course's stages, on
@@ -36,6 +36,7 @@ import { istDay, PracticeError, type ProblemView, type ReadingOptions, type Verd
  * learn-stage-tests-store.ts (migration 0116). Off with the site's switch `stageTests` (the routes).
  *
  * - **The clock is the server's.** A submission counts by when it came in, not by when the judge was done with it.
+ *   It is kept as it comes in, so one the judge had no room for is judged on the next try, or as the attempt is read.
  * - **A reserved problem is met only here:** while my attempt with it runs (no editorial, hints, tags or anything like
  *   it), and on that attempt's own pages once it is over, with its editorial. Never the test's other sets.
  * - **A retake** gives the next set, round and round. No page waits for a pass: a test locks nothing.
@@ -46,9 +47,11 @@ export class LearnStageTests implements LaneService {
   readonly base: LaneBase;
   readonly store: LearnStageTestsStore;
   readonly #practice: PracticeStore;
-  readonly #streak: Pick<StreakEngine, "keep">;
+  readonly #streak: Pick<StreakEngine, "keep" | "checkBadges">;
+  /** The answers with the judge now, by their id: a second ask for one waits for the first. */
+  readonly #judging = new Map<string, Promise<JudgedAnswer["verdict"]>>();
 
-  constructor(base: LaneBase, streak: Pick<StreakEngine, "keep">) {
+  constructor(base: LaneBase, streak: Pick<StreakEngine, "keep" | "checkBadges">) {
     this.base = base;
     this.store = new LearnStageTestsStore(base.sql);
     this.#practice = new PracticeStore(base.sql);
@@ -77,7 +80,10 @@ export class LearnStageTests implements LaneService {
       else stages.push({ stage: test.stage, title: test.stage === null || test.track !== COURSE_TRACK ? null : stageTitle(test.stage, course, want), track: test.track, stageTests: [row] });
     }
     const running = attempts.find((a) => a.finishedAt === null);
-    return { stages, running: running === undefined ? null : this.#runningView(running, tests, want) };
+    if (running === undefined) return { stages, running: null };
+    // One that was taken down while the learner is at it still has its name.
+    const test = tests.find((t) => t.id === running.testId) ?? (await this.store.test(site.orgId, running.testId));
+    return { stages, running: { attemptId: running.id, testId: running.testId, title: test === null ? "" : this.#title(test, want).title, startedAt: running.startedAt, endsAt: running.endsAt, now: this.#now() } };
   }
 
   #row(test: StageTest, attempts: readonly StageTestAttempt[], want: TextLanguage | undefined): StageTestRow {
@@ -106,11 +112,6 @@ export class LearnStageTests implements LaneService {
     return { title: want === undefined ? test.title : titleIn(test.texts, test.title, want), textLanguage: has ? want : test.texts.textLanguage };
   }
 
-  #runningView(attempt: StageTestAttempt, tests: readonly StageTest[], want: TextLanguage | undefined): StageTestRunning {
-    const test = tests.find((t) => t.id === attempt.testId);
-    return { attemptId: attempt.id, testId: attempt.testId, title: test === undefined ? "" : this.#title(test, want).title, startedAt: attempt.startedAt, endsAt: attempt.endsAt, now: this.#now() };
-  }
-
   /** The problems of the learner's attempt under way, or null when none runs (or the site has the tests off): the tutor is closed meanwhile. */
   async runningPaper(site: PracticeSite, learner: Learner): Promise<ReadonlySet<string> | null> {
     if (!(await this.base.settings(site.orgId)).features.stageTests) return null;
@@ -129,8 +130,27 @@ export class LearnStageTests implements LaneService {
     return { fresh, attempt: await this.#view(site, learner, attempt, want) };
   }
 
+  /** The attempt as it stands. Reading it also sends the judge again what it turned away, without waiting for it: `checking` says so. */
   async attempt(site: PracticeSite, learner: Learner, id: string, want?: TextLanguage): Promise<StageTestAttemptView> {
-    return this.#view(site, learner, await this.#own(site, learner, id), want);
+    const attempt = await this.#own(site, learner, id);
+    const view = await this.#view(site, learner, attempt, want);
+    if (view.problems.some((p) => p.checking)) void this.#judgeAgain(site, learner, attempt).catch((error: unknown) => this.#warn("an answer kept for later was not judged", error));
+    return view;
+  }
+
+  /** The answers that no submit is waiting on any more: the judge, or a server with it, went away. */
+  async #judgeAgain(site: PracticeSite, learner: Learner, attempt: StageTestAttempt): Promise<void> {
+    for (const row of await this.store.pending(site.orgId, learner.id, attempt.id)) {
+      // Another server may be at it: not before it must have given up.
+      if (this.#judging.has(row.id) || this.#at().getTime() - Date.parse(row.createdAt) < JUDGE_AGAIN_MS) continue;
+      const [problem] = await this.#practice.problemsByIds(practiceStaff(site.orgId), [row.problemId]);
+      if (problem === undefined) await this.store.drop(site.orgId, row.id);
+      else await this.#judge(learner, attempt.id, problem, row, true);
+    }
+  }
+
+  #warn(what: string, error: unknown): void {
+    this.base.warn(`Learn stage tests: ${what} (${error instanceof Error ? error.name : typeof error})`);
   }
 
   /** Ends my attempt now. Ending it again, or after its time, changes nothing. */
@@ -166,6 +186,7 @@ export class LearnStageTests implements LaneService {
       const p = rows.get(id);
       if (p === undefined) return [];
       const mine = submissions.filter((s) => s.problemId === id);
+      const judged = mine.filter((s) => s.status !== STAGE_TEST_PENDING);
       const first = mine.filter((s) => s.status === "passed").at(-1);
       return [
         {
@@ -176,8 +197,9 @@ export class LearnStageTests implements LaneService {
           kind: p.kind,
           status: first !== undefined ? "solved" : mine.length > 0 ? "attempted" : null,
           tries: mine.length,
-          verdict: mine[0]?.status ?? null,
+          verdict: judged[0]?.status ?? null,
           solvedAfter: first === undefined ? null : Math.round((Date.parse(first.createdAt) - started) / 1000),
+          checking: first === undefined && judged.length < mine.length,
         },
       ];
     });
@@ -252,7 +274,7 @@ export class LearnStageTests implements LaneService {
   async problem(site: PracticeSite, learner: Learner, id: string, slug: string, reading: ReadingOptions = {}): Promise<ProblemView> {
     const { attempt, problem } = await this.#problem(site, learner, id, slug, { withTranslations: reading.textLang !== undefined, withExtras: true });
     const mine = await this.store.submissions(site.orgId, learner.id, attempt.id, problem.id);
-    return this.base.practice.testProblem(site, learner, problem, { over: attempt.finishedAt !== null, mine: mine.map((s) => asSubmission(learner, s)) }, reading);
+    return this.base.practice.testProblem(site, learner, problem, { over: attempt.finishedAt !== null, mine: mine.filter((s) => s.status !== STAGE_TEST_PENDING).map((s) => asSubmission(learner, s)) }, reading);
   }
 
   /** One of its editorial's dry runs: once the attempt is over. */
@@ -262,44 +284,77 @@ export class LearnStageTests implements LaneService {
     return this.base.practice.editorialVisual(site.orgId, problem.id, key, ifNoneMatch);
   }
 
-  /** My submissions of it in this attempt, newest first, with their code. */
+  /** My judged submissions of it in this attempt, newest first, with their code. */
   async submissions(site: PracticeSite, learner: Learner, id: string, slug: string): Promise<readonly StageTestSubmission[]> {
     const { attempt, problem } = await this.#problem(site, learner, id, slug);
-    return this.store.submissions(site.orgId, learner.id, attempt.id, problem.id);
+    return (await this.store.submissions(site.orgId, learner.id, attempt.id, problem.id)).filter((s) => s.status !== STAGE_TEST_PENDING);
   }
 
-  /** The same for an answer that came in at `at`: refused from the attempt's end on, whether the learner ended it or its clock. */
-  async #open(site: PracticeSite, learner: Learner, id: string, slug: string, at: Date): Promise<{ readonly attempt: StageTestAttempt; readonly problem: PracticeProblem }> {
-    const found = await this.#problem(site, learner, id, slug);
-    if (at.getTime() >= Date.parse(found.attempt.finishedAt ?? found.attempt.endsAt)) throw new PracticeError("test_over", "This test is over: nothing more is judged in it");
-    return found;
+  /** Refuses what came in at `at` from the attempt's end on, whether the learner ended it or its clock. */
+  #refuseOver(attempt: StageTestAttempt, at: Date): void {
+    if (at.getTime() >= Date.parse(attempt.finishedAt ?? attempt.endsAt)) throw new PracticeError("test_over", "This test is over: nothing more is judged in it");
   }
 
   /** Run on the examples or on the learner's own input, as practice's Run, while the attempt runs. Records nothing. */
   async run(site: PracticeSite, learner: Learner, id: string, slug: string, answer: CodeAnswer, input?: string) {
-    const { problem } = await this.#open(site, learner, id, slug, this.#at());
-    return this.base.practice.runOn(learner, problem, answer, input, "practice");
+    const at = this.#at();
+    const { attempt, problem } = await this.#problem(site, learner, id, slug);
+    this.#refuseOver(attempt, at);
+    // The judge's lane for what has a clock, as a running contest's.
+    return this.base.practice.runOn(learner, problem, answer, input, "contest");
   }
 
   /**
    * Submit, judged as practice judges. It counts when it came in before the attempt ended, however long the judge took;
-   * one that comes in after is refused before the judge sees it.
+   * one that comes in after is refused before the judge sees it. Kept before it is judged: when the judge turns it away
+   * the learner is told so, and the same answer sent again, also after the end, is judged as the one that came in time.
    */
   async submit(site: PracticeSite, learner: Learner, id: string, slug: string, answer: string, language: string | null): Promise<Verdict> {
     const receivedAt = this.#at();
-    const { attempt, problem } = await this.#open(site, learner, id, slug, receivedAt);
+    const { attempt, problem } = await this.#problem(site, learner, id, slug);
+    const kept = (await this.store.pending(site.orgId, learner.id, attempt.id)).find((s) => s.problemId === problem.id && s.answer === answer && s.language === language);
+    if (kept === undefined) this.#refuseOver(attempt, receivedAt);
     await this.#mayContribute(site, learner);
     const before = await this.store.submissions(site.orgId, learner.id, attempt.id);
-    const { verdict, given } = await this.base.practice.judgeOn(learner, problem, answer, language);
-    const saved = await this.store.addSubmission(site.orgId, learner.id, attempt.id, { problemId: problem.id, ...given }, receivedAt);
-    const passed = verdict.status === "passed";
-    if (passed) {
-      // The day's streak, as any code accepted that day. Its own failure leaves the submission as it stands: the hourly sweep keeps the day.
-      await this.#streak.keep(site.orgId, learner.id, istDay(receivedAt.getTime())).catch((error: unknown) => this.base.warn(`Learn stage tests: a day's streak was not kept (${error instanceof Error ? error.name : typeof error})`));
+    const row = kept ?? (await this.store.receive(site.orgId, learner.id, attempt.id, { problemId: problem.id, language, answer }, receivedAt));
+    const verdict = await this.#judge(learner, attempt.id, problem, row, kept !== undefined);
+    return { ...verdict, submissionId: row.id, firstSolve: verdict.status === "passed" && !before.some((s) => s.problemId === problem.id && s.status === "passed") };
+  }
+
+  /** Has a kept answer judged, once however often it is asked for, and writes its verdict. */
+  #judge(learner: Learner, attemptId: string, problem: PracticeProblem, row: StageTestSubmission, again: boolean): Promise<JudgedAnswer["verdict"]> {
+    const under = this.#judging.get(row.id);
+    if (under !== undefined) return under;
+    const work = this.#judgeRow(learner, attemptId, problem, row, again).finally(() => this.#judging.delete(row.id));
+    this.#judging.set(row.id, work);
+    return work;
+  }
+
+  async #judgeRow(learner: Learner, attemptId: string, problem: PracticeProblem, row: StageTestSubmission, again: boolean): Promise<JudgedAnswer["verdict"]> {
+    const orgId = learner.orgId;
+    let judged: JudgedAnswer;
+    try {
+      judged = await this.base.practice.judgeOn(learner, problem, row.answer, row.language, { again });
+    } catch (error) {
+      // Refused for what it is, it was never an answer; anything else is the judge's trouble, and it waits.
+      if (error instanceof PracticeError) await this.store.drop(orgId, row.id);
+      throw error;
     }
-    return { ...verdict, submissionId: saved.id, firstSolve: passed && !before.some((s) => s.problemId === problem.id && s.status === "passed") };
+    await this.store.judged(orgId, attemptId, row.id, judged.given);
+    if (judged.verdict.status === "passed") {
+      // The day's streak, as any code accepted that day, and its badge. Their own failure leaves the submission as it stands: the hourly sweep keeps the day.
+      const day = istDay(Date.parse(row.createdAt));
+      await this.#streak
+        .keep(orgId, learner.id, day)
+        .then((kept) => (kept ? this.#streak.checkBadges(orgId, learner.id, ["streak"]) : undefined))
+        .catch((error: unknown) => this.#warn("a day's streak was not kept", error));
+    }
+    return judged.verdict;
   }
 }
+
+/** How long after an answer came in another server may still be at it: the judge's longest wait (judge-queue.ts, 60 s) and the run. */
+const JUDGE_AGAIN_MS = 90_000;
 
 const noAttempt = () => new PracticeError("not_found", "There is no such attempt");
 

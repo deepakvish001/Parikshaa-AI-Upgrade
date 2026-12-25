@@ -76,7 +76,7 @@ describe("Learn's chunks (vite manifest)", () => {
     expect(manifest[keyOf("visuals")]!.file).toMatch(/^assets\/visuals-[\w-]+\.js$/);
   });
 
-  it.each(["LearnWorkspace", "LearnLesson", "LearnEditorial", "LearnAptitude", "LearnApp"])("%s loads neither statically: only on demand", (screen) => {
+  it.each(["LearnWorkspace", "LearnLesson", "LearnEditorial", "LearnAptitude", "LearnApp", "LearnStageTests"])("%s loads neither statically: only on demand", (screen) => {
     const key = keyOf(`src/learn/${screen}.tsx`);
     const files = filesOf(staticFiles(key));
     expect(files.filter((f) => /\/(dryrun|figure)-/.test(f))).toEqual([]);

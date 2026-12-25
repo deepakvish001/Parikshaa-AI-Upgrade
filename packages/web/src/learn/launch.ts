@@ -60,6 +60,8 @@ export const LAUNCH_HOME = "courses";
 const LAUNCH_SUB = /^(lessons|problems|course)\/[a-z0-9][a-z0-9-]{0,120}(\/editorial)?$/;
 /** Shown, but not offered in the side bar, the tabs or Ctrl+K. */
 const LAUNCH_ALSO: readonly string[] = ["signin", "signup", FORGOT, RESET, "course"];
+/** The stage tests are the launch course's own; their switch is `features.stageTests`, which their pages answer for. */
+const STAGE_TESTS = /^stage-tests(\/|$)/;
 
 /** The query a lesson or a problem carries when it is opened in a course: `?course=<id>` (courses.ts). */
 export const COURSE_PARAM = "course";
@@ -151,7 +153,7 @@ export function homeOf(config: LearnConfig): string {
  * always a course, a lesson, a problem and its editorial, and signing in and up.
  */
 export function launchShows(route: string, config: LearnConfig = DEFAULT_LEARN_CONFIG): boolean {
-  if (LAUNCH_ALSO.includes(route) || LAUNCH_SUB.test(route)) return true;
+  if (LAUNCH_ALSO.includes(route) || LAUNCH_SUB.test(route) || STAGE_TESTS.test(route)) return true;
   if (route === "onboarding") return isOn(config, "plan");
   const state = screenSetting(config, screenOfRoute(route)?.id)?.state;
   return state !== undefined && state !== "off";

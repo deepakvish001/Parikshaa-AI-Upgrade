@@ -35,8 +35,8 @@ export function clockOf(seconds: number): string {
   return h === 0 ? `${m}:${two(s % 60)}` : `${h}:${two(m)}:${two(s % 60)}`;
 }
 
-/** The seconds left of `run`, by the server's clock (`ahead`). */
-function useLeft(run: ProblemRun): number {
+/** The seconds left of `run` (a stage test's attempt too, api-stage-tests.ts), by the server's clock (`ahead`). */
+export function useLeft(run: Pick<ProblemRun, "endsAt" | "ahead">): number {
   const [, tick] = useState(0);
   const left = Math.max(0, Math.ceil((Date.parse(run.endsAt) - Date.now() - (run.ahead ?? 0)) / 1000));
   const running = left > 0;
@@ -49,7 +49,7 @@ function useLeft(run: ProblemRun): number {
 }
 
 /** What a screen reader is told as the time passes one of `MARKS`; "" the rest of the time. */
-function useSaid(left: number): string {
+export function useSaid(left: number): string {
   const before = useRef(left);
   const [said, setSaid] = useState("");
   useEffect(() => {

@@ -15,6 +15,7 @@ import { editorialPath, type Tri } from "./screens.ts";
 import { TextLangSwitch } from "./TextLang.tsx";
 import { useOwnCodeLang } from "./own-code-lang.tsx";
 import { langOf, servedIn, useTextLang } from "./text-lang.ts";
+import { draftOf, useTestWork } from "./test-work.ts";
 import { A, fill } from "./text.ts";
 import { draftLanguage, RichSourcesProvider, RichText, sourcesOf, useRichSources } from "./visuals.tsx";
 import "./learn-editorial.css";
@@ -290,15 +291,17 @@ export function EditorialPage({ slug }: { readonly slug: string }) {
 
 function Loaded({ problem, refetch }: { readonly problem: Problem; readonly refetch: () => unknown }) {
   const { t, site, openSahayak, setHere } = useLearn();
-  const discussed = useSettings().features.discussion;
+  // A stage test's problem has no page of its own: only what is in the attempt (test-work.ts).
+  const test = useTestWork();
+  const discussed = useSettings().features.discussion && test === null;
   const { course, lang: courseLang, query } = useCourse();
   // Outside a course, in the learner's own code language (Preferences), with the way to the others.
   const own = useOwnCodeLang(typeof problem.editorial === "string" ? problem.editorial : "", courseLang, course !== null);
   const lang = own.lang;
   // The player's code line: the language the text is read in, else the one the learner writes this problem in.
   const sources = useMemo(
-    () => sourcesOf({ kind: "problem", slug: problem.slug }, problem, { codeLang: lang ?? draftLanguage(site, problem.slug), refetch: () => void refetch() }),
-    [problem, lang, site, refetch],
+    () => sourcesOf({ kind: "problem", slug: problem.slug, ...(test === null ? {} : { read: (client, key) => test.calls(client).visual(problem.slug, key) }) }, problem, { codeLang: lang ?? draftLanguage(site, draftOf(test, problem.slug)), refetch: () => void refetch() }),
+    [problem, lang, site, refetch, test],
   );
   const la = langOf(problem.textLanguage);
   // Text only while the API opens it (a server that left the field out has none either).
@@ -313,10 +316,12 @@ function Loaded({ problem, refetch }: { readonly problem: Problem; readonly refe
   const approaches = useMemo(() => (doc === null ? null : approachesOf(doc)), [doc]);
   const summary = useMemo(() => (text === null ? null : summaryOf(text)), [text]);
   const about = useMemo(() => ({ kind: "problem" as const, slug: problem.slug, title: problem.title }), [problem.slug, problem.title]);
+  const asked = test === null;
   useEffect(() => {
+    if (!asked) return;
     setHere(about);
     return () => setHere(null);
-  }, [about, setHere]);
+  }, [about, setHere, asked]);
   // Steps folded away by the learner; a link to one of their headings opens it again.
   const [folded, setFolded] = useState<ReadonlySet<number>>(() => new Set());
   const fold = useCallback((n: number) => setFolded((was) => (was.has(n) ? new Set([...was].filter((x) => x !== n)) : new Set([...was, n]))), []);
@@ -364,7 +369,7 @@ function Loaded({ problem, refetch }: { readonly problem: Problem; readonly refe
             {minutes === null ? null : <span className="ln-badge">{fill(t(LE.minRead), { n: minutes })}</span>}
           </div>
         </div>
-        <ScreenLink to={`problems/${problem.slug}${query}`} className="ln-btn le-back">
+        <ScreenLink to={test === null ? `problems/${problem.slug}${query}` : `${test.path}/${problem.slug}`} className="ln-btn le-back">
           <CodeXml aria-hidden="true" />
           {t(LE.back)}
         </ScreenLink>
@@ -424,19 +429,21 @@ function Loaded({ problem, refetch }: { readonly problem: Problem; readonly refe
           {doc.steps.map((step) => (
             <Step key={step.id} step={step} la={la} folded={folded.has(step.n)} onFold={fold} jumps={approaches?.step === step.id ? jumps : null} />
           ))}
-          <footer className="le-foot">
-            <button type="button" className="ln-btn ln-btn-sm ln-btn-ai" onClick={() => openSahayak(about)}>
-              <Sparkles aria-hidden="true" />
-              <span className="ln-soon-pair">
-                {t(LE.ask)}
-                <SoonTag />
-              </span>
-            </button>
-          </footer>
+          {asked ? (
+            <footer className="le-foot">
+              <button type="button" className="ln-btn ln-btn-sm ln-btn-ai" onClick={() => openSahayak(about)}>
+                <Sparkles aria-hidden="true" />
+                <span className="ln-soon-pair">
+                  {t(LE.ask)}
+                  <SoonTag />
+                </span>
+              </button>
+            </footer>
+          ) : null}
         </article>
         <aside className="le-rail" aria-label={t(LE.more)}>
           <Toc entries={entries} la={la} onGo={open} className="ln-card le-card le-toc le-toc-wide" />
-          <Around problem={problem} query={query} />
+          {asked ? <Around problem={problem} query={query} /> : null}
           {summary === null ? null : (
             <section className="ln-card le-card">
               <h2 className="le-card-h">
@@ -605,7 +612,8 @@ export function EditorialBrief({ problem, editorial, own }: { readonly problem: 
     const found = solutionCode(editorialDoc(problem.editorial ?? editorial));
     return found === null ? null : forLanguage(found, lang);
   }, [problem.editorial, editorial, lang]);
-  const path = editorialPath(problem.slug, query);
+  const test = useTestWork();
+  const path = test === null ? editorialPath(problem.slug, query) : `${test.path}/${problem.slug}/editorial`;
   const minutes = readMinutes(editorial);
   return (
     <div className="le-brief">
