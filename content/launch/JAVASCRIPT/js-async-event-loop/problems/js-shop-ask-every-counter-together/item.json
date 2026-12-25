@@ -1,0 +1,472 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-shop-ask-every-counter-together",
+  "version": 1,
+  "title": "Ask every counter at once",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "async-await",
+      "promises"
+    ],
+    "patterns": [
+      "promise-all",
+      "result-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of starting independent requests together and keeping their results in request order.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Asynchronous JavaScript",
+      "position": 106
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n`. Each of the next `n` lines holds `name qty price delay`. Names are different. A counter with a smaller `delay` answers earlier; with equal delays the one asked first answers first.",
+  "output_format": "The `ask` and `got` lines in the order they happen, then `bill:` followed by the line totals, then `total:` followed by their sum.",
+  "constraints": "- `0 ≤ n ≤ 2000`\n- `1 ≤ qty ≤ 100`\n- `1 ≤ price ≤ 10000`\n- `0 ≤ delay ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "qty",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "delay",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no items print only `bill:` and `total: 0`."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-one-by-one.js"
+      },
+      "expect": "WA",
+      "why": "Awaiting inside the loop asks the next counter only after the previous answer."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-arrival-order.js"
+      },
+      "expect": "WA",
+      "why": "Pushing inside each callback lists the totals in the order the answers arrive."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-for-each-not-waited.js"
+      },
+      "expect": "WA",
+      "why": "forEach does not wait for async callbacks, so the function returns before any price has come."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nrice 2 40 5\noil 1 150 2\nsoap 3 20 4\n",
+          "expected": "ask rice\nask oil\nask soap\ngot oil\ngot soap\ngot rice\nbill: 80 150 60\ntotal: 290\n",
+          "explanation": "All three are asked first. The answers come by delay: oil, soap, rice. The bill still follows the order of the items."
+        },
+        {
+          "input": "2\npen 4 10 0\ngum 5 2 0\n",
+          "expected": "ask pen\nask gum\ngot pen\ngot gum\nbill: 40 10\ntotal: 50\n",
+          "explanation": "Equal delays, so the counter asked first answers first."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "0\n",
+          "note": "no items"
+        },
+        {
+          "input": "1\ntea 1 1 0\n",
+          "note": "one item"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nghee 100 10000 1000\n",
+          "note": "largest qty and price"
+        },
+        {
+          "input": "2\na 1 7 1000\nb 1 8 0\n",
+          "note": "smallest and largest delay"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\na 1 1 4\nb 1 2 3\nc 1 3 2\nd 1 4 1\n",
+          "note": "answers in exactly reverse order"
+        },
+        {
+          "input": "4\na 2 5 3\nb 2 5 3\nc 2 5 3\nd 2 5 3\n",
+          "note": "all equal delays"
+        },
+        {
+          "input": "3\nx 1 9 100\ny 1 8 1\nz 1 7 1\n",
+          "note": "first is the slowest"
+        },
+        {
+          "input": "3\nx 1 9 1\ny 1 8 1\nz 1 7 100\n",
+          "note": "last is the slowest"
+        },
+        {
+          "input": "2\n7 3 4 2\n12 5 6 1\n",
+          "note": "name that looks like a number"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\np 2 6 9\nq 3 4 1\nr 4 3 5\n",
+          "note": "same total on every line"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          "two"
+        ],
+        [
+          3,
+          3,
+          "mix"
+        ],
+        [
+          4,
+          3,
+          "same"
+        ],
+        [
+          5,
+          4,
+          "up"
+        ],
+        [
+          6,
+          4,
+          "down"
+        ],
+        [
+          7,
+          5,
+          "mix"
+        ],
+        [
+          8,
+          5,
+          "two"
+        ],
+        [
+          9,
+          6,
+          "mix"
+        ],
+        [
+          10,
+          6,
+          "down"
+        ],
+        [
+          11,
+          7,
+          "up"
+        ],
+        [
+          12,
+          7,
+          "mix"
+        ],
+        [
+          13,
+          8,
+          "two"
+        ],
+        [
+          14,
+          8,
+          "mix"
+        ],
+        [
+          15,
+          3,
+          "down"
+        ],
+        [
+          16,
+          9,
+          "mix"
+        ],
+        [
+          17,
+          10,
+          "mix"
+        ],
+        [
+          18,
+          10,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          500,
+          "mix"
+        ],
+        [
+          22,
+          1000,
+          "two"
+        ],
+        [
+          23,
+          1500,
+          "mix"
+        ],
+        [
+          24,
+          2000,
+          "mix"
+        ],
+        [
+          25,
+          2000,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "down"
+        ],
+        [
+          32,
+          2000,
+          "up"
+        ],
+        [
+          33,
+          2000,
+          "big"
+        ],
+        [
+          34,
+          1999,
+          "two"
+        ],
+        [
+          35,
+          50,
+          "down"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If you `await` inside a plain loop, when is the second question asked?",
+    "Calling an async function starts it and gives a promise at once. Make all the promises first.",
+    "`items.map` with an async callback gives one promise per item; `Promise.all` keeps their order."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Await each price inside a loop. The totals are right, but each counter is asked only after the one before has answered."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Map every item to a promise, so all questions start together, and wait with Promise.all, which returns results by position."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you run independent async calls together and keep their order?",
+    "back": "Start them all (for example with map) and await Promise.all; its results follow the order of the promises, not of completion."
+  },
+  "related": [
+    "js-pharmacy-serve-one-slip-at-a-time",
+    "js-shop-order-release-on-failure"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sab counters se ek saath poochho",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` hai. Agli `n` lines mein `name qty price delay` hai. Names alag alag hain. Chhote `delay` wala counter pehle jawab deta hai; barabar delay ho to jise pehle poochha wo pehle.",
+      "output_format": "`ask` aur `got` lines jis order mein hoti hain, phir `bill:` ke baad line totals, phir `total:` ke baad unka sum.",
+      "constraints": "- `0 ≤ n ≤ 2000`\n- `1 ≤ qty ≤ 100`\n- `1 ≤ price ≤ 10000`\n- `0 ≤ delay ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Koi item na ho to sirf `bill:` aur `total: 0` print hota hai."
+      },
+      "hints": [
+        "Simple loop ke andar `await` karoge to doosra sawaal kab poochha jaayega?",
+        "Async function call karte hi kaam shuru ho jaata hai aur turant promise milta hai. Pehle saare promises banao.",
+        "`items.map` async callback ke saath har item ka ek promise deta hai; `Promise.all` unka order banaye rakhta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Loop mein har price ko await karo. Totals sahi aate hain, par har counter se pichhle ke jawab ke baad hi poochha jaata hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har item ko ek promise mein map karo taaki saare sawaal saath shuru hon, aur Promise.all se wait karo jo results position ke hisaab se deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teeno pehle poochhe jaate hain. Jawab delay ke hisaab se aate hain: oil, soap, rice. Bill phir bhi items ke order mein hai."
+            },
+            {
+              "explanation": "Delay barabar hai, isliye jise pehle poochha wo pehle jawab deta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Independent async calls ko saath kaise chalate ho aur order kaise bachate ho?",
+        "back": "Saare start karo (jaise map se) aur Promise.all ko await karo; results promises ke order mein aate hain, khatam hone ke order mein nahi."
+      }
+    }
+  }
+}

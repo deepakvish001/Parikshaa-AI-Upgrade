@@ -1,0 +1,670 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-branch-library-book-retries",
+  "version": 1,
+  "title": "Asking the branch library again",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "async-await",
+      "promises",
+      "timers"
+    ],
+    "patterns": [
+      "retry",
+      "timeout",
+      "backoff",
+      "promise-race"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of retrying a call that has a time limit.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Asynchronous JavaScript",
+      "position": 112
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`, `tries`, `limit` and `gap`. Then `q` lines, one a request, each with `tries` pairs `how d`: the outcome of attempt 1, 2, …\n\n- `ok`, `busy` or `gone`: that answer comes `d` after the attempt starts.\n- `never`: no answer (`d` is `0`).\n- An `ok` answer of attempt `k` of request `i` is the number `i * 100 + k`.",
+  "output_format": "One line a request: `R at T ; asks A ; cancels C ; timers L`. `R` is `ok v` or `fail reason`, `T` the time it finished, `A` the start times of the attempts joined by commas, `C` the attempt numbers cancelled (or `-`), `L` how many timers of yours were left. A request that never finishes shows `stuck` in place of `R at T`.",
+  "constraints": "- `1 ≤ q ≤ 500`\n- `1 ≤ tries ≤ 6`\n- `1 ≤ limit ≤ 1000`\n- `0 ≤ gap ≤ 1000`\n- `0 ≤ d ≤ 2000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "tries",
+      "type": "int",
+      "min": 1,
+      "max": 6
+    },
+    {
+      "name": "limit",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "gap",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-retries-gone.js"
+      },
+      "expect": "WA",
+      "why": "A book that is gone is asked for again like a busy branch."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-waits-after-last.js"
+      },
+      "expect": "WA",
+      "why": "It also waits after the last failed attempt, so it finishes too late."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-same-gap-every-time.js"
+      },
+      "expect": "WA",
+      "why": "The pause does not grow with the attempt number."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-timer-never-cleared.js"
+      },
+      "expect": "WA",
+      "why": "The limit timer stays alive after an early answer and later cancels a finished attempt."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 3 10 5\nbusy 3 never 0 ok 10\ngone 4 ok 1 ok 1\n",
+          "expected": "ok 103 at 38 ; asks 0,8,28 ; cancels 2 ; timers 0\nfail gone at 4 ; asks 0 ; cancels - ; timers 0\n",
+          "explanation": "Request 1: busy at 3, pause 5, silence from 8 to 18, pause 10, then an answer exactly at the limit. Request 2 stops at `gone`."
+        },
+        {
+          "input": "1 2 4 3\nok 5 busy 2\n",
+          "expected": "fail busy at 9 ; asks 0,7 ; cancels 1 ; timers 0\n",
+          "explanation": "The first answer would come at 5, after the limit of 4, so it is cancelled. After a pause of 3 the last attempt is busy."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1 0\nok 0\n",
+          "note": "one try, answer at once"
+        },
+        {
+          "input": "1 1 1 0\nnever 0\n",
+          "note": "one try, silence"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 1000 1000\nok 1000 busy 1\nok 1001 ok 1000\n",
+          "note": "answer exactly at the limit and one past it"
+        },
+        {
+          "input": "1 6 5 0\nbusy 0 busy 0 busy 0 busy 0 busy 0 ok 0\n",
+          "note": "zero gap"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 6 10 7\nnever 0 never 0 never 0 never 0 never 0 never 0\n",
+          "note": "every attempt silent"
+        },
+        {
+          "input": "1 3 9 2\nbusy 1 busy 1 gone 9\n",
+          "note": "gone on the last attempt"
+        },
+        {
+          "input": "1 2 5 3\ngone 6 ok 2\n",
+          "note": "gone but too late counts as silence"
+        },
+        {
+          "input": "1 3 10 0\nok 15 ok 9 ok 1\n",
+          "note": "late answer of an old attempt arrives during a new one"
+        },
+        {
+          "input": "3 3 1000 500\nok 1 ok 1 ok 1\nbusy 1 ok 1 ok 1\nnever 0 ok 0 ok 0\n",
+          "note": "quick success, long limit"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1 3 4\nbusy 3\ngone 0\nok 4\n",
+          "note": "every request fails for a different reason"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "mix",
+          1,
+          3,
+          5,
+          2
+        ],
+        [
+          2,
+          "mix",
+          3,
+          3,
+          5,
+          2
+        ],
+        [
+          3,
+          "fail",
+          3,
+          4,
+          4,
+          3
+        ],
+        [
+          4,
+          "gone",
+          4,
+          4,
+          4,
+          1
+        ],
+        [
+          5,
+          "edge",
+          4,
+          3,
+          5,
+          2
+        ],
+        [
+          6,
+          "silent",
+          3,
+          4,
+          3,
+          2
+        ],
+        [
+          7,
+          "good",
+          3,
+          3,
+          6,
+          4
+        ],
+        [
+          8,
+          "mix",
+          5,
+          1,
+          3,
+          3
+        ],
+        [
+          9,
+          "fail",
+          2,
+          6,
+          3,
+          1
+        ],
+        [
+          10,
+          "edge",
+          5,
+          2,
+          2,
+          0
+        ],
+        [
+          11,
+          "mix",
+          4,
+          5,
+          8,
+          0
+        ],
+        [
+          12,
+          "gone",
+          3,
+          5,
+          6,
+          5
+        ],
+        [
+          13,
+          "fail",
+          6,
+          2,
+          7,
+          4
+        ],
+        [
+          14,
+          "silent",
+          2,
+          6,
+          2,
+          3
+        ],
+        [
+          15,
+          "edge",
+          3,
+          6,
+          10,
+          1
+        ],
+        [
+          16,
+          "mix",
+          6,
+          4,
+          1,
+          1
+        ],
+        [
+          17,
+          "good",
+          6,
+          2,
+          1,
+          0
+        ],
+        [
+          18,
+          "mix",
+          5,
+          6,
+          9,
+          3
+        ],
+        [
+          19,
+          "edge",
+          6,
+          4,
+          7,
+          7
+        ],
+        [
+          20,
+          "fail",
+          4,
+          3,
+          1,
+          5
+        ],
+        [
+          21,
+          "gone",
+          2,
+          3,
+          2,
+          2
+        ],
+        [
+          22,
+          "mix",
+          8,
+          3,
+          20,
+          10
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          23,
+          "mix",
+          500,
+          6,
+          1000,
+          1000
+        ],
+        [
+          24,
+          "fail",
+          500,
+          6,
+          500,
+          100
+        ],
+        [
+          25,
+          "edge",
+          500,
+          6,
+          300,
+          50
+        ],
+        [
+          26,
+          "gone",
+          500,
+          6,
+          100,
+          30
+        ],
+        [
+          27,
+          "silent",
+          500,
+          6,
+          1000,
+          7
+        ],
+        [
+          28,
+          "good",
+          500,
+          6,
+          900,
+          900
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          29,
+          "edge",
+          500,
+          2,
+          1000,
+          0
+        ],
+        [
+          30,
+          "fail",
+          500,
+          6,
+          1000,
+          1000
+        ],
+        [
+          31,
+          "silent",
+          500,
+          1,
+          1,
+          1000
+        ],
+        [
+          32,
+          "gone",
+          500,
+          6,
+          10,
+          1000
+        ],
+        [
+          33,
+          "edge",
+          500,
+          6,
+          1,
+          0
+        ],
+        [
+          34,
+          "mix",
+          500,
+          6,
+          3,
+          1
+        ],
+        [
+          35,
+          "fail",
+          500,
+          1,
+          700,
+          700
+        ],
+        [
+          36,
+          "good",
+          500,
+          6,
+          1,
+          1
+        ],
+        [
+          37,
+          "mix",
+          500,
+          5,
+          50,
+          25
+        ],
+        [
+          38,
+          "edge",
+          500,
+          3,
+          2,
+          2
+        ],
+        [
+          39,
+          "silent",
+          500,
+          6,
+          4,
+          0
+        ],
+        [
+          40,
+          "mix",
+          500,
+          4,
+          1000,
+          0
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A loop with `await` inside can do one attempt after another.",
+    "For one attempt, race its promise against a timer that cancels and rejects; clear the timer in a `finally`.",
+    "Catch the error, leave the loop at `\"gone\"` or at the last attempt, else await a promise resolved by the clock after `gap * k`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * tries)",
+      "space": "O(1)",
+      "summary": "Add up by hand, attempt by attempt, the time each one takes and the pause after it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * tries)",
+      "space": "O(1)",
+      "summary": "One loop: race the attempt against a cancelling timer, clear the timer, stop on success, `\"gone\"` or the last attempt, else pause."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a safe retry with a time limit need?",
+    "back": "A fresh timer per attempt that cancels and rejects, cleared in `finally`; no retry for a permanent error; a growing pause only between attempts."
+  },
+  "related": [
+    "js-stage-announcement-quiet-stop",
+    "js-festival-power-seat-pool"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Branch library se dobara poochna",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q`, `tries`, `limit` aur `gap`. Phir `q` lines, har request ki ek, har ek mein `tries` jode `how d`: attempt 1, 2, … ka nateeja.\n\n- `ok`, `busy` ya `gone`: attempt shuru hone ke `d` baad wo jawab aata hai.\n- `never`: koi jawab nahi (`d` `0` hai).\n- Request `i` ke attempt `k` ka `ok` jawab number `i * 100 + k` hai.",
+      "output_format": "Har request ki ek line: `R at T ; asks A ; cancels C ; timers L`. `R` `ok v` ya `fail reason` hai, `T` khatam hone ka time, `A` attempts ke shuru hone ke time comma se jude, `C` cancel hue attempt numbers (ya `-`), `L` tumhare kitne timers bache. Jo request kabhi khatam na ho uspar `R at T` ki jagah `stuck`.",
+      "constraints": "- `1 ≤ q ≤ 500`\n- `1 ≤ tries ≤ 6`\n- `1 ≤ limit ≤ 1000`\n- `0 ≤ gap ≤ 1000`\n- `0 ≤ d ≤ 2000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai."
+      },
+      "hints": [
+        "`await` wala loop ek ke baad ek attempt kar sakta hai.",
+        "Ek attempt ke liye uske promise ki us timer se race karao jo cancel karke reject kare; timer `finally` mein clear karo.",
+        "Error pakdo, `\"gone\"` ya aakhri attempt par loop chhodo, warna clock se `gap * k` baad resolve hone wale promise ko await karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har attempt ka time aur uske baad ka pause haath se jodte jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek loop: attempt ki cancel karne wale timer se race, timer clear, success, `\"gone\"` ya aakhri attempt par ruko, warna pause."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Request 1: 3 par busy, 5 ka pause, 8 se 18 tak khamoshi, 10 ka pause, phir theek limit par jawab. Request 2 `gone` par ruk jaati hai."
+            },
+            {
+              "explanation": "Pehla jawab 5 par aata, jo 4 ki limit ke baad hai, isliye cancel. 3 ke pause ke baad aakhri attempt busy hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Time limit wale safe retry ko kya chahiye?",
+        "back": "Har attempt ka naya timer jo cancel karke reject kare, `finally` mein clear; permanent error par retry nahi; badhta pause sirf attempts ke beech."
+      }
+    }
+  }
+}
