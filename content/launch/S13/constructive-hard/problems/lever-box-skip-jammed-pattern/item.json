@@ -1,0 +1,767 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "lever-box-skip-jammed-pattern",
+  "version": 1,
+  "title": "The lever box and the jammed pattern",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2390,
+  "tags": {
+    "topics": [
+      "graphs",
+      "constructive",
+      "recursion",
+      "bit-manipulation"
+    ],
+    "patterns": [
+      "hamiltonian-path-on-hypercube",
+      "split-on-one-bit",
+      "parity-invariant"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a toy maker who tests a box of levers, with our own numbers and tests; walks through all bit patterns that change one bit at a time are a classic idea, and here one pattern is forbidden and both ends are fixed.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Hard ad hoc, constructive and games",
+      "position": 111
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line with four integers `n`, `a`, `b` and `f`. The patterns `a`, `b` and `f` are three different numbers.",
+  "output_format": "Print `2^n - 1` integers on one line: the patterns in the order in which they appear, from `a` to `b`. If there is no such test, print `-1`.",
+  "constraints": "- `2 ≤ n ≤ 16`\n- `0 ≤ a, b, f < 2^n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 16
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 65535
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 0,
+      "max": 65535
+    },
+    {
+      "name": "f",
+      "type": "int",
+      "min": 0,
+      "max": 65535
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The answer is never empty: it has at least 3 patterns, or it is -1.",
+    "no_answer": "Print -1 if no such test exists.",
+    "multiple_answers": "Any correct order is accepted."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-crossing-lands-on-the-end.py"
+      },
+      "expect": "WA",
+      "why": "When f lies in the half of b, the crossing lever may bring the box straight to b, too early; this program does not look for that."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-looks-at-the-start-only.cpp"
+      },
+      "expect": "WA",
+      "why": "Checks the parity of the start but not of the end, so it prints a broken walk when only the end is impossible."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-always-split-on-the-top-lever.py"
+      },
+      "expect": "WA",
+      "why": "Splits on the highest lever even when a and b agree on it, and then the walk ends in the wrong half."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-jam-always-near-the-start.py"
+      },
+      "expect": "WA",
+      "why": "Believes that the half of the start always holds f, and removes it from the wrong half otherwise."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-try-every-flip.py"
+      },
+      "expect": "TLE",
+      "why": "Plain backtracking gets lost among the endless half-finished walks as soon as there are more than a few levers."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 0 5 2\n",
+          "expected": "0 4 6 7 3 1 5\n",
+          "explanation": "Each step flips one lever: 0 to 4 raises lever 3, 4 to 6 raises lever 2, and so on. Pattern 2 is missing, and all other seven appear once."
+        },
+        {
+          "input": "3 1 2 4\n",
+          "expected": "-1\n",
+          "explanation": "All three patterns have one lever up. Patterns with an odd and an even number of raised levers take turns, and only three odd ones may appear against four even ones. So the test cannot start with an odd one."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 2 0\n",
+          "note": "two levers, a walk of three patterns"
+        },
+        {
+          "input": "2 0 3 2\n",
+          "note": "two levers, both levers change between the ends"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 0 1 3\n",
+          "note": "two levers, impossible"
+        },
+        {
+          "input": "3 7 1 0\n",
+          "note": "three levers, all of them up at the start"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 0 3 1\n",
+          "note": "the jam is in the half of the end and the first crossing would land on the end"
+        },
+        {
+          "input": "4 0 7 1\n",
+          "note": "only the end has the wrong parity"
+        },
+        {
+          "input": "4 7 0 1\n",
+          "note": "only the start has the wrong parity"
+        },
+        {
+          "input": "4 12 15 4\n",
+          "note": "the ends agree on the top levers"
+        },
+        {
+          "input": "5 0 6 31\n",
+          "note": "the jam is the opposite corner"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 6 0 7\n",
+          "note": "the jam is the highest pattern of a small box"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "any"
+        ],
+        [
+          2,
+          2,
+          "near"
+        ],
+        [
+          3,
+          3,
+          "any"
+        ],
+        [
+          4,
+          3,
+          "near"
+        ],
+        [
+          5,
+          3,
+          "good"
+        ],
+        [
+          6,
+          3,
+          "good"
+        ],
+        [
+          7,
+          3,
+          "good"
+        ],
+        [
+          8,
+          3,
+          "badstart"
+        ],
+        [
+          9,
+          3,
+          "badend"
+        ],
+        [
+          10,
+          3,
+          "lowbits"
+        ],
+        [
+          11,
+          3,
+          "highbits"
+        ],
+        [
+          12,
+          3,
+          "farjam"
+        ],
+        [
+          13,
+          4,
+          "any"
+        ],
+        [
+          14,
+          4,
+          "any"
+        ],
+        [
+          15,
+          4,
+          "near"
+        ],
+        [
+          16,
+          4,
+          "near"
+        ],
+        [
+          17,
+          4,
+          "good"
+        ],
+        [
+          18,
+          4,
+          "good"
+        ],
+        [
+          19,
+          4,
+          "good"
+        ],
+        [
+          20,
+          4,
+          "good"
+        ],
+        [
+          21,
+          4,
+          "good"
+        ],
+        [
+          22,
+          4,
+          "lowbits"
+        ],
+        [
+          23,
+          4,
+          "highbits"
+        ],
+        [
+          24,
+          4,
+          "farjam"
+        ],
+        [
+          25,
+          4,
+          "badstart"
+        ],
+        [
+          26,
+          4,
+          "badend"
+        ],
+        [
+          27,
+          3,
+          "good"
+        ],
+        [
+          28,
+          4,
+          "good"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          16,
+          "good"
+        ],
+        [
+          32,
+          16,
+          "good"
+        ],
+        [
+          33,
+          15,
+          "good"
+        ],
+        [
+          34,
+          14,
+          "good"
+        ],
+        [
+          35,
+          12,
+          "good"
+        ],
+        [
+          36,
+          9,
+          "good"
+        ],
+        [
+          37,
+          8,
+          "farjam"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          16,
+          "near"
+        ],
+        [
+          42,
+          16,
+          "lowbits"
+        ],
+        [
+          43,
+          16,
+          "lowbits"
+        ],
+        [
+          44,
+          16,
+          "highbits"
+        ],
+        [
+          45,
+          16,
+          "farjam"
+        ],
+        [
+          46,
+          16,
+          "badend"
+        ],
+        [
+          47,
+          16,
+          "badstart"
+        ],
+        [
+          48,
+          15,
+          "near"
+        ],
+        [
+          49,
+          15,
+          "lowbits"
+        ],
+        [
+          50,
+          13,
+          "lowbits"
+        ],
+        [
+          51,
+          11,
+          "highbits"
+        ],
+        [
+          52,
+          10,
+          "lowbits"
+        ],
+        [
+          53,
+          10,
+          "near"
+        ],
+        [
+          54,
+          7,
+          "lowbits"
+        ],
+        [
+          55,
+          7,
+          "good"
+        ],
+        [
+          56,
+          6,
+          "good"
+        ],
+        [
+          57,
+          6,
+          "near"
+        ],
+        [
+          58,
+          6,
+          "lowbits"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "source": {
+      "$file": "checker.py"
+    }
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each flip changes the number of raised levers by one, so odd and even patterns take turns. The test has `2^n - 1` patterns. What does that say about `a`, `b` and `f`?",
+    "Take a lever on which `a` and `b` differ and split the patterns by it. One half contains `f`, the other half is complete. Walk one half fully, flip that lever, and walk the other half.",
+    "You need two recursions: a full half between ends of different parity, and a half without `f` between two ends whose parity is not that of `f`. Choose the crossing point so that its parity fits both halves, and so that it does not land on `b` or on `f`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "exponential in 2^n",
+      "space": "O(2^n)",
+      "summary": "Try the flips one after another with backtracking, and step back when no new pattern is left to reach."
+    },
+    {
+      "name": "optimal",
+      "time": "O(2^n)",
+      "space": "O(2^n)",
+      "summary": "Refuse if a or b has the parity of f. Otherwise split on a lever where a and b differ, and join a walk of the half without f to a walk of the half that has f."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "lever-box-skip-jammed-pattern-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The half with even numbers is walked without pattern 2, then lever 1 is flipped, and the half with odd numbers is walked in two pairs.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "b",
+          "f",
+          "free",
+          "d",
+          "rest",
+          "order"
+        ],
+        "steps": {
+          "three": {
+            "caption": "Only two levers are free and one pattern is jammed, so {a} goes to {b} through the one pattern that is left. The walk is {join(order)}.",
+            "focus": {
+              "layer": "order",
+              "at": "len(order) - 1"
+            }
+          },
+          "pair": {
+            "caption": "One lever is free: it takes pattern {a} to {b}. The walk is {join(order)}.",
+            "focus": {
+              "layer": "order",
+              "at": "len(order) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: every pattern but 2 appears once."
+        },
+        "view": [
+          {
+            "id": "order",
+            "layer": "array",
+            "label": "patterns so far",
+            "value": "order"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "a",
+              "b",
+              "f",
+              "free"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Visit all n-bit patterns but f, one bit at a time, from a to b. When and how?",
+    "back": "Possible exactly when a and b both have the other parity than f. Split on a bit where a and b differ: walk the half with f by the same rule, the full half between ends of different parity, and pick a crossing point that fits both and is not b."
+  },
+  "related": [
+    "k-distinct-gaps-order",
+    "magician-deal-piles-fewest-rounds"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lever wala dibba aur jam hone wala pattern",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line me chaar integers `n`, `a`, `b` aur `f`. Patterns `a`, `b` aur `f` teen alag numbers hain.",
+      "output_format": "Ek line me `2^n - 1` integers print karo: patterns jis kram me aate hain, `a` se `b` tak. Agar aisa koi test nahi hai, to `-1` print karo.",
+      "constraints": "- `2 ≤ n ≤ 16`\n- `0 ≤ a, b, f < 2^n`",
+      "statement_rules": {
+        "output_when_empty": "Jawab kabhi khaali nahi hota: usme kam se kam 3 patterns hain, ya wo -1 hai.",
+        "no_answer": "Agar aisa koi test nahi hai to -1 print karo.",
+        "multiple_answers": "Koi bhi sahi kram chalega."
+      },
+      "hints": [
+        "Har flip upar wale levers ki ginti ko ek se badalta hai, isliye odd aur even patterns baari baari aate hain. Test me `2^n - 1` patterns hain. Isse `a`, `b` aur `f` ke baare me kya pata chalta hai?",
+        "Aisa lever lo jo `a` aur `b` me alag hai aur patterns ko usse do hisson me baanto. Ek hisse me `f` hai, doosra poora hai. Ek hissa poora chalo, wo lever palto, phir doosra hissa chalo.",
+        "Do recursions chahiye: poora hissa jiske ends ki parity alag ho, aur bina `f` wala hissa jiske dono ends ki parity `f` se alag ho. Crossing ki jagah aisi chuno ki parity dono hisson me sahi baithe, aur wo `b` ya `f` par na pade."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Backtracking se ek ke baad ek flips try karo, aur jab koi naya pattern na bache to peeche lauto."
+        },
+        {
+          "name": "optimal",
+          "summary": "Agar a ya b ki parity f wali hai to mana karo. Nahi to us lever par baanto jo a aur b me alag hai, aur bina f wale hisse ki walk ko f wale hisse ki walk se jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Har step ek lever palatta hai: 0 se 4 me lever 3 upar jaata hai, 4 se 6 me lever 2, aur aise hi aage. Pattern 2 nahi aata, aur baaki saaton ek baar aate hain."
+            },
+            {
+              "explanation": "Teeno patterns me ek lever upar hai. Odd aur even ginti me upar levers wale patterns baari baari aate hain, aur sirf teen odd patterns aa sakte hain jabki even chaar hain. Isliye test odd se shuru nahi ho sakta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "lever-box-skip-jammed-pattern-run",
+          "alt": "Pehla sample. Even numbers wala hissa pattern 2 ke bina chala jaata hai, phir lever 1 palatta hai, aur odd numbers wala hissa do jodiyon me chala jaata hai.",
+          "data": {
+            "steps": {
+              "three": {
+                "caption": "Sirf do levers free hain aur ek pattern jam hai, isliye {a} se {b} tak bache hue ek pattern se jaate hain. Walk {join(order)} hai."
+              },
+              "pair": {
+                "caption": "Ek lever free hai: wo pattern {a} ko {b} banata hai. Walk {join(order)} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: 2 ke alawa har pattern ek baar aata hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "f ke alawa saare n-bit patterns par ek ek bit badal kar a se b tak jaao. Kab aur kaise?",
+        "back": "Tabhi jab a aur b dono ki parity f se alag ho. Aise bit par baanto jo a aur b me alag hai: f wala hissa isi niyam se chalo, poora hissa alag parity wale ends ke beech, aur crossing aisi lo jo dono me sahi baithe aur b na ho."
+      }
+    }
+  }
+}
