@@ -1,0 +1,793 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "maths-film-take-cut-and-restart",
+  "version": 1,
+  "title": "One long take, and the right time to shout cut",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2350,
+  "tags": {
+    "topics": [
+      "math",
+      "probability",
+      "graphs"
+    ],
+    "patterns": [
+      "optimal-stopping",
+      "restart",
+      "expectation-on-dag",
+      "dinkelbach"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a film director who restarts a long take, with our own numbers and tests; choosing when to start over to reach a goal in the least expected time is a classic optimal stopping idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "maths-for-cp",
+      "module": "Probability",
+      "position": 112
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `m` and `r`. The second line has `n - 1` integers `t[1] ... t[n-1]`. Each of the next `m` lines has two integers `a b`.",
+  "output_format": "Print one number, the expected minutes, with 6 digits after the point.",
+  "constraints": "- `2 ≤ n ≤ 20000`\n- `1 ≤ m ≤ 50000`\n- `0 ≤ r ≤ 10^6`\n- `1 ≤ t[v] ≤ 1000`\n- `1 ≤ a < b ≤ n`, all paths are different\n- Mark `n` can be reached from mark `1`, and the answer is at most `10^9`.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 20000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "minutes to walk back"
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 1000,
+      "note": "minutes of filming from a mark"
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "a path starts here"
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "and ends here, a < b"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Mark n can always be reached, so there is always a finite answer.",
+    "floating": "An error of 10^-6, absolute or relative, is accepted."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cut-only-when-forced.py"
+      },
+      "expect": "WA",
+      "why": "Cuts only at spoiled marks, and lets a slow or hopeless stretch run to its end."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-round-of-improvement.cpp"
+      },
+      "expect": "WA",
+      "why": "Improves the rule only once, using the answer of the never-cut rule, and does not repeat with the new answer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walking-back-is-free.py"
+      },
+      "expect": "WA",
+      "why": "Forgets the minutes of the walk back to mark 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-guess-again-and-again.py"
+      },
+      "expect": "TLE",
+      "why": "Puts the latest answer back in as the price of a cut until it settles, which needs millions of rounds when takes rarely succeed."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 4 2\n1 1 100\n1 2\n2 3\n2 4\n3 4\n",
+          "expected": "6.000000\n",
+          "explanation": "At mark 3 she cuts, since going on costs 100 minutes. A take then costs 1 + 1 minutes, plus 2 minutes of walking back half the time, so 3 minutes. It succeeds half the time: 3 / 0.5 = 6."
+        },
+        {
+          "input": "3 2 3\n4 7\n1 2\n1 3\n",
+          "expected": "11.000000\n",
+          "explanation": "Mark 2 is spoiled. One take costs 4 minutes, plus 3 minutes of walking back half the time, and succeeds half the time: 5.5 / 0.5 = 11."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 5\n3\n1 2\n",
+          "note": "one path straight to the end"
+        },
+        {
+          "input": "3 2 0\n1 1\n1 2\n2 3\n",
+          "note": "two steps, free walk back"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 1000000\n1000 1000\n1 2\n1 3\n",
+          "note": "largest walk back and filming times"
+        },
+        {
+          "input": "3 3 0\n1000 1000\n1 2\n1 3\n2 3\n",
+          "note": "free walk back, slow spoiled side"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 4 0\n5 6 7 8\n1 2\n2 3\n3 4\n4 5\n",
+          "note": "cutting never helps on a single line"
+        },
+        {
+          "input": "4 4 1000\n1 1 100\n1 2\n2 3\n2 4\n3 4\n",
+          "note": "a slow branch is worth cutting only if walking back is cheap"
+        },
+        {
+          "input": "5 6 1\n1 10 200 1000\n1 2\n1 5\n2 3\n2 5\n3 4\n4 5\n",
+          "note": "the rule changes only in the second round"
+        },
+        {
+          "input": "4 3 2\n3 9 4\n1 3\n3 4\n2 4\n",
+          "note": "a mark that no take reaches"
+        },
+        {
+          "input": "5 4 7\n2 1 1 1\n1 2\n1 3\n1 4\n1 5\n",
+          "note": "every mark but one is spoiled"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "16 16 1000000\n1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n1 2\n1 9\n2 3\n2 9\n3 4\n3 9\n4 5\n4 9\n5 6\n5 9\n6 7\n6 9\n7 8\n7 9\n8 16\n9 10\n",
+          "note": "a large answer from many traps in a row"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "random",
+          3
+        ],
+        [
+          2,
+          3,
+          "random",
+          0
+        ],
+        [
+          3,
+          4,
+          "random",
+          5
+        ],
+        [
+          4,
+          5,
+          "random",
+          100
+        ],
+        [
+          5,
+          6,
+          "random",
+          0
+        ],
+        [
+          6,
+          7,
+          "random",
+          1000
+        ],
+        [
+          7,
+          8,
+          "random",
+          10
+        ],
+        [
+          8,
+          9,
+          "random",
+          500
+        ],
+        [
+          9,
+          10,
+          "random",
+          2000
+        ],
+        [
+          10,
+          10,
+          "mixed",
+          0
+        ],
+        [
+          11,
+          10,
+          "mixed",
+          5
+        ],
+        [
+          12,
+          9,
+          "mixed",
+          100
+        ],
+        [
+          13,
+          8,
+          "mixed",
+          1000
+        ],
+        [
+          14,
+          10,
+          "slow",
+          0
+        ],
+        [
+          15,
+          8,
+          "slow",
+          50
+        ],
+        [
+          16,
+          6,
+          "slow",
+          3000
+        ],
+        [
+          17,
+          10,
+          "traps",
+          0
+        ],
+        [
+          18,
+          9,
+          "traps",
+          10
+        ],
+        [
+          19,
+          7,
+          "traps",
+          1000
+        ],
+        [
+          20,
+          10,
+          "rare",
+          1
+        ],
+        [
+          21,
+          9,
+          "rare",
+          100
+        ],
+        [
+          22,
+          10,
+          "path",
+          0
+        ],
+        [
+          23,
+          7,
+          "path",
+          9
+        ],
+        [
+          24,
+          10,
+          "star",
+          4
+        ],
+        [
+          25,
+          9,
+          "star",
+          0
+        ],
+        [
+          26,
+          10,
+          "random",
+          1
+        ],
+        [
+          27,
+          10,
+          "mixed",
+          20
+        ],
+        [
+          28,
+          9,
+          "slow",
+          5
+        ],
+        [
+          29,
+          10,
+          "traps",
+          100
+        ],
+        [
+          30,
+          10,
+          "rare",
+          0
+        ],
+        [
+          31,
+          10,
+          "mixed",
+          300
+        ],
+        [
+          32,
+          9,
+          "random",
+          30
+        ],
+        [
+          33,
+          8,
+          "rare",
+          50
+        ],
+        [
+          34,
+          10,
+          "mixed",
+          2000
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          20000,
+          "random",
+          0
+        ],
+        [
+          42,
+          20000,
+          "random",
+          1000
+        ],
+        [
+          43,
+          20000,
+          "mixed",
+          5
+        ],
+        [
+          44,
+          20000,
+          "mixed",
+          100000
+        ],
+        [
+          45,
+          20000,
+          "slow",
+          7
+        ],
+        [
+          46,
+          20000,
+          "path",
+          100
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          20000,
+          "rare",
+          0
+        ],
+        [
+          52,
+          20000,
+          "rare",
+          3
+        ],
+        [
+          53,
+          20000,
+          "rare",
+          100
+        ],
+        [
+          54,
+          20000,
+          "traps",
+          1
+        ],
+        [
+          55,
+          20000,
+          "traps",
+          10
+        ],
+        [
+          56,
+          19999,
+          "rare",
+          50
+        ],
+        [
+          57,
+          20000,
+          "slow",
+          1000
+        ],
+        [
+          58,
+          20000,
+          "star",
+          1000000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "numbers",
+    "tolerance": 0.000001
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If someone told you the best answer `X`, a cut would be worth exactly `r + X` minutes. What should the director do at each mark then?",
+    "For a fixed rule of where to cut, one take costs `A` minutes on average and succeeds with probability `S`. The total is `A / S`.",
+    "Start with \"cut only when forced\", compute `X = A / S`, choose the best rule for this `X` from the last mark backwards, and repeat until `X` stops falling."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n (n + m))",
+      "space": "O(n + m)",
+      "summary": "Try every set of marks at which to cut, work out the minutes and the success chance of one take, and keep the smallest ratio."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k (n + m)), k is the number of rounds, usually below 10",
+      "space": "O(n + m)",
+      "summary": "For a fixed cutting rule one take costs `A` and succeeds with `S`, so the total is `A/S`. To beat the current `X` a rule needs `A - S X < 0`; a backward pass minimises `A - S X` mark by mark, cutting where `A - r ≥ S X`. Its ratio is the next `X`. `X` only falls and the rules are finite, so this Dinkelbach iteration ends at the minimum, and it converges very fast."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "maths-film-take-cut-and-restar-run",
+      "kind": "dry-run",
+      "alt": "The first sample. With no cutting the total is 52 minutes. The next round cuts at mark 3 and gets 6. A third round changes nothing.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "out",
+          "t",
+          "r",
+          "cost",
+          "good",
+          "best",
+          "v",
+          "spend",
+          "chance",
+          "value"
+        ],
+        "steps": {
+          "mark": {
+            "caption": "Mark {v}: one take from here spends {cost[v]} minutes and succeeds with chance {good[v]}. The best total so far is {best}.",
+            "focus": {
+              "layer": "cost",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: no rule does better."
+        },
+        "view": [
+          {
+            "id": "cost",
+            "layer": "array",
+            "label": "minutes of one take from each mark (index 0 is not used)",
+            "value": "cost"
+          },
+          {
+            "id": "good",
+            "layer": "array",
+            "label": "chance that the take succeeds from there",
+            "value": "good"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "spend",
+              "chance",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "You may restart at any point. How do you find the least expected time to succeed?",
+    "back": "A rule costs A per attempt and succeeds with S: total A/S. Guess X, minimise A - S X backwards, take the new A/S, repeat (Dinkelbach). Do not iterate X = A + (1 - S) X."
+  },
+  "related": [
+    "maths-shooting-plan-mean-variance",
+    "maths-auditions-stop-when-good",
+    "maths-library-intern-lost-book"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek lamba take aur cut bolne ka sahi time",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `m` aur `r` hain. Doosri line me `n - 1` integers `t[1] ... t[n-1]` hain. Agli `m` lines me har ek me do integers `a b` hain.",
+      "output_format": "Ek number print karo, expected minutes, point ke baad 6 digits ke saath.",
+      "constraints": "- `2 ≤ n ≤ 20000`\n- `1 ≤ m ≤ 50000`\n- `0 ≤ r ≤ 10^6`\n- `1 ≤ t[v] ≤ 1000`\n- `1 ≤ a < b ≤ n`, saare raaste alag hain\n- Mark `1` se mark `n` tak pahuncha ja sakta hai, aur jawab zyada se zyada `10^9` hai.",
+      "statement_rules": {
+        "output_when_empty": "Mark n hamesha pahuncha ja sakta hai, to finite jawab hamesha hota hai.",
+        "floating": "10^-6 ki galti, absolute ya relative, chalti hai."
+      },
+      "hints": [
+        "Agar koi best jawab `X` bata de, to cut ki keemat theek `r + X` minute hoti. Tab director har mark par kya kare?",
+        "Kahan cut karna hai ye niyam tay ho, to ek take average `A` minute leta hai aur `S` probability se safal hota hai. Total `A / S` hai.",
+        "\"Sirf majboori me cut\" se shuru karo, `X = A / S` nikalo, is `X` ke liye aakhri mark se peeche best niyam chuno, aur tab tak dohrao jab tak `X` girta rahe."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Jin marks par cut karna hai unka har set try karo, ek take ke minute aur safalta ka chance nikalo, aur sabse chhota ratio rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Cut ka niyam tay ho to ek take `A` minute leta hai aur `S` se safal hota hai, total `A/S`. Maujooda `X` se behtar hone ke liye `A - S X < 0` chahiye; ek backward pass har mark par `A - S X` ko minimise karta hai aur `A - r ≥ S X` par cut karta hai. Uska ratio agla `X` hai. `X` sirf ghatta hai aur niyam ginti ke hain, to ye Dinkelbach iteration minimum par rukta hai, aur bahut tez."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Mark 3 par wo cut bolti hai, kyunki aage badhna 100 minute ka hai. Tab ek take 1 + 1 minute leta hai, aur aadhi baar 2 minute wapas chalna, yaani 3 minute. Aadhi baar safal: 3 / 0.5 = 6."
+            },
+            {
+              "explanation": "Mark 2 kharab hai. Ek take 4 minute leta hai, aur aadhi baar 3 minute wapas chalna, aur aadhi baar safal hota hai: 5.5 / 0.5 = 11."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "maths-film-take-cut-and-restar-run",
+          "alt": "Pehla sample. Bina cut ke total 52 minute hai. Agla round mark 3 par cut karta hai aur 6 paata hai. Teesra round kuchh nahi badalta.",
+          "data": {
+            "steps": {
+              "mark": {
+                "caption": "Mark {v}: yahan se ek take {cost[v]} minute leta hai aur {good[v]} chance se safal hota hai. Ab tak ka best total {best} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: isse behtar koi niyam nahi."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kabhi bhi restart kar sakte ho. Safal hone ka sabse kam expected time kaise nikaalein?",
+        "back": "Niyam ek attempt me A leta hai aur S se safal hota hai: total A/S. X maano, A - S X ko peeche se minimise karo, naya A/S lo, dohrao (Dinkelbach). X = A + (1 - S) X mat ghumao."
+      }
+    }
+  }
+}

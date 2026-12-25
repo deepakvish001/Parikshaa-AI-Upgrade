@@ -1,0 +1,714 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "maths-lost-wagon-workshop-chance",
+  "version": 1,
+  "title": "Will the loose wagon reach a workshop",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1800,
+  "tags": {
+    "topics": [
+      "maths",
+      "probability",
+      "trees"
+    ],
+    "patterns": [
+      "absorbing-markov-chain",
+      "tree-equations"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own railway yard story and tests; absorption probability of a random walk on a tree with two kinds of exits is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "maths-for-cp",
+      "module": "Probability",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. The second line has the types `t[1..n]`. If `n > 1`, the third line has the parents of junctions `2..n`. Junction `i` has a track to its parent, and the parent's number is smaller than `i`.",
+  "output_format": "Print `n` integers on one line: the values for junctions `1..n` modulo `998244353`.",
+  "constraints": "- `1 ≤ n ≤ 50000`\n- `t[i]` is `0`, `1` or `2`, and at least one `t[i]` is not `0`\n- `1 ≤ parent of junction i < i`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 0,
+      "max": 2
+    },
+    {
+      "name": "parent",
+      "type": "int",
+      "min": 1,
+      "max": 49999,
+      "note": "smaller than the junction"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no shed is a workshop, every value is 0; all n values are still printed."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-children-never-pull-back.py"
+      },
+      "expect": "WA",
+      "why": "Divides by the number of neighbours only, forgetting that each child's value contains the parent's own value."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-rolls-away-from-root.py"
+      },
+      "expect": "WA",
+      "why": "Lets the wagon roll only towards children, as if it could never go back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-inner-sheds-do-not-stop.py"
+      },
+      "expect": "WA",
+      "why": "Treats a shed with two or more tracks as a plain junction, so only sheds at the ends stop the wagon."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-share-of-workshops.py"
+      },
+      "expect": "WA",
+      "why": "Gives every plain junction the share of workshops among all sheds, ignoring where they are."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-solve-again-for-every-start.py"
+      },
+      "expect": "TLE",
+      "why": "Roots the yard again at every junction and solves only for that one, which is n passes of length n."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n1 0 0 0 2\n1 2 3 4\n",
+          "expected": "1 249561089 499122177 748683265 0\n",
+          "explanation": "It is one straight line. The chances are 1, 3/4, 1/2, 1/4 and 0, since each plain junction is the average of its two neighbours."
+        },
+        {
+          "input": "4\n0 1 1 2\n1 1 1\n",
+          "expected": "665496236 1 1 0\n",
+          "explanation": "From junction 1 the wagon goes to one of three sheds, two of them workshops, so the chance is 2/3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1\n",
+          "note": "one workshop alone"
+        },
+        {
+          "input": "1\n2\n",
+          "note": "one scrap shed alone"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n0 1\n1\n",
+          "note": "one plain junction and one workshop"
+        },
+        {
+          "input": "3\n2 0 0\n1 2\n",
+          "note": "the root is the shed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n0 0 0 1 0 0\n1 2 2 3 3\n",
+          "note": "one workshop only, so every answer is one"
+        },
+        {
+          "input": "5\n0 2 0 0 2\n1 1 3 3\n",
+          "note": "no workshop at all"
+        },
+        {
+          "input": "7\n1 0 0 2 0 0 1\n1 2 3 4 5 6\n",
+          "note": "a shed in the middle blocks the two sides"
+        },
+        {
+          "input": "5\n2 0 0 1 0\n1 1 1 1\n",
+          "note": "a shed as the centre of a star"
+        },
+        {
+          "input": "8\n0 0 1 2 0 0 0 0\n1 1 2 2 5 5 1\n",
+          "note": "plain leaves hang beside the exits"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1 2 1 2 1 2\n1 2 3 4 5\n",
+          "note": "every junction is a shed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "random",
+          "dense"
+        ],
+        [
+          2,
+          3,
+          "random",
+          "two"
+        ],
+        [
+          3,
+          4,
+          "deep",
+          "leaves"
+        ],
+        [
+          4,
+          5,
+          "star",
+          "leaves"
+        ],
+        [
+          5,
+          6,
+          "binary",
+          "one"
+        ],
+        [
+          6,
+          7,
+          "random",
+          "sparse"
+        ],
+        [
+          7,
+          8,
+          "path",
+          "two"
+        ],
+        [
+          8,
+          9,
+          "star",
+          "dense"
+        ],
+        [
+          9,
+          10,
+          "random",
+          "leaves"
+        ],
+        [
+          10,
+          11,
+          "deep",
+          "sparse"
+        ],
+        [
+          11,
+          12,
+          "binary",
+          "leaves"
+        ],
+        [
+          12,
+          7,
+          "star",
+          "scrap"
+        ],
+        [
+          13,
+          9,
+          "path",
+          "dense"
+        ],
+        [
+          14,
+          10,
+          "random",
+          "one"
+        ],
+        [
+          15,
+          12,
+          "star",
+          "one"
+        ],
+        [
+          16,
+          8,
+          "random",
+          "two"
+        ],
+        [
+          17,
+          11,
+          "path",
+          "sparse"
+        ],
+        [
+          18,
+          12,
+          "random",
+          "dense"
+        ],
+        [
+          19,
+          6,
+          "star",
+          "two"
+        ],
+        [
+          20,
+          10,
+          "binary",
+          "two"
+        ],
+        [
+          21,
+          12,
+          "deep",
+          "leaves"
+        ],
+        [
+          22,
+          5,
+          "random",
+          "one"
+        ],
+        [
+          23,
+          12,
+          "random",
+          "leaves"
+        ],
+        [
+          24,
+          11,
+          "binary",
+          "dense"
+        ],
+        [
+          25,
+          9,
+          "deep",
+          "two"
+        ],
+        [
+          26,
+          12,
+          "path",
+          "leaves"
+        ],
+        [
+          27,
+          10,
+          "star",
+          "sparse"
+        ],
+        [
+          28,
+          12,
+          "binary",
+          "sparse"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "random",
+          "leaves"
+        ],
+        [
+          42,
+          50000,
+          "binary",
+          "leaves"
+        ],
+        [
+          43,
+          50000,
+          "deep",
+          "sparse"
+        ],
+        [
+          44,
+          50000,
+          "random",
+          "dense"
+        ],
+        [
+          45,
+          49999,
+          "random",
+          "sparse"
+        ],
+        [
+          46,
+          50000,
+          "random",
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          50000,
+          "path",
+          "two"
+        ],
+        [
+          52,
+          50000,
+          "star",
+          "leaves"
+        ],
+        [
+          53,
+          50000,
+          "path",
+          "sparse"
+        ],
+        [
+          54,
+          50000,
+          "binary",
+          "two"
+        ],
+        [
+          55,
+          49999,
+          "deep",
+          "two"
+        ],
+        [
+          56,
+          50000,
+          "random",
+          "two"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Write one equation for every plain junction: its chance is the average of its neighbours' chances.",
+    "On a tree, a junction's chance can be written as A + B times the chance of its parent.",
+    "Find A and B from the leaves up, then fill the real values from the root down."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^3)",
+      "space": "O(n^2)",
+      "summary": "Write the n equations in a table and solve them by Gaussian elimination with exact fractions."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log P)",
+      "space": "O(n)",
+      "summary": "A shed has x = 1 or 0. A plain junction with d neighbours has d x = x(parent) + sum of x(child). Put x(child) = A + B x for each child: (d - sum B) x = sum A + x(parent), so x = A + B x(parent) with B = 1 / (d - sum B) and A = sum A times B. Compute from the last junction to the first, then fill values from the first onwards."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "maths-lost-wagon-workshop-chan-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Junctions 5 to 1 are folded into their parents one at a time, then values are filled from the root.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "p",
+          "a",
+          "b",
+          "top_a"
+        ],
+        "steps": {
+          "fold": {
+            "caption": "Junction {v}: its chance is A = {a[v]} plus B = {b[v]} times its parent's. Add them into junction {p}.",
+            "focus": {
+              "layer": "top_a",
+              "at": "p"
+            }
+          }
+        },
+        "end": {
+          "caption": "Filling from junction 1 downwards gives {join($out)}, which stand for 1, 3/4, 1/2, 1/4, 0."
+        },
+        "view": [
+          {
+            "id": "top_a",
+            "layer": "array",
+            "label": "sum of A from the children (index 0 unused)",
+            "value": "top_a"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "p"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Random walk on a tree until it hits an exit. How do you get every start's chance?",
+    "back": "Write x = A + B · x(parent) from the leaves up, then fill from the root down. O(n log P)."
+  },
+  "related": [
+    "maths-hospital-file-counters-wait",
+    "maths-ring-shuttle-junction-trip-minutes"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Bhatakta wagon workshop pahunchega ya nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n`. Doosri line me types `t[1..n]`. Agar `n > 1` hai, to teesri line me junctions `2..n` ke parents. Junction `i` se uske parent tak ek track hai, aur parent ka number `i` se chhota hota hai.",
+      "output_format": "Ek line me `n` integers print karo: junctions `1..n` ke values modulo `998244353`.",
+      "constraints": "- `1 ≤ n ≤ 50000`\n- `t[i]` `0`, `1` ya `2` hai, aur kam se kam ek `t[i]` `0` nahi hai\n- `1 ≤ parent of junction i < i`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi shed workshop nahi hai, to har value 0 hai; phir bhi saare n values print hote hain."
+      },
+      "hints": [
+        "Har saade junction ki ek equation likho: uska chance uske padosiyon ke chances ka average hai.",
+        "Tree me junction ka chance \"A + B × parent ka chance\" ki shakal me likha ja sakta hai.",
+        "A aur B leaves se upar ki taraf nikalo, phir root se neeche asli values bharo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "n equations ek table me likho aur exact fractions ke saath Gaussian elimination se solve karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Shed ka x = 1 ya 0. d padosiyon wale saade junction me d x = x(parent) + sum x(child). Har child ke liye x(child) = A + B x rakho: (d - sum B) x = sum A + x(parent), to x = A + B x(parent), jahan B = 1 / (d - sum B) aur A = sum A times B. Aakhri junction se pehle tak A, B nikalo, phir pehle se aage values bharo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ye ek seedhi line hai. Chances 1, 3/4, 1/2, 1/4 aur 0 hain, kyunki har saada junction apne do padosiyon ka average hai."
+            },
+            {
+              "explanation": "Junction 1 se wagon teen sheds me se ek par jaata hai, do workshop hain, to chance 2/3."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "maths-lost-wagon-workshop-chan-run",
+          "alt": "Pehla sample. Junction 5 se 1 tak ek ek karke parent me jodte hain, phir root se values bharte hain.",
+          "data": {
+            "steps": {
+              "fold": {
+                "caption": "Junction {v}: uska chance A = {a[v]} aur B = {b[v]} times parent ka chance hai. Inhe junction {p} me jodo."
+              }
+            },
+            "end": {
+              "caption": "Junction 1 se neeche bharne par {join($out)} milta hai, yaani 1, 3/4, 1/2, 1/4, 0."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tree par random walk exit tak. Har start ka chance kaise nikaloge?",
+        "back": "Leaves se upar x = A + B · x(parent) likho, phir root se neeche bharo. O(n log P)."
+      }
+    }
+  }
+}
