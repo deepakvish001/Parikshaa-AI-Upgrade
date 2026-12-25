@@ -2,7 +2,7 @@
 
 **Jin dishes ko 4 nahi mila unki list banao, sabse kamzor pehle, aur bina rating wali aakhir me.**
 
-Sample me Samosa (2.8) sabse aage hai, phir Idli aur Poha (dono 3.6). Theek 4 wala Dosa bahar hai.
+Sample me Samosa (2.8) sabse aage hai, phir Idli aur Poha (dono 3.6), aur bina rating wali Lassi aakhir me. Vada Pav (4.5) bahar hai.
 
 ## Samasya samjho
 

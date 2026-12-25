@@ -42,9 +42,9 @@
       "id": "sample-1",
       "hidden": false,
       "purpose": "sample",
-      "rows_sql": "INSERT INTO dishes VALUES (1, 'Poha', 30, 3.6), (2, 'Vada Pav', 20, 4.5), (3, 'Idli', 35, 3.6), (4, 'Samosa', 15, 2.8), (5, 'Dosa', 60, 4.0);",
-      "expected": "4\tSamosa\t15\t2.8\n3\tIdli\t35\t3.6\n1\tPoha\t30\t3.6\n",
-      "explanation": "Dosa is rated exactly 4 and Vada Pav 4.5, so both are out. Samosa has the lowest rating. Idli and Poha tie at 3.6, so the costlier Idli comes first. Every dish here is rated; an unrated one would be listed at the end."
+      "rows_sql": "INSERT INTO dishes VALUES (1, 'Idli', 35, 3.6), (2, 'Vada Pav', 20, 4.5), (3, 'Poha', 30, 3.6), (4, 'Samosa', 15, 2.8), (5, 'Lassi', 40, NULL);",
+      "expected": "4\tSamosa\t15\t2.8\n1\tIdli\t35\t3.6\n3\tPoha\t30\t3.6\n5\tLassi\t40\tNULL\n",
+      "explanation": "Vada Pav is rated 4.5, so it is out. Samosa has the lowest rating. Idli and Poha tie at 3.6, so the costlier Idli comes first. Nobody has rated Lassi: it still belongs in the list, and it goes at the end."
     },
     {
       "id": "empty",
@@ -135,15 +135,15 @@
     },
     {
       "src": {
-        "$file": "wrong-nulls-first.sql"
+        "$file": "wrong-no-price.sql"
       },
-      "why": "SQLite puts NULL first in an ascending sort, so unrated dishes lead the list."
+      "why": "Forgets that the costlier dish comes first among equal ratings."
     },
     {
       "src": {
-        "$file": "wrong-zero.sql"
+        "$file": "wrong-up-to-four.sql"
       },
-      "why": "Treating a missing rating as 0 sorts unrated dishes first."
+      "why": "A dish rated exactly 4 has earned it, so <= 4 lists one too many."
     }
   ],
   "starter": "-- dish_id, dish, price, rating of dishes not yet rated 4 or more.\nSELECT dish_id, dish, price, rating\nFROM dishes\nORDER BY dish_id;",

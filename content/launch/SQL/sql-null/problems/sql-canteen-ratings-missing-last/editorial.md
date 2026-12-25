@@ -2,7 +2,7 @@
 
 **List the dishes that have not earned a 4, weakest first, with unrated dishes at the end.**
 
-In the sample, Samosa (2.8) leads, then Idli and Poha (both 3.6). Dosa at exactly 4 is left out.
+In the sample, Samosa (2.8) leads, then Idli and Poha (both 3.6), and the unrated Lassi comes last. Vada Pav (4.5) is left out.
 
 ## Understand The Problem
 
