@@ -57,6 +57,16 @@ elif kind == "dense":
     noise(30000 - len(links), 1, big // 2)
     k = 20000
     b = big
+elif kind == "sieve":
+    # a long road of equal links, a weak last link, and many different limits in between
+    for i in range(1, n - 1):
+        add(i, i + 1, big)
+    add(n - 1, n, rng.randint(2, 9))
+    n -= 1
+    noise(2 * n + 1 - len(links), 1000, big // 2)
+    n += 1
+    k = 20000
+    b = 3
 else:
     layer = 2
     while layer + 1 < n:

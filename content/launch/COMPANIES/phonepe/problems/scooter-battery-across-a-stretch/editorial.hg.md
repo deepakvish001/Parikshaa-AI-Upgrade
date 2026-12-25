@@ -32,7 +32,7 @@ cap 6, tukde 4 aur -5, shuruaat 3 lo. Pehle tukde ke baad level 6 hai, 7 nahi. D
 
 ### Brute force
 
-Ride ke har tukde par chalo. 25000 rides aur 25000 tukdon me ye 600 million se zyada steps hain.
+Ride ke har tukde par chalo. 25000 rides aur 100000 tukdon me ye 2.5 billion tak steps hain.
 
 ### Optimal
 
