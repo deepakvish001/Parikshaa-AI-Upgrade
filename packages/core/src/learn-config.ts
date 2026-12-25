@@ -113,6 +113,8 @@ export const LEARN_FEATURE_IDS = [
   // ---- The plan page and Practice in the course's order ----
   "courseOrder",
   "planPage",
+  // ---- The timed tests at the end of a stage ----
+  "stageTests",
   // ---- Lane H ----
   "landing",
   "termsPage",
@@ -122,7 +124,7 @@ export const LEARN_FEATURE_IDS = [
 ] as const;
 
 /** The features that are on until staff turn them off (owner, 24 Dec 2026): a setting saved before them reads as on. */
-export const FEATURES_ON: ReadonlySet<string> = new Set(["courseOrder", "planPage"]);
+export const FEATURES_ON: ReadonlySet<string> = new Set(["courseOrder", "planPage", "stageTests"]);
 
 export type LearnFeatureId = (typeof LEARN_FEATURE_IDS)[number];
 export type LearnFeatures = Readonly<Record<LearnFeatureId, boolean>>;

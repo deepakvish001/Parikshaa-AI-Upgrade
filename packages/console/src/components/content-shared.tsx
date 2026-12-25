@@ -368,6 +368,13 @@ export function UploadReport({ client, id, publish: may, pollMs }: { client: Con
               ))}
             </ul>
           ) : null}
+          {(publish.data.stageTests?.warnings ?? []).length > 0 ? (
+            <ul aria-label="Stage tests left out">
+              {publish.data.stageTests!.warnings.map((w) => (
+                <li key={w}>{w}</li>
+              ))}
+            </ul>
+          ) : null}
         </Banner>
       ) : null}
       {publish.isError ? (

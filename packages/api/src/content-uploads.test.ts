@@ -538,7 +538,7 @@ describe("v1.1 at intake and publish (plan P02b)", () => {
     expect(statuses(ok)).toEqual([["list-total", "passed"]]);
   });
 
-  it("refuses at publish what Learn cannot show yet and a premium problem, with a code each, and publishes the rest", async () => {
+  it("refuses a premium problem at publish, with its code, and publishes the rest: a reserved one hidden", async () => {
     // Pictures publish since P20b (lane 3A): this server keeps them in the library's rows (development, CI), and an
     // item naming library pictures it does not have fails at intake (M10). A server that keeps none (production until
     // the learn-media bucket, O28) refuses any picture there instead; content-pictures.test.ts has both and the rest.
@@ -553,10 +553,9 @@ describe("v1.1 at intake and publish (plan P02b)", () => {
     const res = await call("POST", owner, "/practice-admin/content/publish", { upload: u.id });
     expect(res.statusCode, res.payload).toBe(200);
     expect(res.json()).toEqual({
-      published: [{ namespace: "problem", slug: "sql-customer-totals", version: 1 }],
+      published: [{ namespace: "problem", slug: "list-total", version: 1 }, { namespace: "problem", slug: "sql-customer-totals", version: 1 }],
       refused: [
         { namespace: "problem", slug: "apt-quant-two-numbers", code: "premium_unsupported", message: "premium problems are not locked yet: publish it as public, or wait for the problem lock (P40)" },
-        { namespace: "problem", slug: "list-total", code: "needs_platform", message: "this item has a reserved flag (reserved: true, for checkpoints); Learn cannot show it yet: publish it without them, or wait for the slice that shows them" },
       ],
     });
     expect((await call("GET", null, "/practice/learn/problems/list-total")).statusCode).toBe(404);

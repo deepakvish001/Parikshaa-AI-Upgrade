@@ -182,6 +182,8 @@ export interface PracticeProblem {
   readonly fromBank: string | null;
   readonly position: number;
   readonly published: boolean;
+  /** True for a stage test's problem (migration 0116): never published, met only in an attempt. Absent for every other. */
+  readonly reserved?: true;
   readonly updatedAt: string;
   /**
    * The language of the texts above (plan P09). Read only when asked (problemBySlug's `withTranslations`), never by a
@@ -250,6 +252,8 @@ export interface ProblemBrief {
   readonly tags: readonly string[];
   readonly position: number;
   readonly published: boolean;
+  /** True for a stage test's problem (migration 0116), in staff's scope alone. Absent for every other. */
+  readonly reserved?: true;
   readonly kind: Question["kind"];
   /** A code question's default language; null for any other kind. */
   readonly language: string | null;
@@ -276,6 +280,8 @@ export interface ProblemDraft {
   readonly fromBank: string | null;
   readonly position: number;
   readonly published: boolean;
+  /** Kept for a stage test (migration 0116), and so never published. Absent: not for a new problem; for one saved before, as it was. */
+  readonly reserved?: boolean;
   /** The language of its texts. Absent: English for a new problem; for one saved before, as it was. */
   readonly textLanguage?: TextLanguage;
   /** Its texts in other languages (strict: `ProblemTextOverlay`). Absent: none for a new problem; for one saved before, as they were. */
@@ -374,6 +380,7 @@ interface ProblemRow {
   from_bank: string | null;
   position: number;
   published: boolean;
+  reserved: boolean;
   updated_at: string | Date;
 }
 const toProblem = (r: ProblemRow): PracticeProblem => ({
@@ -388,9 +395,10 @@ const toProblem = (r: ProblemRow): PracticeProblem => ({
   fromBank: r.from_bank,
   position: r.position,
   published: r.published,
+  ...(r.reserved ? { reserved: true as const } : {}),
   updatedAt: iso(r.updated_at),
 });
-const PROBLEM_COLUMNS = "id, slug, title, question, difficulty, tags, editorial, hint, from_bank, position, published, updated_at";
+const PROBLEM_COLUMNS = "id, slug, title, question, difficulty, tags, editorial, hint, from_bank, position, published, reserved, updated_at";
 /** A problem row as read with its language and its texts in other languages (problemBySlug's and problemsByIds' `withTranslations`). */
 type TextRow = ProblemRow & { text_language?: TextLanguage; translations?: unknown };
 const withTexts = (r: TextRow): PracticeProblem => ({ ...toProblem(r), textLanguage: r.text_language!, translations: readTranslations(problemTextOverlay, r.translations) });
@@ -463,6 +471,7 @@ interface BriefRow {
   tags: string[];
   position: number;
   published: boolean;
+  reserved: boolean;
   kind: Question["kind"];
   language: string | null;
   languages: unknown;
@@ -478,6 +487,7 @@ const toBrief = (r: BriefRow): ProblemBrief => {
     tags: r.tags,
     position: Number(r.position),
     published: r.published,
+    ...(r.reserved ? { reserved: true as const } : {}),
     kind: r.kind,
     language,
     // As languagesOf: the listed ones, or else the default alone.
@@ -489,7 +499,7 @@ const toBrief = (r: BriefRow): ProblemBrief => {
  * columns, which Postgres keeps from it (migration 0107): no question is read,
  * and the largest list costs the rows alone.
  */
-const BRIEF_FROM = `SELECT p.id, p.slug, p.title, p.difficulty, p.tags, p.position, p.published,
+const BRIEF_FROM = `SELECT p.id, p.slug, p.title, p.difficulty, p.tags, p.position, p.published, p.reserved,
          p.question_kind AS kind, p.question_language AS language, p.question_languages AS languages
   FROM practice_problems p`;
 
@@ -1001,8 +1011,8 @@ export class PracticeStore {
       const id = this.#newId();
       try {
         const rows = await tx.query<ProblemRow>(
-          `INSERT INTO practice_problems (org_id, id, slug, title, question, difficulty, tags, editorial, from_bank, position, published, hint, text_language, translations, level, extras)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, COALESCE($13, 'en'), COALESCE($14::jsonb, '{}'), $15, COALESCE($16::jsonb, '{}')) RETURNING ${PROBLEM_COLUMNS}`,
+          `INSERT INTO practice_problems (org_id, id, slug, title, question, difficulty, tags, editorial, from_bank, position, published, hint, text_language, translations, level, extras, reserved)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, COALESCE($13, 'en'), COALESCE($14::jsonb, '{}'), $15, COALESCE($16::jsonb, '{}'), $17) RETURNING ${PROBLEM_COLUMNS}`,
           [
             orgId,
             id,
@@ -1020,6 +1030,7 @@ export class PracticeStore {
             translations,
             more.level,
             more.extras,
+            draft.reserved ?? false,
           ],
         );
         return toProblem(rows[0]!);
@@ -1040,7 +1051,8 @@ export class PracticeStore {
           `UPDATE practice_problems
               SET slug = $3, title = $4, question = $5, difficulty = $6, tags = $7, editorial = $8, position = $9, published = $10, hint = $11,
                   text_language = COALESCE($12, text_language), translations = COALESCE($13::jsonb, translations),
-                  level = CASE WHEN $14 THEN $15 ELSE level END, extras = CASE WHEN $14 THEN COALESCE($16::jsonb, extras) ELSE extras END, updated_at = now()
+                  level = CASE WHEN $14 THEN $15 ELSE level END, extras = CASE WHEN $14 THEN COALESCE($16::jsonb, extras) ELSE extras END,
+                  reserved = COALESCE($17::boolean, reserved), updated_at = now()
             WHERE org_id = $1 AND id = $2 RETURNING ${PROBLEM_COLUMNS}`,
           [
             orgId,
@@ -1059,6 +1071,7 @@ export class PracticeStore {
             more.given,
             more.level,
             more.extras,
+            draft.reserved ?? null,
           ],
         );
         return rows[0] === undefined ? null : toProblem(rows[0]);

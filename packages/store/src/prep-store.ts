@@ -468,7 +468,7 @@ export class PrepStore {
       );
       const problemIds = [...new Set(items.flatMap((i) => (i.problem_id === null ? [] : [i.problem_id])))];
       const lessonIds = [...new Set(items.flatMap((i) => (i.lesson_id === null ? [] : [i.lesson_id])))];
-      const problems = problemIds.length === 0 ? [] : await tx.query(`UPDATE practice_problems SET published = $3, updated_at = now() WHERE org_id = $1 AND id = ANY($2::text[]) RETURNING id`, [orgId, problemIds, published]);
+      const problems = problemIds.length === 0 ? [] : await tx.query(`UPDATE practice_problems SET published = $3, updated_at = now() WHERE org_id = $1 AND id = ANY($2::text[]) AND NOT (reserved AND $3) RETURNING id`, [orgId, problemIds, published]);
       const lessons = lessonIds.length === 0 ? [] : await tx.query(`UPDATE prep_lessons SET published = $3, updated_at = now() WHERE org_id = $1 AND id = ANY($2::text[]) RETURNING id`, [orgId, lessonIds, published]);
       return { problems: problems.length, lessons: lessons.length };
     });

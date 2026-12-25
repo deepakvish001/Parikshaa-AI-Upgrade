@@ -394,7 +394,7 @@ export class LearnAptitudeStore {
 
   /* ---- what the console's builders pick from ---- */
 
-  /** Choice and number questions by title, address or tag (`ids`: these), at most 50. Their kind is a column of its own (0107), so no question is opened. */
+  /** Choice and number questions, but a stage test's (`reserved`), by title, address or tag (`ids`: these), at most 50. Their kind is a column of its own (0107), so no question is opened. */
   async questions(orgId: OrgId, by: { readonly q: string } | { readonly ids: readonly string[] } | { readonly slugs: readonly string[] }): Promise<readonly QuestionPick[]> {
     const like = `%${("q" in by ? by.q : "").replace(/[\\%_]/g, "\\$&")}%`;
     const [where, param, many] =
@@ -404,7 +404,7 @@ export class LearnAptitudeStore {
     return this.#staff(orgId, (tx) =>
       tx.query<QuestionPick>(
         `SELECT id, slug, title, difficulty, tags, published, question_kind AS kind FROM practice_problems
-          WHERE org_id = $1 AND ${where} ${many ? "" : "AND question_kind IN ('mcq', 'numeric')"} ORDER BY position, id ${many ? "" : "LIMIT 50"}`,
+          WHERE org_id = $1 AND NOT reserved AND ${where} ${many ? "" : "AND question_kind IN ('mcq', 'numeric')"} ORDER BY position, id ${many ? "" : "LIMIT 50"}`,
         [orgId, param],
       ),
     );

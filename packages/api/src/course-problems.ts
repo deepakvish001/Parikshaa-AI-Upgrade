@@ -28,17 +28,22 @@ export interface CourseHeadings {
   readonly modules: readonly { readonly title: string; readonly stage: string | null; readonly lang: TextLanguage }[];
 }
 
+/** A stage's title in the reading language asked for: as staff keep it in the catalog (`order`), else the built-in one. Null for no such stage. */
+export function stageTitle(stage: string, order: CourseOrder | null, want: TextLanguage | undefined): string | null {
+  const s = order?.stages.get(stage) ?? BUILT_IN.get(stage);
+  return s === undefined ? null : want === undefined ? s.title : titleIn(s.texts, s.title, want);
+}
+
 /** The course's headings in the reading language asked for, where they have it. */
 export function courseHeadings(order: CourseOrder, want: TextLanguage | undefined): CourseHeadings {
   return {
     track: COURSE_TRACK,
     total: order.problems.size,
     modules: order.modules.map((m) => {
-      const stage = m.stage === null ? undefined : (order.stages.get(m.stage) ?? BUILT_IN.get(m.stage));
       const inWant = want !== undefined && m.texts.titles[want] !== undefined;
       return {
         title: want === undefined ? m.title : titleIn(m.texts, m.title, want),
-        stage: stage === undefined ? null : want === undefined ? stage.title : titleIn(stage.texts, stage.title, want),
+        stage: m.stage === null ? null : stageTitle(m.stage, order, want),
         lang: inWant ? want : m.texts.textLanguage,
       };
     }),

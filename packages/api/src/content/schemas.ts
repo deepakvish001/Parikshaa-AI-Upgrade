@@ -266,8 +266,7 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
                       }
                     }
                   },
-                  "x-db": "prep_checkpoints (plan P44, migration 0084)",
-                  "x-needs-platform": "Checkpoints and timed attempts (P44, P45). Until then they are kept with the upload's manifest only."
+                  "x-db": "prep_checkpoints (plan P44, migration 0116)"
                 },
                 "translations": {
                   "description": "v1.1: the track's title, description, module titles, stage titles and checkpoint titles in another language; modules and stages in the same order and count as the base's, checkpoints by id.",
@@ -1292,8 +1291,7 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
       "reserved": {
         "description": "v1.1 (plan D20; DSA-CP §16 #7): true keeps the question out of practice lists, for a checkpoint's timed sets (manifest tracks[].checkpoints). Default false.",
         "type": "boolean",
-        "x-db": "practice_problems.reserved (plan P44, migration 0084)",
-        "x-needs-platform": "The reserved pool (P44). Until then publishing refuses a reserved item (content-publish-rules.ts, V11_PUBLISH_READY.reserved), so it never shows in practice."
+        "x-db": "practice_problems.reserved (plan P44, migration 0116): the row is never published"
       },
       "code_block": {
         "description": "Code shown in a lesson. runnable: the learner may press Run; with expected_output, the gates run it and compare.",

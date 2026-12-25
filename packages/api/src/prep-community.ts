@@ -22,7 +22,7 @@ import {
 } from "@parikshaa/store";
 import { achievementCard, type CardFormat, type CardLanguage } from "./achievement-card.js";
 import { patternCounts } from "./patterns.js";
-import { PracticeError, istDay, scoreboard, slugOf, streaks, type ProblemCompanyEntry } from "./practice.js";
+import { PracticeError, istDay, refuseReserved, scoreboard, slugOf, streaks, type ProblemCompanyEntry } from "./practice.js";
 import { addDays } from "./prep-plan.js";
 import type { PrepPlus } from "./prep-plus.js";
 import { RateLimiter } from "./rate-limit.js";
@@ -825,7 +825,9 @@ export class PrepCommunity {
   async addReports(orgId: OrgId, companyId: string, input: { problemIds: readonly string[]; reportedOn: string }): Promise<number> {
     const scope = practiceStaff(orgId);
     if (!(await this.#store.companies(scope)).some((c) => c.id === companyId)) throw new PracticeError("not_found", "No such company");
-    const known = new Set((await this.#practice.problemBriefsByIds(scope, input.problemIds)).map((p) => p.id));
+    const chosen = await this.#practice.problemBriefsByIds(scope, input.problemIds);
+    refuseReserved(chosen);
+    const known = new Set(chosen.map((p) => p.id));
     if (input.problemIds.some((id) => !known.has(id))) throw new PracticeError("invalid", "Not a problem on this site");
     if (input.reportedOn > this.#today()) throw new PracticeError("invalid", "Reports are of interviews that happened: not a future day");
     for (const problemId of new Set(input.problemIds)) {

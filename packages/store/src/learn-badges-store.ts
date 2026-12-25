@@ -320,6 +320,7 @@ export class BadgesTx {
     return this.tx.query<{ day: string; practised: boolean }>(
       `SELECT day, bool_or(practised) AS practised FROM (
          SELECT ${IST_DAY("created_at")} AS day, true AS practised FROM practice_submissions WHERE org_id = $1 AND learner_id = $2 AND status = 'passed'
+         UNION SELECT ${IST_DAY("created_at")}, true FROM prep_checkpoint_submissions WHERE org_id = $1 AND learner_id = $2 AND status = 'passed'
          UNION SELECT ${IST_DAY("done_at")}, true FROM prep_lessons_done WHERE org_id = $1 AND learner_id = $2
          UNION SELECT to_char(f.day, 'YYYY-MM-DD'), false FROM prep_freezes f WHERE f.org_id = $1 AND f.learner_id = $2) d
         GROUP BY day ORDER BY day`,
@@ -327,13 +328,13 @@ export class BadgesTx {
     );
   }
 
-  /** What was accepted and finished on one day: each problem with every time the learner's answer to it was accepted. */
+  /** What was accepted (in practice or a stage test) and finished on one day: each problem with every time the learner's answer to it was accepted. */
   async work(learnerId: string, day: string): Promise<{ readonly accepted: readonly { readonly problemId: string; readonly times: readonly string[] }[]; readonly lessons: number }> {
     const rows = await this.tx.query<{ problem_id: string; at: string | Date }>(
-      `SELECT s.problem_id, s.created_at AS at FROM practice_submissions s
-        WHERE s.org_id = $1 AND s.learner_id = $2 AND s.status = 'passed' AND s.created_at < $4::timestamptz
-          AND s.problem_id IN (SELECT problem_id FROM practice_submissions WHERE org_id = $1 AND learner_id = $2 AND status = 'passed' AND created_at >= $3::timestamptz AND created_at < $4::timestamptz)
-        ORDER BY s.created_at`,
+      `WITH accepted AS (
+         SELECT problem_id, created_at FROM practice_submissions WHERE org_id = $1 AND learner_id = $2 AND status = 'passed' AND created_at < $4::timestamptz
+         UNION ALL SELECT problem_id, created_at FROM prep_checkpoint_submissions WHERE org_id = $1 AND learner_id = $2 AND status = 'passed' AND created_at < $4::timestamptz)
+       SELECT problem_id, created_at AS at FROM accepted WHERE problem_id IN (SELECT problem_id FROM accepted WHERE created_at >= $3::timestamptz) ORDER BY created_at`,
       [this.orgId, learnerId, dayStart(day), new Date(Date.parse(dayStart(day)) + 86_400_000)],
     );
     const by = new Map<string, string[]>();
@@ -853,6 +854,7 @@ export class BadgesTx {
     const rows = await this.tx.query<{ learner_id: string; day: string }>(
       `SELECT DISTINCT w.learner_id, w.day FROM (
          SELECT learner_id, ${IST_DAY("created_at")} AS day FROM practice_submissions WHERE org_id = $1 AND status = 'passed' AND created_at >= $2::timestamptz
+         UNION SELECT learner_id, ${IST_DAY("created_at")} FROM prep_checkpoint_submissions WHERE org_id = $1 AND status = 'passed' AND created_at >= $2::timestamptz
          UNION SELECT learner_id, ${IST_DAY("done_at")} FROM prep_lessons_done WHERE org_id = $1 AND done_at >= $2::timestamptz) w
         JOIN learners l ON l.org_id = $1 AND l.id = w.learner_id AND l.erased_at IS NULL
         WHERE NOT EXISTS (SELECT 1 FROM learn_streak_days d WHERE d.org_id = $1 AND d.learner_id = w.learner_id AND d.day = w.day::date AND d.kind <> 'day_off') ORDER BY 1, 2 LIMIT $3`,

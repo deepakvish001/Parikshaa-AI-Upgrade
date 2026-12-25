@@ -514,6 +514,7 @@ export class ContestService {
       }
       const source = sources.get(item.problemId);
       if (source === undefined) throw new ContestError(404, "not_found", `No practice problem ${item.problemId}`);
+      if (source.reserved === true) throw new ContestError(409, "reserved", `${source.title} is reserved for a stage test: learners meet it only there`, { problemId: source.id });
       if (source.question.kind !== "code") throw new ContestError(422, "not_code", `${source.title} is not answered in code`);
       if (contest.rated && (source.published || inPracticeContests.has(source.id))) {
         throw new ContestError(409, "problem_public", `${source.title} is published or in a practice contest: learners could have solved it already. Use a private problem, or make the contest unrated.`, { problemId: source.id });

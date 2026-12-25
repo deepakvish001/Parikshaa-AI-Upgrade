@@ -35,13 +35,13 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("the lanes' screens", () => {
-  it("are off by default, with every feature but the two that start on, and each has a page", () => {
+  it("are off by default, with every feature but the three that start on, and each has a page", () => {
     for (const id of LANE_SCREENS) {
       expect(DEFAULT_LEARN_CONFIG.screens.find((s) => s.id === id)?.state, id).toBe("off");
       expect(launchRoute(id), id).toBe("courses");
       expect(lanePage(id), id).not.toBeNull();
     }
-    for (const id of LEARN_FEATURE_IDS) expect(DEFAULT_LEARN_CONFIG.features[id], id).toBe(id === "courseOrder" || id === "planPage");
+    for (const id of LEARN_FEATURE_IDS) expect(DEFAULT_LEARN_CONFIG.features[id], id).toBe(["courseOrder", "planPage", "stageTests"].includes(id));
     expect(lanePage("practice")).toBeNull();
     expect(lanePage("aaj")).toBeNull();
   });
