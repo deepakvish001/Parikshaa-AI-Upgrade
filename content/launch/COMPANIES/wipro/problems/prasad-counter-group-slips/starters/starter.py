@@ -34,6 +34,4 @@ def main():
         print("\n".join(map(str, out)))
 
 
-from collections import deque
-
 main()

@@ -1,6 +1,3 @@
-import random
-
-
 def agreeing_stretches(a, b):
     # a and b are lists of the same length. Return (count, longest).
     # TODO: your code here

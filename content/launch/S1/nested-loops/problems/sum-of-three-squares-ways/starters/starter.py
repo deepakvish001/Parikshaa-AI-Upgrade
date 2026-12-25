@@ -1,5 +1,5 @@
-import math
 import sys
+
 
 data = sys.stdin.read().split()
 n = int(data[0])   # the number of tiles is already read

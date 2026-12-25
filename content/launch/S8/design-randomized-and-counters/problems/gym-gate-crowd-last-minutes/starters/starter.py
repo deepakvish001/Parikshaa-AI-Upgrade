@@ -1,6 +1,3 @@
-from collections import deque
-
-
 class GymGate:
     def __init__(self, window):
         pass

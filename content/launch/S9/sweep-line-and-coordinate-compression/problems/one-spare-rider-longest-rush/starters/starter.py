@@ -2,9 +2,11 @@ INF = 10 ** 18
 
 
 def thin_stretches(shifts, k):
+    pass
 
 
 def windows_from_starts(bad, d):
+    pass
 
 
 def longest_run(shifts, k, d):

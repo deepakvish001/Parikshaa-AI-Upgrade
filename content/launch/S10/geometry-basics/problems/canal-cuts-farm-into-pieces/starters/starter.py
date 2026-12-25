@@ -1,8 +1,6 @@
-from fractions import Fraction
-
-
 def meetings(x, y):
     # (where on the line, does it swap inside and outside)
+    pass
 
 
 def count_pieces(x, y):

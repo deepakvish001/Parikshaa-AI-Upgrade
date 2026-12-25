@@ -1,6 +1,3 @@
-from math import gcd
-
-
 def line_of(dx, dy):
     # TODO: a helper you may want
     return dx, dy

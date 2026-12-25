@@ -9,6 +9,4 @@ def main():
     pass
 
 
-from itertools import accumulate
-from operator import add
 main()

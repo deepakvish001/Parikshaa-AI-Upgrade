@@ -9,5 +9,4 @@ def main():
     pass
 
 
-import operator
 main()

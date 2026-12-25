@@ -1,6 +1,3 @@
-import heapq
-
-
 def finish_time(t, k, sources):
     # TODO: your code here
     return -1

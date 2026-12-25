@@ -1,5 +1,4 @@
 import sys
-import heapq
 
 
 def sort_nearly(n, k, tokens):

@@ -4,7 +4,7 @@ import sys
 # TODO: write the class Score: mark, __init__, line, valid, from_card, from_balls
 class Score:
     mark = ""
-~     def __init__(self, name, runs):
+    def __init__(self, name, runs):
         pass
 
 

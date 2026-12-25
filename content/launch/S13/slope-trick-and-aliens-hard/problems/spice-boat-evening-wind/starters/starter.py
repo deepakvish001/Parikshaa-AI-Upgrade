@@ -1,7 +1,3 @@
-from bisect import bisect_left
-from heapq import heappop, heappush
-
-
 def boat_costs(n, m, d, a, q, starts):
     # Return the best sure total for every start.
     # TODO: your code here

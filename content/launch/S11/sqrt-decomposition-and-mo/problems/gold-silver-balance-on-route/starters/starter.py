@@ -1,5 +1,3 @@
-from math import isqrt
-
 M = 65536
 
 

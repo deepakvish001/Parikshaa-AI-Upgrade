@@ -8,6 +8,4 @@ def main():
     pass
 
 
-from collections import deque
-from itertools import accumulate
 main()

@@ -1,5 +1,5 @@
-import math
 import sys
+
 
 data = sys.stdin.read().split()
 n = int(data[0])   # the longest side allowed is already read

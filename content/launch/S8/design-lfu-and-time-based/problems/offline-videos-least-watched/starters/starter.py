@@ -1,6 +1,3 @@
-from collections import OrderedDict
-
-
 class OfflineShelf:
     def __init__(self, slots):
         pass

@@ -1,5 +1,3 @@
-from operator import mul
-
 P = 10**9 + 7
 
 

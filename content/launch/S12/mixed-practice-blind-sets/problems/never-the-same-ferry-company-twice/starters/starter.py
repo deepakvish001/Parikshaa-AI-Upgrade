@@ -1,6 +1,3 @@
-from heapq import heappop, heappush
-
-
 def quickest(n, routes):
     # routes is a list of (u, v, c, w). Return the times for islands 2..n.
     # TODO: your code here

@@ -6,13 +6,13 @@ import sys
 class Shelf:
     def __init__(self):
         pass
-~     def put(self, w):
+    def put(self, w):
         pass
-~     def take(self, w):
+    def take(self, w):
         return False
-~     def between(self, low, high):
+    def between(self, low, high):
         return 0
-~     def lighter(self, w):
+    def lighter(self, w):
         return 0
 
 

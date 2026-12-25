@@ -1,5 +1,3 @@
-from math import gcd
-
 MOD = 1000000007
 
 

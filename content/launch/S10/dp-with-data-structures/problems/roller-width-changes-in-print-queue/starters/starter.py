@@ -1,6 +1,3 @@
-from bisect import bisect_left
-
-
 def best_earning(n, U, D, h, w):
     # TODO: your code here
     return 0

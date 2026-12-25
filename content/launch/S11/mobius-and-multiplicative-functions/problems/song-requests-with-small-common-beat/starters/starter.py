@@ -1,6 +1,3 @@
-from bisect import bisect_right
-
-
 def mix_counts(events):
     # TODO: your code here
     return []

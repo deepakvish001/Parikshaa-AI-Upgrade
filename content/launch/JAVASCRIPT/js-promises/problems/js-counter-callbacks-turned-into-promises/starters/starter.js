@@ -1,5 +1,5 @@
 // Write promisify here: it returns a function.
-function promisify(fn) {} ~
+function promisify(fn) {}
 
 const rows = require("fs").readFileSync(0, "utf8").split("\n");
 

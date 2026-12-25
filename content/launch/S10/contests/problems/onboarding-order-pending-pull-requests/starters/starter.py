@@ -1,6 +1,3 @@
-from operator import add, sub
-
-
 def min_total_days(d, g, need, r):
     # Return the smallest possible sum of merge days.
     # TODO: your code here

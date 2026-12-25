@@ -1,6 +1,3 @@
-from bisect import bisect_right
-
-
 class Equalizer:
     def __init__(self, n):
         pass

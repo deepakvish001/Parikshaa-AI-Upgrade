@@ -1,6 +1,3 @@
-from math import comb, isqrt
-
-
 def count_marked(n, K):
     # TODO: your code here
     return 0

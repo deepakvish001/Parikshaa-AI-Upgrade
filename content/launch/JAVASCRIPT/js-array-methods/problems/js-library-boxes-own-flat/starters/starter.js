@@ -4,7 +4,7 @@ function myFlat(arr, depth) {
   // TODO: your code here
   return [];
 }
-~ function myFlatMap(arr, fn) {
+function myFlatMap(arr, fn) {
   // TODO: your code here
   return [];
 }

@@ -1,6 +1,3 @@
-import heapq
-
-
 class LockerPlanner:
     def __init__(self):
         pass

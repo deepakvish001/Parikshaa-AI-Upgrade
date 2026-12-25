@@ -6,6 +6,7 @@ def serve_counts(grid, r, c, t):
 
 def main():
     # read the input, solve, print
+    pass
 
 
 main()

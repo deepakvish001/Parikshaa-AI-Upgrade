@@ -1,6 +1,3 @@
-from math import gcd
-
-
 def chain(xs, ys, lo, hi, side):
     # side 1 gives the upper chain of points lo..hi, side -1 the lower one
     # TODO: your code here

@@ -1,5 +1,3 @@
-from operator import mul
-
 MOD = 1000000007
 WIDE = 72  # bits for each coefficient of a packed polynomial
 

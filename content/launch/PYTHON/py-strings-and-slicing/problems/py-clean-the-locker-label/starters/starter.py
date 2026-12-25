@@ -5,6 +5,7 @@ def clean_label(label):
 
 def main():
     # read the input, call clean_label, print the result
+    pass
 
 
 main()

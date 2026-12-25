@@ -1,6 +1,3 @@
-from bisect import bisect_right
-
-
 class SettingsLog:
     def __init__(self):
         pass

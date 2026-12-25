@@ -1,6 +1,3 @@
-from math import isqrt
-
-
 def shortest_rope(px, py, x, y, k):
     # Return (r, reached).
     # TODO: your code here

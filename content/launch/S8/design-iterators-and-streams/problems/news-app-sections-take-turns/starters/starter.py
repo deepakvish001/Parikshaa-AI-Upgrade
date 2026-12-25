@@ -1,6 +1,3 @@
-from collections import deque
-
-
 class HomeFeed:
     def __init__(self, lists):
         pass

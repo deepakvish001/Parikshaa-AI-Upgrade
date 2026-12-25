@@ -9,7 +9,4 @@ def main():
     pass
 
 
-from functools import cmp_to_key
-from math import gcd
-
 main()

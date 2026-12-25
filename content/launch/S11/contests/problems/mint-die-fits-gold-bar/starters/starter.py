@@ -9,5 +9,4 @@ def main():
     pass
 
 
-from array import array
 main()

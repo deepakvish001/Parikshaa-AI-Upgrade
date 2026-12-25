@@ -1,6 +1,3 @@
-import heapq
-
-
 def min_shift(x, lo, hi):
     # TODO: your code here
     return 0

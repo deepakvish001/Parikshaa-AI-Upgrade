@@ -1,5 +1,3 @@
-from itertools import accumulate
-
 M = 1000000007
 
 

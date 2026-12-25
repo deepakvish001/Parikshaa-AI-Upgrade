@@ -1,4 +1,5 @@
 def lengths(size, ends):
+    pass
 
 
 def coat_area(W, H, k, bands):

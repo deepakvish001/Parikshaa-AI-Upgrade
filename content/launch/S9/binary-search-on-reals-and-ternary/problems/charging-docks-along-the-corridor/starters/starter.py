@@ -1,6 +1,3 @@
-from math import sqrt
-
-
 def min_range(x, y, k):
     # Return the smallest range (a float).
     # TODO: your code here

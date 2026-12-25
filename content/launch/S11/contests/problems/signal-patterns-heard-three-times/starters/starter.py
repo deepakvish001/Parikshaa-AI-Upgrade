@@ -1,6 +1,3 @@
-from bisect import bisect_right
-
-
 def clean_patterns(s):
     # TODO: your code here
     return 0

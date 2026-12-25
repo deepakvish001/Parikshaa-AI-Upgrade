@@ -1,6 +1,3 @@
-from math import gcd
-
-
 def longest_straight(x, y):
     # Return (steps, dx, dy) of the longest straight stretch.
     # TODO: your code here

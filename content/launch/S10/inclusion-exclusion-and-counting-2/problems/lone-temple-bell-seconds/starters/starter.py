@@ -1,6 +1,3 @@
-from math import gcd
-
-
 def solo_seconds(T, period):
     # TODO: your code here
     return 0

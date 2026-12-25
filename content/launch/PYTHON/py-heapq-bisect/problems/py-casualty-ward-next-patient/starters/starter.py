@@ -6,11 +6,11 @@ import sys
 class Ward:
     def __init__(self):
         pass
-~     def add(self, name, severity):
+    def add(self, name, severity):
         pass
-~     def call(self):
+    def call(self):
         return "-"
-~     def waiting(self):
+    def waiting(self):
         return 0
 
 

@@ -1,6 +1,3 @@
-import heapq
-
-
 def fastest_trip(n, roads):
     # roads is a list of (u, v, f, w). Return the smallest minutes, or -1.
     # TODO: your code here

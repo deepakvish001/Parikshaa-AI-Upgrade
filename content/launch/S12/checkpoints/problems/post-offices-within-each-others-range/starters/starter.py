@@ -9,6 +9,4 @@ def main():
     pass
 
 
-from bisect import bisect_left, insort
-
 main()

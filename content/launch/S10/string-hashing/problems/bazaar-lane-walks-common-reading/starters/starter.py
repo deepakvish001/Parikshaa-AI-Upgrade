@@ -12,5 +12,4 @@ def main():
     pass
 
 
-import secrets
 main()

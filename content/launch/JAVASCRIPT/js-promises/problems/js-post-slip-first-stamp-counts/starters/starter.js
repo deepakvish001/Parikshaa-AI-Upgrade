@@ -1,5 +1,5 @@
 // Write makeSlip here.
-function makeSlip() {} ~
+function makeSlip() {}
 
 const rows = require("fs").readFileSync(0, "utf8").split("\n");
 const drain = () => new Promise((r) => setImmediate(r));

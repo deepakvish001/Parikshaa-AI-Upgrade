@@ -1,5 +1,4 @@
 import sys
-import heapq
 
 
 class WalletBook:

@@ -1,6 +1,3 @@
-from bisect import bisect_left
-
-
 def fewest_parcels(n, w, t):
     # TODO: your code here
     return -1

@@ -6,6 +6,7 @@ def best_batch(n, parent, w):
 
 def main():
     # read the input, solve, print
+    pass
 
 
 main()

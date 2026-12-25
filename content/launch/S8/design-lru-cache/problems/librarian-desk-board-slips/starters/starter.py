@@ -1,6 +1,3 @@
-from collections import OrderedDict
-
-
 class BoardSlips:
     def __init__(self, capacity):
         pass

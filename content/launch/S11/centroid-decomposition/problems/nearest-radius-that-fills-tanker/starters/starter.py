@@ -8,6 +8,4 @@ def main():
     pass
 
 
-import itertools
-
 main()

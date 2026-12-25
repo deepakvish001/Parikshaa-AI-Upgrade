@@ -35,6 +35,4 @@ def main():
             print(router.call(int(part[1]), part[2]))
 
 
-from collections import deque
-
 main()

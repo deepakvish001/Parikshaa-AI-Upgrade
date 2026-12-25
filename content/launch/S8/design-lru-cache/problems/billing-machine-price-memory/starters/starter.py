@@ -1,6 +1,3 @@
-from collections import OrderedDict
-
-
 class PriceMemory:
     def __init__(self, space):
         pass

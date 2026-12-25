@@ -9,6 +9,4 @@ def main():
     pass
 
 
-import random
-
 main()

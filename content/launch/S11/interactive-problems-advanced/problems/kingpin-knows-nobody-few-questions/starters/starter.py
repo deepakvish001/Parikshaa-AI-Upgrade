@@ -1,5 +1,5 @@
 import sys
-from collections import deque
+
 
 EDGES = set()
 STATE = [0, 0]

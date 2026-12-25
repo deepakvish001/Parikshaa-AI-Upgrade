@@ -1,6 +1,3 @@
-from operator import mul
-
-
 MOD = 1000000007
 
 

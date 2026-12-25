@@ -1,3 +1,6 @@
+from bisect import bisect_left
+
+
 NONE = 10 ** 18
 
 
@@ -57,7 +60,5 @@ def main():
     # read the input, solve, print
     pass
 
-
-from bisect import bisect_left
 
 main()

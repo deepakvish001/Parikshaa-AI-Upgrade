@@ -1,6 +1,3 @@
-import math
-
-
 def best_prize(a, k):
     # TODO: your code here
     return 0.0

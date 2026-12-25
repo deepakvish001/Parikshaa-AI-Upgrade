@@ -1,6 +1,3 @@
-from bisect import bisect_right
-
-
 def picks(v, g):
     found = [(0, 0)]
     for size, mark in zip(v, g):

@@ -3,9 +3,6 @@ def least_steam(start, pos, loss):
     return 0
 
 
-import bisect
-
-
 def main():
     # read the input, solve, print
     pass

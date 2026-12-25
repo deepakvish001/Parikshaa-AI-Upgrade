@@ -9,7 +9,4 @@ def main():
     pass
 
 
-from bisect import bisect_right
-from itertools import repeat
-
 main()

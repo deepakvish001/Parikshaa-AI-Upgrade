@@ -5,6 +5,7 @@ def total_speed(a, lo, hi):
 
 def main():
     # read the input, solve, print
+    pass
 
 
 main()

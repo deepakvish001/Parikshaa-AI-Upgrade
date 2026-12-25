@@ -7,9 +7,9 @@ class MessAccount:
     def __init__(self, store):
         # TODO: your code here
         pass
-~     def charge(self, x):
+    def charge(self, x):
         pass
-~     def charge_all(self, amounts):
+    def charge_all(self, amounts):
         pass
 
 

@@ -6,7 +6,7 @@ log = []
 
 def powerplay(fn):
     return fn
-~
+
 def penalty(fn):
     return fn
 

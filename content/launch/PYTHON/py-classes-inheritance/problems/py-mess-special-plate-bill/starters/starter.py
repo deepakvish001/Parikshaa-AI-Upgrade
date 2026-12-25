@@ -22,7 +22,7 @@ class Plate:
 # TODO: write SpecialPlate(Plate) and FeastPlate(SpecialPlate)
 class SpecialPlate(Plate):
     pass
-~
+
 class FeastPlate(SpecialPlate):
     pass
 

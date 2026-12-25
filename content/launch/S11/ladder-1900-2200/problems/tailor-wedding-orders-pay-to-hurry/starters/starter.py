@@ -8,5 +8,4 @@ def main():
     pass
 
 
-from heapq import heappush, heappop
 main()

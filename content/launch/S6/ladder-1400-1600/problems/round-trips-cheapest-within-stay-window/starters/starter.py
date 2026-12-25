@@ -8,6 +8,4 @@ def main():
     pass
 
 
-from heapq import heappop as heap_pop, heappush as heap_push
-
 main()

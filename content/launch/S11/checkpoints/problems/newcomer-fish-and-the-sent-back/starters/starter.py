@@ -8,6 +8,4 @@ def main():
     pass
 
 
-from operator import add, sub
-
 main()

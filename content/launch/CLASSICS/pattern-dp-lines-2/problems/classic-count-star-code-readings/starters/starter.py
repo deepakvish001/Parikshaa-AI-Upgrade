@@ -1,5 +1,6 @@
 def singles(ch):
     # TODO: add helpers if you need them
+    pass
 
 
 def count_readings(note):

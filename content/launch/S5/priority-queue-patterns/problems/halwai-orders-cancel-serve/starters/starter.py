@@ -1,5 +1,5 @@
-import heapq
 import sys
+
 
 # Orders get ids 1, 2, 3, ... in the order they are added.
 

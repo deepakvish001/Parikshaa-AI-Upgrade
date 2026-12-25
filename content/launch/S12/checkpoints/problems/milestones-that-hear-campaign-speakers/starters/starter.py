@@ -9,6 +9,4 @@ def main():
     pass
 
 
-from math import isqrt
-
 main()

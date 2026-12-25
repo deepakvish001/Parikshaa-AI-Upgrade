@@ -9,5 +9,4 @@ def main():
     pass
 
 
-from operator import mul
 main()

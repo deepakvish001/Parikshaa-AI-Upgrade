@@ -1,5 +1,5 @@
 from functools import lru_cache, partial
-~ def make_teller(one, add, half, third):
+def make_teller(one, add, half, third):
     # TODO: your code here
     return lambda n: 0
 

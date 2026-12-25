@@ -1,4 +1,3 @@
-from bisect import bisect_left, bisect_right
 def decompose(n, parent):
     size = [0] + [1] * n
     heavy = [0] * (n + 1)

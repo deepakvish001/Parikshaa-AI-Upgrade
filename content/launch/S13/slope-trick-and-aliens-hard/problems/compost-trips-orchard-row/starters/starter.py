@@ -1,6 +1,3 @@
-from heapq import heapify, heappop, heappush
-
-
 def least_losses(n, a, w, q, trips):
     # Return the least loss for every number in trips.
     # TODO: your code here

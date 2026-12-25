@@ -1,5 +1,4 @@
 import sys
-import random
 
 
 def kth_pair(n, k, ask):

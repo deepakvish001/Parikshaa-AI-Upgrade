@@ -1,5 +1,4 @@
 import sys
-from collections import deque
 
 
 def build_tokens(a, b, m):

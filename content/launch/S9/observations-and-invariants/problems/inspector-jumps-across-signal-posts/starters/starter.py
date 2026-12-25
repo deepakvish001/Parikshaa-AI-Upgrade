@@ -4,7 +4,6 @@ def can_stop(p, x, targets):
     return ""
 
 
-~
 def main():
     # read the input, solve, print
     pass

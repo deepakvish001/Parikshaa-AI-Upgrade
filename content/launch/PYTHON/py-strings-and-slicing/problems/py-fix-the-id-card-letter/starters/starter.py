@@ -5,6 +5,7 @@ def change_letter(code, p, c):
 
 def main():
     # read the input, keep every version, print each new one and version 0
+    pass
 
 
 main()

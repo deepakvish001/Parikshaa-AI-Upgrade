@@ -1,4 +1,5 @@
 def fits(rows, x, y):
+    pass
 
 
 def smudged_range(n, known):

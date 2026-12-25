@@ -1,5 +1,4 @@
 import sys
-from bisect import bisect_left
 
 
 def coal_dug(n, commands, questions):

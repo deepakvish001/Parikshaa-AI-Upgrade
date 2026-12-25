@@ -1,6 +1,3 @@
-import random
-
-
 def upside_square(page):
     # TODO: your code here
     return 0, 0, 0

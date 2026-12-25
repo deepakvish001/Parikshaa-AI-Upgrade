@@ -1,6 +1,3 @@
-import heapq
-
-
 def billing(k, p, customers):
     # customers is a list of (arrive, need). Return (billed, minute the last bill ends).
     # TODO: your code here

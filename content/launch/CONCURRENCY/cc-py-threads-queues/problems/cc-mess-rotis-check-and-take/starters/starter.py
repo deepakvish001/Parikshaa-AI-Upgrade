@@ -7,7 +7,7 @@ class RotiCounter:
     def __init__(self, store):
         # TODO: your code here
         pass
-~     def take(self, k):
+    def take(self, k):
         return False
 
 

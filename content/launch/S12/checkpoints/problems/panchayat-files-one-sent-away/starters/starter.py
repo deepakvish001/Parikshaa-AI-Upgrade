@@ -1,6 +1,3 @@
-from functools import cmp_to_key
-
-
 def least_loss(n, t, c, h):
     # TODO: your code here
     return 0

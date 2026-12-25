@@ -1,6 +1,3 @@
-from math import gcd
-
-
 def lamps_on(n, a, b, c):
     # TODO: your code here
     return 0

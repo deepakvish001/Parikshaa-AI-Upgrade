@@ -14,6 +14,4 @@ def main():
     pass
 
 
-import decimal
-
 main()

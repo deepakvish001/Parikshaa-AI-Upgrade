@@ -5,6 +5,7 @@ def min_bag_charge(w, limit):
 
 def main():
     # read the input, solve, print
+    pass
 
 
 main()
