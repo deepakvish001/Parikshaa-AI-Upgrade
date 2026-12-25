@@ -1,0 +1,782 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "offers-taken-back-one-by-one",
+  "version": 1,
+  "title": "Offers taken back one by one",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "graphs",
+      "bipartite-matching"
+    ],
+    "patterns": [
+      "offline-reverse",
+      "incremental-matching",
+      "alternating-forest"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a film shoot where offers are withdrawn, with our own numbers and tests; incremental bipartite matching run backwards in time is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs III",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `a`, `b`, `k` and `q`. The next `k` lines have `x` and `y`, the offers `1` to `k`. The last line has `q` different offer numbers, in the order they are taken back (the line is empty if `q = 0`).",
+  "output_format": "Print `q + 1` integers on one line.",
+  "constraints": "- `1 ≤ a, b ≤ 1000`\n- `1 ≤ k ≤ 30000`\n- `0 ≤ q ≤ k`\n- `1 ≤ x ≤ a`, `1 ≤ y ≤ b`",
+  "constraints_structured": [
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 30000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With q = 0, print one number: the answer at the start."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-repair.py"
+      },
+      "expect": "WA",
+      "why": "Keeps one casting and only lowers the count when a used offer is taken back, without looking for another way."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-repair-the-loser-only.py"
+      },
+      "expect": "WA",
+      "why": "After a used offer is taken back it searches again only from that actor, though another actor may now use the free role."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-search-from-the-new-actor-only.py"
+      },
+      "expect": "WA",
+      "why": "Going backwards, searches only when the new offer's actor has no role, though the new offer can open a path for another actor."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rematch-every-time.py"
+      },
+      "expect": "TLE",
+      "why": "Builds a fresh matching after every offer, about 30000 times 30000 steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 2 3 2\n1 1\n1 2\n2 1\n2 1\n",
+          "expected": "2 1 1\n",
+          "explanation": "At first actor 1 plays role 2 and actor 2 plays role 1. After offer 2 goes, both actors can only play role 1. After offer 1 goes too, actor 2 still has role 1."
+        },
+        {
+          "input": "3 2 3 3\n1 1\n2 1\n3 2\n2 3 1\n",
+          "expected": "2 2 1 0\n",
+          "explanation": "Offer 2 is not needed while offer 1 stands. Then role 2 is lost, and at last no offer remains."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 1 1\n1 1\n1\n",
+          "note": "one offer, taken back"
+        },
+        {
+          "input": "1 1 1 0\n1 1\n",
+          "note": "one offer, nothing taken back"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 2 2\n1 1\n1 1\n1 2\n",
+          "note": "the same pair offered twice"
+        },
+        {
+          "input": "1 4 4 4\n1 1\n1 2\n1 3\n1 4\n4 3 2 1\n",
+          "note": "one actor, many roles"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 4 1\n1 1\n1 2\n2 1\n3 1\n1\n",
+          "note": "another actor must take the freed role"
+        },
+        {
+          "input": "4 4 7 3\n1 1\n2 1\n2 2\n3 2\n3 3\n4 3\n4 4\n1 7 3\n",
+          "note": "a long repair path"
+        },
+        {
+          "input": "4 2 8 0\n1 1\n1 2\n2 1\n2 2\n3 1\n3 2\n4 1\n4 2\n",
+          "note": "nothing is taken back and many clash"
+        },
+        {
+          "input": "3 3 5 5\n1 1\n2 2\n3 3\n1 2\n2 1\n1 2 3 4 5\n",
+          "note": "all offers go, first to last"
+        },
+        {
+          "input": "5 1 5 4\n1 1\n2 1\n3 1\n4 1\n5 1\n1 2 3 4\n",
+          "note": "one role wanted by all"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 6 5\n1 1\n1 1\n1 1\n2 2\n2 2\n2 2\n1 4 2 5 3\n",
+          "note": "the answer stays the same to the very end"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          3,
+          5,
+          -1,
+          "random"
+        ],
+        [
+          2,
+          4,
+          4,
+          7,
+          -1,
+          "random"
+        ],
+        [
+          3,
+          5,
+          4,
+          9,
+          -1,
+          "random"
+        ],
+        [
+          4,
+          4,
+          5,
+          8,
+          -1,
+          "random"
+        ],
+        [
+          5,
+          6,
+          6,
+          12,
+          -1,
+          "random"
+        ],
+        [
+          6,
+          3,
+          6,
+          10,
+          -1,
+          "hub"
+        ],
+        [
+          7,
+          6,
+          3,
+          10,
+          -1,
+          "hub"
+        ],
+        [
+          8,
+          5,
+          5,
+          9,
+          -1,
+          "chain"
+        ],
+        [
+          9,
+          6,
+          6,
+          11,
+          -1,
+          "chain"
+        ],
+        [
+          10,
+          7,
+          7,
+          14,
+          -1,
+          "random"
+        ],
+        [
+          11,
+          2,
+          2,
+          6,
+          -1,
+          "random"
+        ],
+        [
+          12,
+          5,
+          5,
+          6,
+          3,
+          "random"
+        ],
+        [
+          13,
+          7,
+          7,
+          13,
+          -1,
+          "chain"
+        ],
+        [
+          14,
+          6,
+          6,
+          14,
+          -1,
+          "hub"
+        ],
+        [
+          15,
+          4,
+          4,
+          12,
+          -1,
+          "random"
+        ],
+        [
+          16,
+          8,
+          8,
+          16,
+          -1,
+          "random"
+        ],
+        [
+          17,
+          7,
+          5,
+          15,
+          -1,
+          "hub"
+        ],
+        [
+          18,
+          5,
+          7,
+          12,
+          -1,
+          "random"
+        ],
+        [
+          19,
+          8,
+          8,
+          15,
+          -1,
+          "chain"
+        ],
+        [
+          20,
+          9,
+          9,
+          18,
+          -1,
+          "random"
+        ],
+        [
+          21,
+          6,
+          6,
+          8,
+          -1,
+          "random"
+        ],
+        [
+          22,
+          3,
+          3,
+          9,
+          -1,
+          "random"
+        ],
+        [
+          23,
+          8,
+          6,
+          14,
+          -1,
+          "hub"
+        ],
+        [
+          24,
+          10,
+          10,
+          20,
+          -1,
+          "chain"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          1000,
+          30000,
+          -1,
+          "random"
+        ],
+        [
+          32,
+          1000,
+          1000,
+          3000,
+          -1,
+          "random"
+        ],
+        [
+          33,
+          500,
+          1000,
+          30000,
+          -1,
+          "hub"
+        ],
+        [
+          34,
+          1000,
+          500,
+          30000,
+          20000,
+          "random"
+        ],
+        [
+          35,
+          1000,
+          1000,
+          2000,
+          -1,
+          "chain"
+        ],
+        [
+          36,
+          100,
+          100,
+          30000,
+          -1,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1000,
+          1000,
+          30000,
+          -1,
+          "random"
+        ],
+        [
+          42,
+          1000,
+          1000,
+          30000,
+          -1,
+          "hub"
+        ],
+        [
+          43,
+          1000,
+          1000,
+          1999,
+          -1,
+          "chain"
+        ],
+        [
+          44,
+          1000,
+          1000,
+          1500,
+          -1,
+          "random"
+        ],
+        [
+          45,
+          1000,
+          1000,
+          1200,
+          -1,
+          "random"
+        ],
+        [
+          46,
+          300,
+          300,
+          30000,
+          -1,
+          "random"
+        ],
+        [
+          47,
+          1000,
+          1000,
+          30000,
+          29000,
+          "random"
+        ],
+        [
+          48,
+          1000,
+          1000,
+          6000,
+          -1,
+          "random"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Taking an offer back is hard to repair. What happens to the answer when an offer is added instead?",
+    "Read the offers backwards. Each added offer raises the answer by at most 1. Keep the set of actors you can reach from actors without a role.",
+    "Extend that set when the new offer starts inside it. Rebuild it from nothing only after the answer grows, which happens at most 1000 times."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · a · k)",
+      "space": "O(a + b + k)",
+      "summary": "After every change, find a fresh largest matching from the offers that still stand."
+    },
+    {
+      "name": "optimal",
+      "time": "O(min(a, b) · k)",
+      "space": "O(a + b + k)",
+      "summary": "Add the offers in reverse and keep the alternating forest from free actors; rebuild it only when the matching grows."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "offers-taken-back-one-by-one-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The offer that is never taken back goes in first, then the others in reverse order, and the count is noted each time.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "y",
+          "size",
+          "answers"
+        ],
+        "steps": {
+          "add": {
+            "caption": "Offer added: actor {x+1} may play role {y+1}. Roles filled before it: {size}.",
+            "focus": {
+              "layer": "owner",
+              "at": "y"
+            }
+          },
+          "rec": {
+            "caption": "Going backwards, {size} roles can be filled with these offers.",
+            "focus": {
+              "layer": "vars",
+              "at": "'size'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the answers in forward order."
+        },
+        "view": [
+          {
+            "id": "owner",
+            "layer": "array",
+            "label": "actor that holds each role (-1 is free, counted from 0)",
+            "value": "owner"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "size"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Offers are removed one by one. How do you report the matching size each time?",
+    "back": "Reverse time, so offers are only added and the size grows by at most 1 each. Keep the alternating forest from free actors; extend it, and rebuild only after an augmentation. O(V·E) in all."
+  },
+  "related": [
+    "one-way-boat-lines-fewest-boardings",
+    "always-sometimes-never-gets-a-role"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Offer ek ek karke wapas",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `a`, `b`, `k` aur `q`. Agli `k` lines me `x` aur `y`, yaani offers `1` se `k`. Aakhri line me `q` alag offer numbers, wapas lene ke kram me (`q = 0` ho to line khali hai).",
+      "output_format": "Ek line me `q + 1` integers print karo.",
+      "constraints": "- `1 ≤ a, b ≤ 1000`\n- `1 ≤ k ≤ 30000`\n- `0 ≤ q ≤ k`\n- `1 ≤ x ≤ a`, `1 ≤ y ≤ b`",
+      "statement_rules": {
+        "output_when_empty": "q = 0 ho to ek hi number print karo: shuru ka jawab."
+      },
+      "hints": [
+        "Offer wapas lene par repair mushkil hai. Agar offer joda jaaye to jawab ka kya hota hai?",
+        "Offers ulte kram me padho. Har joda gaya offer jawab ko zyada se zyada 1 badhata hai. Bina role wale actors se jin actors tak pahunch sakte ho, wo set rakho.",
+        "Naya offer us set ke andar se shuru ho to set ko aage badhao. Set ko dobara sirf tab banao jab jawab badhe, jo zyada se zyada 1000 baar hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har badlaav ke baad bache hue offers se sabse badi casting bilkul nayi nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Offers ulte kram me jodo aur free actors se alternating forest rakho; use sirf tab dobara banao jab matching badhe."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shuru me actor 1 role 2 aur actor 2 role 1 karta hai. Offer 2 jaane ke baad dono sirf role 1 kar sakte hain. Offer 1 bhi jaaye to actor 2 ke paas role 1 rehta hai."
+            },
+            {
+              "explanation": "Offer 1 ke rehte offer 2 ki zarurat nahi. Phir role 2 chala jaata hai, aur ant me koi offer nahi bachta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "offers-taken-back-one-by-one-run",
+          "alt": "Pehla sample. Jo offer kabhi wapas nahi hota wo pehle judta hai, phir baaki ulte kram me, aur har baar ginti likhi jaati hai.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "Offer juda: actor {x+1} role {y+1} kar sakta hai. Isse pehle bhare roles: {size}."
+              },
+              "rec": {
+                "caption": "Ulta chalte hue, in offers se {size} roles bhar sakte hain."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: jawab seedhe kram me."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Offers ek ek karke hat-te hain. Har baar matching size kaise doge?",
+        "back": "Time ulta karo, to offers sirf judte hain aur size har baar zyada se zyada 1 badhta hai. Free actors se alternating forest rakho; aage badhao, aur sirf augment ke baad dobara banao. Kul O(V·E)."
+      }
+    }
+  }
+}
