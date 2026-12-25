@@ -31,8 +31,9 @@ static Farm pop(Farm* h, int* n) {
     return top;
 }
 
-/* farm i is at xs[i] with ws[i] cans. Fill p[i] and cost[i]. */
-void centre_report(long long a, long long b, int q, const long long* xs, const long long* ws, long long* p, long long* cost) {
+/* farm i is at xs[i] with ws[i] cans. Fill p[i]; return the sum of all the daily costs. */
+long long centre_report(long long a, long long b, int q, const long long* xs, const long long* ws, long long* p) {
+    long long total = 0;
     Farm* low = (Farm*)malloc(q * sizeof(Farm));
     Farm* high = (Farm*)malloc(q * sizeof(Farm));
     int nl = 0, nh = 0;
@@ -71,10 +72,11 @@ void centre_report(long long a, long long b, int q, const long long* xs, const l
             high_sum += f.x * f.w;
         }
         p[i] = low[0].x;
-        cost[i] = a * (p[i] * low_cans - low_sum) + b * (high_sum - p[i] * high_cans);
+        total += a * (p[i] * low_cans - low_sum) + b * (high_sum - p[i] * high_cans);
     }
     free(low);
     free(high);
+    return total;
 }
 
 int main(void) {
@@ -84,9 +86,9 @@ int main(void) {
     long long* xs = (long long*)malloc(q * sizeof(long long));
     long long* ws = (long long*)malloc(q * sizeof(long long));
     long long* p = (long long*)malloc(q * sizeof(long long));
-    long long* cost = (long long*)malloc(q * sizeof(long long));
     for (int i = 0; i < q; i++) scanf("%lld %lld", &xs[i], &ws[i]);
-    centre_report(a, b, q, xs, ws, p, cost);
-    for (int i = 0; i < q; i++) printf("%lld %lld\n", p[i], cost[i]);
+    long long total = centre_report(a, b, q, xs, ws, p);
+    for (int i = 0; i < q; i++) printf("%lld\n", p[i]);
+    printf("%lld\n", total);
     return 0;
 }

@@ -1,6 +1,6 @@
 ## Samasya
 
-**Sabse zyada tank wala route batao jisme har kadam kam se kam 1 aur zyada se zyada d upar jaaye.**
+**Sabse zyada tank wala route batao jisme har kadam par height kam se kam 1 aur zyada se zyada d badhe.**
 
 ```text
 Input   Output

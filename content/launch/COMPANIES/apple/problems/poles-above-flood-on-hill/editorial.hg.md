@@ -29,7 +29,7 @@ Oonchaiyan 1, 3, 4, 6, 8, 2 aur level 3 lo. Sabse ooncha pole position 5 par hai
 
 ### Brute force
 
-Har level ke liye saare poles dekho. 80000 poles aur 40000 levels par ye 3·10^9 checks hain.
+Har level ke liye saare poles dekho, ya dono siron se pehle sookhe pole tak chalo. Paani ooncha ho to ye walk lagbhag poori road naapti hai: 80000 poles aur 80000 levels par lagbhag 6·10^9 steps.
 
 ### Optimal
 

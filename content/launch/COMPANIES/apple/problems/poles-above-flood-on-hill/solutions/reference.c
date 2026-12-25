@@ -35,7 +35,7 @@ void dry_poles(int n, const int* heights, int q, const int* levels, int* first, 
 }
 
 int main(void) {
-    static int heights[80005], levels[40005], first[40005], last[40005];
+    static int heights[80005], levels[80005], first[80005], last[80005];
     int n, q;
     if (scanf("%d %d", &n, &q) != 2) return 0;
     for (int i = 0; i < n; i++) scanf("%d", &heights[i]);

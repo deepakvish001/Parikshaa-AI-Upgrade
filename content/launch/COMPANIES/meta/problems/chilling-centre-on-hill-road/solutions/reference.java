@@ -2,12 +2,12 @@ import java.io.*;
 import java.util.*;
 
 public class Main {
-    // farm i is at xs[i] with ws[i] cans. Return {p, cost} for each.
-    static long[][] centreReport(long a, long b, long[] xs, long[] ws) {
+    // farm i is at xs[i] with ws[i] cans. Fill points[i]; return the sum of all the daily costs.
+    static long centreReport(long a, long b, long[] xs, long[] ws, long[] points) {
         PriorityQueue<long[]> low = new PriorityQueue<>((s, t) -> Long.compare(t[0], s[0]));
         PriorityQueue<long[]> high = new PriorityQueue<>((s, t) -> Long.compare(s[0], t[0]));
         long lowCans = 0, lowSum = 0, highCans = 0, highSum = 0;
-        long[][] result = new long[xs.length][];
+        long total = 0;
         for (int i = 0; i < xs.length; i++) {
             long x = xs[i], w = ws[i];
             if (!low.isEmpty() && x <= low.peek()[0]) {
@@ -38,9 +38,10 @@ public class Main {
             }
             long p = low.peek()[0];
             long cost = a * (p * lowCans - lowSum) + b * (highSum - p * highCans);
-            result[i] = new long[] {p, cost};  // viz: report
+            total += cost;
+            points[i] = p;  // viz: report
         }
-        return result;
+        return total;
     }
 
     public static void main(String[] args) throws IOException {
@@ -55,7 +56,10 @@ public class Main {
             ws[i] = in.nextLong();
         }
         StringBuilder out = new StringBuilder();
-        for (long[] r : centreReport(a, b, xs, ws)) out.append(r[0]).append(' ').append(r[1]).append('\n');
+        long[] points = new long[q];
+        long total = centreReport(a, b, xs, ws, points);
+        for (long p : points) out.append(p).append('\n');
+        out.append(total).append('\n');
         System.out.print(out);
     }
 }

@@ -29,7 +29,8 @@ function pop(h, less) {
   return top;
 }
 
-// farms holds [x, w] in joining order. Return [p, cost] for each.
+// farms holds [x, w] in joining order. Return [points, total]: the best point after each farm, and the sum
+// of all the daily costs as a BigInt (it can pass 2^53).
 function centreReport(a, b, farms) {
   const bigger = (s, t) => s[0] > t[0];
   const smaller = (s, t) => s[0] < t[0];
@@ -40,6 +41,7 @@ function centreReport(a, b, farms) {
   let highCans = 0;
   let highSum = 0;
   const result = [];
+  let total = 0n;
   for (const [x, w] of farms) {
     if (low.length && x <= low[0][0]) {
       push(low, [x, w], bigger);
@@ -68,12 +70,14 @@ function centreReport(a, b, farms) {
       highSum += f[0] * f[1];
     }
     const p = low[0][0];
-    result.push([p, a * (p * lowCans - lowSum) + b * (highSum - p * highCans)]);
+    total += BigInt(a * (p * lowCans - lowSum) + b * (highSum - p * highCans));
+    result.push(p);
   }
-  return result;
+  return [result, total];
 }
 
 const [q, a, b] = data;
 const farms = [];
 for (let i = 0; i < q; i++) farms.push([data[3 + 2 * i], data[4 + 2 * i]]);
-console.log(centreReport(a, b, farms).map((r) => r[0] + " " + r[1]).join("\n"));
+const [points, total] = centreReport(a, b, farms);
+console.log(points.join("\n") + "\n" + total);

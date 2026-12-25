@@ -1,17 +1,17 @@
 ## Samasya
 
-**Har naye farm ke baad sabse sasta centre point aur uska roz ka kharcha nikaalo.**
+**Har naye farm ke baad sabse sasta centre point nikaalo, aur in sab points ke roz ke kharchon ko jodo.**
 
 ```text
 Input   Output
-4 1 3   10 0
-10 1    10 8
-2 1     20 28
-20 2    10 88
-5 4
+4 1 3   10
+10 1    10
+2 1     20
+20 2    10
+5 4     124
 ```
 
-Utarne ka daam 3 aur chadhne ka 1 hai, to kam se kam teen chauthai cans centre par ya neeche hone chahiye.
+Roz ke kharche 0, 8, 28 aur 88 hain, to aakhri line 124 hai. Utarne ka daam 3 aur chadhne ka 1 hai, to kam se kam teen chauthai cans centre par ya neeche hone chahiye.
 
 ## Samasya samjho
 
@@ -31,7 +31,7 @@ a = b = 1 lo aur 1 se 6 par ek ek can wale farms. Phir 100 par 20 cans wala farm
 
 ### Brute force
 
-Farms sorted rakho, rule wala pehla point dhoondo, phir saare kharche dobara jodo. 30000 farms par ye crore-on steps hain.
+Farms sorted rakho, rule wala pehla point dhoondo, phir saare kharche dobara jodo. 10^5 farms par ye arbon steps hain. Sum isliye poocha hai ki har roz ka kharcha sach me nikaalna pade.
 
 ### Optimal
 

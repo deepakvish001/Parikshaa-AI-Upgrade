@@ -6,7 +6,7 @@ rng = random.Random(A[0])
 
 q, kind = A[1], A[2]
 big = q > 1000
-top = 10**7 if big else 20
+top = 10**5 if big else 20
 a, b = rng.randint(1, 100), rng.randint(1, 100)
 if not big:
     a, b = rng.randint(1, 5), rng.randint(1, 5)
@@ -16,7 +16,7 @@ for i in range(q):
     if kind == "few":
         x = rng.choice([0, 3, 7])
     elif kind == "same":
-        x = top
+        x = top - 1
     elif kind == "up":
         x = i * (top // q) if q <= top else i
     elif kind == "down":

@@ -35,12 +35,12 @@ def ints(count=None, lo=None, hi=None):
 head = line().split()
 need(len(head) == 3, "q a b")
 q, a, b = map(int, head)
-need(1 <= q <= 30000, "q is out of range")
+need(1 <= q <= 10**5, "q is out of range")
 need(1 <= a <= 100 and 1 <= b <= 100, "a and b are out of range")
 for _ in range(q):
     pair = line().split()
     need(len(pair) == 2, "x w")
-    need(0 <= int(pair[0]) <= 10**7, "x is out of range")
+    need(0 <= int(pair[0]) <= 10**5, "x is out of range")
     need(1 <= int(pair[1]) <= 20, "w is out of range")
 
 need(AT == len(DATA), "extra lines at the end")
