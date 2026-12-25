@@ -1,0 +1,696 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "gantry-cranes-on-one-rail",
+  "version": 1,
+  "title": "Cranes that push each other",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2200,
+  "tags": {
+    "topics": [
+      "implementation",
+      "data-structures",
+      "simulation"
+    ],
+    "patterns": [
+      "interval-merging",
+      "offset-transform",
+      "fenwick-tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of gantry cranes on one shared rail, with our own numbers and tests; it uses the classic idea of removing the fixed gaps and then merging equal blocks.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "ICPC team practice",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has four integers `n`, `q`, `g` and `L`. The second line has the `n` starting positions. Each of the next `q` lines is a command: `1 i x` or `2 i`.",
+  "output_format": "For each command of type 2, print the distance on its own line.",
+  "constraints": "- `1 ≤ n, q ≤ 30000`\n- `1 ≤ g ≤ 10^9`\n- `0 ≤ L ≤ 10^9`\n- `0 ≤ p[1]`, `p[i] + g ≤ p[i+1]`, `p[n] ≤ L`\n- `0 ≤ x ≤ 10^9`, `1 ≤ i ≤ n`\n- There is at least one command of type 2.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "smallest gap"
+    },
+    {
+      "name": "L",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000,
+      "note": "length of the rail"
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A crane that never moved has travelled 0. A command that cannot move anything changes nothing."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-the-rail-ends.cpp"
+      },
+      "expect": "WA",
+      "why": "Stops the driven crane only at the ends of the rail and forgets the room the cranes ahead of it need."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-net-displacement.py"
+      },
+      "expect": "WA",
+      "why": "Reports how far the crane is from its start, not all the distance it has travelled back and forth."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-odometer-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the travelled distance in a 32-bit integer, which overflows after a few long trips."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-push-every-crane.py"
+      },
+      "expect": "TLE",
+      "why": "Walks over all cranes for every command, which is about 900 million steps at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 5 2 20\n0 5 10\n1 1 6\n2 2\n1 3 4\n2 1\n2 3\n",
+          "expected": "3\n12\n6\n",
+          "explanation": "Crane 1 drives to 6 and pushes crane 2 from 5 to 8, so crane 2 has travelled 3. Crane 3 stays at 10. Then crane 3 is told to go to 4, which is its closest possible position: it goes from 10 to 4 and pushes the others to 2 and 0. Crane 1 travelled 6 + 6 and crane 3 travelled 6."
+        },
+        {
+          "input": "2 2 5 12\n0 6\n1 2 12\n2 2\n",
+          "expected": "6\n",
+          "explanation": "Crane 2 drives from 6 to 12. Nothing is in its way."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2 1 0\n0\n1 1 5\n2 1\n",
+          "note": "one crane on a rail of length 0"
+        },
+        {
+          "input": "1 4 3 10\n4\n1 1 10\n1 1 0\n2 1\n2 1\n",
+          "note": "one crane goes and comes back"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4 5 10\n0 5 10\n1 2 9\n1 1 10\n2 1\n2 3\n",
+          "note": "a full rail where nothing can move"
+        },
+        {
+          "input": "1 6 1 1000000000\n0\n1 1 1000000000\n1 1 0\n1 1 1000000000\n1 1 0\n1 1 1000000000\n2 1\n",
+          "note": "the longest trips pass 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3 3 20\n0 3 6 9\n1 1 20\n2 1\n2 4\n",
+          "note": "the driven crane is stopped by the room ahead"
+        },
+        {
+          "input": "4 3 3 20\n8 11 14 17\n1 4 0\n2 4\n2 1\n",
+          "note": "the driven crane is stopped by the room behind"
+        },
+        {
+          "input": "5 4 2 30\n0 2 10 12 20\n1 1 9\n2 2\n2 3\n2 5\n",
+          "note": "a push stops half way through the row"
+        },
+        {
+          "input": "3 3 2 20\n1 5 9\n1 2 5\n2 2\n2 3\n",
+          "note": "the target is where the crane already is"
+        },
+        {
+          "input": "2 6 2 9\n0 2\n1 1 7\n1 1 0\n1 2 2\n2 1\n2 2\n1 2 2\n",
+          "note": "back and forth leaves no net movement"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3 1000000000 1000000000\n0 1000000000\n1 1 5\n1 2 7\n2 1\n",
+          "note": "very wide cranes"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "small"
+        ],
+        [
+          2,
+          2,
+          "small"
+        ],
+        [
+          3,
+          3,
+          "small"
+        ],
+        [
+          4,
+          3,
+          "small"
+        ],
+        [
+          5,
+          4,
+          "small"
+        ],
+        [
+          6,
+          4,
+          "small"
+        ],
+        [
+          7,
+          5,
+          "small"
+        ],
+        [
+          8,
+          5,
+          "small"
+        ],
+        [
+          9,
+          6,
+          "small"
+        ],
+        [
+          10,
+          6,
+          "small"
+        ],
+        [
+          11,
+          7,
+          "small"
+        ],
+        [
+          12,
+          8,
+          "small"
+        ],
+        [
+          13,
+          9,
+          "small"
+        ],
+        [
+          14,
+          10,
+          "small"
+        ],
+        [
+          15,
+          2,
+          "tight"
+        ],
+        [
+          16,
+          3,
+          "tight"
+        ],
+        [
+          17,
+          5,
+          "tight"
+        ],
+        [
+          18,
+          8,
+          "tight"
+        ],
+        [
+          19,
+          3,
+          "roomy"
+        ],
+        [
+          20,
+          6,
+          "roomy"
+        ],
+        [
+          21,
+          9,
+          "roomy"
+        ],
+        [
+          22,
+          4,
+          "huge"
+        ],
+        [
+          23,
+          7,
+          "huge"
+        ],
+        [
+          24,
+          12,
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          "random"
+        ],
+        [
+          32,
+          29999,
+          "random"
+        ],
+        [
+          33,
+          1000,
+          "random"
+        ],
+        [
+          34,
+          30000,
+          "huge"
+        ],
+        [
+          35,
+          15000,
+          "random"
+        ],
+        [
+          36,
+          2,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          "huge"
+        ],
+        [
+          42,
+          30000,
+          "sweep"
+        ],
+        [
+          43,
+          29999,
+          "huge"
+        ],
+        [
+          44,
+          30000,
+          "sweep"
+        ],
+        [
+          45,
+          30000,
+          "random"
+        ],
+        [
+          46,
+          25000,
+          "huge"
+        ],
+        [
+          47,
+          2,
+          "huge"
+        ],
+        [
+          48,
+          100,
+          "sweep"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Subtract (i - 1) · g from the position of crane i. What does the gap rule become?",
+    "After that shift, the values never decrease from left to right, and a push simply sets a whole run of neighbours to the new value.",
+    "Keep runs of cranes with the same value. A push merges the runs it swallows, so each run is destroyed at most once. Add the distance to the odometers of a whole run at once."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · q)",
+      "space": "O(n)",
+      "summary": "For every command, move the driven crane and then walk over the other cranes one by one, pushing each one that is too close."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n)",
+      "summary": "After removing the gaps the values are sorted. Keep maximal runs of equal value, merge the runs a push swallows, and add distances to index ranges with a Fenwick tree."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "gantry-cranes-on-one-rail-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Crane 1 drives right and pushes the others, then crane 3 drives left and pushes them back. The odometers are read in between.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "y",
+          "old",
+          "total",
+          "answers",
+          "tree"
+        ],
+        "steps": {
+          "push": {
+            "caption": "Crane {i+1} drives right to shifted position {y}. The run it pushes adds its distance.",
+            "focus": {
+              "layer": "tree",
+              "at": "i + 1"
+            }
+          },
+          "pull": {
+            "caption": "Crane {i+1} drives left to shifted position {y}. The run it pushes adds its distance.",
+            "focus": {
+              "layer": "tree",
+              "at": "i + 1"
+            }
+          },
+          "report": {
+            "caption": "Crane {i+1} has travelled {total} so far.",
+            "focus": {
+              "layer": "tree",
+              "at": "i + 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "The printed distances are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "tree",
+            "layer": "array",
+            "label": "Fenwick array of the distances",
+            "value": "tree"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "y"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Tokens on a line keep a gap g and push each other. How do you handle many moves and odometer queries?",
+    "back": "Subtract i*g so values are sorted and pushing sets a run to one value. Keep runs of equal value, merge the swallowed ones (amortized), add distance to ranges in a Fenwick tree."
+  },
+  "related": [
+    "crane-pulls-blocks-from-wall",
+    "crane-program-with-repeats"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek rail par dhakka dene wali cranes",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me chaar integers `n`, `q`, `g` aur `L` hain. Doosri line me `n` starting positions hain. Agli `q` lines me har line ek command hai: `1 i x` ya `2 i`.",
+      "output_format": "Har type 2 command ke liye doori alag line par print karo.",
+      "constraints": "- `1 ≤ n, q ≤ 30000`\n- `1 ≤ g ≤ 10^9`\n- `0 ≤ L ≤ 10^9`\n- `0 ≤ p[1]`, `p[i] + g ≤ p[i+1]`, `p[n] ≤ L`\n- `0 ≤ x ≤ 10^9`, `1 ≤ i ≤ n`\n- Kam se kam ek type 2 command hai.",
+      "statement_rules": {
+        "output_when_empty": "Jo crane kabhi nahi hili usne 0 doori tay ki. Jo command kuch hila nahi sakti wo kuch nahi badalti."
+      },
+      "hints": [
+        "Crane i ki position se (i - 1) · g ghatao. Gap wala rule kya ban jaata hai?",
+        "Is shift ke baad values left se right kabhi ghatti nahi, aur dhakka bas padosiyon ki ek poori run ko nayi value deta hai.",
+        "Same value wali cranes ki runs rakho. Dhakka jin runs ko nigalta hai unhe jod deta hai, to har run zyada se zyada ek baar mit-ti hai. Poori run ke odometers me doori ek saath jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har command par chalayi crane ko hilao, phir baaki cranes par ek ek karke chalo aur jo bahut paas ho use dhakelo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Gaps hatane ke baad values sorted hain. Barabar value ki runs rakho, dhakka jin runs ko nigle unhe jodo, aur Fenwick tree se index ranges me doori jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Crane 1, 6 par jaati hai aur crane 2 ko 5 se 8 tak dhakelti hai, to crane 2 ne 3 doori tay ki. Crane 3, 10 par hi hai. Phir crane 3 ko 4 par bheja jaata hai, jo uski sabse paas possible position hai: wo 10 se 4 par aati hai aur baakiyon ko 2 aur 0 par dhakelti hai. Crane 1 ne 6 + 6 aur crane 3 ne 6 doori tay ki."
+            },
+            {
+              "explanation": "Crane 2, 6 se 12 par jaati hai. Raaste me kuch nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "gantry-cranes-on-one-rail-run",
+          "alt": "Pehla sample. Crane 1 daayen jaakar baakiyon ko dhakelti hai, phir crane 3 baayen jaakar unhe wapas dhakelti hai. Beech me odometers padhe jaate hain.",
+          "data": {
+            "steps": {
+              "push": {
+                "caption": "Crane {i+1} daayen shifted position {y} par jaati hai. Jis run ko dhakelti hai uski doori judti hai."
+              },
+              "pull": {
+                "caption": "Crane {i+1} baayen shifted position {y} par jaati hai. Jis run ko dhakelti hai uski doori judti hai."
+              },
+              "report": {
+                "caption": "Crane {i+1} ab tak {total} chal chuki hai."
+              }
+            },
+            "end": {
+              "caption": "Print hui dooriyan {join($out)} hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Line par tokens gap g rakhte hain aur ek doosre ko dhakelte hain. Bahut saare moves aur odometer queries kaise sambhaaloge?",
+        "back": "i*g ghatao to values sorted hain aur dhakka ek run ko ek value deta hai. Barabar value ki runs rakho, nigli hui runs jodo (amortized), Fenwick tree me ranges par doori jodo."
+      }
+    }
+  }
+}
