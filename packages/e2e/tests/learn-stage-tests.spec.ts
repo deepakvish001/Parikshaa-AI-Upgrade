@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { verifyLearner } from "../src/database.js";
 import { SUM_SOLUTION, SUM_WRONG } from "../src/contest-seed.js";
-import { hurry, seedStageTest, SETS, slugOf, TEST } from "./learn-stage-tests-seed.js";
+import { CONTESTS, hurry, seedStageTest, SETS, slugOf, TEST } from "./learn-stage-tests-seed.js";
 import { ownAddress } from "./support.js";
 
 /**
@@ -10,7 +10,8 @@ import { ownAddress } from "./support.js";
  * end of its stage on the course's page, started, a problem solved and one missed in the workspace under the server's
  * clock with everything a test closes left out, the clock kept over a reload, finished, the result with its editorials
  * and what to go over again; the retake with other problems, ended by its own time; and a reserved problem found
- * nowhere else. At a laptop's width and two phones', axe finding nothing serious.
+ * nowhere else. Then a practice contest, from its list on the Contests page to its result and the same set again. At a
+ * laptop's width and two phones', axe finding nothing serious.
  */
 let SITE = "";
 test.describe.configure({ mode: "serial" });
@@ -40,9 +41,9 @@ async function signedIn(page: Page, email: string): Promise<string> {
   return made.token;
 }
 
-async function solve(page: Page, title: string, source: string, verdict: string, phone: boolean) {
+async function solve(page: Page, title: string, source: string, verdict: string, phone: boolean, bar = "Your stage test") {
   await page.getByRole("link", { name: title }).click();
-  await expect(page.getByRole("region", { name: "Your stage test" })).toBeVisible();
+  await expect(page.getByRole("region", { name: bar })).toBeVisible();
   if (phone) await page.getByRole("tab", { name: "Code", exact: true }).click();
   const editor = page.getByRole("textbox", { name: "Your code" });
   // The editor itself, not the plain box that stands in until its code is here.
@@ -161,5 +162,54 @@ for (const [width, height, theme] of [
     for (const path of ["problems", "progress", "home"]) expect(await (await page.request.get(`/api/practice/${SITE}/${path}`, own)).text(), path).not.toContain(slugOf(SETS[0][0]));
     await page.goto(`/practice/${SITE}/problems/${slugOf(SETS[0][0])}`);
     await expect(page.getByText("No problem at this address")).toBeVisible();
+  });
+}
+
+for (const [width, height] of [
+  [1440, 900],
+  [390, 844],
+] as const) {
+  test(`a practice contest from its list to its result at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await signedIn(page, `bala.${width}@${SITE}.test`);
+    const main = page.getByRole("main");
+    const [contest, , , team] = CONTESTS;
+    await page.goto(`/practice/${SITE}/contests?learn_v2=1`);
+    const part = page.getByRole("region", { name: "Practice contests" });
+    await expect(part.getByRole("heading", { level: 3 })).toHaveCount(3);
+    await expect(part.getByRole("listitem").filter({ hasText: contest.title })).toContainText("1 h 30 min · 3 problems");
+    await expect(part).not.toContainText(TEST.title);
+    await sound(page, "contests-new", width);
+    await part.getByRole("link", { name: `Start: ${team.title}` }).click();
+    await expect(main).toContainText("Made for a team of three on one computer. You can also take it alone.");
+    await sound(page, "contest-team-start", width);
+    await page.getByRole("link", { name: "See every contest" }).click();
+    await part.getByRole("link", { name: `Start: ${contest.title}` }).click();
+    await expect(main).toContainText("with the same problems");
+    await sound(page, "contest-start", width);
+
+    await page.getByRole("button", { name: "Start the contest: 1 h 30 min" }).click();
+    await solve(page, SETS[0][0], SUM_SOLUTION, "Accepted", width <= 860, "Your contest");
+    await page.getByRole("link", { name: "All problems" }).click();
+    await expect(main).toContainText("1 solved · 2 to aim for");
+    await sound(page, "contest-running", width);
+    await page.goto(`/practice/${SITE}/contests`);
+    await expect(part.getByRole("listitem").filter({ hasText: contest.title })).toContainText("Running, 1 h 30 min left");
+    await sound(page, "contests-running", width);
+    await part.getByRole("link", { name: `Go on: ${contest.title}` }).click();
+    await page.getByRole("button", { name: "Finish contest" }).click();
+    await page.getByRole("dialog", { name: "Finish the contest?" }).getByRole("button", { name: "Finish now" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "You solved 1 of 3" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Go over these first" })).toBeVisible();
+    await sound(page, "contest-result", width);
+
+    await page.getByRole("link", { name: "See every contest" }).click();
+    await expect(part.getByRole("listitem").filter({ hasText: contest.title })).toContainText("Best 1 of 3");
+    await expect(part.getByRole("link", { name: `See result: ${contest.title}` })).toBeVisible();
+    await sound(page, "contests-taken", width);
+    await part.getByRole("link", { name: contest.title, exact: true }).click();
+    await expect(main).toContainText("This try has the same problems as the one before.");
+    await page.getByRole("button", { name: /Start the contest/ }).click();
+    for (const title of SETS[0]) await expect(page.getByRole("link", { name: title })).toBeVisible();
   });
 }

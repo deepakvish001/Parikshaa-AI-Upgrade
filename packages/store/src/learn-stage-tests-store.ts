@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { OrgId, Question, TextLanguage } from "@parikshaa/core";
+import type { OrgId, Question, StageTestKind, TextLanguage } from "@parikshaa/core";
 import type { Difficulty } from "./question-bank.js";
 import { learnScoped } from "./learn-catalog-store.js";
 import type { LearnerDataPart } from "./learner-data.js";
@@ -7,8 +7,8 @@ import { practiceLearner, practiceStaff, type TextTitles } from "./practice-stor
 import type { SqlExecutor } from "./sql.js";
 
 /**
- * Stage tests (migration 0116; DSA-CP.md §8): the timed tests a course's manifest declares, learners' attempts at them,
- * and what was submitted in an attempt.
+ * Stage tests (migration 0116; DSA-CP.md §8) and practice contests (0119; §10): the timed tests a course's manifest
+ * declares, learners' attempts at them, and what was submitted in an attempt.
  *
  * The submissions are apart from practice's on purpose: a reserved problem must never come up in a list, a count, a
  * profile or a coin rule of practice, and none of those reads this table. A learner reads their own rows; every write is
@@ -21,6 +21,7 @@ const isoOrNull = (at: string | Date | null): string | null => (at === null ? nu
 /** A test as publishing writes it. `sets`: the problems' ids, the first try's, then each retake's. */
 export interface StageTestDraft {
   readonly id: string;
+  readonly kind: StageTestKind;
   readonly trackId: string;
   readonly afterModule: string;
   /** The curriculum's stage it ends; null for a track without a curriculum. */
@@ -106,6 +107,7 @@ export interface StageTestProblemBrief {
 
 interface TestSql {
   readonly id: string;
+  readonly kind: StageTestKind;
   readonly track_id: string;
   readonly track: string;
   readonly after_module: string;
@@ -118,7 +120,7 @@ interface TestSql {
   readonly pass_percent: number;
   readonly sets: string[][];
 }
-const TEST = "c.id, c.track_id, t.slug AS track, c.after_module, c.stage, c.position, c.title, c.text_language, c.translations, c.minutes, c.pass_percent, c.sets";
+const TEST = "c.id, c.kind, c.track_id, t.slug AS track, c.after_module, c.stage, c.position, c.title, c.text_language, c.translations, c.minutes, c.pass_percent, c.sets";
 /** Every problem of its sets is there and still reserved: one that Practice shows would be solved, and read about, before the test. */
 const WHOLE = `NOT EXISTS (
   SELECT 1 FROM jsonb_array_elements(c.sets) AS a_set, jsonb_array_elements_text(a_set) AS pid
@@ -128,6 +130,7 @@ const toTest = (r: TestSql): StageTest => {
   const read = titles.safeParse(r.translations);
   return {
     id: r.id,
+    kind: r.kind,
     trackId: r.track_id,
     track: r.track,
     afterModule: r.after_module,
@@ -299,13 +302,13 @@ export class LearnStageTestsStore {
       let wrote = 0;
       for (const d of mine) {
         const rows = await tx.query(
-          `INSERT INTO prep_checkpoints AS c (org_id, id, track_id, after_module, stage, position, title, text_language, translations, minutes, pass_percent, sets)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10, $11, $12::jsonb)
+          `INSERT INTO prep_checkpoints AS c (org_id, id, track_id, after_module, stage, position, title, text_language, translations, minutes, pass_percent, sets, kind)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10, $11, $12::jsonb, $13)
            ON CONFLICT (org_id, id) DO UPDATE SET track_id = excluded.track_id, after_module = excluded.after_module, stage = excluded.stage, position = excluded.position,
              title = excluded.title, text_language = excluded.text_language, translations = excluded.translations, minutes = excluded.minutes,
-             pass_percent = excluded.pass_percent, sets = excluded.sets, updated_at = now(), retired_at = NULL
-           WHERE c.retired_at IS NOT NULL OR (c.track_id, c.after_module, c.stage, c.position, c.title, c.text_language, c.translations, c.minutes, c.pass_percent, c.sets)
-             IS DISTINCT FROM (excluded.track_id, excluded.after_module, excluded.stage, excluded.position, excluded.title, excluded.text_language, excluded.translations, excluded.minutes, excluded.pass_percent, excluded.sets)
+             pass_percent = excluded.pass_percent, sets = excluded.sets, kind = excluded.kind, updated_at = now(), retired_at = NULL
+           WHERE c.retired_at IS NOT NULL OR (c.track_id, c.after_module, c.stage, c.position, c.title, c.text_language, c.translations, c.minutes, c.pass_percent, c.sets, c.kind)
+             IS DISTINCT FROM (excluded.track_id, excluded.after_module, excluded.stage, excluded.position, excluded.title, excluded.text_language, excluded.translations, excluded.minutes, excluded.pass_percent, excluded.sets, excluded.kind)
            RETURNING id`,
           [
             orgId,
@@ -320,6 +323,7 @@ export class LearnStageTestsStore {
             d.minutes,
             d.passPercent,
             JSON.stringify(d.sets),
+            d.kind,
           ],
         );
         wrote += rows.length;

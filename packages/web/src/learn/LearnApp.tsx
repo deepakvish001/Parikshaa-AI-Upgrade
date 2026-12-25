@@ -339,12 +339,14 @@ function Shell({ site, forced, older }: { readonly site: string; readonly forced
     if (main.current?.querySelector(".ln-page")?.contains(document.activeElement) !== true) main.current?.focus({ preventScroll: true });
   }, [path]);
 
-  const screen = screenOfRoute(route);
+  // A page's own name (`setTitle`: a course's page names its course), for this address only; and the screen it is under, where it says one.
+  const [named, setNamed] = useState<{ readonly path: string; readonly title: string; readonly under?: string } | null>(null);
+  const setTitle = useCallback((title: string | null, under?: string) => setNamed(title === null ? null : { path: window.location.pathname, title, ...(under === undefined ? {} : { under }) }), []);
+  const own = screenOfRoute(route);
+  const over = named?.path === path && named.under !== undefined ? screenById(named.under) : undefined;
+  const screen = own === undefined || over === undefined ? own : { ...own, group: over.group, under: over.id };
   // The side bar and the tabs mark the screen a sub-page belongs to (`sheet/<track>` is the sheet's; a course's page is under Courses).
   const place = screen?.under ?? screen?.id ?? route;
-  // A page's own name (`setTitle`: a course's page names its course), for this address only.
-  const [named, setNamed] = useState<{ readonly path: string; readonly title: string } | null>(null);
-  const setTitle = useCallback((title: string | null) => setNamed(title === null ? null : { path: window.location.pathname, title }), []);
   const title = named !== null && named.path === path ? named.title : screen === undefined ? t(T.notHereTitle) : t(screen.title);
   useEffect(() => {
     document.title = `${title} · Parikshaa Learn`;

@@ -1147,6 +1147,7 @@ par ja sakta hai.
 
 ## 7. Log (naya upar)
 
+- 25 Dec 2026 (`session_01MiRzQ7VxVtNYBUz4NViveH`): practice contests ka screen (tracker 155), branch `claude/practice-contests` (`claude/content-cp` se). Migration 0119. Baaki: contests ke sawaal aur manifests (row 150), PR, staging.
 - 25 Dec 2026 (`session_01MiRzQ7VxVtNYBUz4NViveH`): S6–S13 khule stage aur bina lesson wale chapter ka page, S13 catalog me (tracker 151), branch `claude/outlines-ui` (worktree `/home/user/wt/road`). Migrations 0117, 0118. Baaki: PR, visual baselines CI se, staging deploy.
 - 15 Dec 2026 shaam (`session_01MiRzQ5jEQ9Gc9oqwjEpAE8`): owner ke contest sudhaar, branch `claude/contest-fixes` (worktree `/home/user/wt/cfix`, contest freeze is maang ke liye hata): picker (sirf coding, saare problems, filters, details), Proctoring Custom, list wale contest ke invites + sirf unhe Learn me, theory MCQs (cs-fundamentals) offer band + `practice-pack-cli --hide`, `contest-seed-cli` (staging contest draft). Tracker row 143l + Ruka hua kaam me staging ke kadam. Agla: PR `main` → Deploy API → VM par pack hide + seed → owner schedule (2FA).
 - 1 Dec 2026 shaam (`session_01MiRzQ6zqnZHks1BLDNVNCC`, session 7): #120 ka `e2e-browsers` hara (`d627a12e` back link ki query, `bf8275e4` Sahayak e2e ki race), PR ready for review. Workflow `wf_2129f469-b70` me import (`claude/import-worker-hol`, `dab59c53`) aur gates (`claude/learn-v2-gates`, `6766420a`) review/fix me. Lane C4 ki rate limit 8 Dec 01:00 UTC tak; S4 19/29 chapter, chapter 20 autosave me (`autosave/claude/learn-v2-content-s4--652230b5`).

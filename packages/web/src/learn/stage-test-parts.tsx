@@ -37,7 +37,7 @@ export function TestRow({ row, running, course }: { readonly row: StageTestRow; 
   );
 }
 
-function Running({ running }: { readonly running: Ahead<StageTestRunning> }) {
+export function Running({ running }: { readonly running: Ahead<StageTestRunning> }) {
   const left = useLeft(running);
   return <span className="lst-tag lst-t-on">{left === 0 ? "Time is up" : `Running, ${leftWords(left)}`}</span>;
 }
@@ -85,10 +85,10 @@ export function TestRunning() {
 function RunningLine({ test }: { readonly test: KeptTest }) {
   const left = useLeft({ endsAt: new Date(test.endsAt).toISOString() });
   return (
-    <section className="ln-notice ln-notice-info lst-line" aria-label="Your stage test">
+    <section className="ln-notice ln-notice-info lst-line" aria-label={test.kind === "contest" ? "Your contest" : "Your stage test"}>
       <Timer aria-hidden="true" />
       <p className="ln-grow">
-        {left === 0 ? "Your stage test is over: " : "Test running: "}
+        {test.kind === "contest" ? (left === 0 ? "Your contest is over: " : "Contest running: ") : left === 0 ? "Your stage test is over: " : "Test running: "}
         <b data-content>{test.title}</b>
         {left === 0 ? null : (
           <>
@@ -101,7 +101,7 @@ function RunningLine({ test }: { readonly test: KeptTest }) {
         )}
       </p>
       <ScreenLink to={attemptPath(test.id)} className="ln-btn ln-btn-sm">
-        {left === 0 ? "See the result" : "Back to the test"}
+        {left === 0 ? "See the result" : `Back to the ${test.kind}`}
       </ScreenLink>
     </section>
   );
