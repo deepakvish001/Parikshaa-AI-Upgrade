@@ -157,6 +157,7 @@ describe("the built-in launch catalog (learn-catalog-default.ts)", () => {
       ["learn-java", "lang", "java", null, null],
       ["learn-python", "lang", "python", null, null],
       ["learn-javascript", "lang", "javascript", null, null],
+      ["interview-patterns", "dsa", null, null, null],
       ["interview-classics", "dsa", null, null, null],
       ["sql", "sql", null, null, null],
       ["maths-for-cp", "maths", null, null, null],
@@ -166,7 +167,8 @@ describe("the built-in launch catalog (learn-catalog-default.ts)", () => {
       ["learn-shell", "systems", null, null, null],
     ]);
     expect(courses.filter((c) => (c.meta as { default: boolean }).default).map((c) => c.slug)).toEqual(["track-cpp"]);
-    for (const c of courses) expect((c.source as { track: string }).track).toBe((c.source as { from: string | null }).from === null ? c.slug : "dsa-cp");
+    // The patterns course is a study plan's track: it only reuses problems (learn-plans.ts).
+    for (const c of courses) expect((c.source as { track: string }).track).toBe((c.source as { from: string | null }).from !== null ? "dsa-cp" : c.slug === "interview-patterns" ? "plan-interview-patterns" : c.slug);
   });
 
   it("gives each course a section per stage of its range, titled in English with the curriculum's Hinglish", () => {

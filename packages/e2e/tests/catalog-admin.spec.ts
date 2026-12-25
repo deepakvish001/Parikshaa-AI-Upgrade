@@ -83,7 +83,7 @@ test("an owner copies the launch catalog in, renames a course in Hinglish, reord
   // Moved up one, with Alt and the up arrow on its name.
   await tree.getByRole("button", { name: "Course C++ from zero" }).focus();
   await page.keyboard.press("Alt+ArrowUp");
-  await expect(builder.getByRole("status")).toHaveText("C++ from zero: moved to place 2 of 20.");
+  await expect(builder.getByRole("status")).toHaveText("C++ from zero: moved to place 2 of 21.");
 
   // Hidden from learners.
   await tree.getByRole("button", { name: "Course Java from zero" }).click();
