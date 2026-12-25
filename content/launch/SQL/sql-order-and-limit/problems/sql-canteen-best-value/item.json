@@ -1,0 +1,175 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-canteen-best-value",
+  "version": 1,
+  "title": "Canteen: the three best value snacks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "sorting"
+    ],
+    "patterns": [
+      "order-by-expression"
+    ],
+    "extra": [
+      "integer-division"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Reading one table",
+      "position": 108
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The college canteen sells snacks by weight. A student wants the 3 items that give the **most grams for each rupee**.\n\n**Table** `snacks`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `snack_id` | INTEGER, primary key | |\n| `name` | TEXT, not null, unique | |\n| `price` | INTEGER, not null | Rupees, more than 0 |\n| `grams` | INTEGER, not null | Weight of one plate |\n\n**Task:** return `name`, `price`, `grams` of the best 3 items. Value is `grams` divided by `price`, with the fraction kept. Higher value comes first. Equal value: lower `price` first; still equal: `name` in A to Z order. With fewer than 3 items, return all of them.",
+  "schema_sql": "CREATE TABLE snacks (\n  snack_id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE,\n  price INTEGER NOT NULL,\n  grams INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO snacks VALUES (1, 'Samosa', 15, 90), (2, 'Poha', 20, 200), (3, 'Sandwich', 40, 160), (4, 'Idli', 25, 200), (5, 'Muffin', 30, 60);",
+      "expected": "Poha\t20\t200\nIdli\t25\t200\nSamosa\t15\t90\n",
+      "explanation": "Grams per rupee: Poha 10, Idli 8, Samosa 6, Sandwich 4, Muffin 2. The first three are returned."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "same-value",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO snacks VALUES (1, 'Upma', 30, 150), (2, 'Kachori', 20, 100), (3, 'Vada', 10, 50), (4, 'Bhel', 20, 100), (5, 'Toast', 40, 200);"
+    },
+    {
+      "id": "fraction",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO snacks VALUES (1, 'Dhokla', 25, 100), (2, 'Chaat', 20, 90), (3, 'Roll', 10, 49), (4, 'Puff', 15, 75), (5, 'Cake', 7, 34);"
+    },
+    {
+      "id": "same-plate-numbers",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO snacks VALUES (1, 'Veg Momo', 40, 200), (2, 'Paneer Momo', 40, 200), (3, 'Corn Momo', 40, 200), (4, 'Cheese Momo', 40, 200);"
+    },
+    {
+      "id": "two-items",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO snacks VALUES (1, 'Chips', 20, 30), (2, 'Fruit Bowl', 30, 250);"
+    },
+    {
+      "id": "below-one",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO snacks VALUES (1, 'Kaju Roll', 100, 80), (2, 'Truffle', 90, 30), (3, 'Barfi', 50, 45), (4, 'Pastry', 60, 59);"
+    },
+    {
+      "id": "many-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 300"
+      }
+    },
+    {
+      "id": "many-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 800"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-rupees-per-gram.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-integer-division.sql"
+      },
+      "why": "Integer division drops the fraction, so different values look equal."
+    },
+    {
+      "src": {
+        "$file": "wrong-no-tie-break.sql"
+      },
+      "why": "Without a tie-break, items of equal value come in any order."
+    },
+    {
+      "src": {
+        "$file": "wrong-name-tie-break.sql"
+      },
+      "why": "The lower price has to decide a tie before the name does."
+    }
+  ],
+  "starter": "-- name, price, grams of the 3 best value snacks.\nSELECT name, price, grams\nFROM snacks\nLIMIT 3;",
+  "hints": [
+    "You can put a calculation in `ORDER BY`, not only a column name.",
+    "What does `90 / 20` give in SQLite? Both are integers. Multiply by `1.0` first.",
+    "Sort by `grams * 1.0 / price` descending, then `price`, then `name`, and keep 3 rows with `LIMIT`."
+  ],
+  "approaches": [
+    {
+      "name": "Sort by the ratio",
+      "summary": "Order by grams per rupee as a fraction, break ties by price and name, keep 3."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Canteen: sabse paisa vasool teen snacks",
+      "stem": "College canteen snacks ko weight ke saath bechti hai. Ek student ko wo 3 items chahiye jo **har rupaye me sabse zyada grams** dete hain.\n\n**Table** `snacks`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `snack_id` | INTEGER, primary key | |\n| `name` | TEXT, not null, unique | |\n| `price` | INTEGER, not null | Rupaye, 0 se zyada |\n| `grams` | INTEGER, not null | Ek plate ka weight |\n\n**Kaam:** sabse achhe 3 items ke `name`, `price`, `grams` lautao. Value hai `grams` bhaag `price`, fraction ke saath. Zyada value pehle aayegi. Barabar value: kam `price` pehle; phir bhi barabar: `name` A se Z. 3 se kam items hon to sab lautao.",
+      "hints": [
+        "`ORDER BY` me sirf column name nahi, calculation bhi likh sakte ho.",
+        "SQLite me `90 / 20` kya deta hai? Dono integers hain. Pehle `1.0` se guna karo.",
+        "`grams * 1.0 / price` par descending sort karo, phir `price`, phir `name`, aur `LIMIT` se 3 rows rakho."
+      ],
+      "approaches": [
+        {
+          "name": "Sort by the ratio",
+          "summary": "Har rupaye ke grams par fraction ke saath sort karo, tie price aur name se todo, 3 rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

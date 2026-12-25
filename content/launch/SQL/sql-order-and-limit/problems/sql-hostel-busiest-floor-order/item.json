@@ -1,0 +1,171 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-hostel-busiest-floor-order",
+  "version": 1,
+  "title": "Hostel cleaning round: the most crowded floor first",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "sorting"
+    ],
+    "patterns": [
+      "order-by-expression"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Reading one table",
+      "position": 107
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The hostel cleaning team starts where washrooms are most crowded, that is, where **the most residents share one washroom**.\n\n**Table** `floors`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `floor_id` | INTEGER, primary key | |\n| `block` | TEXT, not null | `'A'`, `'B'`, ... |\n| `floor_no` | INTEGER, not null | Floor inside the block |\n| `residents` | INTEGER, not null | Students living on this floor, may be 0 |\n| `washrooms` | INTEGER, not null | Washrooms on this floor, at least 1 |\n\n**Task:** return `block`, `floor_no`, `residents`, `washrooms` for every floor, ordered by residents per washroom, highest first. The value is exact, not rounded down: 9 residents with 2 washrooms is 4.5. Floors with the same value go by `block`, then `floor_no`, both ascending. No two rows have the same `block` and `floor_no`. With no floors, return no rows.",
+  "schema_sql": "CREATE TABLE floors (\n  floor_id INTEGER PRIMARY KEY,\n  block TEXT NOT NULL,\n  floor_no INTEGER NOT NULL,\n  residents INTEGER NOT NULL,\n  washrooms INTEGER NOT NULL,\n  UNIQUE (block, floor_no)\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO floors VALUES (1, 'A', 1, 40, 4), (2, 'B', 1, 45, 3), (3, 'A', 2, 24, 3), (4, 'B', 2, 12, 2), (5, 'A', 3, 16, 2);",
+      "explanation": "Residents per washroom: B1 has 15, A1 has 10, A2 and A3 both have 8, B2 has 6. A2 and A3 tie, so floor 2 comes first."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "fractions",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO floors VALUES (1, 'A', 1, 8, 2), (2, 'B', 1, 9, 2), (3, 'C', 1, 14, 3), (4, 'D', 1, 13, 3);"
+    },
+    {
+      "id": "same-ratio",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO floors VALUES (1, 'C', 1, 10, 1), (2, 'B', 2, 30, 3), (3, 'B', 1, 20, 2), (4, 'A', 5, 40, 4), (5, 'A', 9, 10, 1);"
+    },
+    {
+      "id": "same-floor-numbers",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO floors VALUES (1, 'B', 1, 18, 3), (2, 'A', 2, 18, 3), (3, 'B', 3, 6, 1), (4, 'A', 4, 12, 2), (5, 'C', 1, 6, 1);"
+    },
+    {
+      "id": "one-floor",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO floors VALUES (1, 'A', 0, 7, 2);"
+    },
+    {
+      "id": "empty-floors-and-small",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO floors VALUES (1, 'B', 0, 0, 2), (2, 'A', 1, 0, 5), (3, 'A', 2, 1, 4), (4, 'B', 1, 3, 4), (5, 'C', 1, 50, 10), (6, 'C', 2, 11, 1);"
+    },
+    {
+      "id": "many-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 60"
+      }
+    },
+    {
+      "id": "many-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "47 500"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-cast.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-integer-division.sql"
+      },
+      "why": "Integer by integer drops the fraction, so 4.5 and 4 look equal."
+    },
+    {
+      "src": {
+        "$file": "wrong-residents-only.sql"
+      },
+      "why": "The floor with the most residents is not the most crowded if it has many washrooms."
+    },
+    {
+      "src": {
+        "$file": "wrong-floor-before-block.sql"
+      },
+      "why": "The tie-break columns are swapped."
+    }
+  ],
+  "starter": "-- Most crowded floor first.\nSELECT block, floor_no, residents, washrooms\nFROM floors\nORDER BY block, floor_no;",
+  "hints": [
+    "`ORDER BY` can sort by a calculation, not only by a column.",
+    "In SQLite, `7 / 2` gives 3 because both numbers are integers. Make one side a decimal.",
+    "Sort by `residents * 1.0 / washrooms` with `DESC`, then by `block` and `floor_no`."
+  ],
+  "approaches": [
+    {
+      "name": "Sort by an expression",
+      "summary": "Compute residents per washroom with decimal division inside `ORDER BY`, then break ties by block and floor."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel cleaning round: sabse bheed wala floor pehle",
+      "stem": "Hostel ki cleaning team wahan se shuru karti hai jahan washrooms par sabse zyada bheed hai, yaani jahan **ek washroom ko sabse zyada residents share karte hain**.\n\n**Table** `floors`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `floor_id` | INTEGER, primary key | |\n| `block` | TEXT, not null | `'A'`, `'B'`, ... |\n| `floor_no` | INTEGER, not null | Block ke andar floor |\n| `residents` | INTEGER, not null | Is floor par rehne wale students, 0 bhi ho sakta hai |\n| `washrooms` | INTEGER, not null | Is floor ke washrooms, kam se kam 1 |\n\n**Kaam:** har floor ke liye `block`, `floor_no`, `residents`, `washrooms` return karo, har washroom par residents ke hisaab se, sabse zyada pehle. Value exact hai, neeche round nahi hoti: 9 residents aur 2 washrooms matlab 4.5. Same value wale floors `block`, phir `floor_no` se aayein, dono ascending. Kisi do rows ka `block` aur `floor_no` same nahi hota. Floors na hon to koi row mat do.",
+      "hints": [
+        "`ORDER BY` sirf column se nahi, calculation se bhi sort kar sakta hai.",
+        "SQLite mein `7 / 2` ka jawab 3 aata hai kyunki dono numbers integer hain. Ek side ko decimal banao.",
+        "`residents * 1.0 / washrooms` ko `DESC` se sort karo, phir `block` aur `floor_no` se."
+      ],
+      "approaches": [
+        {
+          "name": "Sort by an expression",
+          "summary": "`ORDER BY` ke andar decimal division se har washroom par residents nikalo, phir barabari block aur floor se todo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-library-second-page",
+  "version": 1,
+  "title": "Library catalogue: show page two",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "sorting"
+    ],
+    "patterns": [
+      "pagination"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Reading one table",
+      "position": 106
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The library computer shows its catalogue A to Z by title, **4 books on a page**. A student taps \"Next\" to open **page 2**.\n\n**Table** `books`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `book_id` | INTEGER, primary key | Number on the book's sticker |\n| `title` | TEXT, not null | Title; the library may own several copies |\n\n**Task:** return `book_id` and `title` of the books on page 2. Order all books by `title`; books with the same title go by `book_id`, smallest first. Each copy is its own row. Page 2 holds the 5th to the 8th book of that order, in the same order. It may have fewer than 4 books, or none.",
+  "schema_sql": "CREATE TABLE books (\n  book_id INTEGER PRIMARY KEY,\n  title TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO books VALUES (11, 'Ocean'), (12, 'Atlas'), (13, 'Garden'), (14, 'Comets'), (15, 'Rivers'), (16, 'Numbers'), (17, 'Deserts');",
+      "explanation": "A to Z: Atlas, Comets, Deserts, Garden, Numbers, Ocean, Rivers. Page 1 is the first four, so page 2 is Numbers, Ocean and Rivers."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "copies-across-pages",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO books VALUES (9, 'Algebra'), (8, 'Biology'), (7, 'Chemistry'), (20, 'Physics'), (6, 'Physics'), (15, 'Physics'), (3, 'Physics'), (2, 'Zoology'), (1, 'Drama'), (30, 'Physics');"
+    },
+    {
+      "id": "all-one-title",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO books VALUES (50, 'Grammar'), (12, 'Grammar'), (47, 'Grammar'), (3, 'Grammar'), (29, 'Grammar'), (8, 'Grammar'), (61, 'Grammar'), (19, 'Grammar'), (5, 'Grammar'), (33, 'Grammar');"
+    },
+    {
+      "id": "only-page-one",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO books VALUES (1, 'Poems'), (2, 'Maps'), (3, 'Stars'), (4, 'Birds');"
+    },
+    {
+      "id": "one-on-page-two",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO books VALUES (5, 'Echo'), (4, 'Delta'), (3, 'Cedar'), (2, 'Bamboo'), (1, 'Amber');"
+    },
+    {
+      "id": "three-pages",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO books VALUES (1, 'Jade'), (2, 'Iron'), (3, 'Hills'), (4, 'Gold'), (5, 'Forest'), (6, 'Fire'), (7, 'Earth'), (8, 'Dawn'), (9, 'Clay'), (10, 'Cave'), (11, 'Bay'), (12, 'Ash');"
+    },
+    {
+      "id": "many-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 40"
+      }
+    },
+    {
+      "id": "many-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "17 900"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-comma.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-one-per-title.sql"
+      },
+      "why": "It merges the copies of one title, so copies disappear and the pages shift."
+    },
+    {
+      "src": {
+        "$file": "wrong-rest-of-list.sql"
+      },
+      "why": "It skips page 1 but returns every later page too."
+    },
+    {
+      "src": {
+        "$file": "wrong-newest-copy-first.sql"
+      },
+      "why": "Copies are ordered from the largest number to the smallest."
+    }
+  ],
+  "starter": "-- Page 2, 4 books on a page.\nSELECT book_id, title\nFROM books\nORDER BY title;",
+  "hints": [
+    "A page is a slice of one long sorted list. Fix the order first, so that no two books can swap places.",
+    "`LIMIT` says how many rows to keep and `OFFSET` says how many to skip before that.",
+    "Sort by `title`, then `book_id`, and use `LIMIT` 4 `OFFSET` 4."
+  ],
+  "approaches": [
+    {
+      "name": "LIMIT with OFFSET",
+      "summary": "Sort with a unique tie-break, skip one page of rows and keep the next."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Library catalogue: page do dikhao",
+      "stem": "Library ka computer catalogue ko title ke A se Z order mein dikhata hai, **ek page par 4 books**. Ek student \"Next\" dabakar **page 2** kholta hai.\n\n**Table** `books`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `book_id` | INTEGER, primary key | Book ke sticker ka number |\n| `title` | TEXT, not null | Title; library ke paas kai copies ho sakti hain |\n\n**Kaam:** page 2 wali books ke `book_id` aur `title` return karo. Saari books ko `title` se lagao; same title wali books `book_id` se, chhota pehle. Har copy apni alag row hai. Page 2 mein us order ki 5th se 8th book aati hai, usi order mein. Usme 4 se kam books ho sakti hain, ya ek bhi nahi.",
+      "hints": [
+        "Page ek lambi sorted list ka tukda hai. Pehle order pakka karo, taaki koi do books jagah na badal sakein.",
+        "`LIMIT` batata hai kitni rows rakhni hain aur `OFFSET` batata hai usse pehle kitni chhodni hain.",
+        "`title` se sort karo, phir `book_id` se, aur `LIMIT` 4 `OFFSET` 4 lagao."
+      ],
+      "approaches": [
+        {
+          "name": "LIMIT with OFFSET",
+          "summary": "Unique tie-break ke saath sort karo, ek page ki rows skip karo aur agla page rakho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

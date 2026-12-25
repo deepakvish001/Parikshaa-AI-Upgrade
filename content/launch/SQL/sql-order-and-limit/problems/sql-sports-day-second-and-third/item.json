@@ -1,0 +1,175 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-sports-day-second-and-third",
+  "version": 1,
+  "title": "Sports day: who gets silver and bronze?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "sorting"
+    ],
+    "patterns": [
+      "limit-offset"
+    ],
+    "extra": [
+      "tie-break"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Reading one table",
+      "position": 109
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "It is sports day. The winner of the 100 m race already has the trophy. The silver and bronze medals go to the runners in **2nd and 3rd place**.\n\n**Table** `finishers`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `finisher_id` | INTEGER, primary key | Order in which the row was typed in |\n| `bib_no` | INTEGER, not null, unique | Number on the runner's shirt |\n| `runner` | TEXT, not null | Two runners may share a name |\n| `time_ms` | INTEGER, not null | Finish time in milliseconds |\n\n**Task:** make a list of all runners from fastest to slowest; equal times are ordered by smaller `bib_no` first. Return `bib_no`, `runner`, `time_ms` of the 2nd and 3rd rows of that list, in the same order. Places are row numbers, even when times are equal. With only 2 runners return one row; with 1 or none return no rows.",
+  "schema_sql": "CREATE TABLE finishers (\n  finisher_id INTEGER PRIMARY KEY,\n  bib_no INTEGER NOT NULL UNIQUE,\n  runner TEXT NOT NULL,\n  time_ms INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO finishers VALUES (1, 25, 'Kiran', 13100), (2, 12, 'Divya', 12400), (3, 30, 'Aman', 14050), (4, 8, 'Farhan', 12900);",
+      "expected": "8\tFarhan\t12900\n25\tKiran\t13100\n",
+      "explanation": "From fastest: bib 12, bib 8, bib 25, bib 30. Skip the first and take the next two."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "tied-winners",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO finishers VALUES (1, 9, 'Aman', 11000), (2, 4, 'Zoya', 11000), (3, 1, 'Bhavna', 12000), (4, 2, 'Chetan', 12500);"
+    },
+    {
+      "id": "tied-second",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO finishers VALUES (1, 50, 'Harsh', 12000), (2, 41, 'Juhi', 12300), (3, 17, 'Irfan', 12300), (4, 33, 'Geeta', 12300), (5, 6, 'Kiran', 11800);"
+    },
+    {
+      "id": "same-names",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO finishers VALUES (1, 71, 'Aman', 12500), (2, 70, 'Aman', 12500), (3, 72, 'Aman', 12500), (4, 69, 'Aman', 12800);"
+    },
+    {
+      "id": "two-runners",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO finishers VALUES (1, 5, 'Geeta', 13000), (2, 3, 'Harsh', 13500);"
+    },
+    {
+      "id": "one-runner",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO finishers VALUES (1, 1, 'Juhi', 15000);"
+    },
+    {
+      "id": "many-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "5 400 11000 16000"
+      }
+    },
+    {
+      "id": "many-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 600 11000 11040"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-short-limit.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-no-tie-break.sql"
+      },
+      "why": "Equal times have no fixed order without bib_no."
+    },
+    {
+      "src": {
+        "$file": "wrong-name-tie-break.sql"
+      },
+      "why": "The tie is broken by name, not by bib number."
+    },
+    {
+      "src": {
+        "$file": "wrong-skip-best-time.sql"
+      },
+      "why": "Removing the best time removes every runner tied for first, but only one row should be skipped."
+    }
+  ],
+  "starter": "-- bib_no, runner, time_ms of 2nd and 3rd place.\nSELECT bib_no, runner, time_ms\nFROM finishers;",
+  "hints": [
+    "First write the full list in the right order. Which two columns decide it?",
+    "`LIMIT` says how many rows to take. `OFFSET` says how many to skip first.",
+    "`ORDER BY time_ms, bib_no` followed by `LIMIT 2 OFFSET 1`."
+  ],
+  "approaches": [
+    {
+      "name": "Sort, then LIMIT with OFFSET",
+      "summary": "Order by time and bib number, skip one row and take two."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 220
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Sports day: silver aur bronze kise milega?",
+      "stem": "Aaj sports day hai. 100 m race jeetne wale ko trophy mil chuki hai. Silver aur bronze medal **2nd aur 3rd place** wale runners ko milenge.\n\n**Table** `finishers`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `finisher_id` | INTEGER, primary key | Row kis kram me type hui |\n| `bib_no` | INTEGER, not null, unique | Runner ki shirt ka number |\n| `runner` | TEXT, not null | Do runners ka naam same ho sakta hai |\n| `time_ms` | INTEGER, not null | Finish time, milliseconds me |\n\n**Kaam:** sab runners ki list sabse tez se sabse dheere tak banao; barabar time par chhota `bib_no` pehle. Us list ki 2nd aur 3rd row ke `bib_no`, `runner`, `time_ms` usi order me lautao. Place ka matlab row number hai, chahe time barabar ho. Sirf 2 runners hon to ek row, 1 ya koi nahi to koi row nahi.",
+      "hints": [
+        "Pehle poori list sahi order me likho. Kaunse do columns order tay karte hain?",
+        "`LIMIT` batata hai kitni rows leni hain. `OFFSET` batata hai pehle kitni chhodni hain.",
+        "`ORDER BY time_ms, bib_no` ke baad `LIMIT 2 OFFSET 1`."
+      ],
+      "approaches": [
+        {
+          "name": "Sort, then LIMIT with OFFSET",
+          "summary": "Time aur bib number par order karo, ek row chhodo aur do lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

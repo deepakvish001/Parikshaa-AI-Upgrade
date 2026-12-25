@@ -1,0 +1,171 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-sports-day-medal-table",
+  "version": 1,
+  "title": "Sports day: put the medal table in order",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "sorting"
+    ],
+    "patterns": [
+      "multi-column-sort"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Reading one table",
+      "position": 105
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Sports day is over. The sports teacher has one row per house and wants the medal table for the notice board.\n\n**Table** `medals`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `house` | TEXT, primary key | House name |\n| `gold` | INTEGER, not null | Gold medals won |\n| `silver` | INTEGER, not null | Silver medals won |\n| `bronze` | INTEGER, not null | Bronze medals won |\n\n**Task:** return `house`, `gold`, `silver`, `bronze` for every house, the best house first. More `gold` is better. If gold is equal, more `silver` is better. If that is equal too, more `bronze` is better. Houses equal on all three are listed by `house` from A to Z. With no houses, return no rows.",
+  "schema_sql": "CREATE TABLE medals (\n  house TEXT PRIMARY KEY,\n  gold INTEGER NOT NULL,\n  silver INTEGER NOT NULL,\n  bronze INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO medals VALUES ('Red', 3, 2, 1), ('Green', 2, 1, 1), ('Blue', 3, 4, 1), ('Yellow', 1, 0, 2);",
+      "explanation": "Blue and Red both have 3 gold, so silver decides: Blue has 4 and Red has 2. Green (2 gold) and Yellow (1 gold) follow."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "full-ties",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO medals VALUES ('Tiger', 2, 2, 2), ('Lion', 2, 2, 2), ('Eagle', 2, 2, 2), ('Panda', 2, 2, 3);"
+    },
+    {
+      "id": "gold-and-silver-equal",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO medals VALUES ('Ganga', 4, 3, 1), ('Yamuna', 4, 3, 5), ('Kaveri', 4, 5, 0), ('Narmada', 4, 3, 5);"
+    },
+    {
+      "id": "one-house",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO medals VALUES ('Indus', 0, 0, 0);"
+    },
+    {
+      "id": "one-gold-beats-many",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO medals VALUES ('Alpha', 0, 9, 9), ('Beta', 1, 0, 0), ('Gamma', 0, 9, 10), ('Delta', 0, 0, 20);"
+    },
+    {
+      "id": "zeros-and-double-digits",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO medals VALUES ('Mars', 9, 0, 0), ('Venus', 10, 0, 0), ('Earth', 0, 0, 0), ('Pluto', 0, 0, 1), ('Saturn', 0, 1, 0);"
+    },
+    {
+      "id": "many-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "13 80"
+      }
+    },
+    {
+      "id": "many-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 600"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-minus.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-gold-only.sql"
+      },
+      "why": "Silver and bronze are ignored when gold is equal."
+    },
+    {
+      "src": {
+        "$file": "wrong-total-medals.sql"
+      },
+      "why": "A medal table does not rank by the total: one gold beats any number of silvers."
+    },
+    {
+      "src": {
+        "$file": "wrong-name-desc.sql"
+      },
+      "why": "The last tie-break runs from Z to A."
+    }
+  ],
+  "starter": "-- Best house first.\nSELECT house, gold, silver, bronze\nFROM medals;",
+  "hints": [
+    "There are four sort rules. Write them in `ORDER BY` from the most important to the least.",
+    "Each column has its own direction. `DESC` applies only to the column just before it.",
+    "Use `DESC` after each of `gold`, `silver` and `bronze`, and leave `house` ascending."
+  ],
+  "approaches": [
+    {
+      "name": "Four sort keys",
+      "summary": "Sort by gold, silver and bronze descending, then house ascending."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Sports day: medal table ko order mein lagao",
+      "stem": "Sports day khatam ho gaya. Sports teacher ke paas har house ki ek row hai, aur unhe notice board ke liye medal table chahiye.\n\n**Table** `medals`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `house` | TEXT, primary key | House ka naam |\n| `gold` | INTEGER, not null | Jeete hue gold medals |\n| `silver` | INTEGER, not null | Jeete hue silver medals |\n| `bronze` | INTEGER, not null | Jeete hue bronze medals |\n\n**Kaam:** har house ke liye `house`, `gold`, `silver`, `bronze` return karo, sabse achha house pehle. Zyada `gold` better hai. Gold barabar ho to zyada `silver` better. Woh bhi barabar ho to zyada `bronze` better. Teeno mein barabar houses `house` ke A se Z order mein aayein. Houses na hon to koi row mat do.",
+      "hints": [
+        "Sort ke chaar rules hain. Unhe `ORDER BY` mein sabse important se shuru karke likho.",
+        "Har column ki apni direction hoti hai. `DESC` sirf apne theek pehle wale column par lagta hai.",
+        "`gold`, `silver` aur `bronze` teeno ke baad `DESC` likho, aur `house` ko ascending rehne do."
+      ],
+      "approaches": [
+        {
+          "name": "Four sort keys",
+          "summary": "gold, silver aur bronze ko descending, phir house ko ascending sort karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}
