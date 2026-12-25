@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-aries-clr-after-half-rollback",
+  "version": 1,
+  "title": "A rollback cut short by a crash",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-dbms",
+  "topic": "recovery-and-logs",
+  "tags": {
+    "topics": [
+      "recovery-and-logs"
+    ],
+    "patterns": [
+      "aries",
+      "compensation-log-records"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A database recovers with **ARIES**. All records below are on stable storage. T2 had started rolling back and had written one compensation log record (CLR) when the system crashed.\n\n```\n10  T1 update P1\n20  T2 update P2\n30  T3 update P3\n40  T2 update P4\n50  T1 commit\n60  T2 update P5\n70  T3 update P6\n80  T2 update P7\n90  T2 abort\n100 T2 CLR for 80 (undoNextLSN = 60)\n-- crash --\n```\n\nHow many **new CLRs** does the undo phase of recovery write?",
+  "options": [
+    "6",
+    "5",
+    "7",
+    "2"
+  ],
+  "correct": 1,
+  "explanation": "The losers are T2 and T3: neither committed, and T2's rollback had not ended. ARIES first repeats history, including the CLR at 100, then undoes the losers, writing one CLR for each update undone.\n\nT2's CLR says `undoNextLSN = 60`, so record 80 is skipped. Undo, from the highest LSN down: 70 (T3), 60 (T2), 40 (T2), 30 (T3), 20 (T2). That is **5** CLRs.\n\n\"6\" undoes record 80 twice. \"7\" also undoes the CLR, but CLRs are redo-only and are never undone. \"2\" forgets that an abort record does not mean the rollback finished.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "undid record 80 a second time"
+    },
+    {
+      "option": 2,
+      "mistake": "undid record 80 again and also undid the CLR at 100"
+    },
+    {
+      "option": 3,
+      "mistake": "undid only T3 and treated the aborting T2 as finished"
+    }
+  ],
+  "time_target_sec": 130,
+  "solver": "import json\nlog = {10: (\"T1\", \"upd\", None), 20: (\"T2\", \"upd\", None), 30: (\"T3\", \"upd\", None), 40: (\"T2\", \"upd\", None), 50: (\"T1\", \"commit\", None), 60: (\"T2\", \"upd\", None), 70: (\"T3\", \"upd\", None), 80: (\"T2\", \"upd\", None), 90: (\"T2\", \"abort\", None), 100: (\"T2\", \"clr\", 60)}\nlast = {}\nfor lsn, (t, kind, nxt) in log.items():\n    last[t] = lsn\n    if kind == \"commit\":\n        del last[t]\ntodo = dict(last)\nwritten = 0\nwhile todo:\n    t = max(todo, key=todo.get)\n    lsn = todo[t]\n    _, kind, nxt = log[lsn]\n    if kind == \"clr\":\n        step = nxt\n    else:\n        written += kind == \"upd\"\n        step = max((x for x in log if x < lsn and log[x][0] == t), default=None)\n    if step is None:\n        del todo[t]\n    else:\n        todo[t] = step\nprint(json.dumps({\"answer\": str(written)}))\n",
+  "revision_card": {
+    "front": "What does undoNextLSN in an ARIES CLR do?",
+    "back": "It points to the next record to undo, so undone work is not undone again."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Crash se adhoora reh gaya rollback",
+      "stem": "Ek database **ARIES** se recover karta hai. Neeche ke saare records stable storage par hain. T2 rollback shuru kar chuka tha aur ek compensation log record (CLR) likh chuka tha, tabhi system crash hua.\n\n```\n10  T1 update P1\n20  T2 update P2\n30  T3 update P3\n40  T2 update P4\n50  T1 commit\n60  T2 update P5\n70  T3 update P6\n80  T2 update P7\n90  T2 abort\n100 T2 CLR for 80 (undoNextLSN = 60)\n-- crash --\n```\n\nRecovery ka undo phase kitne **naye CLRs** likhega?",
+      "options": [
+        "6",
+        "5",
+        "7",
+        "2"
+      ],
+      "explanation": "Losers T2 aur T3 hain: dono commit nahi hue, aur T2 ka rollback poora nahi hua. ARIES pehle history dohrata hai, 100 wale CLR samet, phir losers ko undo karta hai, har undo hue update ke liye ek CLR likhkar.\n\nT2 ka CLR kehta hai `undoNextLSN = 60`, isliye record 80 chhoot jata hai. Sabse bade LSN se neeche undo: 70 (T3), 60 (T2), 40 (T2), 30 (T3), 20 (T2). Yaani **5** CLRs.\n\n\"6\" record 80 ko do baar undo karta hai. \"7\" CLR ko bhi undo karta hai, jabki CLRs sirf redo hote hain, undo kabhi nahi. \"2\" ye bhoolta hai ki abort record ka matlab rollback poora hona nahi.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "record 80 ko dobara undo kiya"
+        },
+        {
+          "option": 2,
+          "mistake": "record 80 phir undo kiya aur 100 wale CLR ko bhi"
+        },
+        {
+          "option": 3,
+          "mistake": "sirf T3 undo kiya aur abort ho rahe T2 ko khatam maan liya"
+        }
+      ],
+      "revision_card": {
+        "front": "ARIES CLR me undoNextLSN kya karta hai?",
+        "back": "Agla undo hone wala record batata hai, taaki kiya hua undo dobara na ho."
+      }
+    }
+  }
+}

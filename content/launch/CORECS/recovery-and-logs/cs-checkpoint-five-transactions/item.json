@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-checkpoint-five-transactions",
+  "version": 1,
+  "title": "Five transactions around a checkpoint",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-dbms",
+  "topic": "recovery-and-logs",
+  "tags": {
+    "topics": [
+      "recovery-and-logs"
+    ],
+    "patterns": [
+      "checkpoint",
+      "undo-redo-lists"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A system uses undo/redo logging with immediate modification. During a checkpoint updates are paused, the log and all modified buffer pages are written to disk, and then `<checkpoint L>` is logged, where L lists the active transactions. The log at the crash is:\n\n```\n<T1 start>  <T1 writes>  <T1 commit>\n<T2 start>  <T2 writes>\n<T3 start>  <T3 writes>\n<checkpoint {T2, T3}>\n<T2 commit>\n<T4 start>  <T4 writes>\n<T5 start>  <T5 writes>\n<T4 commit>\n-- crash --\n```\n\nWhich transactions does recovery redo, and which does it undo?",
+  "options": [
+    "Redo T1, T2, T4; undo T3, T5",
+    "Redo T2, T4; undo T5 only",
+    "Redo T4 only; undo T2, T3, T5",
+    "Redo T2, T4; undo T3, T5"
+  ],
+  "correct": 3,
+  "explanation": "Start from the checkpoint list {T2, T3}, then read forward.\n\n1. T1 committed before the checkpoint, so its pages are already on disk: nothing to do.\n2. T2 was active at the checkpoint but committed later: **redo**.\n3. T3 was active and never committed: **undo**.\n4. T4 started later and committed: **redo**.\n5. T5 started later and did not commit: **undo**.\n\n\"Redo T1, T2, T4; undo T3, T5\" repeats work the checkpoint made safe. \"Redo T2, T4; undo T5 only\" forgets T3, whose uncommitted writes were flushed at the checkpoint. \"Redo T4 only; undo T2, T3, T5\" judges T2 by its state at the checkpoint, not by its later commit.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "redid a transaction that finished before the checkpoint"
+    },
+    {
+      "option": 1,
+      "mistake": "forgot T3 because it has no record after the checkpoint"
+    },
+    {
+      "option": 2,
+      "mistake": "undid T2 because it was active at the checkpoint"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nlog = [(\"start\", \"T1\"), (\"commit\", \"T1\"), (\"start\", \"T2\"), (\"start\", \"T3\"), (\"ckpt\", [\"T2\", \"T3\"]), (\"commit\", \"T2\"), (\"start\", \"T4\"), (\"start\", \"T5\"), (\"commit\", \"T4\")]\nat = next(i for i, r in enumerate(log) if r[0] == \"ckpt\")\nlive = set(log[at][1])\nredo = set()\nfor kind, t in log[at + 1:]:\n    if kind == \"start\":\n        live.add(t)\n    elif kind == \"commit\":\n        live.discard(t)\n        redo.add(t)\nprint(json.dumps({\"answer\": f\"Redo {', '.join(sorted(redo))}; undo {', '.join(sorted(live))}\"}))\n",
+  "revision_card": {
+    "front": "With a flushing checkpoint, which transactions can recovery ignore?",
+    "back": "Those that committed before the checkpoint."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Checkpoint ke aas-paas paanch transactions",
+      "stem": "Ek system immediate modification ke saath undo/redo logging use karta hai. Checkpoint ke dauran updates rok diye jate hain, log aur saare badle hue buffer pages disk par likhe jate hain, phir `<checkpoint L>` log hota hai, jahan L active transactions ki list hai. Crash ke waqt log ye hai:\n\n```\n<T1 start>  <T1 writes>  <T1 commit>\n<T2 start>  <T2 writes>\n<T3 start>  <T3 writes>\n<checkpoint {T2, T3}>\n<T2 commit>\n<T4 start>  <T4 writes>\n<T5 start>  <T5 writes>\n<T4 commit>\n-- crash --\n```\n\nRecovery kin transactions ko redo karegi aur kinko undo?",
+      "options": [
+        "Redo T1, T2, T4; undo T3, T5",
+        "Redo T2, T4; sirf T5 undo",
+        "Sirf T4 redo; undo T2, T3, T5",
+        "Redo T2, T4; undo T3, T5"
+      ],
+      "explanation": "Checkpoint ki list {T2, T3} se shuru karo, phir aage padho.\n\n1. T1 checkpoint se pehle commit hua, uske pages disk par hain: kuch nahi karna.\n2. T2 checkpoint par active tha par baad me commit hua: **redo**.\n3. T3 active tha aur commit nahi hua: **undo**.\n4. T4 baad me shuru hua aur commit hua: **redo**.\n5. T5 baad me shuru hua aur commit nahi hua: **undo**.\n\n\"Redo T1, T2, T4; undo T3, T5\" wo kaam dohrata hai jo checkpoint ne safe kar diya. \"Redo T2, T4; sirf T5 undo\" T3 ko bhoolta hai, jiske uncommitted writes checkpoint par disk par gaye. \"Sirf T4 redo; undo T2, T3, T5\" T2 ko checkpoint wali haalat se parakhta hai, baad ke commit se nahi.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "checkpoint se pehle khatam hue transaction ko bhi redo kiya"
+        },
+        {
+          "option": 1,
+          "mistake": "T3 ko bhool gaye kyunki checkpoint ke baad uska record nahi"
+        },
+        {
+          "option": 2,
+          "mistake": "T2 ko undo kiya kyunki wo checkpoint par active tha"
+        }
+      ],
+      "revision_card": {
+        "front": "Flush wale checkpoint me recovery kin transactions ko chhod sakti hai?",
+        "back": "Jo checkpoint se pehle commit ho chuke the."
+      }
+    }
+  }
+}

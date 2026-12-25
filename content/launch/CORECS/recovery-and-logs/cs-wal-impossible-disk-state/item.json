@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-wal-impossible-disk-state",
+  "version": 1,
+  "title": "A disk state that WAL rules out",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-dbms",
+  "topic": "recovery-and-logs",
+  "tags": {
+    "topics": [
+      "recovery-and-logs"
+    ],
+    "patterns": [
+      "write-ahead-log",
+      "steal"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A database follows write-ahead logging with a **steal, no-force** buffer policy. Each item is on its own page, and at the start A = 5, B = 10, C = 20, D = 30. Before a crash, T1 changed A to 8 and committed; T2 changed B to 14 and later D to 39; T3 changed C to 27. After the crash the stable log holds only:\n\n```\n<T1 start>\n<T1, A, 5, 8>\n<T2 start>\n<T2, B, 10, 14>\n<T1 commit>\n<T3 start>\n<T3, C, 20, 27>\n```\n\nWhich state of the data on disk, **before recovery runs**, is impossible?",
+  "options": [
+    "A=8, B=14, C=27, D=39",
+    "A=5, B=14, C=20, D=30",
+    "A=8, B=10, C=27, D=30",
+    "A=5, B=10, C=20, D=30"
+  ],
+  "correct": 0,
+  "explanation": "WAL says a changed page may reach disk only **after** its log record is on stable storage. The stable log has no record for D = 39, so the page with D cannot have been written: D must still be 30. Hence \"A=8, B=14, C=27, D=39\" is impossible.\n\nA, B and C have log records, so each may hold either its old or its new value. \"A=5, B=14, C=20, D=30\" is possible because no-force lets the committed change to A stay in memory. \"A=8, B=10, C=27, D=30\" is possible because steal lets T3's uncommitted page be written. \"A=5, B=10, C=20, D=30\" is possible when no page was written at all.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "thought a committed change must be on disk, but no-force allows 5"
+    },
+    {
+      "option": 2,
+      "mistake": "thought uncommitted C cannot be on disk, but steal allows it"
+    },
+    {
+      "option": 3,
+      "mistake": "thought logged changes must already be on disk"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json\nfrom itertools import product\nstart = {\"A\": 5, \"B\": 10, \"C\": 20, \"D\": 30}\nstable = {\"A\": 8, \"B\": 14, \"C\": 27}\npossible = set()\nfor values in product(*[[start[x]] + ([stable[x]] if x in stable else []) for x in start]):\n    possible.add(\", \".join(f\"{k}={v}\" for k, v in zip(start, values)))\noptions = [\"A=8, B=14, C=27, D=39\", \"A=5, B=14, C=20, D=30\", \"A=8, B=10, C=27, D=30\", \"A=5, B=10, C=20, D=30\"]\nbad = [o for o in options if o not in possible]\nassert len(bad) == 1\nprint(json.dumps({\"answer\": bad[0]}))\n",
+  "revision_card": {
+    "front": "Under WAL, can a change be on disk with no stable log record?",
+    "back": "No. The log record always reaches stable storage first."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Wo disk state jo WAL me ho nahi sakti",
+      "stem": "Ek database **steal, no-force** buffer policy ke saath write-ahead logging follow karta hai. Har item apne alag page par hai, aur shuru me A = 5, B = 10, C = 20, D = 30. Crash se pehle T1 ne A ko 8 karke commit kiya; T2 ne B ko 14 aur baad me D ko 39 kiya; T3 ne C ko 27 kiya. Crash ke baad stable log me sirf ye hai:\n\n```\n<T1 start>\n<T1, A, 5, 8>\n<T2 start>\n<T2, B, 10, 14>\n<T1 commit>\n<T3 start>\n<T3, C, 20, 27>\n```\n\n**Recovery chalne se pehle** disk par data ki kaunsi haalat namumkin hai?",
+      "options": [
+        "A=8, B=14, C=27, D=39",
+        "A=5, B=14, C=20, D=30",
+        "A=8, B=10, C=27, D=30",
+        "A=5, B=10, C=20, D=30"
+      ],
+      "explanation": "WAL kehta hai ki badla page disk par tabhi ja sakta hai jab uska log record **pehle** stable storage par ho. Stable log me D = 39 ka record nahi, to D wala page likha hi nahi ja sakta tha: D abhi bhi 30 hoga. Isliye \"A=8, B=14, C=27, D=39\" namumkin hai.\n\nA, B aur C ke log records hain, to har ek me purani ya nayi value ho sakti hai. \"A=5, B=14, C=20, D=30\" mumkin hai kyunki no-force me A ka committed badlaav memory me reh sakta hai. \"A=8, B=10, C=27, D=30\" mumkin hai kyunki steal me T3 ka uncommitted page likha ja sakta hai. \"A=5, B=10, C=20, D=30\" tab mumkin hai jab koi page likha hi na gaya ho.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "socha ki committed badlaav disk par hona hi chahiye, jabki no-force me 5 ho sakta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki uncommitted C disk par nahi ho sakta, jabki steal me ho sakta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki log hue badlaav disk par pahunch chuke honge"
+        }
+      ],
+      "revision_card": {
+        "front": "WAL me kya bina stable log record ke badlaav disk par ho sakta hai?",
+        "back": "Nahi. Log record hamesha pehle stable storage par pahunchta hai."
+      }
+    }
+  }
+}
