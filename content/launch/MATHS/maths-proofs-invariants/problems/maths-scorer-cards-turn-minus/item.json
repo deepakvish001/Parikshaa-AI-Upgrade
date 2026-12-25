@@ -1,0 +1,618 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "maths-scorer-cards-turn-minus",
+  "version": 1,
+  "title": "The scorer's minus cards",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1450,
+  "tags": {
+    "topics": [
+      "math",
+      "prefix-sums",
+      "sorting"
+    ],
+    "patterns": [
+      "monovariant",
+      "inversion-counting",
+      "fenwick-tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a village cricket scorer and a row of run cards, with our own rule, numbers and tests; the classic idea of a move that sorts prefix sums is used with a changed rule at the first card.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "maths-for-cp",
+      "module": "Proofs, invariants and optimising",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has `n` integers, the numbers on cards `1` to `n`.",
+  "output_format": "On the first line print the number of picks. On the second line print the `n` final numbers, from card `1` to card `n`.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `-10^4 ≤ card i ≤ 10^4`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "card",
+      "type": "int",
+      "min": -10000,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When nothing can be picked, print 0 and then the row as it was. With n = 1 this is always so."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-sorts-without-dropping-signs.py"
+      },
+      "expect": "WA",
+      "why": "Treats card 1 like a middle card, so it only sorts the totals and never turns a negative total positive."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-zero-sum-counted.cpp"
+      },
+      "expect": "WA",
+      "why": "Counts a pair of totals that add to exactly 0 as needing one more pick."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-picks-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the number of picks in a 32-bit int, which overflows on long rows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-pick-at-a-time.py"
+      },
+      "expect": "TLE",
+      "why": "Does every pick by hand, and there can be about ten billion picks."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n2 -5 4 -3 6\n",
+          "expected": "10\n1 1 0 1 1\n",
+          "explanation": "The totals are 2, -3, 1, -2 and 4. After 10 picks the first four are 1, 2, 2, 3, and the last is still 4."
+        },
+        {
+          "input": "2\n-3 1\n",
+          "expected": "1\n3 -5\n",
+          "explanation": "Only card 1 can be picked. Card 2 gets -3 added twice, so it shows -5, and card 1 shows 3. Card 2 is the last one, so he stops."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n-7\n",
+          "note": "one negative card, which is also the last"
+        },
+        {
+          "input": "2\n4 -9\n",
+          "note": "two cards, nothing to pick"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n-10000 10000\n",
+          "note": "first card at the smallest value"
+        },
+        {
+          "input": "3\n-10000 -10000 -10000\n",
+          "note": "three cards, all at the smallest value"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n-2 4 1\n",
+          "note": "the first total cancels the second exactly"
+        },
+        {
+          "input": "4\n0 0 0 0\n",
+          "note": "all zeros"
+        },
+        {
+          "input": "6\n0 -1 1 -1 1 0\n",
+          "note": "zero totals mixed with negative ones"
+        },
+        {
+          "input": "5\n3 0 0 0 -5\n",
+          "note": "equal totals need no swap"
+        },
+        {
+          "input": "4\n1 2 3 -100\n",
+          "note": "a negative last card only"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n-10000 -10000 -10000 -10000\n",
+          "note": "the last card ends very low"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "random"
+        ],
+        [
+          2,
+          3,
+          "random"
+        ],
+        [
+          3,
+          4,
+          "tiny"
+        ],
+        [
+          4,
+          4,
+          "zeros"
+        ],
+        [
+          5,
+          5,
+          "tiny"
+        ],
+        [
+          6,
+          5,
+          "zeros"
+        ],
+        [
+          7,
+          6,
+          "random"
+        ],
+        [
+          8,
+          6,
+          "negative"
+        ],
+        [
+          9,
+          7,
+          "tiny"
+        ],
+        [
+          10,
+          7,
+          "zigzag"
+        ],
+        [
+          11,
+          8,
+          "zeros"
+        ],
+        [
+          12,
+          8,
+          "positive"
+        ],
+        [
+          13,
+          6,
+          "lastneg"
+        ],
+        [
+          14,
+          7,
+          "first"
+        ],
+        [
+          15,
+          9,
+          "random"
+        ],
+        [
+          16,
+          9,
+          "zigzag"
+        ],
+        [
+          17,
+          10,
+          "tiny"
+        ],
+        [
+          18,
+          10,
+          "negative"
+        ],
+        [
+          19,
+          5,
+          "negative"
+        ],
+        [
+          20,
+          8,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          "big"
+        ],
+        [
+          32,
+          100000,
+          "random"
+        ],
+        [
+          33,
+          100000,
+          "tiny"
+        ],
+        [
+          34,
+          100000,
+          "zeros"
+        ],
+        [
+          35,
+          99999,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          "allmin"
+        ],
+        [
+          42,
+          100000,
+          "latedrop"
+        ],
+        [
+          43,
+          100000,
+          "zigzag"
+        ],
+        [
+          44,
+          100000,
+          "negative"
+        ],
+        [
+          45,
+          100000,
+          "first"
+        ],
+        [
+          46,
+          100000,
+          "lastneg"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Do not watch the cards. Watch the totals: card 1, cards 1 and 2 together, cards 1 to 3 together, and so on.",
+    "A pick in the middle only swaps two neighbouring totals. A pick of card 1 only changes the sign of the first total.",
+    "At the end the first n - 1 totals are their sizes (signs dropped) in sorted order. Count the pairs that are wrong in order, the pairs with a negative sum, and the negative totals."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · picks)",
+      "space": "O(n)",
+      "summary": "Do the picks one by one, always taking the first negative card."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Let P1, P2, ... be the running totals. A pick of card i in the middle swaps P(i-1) and P(i) when the left one is bigger. A pick of card 1 turns a negative P1 positive. Count pairs i < j with Pi > Pj, pairs with Pi + Pj < 0, and negative totals, all among the first n - 1. Every pick lowers this count by exactly 1, and it is 0 only when those totals are non-negative and sorted. So it is the number of picks, and the final totals are the sorted sizes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "maths-scorer-cards-turn-minus-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The totals are 2, -3, 1, -2. Counting them one by one gives 10 picks, and the sorted sizes 1, 2, 2, 3 give the final row.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "card",
+          "head",
+          "seen",
+          "p",
+          "bigger",
+          "cancel",
+          "picks"
+        ],
+        "steps": {
+          "count": {
+            "caption": "Total {p}: {bigger} earlier totals are bigger and {cancel} earlier ones give a negative sum with it. The count is now {picks}.",
+            "focus": {
+              "layer": "head",
+              "at": "seen"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: 10 picks, then the final row."
+        },
+        "view": [
+          {
+            "id": "head",
+            "layer": "array",
+            "label": "totals of the first n - 1 cards",
+            "value": "head"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "p",
+              "bigger",
+              "cancel",
+              "picks"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A pick adds a negative card to its neighbours and flips it. What should you watch?",
+    "back": "The running totals. A middle pick swaps two neighbouring totals, a pick of card 1 flips the first total's sign. So count the wrong-order pairs, negative-sum pairs and negative totals."
+  },
+  "related": [
+    "maths-league-table-two-smudged",
+    "maths-dance-ring-all-friends-inside"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Scorer ke minus wale cards",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `n` integers hain, cards `1` se `n` tak ke numbers.",
+      "output_format": "Pehli line me picks ki ginti print karo. Doosri line me `n` aakhri numbers print karo, card `1` se card `n` tak.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `-10^4 ≤ card i ≤ 10^4`",
+      "statement_rules": {
+        "output_when_empty": "Jab kuch bhi nahi chuna ja sakta, to 0 aur phir wahi line print karo. n = 1 par hamesha yahi hota hai."
+      },
+      "hints": [
+        "Cards ko mat dekho. Totals dekho: card 1, cards 1 aur 2 milakar, cards 1 se 3 milakar, aur aage aise hi.",
+        "Beech ka pick sirf do padosi totals ko aapas me badalta hai. Card 1 ka pick sirf pehle total ka sign badalta hai.",
+        "Aakhir me pehle n - 1 totals apne size (sign hata kar) ke sorted order me hote hain. Galat order wale pairs, negative sum wale pairs aur negative totals gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Picks ek ek karke karo, hamesha pehla negative card lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Maan lo P1, P2, ... chalte totals hain. Beech ke card i ka pick P(i-1) aur P(i) ko swap karta hai jab bayan wala bada ho. Card 1 ka pick negative P1 ko positive karta hai. Pehle n - 1 totals me gino: pairs i < j jahan Pi > Pj, pairs jahan Pi + Pj < 0, aur negative totals. Har pick ye ginti theek 1 ghatata hai, aur ye 0 tabhi hai jab wo totals non-negative aur sorted hon. To yahi picks ki ginti hai, aur aakhri totals sorted sizes hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Totals 2, -3, 1, -2 aur 4 hain. 10 picks ke baad pehle chaar 1, 2, 2, 3 hote hain, aur aakhri ab bhi 4 hai."
+            },
+            {
+              "explanation": "Sirf card 1 chuna ja sakta hai. Card 2 me -3 do baar judta hai, to us par -5 aata hai, aur card 1 par 3. Card 2 aakhri hai, to wo ruk jaata hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "maths-scorer-cards-turn-minus-run",
+          "alt": "Pehla sample. Totals 2, -3, 1, -2 hain. Ek ek karke ginne par 10 picks aate hain, aur sorted sizes 1, 2, 2, 3 se aakhri line banti hai.",
+          "data": {
+            "steps": {
+              "count": {
+                "caption": "Total {p}: {bigger} pehle wale totals bade hain aur {cancel} iske saath negative sum dete hain. Ginti ab {picks} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: 10 picks, phir aakhri line."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek pick negative card ko padosiyon me jodta hai aur uska sign ulta karta hai. Kya dekhna chahiye?",
+        "back": "Chalte totals. Beech ka pick do padosi totals swap karta hai, card 1 ka pick pehle total ka sign badalta hai. To galat order wale pairs, negative sum wale pairs aur negative totals gino."
+      }
+    }
+  }
+}
