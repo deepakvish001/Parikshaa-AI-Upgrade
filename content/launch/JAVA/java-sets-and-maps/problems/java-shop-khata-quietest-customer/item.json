@@ -1,0 +1,496 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-shop-khata-quietest-customer",
+  "version": 1,
+  "title": "The quietest name in the khata",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1350,
+  "tags": {
+    "topics": [
+      "linked-hash-map"
+    ],
+    "patterns": [
+      "access-order"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a map that orders its keys by last use.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Collections in depth",
+      "position": 108
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is one of `add name amount`, `ask name`, `has name`, `quiet k` or `close`.",
+  "output_format": "For `ask`, the number. For `has`, `yes` or `no`. For `quiet`, the entries with single spaces, or `empty`. For `close`, its result. `add` prints nothing.",
+  "constraints": "- `1 ≤ q ≤ 60000`\n- `name` is 1 to 8 small letters or digits\n- `1 ≤ amount ≤ 1000000`\n- `1 ≤ k ≤ 5`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "amount",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 5
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print `empty` for `quiet` and `-` for `close` when the book is empty."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-insertion-order.java"
+      },
+      "expect": "WA",
+      "why": "The map is made without access order, so a touch never moves a name."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-has-uses-get.java"
+      },
+      "expect": "WA",
+      "why": "`has` calls `get`, which moves the name to the end in an access-ordered map."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-search-a-list.java"
+      },
+      "expect": "TLE",
+      "why": "The touch order is kept in an ArrayList and each touch searches it from the front."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\nadd ram 50\nadd sita 20\nadd ram 10\nquiet 2\nask sita\n",
+          "expected": "sita:20 ram:60\n20\n",
+          "explanation": "Ram bought again after Sita, so Sita has been quiet longer."
+        },
+        {
+          "input": "6\nadd ram 5\nadd sita 7\nask ram\nclose\nhas ram\nclose\n",
+          "expected": "5\nsita:7\nyes\nram:5\n",
+          "explanation": "Asking touched Ram, so Sita was the quietest and left first. Then only Ram is left."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nclose\n",
+          "note": "close an empty book"
+        },
+        {
+          "input": "1\nquiet 5\n",
+          "note": "quiet on an empty book"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nadd ram 1000000\nadd ram 1000000\nask ram\nquiet 1\n",
+          "note": "balance passes the int limit"
+        },
+        {
+          "input": "3\nadd abcd1234 1000000\nquiet 5\nask abcd1234\n",
+          "note": "largest name length and amount"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nadd a 1\nadd b 2\nhas a\nquiet 2\nclose\n",
+          "note": "has must not touch"
+        },
+        {
+          "input": "5\nadd a 1\nadd b 2\nadd c 3\nquiet 1\nquiet 3\n",
+          "note": "quiet must not touch, asked twice"
+        },
+        {
+          "input": "4\nask zed\nhas zed\nquiet 5\nclose\n",
+          "note": "unknown ask adds nothing"
+        },
+        {
+          "input": "5\nadd a 1\nadd b 2\nadd c 3\nask a\nquiet 3\n",
+          "note": "ask touches"
+        },
+        {
+          "input": "6\nadd a 9\nclose\nask a\nadd a 4\nask a\nclose\n",
+          "note": "a closed name comes back fresh"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\nadd a 1\nadd b 1\nadd a 1\n",
+          "note": "nothing is printed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          10,
+          "few"
+        ],
+        [
+          3,
+          12,
+          "has"
+        ],
+        [
+          4,
+          15,
+          "mix"
+        ],
+        [
+          5,
+          18,
+          "few"
+        ],
+        [
+          6,
+          20,
+          "has"
+        ],
+        [
+          7,
+          25,
+          "mix"
+        ],
+        [
+          8,
+          30,
+          "few"
+        ],
+        [
+          9,
+          30,
+          "has"
+        ],
+        [
+          10,
+          35,
+          "mix"
+        ],
+        [
+          11,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          40,
+          "few"
+        ],
+        [
+          13,
+          45,
+          "has"
+        ],
+        [
+          14,
+          50,
+          "mix"
+        ],
+        [
+          15,
+          60,
+          "mix"
+        ],
+        [
+          16,
+          14,
+          "few"
+        ],
+        [
+          17,
+          22,
+          "has"
+        ],
+        [
+          18,
+          28,
+          "mix"
+        ],
+        [
+          19,
+          55,
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          40000,
+          "large"
+        ],
+        [
+          22,
+          40000,
+          "has"
+        ],
+        [
+          23,
+          40000,
+          "mix"
+        ],
+        [
+          24,
+          40000,
+          "few"
+        ],
+        [
+          25,
+          40000,
+          "large"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          60000,
+          "lastask",
+          "nobrute"
+        ],
+        [
+          32,
+          60000,
+          "lastadd",
+          "nobrute"
+        ],
+        [
+          33,
+          59999,
+          "lastask",
+          "nobrute"
+        ],
+        [
+          34,
+          59999,
+          "lastadd",
+          "nobrute"
+        ],
+        [
+          35,
+          58000,
+          "lastask",
+          "nobrute"
+        ],
+        [
+          36,
+          58000,
+          "lastadd",
+          "nobrute"
+        ],
+        [
+          37,
+          3002,
+          "rich"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The order you need is the order of last touch, not the order of first entry.",
+    "`new LinkedHashMap<>(16, 0.75f, true)` moves a key to the end on `get`, `put` and `merge`.",
+    "`containsKey` moves nothing. The quietest name is the first key of the map."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Keep a plain list in touch order and move a name to the end by searching for it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "A `LinkedHashMap` in access order; the first key is always the quietest."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you make a `LinkedHashMap` order its keys by last use?",
+    "back": "`new LinkedHashMap<>(16, 0.75f, true)`. `get`, `put` and `merge` move the key to the end; `containsKey` and iterating do not."
+  },
+  "related": [
+    "java-sets-and-maps",
+    "java-shop-price-board-line-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Khata ka sabse shaant naam",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek `add name amount`, `ask name`, `has name`, `quiet k` ya `close` hai.",
+      "output_format": "`ask` ke liye number. `has` ke liye `yes` ya `no`. `quiet` ke liye entries single space ke saath, ya `empty`. `close` ke liye uska result. `add` kuch print nahi karta.",
+      "constraints": "- `1 ≤ q ≤ 60000`\n- `name` is 1 to 8 small letters or digits\n- `1 ≤ amount ≤ 1000000`\n- `1 ≤ k ≤ 5`",
+      "statement_rules": {
+        "output_when_empty": "Kitaab khaali ho to `quiet` ke liye `empty` aur `close` ke liye `-` print karo."
+      },
+      "hints": [
+        "Jo order chahiye wo aakhri touch ka hai, pehli entry ka nahi.",
+        "`new LinkedHashMap<>(16, 0.75f, true)` `get`, `put` aur `merge` par key ko ant mein le jaata hai.",
+        "`containsKey` kuch nahi khiskata. Sabse shaant naam map ki pehli key hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Touch order mein saadi list rakho aur naam dhoondh kar use ant mein le jao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Access order wala `LinkedHashMap`; pehli key hamesha sabse shaant hoti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ram ne Sita ke baad phir udhaar liya, isliye Sita zyada der se shaant hai."
+            },
+            {
+              "explanation": "Poochne se Ram touch hua, isliye Sita sabse shaant thi aur pehle gayi. Phir sirf Ram bacha."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`LinkedHashMap` keys ko aakhri use ke order mein kaise rakhte hain?",
+        "back": "`new LinkedHashMap<>(16, 0.75f, true)`. `get`, `put` aur `merge` key ko ant mein le jaate hain; `containsKey` aur iterate karna nahi."
+      }
+    }
+  }
+}

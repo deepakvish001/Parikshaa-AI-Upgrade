@@ -1,0 +1,428 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-mess-dues-running-book",
+  "version": 1,
+  "title": "The running mess dues",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1050,
+  "tags": {
+    "topics": [
+      "maps"
+    ],
+    "patterns": [
+      "hashmap",
+      "map-merge",
+      "get-or-default"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a running total per key, dropping keys whose total is zero.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Collections in depth",
+      "position": 103
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines follow, each one of `eat name rupees`, `pay name rupees`, `due name` or `same a b`.",
+  "output_format": "One line for every command: the result (`true` or `false` for `same`), then the value of `open()` after the command.",
+  "constraints": "- `1 ≤ q ≤ 20000`\n- `1 ≤ rupees ≤ 1000`\n- `name`, `a`, `b` have 1 to 8 small letters",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "rupees",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one command.",
+    "no_answer": "A name that was never written has due `0`."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-compares-integer-objects.java"
+      },
+      "expect": "WA",
+      "why": "Compares two Integer objects with ==, which is false for equal dues above 127."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-zero-stays-open.java"
+      },
+      "expect": "WA",
+      "why": "A due that becomes zero stays in the map and is still counted as open."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-first-payment-wrong-sign.java"
+      },
+      "expect": "WA",
+      "why": "Ignores a payment when the name is not in the map, so advance money is lost."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\neat asha 60\neat om 60\neat asha 40\npay om 60\nsame asha om\n",
+          "expected": "60 1\n60 2\n100 2\n0 1\nfalse 1\n",
+          "explanation": "asha owes 60 + 40 = 100. om pays in full, so only one due stays open, and the two dues differ."
+        },
+        {
+          "input": "3\npay jai 30\ndue meena\nsame meena ravi\n",
+          "expected": "-30 1\n0 1\ntrue 1\n",
+          "explanation": "jai paid in advance, so his due is -30. Two names that were never written both owe 0."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ndue a\n",
+          "note": "only a question"
+        },
+        {
+          "input": "1\nsame a a\n",
+          "note": "the same name with itself"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\neat abcdefgh 1000\npay abcdefgh 1000\n",
+          "note": "largest amount"
+        },
+        {
+          "input": "3\neat a 128\neat b 128\nsame a b\n",
+          "note": "equal dues just above 127"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\neat a 127\neat b 127\nsame a b\n",
+          "note": "equal dues at 127"
+        },
+        {
+          "input": "3\npay a 500\npay b 500\nsame a b\n",
+          "note": "equal negative dues far below zero"
+        },
+        {
+          "input": "4\neat om 10\npay om 10\neat om 5\ndue om\n",
+          "note": "close to zero and open again"
+        },
+        {
+          "input": "3\npay om 80\neat om 80\ndue om\n",
+          "note": "pay before eating, then eat the same amount"
+        },
+        {
+          "input": "3\neat a 7\npay a 7\nsame a zz\n",
+          "note": "one name written, the other never, after it closed"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\ndue a\nsame a b\ndue b\nsame b b\n",
+          "note": "nothing is ever open"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "tiny"
+        ],
+        [
+          2,
+          6,
+          "tiny"
+        ],
+        [
+          3,
+          8,
+          "tiny"
+        ],
+        [
+          4,
+          10,
+          "tiny"
+        ],
+        [
+          5,
+          14,
+          "tiny"
+        ],
+        [
+          6,
+          6,
+          "big"
+        ],
+        [
+          7,
+          9,
+          "big"
+        ],
+        [
+          8,
+          12,
+          "big"
+        ],
+        [
+          9,
+          16,
+          "big"
+        ],
+        [
+          10,
+          8,
+          "mix"
+        ],
+        [
+          11,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          20,
+          "mix"
+        ],
+        [
+          13,
+          24,
+          "tiny"
+        ],
+        [
+          14,
+          20,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          "mix"
+        ],
+        [
+          22,
+          20000,
+          "big"
+        ],
+        [
+          23,
+          19999,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20000,
+          "many"
+        ],
+        [
+          32,
+          20000,
+          "big"
+        ],
+        [
+          33,
+          20000,
+          "tiny"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Each name has one number that changes again and again.",
+    "`merge` adds to the old value, or puts the value if the key is new; if its function returns `null`, the key is removed.",
+    "Make `pay` a merge of a negative amount, drop the key when the total is `0`, and compare dues as `int` values."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Keep every entry in a list and add up the entries of a name whenever it is asked for."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "A HashMap of totals changed with merge, which removes a key when its total becomes zero."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you keep a running total per key, and remove a key in the same step when the total is zero?",
+    "back": "`map.merge(key, amount, f)`; when `f` returns `null` the key is removed. Compare `Integer` values as `int` or with `equals`."
+  },
+  "related": [
+    "java-net-slot-first-come",
+    "java-mess-menu-vote-trim"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mess ka chalta hisaab",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` lines hain, har ek `eat name rupees`, `pay name rupees`, `due name` ya `same a b` mein se ek.",
+      "output_format": "Har command ke liye ek line: result (`same` ke liye `true` ya `false`), phir command ke baad `open()` ki value.",
+      "constraints": "- `1 ≤ q ≤ 20000`\n- `1 ≤ rupees ≤ 1000`\n- `name`, `a`, `b` mein 1 se 8 small letters hain",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek command hamesha hoti hai.",
+        "no_answer": "Jo naam kabhi likha hi nahi gaya uska due `0` hai."
+      },
+      "hints": [
+        "Har naam ke saath ek number hai jo baar baar badalta hai.",
+        "`merge` purani value mein jodta hai, ya key nayi ho to value daal deta hai; uska function `null` de to key hat jaati hai.",
+        "`pay` ko negative amount ka merge banao, total `0` ho to key hata do, aur dues ko `int` values ki tarah compare karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har entry ek list mein rakho aur jab bhi poocha jaaye, us naam ki entries jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Totals ka ek HashMap jo merge se badalta hai, aur total zero hone par key hata deta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "asha par 60 + 40 = 100 baaki hai. om poora de deta hai, to sirf ek due khula rehta hai, aur dono due alag hain."
+            },
+            {
+              "explanation": "jai ne advance diya, to uska due -30 hai. Do naam jo kabhi likhe hi nahi gaye, dono par 0 baaki hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Har key ka chalta total kaise rakhte ho, aur total zero hote hi usi step mein key kaise hataate ho?",
+        "back": "`map.merge(key, amount, f)`; `f` `null` de to key hat jaati hai. `Integer` values ko `int` banakar ya `equals` se compare karo."
+      }
+    }
+  }
+}

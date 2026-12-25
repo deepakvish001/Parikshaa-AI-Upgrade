@@ -1,0 +1,548 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-festival-contest-score-board",
+  "version": 1,
+  "title": "The festival score board",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "collections",
+      "maps"
+    ],
+    "patterns": [
+      "treemap",
+      "map-of-sets"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a sorted map from score to an ordered group of names, kept together with a map from name to score.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Collections in depth",
+      "position": 113
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `add name points`, `remove name`, `top` or `above name`.",
+  "output_format": "One line for every `top` and `above`.",
+  "constraints": "- `1 ≤ q ≤ 60000`\n- `-10000 ≤ points ≤ 10000`\n- `name` has 1 to 7 lowercase letters or digits and is never `none`.",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "points",
+      "type": "int",
+      "min": -10000,
+      "max": 10000
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "min": 1,
+      "max": 7
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is no `top` and no `above`, nothing is printed.",
+    "ties": "Equal score: whoever reached it earlier stands first."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-keeps-empty-groups.java"
+      },
+      "expect": "RE",
+      "why": "A score nobody has stays in the map, and asking it for its first name crashes."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-zero-moves-to-the-back.java"
+      },
+      "expect": "WA",
+      "why": "Adding 0 points takes the player out and puts them last in the group."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-names-in-abc-order.java"
+      },
+      "expect": "WA",
+      "why": "A TreeSet puts the group in alphabetical order, not in the order the score was reached."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-own-group-counts.java"
+      },
+      "expect": "WA",
+      "why": "ceilingEntry returns the player's own score group."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-searches-everyone.java"
+      },
+      "expect": "TLE",
+      "why": "Every top looks through all players to find the highest score."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7\nadd zoya 10\nadd amit 10\nadd kiran 4\ntop\nabove kiran\nadd zoya 0\nabove amit\n",
+          "expected": "10 2 zoya\nzoya 10\nnone\n",
+          "explanation": "Zoya reached 10 before Amit. For Kiran the next higher score is 10. Adding 0 changes nothing, and nobody is above Amit's 10."
+        },
+        {
+          "input": "6\nadd a 5\nadd b 3\nadd a -2\ntop\nremove b\ntop\n",
+          "expected": "3 2 b\n3 1 a\n",
+          "explanation": "A drops to 3 after B was already there, so B stands first. After B leaves, A is alone."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\ntop\n",
+          "note": "empty board"
+        },
+        {
+          "input": "1\nabove x\n",
+          "note": "above an unknown name"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nadd a 10000\nadd b -10000\ntop\nabove b\nabove a\n",
+          "note": "largest and smallest points"
+        },
+        {
+          "input": "3\nadd a 0\ntop\nabove a\n",
+          "note": "a new player with zero points"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\nadd a 1\nadd b 9\nadd b -20\ntop\nabove b\nabove a\n",
+          "note": "the highest score empties"
+        },
+        {
+          "input": "7\nadd a 5\nadd b 5\nadd a 1\ntop\nadd a -1\ntop\nabove a\n",
+          "note": "leaving and coming back to a score moves to the back"
+        },
+        {
+          "input": "5\nadd b 2\nadd a 2\nadd b 0\ntop\nadd c 0\n",
+          "note": "zero keeps the place"
+        },
+        {
+          "input": "6\nremove q\nadd a 3\nremove a\nremove a\ntop\nabove a\n",
+          "note": "remove unknown and twice"
+        },
+        {
+          "input": "5\nadd a 7\nremove a\nadd a 2\ntop\nabove a\n",
+          "note": "removed name starts again from zero"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\ntop\nabove a\ntop\n",
+          "note": "every answer none"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          12,
+          "tiny"
+        ],
+        [
+          2,
+          15,
+          "tiny"
+        ],
+        [
+          3,
+          20,
+          "tiny"
+        ],
+        [
+          4,
+          25,
+          "tiny"
+        ],
+        [
+          5,
+          30,
+          "ties"
+        ],
+        [
+          6,
+          30,
+          "ties"
+        ],
+        [
+          7,
+          40,
+          "ties"
+        ],
+        [
+          8,
+          50,
+          "ties"
+        ],
+        [
+          9,
+          60,
+          "ties"
+        ],
+        [
+          10,
+          30,
+          "mix"
+        ],
+        [
+          11,
+          40,
+          "mix"
+        ],
+        [
+          12,
+          50,
+          "mix"
+        ],
+        [
+          13,
+          60,
+          "mix"
+        ],
+        [
+          14,
+          20,
+          "few"
+        ],
+        [
+          15,
+          30,
+          "few"
+        ],
+        [
+          16,
+          40,
+          "few"
+        ],
+        [
+          17,
+          50,
+          "few"
+        ],
+        [
+          18,
+          8,
+          "tiny"
+        ],
+        [
+          19,
+          10,
+          "ties"
+        ],
+        [
+          20,
+          12,
+          "few"
+        ],
+        [
+          21,
+          80,
+          "ties"
+        ],
+        [
+          22,
+          80,
+          "mix"
+        ],
+        [
+          23,
+          45,
+          "big"
+        ],
+        [
+          24,
+          70,
+          "tiny"
+        ],
+        [
+          25,
+          90,
+          "few"
+        ],
+        [
+          26,
+          100,
+          "ties"
+        ],
+        [
+          27,
+          100,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          45000,
+          "big"
+        ],
+        [
+          42,
+          45000,
+          "mix"
+        ],
+        [
+          43,
+          45000,
+          "ties"
+        ],
+        [
+          44,
+          45000,
+          "few"
+        ],
+        [
+          45,
+          40000,
+          "tiny"
+        ],
+        [
+          46,
+          45000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          60000,
+          "crowd"
+        ],
+        [
+          52,
+          59999,
+          "crowd"
+        ],
+        [
+          53,
+          58000,
+          "crowd"
+        ],
+        [
+          54,
+          56000,
+          "crowd"
+        ],
+        [
+          55,
+          60000,
+          "crowd"
+        ],
+        [
+          56,
+          54000,
+          "crowd"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You need to go from a name to its score, and also from a score to its players.",
+    "A sorted map from score to a set that remembers insertion order holds the second direction.",
+    "When a player leaves a score, delete the score's entry if its set became empty; otherwise `lastEntry` and `higherEntry` find ghosts."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Keep each player's total and the time it was reached, and search all players on every question."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q log n)",
+      "space": "O(n)",
+      "summary": "A HashMap holds each total; a TreeMap holds for each score a LinkedHashSet of names, and empty sets are deleted."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you keep players ordered by score, and by arrival among equals?",
+    "back": "TreeMap from score to LinkedHashSet of names, plus a map from name to score. Delete a score's entry when its set becomes empty."
+  },
+  "related": [
+    "java-hospital-triage-waiting-set",
+    "java-fair-stall-nearest-finder"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Utsav ka score board",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek `add name points`, `remove name`, `top` ya `above name` hai.",
+      "output_format": "Har `top` aur `above` ke liye ek line.",
+      "constraints": "- `1 ≤ q ≤ 60000`\n- `-10000 ≤ points ≤ 10000`\n- `name` mein 1 se 7 lowercase letters ya digits hain aur wo kabhi `none` nahi hota.",
+      "statement_rules": {
+        "output_when_empty": "Na `top` ho na `above`, to kuch print nahi hota.",
+        "ties": "Barabar score: jo pehle pahuncha wo aage."
+      },
+      "hints": [
+        "Naam se score tak jaana hai, aur score se players tak bhi.",
+        "Score se aise set tak ka sorted map, jo insertion order yaad rakhta ho, doosri disha sambhalta hai.",
+        "Jab player koi score chhode aur uska set khaali ho jaaye to us score ki entry delete karo; warna `lastEntry` aur `higherEntry` ko bhoot milte hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har player ka total aur us par pahunchne ka time rakho, aur har sawaal par saare players khojo."
+        },
+        {
+          "name": "optimal",
+          "summary": "HashMap har total rakhta hai; TreeMap har score ke liye naamon ka LinkedHashSet, aur khaali sets delete hote hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Zoya Amit se pehle 10 par pahunchi. Kiran ke liye agla bada score 10 hai. 0 jodne se kuch nahi badalta, aur Amit ke 10 se upar koi nahi."
+            },
+            {
+              "explanation": "A girkar 3 par aata hai jahan B pehle se tha, isliye B aage hai. B ke jaane ke baad A akela hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Players ko score se, aur barabar mein aane ke order se kaise rakhen?",
+        "back": "Score se naamon ke LinkedHashSet ka TreeMap, saath mein naam se score ka map. Set khaali ho to us score ki entry delete karo."
+      }
+    }
+  }
+}
