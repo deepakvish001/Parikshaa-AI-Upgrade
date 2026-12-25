@@ -1,0 +1,687 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "relay-tree-longest-star-run",
+  "version": 1,
+  "title": "Catalogue numbers in the relay network",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "trees",
+      "data-structures"
+    ],
+    "patterns": [
+      "dsu-on-tree",
+      "small-to-large",
+      "consecutive-run"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of relay stations that log star numbers, with our own numbers and tests; merging the smaller subtree into the larger is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. The second line has `n` numbers `c_1 … c_n`. If `n > 1`, the third line has `n - 1` numbers: the parents of the stations `2 … n`. A parent's number is smaller than the station's number.",
+  "output_format": "Print `n` numbers on one line: the answer for stations `1, 2, …, n`.",
+  "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `1 ≤ c_i ≤ 10^9`\n- `1 ≤ parent of i < i`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "c",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "parent",
+      "type": "int",
+      "min": 1,
+      "max": 49999,
+      "note": "smaller than the station's number"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one station, and every archive has a run of length 1 or more.",
+    "ties": "Only the length of the longest run is asked, so equal runs need no rule."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-counts-repeats.cpp"
+      },
+      "expect": "WA",
+      "why": "Does not skip a number that is already in the set, so repeated numbers make runs longer than they are."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-own-number.cpp"
+      },
+      "expect": "WA",
+      "why": "Looks for a longer run only when it adds the station's own number, not when numbers of two children meet."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-big-child-answer.py"
+      },
+      "expect": "WA",
+      "why": "Starts the best length of a station at 1 and drops the best run already found in the biggest child."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rebuild-each-station.py"
+      },
+      "expect": "TLE",
+      "why": "Collects and sorts the whole subtree again for every station, which is quadratic on a long line."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n4 2 5 3 3\n1 1 2 2\n",
+          "expected": "4 2 1 1 1\n",
+          "explanation": "Station 2 and the stations below it (4 and 5) logged 2, 3, 3: the longest run is 2. Stations 3, 4 and 5 are alone. Station 1 has 2, 3, 4, 5, a run of length 4."
+        },
+        {
+          "input": "3\n7 7 9\n1 1\n",
+          "expected": "1 1 1\n",
+          "explanation": "Station 1 has the numbers 7 and 9. The number 8 is missing, so no run is longer than 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1000000000\n",
+          "note": "one station"
+        },
+        {
+          "input": "2\n3 2\n1\n",
+          "note": "two neighbours"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1000000000 999999999 999999998\n1 2\n",
+          "note": "largest numbers"
+        },
+        {
+          "input": "4\n1 2 3 1\n1 1 1\n",
+          "note": "smallest numbers, star"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n3 1 4 2 5\n1 1 2 3\n",
+          "note": "two children that only the parent number joins"
+        },
+        {
+          "input": "7\n100 1 3 2 4 5 6\n1 1 2 2 3 3\n",
+          "note": "runs of the children join without the parent's number"
+        },
+        {
+          "input": "8\n50 10 40 11 12 13 14 60\n1 1 2 4 5 6 3\n",
+          "note": "best run sits in the biggest child"
+        },
+        {
+          "input": "6\n9 9 9 9 9 9\n1 2 2 3 3\n",
+          "note": "all the same number"
+        },
+        {
+          "input": "8\n8 7 6 5 4 3 2 1\n1 2 3 4 5 6 7\n",
+          "note": "a long line going down"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n1 2 4 3 5 6\n1 1 2 3 3\n",
+          "note": "every answer is the full subtree size"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          7,
+          "perm"
+        ],
+        [
+          2,
+          8,
+          "dups"
+        ],
+        [
+          3,
+          6,
+          "random"
+        ],
+        [
+          4,
+          9,
+          "binary"
+        ],
+        [
+          5,
+          1,
+          "perm"
+        ],
+        [
+          6,
+          5,
+          "same"
+        ],
+        [
+          7,
+          8,
+          "star"
+        ],
+        [
+          8,
+          9,
+          "zip"
+        ],
+        [
+          9,
+          7,
+          "path"
+        ],
+        [
+          10,
+          6,
+          "far"
+        ],
+        [
+          11,
+          10,
+          "deep"
+        ],
+        [
+          12,
+          7,
+          "perm"
+        ],
+        [
+          13,
+          8,
+          "dups"
+        ],
+        [
+          14,
+          6,
+          "random"
+        ],
+        [
+          15,
+          9,
+          "binary"
+        ],
+        [
+          16,
+          1,
+          "perm"
+        ],
+        [
+          17,
+          5,
+          "same"
+        ],
+        [
+          18,
+          8,
+          "star"
+        ],
+        [
+          19,
+          9,
+          "zip"
+        ],
+        [
+          20,
+          7,
+          "path"
+        ],
+        [
+          21,
+          6,
+          "far"
+        ],
+        [
+          22,
+          10,
+          "deep"
+        ],
+        [
+          23,
+          7,
+          "perm"
+        ],
+        [
+          24,
+          8,
+          "dups"
+        ],
+        [
+          25,
+          6,
+          "random"
+        ],
+        [
+          26,
+          9,
+          "binary"
+        ],
+        [
+          27,
+          1,
+          "perm"
+        ],
+        [
+          28,
+          5,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          50000,
+          "perm"
+        ],
+        [
+          102,
+          50000,
+          "dups"
+        ],
+        [
+          103,
+          50000,
+          "random"
+        ],
+        [
+          104,
+          50000,
+          "binary"
+        ],
+        [
+          105,
+          50000,
+          "star"
+        ],
+        [
+          106,
+          50000,
+          "far"
+        ],
+        [
+          107,
+          50000,
+          "zip"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          50000,
+          "path"
+        ],
+        [
+          202,
+          50000,
+          "pathslow"
+        ],
+        [
+          203,
+          50000,
+          "deep"
+        ],
+        [
+          204,
+          50000,
+          "pathslow"
+        ],
+        [
+          205,
+          50000,
+          "path"
+        ],
+        [
+          206,
+          50000,
+          "pathslow"
+        ],
+        [
+          207,
+          50000,
+          "deep"
+        ],
+        [
+          208,
+          50000,
+          "pathslow"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The archive of a station contains the archive of each child, so the longest run never gets shorter on the way up.",
+    "Start from the largest child's set and add only the numbers of the other subtrees into it. Every number then moves only about log n times.",
+    "When x is new, the run it makes has length (run ending at x-1) + 1 + (run starting at x+1). Store each run's length at both of its ends."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n^2 log n)",
+      "space": "O(n)",
+      "summary": "For every station collect all numbers below it, sort them and scan for the longest run."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log^2 n)",
+      "space": "O(n)",
+      "summary": "Keep the set of the largest child and add the other subtrees into it; a number only has to join runs, never split them."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "relay-tree-longest-star-run-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Stations are handled from the last to the first, so the children are ready before their parent.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "x",
+          "size",
+          "top",
+          "cur",
+          "found"
+        ],
+        "steps": {
+          "grow": {
+            "caption": "Adding {x} at station {v + 1} makes a run of {size}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'top'"
+            }
+          },
+          "done": {
+            "caption": "Station {v + 1} is done: its longest run is {top}.",
+            "focus": {
+              "layer": "found",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "found",
+            "layer": "array",
+            "label": "answers (0 means not done yet)",
+            "value": "found"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "top"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Every subtree asks about its own set of values. Building each set from scratch is quadratic.",
+    "back": "Keep the biggest child's set and add the small ones into it. Each value moves O(log n) times."
+  },
+  "related": [
+    "trolley-visits-listed-stations-any-end",
+    "whistle-relay-from-many-towers",
+    "three-sisters-least-travel-house",
+    "shared-trench-from-any-substation"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Relay network me catalogue numbers",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` hai. Doosri line me `n` numbers `c_1 … c_n` hain. `n > 1` ho to teesri line me `n - 1` numbers hain: stations `2 … n` ke parents. Parent ka number station ke number se chhota hota hai.",
+      "output_format": "Ek line me `n` numbers print karo: stations `1, 2, …, n` ka jawab.",
+      "constraints": "- `1 ≤ n ≤ 5 · 10^4`\n- `1 ≤ c_i ≤ 10^9`\n- `1 ≤ parent of i < i`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek station hai, aur har archive me length 1 ya zyada ka run hota hai.",
+        "ties": "Sirf sabse lambe run ki length poochhi gayi hai, to barabar runs ke liye koi niyam nahi chahiye."
+      },
+      "hints": [
+        "Station ke archive me har child ka archive hota hai, to upar jaate hue sabse lamba run kabhi chhota nahi hota.",
+        "Sabse bade child ke set se shuru karo aur baaki subtrees ke numbers hi usme daalo. Tab har number sirf lagbhag log n baar chalta hai.",
+        "x naya ho to bane run ki length (x-1 par khatam run) + 1 + (x+1 se shuru run) hai. Har run ki length uske dono siron par rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har station ke neeche ke saare numbers jama karo, sort karo aur sabse lamba run dhoondo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sabse bade child ka set rakho aur baaki subtrees usme daalo; number sirf runs ko jodta hai, kabhi todta nahi."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Station 2 aur uske neeche ke stations (4 aur 5) ne 2, 3, 3 log kiye: sabse lamba run 2 hai. Stations 3, 4 aur 5 akele hain. Station 1 ke paas 2, 3, 4, 5 hain, length 4 ka run."
+            },
+            {
+              "explanation": "Station 1 ke paas numbers 7 aur 9 hain. Number 8 nahi hai, to koi run 1 se lamba nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "relay-tree-longest-star-run-run",
+          "alt": "Pehla sample. Stations aakhri se pehle tak liye jaate hain, to parent se pehle children taiyaar hote hain.",
+          "data": {
+            "steps": {
+              "grow": {
+                "caption": "Station {v + 1} par {x} daalne se {size} ka run banta hai."
+              },
+              "done": {
+                "caption": "Station {v + 1} ho gaya: uska sabse lamba run {top} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har subtree apne values ke set ke baare me poochhta hai. Har set naye sire se banana quadratic hai.",
+        "back": "Sabse bade child ka set rakho aur chhote usme daalo. Har value O(log n) baar chalti hai."
+      }
+    }
+  }
+}

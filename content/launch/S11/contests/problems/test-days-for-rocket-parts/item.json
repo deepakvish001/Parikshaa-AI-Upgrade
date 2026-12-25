@@ -1,0 +1,965 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "test-days-for-rocket-parts",
+  "version": 1,
+  "title": "The Test Calendar",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "graphs",
+      "optimization"
+    ],
+    "patterns": [
+      "minimum-cut",
+      "ordered-labels",
+      "dinic"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of scheduling rocket part tests, with our own numbers and tests; it uses the classic idea of a minimum cut over ordered labels with difference penalties and lower bounds on differences.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`, `K`, `a` and `s`. The next `n` lines have `K` integers each: line `i` holds `cost[i][1..K]`. Then `a` lines `x y g`, then `s` lines `u v w`.",
+  "output_format": "Print the smallest total cost, or `-1` when no plan obeys all the order rules.",
+  "constraints": "- `1 ≤ n ≤ 40`, `1 ≤ K ≤ 25`\n- `0 ≤ a ≤ 150`, `0 ≤ s ≤ 150`\n- `0 ≤ cost[i][d] ≤ 10^6`\n- `1 ≤ x, y, u, v ≤ n`, `x ≠ y`, `u ≠ v`\n- `0 ≤ g ≤ K`, `0 ≤ w ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40
+    },
+    {
+      "name": "K",
+      "type": "int",
+      "min": 1,
+      "max": 25
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 150
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 0,
+      "max": 150
+    },
+    {
+      "name": "cost",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 0,
+      "max": 25
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no order rules and no shares, every part simply takes its cheapest day.",
+    "no_answer": "Print -1 when the order rules cannot all hold within days 1..K."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-chain-cut-twice.py"
+      },
+      "expect": "WA",
+      "why": "Leaves out the infinite reverse edges, so a part's chain may be cut several times and the waiting cost is undercounted."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-late-days-not-forbidden.py"
+      },
+      "expect": "WA",
+      "why": "Skips the rule for days d where d + g is past K, so part x may take a day that leaves no room for part y."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-waiting-one-way.cpp"
+      },
+      "expect": "WA",
+      "why": "Charges the waiting only when part u is later than part v."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-plan.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every assignment of days, which is far too many beyond a handful of parts."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3 1 1\n1 5 9\n0 3 6\n9 6 1\n1 2 1\n2 3 2\n",
+          "expected": "7\n",
+          "explanation": "Test part 1 on day 1, part 2 on day 2 and part 3 on day 3. The costs are 1 + 3 + 1 and the waiting between parts 2 and 3 is 2."
+        },
+        {
+          "input": "2 2 1 0\n5 5\n5 5\n1 2 2\n",
+          "expected": "-1\n",
+          "explanation": "With only 2 days, part 2 cannot be 2 days after part 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 0 0\n7\n",
+          "note": "one part, one day"
+        },
+        {
+          "input": "2 1 1 1\n3\n4\n1 2 0\n2 1 1000000\n",
+          "note": "one day and a rule that asks for the same day"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1 1 0\n0\n0\n1 2 1\n",
+          "note": "one day cannot hold a gap"
+        },
+        {
+          "input": "2 3 1 0\n1 2 3\n3 2 1\n1 2 3\n",
+          "note": "gap as large as the calendar"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 3 0\n0 9 9\n9 0 9\n9 9 0\n1 2 0\n2 3 0\n3 1 0\n",
+          "note": "a circle of rules with gap 0 forces one day"
+        },
+        {
+          "input": "3 5 3 0\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n1 2 1\n2 3 0\n3 1 0\n",
+          "note": "a circle with a positive gap is impossible"
+        },
+        {
+          "input": "2 4 0 1\n0 50 50 1\n1 50 50 0\n1 2 100\n",
+          "note": "cheap days at both ends of every row"
+        },
+        {
+          "input": "2 4 1 0\n9 9 9 0\n0 100 100 100\n1 2 2\n",
+          "note": "the later part must not take the last days"
+        },
+        {
+          "input": "2 3 0 2\n0 8 8\n8 8 0\n1 2 3\n2 1 2\n",
+          "note": "waiting counts in both directions"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 25 0 3\n0 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000\n1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 0\n0 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000\n1 2 1000000\n2 3 1000000\n3 1 1000000\n",
+          "note": "costs that need more than 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          3,
+          1,
+          1,
+          "random",
+          5,
+          9
+        ],
+        [
+          2,
+          3,
+          3,
+          2,
+          2,
+          "random",
+          5,
+          9
+        ],
+        [
+          3,
+          3,
+          4,
+          3,
+          3,
+          "random",
+          9,
+          9
+        ],
+        [
+          4,
+          4,
+          3,
+          2,
+          5,
+          "random",
+          4,
+          20
+        ],
+        [
+          5,
+          4,
+          4,
+          3,
+          4,
+          "random",
+          10,
+          20
+        ],
+        [
+          6,
+          5,
+          4,
+          4,
+          6,
+          "random",
+          6,
+          20
+        ],
+        [
+          7,
+          6,
+          4,
+          5,
+          6,
+          "random",
+          8,
+          9
+        ],
+        [
+          8,
+          4,
+          5,
+          3,
+          4,
+          "dip",
+          9,
+          20
+        ],
+        [
+          9,
+          5,
+          5,
+          4,
+          6,
+          "dip",
+          15,
+          30
+        ],
+        [
+          10,
+          6,
+          4,
+          0,
+          8,
+          "dip",
+          10,
+          30
+        ],
+        [
+          11,
+          4,
+          5,
+          2,
+          4,
+          "pull",
+          9,
+          50
+        ],
+        [
+          12,
+          6,
+          4,
+          3,
+          9,
+          "pull",
+          7,
+          100
+        ],
+        [
+          13,
+          5,
+          4,
+          4,
+          3,
+          "chain",
+          5,
+          20
+        ],
+        [
+          14,
+          6,
+          5,
+          5,
+          4,
+          "chain",
+          3,
+          21
+        ],
+        [
+          15,
+          5,
+          3,
+          4,
+          2,
+          "chain",
+          6,
+          20
+        ],
+        [
+          16,
+          4,
+          4,
+          5,
+          3,
+          "impossible",
+          5,
+          9
+        ],
+        [
+          17,
+          5,
+          5,
+          3,
+          4,
+          "impossible",
+          9,
+          9
+        ],
+        [
+          18,
+          3,
+          5,
+          2,
+          2,
+          "impossible",
+          4,
+          9
+        ],
+        [
+          19,
+          4,
+          4,
+          4,
+          4,
+          "equal",
+          8,
+          20
+        ],
+        [
+          20,
+          6,
+          4,
+          3,
+          6,
+          "equal",
+          6,
+          20
+        ],
+        [
+          21,
+          5,
+          5,
+          0,
+          7,
+          "random",
+          20,
+          30
+        ],
+        [
+          22,
+          6,
+          4,
+          7,
+          0,
+          "random",
+          0,
+          30
+        ],
+        [
+          23,
+          5,
+          4,
+          2,
+          5,
+          "random",
+          0,
+          9
+        ],
+        [
+          24,
+          2,
+          5,
+          2,
+          2,
+          "random",
+          100,
+          9
+        ],
+        [
+          25,
+          6,
+          5,
+          6,
+          6,
+          "random",
+          3,
+          9
+        ],
+        [
+          26,
+          5,
+          4,
+          3,
+          8,
+          "pull",
+          100,
+          10
+        ],
+        [
+          27,
+          6,
+          5,
+          7,
+          5,
+          "random",
+          10,
+          30
+        ],
+        [
+          28,
+          5,
+          5,
+          6,
+          2,
+          "chain",
+          2,
+          9
+        ],
+        [
+          29,
+          6,
+          4,
+          2,
+          10,
+          "dip",
+          7,
+          12
+        ],
+        [
+          30,
+          4,
+          5,
+          6,
+          6,
+          "equal",
+          5,
+          9
+        ],
+        [
+          51,
+          5,
+          4,
+          8,
+          4,
+          "random",
+          3,
+          100
+        ],
+        [
+          52,
+          6,
+          5,
+          5,
+          5,
+          "pull",
+          6,
+          40
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40,
+          25,
+          150,
+          150,
+          "random",
+          1000,
+          1000000
+        ],
+        [
+          32,
+          40,
+          25,
+          60,
+          150,
+          "random",
+          100000,
+          1000000
+        ],
+        [
+          33,
+          40,
+          25,
+          150,
+          150,
+          "dip",
+          1000000,
+          1000000
+        ],
+        [
+          34,
+          40,
+          25,
+          40,
+          150,
+          "pull",
+          50000,
+          1000000
+        ],
+        [
+          35,
+          40,
+          25,
+          0,
+          150,
+          "random",
+          1000000,
+          1000000
+        ],
+        [
+          36,
+          40,
+          25,
+          150,
+          0,
+          "random",
+          0,
+          1000000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40,
+          25,
+          39,
+          150,
+          "chain",
+          1000,
+          999999
+        ],
+        [
+          42,
+          40,
+          25,
+          39,
+          150,
+          "chain",
+          1000000,
+          1000000
+        ],
+        [
+          43,
+          40,
+          25,
+          150,
+          150,
+          "equal",
+          1000000,
+          1000000
+        ],
+        [
+          44,
+          40,
+          25,
+          0,
+          150,
+          "pull",
+          1000000,
+          1000000
+        ],
+        [
+          45,
+          40,
+          25,
+          20,
+          150,
+          "dip",
+          30000,
+          1000000
+        ],
+        [
+          46,
+          40,
+          25,
+          150,
+          150,
+          "impossible",
+          1000,
+          1000
+        ],
+        [
+          47,
+          40,
+          2,
+          150,
+          150,
+          "random",
+          1000000,
+          1000000
+        ],
+        [
+          48,
+          40,
+          1,
+          150,
+          150,
+          "equal",
+          1000,
+          1000000
+        ],
+        [
+          49,
+          30,
+          25,
+          100,
+          150,
+          "pull",
+          3000,
+          1000000
+        ],
+        [
+          50,
+          40,
+          25,
+          80,
+          150,
+          "dip",
+          200000,
+          1000000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "K to the power n plans are too many, and choosing day by day greedily fails. Think of one yes/no question per part and day.",
+    "Ask for every part and every d: is the day of the part at least d? The difference of two days is the number of d where the two answers differ.",
+    "Make a chain of K edges per part with the day costs, cut it once, and use a minimum cut. Infinite edges force one cut per chain and the order rules; edges of weight w join equal levels."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(K^n · (n + a + s))",
+      "space": "O(n)",
+      "summary": "Try every choice of days, drop those that break a rule, and keep the cheapest."
+    },
+    {
+      "name": "optimal",
+      "time": "O(V^2 E) with V about n·K",
+      "space": "O(n·K + (a + s)·K)",
+      "summary": "Build one chain per part whose cut position is its day, add infinite edges for monotonicity and order rules and weight w edges between equal levels, and take the minimum cut."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "test-days-for-rocket-parts-run",
+      "kind": "dry-run",
+      "alt": "Sample 1. Nine chain edges are added, one for every part and day; after the rule and share edges the minimum cut is 7.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "d",
+          "cost",
+          "total"
+        ],
+        "steps": {
+          "chain": {
+            "caption": "The chain of part index {i} gets its edge for day {d}: cutting it means testing on day {d} for {cost[i][d - 1]}.",
+            "focus": {
+              "layer": "cost[i]",
+              "at": "d - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "The minimum cut, and so the answer, is {join($out)}."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "day costs of this part",
+            "value": "cost[i]"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "d"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Each item gets a label 1..K with its own cost, pairs pay w times the label difference, and some differences have lower bounds. How?",
+    "back": "One chain per item with K edges (capacity = cost of the label) and infinite back edges; w edges between equal levels; lower bounds as infinite edges from level d to level d + g. The answer is the minimum cut."
+  },
+  "related": [
+    "all-ferries-run-except-cancelled",
+    "one-way-boat-lines-fewest-boardings",
+    "cheapest-pass-within-ride-limit",
+    "two-corridor-runs-before-the-bell"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Testing ka calendar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n`, `K`, `a` aur `s`. Agli `n` lines me `K` integers: line `i` me `cost[i][1..K]`. Phir `a` lines `x y g`, phir `s` lines `u v w`.",
+      "output_format": "Sabse chhota kul kharcha print karo, ya `-1` jab koi plan saare order rules na maan sake.",
+      "constraints": "- `1 ≤ n ≤ 40`, `1 ≤ K ≤ 25`\n- `0 ≤ a ≤ 150`, `0 ≤ s ≤ 150`\n- `0 ≤ cost[i][d] ≤ 10^6`\n- `1 ≤ x, y, u, v ≤ n`, `x ≠ y`, `u ≠ v`\n- `0 ≤ g ≤ K`, `0 ≤ w ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Koi order rule aur share na ho to har part apna sabse sasta din leta hai.",
+        "no_answer": "Jab saare order rules din 1..K ke andar saath na chal sakein to -1 print karo."
+      },
+      "hints": [
+        "K ki power n plans bahut zyada hain, aur greedy fail hota hai. Har part aur din ke liye ek haan/na sawaal socho.",
+        "Har part aur har d ke liye poochho: kya part ka din kam se kam d hai? Do dinon ka antar un d ki ginti hai jahan dono jawab alag hain.",
+        "Har part ke liye din ke kharche wali K edges ki chain banao, use ek jagah kaato, aur minimum cut lo. Infinite edges har chain me ek hi cut aur order rules pakki karti hain; w wazan wali edges barabar level ko jodti hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Dinon ke saare choices aazmao, rule todne wale hatao, aur sabse sasta rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har part ki ek chain banao jiske cut ki jagah uska din ho, monotonicity aur order rules ke liye infinite edges aur barabar levels ke beech w wali edges jodo, aur minimum cut lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Part 1 din 1, part 2 din 2 aur part 3 din 3 par test karo. Kharche 1 + 3 + 1 hain aur parts 2 aur 3 ke beech ka intezaar 2 hai."
+            },
+            {
+              "explanation": "Sirf 2 din hain, to part 2, part 1 ke 2 din baad nahi ho sakta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "test-days-for-rocket-parts-run",
+          "alt": "Sample 1. Har part aur din ke liye ek, kul nau chain edges judti hain; rule aur share edges ke baad minimum cut 7 hai.",
+          "data": {
+            "steps": {
+              "chain": {
+                "caption": "Part index {i} ki chain me din {d} ki edge judti hai: ise kaatne ka matlab din {d} par test, kharcha {cost[i][d - 1]}."
+              }
+            },
+            "end": {
+              "caption": "Minimum cut, yaani jawab, {join($out)} hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har item ko 1..K me label milta hai apne kharche ke saath, jodiyan w guna antar deti hain, aur kuch antar ki lower bound hai. Kaise?",
+        "back": "Har item ki K edges ki chain (capacity = label ka kharcha) aur ulti infinite edges; barabar levels ke beech w edges; lower bound ke liye level d se level d + g tak infinite edge. Jawab minimum cut hai."
+      }
+    }
+  }
+}

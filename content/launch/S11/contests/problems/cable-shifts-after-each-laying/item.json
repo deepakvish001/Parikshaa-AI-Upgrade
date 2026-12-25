@@ -1,0 +1,679 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cable-shifts-after-each-laying",
+  "version": 1,
+  "title": "Two Shifts on the Pad",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "graphs",
+      "dsu"
+    ],
+    "patterns": [
+      "euler-circuit",
+      "parity",
+      "dsu"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of cables between pad stations shared by two shifts, with our own tests; it keeps the best value of a balanced two-colouring of edges while edges are added.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `m`. Each of the next `m` lines has `u_i` and `v_i`, in the order the cables are laid.",
+  "output_format": "Print `m` integers on one line: the answer after each cable.",
+  "constraints": "- `2 ≤ n ≤ 50000`\n- `1 ≤ m ≤ 60000`\n- `1 ≤ u_i, v_i ≤ n`, `u_i ≠ v_i`\n- two boxes may be joined by several cables",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 50000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one cable, so there is at least one answer; a box with no cable has unfairness 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-odd-boxes.py"
+      },
+      "expect": "WA",
+      "why": "Counts only boxes of odd degree and misses the groups where all degrees are even but the cables are odd in number."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-every-even-group-pays.cpp"
+      },
+      "expect": "WA",
+      "why": "Charges every group without odd boxes, even when its number of cables is even."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-pad-parity.py"
+      },
+      "expect": "WA",
+      "why": "Checks the parity of all cables together instead of each connected group on its own."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-merged-group.py"
+      },
+      "expect": "WA",
+      "why": "When two groups join, it does not take back what the second group was charged."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-recount-after-each-cable.py"
+      },
+      "expect": "TLE",
+      "why": "Rebuilds the groups from the first cable after every new one, which is about two billion steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 7\n1 2\n2 3\n3 1\n4 5\n5 6\n6 4\n3 4\n",
+          "expected": "2 2 2 4 4 4 2\n",
+          "explanation": "The first cables give two odd boxes. A closed triangle has three cables, so one box must get 2. The second triangle adds another 2. The last cable joins the triangles and leaves boxes 3 and 4 odd, with total 2."
+        },
+        {
+          "input": "4 4\n1 2\n2 3\n3 4\n4 1\n",
+          "expected": "2 2 2 0\n",
+          "explanation": "A ring of four cables can be shared in turn, day, night, day, night."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1 2\n",
+          "note": "one cable"
+        },
+        {
+          "input": "2 2\n1 2\n2 1\n",
+          "note": "the same pair twice"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n1 2\n1 2\n1 2\n",
+          "note": "three cables between two boxes"
+        },
+        {
+          "input": "3 3\n1 2\n2 3\n3 1\n",
+          "note": "one triangle"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 6\n1 2\n2 3\n3 1\n1 4\n4 5\n5 1\n",
+          "note": "two triangles sharing a box"
+        },
+        {
+          "input": "6 6\n1 2\n2 3\n3 1\n4 5\n5 6\n6 4\n",
+          "note": "odd group next to another odd group"
+        },
+        {
+          "input": "4 4\n1 2\n2 3\n3 1\n3 4\n",
+          "note": "a stuck group gets a tail"
+        },
+        {
+          "input": "6 8\n1 2\n2 3\n3 1\n4 5\n5 6\n6 4\n1 4\n4 1\n",
+          "note": "two stuck groups joined twice"
+        },
+        {
+          "input": "5 4\n1 2\n4 5\n2 3\n3 1\n",
+          "note": "triangle and a separate single cable"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 5\n1 2\n3 4\n5 6\n7 8\n9 10\n",
+          "note": "every answer is as large as it can be"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          6,
+          "random"
+        ],
+        [
+          2,
+          4,
+          8,
+          "random"
+        ],
+        [
+          3,
+          5,
+          9,
+          "random"
+        ],
+        [
+          4,
+          6,
+          10,
+          "random"
+        ],
+        [
+          5,
+          7,
+          10,
+          "random"
+        ],
+        [
+          6,
+          3,
+          10,
+          "double"
+        ],
+        [
+          7,
+          6,
+          9,
+          "triangles"
+        ],
+        [
+          8,
+          7,
+          10,
+          "triangles"
+        ],
+        [
+          9,
+          9,
+          10,
+          "triangles"
+        ],
+        [
+          10,
+          6,
+          10,
+          "bridged"
+        ],
+        [
+          11,
+          9,
+          10,
+          "bridged"
+        ],
+        [
+          12,
+          2,
+          9,
+          "two"
+        ],
+        [
+          13,
+          5,
+          7,
+          "path"
+        ],
+        [
+          14,
+          6,
+          8,
+          "path"
+        ],
+        [
+          15,
+          5,
+          8,
+          "star"
+        ],
+        [
+          16,
+          8,
+          8,
+          "double"
+        ],
+        [
+          17,
+          7,
+          9,
+          "random"
+        ],
+        [
+          18,
+          4,
+          10,
+          "random"
+        ],
+        [
+          19,
+          7,
+          10,
+          "bridged"
+        ],
+        [
+          20,
+          12,
+          10,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          50000,
+          60000,
+          "random"
+        ],
+        [
+          22,
+          20000,
+          60000,
+          "random"
+        ],
+        [
+          23,
+          50000,
+          40000,
+          "random"
+        ],
+        [
+          24,
+          30000,
+          60000,
+          "double"
+        ],
+        [
+          25,
+          50000,
+          60000,
+          "triangles"
+        ],
+        [
+          26,
+          1000,
+          60000,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          60000,
+          "bridged"
+        ],
+        [
+          32,
+          30000,
+          60000,
+          "bridged"
+        ],
+        [
+          33,
+          50000,
+          50000,
+          "triangles"
+        ],
+        [
+          34,
+          50000,
+          60000,
+          "path"
+        ],
+        [
+          35,
+          50000,
+          60000,
+          "star"
+        ],
+        [
+          36,
+          2,
+          60000,
+          "two"
+        ],
+        [
+          37,
+          30000,
+          40000,
+          "triangles"
+        ],
+        [
+          38,
+          48000,
+          48000,
+          "bridged"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which boxes can never have unfairness 0, whatever you choose?",
+    "Walk around a group of connected boxes using every cable once and give the shifts in turn. Where does this go wrong?",
+    "Each box of odd degree costs 1. A connected group with no odd box but an odd number of cables costs 2. Keep these counts while groups merge."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m * 2^m)",
+      "space": "O(n + m)",
+      "summary": "After every cable, try all ways to give the cables to the two shifts."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + m) α(n))",
+      "space": "O(n)",
+      "summary": "Keep connected groups with a DSU, each with its number of odd boxes and the parity of its cables; the answer is all odd boxes plus 2 for each group with none and an odd number of cables."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "cable-shifts-after-each-laying-run",
+      "kind": "dry-run",
+      "alt": "Sample 1. Two triangles each cost 2, then the cable between them leaves only two odd boxes.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "u",
+          "v",
+          "odd_boxes",
+          "stuck",
+          "answers"
+        ],
+        "steps": {
+          "cable": {
+            "caption": "Cable {u}-{v}: {odd_boxes} boxes of odd degree and {stuck} groups that must pay 2.",
+            "focus": {
+              "layer": "answers",
+              "at": "len(answers) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "The answers are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "answers so far",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "odd_boxes",
+              "stuck"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Give each edge one of two colours so that every node is as balanced as possible. What is the minimum total difference?",
+    "back": "Each odd-degree node costs 1. A component with no odd node and an odd number of edges costs 2. Alternate colours along an Euler circuit to reach this. A DSU keeps it while edges arrive."
+  },
+  "related": [
+    "longest-rule-list-that-works",
+    "when-towers-lose-control-room",
+    "earliest-and-latest-gate-turn",
+    "fest-teams-from-rumours"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Pad par do shifts",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `m`. Agli `m` lines me `u_i` aur `v_i`, usi kram me jisme cables bichhti hain.",
+      "output_format": "Ek line me `m` integers print karo: har cable ke baad ka jawab.",
+      "constraints": "- `2 ≤ n ≤ 50000`\n- `1 ≤ m ≤ 60000`\n- `1 ≤ u_i, v_i ≤ n`, `u_i ≠ v_i`\n- do boxes ke beech kai cables ho sakti hain",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek cable hai, to kam se kam ek jawab hai; bina cable wale box ki unfairness 0 hai."
+      },
+      "hints": [
+        "Kin boxes ki unfairness 0 ho hi nahi sakti, chahe kuch bhi chuno?",
+        "Jude hue boxes ke group me har cable ek baar use karke ghoomo aur shifts baari-baari do. Ye kahan atakta hai?",
+        "Har odd degree wala box 1 deta hai. Jis group me koi odd box nahi par cables ki ginti odd hai, wo 2 deta hai. Groups jodte hue ye ginti rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har cable ke baad cables ko do shifts me baantne ke saare tareeke aazmao."
+        },
+        {
+          "name": "optimal",
+          "summary": "DSU se jude groups rakho, har ek ke odd boxes ki ginti aur cables ki parity ke saath; jawab saare odd boxes plus har aise group ke 2 jisme koi odd box nahi aur cables odd hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli cables se do odd boxes bante hain. Band triangle me teen cables hain, to ek box ko 2 milta hi hai. Doosra triangle 2 aur jodta hai. Aakhri cable triangles ko jodti hai aur sirf boxes 3 aur 4 odd rehte hain, total 2."
+            },
+            {
+              "explanation": "Chaar cables ka ring baari-baari baanta ja sakta hai: day, night, day, night."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "cable-shifts-after-each-laying-run",
+          "alt": "Sample 1. Do triangles 2-2 dete hain, phir unke beech ki cable se sirf do odd boxes bachte hain.",
+          "data": {
+            "steps": {
+              "cable": {
+                "caption": "Cable {u}-{v}: {odd_boxes} boxes odd degree wale aur {stuck} groups jinhe 2 dena hai."
+              }
+            },
+            "end": {
+              "caption": "Jawab {join($out)} hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har edge ko do me se ek rang do taaki har node jitna ho sake balanced ho. Kul antar kam se kam kitna?",
+        "back": "Har odd degree node 1 deta hai. Jis component me koi odd node nahi aur edges odd hain, wo 2 deta hai. Euler circuit par rang baari-baari do to ye mil jaata hai. Edges aate rahein to DSU se sambhalo."
+      }
+    }
+  }
+}

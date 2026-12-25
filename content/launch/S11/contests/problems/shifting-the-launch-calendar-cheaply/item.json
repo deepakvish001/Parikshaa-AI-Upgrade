@@ -1,0 +1,747 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "shifting-the-launch-calendar-cheaply",
+  "version": 1,
+  "title": "Moving the Launch Calendar",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "priority-queue"
+    ],
+    "patterns": [
+      "slope-trick",
+      "weighted-breakpoints"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of rocket launches that must be spaced; the classic idea of keeping a convex cost function as heaps of breakpoints, with per-launch costs and a window of allowed gaps.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`. Line `i` of the next `n` lines has `a_i p_i q_i l_i r_i`. For the first rocket `l_1 = r_1 = 0`, and these two values are not used.",
+  "output_format": "Print one integer: the smallest total cost.",
+  "constraints": "- `1 ≤ n ≤ 30000`\n- `0 ≤ a_i ≤ 10^6`\n- `0 ≤ p_i, q_i ≤ 1000`\n- `0 ≤ l_i ≤ r_i ≤ 1000`, and `l_1 = r_1 = 0`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1000000,
+      "note": "planned day"
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "cost of one day later"
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 1000,
+      "note": "cost of one day earlier"
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one rocket the cost is 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-nearest-allowed-day.py"
+      },
+      "expect": "WA",
+      "why": "Fixes the days one by one, each as close to its plan as the previous day allows, and never moves an earlier rocket back."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-upper-gap.py"
+      },
+      "expect": "WA",
+      "why": "Treats the largest gap as if it did not exist, so the rising part of the cost is thrown away."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-shifts-swapped.cpp"
+      },
+      "expect": "WA",
+      "why": "Moves the falling part by the largest gap and the rising part by the smallest."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-small-integers.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the cost in a 32-bit integer."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plain-list-as-heap.py"
+      },
+      "expect": "TLE",
+      "why": "Keeps the breakpoints in plain lists and scans them for the smallest one, which is about n times n steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n5 2 3 0 0\n4 4 1 2 3\n9 1 5 1 2\n",
+          "expected": "12\n",
+          "explanation": "With days 5, 7, 9 only rocket 2 moves: 3 days later at 4 a day, so 12. Every other allowed choice costs more."
+        },
+        {
+          "input": "2\n10 1 1 0 0\n3 1 1 5 8\n",
+          "expected": "12\n",
+          "explanation": "Rocket 2 must fly at least 5 days after rocket 1, but its plan is 7 days before. The distance to close is 12 days, and every day costs 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7 5 5 0 0\n",
+          "note": "one rocket"
+        },
+        {
+          "input": "2\n1 3 3 0 0\n4 3 3 2 4\n",
+          "note": "two rockets that already fit"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n9 0 0 0 0\n1 0 0 4 4\n0 0 0 4 4\n",
+          "note": "all costs zero"
+        },
+        {
+          "input": "2\n1000000 1000 1000 0 0\n0 1000 1000 1000 1000\n",
+          "note": "the largest values for two rockets"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n10 1 1 0 0\n10 5 5 3 3\n10 5 5 3 3\n10 5 5 3 3\n",
+          "note": "an early rocket must be moved back for later ones"
+        },
+        {
+          "input": "2\n0 2 7 0 0\n100 9 9 0 5\n",
+          "note": "the largest gap forces rocket one later"
+        },
+        {
+          "input": "3\n0 100 1 0 0\n0 100 1 5 5\n0 100 1 5 5\n",
+          "note": "new days before day zero"
+        },
+        {
+          "input": "5\n6 2 3 0 0\n6 3 2 1 1\n6 1 9 1 1\n6 9 1 1 1\n6 4 4 1 1\n",
+          "note": "same planned day with exact gaps"
+        },
+        {
+          "input": "3\n5 100 100 0 0\n50 0 0 0 1000\n8 100 100 0 1000\n",
+          "note": "one rocket with no cost absorbs everything"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1000000 1000 1000 0 0\n1000000 1000 1000 1000 1000\n0 1000 1000 1000 1000\n0 1000 1000 1000 1000\n",
+          "note": "the answer passes 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "any"
+        ],
+        [
+          2,
+          3,
+          "any"
+        ],
+        [
+          3,
+          4,
+          "any"
+        ],
+        [
+          4,
+          5,
+          "any"
+        ],
+        [
+          5,
+          6,
+          "any"
+        ],
+        [
+          6,
+          4,
+          "sorted"
+        ],
+        [
+          7,
+          5,
+          "reversed"
+        ],
+        [
+          8,
+          6,
+          "same"
+        ],
+        [
+          9,
+          5,
+          "two"
+        ],
+        [
+          10,
+          6,
+          "two"
+        ],
+        [
+          11,
+          4,
+          "fixed"
+        ],
+        [
+          12,
+          6,
+          "fixed"
+        ],
+        [
+          13,
+          5,
+          "tight"
+        ],
+        [
+          14,
+          6,
+          "free"
+        ],
+        [
+          15,
+          7,
+          "free"
+        ],
+        [
+          16,
+          5,
+          "zero"
+        ],
+        [
+          17,
+          6,
+          "zero"
+        ],
+        [
+          18,
+          5,
+          "late"
+        ],
+        [
+          19,
+          6,
+          "early"
+        ],
+        [
+          20,
+          6,
+          "unit"
+        ],
+        [
+          21,
+          7,
+          "small"
+        ],
+        [
+          22,
+          7,
+          "any"
+        ],
+        [
+          23,
+          7,
+          "reversed"
+        ],
+        [
+          24,
+          8,
+          "any"
+        ],
+        [
+          25,
+          8,
+          "same"
+        ],
+        [
+          26,
+          8,
+          "two"
+        ],
+        [
+          27,
+          3,
+          "zero"
+        ],
+        [
+          28,
+          8,
+          "fixed"
+        ],
+        [
+          29,
+          7,
+          "late"
+        ],
+        [
+          30,
+          7,
+          "early"
+        ],
+        [
+          31,
+          9,
+          "any"
+        ],
+        [
+          32,
+          9,
+          "unit"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          30000,
+          "any"
+        ],
+        [
+          102,
+          30000,
+          "sorted"
+        ],
+        [
+          103,
+          30000,
+          "two"
+        ],
+        [
+          104,
+          29999,
+          "free"
+        ],
+        [
+          105,
+          30000,
+          "zero"
+        ],
+        [
+          106,
+          30000,
+          "small"
+        ],
+        [
+          107,
+          30000,
+          "fixed"
+        ],
+        [
+          108,
+          30000,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          30000,
+          "far"
+        ],
+        [
+          202,
+          30000,
+          "tight"
+        ],
+        [
+          203,
+          30000,
+          "reversed"
+        ],
+        [
+          204,
+          30000,
+          "unit"
+        ],
+        [
+          205,
+          30000,
+          "saw"
+        ],
+        [
+          206,
+          30000,
+          "late"
+        ],
+        [
+          207,
+          30000,
+          "early"
+        ],
+        [
+          208,
+          29999,
+          "far"
+        ],
+        [
+          209,
+          30000,
+          "small"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Let `f(x)` be the smallest cost for the first `i` rockets when rocket `i` flies on day `x`. What shape has `f`?",
+    "`f` is convex and piecewise linear. A gap between `l` and `r` moves the falling part right by `l` and the rising part right by `r`.",
+    "Keep the breakpoints of the falling part in a max-heap and of the rising part in a min-heap, each with a weight (the change of slope) and a shift for the whole heap. A new cost moves weight from one heap to the other."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · V · R), V is the number of days",
+      "space": "O(V)",
+      "summary": "Keep the smallest cost for every possible day of the last rocket and try every allowed gap."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Store the convex function as weighted breakpoints in two heaps with a lazy shift each; the minimum is updated while weight moves across."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "shifting-the-launch-calendar-c-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each rocket adds a falling and a rising part to the cost, and weight that crosses between the two heaps raises the answer.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "best",
+          "take",
+          "day",
+          "at",
+          "i",
+          "a"
+        ],
+        "steps": {
+          "early": {
+            "caption": "Rocket {i + 1}, being early: {take} unit(s) of weight at day {at} cross to the falling part and add {take * (day - at)}.",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            }
+          },
+          "late": {
+            "caption": "Rocket {i + 1}, being late: {take} unit(s) of weight at day {at} cross to the rising part and add {take * (at - day)}.",
+            "focus": {
+              "layer": "a",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the smallest total cost."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "planned day of each rocket",
+            "value": "a"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "day",
+              "take",
+              "best"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A chain of days with gaps in [l, r] and linear costs for being early or late: how to run the DP?",
+    "back": "Keep the convex f as weighted breakpoints: max-heap (falling), min-heap (rising). Gap: shift them by l and r. New hinge: move weight across and add to the minimum."
+  },
+  "related": [
+    "repair-desk-urgent-first",
+    "bank-flow-window-median",
+    "haveli-roof-rainwater",
+    "last-stone-heap"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Launch calendar ko sarkana",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` hai. Agli `n` lines me se line `i` me `a_i p_i q_i l_i r_i`. Pehle rocket ke liye `l_1 = r_1 = 0`, aur ye do values use nahi hoti.",
+      "output_format": "Ek integer print karo: sabse kam total kharcha.",
+      "constraints": "- `1 ≤ n ≤ 30000`\n- `0 ≤ a_i ≤ 10^6`\n- `0 ≤ p_i, q_i ≤ 1000`\n- `0 ≤ l_i ≤ r_i ≤ 1000`, and `l_1 = r_1 = 0`",
+      "statement_rules": {
+        "output_when_empty": "Ek hi rocket ho to kharcha 0 hai."
+      },
+      "hints": [
+        "`f(x)` pehle `i` rockets ka sabse kam kharcha hai jab rocket `i` din `x` par ude. `f` ka shape kya hai?",
+        "`f` convex aur piecewise linear hai. `l` se `r` ka gap girne wale hisse ko `l` aur chadhne wale hisse ko `r` se daayein sarkata hai.",
+        "Girne wale hisse ke breakpoints max-heap me aur chadhne wale ke min-heap me rakho, har ek ke saath weight (slope ka badlav) aur poore heap ka ek shift. Naya kharcha weight ko ek heap se doosre me le jaata hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Aakhri rocket ke har possible din ka sabse kam kharcha rakho aur har allowed gap try karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Convex function ko do heaps me weighted breakpoints aur ek ek lazy shift se rakho; weight idhar se udhar jaate hue minimum update hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 5, 7, 9 lene par sirf rocket 2 sarakta hai: 3 din baad, 4 har din, yaani 12. Baaki har allowed choice mehngi hai."
+            },
+            {
+              "explanation": "Rocket 2 ko rocket 1 ke kam se kam 5 din baad udna hai, par uska plan 7 din pehle hai. 12 din ka fark bharna hai, aur har din 1 kharcha."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "shifting-the-launch-calendar-c-run",
+          "alt": "Pehla sample. Har rocket kharche me ek girta aur ek chadhta hissa jodta hai, aur dono heaps ke beech jaane wala weight jawab badhata hai.",
+          "data": {
+            "steps": {
+              "early": {
+                "caption": "Rocket {i + 1}, jaldi udna: din {at} ka {take} weight girne wale hisse me jaata hai aur {take * (day - at)} judta hai."
+              },
+              "late": {
+                "caption": "Rocket {i + 1}, der se udna: din {at} ka {take} weight chadhne wale hisse me jaata hai aur {take * (at - day)} judta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse kam total kharcha."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Dinon ki chain, gaps [l, r] me, jaldi ya der ka linear kharcha: DP kaise chalayein?",
+        "back": "Convex f ko weighted breakpoints me rakho: max-heap (girta), min-heap (chadhta). Gap: unhe l aur r se shift karo. Naya hinge: weight udhar le jao aur minimum me jodo."
+      }
+    }
+  }
+}

@@ -1,0 +1,738 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "pad-rooms-dark-after-one-failure",
+  "version": 1,
+  "title": "One Failed Switch Room",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1750,
+  "tags": {
+    "topics": [
+      "graphs",
+      "dfs"
+    ],
+    "patterns": [
+      "articulation-points",
+      "super-source"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of power lines in a launch centre, with our own tests; it counts the vertices that lose every source when one vertex is removed, using low links from a common root.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`, `m` and `k`. The second line has the `k` different generator rooms. Each of the next `m` lines has two rooms `a` and `b` joined by a line.",
+  "output_format": "Print `n` integers on one line: the count for rooms `1, 2, ..., n`.",
+  "constraints": "- `1 ≤ n ≤ 50000`\n- `0 ≤ m ≤ 60000`\n- `1 ≤ k ≤ n`\n- `a ≠ b`; two rooms may have several lines",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 60000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "b",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no lines every count is 0, and n zeros are printed."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strictly-above.py"
+      },
+      "expect": "WA",
+      "why": "Asks low to be strictly larger than the entry time, which is the test for a burnt line and not for a burnt room."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-generator-only.cpp"
+      },
+      "expect": "WA",
+      "why": "Starts the search from the first generator and forgets that the others also give power."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-child-is-cut.py"
+      },
+      "expect": "WA",
+      "why": "Treats every room below v in the search tree as cut off, ignoring lines that go back above v."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-search-once-per-room.py"
+      },
+      "expect": "TLE",
+      "why": "Removes each room and searches again, which is billions of steps on a long corridor."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 5 1\n1\n1 2\n2 3\n3 4\n4 2\n3 5\n",
+          "expected": "4 3 1 0 0 0\n",
+          "explanation": "Without room 1 there is no generator, so rooms 2, 3, 4 and 5 lose power. Without room 2, rooms 3, 4 and 5 are cut off. Without room 3 only room 5 is. Room 6 never had power."
+        },
+        {
+          "input": "5 4 2\n1 5\n1 2\n2 3\n3 4\n4 5\n",
+          "expected": "0 0 0 0 0\n",
+          "explanation": "With a generator at both ends of the line, one failed room still leaves every other room with a way to a generator."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 1\n1\n",
+          "note": "one room"
+        },
+        {
+          "input": "2 1 1\n2\n1 2\n",
+          "note": "two rooms"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 0 2\n1 3\n",
+          "note": "no lines"
+        },
+        {
+          "input": "3 2 3\n1 2 3\n1 2\n2 3\n",
+          "note": "every room has a generator"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3 1\n1\n1 2\n1 2\n2 3\n",
+          "note": "two lines between the same rooms"
+        },
+        {
+          "input": "5 4 1\n3\n1 2\n2 3\n3 4\n4 5\n",
+          "note": "generator in the middle of a line"
+        },
+        {
+          "input": "5 5 1\n2\n1 2\n2 3\n3 4\n4 5\n5 1\n",
+          "note": "a ring with one generator"
+        },
+        {
+          "input": "7 5 1\n1\n1 2\n2 3\n4 5\n5 6\n6 4\n",
+          "note": "two islands, one without a generator"
+        },
+        {
+          "input": "6 5 2\n1 2\n1 3\n2 3\n3 4\n4 5\n4 6\n",
+          "note": "two generators behind one junction"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 7 1\n4\n4 1\n4 2\n4 3\n4 5\n4 6\n4 7\n4 8\n",
+          "note": "every other room depends on one"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          3,
+          "random",
+          1
+        ],
+        [
+          2,
+          5,
+          5,
+          "random",
+          1
+        ],
+        [
+          3,
+          6,
+          7,
+          "random",
+          2
+        ],
+        [
+          4,
+          8,
+          8,
+          "random",
+          2
+        ],
+        [
+          5,
+          9,
+          11,
+          "random",
+          3
+        ],
+        [
+          6,
+          10,
+          10,
+          "random",
+          1
+        ],
+        [
+          7,
+          12,
+          14,
+          "random",
+          2
+        ],
+        [
+          8,
+          7,
+          6,
+          "path",
+          1
+        ],
+        [
+          9,
+          9,
+          8,
+          "ends",
+          2
+        ],
+        [
+          10,
+          9,
+          8,
+          "tree",
+          1
+        ],
+        [
+          11,
+          12,
+          11,
+          "tree",
+          2
+        ],
+        [
+          12,
+          15,
+          14,
+          "tree",
+          4
+        ],
+        [
+          13,
+          10,
+          12,
+          "cycles",
+          1
+        ],
+        [
+          14,
+          13,
+          16,
+          "cycles",
+          2
+        ],
+        [
+          15,
+          16,
+          20,
+          "cycles",
+          3
+        ],
+        [
+          16,
+          9,
+          8,
+          "broom",
+          1
+        ],
+        [
+          17,
+          8,
+          7,
+          "star",
+          1
+        ],
+        [
+          18,
+          8,
+          7,
+          "star",
+          3
+        ],
+        [
+          19,
+          10,
+          8,
+          "split",
+          1
+        ],
+        [
+          20,
+          12,
+          12,
+          "random",
+          5
+        ],
+        [
+          21,
+          20,
+          24,
+          "random",
+          2
+        ],
+        [
+          22,
+          25,
+          24,
+          "tree",
+          1
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          60000,
+          "random",
+          1
+        ],
+        [
+          32,
+          50000,
+          49999,
+          "tree",
+          3
+        ],
+        [
+          33,
+          50000,
+          60000,
+          "cycles",
+          20
+        ],
+        [
+          34,
+          50000,
+          30000,
+          "random",
+          500
+        ],
+        [
+          35,
+          50000,
+          49999,
+          "tree",
+          1
+        ],
+        [
+          36,
+          50000,
+          60000,
+          "random",
+          5000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          49999,
+          "path",
+          1
+        ],
+        [
+          42,
+          49999,
+          49998,
+          "path",
+          1
+        ],
+        [
+          43,
+          50000,
+          49999,
+          "ends",
+          2
+        ],
+        [
+          44,
+          50000,
+          49999,
+          "broom",
+          1
+        ],
+        [
+          45,
+          50000,
+          49999,
+          "star",
+          1
+        ],
+        [
+          46,
+          50000,
+          60000,
+          "cycles",
+          1
+        ],
+        [
+          47,
+          45000,
+          44998,
+          "split",
+          1
+        ],
+        [
+          48,
+          50000,
+          49999,
+          "tree",
+          1
+        ],
+        [
+          49,
+          40000,
+          39999,
+          "broom",
+          1
+        ],
+        [
+          50,
+          30000,
+          29999,
+          "path",
+          1
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A room loses power when every way to every generator passes through v. Can many generators be turned into one point?",
+    "Add an extra point joined to all generator rooms. Now the question is which rooms are cut off from this point when v is removed.",
+    "Depth first search from the extra point. The subtree of a child c of v is cut off exactly when its low value is not smaller than the entry time of v."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * (n + m))",
+      "space": "O(n + m)",
+      "summary": "Remove each room in turn and search from all remaining generators."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m)",
+      "space": "O(n + m)",
+      "summary": "Join a new point to all generators and run one depth first search from it; a room loses the sizes of the child subtrees that cannot climb above it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "pad-rooms-dark-after-one-failu-run",
+      "kind": "dry-run",
+      "alt": "Sample 1. The search returns up the tree; each child that cannot get above its parent adds its size to the parent.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "u",
+          "p",
+          "low",
+          "entry",
+          "size",
+          "lost"
+        ],
+        "steps": {
+          "child": {
+            "caption": "Room {u} and what hangs below it ({size[u]} rooms) cannot get above {p}, so point {p} now counts {lost[p]}.",
+            "focus": {
+              "layer": "lost",
+              "at": "p"
+            }
+          }
+        },
+        "end": {
+          "caption": "The counts are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "lost",
+            "layer": "array",
+            "label": "rooms lost per failure (index 0 is the extra point)",
+            "value": "lost"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "u",
+              "p"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Several sources, one vertex fails: who loses every source?",
+    "back": "Join a super source to all sources and run one low-link DFS from it. For child c of v, if low[c] >= entry[v], the whole subtree of c is lost with v."
+  },
+  "related": [
+    "shared-trench-from-any-substation",
+    "headworks-site-with-least-relining",
+    "longest-test-route-one-old-cable",
+    "close-one-lane-to-end-every-loop"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek switch room fail",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n`, `m` aur `k`. Doosri line me `k` alag generator rooms. Agli `m` lines me do rooms `a` aur `b` jo ek line se jude hain.",
+      "output_format": "Ek line me `n` integers print karo: rooms `1, 2, ..., n` ke counts.",
+      "constraints": "- `1 ≤ n ≤ 50000`\n- `0 ≤ m ≤ 60000`\n- `1 ≤ k ≤ n`\n- `a ≠ b`; do rooms ke beech kai lines ho sakti hain",
+      "statement_rules": {
+        "output_when_empty": "Koi line na ho to har count 0 hai, aur n zeros print hote hain."
+      },
+      "hints": [
+        "Room ki bijli tab jaati hai jab har generator tak ka har raasta v se guzarta ho. Kya kai generators ko ek point banaya ja sakta hai?",
+        "Ek extra point jodo jo saare generator rooms se juda ho. Ab sawaal hai ki v hatane par kaunse rooms is point se kat jaate hain.",
+        "Extra point se depth first search karo. v ke child c ka subtree theek tab katta hai jab uski low value v ke entry time se chhoti na ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har room ko baari-baari hatao aur bache saare generators se search karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saare generators ko ek naye point se jodo aur wahan se ek depth first search chalao; room un child subtrees ke size khota hai jo uske upar nahi chadh sakte."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Room 1 ke bina koi generator nahi, to rooms 2, 3, 4 aur 5 ki bijli jaati hai. Room 2 ke bina rooms 3, 4 aur 5 kat jaate hain. Room 3 ke bina sirf room 5. Room 6 me bijli thi hi nahi."
+            },
+            {
+              "explanation": "Line ke dono siron par generator hai, to ek room jalne par bhi har doosre room ko kisi generator tak raasta milta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "pad-rooms-dark-after-one-failu-run",
+          "alt": "Sample 1. Search tree me wapas upar aati hai; jo child apne parent ke upar nahi ja sakta wo apna size parent me jodta hai.",
+          "data": {
+            "steps": {
+              "child": {
+                "caption": "Room {u} aur uske neeche ke {size[u]} rooms {p} ke upar nahi ja sakte, to point {p} ki ginti ab {lost[p]} hai."
+              }
+            },
+            "end": {
+              "caption": "Counts {join($out)} hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Kai sources, ek vertex fail: kaun saare sources kho deta hai?",
+        "back": "Super source ko saare sources se jodo aur wahan se ek low-link DFS chalao. v ke child c ke liye low[c] >= entry[v] ho to c ka poora subtree v ke saath chala jaata hai."
+      }
+    }
+  }
+}
