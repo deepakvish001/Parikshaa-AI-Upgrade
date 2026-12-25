@@ -9,6 +9,8 @@
 #           f fixed to day 1. The numbering puts every chain's free end a first, then all b, then
 #           all c, then all f, so a search in number order finds every wrong guess only at the end.
 #   wide: free lists of all k days (fewer hints, more clashes needed).
+#   rchains: chains with the numbering reversed (all f first, then c, b, a), so a search from the
+#            highest paper number down finds every wrong guess only at the end.
 #   gadgets: copies of a 6-paper block (the second sample) in which the most constrained paper's
 #           first free day is wrong, so a search that never undoes a choice fails in every block.
 import random
@@ -71,7 +73,7 @@ if mode == "gadgets":
     for v in range(6 * (n // 6), n):
         sol[v] = rng.randint(1, k)
         allowed[v] = 1 << (sol[v] - 1)
-elif mode == "chains":
+elif mode in ("chains", "rchains"):
     g = n // 4
     # paper numbers: a_j = j, b_j = g + j, c_j = 2g + j, f_j = 3g + j (0-based); wrong guess first: a's true day is 2
     sol = [0] * n
@@ -86,6 +88,10 @@ elif mode == "chains":
     for v in range(4 * g, n):  # papers left over: fixed, no clashes
         sol[v] = rng.randint(1, k)
         allowed[v] = 1 << (sol[v] - 1)
+    if mode == "rchains":
+        sol.reverse()
+        allowed.reverse()
+        edges = {(n - 1 - v, n - 1 - u) for u, v in edges}
 else:
     sol = [rng.randint(1, k) for _ in range(n)]
     allowed = []
