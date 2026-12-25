@@ -1,0 +1,37 @@
+import sys
+
+
+def cheapest_racks(parcels, R, F):
+    # parcels[i] = (l, r). Return the smallest total cost.
+    change = {}
+    total = 0
+    for l, r in parcels:
+        change[l] = change.get(l, 0) + 1
+        change[r] = change.get(r, 0) - 1
+        total += (r - l) * R
+    idle = []
+    for day in sorted(change):
+        need = change[day]
+        if need < 0:
+            idle.append([day, -need])  # viz: free
+        while need > 0 and idle:
+            freed, count = idle[0]
+            take = min(need, count)
+            total += take * min((day - freed) * R, F)  # viz: reuse
+            need -= take
+            idle[0][1] -= take
+            if idle[0][1] == 0:
+                idle.pop(0)
+        if need > 0:
+            total += need * F  # viz: fetch
+    return total
+
+
+def main():
+    data = list(map(int, sys.stdin.read().split()))
+    n, R, F = data[:3]
+    parcels = [(data[3 + 2 * i], data[4 + 2 * i]) for i in range(n)]
+    print(cheapest_racks(parcels, R, F))
+
+
+main()
