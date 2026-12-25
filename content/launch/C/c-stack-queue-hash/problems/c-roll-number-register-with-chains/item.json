@@ -1,0 +1,513 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-roll-number-register-with-chains",
+  "version": 1,
+  "title": "The hostel room register",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "hash-table",
+      "linked-list",
+      "dynamic-memory"
+    ],
+    "patterns": [
+      "chaining",
+      "modulo-hash"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a hash table with chains and its own hash function.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Data structures by hand",
+      "position": 104
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `m` and `q`. Then `q` lines follow: `1 roll room` puts, `2 roll` gets, `3 roll` removes, `4 roll` shows the chain of that roll's bucket.",
+  "output_format": "One line for every operation: `new` or `moved` for a put; the room or `absent` for a get; `removed` or `absent` for a remove. For operation `4`: the bucket number, the chain length, and the first 5 rolls of the chain from the front. The last line holds `size` and the number of nodes alive after `reg_free`.",
+  "constraints": "- `1 ≤ m ≤ 1000`\n- `1 ≤ q ≤ 2000`\n- `-2147483648 ≤ roll ≤ 2147483647`\n- `1 ≤ room ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "roll",
+      "type": "int",
+      "min": -2147483648,
+      "max": 2147483647
+    },
+    {
+      "name": "room",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A missing roll prints `absent`; an empty chain prints its bucket and the length `0`."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-negative-hash-flipped.c"
+      },
+      "expect": "WA",
+      "why": "A negative remainder is made positive by changing its sign, which picks the wrong bucket."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-put-never-searches.c"
+      },
+      "expect": "WA",
+      "why": "Every put adds a new node, so a roll can be stored twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-remove-cuts-the-tail.c"
+      },
+      "expect": "WA",
+      "why": "Removing a node also drops every node after it in the chain."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 5\n1 -7 101\n1 8 102\n4 3\n2 -7\n2 13\n",
+          "expected": "new\nnew\n3 2 8 -7\n101\nabsent\n2 0\n",
+          "explanation": "-7 and 8 both fall in bucket 3. Roll 8 was added later, so it is in front. Roll 13 is not stored."
+        },
+        {
+          "input": "1 4\n1 4 20\n1 4 30\n3 4\n3 4\n",
+          "expected": "new\nmoved\nremoved\nabsent\n0 0\n",
+          "explanation": "The second put only changes the room. After one remove the roll is gone."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n2 0\n",
+          "note": "get from an empty register"
+        },
+        {
+          "input": "1 1\n4 -1\n",
+          "note": "show an empty chain"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000 6\n1 -2147483648 1\n1 2147483647 1000000\n4 -2147483648\n4 2147483647\n2 -2147483648\n3 2147483647\n",
+          "note": "smallest and largest roll numbers"
+        },
+        {
+          "input": "1 8\n1 1 1\n1 -1 2\n1 0 3\n4 9\n3 -1\n4 9\n2 1\n2 0\n",
+          "note": "one bucket holds everything"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 8\n1 3 1\n1 6 2\n1 9 3\n3 6\n4 0\n2 3\n2 9\n2 6\n",
+          "note": "remove the middle of a chain"
+        },
+        {
+          "input": "2 8\n1 2 1\n1 4 2\n1 6 3\n3 6\n4 0\n3 2\n4 0\n2 4\n",
+          "note": "remove the front, then the end"
+        },
+        {
+          "input": "7 6\n1 -1 5\n1 6 7\n1 -8 9\n4 6\n2 -1\n2 -8\n",
+          "note": "negative rolls that collide"
+        },
+        {
+          "input": "4 5\n1 5 1\n3 5\n2 5\n1 5 2\n2 5\n",
+          "note": "put, remove, put again"
+        },
+        {
+          "input": "2 8\n1 1 1\n1 3 1\n1 5 1\n1 7 1\n1 9 1\n1 11 1\n1 13 1\n4 1\n",
+          "note": "a long chain shows only five"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9 3\n3 4\n2 4\n4 4\n",
+          "note": "nothing is ever there"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          10,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          14,
+          "few"
+        ],
+        [
+          4,
+          5,
+          16,
+          "few"
+        ],
+        [
+          5,
+          3,
+          15,
+          "clash"
+        ],
+        [
+          6,
+          5,
+          18,
+          "clash"
+        ],
+        [
+          7,
+          1,
+          15,
+          "clash"
+        ],
+        [
+          8,
+          4,
+          20,
+          "limits"
+        ],
+        [
+          9,
+          7,
+          20,
+          "limits"
+        ],
+        [
+          10,
+          2,
+          15,
+          "add"
+        ],
+        [
+          11,
+          3,
+          20,
+          "add"
+        ],
+        [
+          12,
+          4,
+          20,
+          "remove"
+        ],
+        [
+          13,
+          2,
+          25,
+          "remove"
+        ],
+        [
+          14,
+          1,
+          20,
+          "remove"
+        ],
+        [
+          15,
+          10,
+          30,
+          "many"
+        ],
+        [
+          16,
+          3,
+          25,
+          "mix"
+        ],
+        [
+          17,
+          5,
+          30,
+          "mix"
+        ],
+        [
+          18,
+          13,
+          20,
+          "clash"
+        ],
+        [
+          19,
+          2,
+          30,
+          "few"
+        ],
+        [
+          20,
+          6,
+          30,
+          "limits"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          2000,
+          "many"
+        ],
+        [
+          22,
+          97,
+          2000,
+          "many"
+        ],
+        [
+          23,
+          1000,
+          2000,
+          "mix"
+        ],
+        [
+          24,
+          1,
+          2000,
+          "many"
+        ],
+        [
+          25,
+          16,
+          2000,
+          "add"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          2000,
+          "clash"
+        ],
+        [
+          32,
+          1,
+          2000,
+          "clash"
+        ],
+        [
+          33,
+          1000,
+          2000,
+          "limits"
+        ],
+        [
+          34,
+          7,
+          2000,
+          "remove"
+        ],
+        [
+          35,
+          1,
+          2000,
+          "few"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "In C, `-7 % 5` is `-2`, not `3`.",
+    "Find the node in one chain only; a put must search before it adds.",
+    "To remove, walk with a pointer to the link (`Node **`), so the first node needs no special case."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Keep one list of all records and search it from the start for every operation."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * L), where L is the chain length",
+      "space": "O(m + q)",
+      "summary": "Hash the roll to one bucket and search only that chain."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you get a bucket from a key that may be negative, in C?",
+    "back": "Take h = key % m and add m if h is negative."
+  },
+  "related": [
+    "c-token-pile-with-linked-nodes",
+    "c-phone-book-that-grows",
+    "c-last-few-shelf-cache"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Hostel ka room register",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `m` aur `q` hain. Phir `q` lines: `1 roll room` put, `2 roll` get, `3 roll` remove, `4 roll` us roll ke bucket ki chain dikhata hai.",
+      "output_format": "Har operation ke liye ek line: put par `new` ya `moved`; get par room ya `absent`; remove par `removed` ya `absent`. Operation `4` par: bucket number, chain ki length, aur chain ke aage se pehle 5 rolls. Aakhri line mein `size` aur `reg_free` ke baad zinda nodes ki ginti.",
+      "constraints": "- `1 ≤ m ≤ 1000`\n- `1 ≤ q ≤ 2000`\n- `-2147483648 ≤ roll ≤ 2147483647`\n- `1 ≤ room ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "Jo roll nahi hai uske liye `absent`; khaali chain apna bucket aur length `0` print karti hai."
+      },
+      "hints": [
+        "C mein `-7 % 5` `-2` hota hai, `3` nahi.",
+        "Node sirf ek chain mein dhoondo; put jodne se pehle dhoondhe.",
+        "Remove ke liye link ke pointer (`Node **`) se chalo, to pehle node ke liye alag case nahi chahiye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Saare records ki ek hi list rakho aur har operation par shuru se dhoondo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Roll ko ek bucket par hash karo aur sirf usi chain mein dhoondo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "-7 aur 8 dono bucket 3 mein jaate hain. Roll 8 baad mein juda, isliye aage hai. Roll 13 rakha hi nahi."
+            },
+            {
+              "explanation": "Doosra put sirf room badalta hai. Ek remove ke baad roll nahi rehta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "C mein negative ho sakne wali key se bucket kaise nikaalte ho?",
+        "back": "h = key % m lo aur h negative ho to m jod do."
+      }
+    }
+  }
+}

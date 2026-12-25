@@ -1,0 +1,511 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-canteen-queue-that-wraps-around",
+  "version": 1,
+  "title": "The canteen line on a ring of chairs",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "queue",
+      "structs",
+      "dynamic-memory"
+    ],
+    "patterns": [
+      "circular-queue",
+      "modulo-index"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a circular queue, with an extra way to join at the front.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Data structures by hand",
+      "position": 103
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `cap` and `m`. Then `m` lines follow: `1 r` joins at the back, `2 r` joins at the front, `3` serves.",
+  "output_format": "One line for every operation: the chair number or `-1` for a join; the served roll or `empty` for a serve. After all of them, one line with the final `head` and `count`, then one line with the waiting rolls from first to last (or `empty`).",
+  "constraints": "- `1 ≤ cap ≤ 1000`\n- `1 ≤ m ≤ 2000`\n- `1 ≤ r ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "cap",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Serving an empty queue prints `empty`, and so does the last line when nobody is waiting."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-one-chair-wasted.c"
+      },
+      "expect": "WA",
+      "why": "The queue is called full while one chair is still free."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-front-never-wraps.c"
+      },
+      "expect": "WA",
+      "why": "Joining at the front stops at chair 0 instead of going round to the last chair."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-head-resets-when-empty.c"
+      },
+      "expect": "WA",
+      "why": "The head is set back to chair 0 whenever the queue empties."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 5\n1 21\n1 22\n3\n1 23\n2 24\n",
+          "expected": "0\n1\n21\n2\n0\n0 3\n24 22 23\n",
+          "explanation": "21 is served, so the head moves to chair 1. Student 23 takes chair 2. The sick student 24 sits one chair before the head, on chair 0."
+        },
+        {
+          "input": "2 4\n3\n2 5\n1 6\n1 7\n",
+          "expected": "empty\n1\n0\n-1\n1 2\n5 6\n",
+          "explanation": "On the empty ring, the chair before 0 is chair 1. Student 6 goes round to chair 0, and 7 finds no chair."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n3\n",
+          "note": "one serve on an empty line"
+        },
+        {
+          "input": "1 1\n1 1\n",
+          "note": "one chair, one join"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 5\n2 4\n1 5\n3\n1 6\n3\n",
+          "note": "a single chair used from both ends"
+        },
+        {
+          "input": "1000 2\n2 1000000000\n1 1\n",
+          "note": "largest cap, front join goes to the last chair"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 8\n1 1\n1 2\n1 3\n3\n3\n1 4\n1 5\n1 6\n",
+          "note": "push wraps round after serves"
+        },
+        {
+          "input": "4 6\n1 1\n1 2\n3\n3\n1 3\n3\n",
+          "note": "head stays where it is after emptying"
+        },
+        {
+          "input": "3 4\n2 1\n2 2\n2 3\n2 4\n",
+          "note": "front joins only, until full"
+        },
+        {
+          "input": "5 5\n1 1\n2 2\n3\n3\n3\n",
+          "note": "serve after front join"
+        },
+        {
+          "input": "4 6\n1 1\n2 2\n1 3\n2 4\n1 5\n2 6\n",
+          "note": "full from both ends"
+        },
+        {
+          "input": "2 8\n1 1\n3\n1 2\n3\n1 3\n3\n2 4\n3\n",
+          "note": "head walks right round"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3\n3\n3\n3\n",
+          "note": "everything empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          10,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          12,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          14,
+          "fill"
+        ],
+        [
+          5,
+          5,
+          16,
+          "fill"
+        ],
+        [
+          6,
+          3,
+          12,
+          "back"
+        ],
+        [
+          7,
+          4,
+          15,
+          "back"
+        ],
+        [
+          8,
+          3,
+          12,
+          "front"
+        ],
+        [
+          9,
+          4,
+          15,
+          "front"
+        ],
+        [
+          10,
+          2,
+          12,
+          "drain"
+        ],
+        [
+          11,
+          5,
+          18,
+          "drain"
+        ],
+        [
+          12,
+          3,
+          20,
+          "turn"
+        ],
+        [
+          13,
+          4,
+          20,
+          "turn"
+        ],
+        [
+          14,
+          6,
+          20,
+          "mix"
+        ],
+        [
+          15,
+          2,
+          15,
+          "fill"
+        ],
+        [
+          16,
+          5,
+          20,
+          "front"
+        ],
+        [
+          17,
+          7,
+          30,
+          "mix"
+        ],
+        [
+          18,
+          1,
+          10,
+          "turn"
+        ],
+        [
+          19,
+          4,
+          25,
+          "mix"
+        ],
+        [
+          20,
+          6,
+          30,
+          "fill"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          500,
+          2000,
+          "back"
+        ],
+        [
+          23,
+          50,
+          2000,
+          "mix"
+        ],
+        [
+          24,
+          1000,
+          2000,
+          "front"
+        ],
+        [
+          25,
+          7,
+          2000,
+          "drain"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          2000,
+          "fill"
+        ],
+        [
+          32,
+          1,
+          2000,
+          "mix"
+        ],
+        [
+          33,
+          2,
+          2000,
+          "turn"
+        ],
+        [
+          34,
+          1000,
+          2000,
+          "turn"
+        ],
+        [
+          35,
+          100,
+          2000,
+          "fill"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A chair number never leaves the range `0` to `cap - 1`: think of the remainder.",
+    "The student number `i` from the front sits on chair `(head + i) % cap`.",
+    "One chair back from `head` is `(head - 1 + cap) % cap`, because `-1 % cap` is negative in C."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(m * cap)",
+      "space": "O(cap)",
+      "summary": "Keep the waiting rolls in order in a plain array, shift them on every change and work out the chair from the head."
+    },
+    {
+      "name": "optimal",
+      "time": "O(1) per operation",
+      "space": "O(cap)",
+      "summary": "Move only head and count and wrap every index with the remainder by cap."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In a circular queue of cap places, which index is the next free one and which is just before the head?",
+    "back": "The next free one is (head + count) % cap; the one before the head is (head - 1 + cap) % cap."
+  },
+  "related": [
+    "c-plate-stack-in-an-array",
+    "c-token-pile-with-linked-nodes",
+    "c-last-few-shelf-cache"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Canteen ki line, gol kursiyon par",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `cap` aur `m` hain. Phir `m` lines: `1 r` peeche judta hai, `2 r` aage judta hai, `3` serve karta hai.",
+      "output_format": "Har operation ke liye ek line: judne par kursi number ya `-1`; serve par roll ya `empty`. Sab ke baad ek line mein aakhri `head` aur `count`, phir ek line mein wait kar rahe rolls pehle se aakhri tak (ya `empty`).",
+      "constraints": "- `1 ≤ cap ≤ 1000`\n- `1 ≤ m ≤ 2000`\n- `1 ≤ r ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Khaali queue ko serve karne par `empty` chhapta hai, aur koi wait na kare to aakhri line mein bhi wahi shabd hota hai."
+      },
+      "hints": [
+        "Kursi number kabhi `0` se `cap - 1` ke bahar nahi jaata: remainder socho.",
+        "Aage se `i` number wala student kursi `(head + i) % cap` par baitha hai.",
+        "`head` se ek kursi peeche `(head - 1 + cap) % cap` hai, kyunki C mein `-1 % cap` negative hota hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Rolls ko ek seedhe array mein order se rakho, har badlav par khiskao aur kursi number head se nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sirf head aur count badlo aur har index ko cap se remainder lekar ghumao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "21 serve hota hai, to head kursi 1 par jaata hai. Student 23 kursi 2 leta hai. Beemar student 24 head se ek pehle, kursi 0 par baithta hai."
+            },
+            {
+              "explanation": "Khaali ghere mein 0 se pehle wali kursi 1 hai. Student 6 ghoom kar kursi 0 par jaata hai, aur 7 ko kursi nahi milti."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "cap jagah wali circular queue mein agli khaali jagah aur head se pehli jagah kaunsa index hai?",
+        "back": "Agli khaali (head + count) % cap hai; head se pehle wali (head - 1 + cap) % cap."
+      }
+    }
+  }
+}

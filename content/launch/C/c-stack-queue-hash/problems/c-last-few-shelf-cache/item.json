@@ -1,0 +1,602 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-last-few-shelf-cache",
+  "version": 1,
+  "title": "The medicine counter shelf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "hash-table",
+      "linked-lists",
+      "design"
+    ],
+    "patterns": [
+      "doubly-linked-list",
+      "lru-cache"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic least-recently-used shelf, changed with a send-to-back and a take-away request.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Data structures by hand",
+      "position": 106
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `cap` and `q`. Each of the next `q` lines holds a kind (`1`, `2` or `3`) and `x`.",
+  "output_format": "For every operation of kind `1` print the returned value on its own line. At the end print the shelf from front to back on one line, or `empty`.",
+  "constraints": "- `1 ≤ cap ≤ 30000`\n- `1 ≤ q ≤ 60000`\n- `1 ≤ x ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "cap",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If nothing is on the shelf at the end, print `empty`."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-walks-the-list.c"
+      },
+      "expect": "TLE",
+      "why": "Finds a medicine by walking the shelf from the front instead of using the hash table."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-hit-does-not-move.c"
+      },
+      "expect": "WA",
+      "why": "A medicine that is asked for again stays where it was, so the wrong one is sent back later."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-back-means-front.c"
+      },
+      "expect": "WA",
+      "why": "Treats a not-selling medicine as if it were simply ignored."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-expired-keeps-place.c"
+      },
+      "expect": "WA",
+      "why": "Removing an expired medicine does not free its place, so the shelf sends medicines back too early."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 4\n1 5\n1 8\n1 5\n1 3\n",
+          "expected": "0\n0\n-1\n8\n3 5\n",
+          "explanation": "The shelf holds 5 and 8. Asking for 5 again brings it to the front, so 8 is at the back and leaves when 3 arrives."
+        },
+        {
+          "input": "3 8\n1 10\n1 20\n1 30\n2 30\n1 40\n3 20\n1 50\n1 10\n",
+          "expected": "0\n0\n0\n30\n0\n-1\n10 50 40\n",
+          "explanation": "30 is sent to the back, so it leaves when 40 arrives. After 20 expires there is a free place, so 50 sends nothing back."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1 1\n",
+          "note": "one ask on a shelf of one"
+        },
+        {
+          "input": "1 1\n3 7\n",
+          "note": "nothing to discard"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n1 1000000000\n1 999999999\n1 1000000000\n",
+          "note": "largest id"
+        },
+        {
+          "input": "30000 3\n1 1\n1 2\n2 1\n",
+          "note": "largest cap, few operations"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 5\n1 1\n1 2\n1 2\n1 1\n2 1\n",
+          "note": "cap one keeps changing"
+        },
+        {
+          "input": "3 6\n1 1\n1 2\n1 3\n2 3\n1 4\n1 3\n",
+          "note": "send the front to the back"
+        },
+        {
+          "input": "4 8\n1 1\n1 2\n1 3\n1 4\n3 4\n3 2\n3 1\n1 5\n",
+          "note": "discard front, middle and back"
+        },
+        {
+          "input": "2 6\n1 6\n1 7\n3 6\n1 6\n1 8\n1 7\n",
+          "note": "discard then ask again"
+        },
+        {
+          "input": "3 7\n1 9\n2 9\n1 4\n2 9\n2 9\n1 2\n1 1\n",
+          "note": "send back the only one and the back one"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\n1 3\n3 3\n2 3\n3 3\n",
+          "note": "the shelf ends empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          8,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          10,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          2,
+          15,
+          5,
+          "back"
+        ],
+        [
+          4,
+          3,
+          15,
+          6,
+          "drop"
+        ],
+        [
+          5,
+          3,
+          20,
+          5,
+          "mix"
+        ],
+        [
+          6,
+          4,
+          20,
+          6,
+          "ask"
+        ],
+        [
+          7,
+          4,
+          25,
+          8,
+          "back"
+        ],
+        [
+          8,
+          5,
+          30,
+          8,
+          "drop"
+        ],
+        [
+          9,
+          1,
+          20,
+          4,
+          "back"
+        ],
+        [
+          10,
+          2,
+          30,
+          3,
+          "drop"
+        ],
+        [
+          11,
+          6,
+          40,
+          9,
+          "mix"
+        ],
+        [
+          12,
+          3,
+          40,
+          10,
+          "ask"
+        ],
+        [
+          13,
+          5,
+          40,
+          7,
+          "back"
+        ],
+        [
+          14,
+          4,
+          50,
+          6,
+          "mix"
+        ],
+        [
+          15,
+          7,
+          50,
+          10,
+          "drop"
+        ],
+        [
+          16,
+          10,
+          50,
+          5,
+          "mix"
+        ],
+        [
+          17,
+          2,
+          12,
+          100,
+          "big"
+        ],
+        [
+          18,
+          3,
+          30,
+          8,
+          "big"
+        ],
+        [
+          19,
+          4,
+          30,
+          0,
+          "fill"
+        ],
+        [
+          20,
+          8,
+          40,
+          0,
+          "fill"
+        ],
+        [
+          21,
+          3,
+          50,
+          5,
+          "mix"
+        ],
+        [
+          22,
+          5,
+          60,
+          12,
+          "mix"
+        ],
+        [
+          23,
+          2,
+          60,
+          4,
+          "back"
+        ],
+        [
+          24,
+          6,
+          60,
+          9,
+          "drop"
+        ],
+        [
+          25,
+          2,
+          40,
+          4,
+          "mix"
+        ],
+        [
+          26,
+          4,
+          60,
+          7,
+          "back"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          60000,
+          1000000,
+          "mix"
+        ],
+        [
+          32,
+          1000,
+          60000,
+          2000,
+          "back"
+        ],
+        [
+          33,
+          30000,
+          60000,
+          40000,
+          "drop"
+        ],
+        [
+          34,
+          500,
+          60000,
+          700,
+          "ask"
+        ],
+        [
+          35,
+          30000,
+          60000,
+          1000000000,
+          "big"
+        ],
+        [
+          36,
+          1,
+          60000,
+          5,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          60000,
+          0,
+          "fill"
+        ],
+        [
+          42,
+          29999,
+          60000,
+          0,
+          "fill"
+        ],
+        [
+          43,
+          30000,
+          60000,
+          0,
+          "fill"
+        ],
+        [
+          44,
+          25000,
+          60000,
+          0,
+          "fill"
+        ],
+        [
+          45,
+          28000,
+          60000,
+          0,
+          "fill"
+        ],
+        [
+          46,
+          30000,
+          59999,
+          0,
+          "fill"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Two questions come up each time: where is `x`, and who is at the back?",
+    "A doubly linked list answers the second and lets you unhook any node; a hash table from id to node answers the first.",
+    "Write `unhook`, `pushFront` and `pushBack` for the list, and delete from the hash chain whenever a medicine leaves the shelf."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * cap)",
+      "space": "O(cap)",
+      "summary": "Keep the shelf as a plain list and walk it to find `x`; a full shelf makes each walk very long."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q) on average",
+      "space": "O(cap)",
+      "summary": "A hash table finds the node at once and the doubly linked list moves or removes it in a few pointer changes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Which two structures make a recently-used shelf fast?",
+    "back": "A doubly linked list for the order and a hash table from id to node for finding."
+  },
+  "related": [
+    "c-phone-book-that-grows",
+    "c-editor-undo-and-redo-history",
+    "c-canteen-queue-that-wraps-around"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Medicine counter ka shelf",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `cap` aur `q` hain. Agli `q` lines mein kind (`1`, `2` ya `3`) aur `x` hain.",
+      "output_format": "Har kind `1` operation ke liye lautayi value alag line par print karo. Ant mein shelf front se back tak ek line mein, ya `empty`.",
+      "constraints": "- `1 ≤ cap ≤ 30000`\n- `1 ≤ q ≤ 60000`\n- `1 ≤ x ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Agar ant mein shelf khaali ho to `empty` print karo."
+      },
+      "hints": [
+        "Har baar do sawaal aate hain: `x` kahan hai, aur back par kaun hai?",
+        "Doubly linked list doosre ka jawab deti hai aur koi bhi node nikaalne deti hai; id se node wali hash table pehle ka.",
+        "List ke liye `unhook`, `pushFront` aur `pushBack` likho, aur dawai shelf se jaaye to hash chain se bhi hatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Shelf ko seedhi list rakho aur `x` dhoondhne ko poori chalo; bhari shelf par har chakkar bahut lamba."
+        },
+        {
+          "name": "optimal",
+          "summary": "Hash table node turant dhoondti hai aur doubly linked list use kuch pointer badal kar hila ya hata deti hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Shelf par 5 aur 8 hain. 5 dobara maangne se wo front par aati hai, isliye 8 back par hai aur 3 aane par lautti hai."
+            },
+            {
+              "explanation": "30 back par bheji gayi, isliye 40 aane par wahi lautti hai. 20 expire hone ke baad jagah khaali hai, isliye 50 aane par kuch nahi lautta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Haal mein use hui cheezon ka shelf kin do structures se tez banta hai?",
+        "back": "Order ke liye doubly linked list aur dhoondhne ke liye id se node wali hash table."
+      }
+    }
+  }
+}
