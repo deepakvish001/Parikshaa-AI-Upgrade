@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "apt-lalit-omi-uncle-side",
+  "version": 1,
+  "title": "What Lalit is to Omi",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "aptitude-logical",
+  "topic": "blood-relations",
+  "tags": {
+    "topics": [
+      "blood-relations"
+    ],
+    "patterns": [
+      "family-tree"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "Lalit is the son of Mohan. Neel and Lalit are children of the same two parents. Omi is the daughter of Neel. The gender of Neel is not given. There are no half-siblings. Which is the most exact thing that must be true about Lalit?",
+  "options": [
+    "He is Omi's uncle, side unknown",
+    "He is Omi's paternal uncle",
+    "He is Omi's maternal uncle",
+    "He is Omi's father or uncle"
+  ],
+  "correct": 0,
+  "explanation": "### Understand\nThe question is how much the facts fix. A name never tells us the gender.\n\n### Plan\nTry Neel as a man and then as a woman. Keep only what is true both times.\n\n### Solve\n1. Lalit is male (he is a son) and is Neel's brother.\n2. If Neel is a man, Lalit is Omi's father's brother: a paternal uncle.\n3. If Neel is a woman, Lalit is Omi's mother's brother: a maternal uncle.\n4. In both cases he is an **uncle**, but the **side is unknown**.\n\n### Check\n\"He is Omi's paternal uncle\" fails when Neel is a woman. \"He is Omi's maternal uncle\" fails when Neel is a man. \"He is Omi's father or uncle\" allows a father, but Omi is Neel's daughter and Neel is Lalit's sibling.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "assumed Neel is a man from the name"
+    },
+    {
+      "option": 2,
+      "mistake": "assumed Neel is a woman from the name"
+    },
+    {
+      "option": 3,
+      "mistake": "thought the parent of Omi could be Lalit, though Neel is that parent"
+    }
+  ],
+  "time_target_sec": 75,
+  "solver": "import json\nfrom itertools import product\ndef parents(p, n): return [q for q in p[n] if q]\ndef sib(p, a, b): return a != b and p[a] != (None, None) and p[a] == p[b]\ndef worlds(gen, known, couples=()):\n    # every gender and parent choice; couples are husband and wife, no half-siblings\n    free = [n for n in gen if n not in known]\n    wed = {a: b for a, b in couples} | {b: a for a, b in couples}\n    for g in product(\"MF\", repeat=len(free)):\n        s = dict(known, **dict(zip(free, g)))\n        if any(s[a] == s[b] for a, b in couples): continue\n        opts = []\n        for n in gen:\n            up = [m for m in gen if gen[m] == gen[n] - 1]\n            o = [(None, None)]\n            for f in [None] + [m for m in up if s[m] == \"M\"]:\n                for m in [None] + [m for m in up if s[m] == \"F\"]:\n                    if (f or m) and not (f in wed and wed[f] != m) and not (m in wed and wed[m] != f): o.append((f, m))\n            opts.append(o)\n        for c in product(*opts):\n            p = dict(zip(gen, c))\n            if any(p[a] != p[b] and any(x and x == y for x, y in zip(p[a], p[b])) for a in gen for b in gen): continue\n            if any(sib(p, a, b) for a, b in couples): continue\n            if any(p[n][0] and p[n][1] and sib(p, p[n][0], p[n][1]) for n in gen): continue\n            yield s, p\ndef rel(s, p, couples, x, y):\n    # what x is to y\n    wed = {a: b for a, b in couples} | {b: a for a, b in couples}\n    w = lambda a, b: a if s[x] == \"M\" else b\n    if x in parents(p, y): return w(\"father\", \"mother\")\n    if y in parents(p, x): return w(\"son\", \"daughter\")\n    if sib(p, x, y): return w(\"brother\", \"sister\")\n    if wed.get(y) == x: return w(\"husband\", \"wife\")\n    for q in parents(p, y):\n        side = \"paternal \" if s[q] == \"M\" else \"maternal \"\n        if x in parents(p, q): return side + w(\"grandfather\", \"grandmother\")\n        if sib(p, x, q): return side + w(\"uncle\", \"aunt\")\n    if any(sib(p, q, y) for q in parents(p, x)): return w(\"nephew\", \"niece\")\n    if (y in wed and sib(p, x, wed[y])) or (x in wed and sib(p, wed[x], y)): return w(\"brother-in-law\", \"sister-in-law\")\n    return \"none\"\nout = set()\nfor s, p in worlds({\"Mohan\": 0, \"Lalit\": 1, \"Neel\": 1, \"Omi\": 2}, {\"Mohan\": \"M\", \"Lalit\": \"M\", \"Omi\": \"F\"}):\n    if p[\"Lalit\"][0] != \"Mohan\" or not sib(p, \"Neel\", \"Lalit\") or \"Neel\" not in parents(p, \"Omi\"): continue\n    out.add(rel(s, p, (), \"Lalit\", \"Omi\"))\nassert out == {\"paternal uncle\", \"maternal uncle\"}, out\nprint(json.dumps({\"answer\": \"He is Omi's uncle, side unknown\"}))\n",
+  "revision_card": {
+    "front": "Can you read gender from a name in a relation puzzle?",
+    "back": "No. Use only the relation words and what the question states."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Lalit, Omi ka kya hai",
+      "stem": "Lalit, Mohan ka beta hai. Neel aur Lalit ek hi maa-baap ke bachche hain. Omi, Neel ki beti hai. Neel ka gender nahi bataya gaya. Koi half-sibling nahi hai. Lalit ke baare me sabse sateek pakki baat kya hai?",
+      "options": [
+        "He is Omi's uncle, side unknown",
+        "He is Omi's paternal uncle",
+        "He is Omi's maternal uncle",
+        "He is Omi's father or uncle"
+      ],
+      "explanation": "### Samjho\nSawaal yeh hai ki facts se kitna pakka hota hai. Naam se gender pata nahi chalta.\n\n### Plan\nNeel ko pehle aadmi, phir aurat maankar dekho. Sirf woh rakho jo dono baar sach ho.\n\n### Hal\n1. Lalit male hai (beta hai) aur Neel ka bhai hai.\n2. Neel aadmi hai to Lalit Omi ke pita ka bhai hai: paternal uncle (chacha/tau).\n3. Neel aurat hai to Lalit Omi ki maa ka bhai hai: maternal uncle (mama).\n4. Dono me woh **uncle** hai, par **taraf pata nahi**.\n\n### Jaancho\nNeel aurat ho to \"He is Omi's paternal uncle\" galat hota hai. Neel aadmi ho to \"He is Omi's maternal uncle\" galat hota hai. \"He is Omi's father or uncle\" pita hone ki gunjaish rakhta hai, jabki Omi Neel ki beti hai aur Neel Lalit ka sibling.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "naam dekhkar Neel ko aadmi maan liya"
+        },
+        {
+          "option": 2,
+          "mistake": "naam dekhkar Neel ko aurat maan liya"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki Omi ka parent Lalit bhi ho sakta hai, jabki woh Neel hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Kya relation puzzle me naam se gender maan sakte hain?",
+        "back": "Nahi. Sirf rishte wale shabd aur diye gaye facts use karo."
+      }
+    }
+  }
+}

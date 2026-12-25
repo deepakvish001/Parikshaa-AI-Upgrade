@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "apt-seven-member-tree-females",
+  "version": 1,
+  "title": "Counting females among K to Q",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "aptitude-logical",
+  "topic": "blood-relations",
+  "tags": {
+    "topics": [
+      "blood-relations"
+    ],
+    "patterns": [
+      "family-tree",
+      "gender-count"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A family has exactly seven members: K, L, M, N, O, P and Q. It has two married couples, each a husband and a wife, married only once, and there are no half-siblings.\n\n1. K and L are a couple, and L is the grandmother of Q.\n2. M, the only son of K and L, is married to N.\n3. O is the unmarried sister of M.\n4. P and Q are the children of M and N.\n5. P has a sister and Q has a brother.\n\nHow many females are in the family?",
+  "options": [
+    "3",
+    "5",
+    "2",
+    "4"
+  ],
+  "correct": 3,
+  "explanation": "### Understand\nGenders are given indirectly. Each one must come from a relation word or a couple.\n\n### Plan\nFix the genders couple by couple, then handle the two grandchildren using clue 5.\n\n### Solve\n1. L is a grandmother, so **L is female** and K is male.\n2. M is a son, so M is male and **N is female**.\n3. O is a sister, so **O is female**.\n4. P has a sister: the only sibling is Q, so **Q is female**.\n5. Q has a brother: that is P, so P is male.\n6. Females are L, N, O and Q: **4**.\n\n### Check\nThe males K, M and P make 3, and 4 + 3 = 7. 3 drops Q, whose gender clue 5 does fix. 5 makes P a girl, but then Q has no brother. 2 counts only L and N.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "did not count Q, thinking her gender is not given"
+    },
+    {
+      "option": 1,
+      "mistake": "took both P and Q to be girls after reading only the first half of clue 5"
+    },
+    {
+      "option": 2,
+      "mistake": "counted only the two wives and forgot the daughters"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json\nfrom itertools import product\ndef parents(p, n): return [q for q in p[n] if q]\ndef sib(p, a, b): return a != b and p[a] != (None, None) and p[a] == p[b]\ndef worlds(gen, known, couples=()):\n    # every gender and parent choice; couples are husband and wife, no half-siblings\n    free = [n for n in gen if n not in known]\n    wed = {a: b for a, b in couples} | {b: a for a, b in couples}\n    for g in product(\"MF\", repeat=len(free)):\n        s = dict(known, **dict(zip(free, g)))\n        if any(s[a] == s[b] for a, b in couples): continue\n        opts = []\n        for n in gen:\n            up = [m for m in gen if gen[m] == gen[n] - 1]\n            o = [(None, None)]\n            for f in [None] + [m for m in up if s[m] == \"M\"]:\n                for m in [None] + [m for m in up if s[m] == \"F\"]:\n                    if (f or m) and not (f in wed and wed[f] != m) and not (m in wed and wed[m] != f): o.append((f, m))\n            opts.append(o)\n        for c in product(*opts):\n            p = dict(zip(gen, c))\n            if any(p[a] != p[b] and any(x and x == y for x, y in zip(p[a], p[b])) for a in gen for b in gen): continue\n            if any(sib(p, a, b) for a, b in couples): continue\n            if any(p[n][0] and p[n][1] and sib(p, p[n][0], p[n][1]) for n in gen): continue\n            yield s, p\ndef rel(s, p, couples, x, y):\n    # what x is to y\n    wed = {a: b for a, b in couples} | {b: a for a, b in couples}\n    w = lambda a, b: a if s[x] == \"M\" else b\n    if x in parents(p, y): return w(\"father\", \"mother\")\n    if y in parents(p, x): return w(\"son\", \"daughter\")\n    if sib(p, x, y): return w(\"brother\", \"sister\")\n    if wed.get(y) == x: return w(\"husband\", \"wife\")\n    for q in parents(p, y):\n        side = \"paternal \" if s[q] == \"M\" else \"maternal \"\n        if x in parents(p, q): return side + w(\"grandfather\", \"grandmother\")\n        if sib(p, x, q): return side + w(\"uncle\", \"aunt\")\n    if any(sib(p, q, y) for q in parents(p, x)): return w(\"nephew\", \"niece\")\n    if (y in wed and sib(p, x, wed[y])) or (x in wed and sib(p, wed[x], y)): return w(\"brother-in-law\", \"sister-in-law\")\n    return \"none\"\nout = set()\nwed = [(\"K\", \"L\"), (\"M\", \"N\")]\ngen = {\"K\": 0, \"L\": 0, \"M\": 1, \"N\": 1, \"O\": 1, \"P\": 2, \"Q\": 2}\nfor s, p in worlds(gen, {\"L\": \"F\", \"M\": \"M\", \"O\": \"F\"}, wed):\n    if p[\"M\"] != (\"K\", \"L\") and p[\"M\"] != (\"L\", \"K\"): continue\n    if [n for n in s if p[n] == p[\"M\"] and s[n] == \"M\"] != [\"M\"] or not sib(p, \"O\", \"M\"): continue\n    if set(p[\"P\"]) != {\"M\", \"N\"} or set(p[\"Q\"]) != {\"M\", \"N\"}: continue\n    if not any(sib(p, n, \"P\") and s[n] == \"F\" for n in s) or not any(sib(p, n, \"Q\") and s[n] == \"M\" for n in s): continue\n    out.add(sum(g == \"F\" for g in s.values()))\nassert len(out) == 1, out\nprint(json.dumps({\"answer\": str(out.pop())}))\n",
+  "revision_card": {
+    "front": "\"P has a sister and Q has a brother\", P and Q being the only two siblings: what follows?",
+    "back": "Q is female and P is male."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "K se Q tak me females ginna",
+      "stem": "Ek family me theek saat log hain: K, L, M, N, O, P aur Q. Isme do married couple hain, har ek me pati aur patni, dono ki ek hi shaadi, aur koi half-sibling nahi hai.\n\n1. K aur L couple hain, aur L, Q ki dadi/nani hai.\n2. K aur L ka iklauta beta M, N se shaadi-shuda hai.\n3. O, M ki kunwari behen hai.\n4. P aur Q, M aur N ke bachche hain.\n5. P ki ek behen hai aur Q ka ek bhai hai.\n\nFamily me kitni females hain?",
+      "options": [
+        "3",
+        "5",
+        "2",
+        "4"
+      ],
+      "explanation": "### Samjho\nGender seedhe nahi diye. Har ek gender kisi rishte wale shabd ya couple se nikalna hai.\n\n### Plan\nPehle couple ke gender pakke karo, phir clue 5 se dono pote-potiyon ke.\n\n### Hal\n1. L dadi hai, isliye **L female** aur K male.\n2. M beta hai, to M male aur **N female**.\n3. O behen hai, to **O female**.\n4. P ki behen hai: ek hi sibling Q hai, to **Q female**.\n5. Q ka bhai hai: woh P hai, to P male.\n6. Females: L, N, O aur Q: **4**.\n\n### Jaancho\nMales K, M aur P 3 hain, aur 4 + 3 = 7. 3 me Q chhoot gayi, jabki clue 5 uska gender pakka karta hai. 5 me P ladki ban jaata hai, tab Q ka koi bhai nahi rehta. 2 me sirf L aur N gine.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "Q ko nahi gina, yeh sochkar ki uska gender nahi bataya"
+        },
+        {
+          "option": 1,
+          "mistake": "clue 5 ka sirf pehla hissa padhkar P aur Q dono ko ladki maan liya"
+        },
+        {
+          "option": 2,
+          "mistake": "sirf do patniyan gini, betiyan bhool gaya"
+        }
+      ],
+      "revision_card": {
+        "front": "\"P ki behen hai aur Q ka bhai\", aur sirf P, Q do sibling: kya pata chala?",
+        "back": "Q female hai aur P male."
+      }
+    }
+  }
+}
