@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "quiz-cpp-cancelled-orders-sweep",
+  "version": 1,
+  "title": "Clearing cancelled orders from the queue",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "lang-cpp",
+  "topic": "cpp-find-the-bug",
+  "tags": {
+    "topics": [
+      "cpp-find-the-bug"
+    ],
+    "patterns": [
+      "iterator-invalidation",
+      "erase-in-loop"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "`sweep` should remove every cancelled order and keep the others in order, for any queue.\n\n```cpp\nstruct Order { int id; bool cancelled; };\n\nvoid sweep(std::vector<Order>& q) {\n    for (auto it = q.begin(); it != q.end(); ++it) {\n        if (it->cancelled) q.erase(it);\n    }\n}\n```\n\nWhich replacement for the loop does that?",
+  "options": [
+    "`for (auto it = q.begin(); it != q.end(); ++it) if (it->cancelled) it = q.erase(it);`",
+    "`for (std::size_t i = 0; i < q.size(); ++i) if (q[i].cancelled) q.erase(q.begin() + i);`",
+    "`for (auto it = q.begin(); it != q.end(); ++it) if (it->cancelled) q.erase(it--);`",
+    "`for (auto it = q.begin(); it != q.end();) it = it->cancelled ? q.erase(it) : it + 1;`"
+  ],
+  "correct": 3,
+  "explanation": "`erase` removes one element, shifts the later ones left and makes iterators at or after that place invalid. It returns a valid iterator to the element that now sits there. The right loop uses that value after an erase and moves forward only when it erased nothing. Keeping `++it` after `it = q.erase(it)` skips the order that slid in, and when the last order is erased it increments `end()`. The index loop has the same skip, so two cancelled orders side by side leave one behind. `q.erase(it--)` goes before `begin()` when the first order is cancelled, which is undefined.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "kept the returned iterator but still did `++it`, which skips an order and can step past `end()`"
+    },
+    {
+      "option": 1,
+      "mistake": "forgot that the next order slides into place `i` and is then skipped"
+    },
+    {
+      "option": 2,
+      "mistake": "missed that when the first order is cancelled, `it--` steps before `begin()`"
+    }
+  ],
+  "time_target_sec": 90,
+  "revision_card": {
+    "front": "How do you erase from a vector inside a loop?",
+    "back": "`it = v.erase(it)` when erasing, `++it` only otherwise."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Queue se cancelled orders hataana",
+      "stem": "`sweep` ko har cancelled order hataana hai aur baaki ko usi kram me rakhna hai, chahe queue kaisi bhi ho.\n\n```cpp\nstruct Order { int id; bool cancelled; };\n\nvoid sweep(std::vector<Order>& q) {\n    for (auto it = q.begin(); it != q.end(); ++it) {\n        if (it->cancelled) q.erase(it);\n    }\n}\n```\n\nLoop ki jagah kaunsa code yeh kaam karta hai?",
+      "options": [
+        "`for (auto it = q.begin(); it != q.end(); ++it) if (it->cancelled) it = q.erase(it);`",
+        "`for (std::size_t i = 0; i < q.size(); ++i) if (q[i].cancelled) q.erase(q.begin() + i);`",
+        "`for (auto it = q.begin(); it != q.end(); ++it) if (it->cancelled) q.erase(it--);`",
+        "`for (auto it = q.begin(); it != q.end();) it = it->cancelled ? q.erase(it) : it + 1;`"
+      ],
+      "explanation": "`erase` ek element hataata hai, baad walon ko left khiskata hai aur us jagah se aage ke iterators ko invalid kar deta hai. Woh us element ka valid iterator lautata hai jo ab wahan hai. Sahi loop erase ke baad wahi value leta hai aur aage tabhi badhta hai jab kuch erase na hua ho. `it = q.erase(it)` ke baad bhi `++it` rakhne se khisak kar aaya order chhoot jaata hai, aur aakhri order hatne par `end()` increment hota hai. Index wale loop me bhi yahi chhootna hai, isliye do padosi cancelled orders me se ek bach jaata hai. Pehla order cancelled ho to `q.erase(it--)` `begin()` se pehle jaata hai, jo undefined hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "lautaya iterator rakha par `++it` bhi kiya, jo ek order chhodta hai aur `end()` ke paar ja sakta hai"
+        },
+        {
+          "option": 1,
+          "mistake": "bhool gaye ki agla order jagah `i` par khisak aata hai aur chhoot jaata hai"
+        },
+        {
+          "option": 2,
+          "mistake": "yeh nahi dekha ki pehla order cancelled ho to `it--` `begin()` se pehle chala jaata hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Loop ke andar vector se erase kaise karein?",
+        "back": "Erase karte waqt `it = v.erase(it)`, warna hi `++it`."
+      }
+    }
+  }
+}

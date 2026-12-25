@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "quiz-cpp-linked-savings-account",
+  "version": 1,
+  "title": "Splitting money into a new account",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "lang-cpp",
+  "topic": "cpp-find-the-bug",
+  "tags": {
+    "topics": [
+      "cpp-find-the-bug"
+    ],
+    "patterns": [
+      "dangling-reference",
+      "vector-growth"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "`openLinked` should open a new account and move half of the money of account `book[from]` into it. When it is called, `from` is a valid index and `book.size() == book.capacity()`.\n\n```cpp\nstruct Account { int id; long balance; };\n\nvoid openLinked(std::vector<Account>& book, int from, int newId) {\n    Account& src = book[from];              // line 1\n    book.push_back({newId, 0});             // line 2\n    book.back().balance = src.balance / 2;  // line 3\n    src.balance -= book.back().balance;     // line 4\n}\n```\n\nWhich line is the first to have undefined behaviour?",
+  "options": [
+    "Line 1",
+    "Line 3",
+    "Line 2",
+    "Line 4"
+  ],
+  "correct": 1,
+  "explanation": "Line 1 makes `src` a reference to an element inside the vector's memory, which is fine at that moment. The vector is full, so the `push_back` on line 2 must get a bigger block, move the accounts there and free the old one. That is all correct, but `src` still refers to the freed block. Line 3 reads `src.balance` through it: this is the first undefined behaviour. Line 4 writes through the same dead reference, but it comes later. Repair it by using `book[from]` after the `push_back`, or by keeping the index and taking the reference only afterwards.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought taking a reference to an element is wrong by itself, but it is valid at that moment"
+    },
+    {
+      "option": 2,
+      "mistake": "blamed the call that reallocates, but `push_back` itself is well defined here"
+    },
+    {
+      "option": 3,
+      "mistake": "noticed only the write through `src`, but line 3 has already read through it"
+    }
+  ],
+  "time_target_sec": 80,
+  "revision_card": {
+    "front": "When does a reference to a vector element stop being valid?",
+    "back": "When the vector reallocates, for example on a `push_back` while it is full."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Naye account me paise baantna",
+      "stem": "`openLinked` ko naya account kholkar `book[from]` ke aadhe paise usme daalne hain. Call ke waqt `from` sahi index hai aur `book.size() == book.capacity()` hai.\n\n```cpp\nstruct Account { int id; long balance; };\n\nvoid openLinked(std::vector<Account>& book, int from, int newId) {\n    Account& src = book[from];              // line 1\n    book.push_back({newId, 0});             // line 2\n    book.back().balance = src.balance / 2;  // line 3\n    src.balance -= book.back().balance;     // line 4\n}\n```\n\nSabse pehle kis line me undefined behaviour hota hai?",
+      "options": [
+        "Line 1",
+        "Line 3",
+        "Line 2",
+        "Line 4"
+      ],
+      "explanation": "Line 1 `src` ko vector ki memory ke ek element ka reference banati hai, jo us waqt theek hai. Vector bhara hua hai, isliye line 2 ka `push_back` badi memory leta hai, accounts wahan le jaata hai aur purani memory free karta hai. Yahan tak sab sahi hai, par `src` ab bhi free hui memory ko dekhta hai. Line 3 usi se `src.balance` padhti hai: yahi pehla undefined behaviour hai. Line 4 usi mare reference se likhti hai, par woh baad me aati hai. Theek karne ke liye `push_back` ke baad `book[from]` use karo, ya index rakho aur reference baad me lo.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha element ka reference lena hi galat hai, par us waqt woh valid hai"
+        },
+        {
+          "option": 2,
+          "mistake": "reallocate karne wali call ko dosh diya, par `push_back` khud yahan well defined hai"
+        },
+        {
+          "option": 3,
+          "mistake": "sirf `src` se write dekha, par line 3 usse pehle hi padh chuki hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Vector element ka reference kab invalid hota hai?",
+        "back": "Jab vector reallocate kare, jaise bhare hue vector me `push_back` par."
+      }
+    }
+  }
+}

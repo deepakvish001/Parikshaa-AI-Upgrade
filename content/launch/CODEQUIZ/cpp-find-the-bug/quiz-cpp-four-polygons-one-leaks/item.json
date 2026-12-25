@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "quiz-cpp-four-polygons-one-leaks",
+  "version": 1,
+  "title": "Four smart pointers and one Polygon type",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "lang-cpp",
+  "topic": "cpp-find-the-bug",
+  "tags": {
+    "topics": [
+      "cpp-find-the-bug"
+    ],
+    "patterns": [
+      "virtual-destructor",
+      "smart-pointers"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "Each option below is the only statement in the body of its own function, so the object is destroyed when that function ends.\n\n```cpp\nstruct Shape {\n    virtual int sides() const = 0;\n    ~Shape() = default;\n};\nstruct Polygon : Shape {\n    std::vector<int> xs = std::vector<int>(100);\n    int sides() const override { return 100; }\n};\n```\n\nWhich statement leads to undefined behaviour?",
+  "options": [
+    "`std::unique_ptr<Shape> p = std::make_unique<Polygon>();`",
+    "`std::shared_ptr<Shape> p = std::make_shared<Polygon>();`",
+    "`std::shared_ptr<Shape> p = std::make_unique<Polygon>();`",
+    "`std::unique_ptr<Polygon> p = std::make_unique<Polygon>();`"
+  ],
+  "correct": 0,
+  "explanation": "`Shape` has a destructor that is not virtual. Deleting a `Polygon` through a `Shape*` is then undefined behaviour. `std::unique_ptr<Shape>` uses `std::default_delete<Shape>`, which does exactly that. `std::make_shared<Polygon>()` stores a deleter that knows the object is a `Polygon`, and converting the pointer to `shared_ptr<Shape>` does not change it. Building a `shared_ptr` from a `unique_ptr<Polygon>` takes over its `default_delete<Polygon>`, so that is safe too. A `unique_ptr<Polygon>` deletes a `Polygon`. The right repair is still `virtual ~Shape() = default;`, so that no holder has to be lucky.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "missed that `shared_ptr` remembers how to destroy the type it was made with"
+    },
+    {
+      "option": 2,
+      "mistake": "thought the `unique_ptr` path loses the type, but its `Polygon` deleter is carried over"
+    },
+    {
+      "option": 3,
+      "mistake": "thought the class is unsafe however it is held, but here delete uses the real type"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "When must a base class have a virtual destructor?",
+    "back": "When a derived object may be deleted through a base pointer, as `unique_ptr<Base>` does."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Chaar smart pointers aur ek Polygon type",
+      "stem": "Neeche ka har option apne alag function ki body ka akela statement hai, isliye function khatam hote hi object destroy hota hai.\n\n```cpp\nstruct Shape {\n    virtual int sides() const = 0;\n    ~Shape() = default;\n};\nstruct Polygon : Shape {\n    std::vector<int> xs = std::vector<int>(100);\n    int sides() const override { return 100; }\n};\n```\n\nKis statement se undefined behaviour hota hai?",
+      "options": [
+        "`std::unique_ptr<Shape> p = std::make_unique<Polygon>();`",
+        "`std::shared_ptr<Shape> p = std::make_shared<Polygon>();`",
+        "`std::shared_ptr<Shape> p = std::make_unique<Polygon>();`",
+        "`std::unique_ptr<Polygon> p = std::make_unique<Polygon>();`"
+      ],
+      "explanation": "`Shape` ka destructor virtual nahi hai. Tab `Polygon` ko `Shape*` se delete karna undefined behaviour hai. `std::unique_ptr<Shape>` `std::default_delete<Shape>` use karta hai, jo theek yahi karta hai. `std::make_shared<Polygon>()` aisa deleter rakhta hai jise pata hai ki object `Polygon` hai, aur pointer ko `shared_ptr<Shape>` me badalne se woh nahi badalta. `unique_ptr<Polygon>` se `shared_ptr` banane par uska `default_delete<Polygon>` saath aata hai, isliye woh bhi safe hai. `unique_ptr<Polygon>` seedha `Polygon` delete karta hai. Asli ilaaj phir bhi `virtual ~Shape() = default;` hai, taaki kisi holder ko kismat ke bharose na rehna pade.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "yeh nahi dekha ki `shared_ptr` yaad rakhta hai ki jis type se bana use kaise destroy karna hai"
+        },
+        {
+          "option": 2,
+          "mistake": "socha `unique_ptr` wale raaste me type kho jaata hai, par uska `Polygon` deleter saath aata hai"
+        },
+        {
+          "option": 3,
+          "mistake": "socha class kaise bhi pakdo unsafe hai, par yahan delete asli type par hota hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Base class ka destructor virtual kab zaroori hai?",
+        "back": "Jab derived object base pointer se delete ho sakta ho, jaise `unique_ptr<Base>` karta hai."
+      }
+    }
+  }
+}
