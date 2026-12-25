@@ -9,5 +9,4 @@ def main():
     pass
 
 
-from bisect import bisect_right
 main()

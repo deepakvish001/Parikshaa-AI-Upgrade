@@ -8,6 +8,4 @@ def main():
     pass
 
 
-from math import gcd, isqrt
-
 main()

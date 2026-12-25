@@ -1,5 +1,5 @@
 // Write useMachine here: it returns a promise.
-function useMachine(take, job, give) {} ~
+function useMachine(take, job, give) {}
 
 const rows = require("fs").readFileSync(0, "utf8").split("\n");
 const tick = () => new Promise((r) => setImmediate(r));

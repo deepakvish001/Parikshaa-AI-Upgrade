@@ -1,10 +1,9 @@
-from functools import cmp_to_key
-
-
 def half(x, y):
+    pass
 
 
 def compare(a, b):
+    pass
 
 
 def best_flower(k, x, y):

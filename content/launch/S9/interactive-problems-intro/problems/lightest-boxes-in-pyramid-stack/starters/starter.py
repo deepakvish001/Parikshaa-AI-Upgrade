@@ -31,6 +31,4 @@ def main():
     pass
 
 
-import heapq
-
 main()

@@ -1,10 +1,10 @@
 import sys
 
 from itertools import islice
-~ def pairs(readings):
+def pairs(readings):
     # TODO: your code here (a generator)
     yield from ()
-~ def first_climbs(readings, limit, k):
+def first_climbs(readings, limit, k):
     # TODO: your code here
     return []
 

@@ -1,6 +1,3 @@
-from bisect import bisect_left
-
-
 def min_piles(h):
     # TODO: your code here
     return 0

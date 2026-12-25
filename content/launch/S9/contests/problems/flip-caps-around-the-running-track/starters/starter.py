@@ -1,5 +1,4 @@
 import sys
-from math import gcd
 
 
 def best_score(n, k, a):

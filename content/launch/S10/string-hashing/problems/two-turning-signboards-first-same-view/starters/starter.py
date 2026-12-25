@@ -1,5 +1,3 @@
-from bisect import bisect_left
-
 M = (1 << 61) - 1
 B = 131542391
 

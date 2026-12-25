@@ -1,6 +1,3 @@
-from math import sqrt
-
-
 def farthest(h, v, T):
     # Return the largest sideways distance, or -1.
     # TODO: your code here

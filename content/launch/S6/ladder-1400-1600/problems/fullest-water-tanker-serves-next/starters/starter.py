@@ -8,7 +8,4 @@ def main():
     pass
 
 
-import heapq
-from collections import deque
-
 main()

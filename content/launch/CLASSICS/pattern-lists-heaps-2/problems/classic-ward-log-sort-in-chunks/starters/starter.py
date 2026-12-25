@@ -1,6 +1,3 @@
-import heapq
-
-
 def external_sort(lines, m, f):
     # Return (number of merge passes, the sorted lines).
     # TODO: your code here

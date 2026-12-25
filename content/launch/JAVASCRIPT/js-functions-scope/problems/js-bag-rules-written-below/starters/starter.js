@@ -13,4 +13,4 @@ function main() {
   console.log(out.join("\n"));
 }
 
-// Write bagFor(pin) below. It is called before the program reaches this place. ~
+// Write bagFor(pin) below. It is called before the program reaches this place.

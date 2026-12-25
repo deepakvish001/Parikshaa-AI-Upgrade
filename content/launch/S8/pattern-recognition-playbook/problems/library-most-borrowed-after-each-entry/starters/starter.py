@@ -1,6 +1,3 @@
-import heapq
-
-
 def top_books(entries):
     # entries holds (sign, x). Return the screen after each entry.
     # TODO: your code here

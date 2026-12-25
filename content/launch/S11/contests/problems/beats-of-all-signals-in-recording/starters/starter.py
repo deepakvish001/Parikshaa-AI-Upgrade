@@ -1,6 +1,3 @@
-import math
-
-
 def total_beat(s):
     # TODO: your code here
     return 0

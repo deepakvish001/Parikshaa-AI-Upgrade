@@ -1,5 +1,5 @@
 from itertools import chain, islice, zip_longest
-~ def round_page(trays, skip, take):
+def round_page(trays, skip, take):
     # TODO: your code here
     return []
 

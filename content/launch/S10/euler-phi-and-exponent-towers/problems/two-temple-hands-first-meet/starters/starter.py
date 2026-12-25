@@ -1,6 +1,3 @@
-from math import gcd
-
-
 def prime_powers(n):
     found = []
     p = 2

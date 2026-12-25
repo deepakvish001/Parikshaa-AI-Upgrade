@@ -1,6 +1,3 @@
-from collections import deque
-
-
 def longest_load(n, c, h, w):
     # w is a list of n weights. Return (size, start), start counted from 1.
     # TODO: your code here

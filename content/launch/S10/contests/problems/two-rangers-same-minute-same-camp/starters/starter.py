@@ -1,6 +1,3 @@
-import math
-
-
 def count_pairs(n, trails):
     # trails is a list of (a, b): a one-way trail from a to b. Return the number of pairs.
     # TODO: your code here

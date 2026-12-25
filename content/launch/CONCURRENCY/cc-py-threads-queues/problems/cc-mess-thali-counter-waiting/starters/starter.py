@@ -7,9 +7,9 @@ class ThaliCounter:
     def __init__(self, cond):
         # TODO: your code here
         pass
-~     def add(self, k):
+    def add(self, k):
         pass
-~     def take(self, k):
+    def take(self, k):
         pass
 
 

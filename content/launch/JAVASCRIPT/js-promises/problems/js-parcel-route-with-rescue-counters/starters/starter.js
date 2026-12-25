@@ -1,5 +1,5 @@
 // Write runRoute here: it returns a promise.
-function runRoute(start, steps) {} ~
+function runRoute(start, steps) {}
 
 const rows = require("fs").readFileSync(0, "utf8").split("\n");
 let at = 0;

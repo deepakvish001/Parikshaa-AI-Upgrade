@@ -6,7 +6,7 @@ def plan_orders(n, d, D, m):
 
 def main():
     # read the input, solve, print
+    pass
 
 
-import heapq
 main()

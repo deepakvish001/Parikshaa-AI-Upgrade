@@ -1,5 +1,4 @@
 import sys
-from operator import xor
 
 
 def after_seconds(n, t, a):

@@ -1,6 +1,3 @@
-import random
-
-
 def blot_matches(proof, line, k, w):
     # TODO: your code here
     return 0, 0

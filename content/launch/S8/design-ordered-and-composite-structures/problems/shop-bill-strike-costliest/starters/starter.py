@@ -1,6 +1,3 @@
-import heapq
-
-
 class BillPad:
     def __init__(self):
         pass

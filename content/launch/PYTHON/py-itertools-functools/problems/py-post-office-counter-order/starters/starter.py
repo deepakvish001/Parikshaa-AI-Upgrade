@@ -1,5 +1,5 @@
 from functools import cmp_to_key, reduce
-~ def best_order(x, counters):
+def best_order(x, counters):
     # TODO: your code here
     return [], 0
 

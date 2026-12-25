@@ -1,5 +1,3 @@
-from math import gcd
-
 P = 10**9 + 7
 
 

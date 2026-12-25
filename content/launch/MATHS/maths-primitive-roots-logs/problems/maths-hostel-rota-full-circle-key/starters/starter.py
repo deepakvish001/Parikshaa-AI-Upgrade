@@ -30,5 +30,4 @@ def main():
     pass
 
 
-import math
 main()

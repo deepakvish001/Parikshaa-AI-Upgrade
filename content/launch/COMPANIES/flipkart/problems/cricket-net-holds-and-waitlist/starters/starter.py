@@ -1,5 +1,5 @@
 import sys
-from collections import deque
+
 
 STATES = ("HELD", "PAID", "WAITING", "EXPIRED", "BUMPED", "CANCELLED")
 

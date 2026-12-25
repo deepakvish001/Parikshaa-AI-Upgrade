@@ -9,5 +9,4 @@ def main():
     pass
 
 
-from math import gcd
 main()

@@ -1,6 +1,3 @@
-import math
-
-
 def meet_chance(P, Q, a, b):
     # Return (p, q): the chance that they meet, in lowest terms.
     # TODO: your code here

@@ -9,5 +9,4 @@ def main():
     pass
 
 
-from itertools import accumulate
 main()

@@ -1,5 +1,5 @@
 from decimal import MAX_EMAX, MAX_PREC, Context, Decimal
-from math import gcd
+
 
 P = 998244353
 EXACT = Context(prec=MAX_PREC, Emax=MAX_EMAX)

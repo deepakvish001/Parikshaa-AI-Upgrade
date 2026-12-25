@@ -1,5 +1,3 @@
-from bisect import bisect_left, insort
-
 TOP = 1 << 17
 
 

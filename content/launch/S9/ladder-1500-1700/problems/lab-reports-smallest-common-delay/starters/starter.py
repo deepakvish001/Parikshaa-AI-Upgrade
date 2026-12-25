@@ -1,6 +1,3 @@
-import heapq
-
-
 def smallest_delay(tests, money):
     # TODO: your code here
     return 0

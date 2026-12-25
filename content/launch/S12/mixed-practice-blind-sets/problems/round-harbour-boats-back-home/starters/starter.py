@@ -1,6 +1,3 @@
-from math import gcd
-
-
 def primes_of(x):
     found = []
     p = 2

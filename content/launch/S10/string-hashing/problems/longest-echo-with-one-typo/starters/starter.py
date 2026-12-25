@@ -1,6 +1,3 @@
-import random
-
-
 def longest_echo(text):
     # TODO: your code here
     return 0, 0

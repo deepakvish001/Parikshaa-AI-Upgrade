@@ -9,6 +9,4 @@ def main():
     pass
 
 
-from math import isqrt
-from bisect import bisect_right
 main()

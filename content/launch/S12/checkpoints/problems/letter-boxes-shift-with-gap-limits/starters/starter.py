@@ -9,6 +9,4 @@ def main():
     pass
 
 
-from heapq import heappush, heappop, heapreplace
-
 main()

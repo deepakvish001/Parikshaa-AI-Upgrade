@@ -1,8 +1,6 @@
-from math import gcd
-
-
 def sums(a, b, c, n):
     # over i = 0..n with v = (a*i+b)//c: sum of v, of i*v, of v*v
+    pass
 
 
 def wear_spread(n, m, a, b):

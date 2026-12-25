@@ -1,6 +1,3 @@
-import heapq
-
-
 def fewest_nurses(need, blocks):
     # TODO: your code here
     return 0

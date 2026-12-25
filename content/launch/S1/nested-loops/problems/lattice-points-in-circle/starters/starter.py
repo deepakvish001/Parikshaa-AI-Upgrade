@@ -1,5 +1,5 @@
-import math
 import sys
+
 
 data = sys.stdin.read().split()
 r = int(data[0])   # the radius of the wall is already read

@@ -1,6 +1,3 @@
-import heapq
-
-
 class PrizeLine:
     def __init__(self, k):
         pass

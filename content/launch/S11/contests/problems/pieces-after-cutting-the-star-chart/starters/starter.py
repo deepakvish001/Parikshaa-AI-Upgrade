@@ -1,5 +1,4 @@
 import sys
-from bisect import bisect_left
 
 
 def count_pieces(n, x1, y1, x2, y2):

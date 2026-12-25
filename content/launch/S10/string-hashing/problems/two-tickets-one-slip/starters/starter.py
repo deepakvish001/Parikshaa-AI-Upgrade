@@ -1,6 +1,3 @@
-import random
-
-
 def close_pairs(m, tickets):
     # TODO: your code here
     return 0

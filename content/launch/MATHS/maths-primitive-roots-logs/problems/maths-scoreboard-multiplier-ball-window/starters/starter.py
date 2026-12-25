@@ -1,3 +1,6 @@
+import math
+
+
 def first_exponent(a, b, m):
     # smallest k >= 1 with a^k = b (mod m), or -1
     n = math.isqrt(m) + 1
@@ -26,5 +29,4 @@ def main():
     pass
 
 
-import math
 main()

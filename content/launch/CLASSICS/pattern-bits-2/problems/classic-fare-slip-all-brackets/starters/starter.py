@@ -1,6 +1,3 @@
-import re
-
-
 def all_values(slip):
     # TODO: your code here
     return []

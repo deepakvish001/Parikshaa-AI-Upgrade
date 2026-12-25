@@ -1,6 +1,7 @@
 import type { ContentType } from "@parikshaa/store";
 import type { ContentFile, DesignItem, DsaItem, LessonItem, McqItem, ProjectItem, SqlItem } from "./content/types.js";
 import { extrasRules } from "./content-extras.js";
+import { starterRules } from "./content-starters.js";
 import { mediaRefProblems } from "./content-media-refs.js";
 import { textProblems } from "./content-text.js";
 import { editorialVisualMarkers, visualProblems } from "./content-visual-rules.js";
@@ -499,8 +500,10 @@ export function ruleGates(type: ContentType, item: unknown, context: RuleContext
   const r: RuleReport = { errors: [], warnings: [] };
   checkCommon(item as Record<string, unknown>, r);
   checkMarkdown(type, item as Record<string, unknown>, r);
-  if (type === "dsa-problem") dsa(item as DsaItem, r);
-  else if (type === "sql-problem") sql(item as SqlItem, r);
+  if (type === "dsa-problem") {
+    dsa(item as DsaItem, r);
+    starterRules(item, r);
+  } else if (type === "sql-problem") sql(item as SqlItem, r);
   else if (type === "mcq") mcq(item as McqItem, r);
   else if (type === "lesson") lesson(item as LessonItem, r);
   else if (type === "project") project(item as ProjectItem, r);

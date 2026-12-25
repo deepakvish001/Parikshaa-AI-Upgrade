@@ -1,7 +1,3 @@
-import heapq
-from bisect import bisect_left, bisect_right
-
-
 def sweep(values, asks):
     # asks[i] lists (plan, x): the cost of the reaches before i with every level at most x.
     # TODO: your code here

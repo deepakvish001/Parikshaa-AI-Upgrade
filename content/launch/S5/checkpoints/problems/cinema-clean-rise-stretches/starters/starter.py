@@ -1,6 +1,3 @@
-from bisect import bisect_right
-
-
 def clean_rises(sold):
     # Return the number of clean rises.
     # TODO: your code here

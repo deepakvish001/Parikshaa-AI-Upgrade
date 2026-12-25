@@ -8,6 +8,4 @@ def main():
     pass
 
 
-import bisect
-
 main()

@@ -1,6 +1,3 @@
-import heapq
-
-
 def cheapest_trip(n, D, a, b, f):
     # TODO: your code here
     return -1

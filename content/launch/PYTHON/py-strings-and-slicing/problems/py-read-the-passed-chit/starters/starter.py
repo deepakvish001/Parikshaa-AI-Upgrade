@@ -5,6 +5,7 @@ def read_chit(s, k):
 
 def main():
     # read the input, call read_chit, print the result
+    pass
 
 
 main()

@@ -1,6 +1,3 @@
-from collections import deque
-
-
 class HintLimit:
     def __init__(self, k, window):
         pass

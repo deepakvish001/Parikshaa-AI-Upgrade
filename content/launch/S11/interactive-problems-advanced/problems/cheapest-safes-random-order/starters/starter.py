@@ -1,6 +1,5 @@
 import sys
-import random
-from bisect import insort
+
 
 S = []
 STATE = [0, 0]

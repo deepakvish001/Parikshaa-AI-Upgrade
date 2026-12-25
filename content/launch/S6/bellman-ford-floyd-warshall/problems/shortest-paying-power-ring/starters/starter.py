@@ -9,6 +9,4 @@ def main():
     pass
 
 
-from operator import add
-
 main()

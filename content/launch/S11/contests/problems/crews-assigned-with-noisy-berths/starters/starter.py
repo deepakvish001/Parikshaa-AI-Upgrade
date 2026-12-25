@@ -1,5 +1,3 @@
-import heapq
-
 MOD = 998244353
 WIDTH = 10
 

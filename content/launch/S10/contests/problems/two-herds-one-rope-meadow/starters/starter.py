@@ -1,6 +1,3 @@
-from math import gcd
-
-
 def fair_ropes(n, x, y, d):
     # Posts (x[k], y[k]) counter-clockwise. Return the number of fair ropes.
     # TODO: your code here

@@ -9,7 +9,4 @@ def main():
     pass
 
 
-import math
-from collections import deque
-
 main()

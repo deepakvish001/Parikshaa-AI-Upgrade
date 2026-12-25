@@ -1,5 +1,5 @@
 import sys
-import random
+
 
 KEYS = []
 LOCKS = []

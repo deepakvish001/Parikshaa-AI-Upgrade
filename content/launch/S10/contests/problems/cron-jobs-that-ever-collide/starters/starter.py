@@ -1,5 +1,3 @@
-from math import gcd
-
 LIMIT = 100
 
 

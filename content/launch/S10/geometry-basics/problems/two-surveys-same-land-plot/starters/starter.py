@@ -1,4 +1,5 @@
 def normal(x, y):
+    pass
 
 
 def same_land(ax, ay, bx, by):

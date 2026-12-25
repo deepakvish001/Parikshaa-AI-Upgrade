@@ -4,11 +4,11 @@ function myMap(arr, fn) {
   // TODO: your code here
   return [];
 }
-~ function myFilter(arr, fn) {
+function myFilter(arr, fn) {
   // TODO: your code here
   return [];
 }
-~ function myReduce(arr, fn, init) {
+function myReduce(arr, fn, init) {
   // TODO: your code here
 }
 

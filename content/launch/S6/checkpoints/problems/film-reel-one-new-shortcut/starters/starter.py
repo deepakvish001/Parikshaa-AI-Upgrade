@@ -1,5 +1,3 @@
-import heapq
-
 FAR = 10**18
 
 

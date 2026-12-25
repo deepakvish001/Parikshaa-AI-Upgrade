@@ -1,6 +1,3 @@
-from itertools import accumulate
-
-
 def total_closing(n, m):
     # TODO: your code here
     return 0

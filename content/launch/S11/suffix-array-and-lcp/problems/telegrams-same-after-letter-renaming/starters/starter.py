@@ -1,6 +1,3 @@
-from functools import cmp_to_key
-
-
 def count_shapes(s):
     # TODO: your code here
     return 0

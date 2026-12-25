@@ -1,6 +1,3 @@
-import math
-
-
 def best_scoop(a):
     # Return (g, cost).
     # TODO: your code here

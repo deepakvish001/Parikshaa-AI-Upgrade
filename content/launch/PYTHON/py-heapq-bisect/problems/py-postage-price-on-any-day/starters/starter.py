@@ -6,15 +6,15 @@ import sys
 class PriceBook:
     def __init__(self):
         pass
-~     def set(self, day, price):
+    def set(self, day, price):
         pass
-~     def drop(self, day):
+    def drop(self, day):
         return False
-~     def price_on(self, day):
+    def price_on(self, day):
         return -1
-~     def changes(self, first, last):
+    def changes(self, first, last):
         return 0
-~     def copy(self):
+    def copy(self):
         return PriceBook()
 
 

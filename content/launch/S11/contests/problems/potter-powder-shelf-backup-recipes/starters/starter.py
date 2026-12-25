@@ -9,6 +9,4 @@ def main():
     pass
 
 
-from operator import and_, eq, or_
-
 main()

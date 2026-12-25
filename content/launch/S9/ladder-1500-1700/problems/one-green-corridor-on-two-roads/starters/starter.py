@@ -1,6 +1,3 @@
-import heapq
-
-
 def fastest_run(n, roads):
     # roads holds (u, v, w). Return the smallest time from 1 to n, or -1.
     # TODO: your code here

@@ -23,7 +23,7 @@ def ask(m):
 def find_batch(n):
     # return the batch number, using ask(m)
     return 1
-~
+
 def main():
     global hidden, wrong_at, asked, limit
     data = list(map(int, sys.stdin.read().split()))

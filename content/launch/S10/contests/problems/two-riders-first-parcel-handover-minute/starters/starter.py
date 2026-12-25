@@ -1,6 +1,3 @@
-from math import gcd
-
-
 def inverse(a, m):
     old, cur = a % m, m
     x, y = 1, 0

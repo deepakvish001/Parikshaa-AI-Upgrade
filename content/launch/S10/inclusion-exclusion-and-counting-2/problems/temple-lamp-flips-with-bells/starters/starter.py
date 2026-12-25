@@ -1,5 +1,3 @@
-from math import gcd
-
 LIMIT = 8 * 10**18
 
 

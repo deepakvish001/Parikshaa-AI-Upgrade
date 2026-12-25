@@ -1,6 +1,3 @@
-from bisect import bisect_left
-
-
 class TurfDiary:
     def __init__(self, gap):
         pass

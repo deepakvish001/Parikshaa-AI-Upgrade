@@ -1,5 +1,3 @@
-import heapq
-
 NO_PLAN = -10**18
 
 

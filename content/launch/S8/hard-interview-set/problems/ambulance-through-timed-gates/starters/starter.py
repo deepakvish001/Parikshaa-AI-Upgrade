@@ -1,6 +1,3 @@
-from heapq import heappush, heappop
-
-
 def earliest_arrival(n, roads):
     # roads is a list of (u, v, w, g, r)
     # TODO: your code here

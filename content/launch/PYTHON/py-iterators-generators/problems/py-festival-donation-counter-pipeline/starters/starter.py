@@ -5,11 +5,11 @@ import sys
 # Each returns a coroutine that is already waiting for its first send.
 def cut(fee, nxt):
     yield
-~ def atleast(low, nxt):
+def atleast(low, nxt):
     yield
-~ def pack(k, nxt):
+def pack(k, nxt):
     yield
-~ def box(out):
+def box(out):
     yield
 
 

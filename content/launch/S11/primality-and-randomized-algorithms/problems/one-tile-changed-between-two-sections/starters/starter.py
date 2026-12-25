@@ -1,5 +1,3 @@
-import random
-
 TOP = 100000
 
 

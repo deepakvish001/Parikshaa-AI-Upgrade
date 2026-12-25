@@ -6,6 +6,7 @@ def count_slips(n, k, codes):
 
 def main():
     # read the input, solve, print
+    pass
 
 
 main()

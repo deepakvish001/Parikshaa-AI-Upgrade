@@ -1,6 +1,3 @@
-from collections import Counter
-from math import isqrt
-
 V = 10001
 S = 100
 
