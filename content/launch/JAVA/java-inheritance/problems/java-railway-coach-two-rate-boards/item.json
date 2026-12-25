@@ -1,0 +1,515 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-railway-coach-two-rate-boards",
+  "version": 1,
+  "title": "Two rate boards on one coach",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "inheritance",
+      "fields"
+    ],
+    "patterns": [
+      "field-hiding",
+      "overriding"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea that a subclass field hides the parent's field while methods are overridden.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Inheritance and interfaces",
+      "position": 7
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Then `n` lines describe the coaches: `C r` is a plain coach, `A r x` is an AC coach. Then `q` lines follow: `r i v` (reprint), `a i v` (revise), `s i` (show) or `t` (total).",
+  "output_format": "For `s i` print four numbers: the field read through `Coach`, the field read through `AcCoach` (the same number again for a plain coach), `printed()` and `charged()`. For `t` print the total.",
+  "constraints": "- `1 ≤ n ≤ 30000`\n- `1 ≤ q ≤ 60000`\n- `0 ≤ r, x, v ≤ 1000000`\n- `1 ≤ i ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one line of the input asks for output."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-shared-board.java"
+      },
+      "expect": "WA",
+      "why": "The AC constructor adds the extra to the inherited field, so there is only one board in truth."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-printed-follows-the-child.java"
+      },
+      "expect": "WA",
+      "why": "`printed()` is overridden too, so an AC coach shows its own board where the old one is asked."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-reprint-moves-the-total.java"
+      },
+      "expect": "WA",
+      "why": "A reprint changes the total even for an AC coach, whose charge does not use that board."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-walks-the-whole-train.java"
+      },
+      "expect": "TLE",
+      "why": "`total()` walks a linked list by index on every call."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 5\nC 10\nA 10 5\ns 2\nr 2 99\ns 2\nt\ns 1\n",
+          "expected": "10 15 10 15\n99 15 99 15\n25\n10 10 10 10\n",
+          "explanation": "The AC coach has `10` on the old board and `15` on its own. A reprint changes only the old one, so the total stays `10 + 15`."
+        },
+        {
+          "input": "1 3\nA 7 0\na 1 3\ns 1\nt\n",
+          "expected": "7 3 7 3\n3\n",
+          "explanation": "Revising writes only the AC board, and the charge follows it."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nC 0\nt\n",
+          "note": "one plain coach, one total"
+        },
+        {
+          "input": "1 1\nA 0 0\ns 1\n",
+          "note": "one AC coach shown"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\nA 1000000 1000000\ns 1\nt\n",
+          "note": "largest rates"
+        },
+        {
+          "input": "2 4\nA 5 5\nC 5\na 1 0\nr 2 0\nt\ns 1\n",
+          "note": "set to zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\nC 8\na 1 100\ns 1\nt\n",
+          "note": "revise on a plain coach does nothing"
+        },
+        {
+          "input": "1 3\nC 8\nr 1 100\nt\ns 1\n",
+          "note": "reprint on a plain coach moves the total"
+        },
+        {
+          "input": "1 3\nA 8 2\nr 1 100\nt\ns 1\n",
+          "note": "reprint on an AC coach does not move it"
+        },
+        {
+          "input": "1 5\nA 4 0\ns 1\nr 1 1\ns 1\na 1 9\ns 1\n",
+          "note": "extra zero, then boards drift apart"
+        },
+        {
+          "input": "2 6\nA 1 1\nC 1\nr 1 5\na 1 6\na 1 7\nr 2 8\nt\ns 1\n",
+          "note": "same coach changed many times"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\nA 1000000 1000000\nA 1000000 1000000\nA 1000000 1000000\nt\n",
+          "note": "the total passes the int limit"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          10,
+          "ac"
+        ],
+        [
+          4,
+          3,
+          10,
+          "plain"
+        ],
+        [
+          5,
+          4,
+          12,
+          "shows"
+        ],
+        [
+          6,
+          4,
+          12,
+          "reprints"
+        ],
+        [
+          7,
+          4,
+          12,
+          "revises"
+        ],
+        [
+          8,
+          5,
+          15,
+          "mix"
+        ],
+        [
+          9,
+          5,
+          15,
+          "ac"
+        ],
+        [
+          10,
+          6,
+          15,
+          "mix"
+        ],
+        [
+          11,
+          6,
+          20,
+          "reprints"
+        ],
+        [
+          12,
+          7,
+          20,
+          "shows"
+        ],
+        [
+          13,
+          2,
+          20,
+          "ac"
+        ],
+        [
+          14,
+          8,
+          25,
+          "mix"
+        ],
+        [
+          15,
+          8,
+          25,
+          "plain"
+        ],
+        [
+          16,
+          9,
+          25,
+          "revises"
+        ],
+        [
+          17,
+          10,
+          30,
+          "mix"
+        ],
+        [
+          18,
+          10,
+          30,
+          "shows"
+        ],
+        [
+          19,
+          3,
+          30,
+          "mix"
+        ],
+        [
+          20,
+          12,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          30000,
+          60000,
+          "mix"
+        ],
+        [
+          22,
+          30000,
+          60000,
+          "big"
+        ],
+        [
+          23,
+          30000,
+          60000,
+          "shows"
+        ],
+        [
+          24,
+          30000,
+          60000,
+          "revises"
+        ],
+        [
+          25,
+          29999,
+          60000,
+          "reprints"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          60000,
+          "totals"
+        ],
+        [
+          32,
+          30000,
+          60000,
+          "totals"
+        ],
+        [
+          33,
+          30000,
+          60000,
+          "big"
+        ],
+        [
+          34,
+          30000,
+          60000,
+          "ac"
+        ],
+        [
+          35,
+          30000,
+          60000,
+          "plain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A field declared again in a subclass does not replace the parent's field: the object holds both.",
+    "Which field you read depends on the type you read it through; which method runs depends on the object.",
+    "Keep the total in one variable and adjust it only when a change moves some coach's `charged()`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * q)",
+      "space": "O(n)",
+      "summary": "Add `charged()` over all coaches again for every `t`."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "summary": "Two separate fields, one overridden method, and a running total changed by the difference."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What happens when a subclass declares a field with the same name as the parent's?",
+    "back": "The object holds both. The static type of the reference picks the field; only methods are overridden."
+  },
+  "related": [
+    "java-hospital-desk-reads-the-slip",
+    "java-railway-coach-counts-seats-too-early"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek coach par do rate board",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Phir `n` lines coaches batati hain: `C r` plain coach, `A r x` AC coach. Phir `q` lines: `r i v` (reprint), `a i v` (revise), `s i` (show) ya `t` (total).",
+      "output_format": "`s i` ke liye chaar numbers: `Coach` se padha field, `AcCoach` se padha field (plain coach ke liye wahi number dobara), `printed()` aur `charged()`. `t` ke liye total print karo.",
+      "constraints": "- `1 ≤ n ≤ 30000`\n- `1 ≤ q ≤ 60000`\n- `0 ≤ r, x, v ≤ 1000000`\n- `1 ≤ i ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Input ki kam se kam ek line output maangti hai."
+      },
+      "hints": [
+        "Subclass mein dobara declare kiya field parent ka field replace nahi karta: object mein dono hote hain.",
+        "Kaunsa field padhoge ye us type par hai jisse padh rahe ho; kaunsa method chalega ye object par.",
+        "Total ek variable mein rakho aur sirf tab badlo jab kisi coach ka `charged()` badle."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har `t` par sab coaches ka `charged()` dobara jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do alag fields, ek overridden method, aur chalta total jo antar se badalta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "AC coach ke purane board par `10` aur apne board par `15` hai. Reprint sirf purana badalta hai, isliye total `10 + 15` hi rehta hai."
+            },
+            {
+              "explanation": "Revise sirf AC board likhta hai, aur charge usi se chalta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Subclass parent wale naam ka field dobara declare kare to kya hota hai?",
+        "back": "Object mein dono hote hain. Reference ka static type field chunta hai; override sirf methods hote hain."
+      }
+    }
+  }
+}

@@ -1,0 +1,515 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-railway-coach-counts-seats-too-early",
+  "version": 1,
+  "title": "Seats counted too early",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "inheritance",
+      "constructors"
+    ],
+    "patterns": [
+      "constructor-order",
+      "overriding"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic trap of a constructor that calls a method the subclass overrides.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Inheritance and interfaces",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Then `n` lines: `C rows`, `S rows berths` or `H rows removed`. Then `q` lines: `u i x` (change), `s i` (show) or `g` (gained).",
+  "output_format": "For `s i` print `first` and `capacity()` of that coach. For `g` print `gained()`.",
+  "constraints": "- `1 ≤ n ≤ 30000`\n- `1 ≤ q ≤ 60000`\n- `1 ≤ rows ≤ 1000`\n- `0 ≤ berths, removed, x ≤ 5`\n- `1 ≤ i ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 60000
+    },
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "At least one line of the input asks for output."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-side-is-a-constant.java"
+      },
+      "expect": "WA",
+      "why": "A `final` field with a constant value is copied into the code, so `first` sees `6` too early."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-register-uses-four.java"
+      },
+      "expect": "WA",
+      "why": "`first` is written as `rows * 4` instead of asking `capacity()`, which misses the overrides."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-chair-ignored-in-changes.java"
+      },
+      "expect": "WA",
+      "why": "The yard adds the new capacity gap on a change without taking the old one away."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-recounts-the-yard.java"
+      },
+      "expect": "TLE",
+      "why": "`gained()` walks a linked list of all coaches by index."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 4\nC 10\nS 10 2\nH 10 3\ns 1\ns 2\ns 3\ng\n",
+          "expected": "40 40\n0 62\n50 47\n59\n",
+          "explanation": "The sleeper wrote `0`, since `side` and `berths` were both still `0`. The chair car wrote `50`, before `removed` got `3`."
+        },
+        {
+          "input": "2 3\nH 2 0\nC 1\nu 1 4\nu 2 5\ng\n",
+          "expected": "-4\n",
+          "explanation": "Removing 4 seats after the register was written gives `-4`. The plain coach ignores the change."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nC 1\ng\n",
+          "note": "one plain coach"
+        },
+        {
+          "input": "1 1\nS 1 0\ns 1\n",
+          "note": "one sleeper shown"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\nC 1000\nS 1000 5\nH 1000 5\ns 1\ns 2\ns 3\ng\n",
+          "note": "largest rows of each kind"
+        },
+        {
+          "input": "1 2\nH 1 5\ns 1\ng\n",
+          "note": "smallest chair with most seats removed"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\nC 3\nu 1 5\ns 1\ng\n",
+          "note": "change a plain coach"
+        },
+        {
+          "input": "1 5\nS 2 1\ns 1\nu 1 5\ns 1\nu 1 0\ns 1\n",
+          "note": "first never changes"
+        },
+        {
+          "input": "1 5\nH 4 1\nu 1 5\ng\nu 1 0\ng\ns 1\n",
+          "note": "chair changed twice"
+        },
+        {
+          "input": "3 1\nH 1 0\nH 2 0\nH 3 0\ng\n",
+          "note": "only chairs with nothing removed"
+        },
+        {
+          "input": "2 6\nS 1 1\nH 1 1\ng\nu 1 3\ng\nu 2 3\ng\ns 2\n",
+          "note": "totals between changes"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\nH 5 5\nH 5 5\ng\ng\n",
+          "note": "gained goes below zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          10,
+          "sleeper"
+        ],
+        [
+          4,
+          3,
+          10,
+          "chair"
+        ],
+        [
+          5,
+          4,
+          12,
+          "plain"
+        ],
+        [
+          6,
+          4,
+          12,
+          "shows"
+        ],
+        [
+          7,
+          4,
+          12,
+          "changes"
+        ],
+        [
+          8,
+          5,
+          15,
+          "mix"
+        ],
+        [
+          9,
+          5,
+          15,
+          "sleeper"
+        ],
+        [
+          10,
+          6,
+          15,
+          "chair"
+        ],
+        [
+          11,
+          6,
+          20,
+          "mix"
+        ],
+        [
+          12,
+          7,
+          20,
+          "shows"
+        ],
+        [
+          13,
+          7,
+          20,
+          "changes"
+        ],
+        [
+          14,
+          8,
+          25,
+          "mix"
+        ],
+        [
+          15,
+          8,
+          25,
+          "sleeper"
+        ],
+        [
+          16,
+          9,
+          25,
+          "mix"
+        ],
+        [
+          17,
+          10,
+          30,
+          "chair"
+        ],
+        [
+          18,
+          10,
+          30,
+          "changes"
+        ],
+        [
+          19,
+          2,
+          30,
+          "mix"
+        ],
+        [
+          20,
+          12,
+          30,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          30000,
+          60000,
+          "mix"
+        ],
+        [
+          22,
+          30000,
+          60000,
+          "shows"
+        ],
+        [
+          23,
+          30000,
+          60000,
+          "changes"
+        ],
+        [
+          24,
+          30000,
+          60000,
+          "chair"
+        ],
+        [
+          25,
+          29999,
+          60000,
+          "sleeper"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          60000,
+          "totals"
+        ],
+        [
+          32,
+          30000,
+          60000,
+          "totals"
+        ],
+        [
+          33,
+          30000,
+          60000,
+          "big"
+        ],
+        [
+          34,
+          30000,
+          60000,
+          "sleeper"
+        ],
+        [
+          35,
+          30000,
+          60000,
+          "plain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Java runs the parent constructor before any field of the child gets its value.",
+    "At that moment an `int` field of the child is `0`, even one written as `int side = 6;`.",
+    "So call `capacity()` inside `Coach` itself and let it answer what it can; do not correct `first` later."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * q)",
+      "space": "O(n)",
+      "summary": "Add `capacity() - first` over all coaches for every `g`."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "summary": "The constructor calls the overridden method as told; the yard keeps the sum and adjusts it on each change."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does an overridden method see when the parent constructor calls it?",
+    "back": "The child's fields still hold their defaults (`0`, `false`, `null`), even those with a value at the declaration, unless it is a `final` constant."
+  },
+  "related": [
+    "java-railway-coach-two-rate-boards",
+    "java-railway-parcel-office-four-rules"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Seats ki ginti bahut jaldi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Phir `n` lines: `C rows`, `S rows berths` ya `H rows removed`. Phir `q` lines: `u i x` (change), `s i` (show) ya `g` (gained).",
+      "output_format": "`s i` ke liye us coach ka `first` aur `capacity()` print karo. `g` ke liye `gained()`.",
+      "constraints": "- `1 ≤ n ≤ 30000`\n- `1 ≤ q ≤ 60000`\n- `1 ≤ rows ≤ 1000`\n- `0 ≤ berths, removed, x ≤ 5`\n- `1 ≤ i ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Input ki kam se kam ek line output maangti hai."
+      },
+      "hints": [
+        "Java child ke kisi bhi field ko value milne se pehle parent ka constructor chalata hai.",
+        "Us pal child ka `int` field `0` hota hai, `int side = 6;` likha field bhi.",
+        "Isliye `capacity()` ko `Coach` ke andar hi call karo aur jo jawab de use rehne do; `first` baad mein theek mat karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har `g` par sab coaches ka `capacity() - first` jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Constructor kahe mutabiq overridden method call karta hai; yard sum rakhta hai aur har change par use theek karta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sleeper ne `0` likha, kyunki `side` aur `berths` dono tab `0` the. Chair car ne `50` likha, `removed` ko `3` milne se pehle."
+            },
+            {
+              "explanation": "Register likhne ke baad 4 seats hatane se `-4` aata hai. Plain coach change ko ignore karta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Parent constructor overridden method call kare to method ko kya dikhta hai?",
+        "back": "Child ke fields abhi default par hote hain (`0`, `false`, `null`), declaration par value wale bhi, jab tak `final` constant na ho."
+      }
+    }
+  }
+}
