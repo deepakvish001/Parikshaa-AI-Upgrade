@@ -1,0 +1,230 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-warehouse-truck-loading-in-arrival-order",
+  "version": 1,
+  "title": "Warehouse: load trucks in arrival order",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "tags": {
+    "topics": [
+      "recursive-cte",
+      "simulation"
+    ],
+    "patterns": [
+      "greedy-packing",
+      "stateful-scan"
+    ],
+    "extra": [
+      "capacity-reset",
+      "ties"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Interview and top level",
+      "position": 104
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "Each loading dock of a warehouse fills trucks with parcels **strictly in the order they arrive**. Parcels are never reordered and a truck that has left never comes back.\n\n**Tables**\n\n`docks`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `dock` | TEXT, primary key | |\n| `capacity_kg` | INTEGER, not null | Most a truck at this dock can carry, above 0 |\n\n`parcels`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `parcel_id` | INTEGER, primary key | |\n| `dock` | TEXT, not null | |\n| `arrived_at` | TEXT, not null | `'YYYY-MM-DD HH:MM'` |\n| `weight_kg` | INTEGER | 0 or more; **NULL if not weighed yet** |\n\nAt each dock take parcels by `arrived_at`, then `parcel_id`. A parcel goes into the current truck if the load stays **at or below** `capacity_kg`. Otherwise that truck leaves and the parcel starts the next one. A parcel that is **not weighed**, or is **heavier than the capacity**, is set aside: it is loaded on no truck and **does not** close the current truck.\n\n**Task:** for every truck return `dock`, `truck_no` (1, 2, 3 … per dock), `first_parcel_id`, `last_parcel_id` (first and last loaded, in loading order), `parcels` (how many) and `load_kg`. A dock that loads nothing has no row. Sort by `dock`, then `truck_no`.",
+  "schema_sql": "CREATE TABLE docks (\n  dock TEXT PRIMARY KEY,\n  capacity_kg INTEGER NOT NULL\n);\nCREATE TABLE parcels (\n  parcel_id INTEGER PRIMARY KEY,\n  dock TEXT NOT NULL REFERENCES docks(dock),\n  arrived_at TEXT NOT NULL,\n  weight_kg INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO docks VALUES ('D1', 100);\nINSERT INTO parcels VALUES (1, 'D1', '2026-11-05 08:00', 60), (2, 'D1', '2026-11-05 08:01', 50), (3, 'D1', '2026-11-05 08:02', 30);",
+      "explanation": "60 fits. 50 would make 110, so truck 1 leaves with only 60. Truck 2 takes 50 and 30."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO docks VALUES ('D1', 50), ('D2', 80);\nINSERT INTO parcels VALUES (1, 'D1', '2026-11-05 08:00', 20), (2, 'D1', '2026-11-05 08:01', 20), (3, 'D1', '2026-11-05 08:02', 20), (10, 'D2', '2026-11-05 09:00', 70), (11, 'D2', '2026-11-05 09:01', 5);",
+      "explanation": "D1: the third 20 would make 60, so it starts truck 2. D2 fits both parcels in one truck."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "not-weighed",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO docks VALUES ('D1', 100), ('D2', 100);\nINSERT INTO parcels VALUES (1, 'D1', '2026-11-05 08:00', NULL), (2, 'D1', '2026-11-05 08:01', 40), (3, 'D1', '2026-11-05 08:02', NULL), (4, 'D1', '2026-11-05 08:03', 50), (5, 'D1', '2026-11-05 08:04', NULL), (6, 'D1', '2026-11-05 08:05', 30), (7, 'D1', '2026-11-05 08:06', NULL), (20, 'D2', '2026-11-05 08:00', NULL), (21, 'D2', '2026-11-05 08:01', NULL);"
+    },
+    {
+      "id": "same-minute",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO docks VALUES ('D1', 100);\nINSERT INTO parcels VALUES (5, 'D1', '2026-11-05 08:00', 70), (2, 'D1', '2026-11-05 08:00', 60), (3, 'D1', '2026-11-05 08:00', 40), (9, 'D1', '2026-11-05 08:00', 30), (1, 'D1', '2026-11-05 08:01', 100);"
+    },
+    {
+      "id": "same-weights",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO docks VALUES ('D1', 100), ('D2', 100);\nINSERT INTO parcels VALUES (1, 'D1', '2026-11-05 08:00', 50), (2, 'D1', '2026-11-05 08:01', 50), (3, 'D1', '2026-11-05 08:02', 50), (4, 'D1', '2026-11-05 08:03', 50), (5, 'D1', '2026-11-05 08:04', 50), (20, 'D2', '2026-11-05 08:00', 34), (21, 'D2', '2026-11-05 08:01', 34), (22, 'D2', '2026-11-05 08:02', 34), (23, 'D2', '2026-11-05 08:03', 34);"
+    },
+    {
+      "id": "quiet-docks",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO docks VALUES ('D1', 100), ('D2', 100), ('D3', 10);\nINSERT INTO parcels VALUES (1, 'D2', '2026-11-05 08:00', 5);"
+    },
+    {
+      "id": "exact-fill",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO docks VALUES ('D1', 100);\nINSERT INTO parcels VALUES (1, 'D1', '2026-11-05 08:00', 60), (2, 'D1', '2026-11-05 08:01', 40), (3, 'D1', '2026-11-05 08:02', 100), (4, 'D1', '2026-11-05 08:03', 1), (5, 'D1', '2026-11-05 08:04', 99), (6, 'D1', '2026-11-05 08:05', 100);"
+    },
+    {
+      "id": "too-heavy",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO docks VALUES ('D1', 100), ('D2', 30);\nINSERT INTO parcels VALUES (1, 'D1', '2026-11-05 08:00', 101), (2, 'D1', '2026-11-05 08:01', 40), (3, 'D1', '2026-11-05 08:02', 150), (4, 'D1', '2026-11-05 08:03', 50), (5, 'D1', '2026-11-05 08:04', 200), (6, 'D1', '2026-11-05 08:05', 20), (20, 'D2', '2026-11-05 08:00', 31), (21, 'D2', '2026-11-05 08:01', 99);"
+    },
+    {
+      "id": "zero-weights",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO docks VALUES ('D1', 10);\nINSERT INTO parcels VALUES (1, 'D1', '2026-11-05 08:00', 0), (2, 'D1', '2026-11-05 08:01', 0), (3, 'D1', '2026-11-05 08:02', 10), (4, 'D1', '2026-11-05 08:03', 0), (5, 'D1', '2026-11-05 08:04', 0), (6, 'D1', '2026-11-05 08:05', 1), (7, 'D1', '2026-11-05 08:06', 0), (8, 'D1', '2026-11-05 08:07', 9), (9, 'D1', '2026-11-05 08:08', 0);"
+    },
+    {
+      "id": "ids-not-in-order",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO docks VALUES ('D1', 100);\nINSERT INTO parcels VALUES (1, 'D1', '2026-11-05 11:00', 80), (2, 'D1', '2026-11-05 09:00', 30), (3, 'D1', '2026-11-05 10:00', 60), (4, 'D1', '2026-11-05 08:00', 50), (5, 'D1', '2026-11-06 07:00', 10), (6, 'D1', '2026-11-04 23:00', 20);"
+    },
+    {
+      "id": "wasted-space",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO docks VALUES ('D1', 100);\nINSERT INTO parcels VALUES (1, 'D1', '2026-11-05 08:00', 60), (2, 'D1', '2026-11-05 08:01', 50), (3, 'D1', '2026-11-05 08:02', 60), (4, 'D1', '2026-11-05 08:03', 50), (5, 'D1', '2026-11-05 08:04', 60), (6, 'D1', '2026-11-05 08:05', 30), (7, 'D1', '2026-11-05 08:06', 10), (8, 'D1', '2026-11-05 08:07', 1);"
+    },
+    {
+      "id": "shift",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "13 4 90"
+      }
+    },
+    {
+      "id": "season",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "57 8 220"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-jump-to-next-truck.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-running-sum-buckets.sql"
+      },
+      "why": "Divides the running total by the capacity, which assumes a parcel can fill the empty space left in an earlier truck."
+    },
+    {
+      "src": {
+        "$file": "wrong-strictly-below.sql"
+      },
+      "why": "Sends the truck away when the load would be exactly the capacity, which is allowed."
+    },
+    {
+      "src": {
+        "$file": "wrong-heavy-closes-truck.sql"
+      },
+      "why": "Lets a too-heavy parcel take a truck of its own, which closes the current one and skips a truck number."
+    },
+    {
+      "src": {
+        "$file": "wrong-id-order.sql"
+      },
+      "why": "Loads by parcel_id, which is not the order of arrival."
+    }
+  ],
+  "starter": "-- dock, truck_no, first_parcel_id, last_parcel_id, parcels, load_kg\nSELECT dock, 1 AS truck_no\nFROM docks\nORDER BY dock;",
+  "hints": [
+    "Whether a parcel fits depends on where the current truck started. Can a running total alone know that?",
+    "Number the loadable parcels per dock in arrival order, then walk them with a recursive CTE that carries `truck_no` and the load.",
+    "At each step: if load + weight is above the capacity, add 1 to `truck_no` and set the load to this weight; else add the weight. Group by dock and truck at the end."
+  ],
+  "approaches": [
+    {
+      "name": "Walk parcel by parcel",
+      "summary": "A recursive CTE carries the truck number and its load along the numbered queue."
+    },
+    {
+      "name": "Jump truck by truck",
+      "summary": "Use running totals to find where the next truck starts, recursing once per truck instead of once per parcel."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How do you do greedy packing with a capacity reset in SQL?",
+    "back": "The reset depends on earlier resets, so SUM() OVER cannot do it. Number the rows, then a recursive CTE carries (group, load) and resets when load + w > cap."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Warehouse: arrival order mein truck bharo",
+      "stem": "Warehouse ka har loading dock parcels ko **strictly aane ke order mein** truck mein bharta hai. Parcels ka order kabhi nahi badalta aur nikal chuka truck wapas nahi aata.\n\n**Tables**\n\n`docks`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `dock` | TEXT, primary key | |\n| `capacity_kg` | INTEGER, not null | Is dock ka truck zyada se zyada itna le ja sakta hai, 0 se bada |\n\n`parcels`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `parcel_id` | INTEGER, primary key | |\n| `dock` | TEXT, not null | |\n| `arrived_at` | TEXT, not null | `'YYYY-MM-DD HH:MM'` |\n| `weight_kg` | INTEGER | 0 ya zyada; **abhi tola nahi to NULL** |\n\nHar dock par parcels `arrived_at`, phir `parcel_id` se lo. Load `capacity_kg` ke **barabar ya neeche** rahe to parcel current truck mein jaata hai. Warna woh truck nikal jaata hai aur parcel agla truck shuru karta hai. **Bina tola** ya **capacity se bhaari** parcel alag rakh diya jaata hai: kisi truck mein nahi chadhta aur current truck ko band **nahi** karta.\n\n**Task:** har truck ke liye `dock`, `truck_no` (har dock mein 1, 2, 3 …), `first_parcel_id`, `last_parcel_id` (loading order mein pehla aur aakhri), `parcels` (kitne) aur `load_kg` do. Jis dock par kuch load nahi hota uski koi row nahi. `dock`, phir `truck_no` se sort karo.",
+      "hints": [
+        "Parcel fit hoga ya nahi, yeh is par tika hai ki current truck kahan se shuru hua. Kya akela running total yeh jaan sakta hai?",
+        "Har dock ke loadable parcels ko arrival order mein number do, phir recursive CTE se chalo jo `truck_no` aur load saath rakhe.",
+        "Har step par: load + weight capacity se upar ho to `truck_no` mein 1 jodo aur load ko is weight par set karo; warna weight jodo. Aakhir mein dock aur truck se group karo."
+      ],
+      "approaches": [
+        {
+          "name": "Walk parcel by parcel",
+          "summary": "Recursive CTE numbered queue par truck number aur uska load saath le chalta hai."
+        },
+        {
+          "name": "Jump truck by truck",
+          "summary": "Running totals se agli truck ka start dhundho; recursion har parcel ki jagah har truck par ek baar."
+        }
+      ],
+      "revision_card": {
+        "front": "SQL mein capacity reset wali greedy packing kaise karoge?",
+        "back": "Reset pichhle resets par tika hai, isliye SUM() OVER se nahi hoga. Rows number karo, phir recursive CTE (group, load) le chale aur load + w > cap par reset kare."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

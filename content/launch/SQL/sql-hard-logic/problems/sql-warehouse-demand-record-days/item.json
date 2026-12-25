@@ -1,0 +1,230 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-warehouse-demand-record-days",
+  "version": 1,
+  "title": "Warehouse: every time demand broke its record",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "window-functions",
+      "aggregation"
+    ],
+    "patterns": [
+      "running-max",
+      "query-rewrite"
+    ],
+    "extra": [
+      "window-frame",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Interview and top level",
+      "position": 102
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A warehouse planner raises the safety stock of an item **only on the days its demand beats its own all-time record**. The old report compares every day with all earlier days through a self join and no longer finishes in time. Write it so it does.\n\n**Table**\n\n`picks`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `pick_id` | INTEGER, primary key | |\n| `sku` | TEXT, not null | Item code |\n| `picked_on` | TEXT, not null | ISO date |\n| `units` | INTEGER | Units picked, negative for a return to shelf; **NULL if the scanner failed** |\n\nThere are several picks per item per day. The **demand** of an item on a day is the sum of its non-NULL `units` that day. A day with no row, or whose picks are all NULL, has no demand and is ignored.\n\nA day is a **record day** if its demand is **strictly greater** than the demand of every earlier day of the same `sku`. The first day with a demand is always a record day; equalling the record is not breaking it.\n\n**Task:** return one row per record day: `sku`, `record_day`, `units` (that day's demand), `previous_units` (the demand of the record it broke) and `days_stood` (calendar days from that earlier record day to this one). Both are NULL for an item's first record day. Sort by `sku`, then `record_day`.",
+  "schema_sql": "CREATE TABLE picks (\n  pick_id INTEGER PRIMARY KEY,\n  sku TEXT NOT NULL,\n  picked_on TEXT NOT NULL,\n  units INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO picks VALUES (1, 'BOLT', '2026-11-01', 10), (2, 'BOLT', '2026-11-02', 8), (3, 'BOLT', '2026-11-03', 7), (4, 'BOLT', '2026-11-04', 12), (5, 'TAPE', '2026-11-02', 5), (6, 'TAPE', '2026-11-06', 9);",
+      "explanation": "BOLT: 10 is the first record; 8 and 7 are below it; 12 on 4 November breaks a record that stood 3 days. TAPE breaks its 5 after 4 days."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO picks VALUES (1, 'GLUE', '2026-11-10', 20), (2, 'GLUE', '2026-11-11', 30), (3, 'GLUE', '2026-11-12', 15);",
+      "explanation": "Records on the 10th and 11th only."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "dead-scanner",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO picks VALUES (1, 'A', '2026-11-01', NULL), (2, 'A', '2026-11-02', NULL), (3, 'A', '2026-11-03', -4), (4, 'A', '2026-11-04', NULL), (5, 'A', '2026-11-04', 6), (6, 'A', '2026-11-05', NULL), (7, 'B', '2026-11-01', NULL), (8, 'C', '2026-11-01', NULL), (9, 'C', '2026-11-02', 3);"
+    },
+    {
+      "id": "equal-record",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO picks VALUES (1, 'A', '2026-11-01', 9), (2, 'A', '2026-11-02', 9), (3, 'A', '2026-11-03', 4), (4, 'A', '2026-11-04', 9), (5, 'A', '2026-11-05', 10), (6, 'A', '2026-11-06', 10), (7, 'B', '2026-11-01', 9), (8, 'B', '2026-11-02', 9);"
+    },
+    {
+      "id": "two-shifts",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO picks VALUES (1, 'A', '2026-11-01', 5), (2, 'A', '2026-11-01', 5), (3, 'A', '2026-11-02', 8), (4, 'A', '2026-11-02', 8), (5, 'A', '2026-11-03', 9), (6, 'A', '2026-11-03', 7), (7, 'A', '2026-11-03', 1), (8, 'B', '2026-11-01', 7), (9, 'B', '2026-11-02', 4), (10, 'B', '2026-11-02', 4);"
+    },
+    {
+      "id": "one-day-each",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO picks VALUES (1, 'Z', '2026-11-03', 2), (2, 'Y', '2026-11-01', 2), (3, 'X', '2026-11-02', 0);"
+    },
+    {
+      "id": "zig-zag",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO picks VALUES (1, 'A', '2026-11-01', 50), (2, 'A', '2026-11-02', 10), (3, 'A', '2026-11-03', 20), (4, 'A', '2026-11-04', 30), (5, 'A', '2026-11-05', 40), (6, 'A', '2026-11-06', 50), (7, 'A', '2026-11-20', 51);"
+    },
+    {
+      "id": "calendar",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO picks VALUES (1, 'A', '2028-02-28', 1), (2, 'A', '2028-03-01', 2), (3, 'A', '2029-03-01', 3), (4, 'B', '2026-12-31', 5), (5, 'B', '2027-01-01', 6), (6, 'B', '2027-12-31', 7);"
+    },
+    {
+      "id": "returns",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO picks VALUES (1, 'A', '2026-11-01', -5), (2, 'A', '2026-11-02', -2), (3, 'A', '2026-11-02', -1), (4, 'A', '2026-11-03', 0), (5, 'A', '2026-11-04', 3), (6, 'A', '2026-11-04', -3), (7, 'A', '2026-11-05', 1), (8, 'B', '2026-11-01', 0), (9, 'B', '2026-11-02', 0);"
+    },
+    {
+      "id": "late-ids",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO picks VALUES (1, 'A', '2026-11-09', 12), (2, 'A', '2026-11-02', 4), (3, 'A', '2026-11-05', 12), (4, 'B', '2026-11-08', 1), (5, 'B', '2026-11-01', 2), (6, 'A', '2026-11-01', 3);"
+    },
+    {
+      "id": "interleaved",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO picks VALUES (1, 'A', '2026-11-01', 100), (2, 'B', '2026-11-02', 10), (3, 'A', '2026-11-03', 90), (4, 'B', '2026-11-04', 20), (5, 'C', '2026-11-05', 15), (6, 'B', '2026-11-06', 30);"
+    },
+    {
+      "id": "quarter",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "23 8 120"
+      }
+    },
+    {
+      "id": "year",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 12 365"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-not-exists.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-per-pick.sql"
+      },
+      "why": "Treats every pick row as a day, so two shifts are never added up."
+    },
+    {
+      "src": {
+        "$file": "wrong-equal-counts.sql"
+      },
+      "why": "`>=` counts a day that only equals the record."
+    },
+    {
+      "src": {
+        "$file": "wrong-yesterday-only.sql"
+      },
+      "why": "Compares with the previous day only, so every rise looks like a record."
+    },
+    {
+      "src": {
+        "$file": "wrong-null-as-zero.sql"
+      },
+      "why": "A day with only failed scans becomes a demand of 0 and can be reported as the first record."
+    }
+  ],
+  "starter": "-- sku, record_day, units, previous_units, days_stood\nSELECT sku, picked_on AS record_day, units\nFROM picks\nORDER BY sku, record_day;",
+  "hints": [
+    "First make one row per item per day. What should a day with only NULL scans become?",
+    "A window can carry the best demand so far: `MAX(units)` with the frame `ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING`.",
+    "Keep only the record rows in a second step; then `LAG` over those rows gives the record that was broken and its date."
+  ],
+  "approaches": [
+    {
+      "name": "Self join with NOT EXISTS",
+      "summary": "A day is a record if no earlier day is at least as high. Correct, but it compares pairs of days."
+    },
+    {
+      "name": "Running max, then LAG",
+      "summary": "One pass finds the best before each day; a second window over only the record rows finds the broken record."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "revision_card": {
+    "front": "How do you list the days a value broke its all-time record without a self join?",
+    "back": "Aggregate per day; MAX(x) OVER (... ROWS UNBOUNDED PRECEDING TO 1 PRECEDING); keep x > best or best IS NULL; LAG over the kept rows gives the previous record."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Warehouse: demand ne record kab-kab toda",
+      "stem": "Warehouse planner kisi item ka safety stock **sirf un dinon par badhata hai jab uski demand apna hi ab tak ka record todti hai**. Purani report self join se har din ko saare pehle dinon se compare karti hai aur ab time par khatam nahi hoti. Aisi likho ki ho.\n\n**Table**\n\n`picks`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `pick_id` | INTEGER, primary key | |\n| `sku` | TEXT, not null | Item code |\n| `picked_on` | TEXT, not null | ISO date |\n| `units` | INTEGER | Uthaye gaye units, shelf par wapsi ho to negative; **scanner fail hua to NULL** |\n\nEk item ke ek din mein kai picks hote hain. Kisi din item ki **demand** us din ke non-NULL `units` ka sum hai. Jis din koi row nahi, ya saare picks NULL hain, us din koi demand nahi aur woh ignore hota hai.\n\nDin **record day** hai agar uski demand usi `sku` ke har pehle din ki demand se **strictly zyada** hai. Demand wala pehla din hamesha record day hai; record ki barabari karna todna nahi hai.\n\n**Task:** har record day ki ek row do: `sku`, `record_day`, `units` (us din ki demand), `previous_units` (jo record toota uski demand) aur `days_stood` (us pichhle record day se is din tak calendar days). Item ke pehle record day par dono NULL hain. `sku`, phir `record_day` se sort karo.",
+      "hints": [
+        "Pehle har item ke har din ki ek row banao. Sirf NULL scans wale din ka kya hona chahiye?",
+        "Window ab tak ki sabse badi demand saath le ja sakta hai: `MAX(units)` frame `ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING` ke saath.",
+        "Doosre step mein sirf record rows rakho; phir un rows par `LAG` toota record aur uski date deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "Self join with NOT EXISTS",
+          "summary": "Din record hai agar koi pehle wala din utna ya usse zyada nahi. Sahi hai, par dinon ke jode compare karta hai."
+        },
+        {
+          "name": "Running max, then LAG",
+          "summary": "Ek pass har din se pehle ka best nikalta hai; sirf record rows par doosra window tuta hua record dhundhta hai."
+        }
+      ],
+      "revision_card": {
+        "front": "Self join ke bina all-time record todne wale din kaise nikaloge?",
+        "back": "Din ke hisaab se aggregate; MAX(x) OVER (... ROWS UNBOUNDED PRECEDING se 1 PRECEDING); x > best ya best IS NULL rakho; bachi rows par LAG pichhla record deta hai."
+      },
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}
