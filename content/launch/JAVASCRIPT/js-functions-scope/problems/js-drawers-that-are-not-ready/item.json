@@ -1,0 +1,508 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-drawers-that-are-not-ready",
+  "version": 1,
+  "title": "The drawers that are not ready",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1400,
+  "tags": {
+    "topics": [
+      "scope",
+      "functions"
+    ],
+    "patterns": [
+      "temporal-dead-zone",
+      "closures"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic temporal dead zone of let and const, read through closures.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Functions in depth",
+      "position": 8
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `d` and `q`. Each of the next `d` lines describes a drawer: `kind value`. The kinds are `let`, `const`, `var` and `torn`. A value is an integer, `null`, `false`, `nan` (the value NaN) or `blank` (the empty string). Each of the next `q` lines is `step i` (the program moves drawer `i` one step forward) or `check w` (watcher `w`, 1 or 2, checks).\n\nThe steps of each kind:\n\n- `let`: at first not declared yet; after one step declared without a value; after two steps it holds the value.\n- `const`: at first not declared yet; after one step it holds the value.\n- `var`: at first the `var` line has not run; after one step it holds the value.\n- `torn`: at first a `const` not declared yet; after one step the `const` is `null`, and reading takes a property of it.\n\nMore steps change nothing.",
+  "output_format": "For every `check` line print the string that the watcher returns.",
+  "constraints": "- `1 ≤ d ≤ 20`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ i ≤ d`\n- Integer values are between `-1000` and `1000`.\n- There is at least one `check` line.",
+  "constraints_structured": [
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty string value is printed as a lone `=`. There is always at least one check.",
+    "case": "The words are lower case; `NaN` comes from `String(value)` as written."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-null-counted-empty.js"
+      },
+      "expect": "WA",
+      "why": "`== undefined` is also true for `null`, which is a value."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-every-error-is-later.js"
+      },
+      "expect": "WA",
+      "why": "All errors are called `later`, so a torn drawer is never `broken`."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-memory-shared.js"
+      },
+      "expect": "WA",
+      "why": "The flags live outside makeWatcher, so one watcher uses up the news of the other."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 4\nlet 7\nvar 0\ncheck 1\nstep 1\nstep 2\ncheck 1\n",
+          "expected": "later empty\nempty* =0\n",
+          "explanation": "The `let` drawer cannot be read at first; after one step it is declared but empty, and it has just opened. The `var` drawer now holds 0."
+        },
+        {
+          "input": "2 5\nconst null\ntorn 1\ncheck 2\nstep 1\nstep 2\ncheck 1\ncheck 2\n",
+          "expected": "later later\n=null broken\n=null* broken*\n",
+          "explanation": "Watcher 1 checks for the first time, so nothing is new for it. Watcher 2 saw both as `later` before, so both get `*`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nlet 5\ncheck 1\n",
+          "note": "one drawer, one check"
+        },
+        {
+          "input": "1 3\nvar 3\ncheck 1\nstep 1\ncheck 1\n",
+          "note": "one var drawer is never later"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 4\nconst 1000\nconst -1000\ncheck 1\nstep 1\nstep 2\ncheck 1\n",
+          "note": "largest and smallest numbers"
+        },
+        {
+          "input": "1 6\nlet 4\nstep 1\nstep 1\nstep 1\nstep 1\ncheck 1\ncheck 1\n",
+          "note": "steps beyond the end"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 6\nconst null\nconst false\nconst nan\nconst blank\nconst 0\nstep 1\nstep 2\nstep 3\nstep 4\nstep 5\ncheck 1\n",
+          "note": "every falsy value"
+        },
+        {
+          "input": "1 4\nconst 9\ncheck 1\nstep 1\ncheck 1\ncheck 1\n",
+          "note": "the star shows once only"
+        },
+        {
+          "input": "1 4\ntorn 0\ncheck 1\nstep 1\ncheck 1\ncheck 1\n",
+          "note": "torn drawer goes from later to broken"
+        },
+        {
+          "input": "1 5\nlet null\nstep 1\ncheck 1\ncheck 1\nstep 1\ncheck 1\n",
+          "note": "let stays empty between two checks"
+        },
+        {
+          "input": "2 5\nlet 1\nconst 2\ncheck 1\ncheck 2\nstep 2\ncheck 1\ncheck 2\n",
+          "note": "two watchers see the same opening"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\nvar blank\nstep 1\ncheck 2\n",
+          "note": "the answer is a lone equals sign"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          5,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          6,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          7,
+          "lets"
+        ],
+        [
+          4,
+          2,
+          8,
+          "torn"
+        ],
+        [
+          5,
+          3,
+          9,
+          "falsy"
+        ],
+        [
+          6,
+          1,
+          8,
+          "lets"
+        ],
+        [
+          7,
+          4,
+          10,
+          "checks"
+        ],
+        [
+          8,
+          3,
+          10,
+          "solo"
+        ],
+        [
+          9,
+          2,
+          9,
+          "falsy"
+        ],
+        [
+          10,
+          4,
+          8,
+          "torn"
+        ],
+        [
+          11,
+          5,
+          12,
+          "mix"
+        ],
+        [
+          12,
+          2,
+          12,
+          "checks"
+        ],
+        [
+          13,
+          3,
+          11,
+          "solo"
+        ],
+        [
+          14,
+          6,
+          14,
+          "mix"
+        ],
+        [
+          15,
+          4,
+          9,
+          "lets"
+        ],
+        [
+          16,
+          5,
+          10,
+          "falsy"
+        ],
+        [
+          17,
+          1,
+          6,
+          "torn"
+        ],
+        [
+          18,
+          3,
+          14,
+          "checks"
+        ],
+        [
+          19,
+          6,
+          12,
+          "lets"
+        ],
+        [
+          20,
+          4,
+          15,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          20,
+          2000,
+          "mix"
+        ],
+        [
+          32,
+          20,
+          2000,
+          "checks"
+        ],
+        [
+          33,
+          20,
+          2000,
+          "lets"
+        ],
+        [
+          34,
+          18,
+          2000,
+          "solo"
+        ],
+        [
+          35,
+          20,
+          2000,
+          "falsy"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          20,
+          2000,
+          "torn"
+        ],
+        [
+          42,
+          20,
+          2000,
+          "falsy"
+        ],
+        [
+          43,
+          20,
+          2000,
+          "checks"
+        ],
+        [
+          44,
+          20,
+          2000,
+          "mix"
+        ],
+        [
+          45,
+          20,
+          2000,
+          "lets"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Reading a `let` or `const` before its declaration line has run throws. You can catch that.",
+    "Look at the type of the error, and test for `undefined` with `===`, because `null`, `0` and `\"\"` are values.",
+    "Keep an array of booleans inside `makeWatcher`, one for each drawer, saying whether it was `later` last time."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(d) per check",
+      "space": "O(d) per watcher",
+      "summary": "Keep the previous words of every drawer in the watcher and compare them with `later` at the next check."
+    },
+    {
+      "name": "optimal",
+      "time": "O(d) per check",
+      "space": "O(d) per watcher",
+      "summary": "Each watcher closes over its own array of flags; try and catch sorts the ReferenceError from the other errors."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What is the temporal dead zone, and how does it differ from `var`?",
+    "back": "From the start of the scope until the `let` or `const` line runs, any read throws a ReferenceError; a `var` just reads `undefined`."
+  },
+  "related": [
+    "js-bag-rules-written-below",
+    "js-one-collect-for-every-clerk"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Jo drawers abhi ready nahi",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `d` aur `q` hain. Agli `d` lines mein har ek drawer batati hai: `kind value`. Kinds hain `let`, `const`, `var` aur `torn`. Value ek integer, `null`, `false`, `nan` (value NaN) ya `blank` (khaali string) hai. Agli `q` lines mein har ek `step i` (program drawer `i` ko ek kadam aage badhata hai) ya `check w` (watcher `w`, 1 ya 2, check karta hai) hai.\n\nHar kind ke steps:\n\n- `let`: shuru mein abhi declare nahi hua; ek step ke baad bina value ke declare; do steps ke baad usmein value hai.\n- `const`: shuru mein abhi declare nahi hua; ek step ke baad usmein value hai.\n- `var`: shuru mein `var` wali line chali nahi hai; ek step ke baad usmein value hai.\n- `torn`: shuru mein ek `const` jo abhi declare nahi hua; ek step ke baad wo `const` `null` hai, aur padhna uski property leta hai.\n\nAur steps se kuch nahi badalta.",
+      "output_format": "Har `check` line ke liye wo string print karo jo watcher lautata hai.",
+      "constraints": "- `1 ≤ d ≤ 20`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ i ≤ d`\n- Integer values `-1000` se `1000` ke beech hain.\n- Kam se kam ek `check` line hoti hai.",
+      "statement_rules": {
+        "output_when_empty": "Khaali string value akele `=` se print hoti hai. Kam se kam ek check hamesha hota hai.",
+        "case": "Words lower case hain; `NaN` `String(value)` se waisa hi aata hai."
+      },
+      "hints": [
+        "`let` ya `const` ko uski declaration line chalne se pehle padhna error deta hai. Use catch kar sakte ho.",
+        "Error ka type dekho, aur `undefined` ko `===` se check karo, kyunki `null`, `0` aur `\"\"` values hain.",
+        "`makeWatcher` ke andar booleans ka array rakho, har drawer ke liye ek, jo bataye ki pichhli baar wo `later` tha ya nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Watcher mein har drawer ke pichhle words rakho aur agle check par unhe `later` se compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har watcher apne flags ka array closure mein rakhta hai; try aur catch ReferenceError ko baaki errors se alag karte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`let` drawer pehle padha nahi ja sakta; ek step ke baad wo declare hai par khaali, aur abhi abhi khula hai. `var` drawer mein ab 0 hai."
+            },
+            {
+              "explanation": "Watcher 1 pehli baar check karta hai, isliye uske liye kuch naya nahi. Watcher 2 ne dono ko pehle `later` dekha tha, isliye dono par `*` hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Temporal dead zone kya hai, aur `var` se kaise alag hai?",
+        "back": "Scope shuru hone se `let` ya `const` line chalne tak har read ReferenceError deta hai; `var` bas `undefined` deta hai."
+      }
+    }
+  }
+}

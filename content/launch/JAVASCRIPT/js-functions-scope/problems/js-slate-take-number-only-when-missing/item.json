@@ -1,0 +1,481 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "js-slate-take-number-only-when-missing",
+  "version": 1,
+  "title": "The slate that asks for a number",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "functions",
+      "default-parameters"
+    ],
+    "patterns": [
+      "default-evaluation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea that a default value is worked out at each call, only when needed.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-javascript",
+      "module": "Functions in depth",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines holds `unit k scene`, followed by the take if `k` is 2 or 3 and by the label if `k` is 3. `k` is the number of arguments the program passes. The word `-` means the program passes `undefined`, and `null` as a take means it passes `null`.",
+  "output_format": "One line for each call, then one line with two numbers: the calls of `nextTake` for unit 1 and for unit 2.",
+  "constraints": "- `1 ≤ q ≤ 2000`\n- `unit` is `1` or `2`\n- `1 ≤ k ≤ 3`\n- `1 ≤ scene ≤ 50`\n- a given take is between `0` and `999`\n- a label has 1 to 8 small letters",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "unit",
+      "type": "int",
+      "min": 1,
+      "max": 2
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 3
+    },
+    {
+      "name": "scene",
+      "type": "int",
+      "min": 1,
+      "max": 50
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one call."
+  },
+  "languages": [
+    "javascript"
+  ],
+  "starters": {
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-or-for-default.js"
+      },
+      "expect": "WA",
+      "why": "`||` treats a take of 0 and a null take as missing."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-nullish-for-default.js"
+      },
+      "expect": "WA",
+      "why": "`??` replaces null too, but only a missing or undefined take may be replaced."
+    },
+    {
+      "role": "wrong",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/wrong-asks-every-time.js"
+      },
+      "expect": "WA",
+      "why": "The number is asked before looking whether one was passed, so numbers are used up."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n1 1 7\n1 1 7\n2 1 7\n",
+          "expected": "7/1 take=1\n7/2 take=2\n7/1 take=1\n2 1\n",
+          "explanation": "No take is passed, so each call asks. The two units count separately."
+        },
+        {
+          "input": "4\n1 2 5 0\n1 3 5 null final\n1 2 5 -\n2 3 4 9 -\n",
+          "expected": "5/0 take=0\nfinal take=null\n5/1 take=1\n4/9 take=9\n1 0\n",
+          "explanation": "`0` and `null` are kept, so nothing is asked for them. Only `undefined` in the third call asks, and it gets number 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1\n",
+          "note": "one bare call"
+        },
+        {
+          "input": "1\n2 3 1 1 a\n",
+          "note": "one call with everything given"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 2 50 999\n2 1 50\n",
+          "note": "largest scene and take"
+        },
+        {
+          "input": "1\n1 3 50 - abcdefgh\n",
+          "note": "longest label with a missing take"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 2 3 0\n1 1 3\n",
+          "note": "zero take then a bare call"
+        },
+        {
+          "input": "2\n1 2 3 null\n1 1 3\n",
+          "note": "null take then a bare call"
+        },
+        {
+          "input": "2\n1 3 2 - -\n1 3 2 - -\n",
+          "note": "undefined written out for both"
+        },
+        {
+          "input": "3\n1 2 4 1\n1 2 4 2\n2 2 4 3\n",
+          "note": "given takes never ask"
+        },
+        {
+          "input": "3\n2 1 9\n2 1 8\n2 1 9\n",
+          "note": "only the second unit asks"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1 2 1 null\n2 2 1 0\n",
+          "note": "nothing is ever asked"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          5,
+          "bare"
+        ],
+        [
+          4,
+          4,
+          "given"
+        ],
+        [
+          5,
+          5,
+          "take"
+        ],
+        [
+          6,
+          6,
+          "zero"
+        ],
+        [
+          7,
+          6,
+          "nulls"
+        ],
+        [
+          8,
+          7,
+          "one"
+        ],
+        [
+          9,
+          8,
+          "mix"
+        ],
+        [
+          10,
+          8,
+          "mix"
+        ],
+        [
+          11,
+          9,
+          "take"
+        ],
+        [
+          12,
+          9,
+          "given"
+        ],
+        [
+          13,
+          5,
+          "zero"
+        ],
+        [
+          14,
+          5,
+          "nulls"
+        ],
+        [
+          15,
+          10,
+          "mix"
+        ],
+        [
+          16,
+          10,
+          "one"
+        ],
+        [
+          17,
+          7,
+          "bare"
+        ],
+        [
+          18,
+          12,
+          "mix"
+        ],
+        [
+          19,
+          6,
+          "given"
+        ],
+        [
+          20,
+          8,
+          "take"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          2000,
+          "wide"
+        ],
+        [
+          23,
+          1999,
+          "bare"
+        ],
+        [
+          24,
+          2000,
+          "given"
+        ],
+        [
+          25,
+          1500,
+          "take"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          2000,
+          "zero"
+        ],
+        [
+          32,
+          2000,
+          "nulls"
+        ],
+        [
+          33,
+          2000,
+          "given"
+        ],
+        [
+          34,
+          2000,
+          "one"
+        ],
+        [
+          35,
+          2000,
+          "wide"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "JavaScript can work out a missing argument for you, at the moment of the call.",
+    "A default value may be any expression, a function call too, and it may use the parameters before it.",
+    "Write both defaults in the parameter list; do not test the value with `||`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Count the arguments by hand and fill each missing one with an if before building the string."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(1)",
+      "summary": "Two default parameters: the take asks nextTake, the label is built from the scene and the take."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When is a default parameter value worked out?",
+    "back": "At each call, only if that argument is missing or `undefined`. It may call a function and use earlier parameters."
+  },
+  "related": [
+    "js-cue-follows-the-caller",
+    "js-replay-the-last-call"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Number poochne wala slate",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein `unit k scene` hai, phir `k` 2 ya 3 ho to take, aur `k` 3 ho to label. `k` batata hai ki program kitne arguments pass karta hai. Shabd `-` matlab program `undefined` pass karta hai, aur take ki jagah `null` matlab `null` pass hota hai.",
+      "output_format": "Har call ke liye ek line, phir ek line mein do numbers: unit 1 aur unit 2 ke `nextTake` ki calls.",
+      "constraints": "- `1 ≤ q ≤ 2000`\n- `unit` `1` ya `2` hai\n- `1 ≤ k ≤ 3`\n- `1 ≤ scene ≤ 50`\n- diya hua take `0` se `999` tak hai\n- label mein 1 se 8 small letters hain",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek call hamesha hoti hai."
+      },
+      "hints": [
+        "JavaScript missing argument ko call ke waqt khud nikaal sakta hai.",
+        "Default value koi bhi expression ho sakti hai, function call bhi, aur wo apne se pehle wale parameters use kar sakti hai.",
+        "Dono defaults parameter list mein likho; value ko `||` se mat jaancho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Arguments haath se gino aur string banane se pehle har missing wale ko if se bharo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do default parameters: take nextTake se poochta hai, label scene aur take se banta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Koi take pass nahi hua, isliye har call poochti hai. Dono units alag ginte hain."
+            },
+            {
+              "explanation": "`0` aur `null` waise hi rehte hain, to unke liye kuch nahi poocha jaata. Sirf teesri call ka `undefined` poochta hai aur use number 1 milta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Default parameter ki value kab nikalti hai?",
+        "back": "Har call par, sirf tab jab wo argument missing ya `undefined` ho. Wo function call kar sakti hai aur pehle wale parameters use kar sakti hai."
+      }
+    }
+  }
+}
