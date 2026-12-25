@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-sparse-process-two-level-tables",
+  "version": 1,
+  "title": "Page table memory for a sparse process",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-os",
+  "topic": "paging-and-virtual-memory",
+  "tags": {
+    "topics": [
+      "paging-and-virtual-memory"
+    ],
+    "patterns": [
+      "multilevel-paging"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A system has 32-bit virtual addresses and 4 KB pages (1 KB = 1,024 bytes). It uses two-level paging with 4-byte entries. 10 address bits index the outer table, 10 an inner table and 12 are the offset. An inner table is allocated only if at least one page it covers is in use. A process uses just 8 MB at the very bottom of its address space (code and data) and 4 MB at the very top (stack). How much memory do its page tables take?",
+  "options": [
+    "12 KB",
+    "4,096 KB",
+    "16 KB",
+    "4,100 KB"
+  ],
+  "correct": 2,
+  "explanation": "Only the parts of the address space that are used need inner tables.\n\n1. Each table has 2^10 = 1,024 entries of 4 bytes, so it takes 4 KB.\n2. One inner table covers 1,024 pages of 4 KB, which is 4 MB.\n3. The bottom 8 MB needs 2 inner tables. The top 4 MB starts on a 4 MB boundary and needs 1.\n4. Add the single outer table: 1 + 2 + 1 = 4 tables = **16 KB**.\n\n\"12 KB\" leaves out the outer table, which must always exist. \"4,096 KB\" is a single-level table with 2^20 entries. \"4,100 KB\" builds all 1,024 inner tables, which would make two levels worse than one. The saving comes from not building tables for unused gaps.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "counted the inner tables and forgot the outer table"
+    },
+    {
+      "option": 1,
+      "mistake": "used the size of one flat table with an entry for every page"
+    },
+    {
+      "option": 3,
+      "mistake": "allocated every inner table as well as the outer one"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\nused = list(range(0, 8 * 2 ** 20, 4096)) + list(range(2 ** 32 - 4 * 2 ** 20, 2 ** 32, 4096))\ninner = {a >> 22 for a in used}\nkb = (1 + len(inner)) * (1024 * 4) // 1024\nassert kb not in (12, 4096, 4100)\nprint(json.dumps({\"answer\": f\"{kb:,} KB\"}))\n",
+  "revision_card": {
+    "front": "Why do multilevel page tables save memory?",
+    "back": "Inner tables for unused address ranges are never allocated."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Sparse process ki page table memory",
+      "stem": "Ek system me 32-bit virtual addresses, 4 KB pages (1 KB = 1,024 bytes), 4-byte page table entries aur two-level paging hai: 10 bits outer table ko index karte hain, 10 bits inner table ko, aur 12 bits offset hain. Inner table tabhi banti hai jab uske cover kiye kam se kam ek page ka use ho. Ek process apne address space me sabse neeche sirf 8 MB (code aur data) aur sabse upar 4 MB (stack) use karta hai. Uski page tables kitni memory leti hain?",
+      "options": [
+        "12 KB",
+        "4,096 KB",
+        "16 KB",
+        "4,100 KB"
+      ],
+      "explanation": "Sirf use hone wale hisson ko inner tables chahiye.\n\n1. Har table me 4 bytes ki 2^10 = 1,024 entries hain, yaani 4 KB.\n2. Ek inner table 4 KB ke 1,024 pages, yaani 4 MB cover karti hai.\n3. Neeche ke 8 MB ko 2 inner tables chahiye. Upar ke 4 MB ek 4 MB boundary se shuru hote hain aur 1 lete hain.\n4. Ek outer table jodo: 1 + 2 + 1 = 4 tables = **16 KB**.\n\n\"12 KB\" outer table chhod deta hai, jo hamesha honi chahiye. \"4,096 KB\" 2^20 entries wali single-level table hai. \"4,100 KB\" saari 1,024 inner tables banata hai, jisse two-level ek level se bhi bura ho jaata. Bachat khaali gaps ke liye tables na banane se aati hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "inner tables gine aur outer table bhool gaye"
+        },
+        {
+          "option": 1,
+          "mistake": "har page ki entry wali ek flat table ka size liya"
+        },
+        {
+          "option": 3,
+          "mistake": "outer ke saath saari inner tables bhi bana di"
+        }
+      ],
+      "revision_card": {
+        "front": "Multilevel page tables memory kyun bachati hain?",
+        "back": "Unused address range ki inner tables banti hi nahi."
+      }
+    }
+  }
+}

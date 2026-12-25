@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-clinic-fault-rate-budget",
+  "version": 1,
+  "title": "The fault rate a time budget allows",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-os",
+  "topic": "paging-and-virtual-memory",
+  "tags": {
+    "topics": [
+      "paging-and-virtual-memory"
+    ],
+    "patterns": [
+      "effective-access-time",
+      "dirty-bit"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A clinic's records server takes 100 ns for a memory access without a page fault. A faulting access takes 6 ms in total if the victim page is clean and 14 ms if it is dirty; 25% of victims are dirty. The effective access time must not exceed 180 ns. About how frequent can page faults be, at most?",
+  "options": [
+    "1 fault in 75,000 accesses",
+    "1 fault in 125,000 accesses",
+    "1 fault in 100,000 accesses",
+    "1 fault in 44,000 accesses"
+  ],
+  "correct": 2,
+  "explanation": "**Average fault time:** 0.75 × 6 ms + 0.25 × 14 ms = 8 ms = 8,000,000 ns.\n\n**Budget:** with fault rate p,\n\n(1 − p) × 100 + p × 8,000,000 ≤ 180\n\np × 7,999,900 ≤ 80\n\np ≤ about 0.00001, that is **1 fault in 100,000 accesses**.\n\nOnly 80 ns of the budget is left for faults, and each fault costs eighty thousand normal accesses. Using 6 ms alone gives 1 in 75,000, which would break the limit once dirty victims are counted. The plain average of 10 ms is too strict (1 in 125,000). Using all 180 ns gives about 1 in 44,000, far too many faults.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "used the clean fault time for every fault"
+    },
+    {
+      "option": 1,
+      "mistake": "took a plain average of 6 ms and 14 ms and ignored the 25%"
+    },
+    {
+      "option": 3,
+      "mistake": "gave all of the 180 ns to faults and forgot the 100 ns of a normal access"
+    }
+  ],
+  "time_target_sec": 180,
+  "solver": "import json\nfrom fractions import Fraction as F\nfault = F(3, 4) * 6_000_000 + F(1, 4) * 14_000_000\neat = lambda n: (1 - F(1, n)) * 100 + F(1, n) * fault\nlo, hi = 1, 10**7\nwhile lo < hi:\n    mid = (lo + hi) // 2\n    if eat(mid) <= 180:\n        hi = mid\n    else:\n        lo = mid + 1\nfor wrong in (75000, 125000, 44000):\n    assert abs(wrong - lo) > 0.1 * lo\nprint(json.dumps({\"answer\": f\"1 fault in {round(lo, -3):,} accesses\"}))\n",
+  "revision_card": {
+    "front": "How to find the largest fault rate for a target access time?",
+    "back": "Solve (1 − p) × memory time + p × average fault time ≤ target."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Time budget me kitna fault rate chalega",
+      "stem": "Ek clinic ke records server par bina page fault wala memory access 100 ns leta hai. Fault wala access kul 6 ms leta hai agar victim page clean ho, aur 14 ms agar dirty ho; 25% victims dirty hote hain. Effective access time 180 ns se zyada nahi hona chahiye. Page faults zyada se zyada lagbhag kitni baar ho sakte hain?",
+      "options": [
+        "75,000 accesses me 1 fault",
+        "125,000 accesses me 1 fault",
+        "100,000 accesses me 1 fault",
+        "44,000 accesses me 1 fault"
+      ],
+      "explanation": "**Average fault time:** 0.75 × 6 ms + 0.25 × 14 ms = 8 ms = 8,000,000 ns.\n\n**Budget:** fault rate p ho to,\n\n(1 − p) × 100 + p × 8,000,000 ≤ 180\n\np × 7,999,900 ≤ 80\n\np ≤ lagbhag 0.00001, yaani **100,000 accesses me 1 fault**.\n\nBudget me faults ke liye sirf 80 ns bachte hain, aur har fault assi hazaar normal accesses ke barabar hai. Sirf 6 ms lene par 75,000 me 1 aata hai, jo dirty victims ginte hi limit tod dega. 10 ms ka seedha average zaroorat se sakht hai (125,000 me 1). Poore 180 ns lene par lagbhag 44,000 me 1 aata hai, yaani bahut zyada faults.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "har fault ke liye clean wala time liya"
+        },
+        {
+          "option": 1,
+          "mistake": "25% chhod kar 6 ms aur 14 ms ka seedha average liya"
+        },
+        {
+          "option": 3,
+          "mistake": "poore 180 ns faults ko de diye, normal access ke 100 ns bhool gaye"
+        }
+      ],
+      "revision_card": {
+        "front": "Target access time ke liye sabse bada fault rate kaise nikalein?",
+        "back": "(1 − p) × memory time + p × average fault time ≤ target solve karo."
+      }
+    }
+  }
+}

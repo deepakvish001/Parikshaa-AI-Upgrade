@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-bus-pass-fifo-faults",
+  "version": 1,
+  "title": "FIFO faults for a ticket kiosk",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "cs-os",
+  "topic": "paging-and-virtual-memory",
+  "tags": {
+    "topics": [
+      "paging-and-virtual-memory"
+    ],
+    "patterns": [
+      "fifo",
+      "page-fault-count"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A bus pass kiosk has 3 frames, all empty at the start, and uses FIFO replacement. Its pages are referenced in this order: 4, 7, 1, 4, 9, 4, 7, 2, 1, 4. How many page faults occur, counting the ones that fill the empty frames?",
+  "options": [
+    "8",
+    "9",
+    "6",
+    "5"
+  ],
+  "correct": 1,
+  "explanation": "FIFO evicts the page that was **loaded earliest**. A hit changes nothing.\n\n| Page | Result | Frames, oldest first |\n| --- | --- | --- |\n| 4, 7, 1 | 3 faults | 4 7 1 |\n| 4 | hit | 4 7 1 |\n| 9 | fault | 7 1 9 |\n| 4 | fault | 1 9 4 |\n| 7 | fault | 9 4 7 |\n| 2 | fault | 4 7 2 |\n| 1 | fault | 7 2 1 |\n| 4 | fault | 2 1 4 |\n\nThat is **9** faults. 8 comes from giving page 4 a fresh place after its hit, which is LRU behaviour. 6 skips the first three loads, and 5 is only the number of different pages.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "moved a page to the back of the queue on a hit, which is LRU"
+    },
+    {
+      "option": 2,
+      "mistake": "left out the three faults that filled the empty frames"
+    },
+    {
+      "option": 3,
+      "mistake": "counted the different pages instead of simulating the frames"
+    }
+  ],
+  "time_target_sec": 60,
+  "solver": "import json\ndef faults(refs, n, policy):\n    mem, count = [], 0\n    for i, p in enumerate(refs):\n        if p in mem:\n            if policy == \"lru\":\n                mem.remove(p)\n                mem.append(p)\n            continue\n        count += 1\n        if len(mem) == n:\n            if policy == \"opt\":\n                rest = refs[i + 1:]\n                mem.remove(max(mem, key=lambda x: rest.index(x) if x in rest else len(refs)))\n            else:\n                mem.pop(0)\n        mem.append(p)\n    return count\nr = [4, 7, 1, 4, 9, 4, 7, 2, 1, 4]\nprint(json.dumps({\"answer\": str(faults(r, 3, \"fifo\"))}))\n",
+  "revision_card": {
+    "front": "Which page does FIFO evict?",
+    "back": "The one loaded earliest, however recently it was used."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ticket kiosk ke FIFO faults",
+      "stem": "Ek bus pass kiosk ke paas 3 frames hain, shuru me sab khaali, aur woh FIFO replacement use karta hai. Pages is order me maange jaate hain: 4, 7, 1, 4, 9, 4, 7, 2, 1, 4. Khaali frames bharne wale faults samet kitne page faults hote hain?",
+      "options": [
+        "8",
+        "9",
+        "6",
+        "5"
+      ],
+      "explanation": "FIFO us page ko nikalta hai jo **sabse pehle load** hua tha. Hit par kuch nahi badalta.\n\n| Page | Result | Frames, sabse purana pehle |\n| --- | --- | --- |\n| 4, 7, 1 | 3 faults | 4 7 1 |\n| 4 | hit | 4 7 1 |\n| 9 | fault | 7 1 9 |\n| 4 | fault | 1 9 4 |\n| 7 | fault | 9 4 7 |\n| 2 | fault | 4 7 2 |\n| 1 | fault | 7 2 1 |\n| 4 | fault | 2 1 4 |\n\nYaani **9** faults. 8 tab aata hai jab hit ke baad page 4 ko nayi jagah de do, jo LRU hai. 6 pehle teen loads chhodta hai, aur 5 bas alag pages ki ginti hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "hit par page ko queue ke peeche bhej diya, jo LRU hai"
+        },
+        {
+          "option": 2,
+          "mistake": "khaali frames bharne wale teen faults chhod diye"
+        },
+        {
+          "option": 3,
+          "mistake": "frames chalane ke bajay alag pages gin liye"
+        }
+      ],
+      "revision_card": {
+        "front": "FIFO kaunsa page nikalta hai?",
+        "back": "Jo sabse pehle load hua, chahe abhi use hua ho."
+      }
+    }
+  }
+}
