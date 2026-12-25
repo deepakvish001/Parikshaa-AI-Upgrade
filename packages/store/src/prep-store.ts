@@ -610,6 +610,55 @@ export class PrepStore {
     });
   }
 
+  /**
+   * Teach problems the site has already in a track's modules too (a language track's base, from the DSA course): each
+   * named module holds these problems and nothing else, in this order. Only published ones that are not a timed test's.
+   * What is not on the site, and a module the track does not have, are given back; a track that is not there: null.
+   */
+  async reuseProblems(
+    orgId: OrgId,
+    trackSlug: string,
+    lists: readonly { readonly module: string; readonly problems: readonly string[] }[],
+  ): Promise<{ readonly placed: number; readonly missing: readonly string[]; readonly noModule: readonly string[] } | null> {
+    return scoped(this.#sql, practiceStaff(orgId), async (tx) => {
+      const [track] = await tx.query<{ id: string }>(`SELECT id FROM prep_tracks WHERE org_id = $1 AND slug = $2 FOR UPDATE`, [orgId, trackSlug]);
+      if (track === undefined) return null;
+      const modules = new Map((await tx.query<{ id: string; title: string }>(`SELECT id, title FROM prep_modules WHERE org_id = $1 AND track_id = $2`, [orgId, track.id])).map((m) => [m.title, m.id]));
+      const found = new Map(
+        (
+          await tx.query<{ id: string; slug: string }>(`SELECT id, slug FROM practice_problems WHERE org_id = $1 AND slug = ANY($2::text[]) AND published AND NOT reserved`, [
+            orgId,
+            [...new Set(lists.flatMap((l) => l.problems))],
+          ])
+        ).map((p) => [p.slug, p.id]),
+      );
+      const missing: string[] = [];
+      const noModule: string[] = [];
+      let placed = 0;
+      let changed = false;
+      for (const l of lists) {
+        const module = modules.get(l.module);
+        if (module === undefined) {
+          noModule.push(l.module);
+          continue;
+        }
+        missing.push(...l.problems.filter((s) => !found.has(s)));
+        const ids = l.problems.flatMap((s) => found.get(s) ?? []);
+        placed += ids.length;
+        const now = await tx.query<{ problem_id: string | null }>(`SELECT problem_id FROM prep_items WHERE org_id = $1 AND module_id = $2 ORDER BY position`, [orgId, module]);
+        if (now.length === ids.length && now.every((x, i) => x.problem_id === ids[i])) continue;
+        changed = true;
+        await tx.query(`DELETE FROM prep_items WHERE org_id = $1 AND module_id = $2`, [orgId, module]);
+        for (const [i, id] of ids.entries()) {
+          await tx.query(`INSERT INTO prep_items (org_id, id, module_id, position, problem_id, lesson_id, place) VALUES ($1, $2, $3, $4, $5, NULL, $6)`, [orgId, this.#newId(), module, i, id, i + 1]);
+        }
+      }
+      // An item is only ever written with its track, whose `updated_at` moves with it (course-order.ts).
+      if (changed) await tx.query(`UPDATE prep_tracks SET updated_at = now() WHERE org_id = $1 AND id = $2`, [orgId, track.id]);
+      return { placed, missing, noModule };
+    });
+  }
+
   // --- the problem of the day ------------------------------------------------------------
 
   async potd(scope: PracticeScope, from: string, to: string): Promise<readonly { readonly day: string; readonly problemId: string }[]> {

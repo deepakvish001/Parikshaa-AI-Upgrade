@@ -355,6 +355,8 @@ export interface ManifestTrack {
   readonly free_modules?: number;
   readonly stages?: readonly TrackStage[];
   readonly checkpoints?: readonly TrackCheckpoint[];
+  /** Problems the site has already, taught in this track's modules too (the language tracks): each module's whole list. */
+  readonly reuse?: readonly { readonly module: string; readonly problems: readonly string[] }[];
   readonly translations?: Readonly<
     Partial<
       Record<

@@ -6,7 +6,7 @@ import { BundleRefused, filesBundle, shownName, unsafeNameChar, type Bundle } fr
 import { NOT_CHECKED } from "./content-gates.js";
 import { CONTENT_LANE_DEFAULTS, judgeSettingsFromEnv, wholeNumberSetting } from "./judge-queue.js";
 import type { StageTestsWritten } from "./content-stage-tests.js";
-import { GATES_REUSED, type ContentActor, type ContentUploads, type PublishResult } from "./content-uploads.js";
+import { GATES_REUSED, type ContentActor, type ContentUploads, type PublishResult, type ReuseWritten } from "./content-uploads.js";
 
 /**
  * Content that lives in the repository (content/launch/S0, S1, …: one stage
@@ -129,6 +129,8 @@ export interface StageReport {
   readonly published: number;
   /** With `publish`, for a stage whose manifest declares timed tests: those in place now, and why each other one is left out. */
   readonly stageTests?: StageTestsWritten;
+  /** With `publish`, for a manifest that teaches problems of another track too (`reuse`): how many, and what is left out. */
+  readonly reuse?: ReuseWritten;
 }
 
 export interface ImportReport {
@@ -256,7 +258,8 @@ async function publishStage(o: ImportOptions, d: UploadDetail): Promise<PublishR
   // Last, from this stage's own manifest: every problem of its tests is live by now, also those an earlier run kept, and
   // where nothing was left to publish.
   const stageTests = await o.uploads.publishStageTests(o.actor.orgId, d.id);
-  return { published, refused, ...(stageTests === null ? {} : { stageTests }) };
+  const reuse = await o.uploads.publishReuse(o.actor.orgId, d.id);
+  return { published, refused, ...(stageTests === null ? {} : { stageTests }), ...(reuse === null ? {} : { reuse }) };
 }
 
 /**
@@ -306,10 +309,12 @@ export async function importStages(o: ImportOptions): Promise<ImportReport> {
     }
     let refusals = new Map<string, string>();
     let stageTests: StageTestsWritten | undefined;
+    let reuse: ReuseWritten | undefined;
     if (o.publish && d.state === "done") {
       const result = await publishStage(o, d);
       refusals = new Map(result.refused.map((r) => [keyOf(r), r.message]));
       stageTests = result.stageTests;
+      reuse = result.reuse;
       await o.audit?.("practice.content_published", d.id, {
         source: "repo",
         gates: o.gates,
@@ -317,6 +322,7 @@ export async function importStages(o: ImportOptions): Promise<ImportReport> {
         refused: result.refused.length,
         items: result.published.map((p) => `${p.namespace}:${p.slug}@${p.version}`).slice(0, 100),
         ...(result.stageTests === undefined ? {} : { stageTests: result.stageTests.saved, stageTestsLeftOut: result.stageTests.warnings.length }),
+        ...(result.reuse === undefined ? {} : { reused: result.reuse.placed }),
       });
       d = await o.uploads.detail(o.actor.orgId, d.id);
     }
@@ -333,7 +339,7 @@ export async function importStages(o: ImportOptions): Promise<ImportReport> {
         refused: refusals.get(keyOf(i)) ?? null,
       }),
     );
-    stages.push({ folder: name, uploadId: d.id, bundleId: d.bundleId, problems, items, published: items.filter((i) => i.live).length, ...(stageTests === undefined ? {} : { stageTests }) });
+    stages.push({ folder: name, uploadId: d.id, bundleId: d.bundleId, problems, items, published: items.filter((i) => i.live).length, ...(stageTests === undefined ? {} : { stageTests }), ...(reuse === undefined ? {} : { reuse }) });
   }
   const ok = stages.every((s) => s.problems.length === 0 && s.items.every((i) => (i.status === "passed" || i.status === "skipped") && i.refused === null));
   return { gates: o.gates, publish: o.publish, stages, ok };
@@ -503,6 +509,10 @@ export function formatReport(report: ImportReport): string {
       if (s.stageTests.saved.length > 0) lines.push(`stage tests in place: ${s.stageTests.saved.join(", ")}`);
       if (s.stageTests.retired !== undefined) lines.push(`stage tests closed, as the manifest names them no more: ${s.stageTests.retired.join(", ")}`);
       for (const w of s.stageTests.warnings) lines.push(`WARN ${w}`);
+    }
+    if (s.reuse !== undefined) {
+      lines.push(`problems of other tracks in place: ${s.reuse.placed}`);
+      for (const w of s.reuse.warnings) lines.push(`WARN ${w}`);
     }
     const count = (status: string) => s.items.filter((i) => i.status === status).length;
     const textOnly = s.items.filter((i) => i.textOnly).length;

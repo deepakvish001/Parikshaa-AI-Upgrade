@@ -209,6 +209,35 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
                   "x-db": "prep_modules.stage (plan P38, migration 0083)",
                   "x-needs-platform": "Stages on Learn (P38). Until then they are kept with the upload's manifest only."
                 },
+                "reuse": {
+                  "description": "v1.3 (language tracks): problems the site has already, taught in this track's modules too. Each module's whole list, in order; the module holds no item of this bundle. A slug that is not on the site yet is left out with a warning until the bundle that has it is in and this one is imported again.",
+                  "type": "array",
+                  "maxItems": 60,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "module",
+                      "problems"
+                    ],
+                    "properties": {
+                      "module": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160
+                      },
+                      "problems": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 200,
+                        "uniqueItems": true,
+                        "items": {
+                          "$ref": "common.schema.json#/$defs/slug"
+                        }
+                      }
+                    }
+                  }
+                },
                 "checkpoints": {
                   "description": "v1.1 (plan D20; DSA-CP §16 #4, #7): timed tests after a module. sets[0] is the first try and each later set a retake, with other questions: each set lists problem or MCQ slugs (the reserved pool), each in this bundle or on the site already. after_module names a module as a stage does.",
                   "type": "array",

@@ -445,6 +445,17 @@ export function manifestProblems(doc: unknown): GateProblem[] {
         else problem(t, `stages[${i}] ("${s.title}"): the module "${m}" is "${first.name}" again (a module once in its stage)`);
       }
     }
+    const reused = new Set<string>();
+    const lists = new Set<string>();
+    for (const [i, u] of (t.reuse ?? []).entries()) {
+      if (!t.modules.includes(u.module)) problem(t, `reuse[${i}]: the module "${u.module}" is not one of this track's modules here`);
+      if (lists.has(u.module)) problem(t, `reuse[${i}]: the module "${u.module}" has a list already`);
+      lists.add(u.module);
+      for (const slug of u.problems) {
+        if (reused.has(slug)) problem(t, `reuse[${i}]: ${slug} is in the track twice`);
+        reused.add(slug);
+      }
+    }
     for (const [i, c] of (t.checkpoints ?? []).entries()) {
       const first = checkpointIds.get(c.id);
       if (first !== undefined) problem(t, `checkpoints[${i}]: the id ${c.id} is used twice (also in track ${first})`);

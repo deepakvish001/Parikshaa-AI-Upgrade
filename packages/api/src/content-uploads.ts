@@ -81,7 +81,7 @@ import { buildItemVisuals, currentVisuals, isTraced, withVisuals, type VisualBui
 import { CURRICULA } from "./content/curricula.js";
 import { ruleGates, shingles, TextIndex } from "./content-rules.js";
 import { duplicateProblems, inLanguage, languageDocs, LEARN_TYPES, textKept, type LanguageDoc } from "./content-text.js";
-import type { HandsOn, Placement } from "./content/types.js";
+import type { HandsOn, ManifestTrack, Placement } from "./content/types.js";
 import { PracticeError } from "./practice.js";
 import { canonicalTests, TestSets, TestsUnavailable } from "./test-sets.js";
 
@@ -153,12 +153,20 @@ export interface ContentActor {
   readonly name: string;
 }
 
+/** What a manifest's `reuse` lists came to: how many problems stand in the tracks a second time, and what is left out and why. */
+export interface ReuseWritten {
+  readonly placed: number;
+  readonly warnings: readonly string[];
+}
+
 export interface PublishResult {
   readonly published: readonly { readonly namespace: ContentNamespace; readonly slug: string; readonly version: number }[];
   /** With a code when the publish rules refused it (content-publish-rules.ts); without one for the rest (not passed, changed since, live already). */
   readonly refused: readonly { readonly namespace: ContentNamespace; readonly slug: string; readonly message: string; readonly code?: PublishRefusalCode }[];
   /** The manifest's timed tests, once its problems are live (content-stage-tests.ts). Absent for a manifest without one. */
   readonly stageTests?: StageTestsWritten;
+  /** The problems of other tracks its modules hold (the import's last step). Absent for a manifest without any. */
+  readonly reuse?: ReuseWritten;
 }
 
 /** How long a worker may go without reporting on an item before another takes it. */
@@ -1585,6 +1593,31 @@ export class ContentUploads {
     const upload = await this.#store.upload(orgId, uploadId);
     if (upload === null) throw new PracticeError("not_found", "No such upload");
     return saveStageTests(this.#store.stageTests, orgId, upload.manifest, new Date(upload.createdAt));
+  }
+
+  /**
+   * The problems a manifest teaches in its tracks a second time (`reuse`, the language tracks), written once its own
+   * items are live: also where nothing was left to publish. Null for a manifest that reuses none.
+   */
+  async publishReuse(orgId: OrgId, uploadId: string): Promise<ReuseWritten | null> {
+    const upload = await this.#store.upload(orgId, uploadId);
+    if (upload === null) throw new PracticeError("not_found", "No such upload");
+    const tracks = isObject(upload.manifest) && Array.isArray(upload.manifest.tracks) ? (upload.manifest.tracks as ManifestTrack[]) : [];
+    const written: { placed: number; warnings: string[] } = { placed: 0, warnings: [] };
+    let any = false;
+    for (const t of tracks) {
+      if (t.reuse === undefined) continue;
+      any = true;
+      const r = await this.#prep.reuseProblems(orgId, t.slug, t.reuse);
+      if (r === null) {
+        written.warnings.push(`${t.slug}: the track is not on the site yet, so it reuses nothing: publish one of its own problems first`);
+        continue;
+      }
+      written.placed += r.placed;
+      if (r.noModule.length > 0) written.warnings.push(`${t.slug}: no module on the site named ${r.noModule.join(", ")}`);
+      if (r.missing.length > 0) written.warnings.push(`${t.slug}: ${r.missing.length} problems to reuse are not on the site (${r.missing.slice(0, 5).join(", ")}${r.missing.length > 5 ? ", ..." : ""}): publish them, then import this again`);
+    }
+    return any ? written : null;
   }
 
   /**
