@@ -1,0 +1,822 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "largest-group-of-renamed-snippets",
+  "version": 1,
+  "title": "The most repeated shape of code",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "strings",
+      "hashing"
+    ],
+    "patterns": [
+      "parameterized-matching",
+      "sliding-window-hash"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a code review tool that looks for copied snippets with renamed variables, with our own tests; matching strings up to renaming is a classic idea, here every window of one file is grouped at once by a sliding hash.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `m`. The second line has `n` integers: the tokens of the file.",
+  "output_format": "Print two integers: the size of the largest group and its smallest start position.",
+  "constraints": "- `1 ≤ m ≤ n ≤ 10^5`\n- `-10^5 ≤ token ≤ 10^5`, and a token is never `0`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "at most n"
+    },
+    {
+      "name": "code",
+      "type": "int",
+      "min": -100000,
+      "max": 100000,
+      "note": "never 0"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one snippet, so the size is at least 1.",
+    "ties": "If several groups have the largest size, print the smallest start position among all of them."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-gap-from-the-whole-file.py"
+      },
+      "expect": "WA",
+      "why": "Takes the gap to the previous use anywhere in the file, even when that use is before the snippet starts."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-leaving-variable-not-reset.py"
+      },
+      "expect": "WA",
+      "why": "Removes the token that leaves the window but forgets that the next use of that variable is now its first use."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-keywords-renamed-too.py"
+      },
+      "expect": "WA",
+      "why": "Treats keywords like variables, so two different keywords can be swapped for each other."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-rewrite-every-snippet.py"
+      },
+      "expect": "TLE",
+      "why": "Renames the variables of every snippet from scratch, which is billions of steps when m is half of n."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8 3\n4 9 4 -1 -1 7 2 7\n",
+          "expected": "2 1\n",
+          "explanation": "The snippets `4 9 4` and `7 2 7` are clones: rename 4 to 7 and 9 to 2. No three snippets are clones."
+        },
+        {
+          "input": "5 2\n5 5 8 8 3\n",
+          "expected": "2 1\n",
+          "explanation": "`5 5` and `8 8` are clones, and `5 8` and `8 3` are clones. Both groups have size 2, and the smallest start is 1."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5\n",
+          "note": "one token, a variable"
+        },
+        {
+          "input": "1 1\n-100000\n",
+          "note": "one token, a keyword"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4\n1 2 1 -3\n",
+          "note": "the snippet is the whole file"
+        },
+        {
+          "input": "7 1\n-1 3 -2 -2 9 -2 4\n",
+          "note": "snippets of one token: all variables are clones, keywords are not"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 2\n1 2 1 3 4 3\n",
+          "note": "the previous use of a variable lies outside the snippet"
+        },
+        {
+          "input": "6 2\n1 -1 2 -2 3 -1\n",
+          "note": "two different keywords never match"
+        },
+        {
+          "input": "6 3\n1 2 3 4 4 4\n",
+          "note": "two variables cannot become one"
+        },
+        {
+          "input": "7 2\n1 1 2 3 3 4 4\n",
+          "note": "the winning group appears late but the tie has an earlier start"
+        },
+        {
+          "input": "9 4\n3 3 3 3 5 5 5 5 3\n",
+          "note": "the variable leaving the window is used again several times"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "8 3\n1 2 3 4 5 6 7 8\n",
+          "note": "every snippet is in one group"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          2,
+          "random"
+        ],
+        [
+          2,
+          9,
+          3,
+          "vars"
+        ],
+        [
+          3,
+          12,
+          4,
+          "random"
+        ],
+        [
+          4,
+          10,
+          3,
+          "keywords"
+        ],
+        [
+          5,
+          15,
+          5,
+          "copies"
+        ],
+        [
+          6,
+          7,
+          3,
+          "same"
+        ],
+        [
+          7,
+          20,
+          4,
+          "vars"
+        ],
+        [
+          8,
+          14,
+          6,
+          "copies"
+        ],
+        [
+          9,
+          30,
+          3,
+          "random"
+        ],
+        [
+          10,
+          25,
+          5,
+          "vars"
+        ],
+        [
+          11,
+          16,
+          2,
+          "keywords"
+        ],
+        [
+          12,
+          18,
+          7,
+          "period"
+        ],
+        [
+          13,
+          22,
+          4,
+          "copies"
+        ],
+        [
+          14,
+          11,
+          1,
+          "random"
+        ],
+        [
+          15,
+          13,
+          13,
+          "vars"
+        ],
+        [
+          16,
+          40,
+          3,
+          "vars"
+        ],
+        [
+          17,
+          35,
+          6,
+          "period"
+        ],
+        [
+          18,
+          24,
+          8,
+          "vars"
+        ],
+        [
+          19,
+          8,
+          2,
+          "distinct"
+        ],
+        [
+          20,
+          28,
+          4,
+          "keywords"
+        ],
+        [
+          21,
+          32,
+          5,
+          "copies"
+        ],
+        [
+          22,
+          19,
+          3,
+          "vars"
+        ],
+        [
+          23,
+          26,
+          9,
+          "same"
+        ],
+        [
+          24,
+          30,
+          2,
+          "vars"
+        ],
+        [
+          25,
+          17,
+          4,
+          "random"
+        ],
+        [
+          26,
+          40,
+          5,
+          "copies"
+        ],
+        [
+          101,
+          22,
+          12,
+          "same"
+        ],
+        [
+          102,
+          39,
+          2,
+          "keywords"
+        ],
+        [
+          103,
+          21,
+          21,
+          "random"
+        ],
+        [
+          104,
+          16,
+          4,
+          "copies"
+        ],
+        [
+          105,
+          36,
+          16,
+          "keywords"
+        ],
+        [
+          106,
+          40,
+          7,
+          "period"
+        ],
+        [
+          107,
+          21,
+          1,
+          "same"
+        ],
+        [
+          108,
+          19,
+          14,
+          "copies"
+        ],
+        [
+          109,
+          17,
+          13,
+          "vars"
+        ],
+        [
+          110,
+          10,
+          3,
+          "period"
+        ],
+        [
+          111,
+          34,
+          9,
+          "vars"
+        ],
+        [
+          112,
+          6,
+          1,
+          "vars"
+        ],
+        [
+          113,
+          19,
+          6,
+          "vars"
+        ],
+        [
+          114,
+          24,
+          11,
+          "vars"
+        ],
+        [
+          115,
+          40,
+          14,
+          "vars"
+        ],
+        [
+          116,
+          18,
+          13,
+          "copies"
+        ],
+        [
+          117,
+          7,
+          3,
+          "keywords"
+        ],
+        [
+          118,
+          16,
+          5,
+          "copies"
+        ],
+        [
+          119,
+          10,
+          6,
+          "copies"
+        ],
+        [
+          120,
+          6,
+          5,
+          "same"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          5,
+          "vars"
+        ],
+        [
+          32,
+          100000,
+          3,
+          "random"
+        ],
+        [
+          33,
+          100000,
+          8,
+          "copies"
+        ],
+        [
+          34,
+          99999,
+          100,
+          "period"
+        ],
+        [
+          35,
+          100000,
+          20,
+          "keywords"
+        ],
+        [
+          36,
+          100000,
+          12,
+          "extreme"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          50000,
+          "same"
+        ],
+        [
+          42,
+          100000,
+          40000,
+          "period"
+        ],
+        [
+          43,
+          100000,
+          50000,
+          "distinct"
+        ],
+        [
+          44,
+          100000,
+          30000,
+          "vars"
+        ],
+        [
+          45,
+          100000,
+          2,
+          "distinct"
+        ],
+        [
+          46,
+          100000,
+          100000,
+          "vars"
+        ],
+        [
+          47,
+          100000,
+          1000,
+          "copies"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The variable names do not matter. What stays the same after renaming? Think about where each variable was seen before inside the snippet.",
+    "Write at each variable token the distance to its previous use inside the snippet, or 0 if this is its first use. Two snippets are clones exactly when these rows are equal and the keywords agree.",
+    "When the window moves one step, only three numbers change: one leaves, one enters, and the next use of the leaving variable becomes 0. Keep a polynomial hash and fix those three."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · m)",
+      "space": "O(n · m)",
+      "summary": "Rewrite every snippet with variables numbered in the order they first appear, and count equal rewrites."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Code each variable by the gap to its previous use inside the window and keep a polynomial hash of the codes; a slide changes only three positions."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "largest-group-of-renamed-snipp-run",
+      "kind": "dry-run",
+      "alt": "The first sample. A window of 3 tokens slides over the file. The snippet at position 1 and the one at position 6 have the same shape, so the answer is 2 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "code",
+          "left",
+          "total",
+          "count",
+          "key"
+        ],
+        "steps": {
+          "group": {
+            "caption": "The snippet at position {left+1} is counted: its shape has now been seen {count[key]} time(s).",
+            "focus": {
+              "layer": "code",
+              "at": "left"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the largest group has 2 snippets and the first starts at position 1."
+        },
+        "view": [
+          {
+            "id": "code",
+            "layer": "array",
+            "label": "tokens of the file",
+            "value": "code"
+          },
+          {
+            "id": "count",
+            "layer": "map",
+            "label": "snippets seen for each shape hash",
+            "value": "count"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "left"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you compare substrings when variables may be renamed one-to-one?",
+    "back": "Code each variable by the gap to its previous use inside the window (0 for the first use). Equal code rows mean equal shape. When the window slides, only the leaving token, the next use of its variable, and the new token change."
+  },
+  "related": [
+    "duplicate-segments-count",
+    "window-distinct-anti-hash",
+    "pair-sum-count-anti-hash",
+    "stretch-product-queries-mod"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Code ki sabse zyada dohrayi gayi shakal",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `m` hain. Doosri line me `n` integers hain: file ke tokens.",
+      "output_format": "Do integers print karo: sabse bade group ka size aur uski sabse chhoti start position.",
+      "constraints": "- `1 ≤ m ≤ n ≤ 10^5`\n- `-10^5 ≤ token ≤ 10^5`, and a token is never `0`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek snippet hamesha hota hai, to size kam se kam 1 hai.",
+        "ties": "Agar kai groups sabse bade size ke hain, to un sab me sabse chhoti start position print karo."
+      },
+      "hints": [
+        "Variables ke naam matter nahi karte. Naam badalne ke baad bhi kya same rehta hai? Socho ki snippet ke andar har variable pehle kahan dikha tha.",
+        "Har variable token par snippet ke andar uske pichle use ki doori likho, pehla use ho to 0. Do snippets clones tabhi hain jab ye rows barabar hon aur keywords milte hon.",
+        "Window ek step khisakti hai to sirf teen numbers badalte hain: ek bahar jaata hai, ek andar aata hai, aur jaane wale variable ka agla use 0 ban jaata hai. Polynomial hash rakho aur in teeno ko theek karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har snippet me variables ko pehli baar dikhne ke kram me number do, aur barabar rows gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har variable ko window ke andar pichle use ki doori se code karo aur codes ka polynomial hash rakho; har slide me sirf teen positions badalti hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Snippets `4 9 4` aur `7 2 7` clones hain: 4 ko 7 aur 9 ko 2 kar do. Koi teen snippets aapas me clones nahi hain."
+            },
+            {
+              "explanation": "`5 5` aur `8 8` clones hain, aur `5 8` aur `8 3` bhi clones hain. Dono groups ka size 2 hai, aur sabse chhoti start 1 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "largest-group-of-renamed-snipp-run",
+          "alt": "Pehla sample. 3 tokens ki window file par khisakti hai. Position 1 aur position 6 wale snippets ki shakal same hai, to jawab 2 1 hai.",
+          "data": {
+            "steps": {
+              "group": {
+                "caption": "Position {left+1} wala snippet gina gaya: uski shakal ab {count[key]} baar dikhi hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse bade group me 2 snippets hain aur pehla position 1 se shuru hota hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Jab variables ke naam one-to-one badal sakte hain to substrings kaise compare karoge?",
+        "back": "Har variable ko window ke andar pichle use ki doori se code karo (pehla use 0). Barabar code rows matlab barabar shakal. Window khisakne par sirf jaane wala token, uske variable ka agla use, aur naya token badalta hai."
+      }
+    }
+  }
+}
