@@ -73,6 +73,8 @@ export interface PublishedText {
 }
 
 const LANGS = ["c", "cpp", "java", "python", "javascript"] as const;
+/** Libraries whose import takes most of a second: a problem about one has fewer tests, each with several cases. */
+const SLOW_START = ["numpy", "pandas"];
 const PROBLEM_SITES =
   /(leetcode\.com|geeksforgeeks\.org|interviewbit\.com|hackerrank\.com|codeforces\.com|codechef\.com|hackerearth\.com|indiabix\.com|takeuforward\.org|naukri\.com\/code360|codingninjas\.com|spoj\.com|atcoder\.jp|algoexpert\.io|educative\.io|neetcode\.io)/i;
 const CLICHES = ["delve", "tapestry", "in today's fast-paced", "it's worth noting", "it is worth noting", "as an ai", "embark on", "unlock the power", "game-changer", "seamlessly", "in the realm of"];
@@ -366,7 +368,8 @@ function dsa(item: DsaItem, r: RuleReport) {
   }
   const need: Record<string, number> = { samples: 2, minimal: 2, boundary: 2, edge: 5, random_small: item.level === "L0" ? 5 : 10, random_large: 3, anti: 1 };
   for (const [group, min] of Object.entries(need)) if ((count[group] ?? 0) < min) r.errors.push(`test_plan: ${count[group] ?? 0} ${group} tests, need at least ${min}`);
-  if (total < (MIN_TESTS[item.level] ?? 0)) r.errors.push(`test_plan: ${total} tests in all, ${item.level} needs at least ${MIN_TESTS[item.level]}`);
+  const least = item.languages.length === 1 && item.tags.topics.some((t) => SLOW_START.includes(t)) ? 25 : (MIN_TESTS[item.level] ?? 0);
+  if (total < least) r.errors.push(`test_plan: ${total} tests in all, ${item.level} needs at least ${least}`);
   if (total > 400) r.errors.push(`test_plan: ${total} tests; at most 400 can be stored with a problem`);
   // An L0 problem may have the one optimal approach (L0_EDITORIAL_HEADING).
   for (const a of item.level === "L0" ? ["optimal"] : ["brute", "optimal"]) if (!item.approaches.some((x) => x.name === a)) r.errors.push(`approaches: no ${a}`);

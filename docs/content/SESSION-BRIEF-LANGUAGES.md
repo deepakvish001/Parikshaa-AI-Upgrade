@@ -1,4 +1,4 @@
-# Brief for a content session: a language track (C, C++, Java or Python)
+# Brief for a content session: a language track or a subject track
 
 Owner (25 Dec 2026): someone who has never programmed learns the **whole** language by solving problems, up to placement level, then goes
 on to DSA. "All test cases covered properly." The first 200 problems of each track are reused; you write the ones about the language itself.
@@ -41,3 +41,23 @@ festival, farm, post office, hospital, railway, library, film set, ...). Each pl
 Never print whole files or logs. Commit and push after each chapter (`content/launch` and `content/incoming` both). At the end `node scripts/content-launch-dupes.mjs`, then message the coordinator
 (`send_message` to the session that created you) in at most 4 lines: counts, and what you trust least. No pull request. Never use an API key from the
 environment. Look at the newest `rate_limit_event` before starting: at `seven_day` 0.95 or more start nothing new, push, and say so.
+
+## The subject tracks (owner, 25 Dec 2026)
+
+JavaScript, Maths, Concurrency, NumPy, pandas and Shell follow everything above, with these differences. The card says the language.
+
+- **Maths** (`maths-*`): ordinary DSA problems, not one-language ones. The whole of [COMPACT-PROBLEM.md](COMPACT-PROBLEM.md) holds: all five references with marks, `brute`
+  with its `code:`, the `dry` part, the hard-test table **with** its TLE rule. Easy chapters teach the idea with small numbers; the maths itself is
+  the point, so the statement gives any definition a school student may not know. The solution's proof goes into `optimal`. Look at the problems of the neighbouring
+  chapters (`content/launch/S4/number-theory-basics`, `S9/combinatorics-basics`, `S10/...`, `S11/...`, `S13/...`: titles only) and repeat none.
+- **JavaScript** (`js-*`, `=== js`): Node, one file, `require("fs").readFileSync(0)` for the input. No clock, no randomness, no real waiting: a timer may only order things
+  (`setTimeout(f, 0)`, 1 to 5 ms apart at the most when an order must be forced); for debounce and the like the driver gives a clock of its own. Print through one buffer.
+- **Concurrency** (`cc-*`): the card names the language of each chapter. The output is the same however the threads are scheduled; the program can never hang (the driver ends a stuck
+  run itself and prints `STUCK`); a wrong solution fails **every** time (force the bad order with latches, barriers or a hook in the driver, never by luck). `time: 2` in `meta`; a right solution
+  needs well under a second. C++ has `-std=c++17` (no `std::jthread`, `std::latch`, `std::barrier`). Python: `asyncio` with `sleep(0)` or events only.
+- **NumPy, pandas** (`np-*`, `pd-*`, `=== py`; `brute` in plain Python without the library): `pip install numpy==2.4.6 pandas==3.1.2` first, the judge's versions. `time: 2` and
+  `memory: 1024` in `meta`. Importing takes up to a second on the judge, so 25 tests are enough at every level, and **each test holds several cases** (`t` cases in the input). Fix the printed form in the statement
+  (`"%.4f"`, integers as integers, a missing value as `NaN` or as the statement says): never print an array or a frame with its default `repr`. The driver calls the learner's function and prints.
+  pandas 3: text columns are `str`, copy-on-write, `"ME"` for month ends.
+- **Shell** (`sh-*`, `=== sh`): the learner writes a Bash script (or the body of a function the driver calls), input on stdin. Only what the judge has: bash 5.2, coreutils, `grep`, `sed`, `mawk` (POSIX awk only),
+  `find`, `xargs`, `rev`, `tar`, `gzip`; no `jq`, `bc`, `column`, `python`. `export LC_ALL=C` is the driver's first line where order matters. Work on files happens in a folder made by `mktemp -d` from the input. Marks are `#>` and `#<`. `time: 2`.

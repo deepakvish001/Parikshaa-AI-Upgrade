@@ -63,7 +63,7 @@ const DEFAULT_COURSE = "track-cpp";
 
 /** The roadmap's steps: [English title, Hinglish title, English line, Hinglish line, cards (course or sheet slugs)]. */
 const STEPS = [
-  ["Start with a language", "Ek bhasha se shuru karo", "C++ or Java from zero: programs, arrays, strings, STL or Collections.", "C++ ya Java shuru se: program, arrays, strings, STL ya Collections.", ["course:cpp", "course:java", "course:learn-c", "course:learn-cpp", "course:learn-java", "course:learn-python"]],
+  ["Start with a language", "Ek bhasha se shuru karo", "C, C++, Java or Python from zero: programs, arrays, strings, and the language's own library.", "C, C++, Java ya Python shuru se: program, arrays, strings, aur bhasha ki apni library.", ["course:cpp", "course:java", "course:learn-c", "course:learn-cpp", "course:learn-java", "course:learn-python"]],
   ["Learn DSA", "DSA seekho", "Array techniques to graphs and DP, then interview rounds.", "Array techniques se graphs aur DP, phir interview rounds.", ["course:dsa-cpp", "course:dsa-java", "sheet:dsa-cp"]],
   ["Compete", "Contest karo", "Codeforces 1300 to 2500, contest craft and ICPC.", "Codeforces 1300 se 2500, contest craft aur ICPC.", ["course:cp-cpp", "course:cp-java"]],
   ["Everything in one", "Sab ek saath", "All 14 stages in one course, in C++ or in Java.", "Saare 14 stage ek course me, C++ ya Java me.", ["course:track-cpp", "course:track-java"]],
