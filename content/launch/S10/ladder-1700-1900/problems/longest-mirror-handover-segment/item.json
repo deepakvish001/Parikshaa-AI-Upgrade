@@ -1,0 +1,724 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "longest-mirror-handover-segment",
+  "version": 1,
+  "title": "The longest matching handover",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "strings",
+      "palindromes",
+      "binary-search"
+    ],
+    "patterns": [
+      "manacher",
+      "sparse-table",
+      "binary-search-on-answer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a crew log where duties are handed over in mirrored partner letters, with our own strings and tests; the classic idea used is palindrome radii, changed to a pairing of letters.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "The S10 ladder",
+      "position": 32
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. The second line has `s`. The third line has the 26 letters of `P`. Each of the next `q` lines has `l` and `r`.",
+  "output_format": "Print `q` lines, one length for each query.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 5·10^4`\n- `s` has `n` lowercase letters\n- `P` has 26 lowercase letters and pairs letters both ways\n- `1 ≤ l ≤ r ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 100000,
+      "note": "duty codes"
+    },
+    {
+      "name": "P",
+      "type": "string",
+      "min": 26,
+      "max": 26,
+      "note": "partner of each letter"
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 1,
+      "max": 100000,
+      "note": "l at most r"
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no piece inside the range is a matching handover, the answer is 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-any-letter-in-the-middle.cpp"
+      },
+      "expect": "WA",
+      "why": "Allows any letter as the centre of an odd piece, although the centre must be its own partner."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-mixed-parity-table.cpp"
+      },
+      "expect": "WA",
+      "why": "Asks for a large radius among centres of both kinds, so a longer piece of the other parity is taken as proof."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-binary-search.cpp"
+      },
+      "expect": "WA",
+      "why": "Binary searches over all lengths together, although a length can exist while the length just below does not."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-all-centres.py"
+      },
+      "expect": "TLE",
+      "why": "Looks at every centre of the range for every query, about 5·10^9 steps at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 4\nacbab\nbacdefghijklmnopqrstuvwxyz\n1 5\n2 5\n1 2\n1 1\n",
+          "expected": "3\n2\n1\n0\n",
+          "explanation": "Here `a` and `b` are partners and `c` is its own. `acb` is a matching handover of length 3. Inside positions 2 to 5 the best is `ba` or `ab`. In `ac` only `c` works, and `a` alone does not."
+        },
+        {
+          "input": "6 3\naaaabc\nabcdefghijklmnopqrstuvwxyz\n1 6\n3 6\n5 6\n",
+          "expected": "4\n2\n1\n",
+          "explanation": "Every letter is its own partner, so this is an ordinary mirror word. The whole log has `aaaa`, positions 3 to 6 have `aa`, and `bc` has single letters only."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\na\nabcdefghijklmnopqrstuvwxyz\n1 1\n",
+          "note": "a letter that is its own partner"
+        },
+        {
+          "input": "1 1\na\nbacdefghijklmnopqrstuvwxyz\n1 1\n",
+          "note": "a letter that is not its own partner"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2\nab\nbacdefghijklmnopqrstuvwxyz\n1 2\n2 2\n",
+          "note": "even piece only"
+        },
+        {
+          "input": "3 1\nzyz\nabcdefghijklmnopqrstuvwxzy\n1 3\n",
+          "note": "the last two letters of the alphabet"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2\naaaaa\nbacdefghijklmnopqrstuvwxyz\n1 5\n2 4\n",
+          "note": "no matching piece at all"
+        },
+        {
+          "input": "5 2\nababa\nabcdefghijklmnopqrstuvwxyz\n1 5\n2 5\n",
+          "note": "odd exists but the even length below does not"
+        },
+        {
+          "input": "8 3\nabcddcba\nabcdefghijklmnopqrstuvwxyz\n1 8\n2 8\n3 6\n",
+          "note": "the best piece is cut by the range"
+        },
+        {
+          "input": "8 2\naaaabbbb\nbacdefghijklmnopqrstuvwxyz\n1 8\n3 8\n",
+          "note": "long even piece from partners"
+        },
+        {
+          "input": "5 2\naacbb\nbacdefghijklmnopqrstuvwxyz\n1 5\n1 2\n",
+          "note": "centre that is not self-partnered inside a partner mirror"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 1\naaaaccaaaa\nabcdefghijklmnopqrstuvwxyz\n1 10\n",
+          "note": "the whole log matches"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          4,
+          "pairs"
+        ],
+        [
+          2,
+          4,
+          5,
+          "identity"
+        ],
+        [
+          3,
+          7,
+          6,
+          "noself"
+        ],
+        [
+          4,
+          10,
+          7,
+          "blocks"
+        ],
+        [
+          5,
+          2,
+          4,
+          "mirror"
+        ],
+        [
+          6,
+          5,
+          5,
+          "other"
+        ],
+        [
+          7,
+          8,
+          6,
+          "same"
+        ],
+        [
+          8,
+          11,
+          7,
+          "pairs"
+        ],
+        [
+          9,
+          3,
+          4,
+          "pairs"
+        ],
+        [
+          10,
+          6,
+          5,
+          "identity"
+        ],
+        [
+          11,
+          9,
+          6,
+          "noself"
+        ],
+        [
+          12,
+          1,
+          7,
+          "blocks"
+        ],
+        [
+          13,
+          4,
+          4,
+          "mirror"
+        ],
+        [
+          14,
+          7,
+          5,
+          "other"
+        ],
+        [
+          15,
+          10,
+          6,
+          "same"
+        ],
+        [
+          16,
+          2,
+          7,
+          "pairs"
+        ],
+        [
+          17,
+          5,
+          4,
+          "pairs"
+        ],
+        [
+          18,
+          8,
+          5,
+          "identity"
+        ],
+        [
+          19,
+          11,
+          6,
+          "noself"
+        ],
+        [
+          20,
+          3,
+          7,
+          "blocks"
+        ],
+        [
+          21,
+          6,
+          4,
+          "mirror"
+        ],
+        [
+          22,
+          9,
+          5,
+          "other"
+        ],
+        [
+          23,
+          1,
+          6,
+          "same"
+        ],
+        [
+          24,
+          4,
+          7,
+          "pairs"
+        ],
+        [
+          25,
+          7,
+          4,
+          "pairs"
+        ],
+        [
+          26,
+          10,
+          5,
+          "identity"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          100000,
+          50000,
+          "pairs"
+        ],
+        [
+          102,
+          100000,
+          50000,
+          "identity"
+        ],
+        [
+          103,
+          100000,
+          50000,
+          "noself"
+        ],
+        [
+          104,
+          100000,
+          50000,
+          "blocks"
+        ],
+        [
+          105,
+          100000,
+          50000,
+          "mirror"
+        ],
+        [
+          106,
+          100000,
+          50000,
+          "other"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          100000,
+          50000,
+          "same"
+        ],
+        [
+          202,
+          100000,
+          50000,
+          "identity"
+        ],
+        [
+          203,
+          100000,
+          50000,
+          "mirror"
+        ],
+        [
+          204,
+          100000,
+          50000,
+          "blocks"
+        ],
+        [
+          205,
+          100000,
+          50000,
+          "pairs"
+        ],
+        [
+          206,
+          100000,
+          50000,
+          "noself"
+        ],
+        [
+          207,
+          100000,
+          50000,
+          "same"
+        ],
+        [
+          208,
+          100000,
+          50000,
+          "other"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "If a piece is a matching handover, what about the piece left after removing its first and last letters?",
+    "So around every centre there is one largest matching radius, found like palindrome radii. A centre letter must be its own partner.",
+    "Binary search the length, separately for odd and even lengths: a length `L` works if some centre of that parity in `[lo+L, hi-L]` has radius at least `L`. A sparse table answers that."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n^3)",
+      "space": "O(n)",
+      "summary": "For each query try every piece inside the range, longest first, and check the partner rule letter by letter."
+    },
+    {
+      "name": "optimal",
+      "time": "O((n + q) log n)",
+      "space": "O(n log n)",
+      "summary": "Put a separator between letters, run a Manacher scan with the partner test, build a sparse table of the radii for each parity, and binary search the answer for every query."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "longest-mirror-handover-segmen-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Eleven centres, letters and gaps between them, each get a radius.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "c",
+          "d",
+          "right"
+        ],
+        "steps": {
+          "centre": {
+            "caption": "Centre {c} gets radius {d[c]}, and the furthest matched edge is {right}.",
+            "focus": {
+              "layer": "d",
+              "at": "c"
+            }
+          }
+        },
+        "end": {
+          "caption": "The four answers are {join($out)}."
+        },
+        "view": [
+          {
+            "id": "d",
+            "layer": "array",
+            "label": "largest matching radius at each centre, -1 where the letter cannot be a centre",
+            "value": "d"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "c",
+              "right"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Longest \"partner palindrome\" inside s[l..r] for many queries.",
+    "back": "Manacher with the test P[u[c+k]] = u[c-k]; a centre needs a self-partner. Sparse table of radii per parity, binary search the length."
+  },
+  "related": [
+    "roster-window-shape-count",
+    "standby-hub-meeting-pairs"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Sabse lamba matching handover",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Doosri line me `s` hai. Teesri line me `P` ke 26 letters hain. Agli `q` lines me se har ek me `l` aur `r` hain.",
+      "output_format": "`q` lines print karo, har query ki ek length.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ q ≤ 5·10^4`\n- `s` me `n` lowercase letters hain\n- `P` me 26 lowercase letters hain aur jodiyan dono taraf se hain\n- `1 ≤ l ≤ r ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Agar range ke andar koi matching handover nahi hai to jawab 0 hai."
+      },
+      "hints": [
+        "Agar tukda matching handover hai, to pehla aur aakhri letter hatane ke baad bacha tukda kaisa hoga?",
+        "Yaani har centre ka ek sabse bada matching radius hai, palindrome radii ki tarah milta hai. Beech wala letter apna partner hona chahiye.",
+        "Length par binary search karo, odd aur even ke liye alag: length `L` chalegi agar us parity ka koi centre `[lo+L, hi-L]` me radius kam se kam `L` rakhta ho. Sparse table ye batati hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har query par range ke andar ka har tukda sabse lambe se aazmao aur partner rule letter dar letter check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Letters ke beech separator daalo, partner test wala Manacher chalao, har parity ke radii ki sparse table banao, aur har query par jawab binary search karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Yahan `a` aur `b` partner hain aur `c` apna partner hai. `acb` length 3 ka matching handover hai. Positions 2 se 5 me sabse lamba `ba` ya `ab` hai. `ac` me sirf `c` chalta hai, aur akela `a` nahi."
+            },
+            {
+              "explanation": "Har letter apna partner hai, to ye aam mirror word hai. Poore log me `aaaa` hai, positions 3 se 6 me `aa`, aur `bc` me sirf akele letters."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "longest-mirror-handover-segmen-run",
+          "alt": "Pehla sample. Letters aur unke beech ke gyarah centres me se har ek ko radius milta hai.",
+          "data": {
+            "steps": {
+              "centre": {
+                "caption": "Centre {c} ka radius {d[c]} hai, aur sabse door matched kinara {right} hai."
+              }
+            },
+            "end": {
+              "caption": "Chaar jawab {join($out)} hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Bahut queries par s[l..r] ke andar sabse lamba \"partner palindrome\".",
+        "back": "Manacher me test P[u[c+k]] = u[c-k]; centre apna partner hona chahiye. Har parity ke radii ki sparse table, length par binary search."
+      }
+    }
+  }
+}
