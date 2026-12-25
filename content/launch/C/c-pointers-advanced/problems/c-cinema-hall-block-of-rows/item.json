@@ -1,0 +1,591 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-cinema-hall-block-of-rows",
+  "version": 1,
+  "title": "The best rows for the festival show",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "pointers",
+      "two-dimensional-arrays"
+    ],
+    "patterns": [
+      "pointer-to-array",
+      "array-of-pointers",
+      "sliding-window"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of a sliding window, here over whole rows reached through a pointer to an array.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Pointers",
+      "position": 206
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `rows` and `q`. Then `rows` lines hold `8` scores each. Then `q` queries follow, one a line, in one of two forms (columns and rows are numbered from 1 in the input):\n- `1 h left w`: find the best block;\n- `2 h left w r1 r2 ... rh`: total of the chosen rows.\n\nThe program passes `left - 1` to your functions.",
+  "output_format": "For a query of form `1`: the number of the first row of the block (from 1) and the total of the block. For a query of form `2`: the total.",
+  "constraints": "- `1 ≤ rows ≤ 12000`\n- `1 ≤ q ≤ 1000`\n- `1 ≤ h ≤ rows`\n- `1 ≤ left`, `1 ≤ w`, `left + w - 1 ≤ 8`\n- `-100000 ≤ score ≤ 100000`\n- `the values of h over all queries of form 2 add up to at most 10000`",
+  "constraints_structured": [
+    {
+      "name": "rows",
+      "type": "int",
+      "min": 1,
+      "max": 12000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 12000
+    },
+    {
+      "name": "score",
+      "type": "int",
+      "min": -100000,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one query and at least one block.",
+    "ties": "Among blocks with the same largest total, the one with the smallest first row wins."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-every-block-from-scratch.c"
+      },
+      "expect": "TLE",
+      "why": "Adds all rows of every block again, so one query costs rows times h times w steps."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-best-kept-in-int.c"
+      },
+      "expect": "WA",
+      "why": "Stores the best total in an int, which cannot hold totals above about two thousand million."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-best-starts-at-zero.c"
+      },
+      "expect": "WA",
+      "why": "Starts the best total at 0, so a hall where every block is negative answers row 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-later-row-on-ties.c"
+      },
+      "expect": "WA",
+      "why": "Moves to a later block also when the total is only equal."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-first-picked-row-only.c"
+      },
+      "expect": "WA",
+      "why": "Uses the first pointer of the table for every entry, as if the chosen rows followed one another from there."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2\n1 1 0 0 0 0 0 0\n2 2 0 0 0 0 0 0\n9 9 0 0 0 0 0 0\n1 2 1 2\n2 1 1 2 2\n",
+          "expected": "2 22\n4\n",
+          "explanation": "The blocks of 2 rows total 6 and 22 in the first two columns, so the block that starts at row 2 wins. Row 2 alone holds 4."
+        },
+        {
+          "input": "4 2\n0 0 5 0 0 0 0 0\n0 0 -1 0 0 0 0 0\n0 0 5 0 0 0 0 0\n0 0 -1 0 0 0 0 0\n1 2 3 1\n2 3 3 1 3 1 3\n",
+          "expected": "1 4\n15\n",
+          "explanation": "All three blocks total 4, so the first one is returned. Row 3 is chosen twice and counted twice."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n7 0 0 0 0 0 0 0\n1 1 1 1\n",
+          "note": "one row, one seat"
+        },
+        {
+          "input": "1 2\n0 0 0 0 0 0 0 -3\n1 1 8 1\n2 1 8 1 1\n",
+          "note": "one negative seat, both forms"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\n1 2 3 4 5 6 7 8\n8 7 6 5 4 3 2 1\n1 1 1 1 1 1 1 1\n1 3 1 8\n",
+          "note": "the block is the whole hall"
+        },
+        {
+          "input": "5 2\n1 1 1 1 1 1 1 1\n1 1 1 1 1 1 1 1\n1 1 1 1 1 1 1 1\n1 1 1 1 1 1 1 1\n2 2 2 2 2 2 2 2\n1 2 1 8\n1 1 4 2\n",
+          "note": "the best block is the last one"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n-5 -5 -5 -5 -5 -5 -5 -5\n-1 -1 -1 -1 -1 -1 -1 -1\n-9 -9 -9 -9 -9 -9 -9 -9\n1 1 1 8\n1 2 1 8\n",
+          "note": "every block negative"
+        },
+        {
+          "input": "4 3\n2 2 2 2 2 2 2 2\n2 2 2 2 2 2 2 2\n2 2 2 2 2 2 2 2\n2 2 2 2 2 2 2 2\n1 1 1 8\n1 3 2 2\n2 4 1 8 4 3 2 1\n",
+          "note": "every row the same"
+        },
+        {
+          "input": "2 2\n100 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 9\n1 1 8 1\n1 1 2 7\n",
+          "note": "only the chosen columns count"
+        },
+        {
+          "input": "4 2\n1 0 0 0 0 0 0 0\n10 0 0 0 0 0 0 0\n100 0 0 0 0 0 0 0\n1000 0 0 0 0 0 0 0\n2 2 1 1 4 2\n2 3 1 1 3 1 4\n",
+          "note": "chosen rows out of order"
+        },
+        {
+          "input": "5 1\n0 0 0 0 0 0 0 0\n3 0 0 0 0 0 0 0\n3 0 0 0 0 0 0 0\n3 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0\n1 2 1 1\n",
+          "note": "two equal blocks that share rows"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0\n1 1 1 8\n1 2 1 8\n2 1 1 8 2\n",
+          "note": "the answer is 0 everywhere"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          3,
+          4,
+          6,
+          "tie"
+        ],
+        [
+          4,
+          5,
+          8,
+          "tie"
+        ],
+        [
+          5,
+          6,
+          8,
+          "neg"
+        ],
+        [
+          6,
+          4,
+          6,
+          "neg"
+        ],
+        [
+          7,
+          7,
+          8,
+          "flat"
+        ],
+        [
+          8,
+          8,
+          10,
+          "mix"
+        ],
+        [
+          9,
+          9,
+          10,
+          "tie"
+        ],
+        [
+          10,
+          10,
+          10,
+          "mix"
+        ],
+        [
+          11,
+          2,
+          6,
+          "neg"
+        ],
+        [
+          12,
+          12,
+          10,
+          "mix"
+        ],
+        [
+          13,
+          6,
+          10,
+          "flat"
+        ],
+        [
+          14,
+          8,
+          10,
+          "big"
+        ],
+        [
+          15,
+          5,
+          8,
+          "bigq"
+        ],
+        [
+          16,
+          10,
+          8,
+          "tie"
+        ],
+        [
+          17,
+          7,
+          9,
+          "mix"
+        ],
+        [
+          18,
+          3,
+          9,
+          "tie"
+        ],
+        [
+          19,
+          12,
+          8,
+          "neg"
+        ],
+        [
+          20,
+          9,
+          9,
+          "mix"
+        ],
+        [
+          21,
+          11,
+          8,
+          "bigq"
+        ],
+        [
+          22,
+          6,
+          7,
+          "mix"
+        ],
+        [
+          23,
+          4,
+          7,
+          "tie"
+        ],
+        [
+          24,
+          11,
+          9,
+          "mix"
+        ],
+        [
+          25,
+          8,
+          6,
+          "neg"
+        ],
+        [
+          26,
+          2,
+          8,
+          "tie"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          12000,
+          1000,
+          "mix"
+        ],
+        [
+          42,
+          12000,
+          1000,
+          "neg"
+        ],
+        [
+          43,
+          11999,
+          1000,
+          "tie"
+        ],
+        [
+          44,
+          12000,
+          1000,
+          "flat"
+        ],
+        [
+          45,
+          3000,
+          1000,
+          "mix"
+        ],
+        [
+          46,
+          12000,
+          500,
+          "bigq"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          12000,
+          1000,
+          "big"
+        ],
+        [
+          52,
+          12000,
+          1000,
+          "bigq"
+        ],
+        [
+          53,
+          12000,
+          1000,
+          "flat"
+        ],
+        [
+          54,
+          12000,
+          1000,
+          "tie"
+        ],
+        [
+          55,
+          12000,
+          1000,
+          "mix"
+        ],
+        [
+          56,
+          11000,
+          1000,
+          "neg"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`hall + t` points to row `t`, and `top[i][c]` is seat `c` of the `i`-th row from `top`. What changes when the block moves down by one row?",
+    "Add up the first block once. To move from `top - 1` to `top`, add the row `top[h - 1]` and subtract the row `top[-1]`.",
+    "Keep the best total as `long long` and replace it only when the new total is strictly larger."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * rows * h * w)",
+      "space": "O(1)",
+      "summary": "For every possible first row add up all seats of the block again and keep the first largest total."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * rows * w)",
+      "space": "O(1)",
+      "summary": "Slide the block one row at a time through a pointer to a row, adding the row that enters and subtracting the row that leaves."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What is `int (*p)[8]`, and what do `p + 1` and `int **` mean next to it?",
+    "back": "A pointer to a whole row of 8 ints, so `p + 1` is the next row. An `int **` points to pointers, as in a table of chosen rows."
+  },
+  "related": [
+    "c-farm-plot-row-pointer",
+    "c-read-the-declaration-lab-shelf",
+    "c-railway-board-pointer-to-pointer"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Festival show ki best rows",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `rows` aur `q` hain. Phir `rows` lines mein `8` scores hain. Phir `q` queries, ek line mein ek, do mein se ek form mein (input mein columns aur rows 1 se gine jaate hain):\n- `1 h left w`: best block dhoondho;\n- `2 h left w r1 r2 ... rh`: chuni hui rows ka total.\n\nProgram tumhare functions ko `left - 1` deta hai.",
+      "output_format": "Form `1` wali har query ke liye: block ki pehli row ka number (1 se gina hua) aur us block ka total score. Form `2` wali query ke liye: sirf chuni hui rows ka total.",
+      "constraints": "- `1 ≤ rows ≤ 12000`\n- `1 ≤ q ≤ 1000`\n- `1 ≤ h ≤ rows`\n- `1 ≤ left`, `1 ≤ w`, `left + w - 1 ≤ 8`\n- `-100000 ≤ score ≤ 100000`\n- `the values of h over all queries of form 2 add up to at most 10000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek query aur kam se kam ek block hamesha hota hai.",
+        "ties": "Sabse bade total wale barabar blocks mein se sabse chhoti pehli row wala jeetta hai."
+      },
+      "hints": [
+        "`hall + t` row `t` ko point karta hai, aur `top[i][c]` `top` se `i`-vi row ki seat `c` hai. Block ek row neeche jaaye to kya badalta hai?",
+        "Pehle block ka total ek baar nikalo. `top - 1` se `top` par jaane ke liye row `top[h - 1]` jodo aur row `top[-1]` ghatao.",
+        "Best total ko `long long` mein rakho aur tabhi badlo jab naya total strictly bada ho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har possible pehli row ke liye block ki saari seats dobara jodo aur pehla sabse bada total rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Row ke pointer se block ko ek baar mein ek row neeche khiskao, jo row andar aati hai use jodo aur jo row bahar jaati hai use ghatao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "2 rows ke blocks ka total pehle do columns mein 6 aur 22 hai, isliye row 2 se shuru block jeetta hai. Akeli row 2 mein 4 hai."
+            },
+            {
+              "explanation": "Teeno blocks ka total 4 hai, isliye pehla return hota hai. Row 3 do baar chuni gayi hai aur do baar ginti hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`int (*p)[8]` kya hai, aur iske saamne `p + 1` aur `int **` ka kya matlab hai?",
+        "back": "8 ints ki poori row ka pointer, isliye `p + 1` agli row hai. `int **` pointers ko point karta hai, jaise chuni hui rows ki table."
+      }
+    }
+  }
+}

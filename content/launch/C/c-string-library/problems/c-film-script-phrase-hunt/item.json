@@ -1,0 +1,446 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-film-script-phrase-hunt",
+  "version": 1,
+  "title": "The dialogue that repeats",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1100,
+  "tags": {
+    "topics": [
+      "strings",
+      "string-library"
+    ],
+    "patterns": [
+      "strstr",
+      "overlapping-matches"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own film set story and tests; the classic idea of counting a substring, overlaps included.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Strings by hand",
+      "position": 103
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds the script. The second line holds `q`. Each of the next `q` lines holds one phrase. The script and the phrases may hold spaces, but never begin or end with one, and never two together.",
+  "output_format": "For every phrase one line with `count`, `first` and `last`.",
+  "constraints": "- `1 ≤ length of the script ≤ 1000`\n- `1 ≤ q ≤ 200`\n- `1 ≤ length of a phrase ≤ 20`\n- the script and the phrases hold small English letters and spaces",
+  "constraints_structured": [
+    {
+      "name": "script",
+      "type": "string",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "phrase",
+      "type": "string",
+      "min": 1,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A phrase that is not found gives the line `0 0 0`."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-jumps-over-match.c"
+      },
+      "expect": "WA",
+      "why": "Searches again only after the whole match, so overlapping copies are missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-word-starts-only.c"
+      },
+      "expect": "WA",
+      "why": "Jumps to the next word after a match, so copies that begin inside a word are missed."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-skips-the-start.c"
+      },
+      "expect": "WA",
+      "why": "Starts the first search at the second character, so a match at the very beginning is lost."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "oh ha ha ha\n3\nha ha\noh\nno\n",
+          "expected": "2 4 7\n1 1 1\n0 0 0\n",
+          "explanation": "`ha ha` begins at place `4` and again at place `7`, inside the first copy. `no` is nowhere."
+        },
+        {
+          "input": "banana\n2\nana\na\n",
+          "expected": "2 2 4\n3 2 6\n",
+          "explanation": "`ana` begins at places `2` and `4`, and the two copies share a letter."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\n1\na\n",
+          "note": "one letter found"
+        },
+        {
+          "input": "a\n1\nb\n",
+          "note": "one letter not found"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcdefghijabcdefghij\n2\nabcdefghijabcdefghij\nabcdefghijabcdefghia\n",
+          "note": "phrase as long as the script"
+        },
+        {
+          "input": "ab\n2\nabc\nab\n",
+          "note": "phrase longer than the script"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aaaaaaaaaa\n3\naa\naaa\naaaaaaaaaa\n",
+          "note": "one letter repeated, many overlaps"
+        },
+        {
+          "input": "cut to black\n2\ncut\nblack\n",
+          "note": "a match at the very start only"
+        },
+        {
+          "input": "and action\n2\non\naction\n",
+          "note": "a match at the very end only"
+        },
+        {
+          "input": "theatre the other\n2\nhe\nthe\n",
+          "note": "inside words"
+        },
+        {
+          "input": "no no no no\n2\nno no\no n\n",
+          "note": "phrase with a space, overlapping"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "silence on set\n3\nnoise\nsets\nx\n",
+          "note": "nothing is found"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          4,
+          "one"
+        ],
+        [
+          2,
+          8,
+          5,
+          "two"
+        ],
+        [
+          3,
+          10,
+          5,
+          "two"
+        ],
+        [
+          4,
+          12,
+          6,
+          "words"
+        ],
+        [
+          5,
+          15,
+          6,
+          "words"
+        ],
+        [
+          6,
+          20,
+          8,
+          "mix"
+        ],
+        [
+          7,
+          25,
+          8,
+          "one"
+        ],
+        [
+          8,
+          30,
+          10,
+          "two"
+        ],
+        [
+          9,
+          18,
+          7,
+          "words"
+        ],
+        [
+          10,
+          1,
+          3,
+          "two"
+        ],
+        [
+          11,
+          24,
+          9,
+          "mix"
+        ],
+        [
+          12,
+          28,
+          9,
+          "words"
+        ],
+        [
+          13,
+          30,
+          6,
+          "one"
+        ],
+        [
+          14,
+          16,
+          8,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          200,
+          "mix"
+        ],
+        [
+          22,
+          1000,
+          200,
+          "words"
+        ],
+        [
+          23,
+          999,
+          200,
+          "two"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          200,
+          "one"
+        ],
+        [
+          32,
+          1000,
+          200,
+          "words"
+        ],
+        [
+          33,
+          1000,
+          200,
+          "two"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One library function gives a pointer to the first place where one string occurs in another.",
+    "Call it again from a little further on to find the next place.",
+    "Restart at the match plus one character, not plus the length of the phrase."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * 1000 * 20)",
+      "space": "O(1)",
+      "summary": "Try every starting place of the script and compare the phrase there."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * 1000 * 20)",
+      "space": "O(1)",
+      "summary": "Call `strstr` again and again, each time starting one character after the last match."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you count overlapping matches with `strstr`?",
+    "back": "After a match at `p`, search again from `p + 1`, until `strstr` returns `NULL`."
+  },
+  "related": [
+    "c-email-at-sign-finder",
+    "c-attendance-name-match"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Baar baar wala dialogue",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein script hai. Doosri line mein `q`. Agli `q` lines mein se har ek mein ek phrase hai. Script aur phrases mein space ho sakte hain, par wo space se shuru ya khatam nahi hote, aur do space saath nahi aate.",
+      "output_format": "Har phrase ke liye ek line: `count`, `first` aur `last`.",
+      "constraints": "- `1 ≤ length of the script ≤ 1000`\n- `1 ≤ q ≤ 200`\n- `1 ≤ length of a phrase ≤ 20`\n- the script and the phrases hold small English letters and spaces",
+      "statement_rules": {
+        "output_when_empty": "Jo phrase na mile uski line `0 0 0` hai."
+      },
+      "hints": [
+        "Ek library function wo pointer deta hai jahan ek string doosri mein pehli baar milti hai.",
+        "Agli jagah ke liye use thoda aage se dobara call karo.",
+        "Match se ek character aage se shuru karo, phrase ki length aage se nahi."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Script ki har starting jagah try karo aur wahan phrase compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "`strstr` baar baar call karo, har baar pichhle match se ek character aage se."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`ha ha` jagah `4` se shuru hota hai aur phir `7` se, pehli copy ke andar. `no` kahin nahi hai."
+            },
+            {
+              "explanation": "`ana` jagah `2` aur `4` se shuru hota hai, aur dono copies ek letter share karti hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`strstr` se overlapping matches kaise ginte hain?",
+        "back": "`p` par match milne ke baad `p + 1` se dobara dhoondho, jab tak `strstr` `NULL` na de."
+      }
+    }
+  }
+}

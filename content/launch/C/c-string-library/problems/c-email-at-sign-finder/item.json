@@ -1,0 +1,421 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-email-at-sign-finder",
+  "version": 1,
+  "title": "The office mail sorter",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "strings",
+      "string-library"
+    ],
+    "patterns": [
+      "strchr",
+      "strrchr"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own office story and tests; the classic idea of cutting an address at its marks.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Strings by hand",
+      "position": 102
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`. Each of the next `t` lines holds one address, without spaces.",
+  "output_format": "For a good address one line with the user, the domain and the ending. Otherwise the line `NO`.",
+  "constraints": "- `1 ≤ t ≤ 1000`\n- `1 ≤ length of an address ≤ 60`\n- an address holds English letters, digits, `.`, `_`, `-` and `@`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 60
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one address, and every address gives one line."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-second-at-ignored.c"
+      },
+      "expect": "WA",
+      "why": "Looks only for the first @, so an address with two of them is accepted."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-first-dot-after-at.c"
+      },
+      "expect": "WA",
+      "why": "Takes the first dot after the @ instead of the last one, so a domain with two dots is cut in the wrong place."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-first-dot-anywhere.c"
+      },
+      "expect": "WA",
+      "why": "Takes the first dot of the whole address, so a dot in the user part spoils a good address."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\nravi@office.in\nravi.office.in\nmeena@mess.com\n",
+          "expected": "ravi office in\nNO\nmeena mess com\n",
+          "explanation": "The second address has no `@`. The other two have one `@` and a dot after it."
+        },
+        {
+          "input": "4\na.k@set.co.in\na@b@c.in\n@desk.in\nboy@.in\n",
+          "expected": "a.k set.co in\nNO\nNO\nNO\n",
+          "explanation": "The first is cut at the last dot. Then come two `@` marks, an empty user and an empty domain."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\na\n",
+          "note": "one character"
+        },
+        {
+          "input": "1\na@b.c\n",
+          "note": "shortest good address"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@bbbbbbbbbbbbbbbbbbbbbbbbbbb.c\n",
+          "note": "sixty characters, good"
+        },
+        {
+          "input": "3\n@\n.\n@.\n",
+          "note": "only marks"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\na@b.in@c.in\na@@b.in\n",
+          "note": "two at signs apart"
+        },
+        {
+          "input": "2\na.b@cd\nab.@cd\n",
+          "note": "dot only before the at sign"
+        },
+        {
+          "input": "3\na@b.\na@b.c.\na@.\n",
+          "note": "dot at the end"
+        },
+        {
+          "input": "2\na@b..in\na@..in\n",
+          "note": "two dots together in the domain"
+        },
+        {
+          "input": "2\n.@x.y\na.b.c@d.e.f.g\n",
+          "note": "many dots everywhere"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nab\na@\n@b.c\na@bc\n",
+          "note": "every address is bad"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          "mix"
+        ],
+        [
+          2,
+          4,
+          "mix"
+        ],
+        [
+          3,
+          5,
+          "mix"
+        ],
+        [
+          4,
+          6,
+          "mix"
+        ],
+        [
+          5,
+          8,
+          "mix"
+        ],
+        [
+          6,
+          10,
+          "mix"
+        ],
+        [
+          7,
+          12,
+          "mix"
+        ],
+        [
+          8,
+          6,
+          "junk"
+        ],
+        [
+          9,
+          8,
+          "junk"
+        ],
+        [
+          10,
+          10,
+          "junk"
+        ],
+        [
+          11,
+          12,
+          "junk"
+        ],
+        [
+          12,
+          15,
+          "mix"
+        ],
+        [
+          13,
+          9,
+          "junk"
+        ],
+        [
+          14,
+          14,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          "mix"
+        ],
+        [
+          22,
+          1000,
+          "long"
+        ],
+        [
+          23,
+          999,
+          "junk"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          "full"
+        ],
+        [
+          32,
+          1000,
+          "long"
+        ],
+        [
+          33,
+          1000,
+          "junk"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One library function finds the first place of a character, another finds the last place.",
+    "If `strchr` and `strrchr` give the same pointer for `@`, there is exactly one.",
+    "Subtract `s` from a pointer to get its index, and take the last `.` with `strrchr`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(t * 60)",
+      "space": "O(1)",
+      "summary": "Walk every address by index, count the `@` marks and remember the last `.`."
+    },
+    {
+      "name": "optimal",
+      "time": "O(t * 60)",
+      "space": "O(1)",
+      "summary": "`strchr` and `strrchr` find the marks, and pointer subtraction turns them into indexes."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you check that a string holds a character exactly once?",
+    "back": "`strchr` finds the first one and `strrchr` the last one; both must be non-NULL and equal."
+  },
+  "related": [
+    "c-attendance-name-match",
+    "c-film-script-phrase-hunt",
+    "c-ration-record-split-tokens"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Office ka mail sorter",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t` hai. Agli `t` lines mein se har ek mein ek address hai, bina space ke.",
+      "output_format": "Good address ke liye ek line mein user, domain aur ending. Warna line `NO`.",
+      "constraints": "- `1 ≤ t ≤ 1000`\n- `1 ≤ length of an address ≤ 60`\n- an address holds English letters, digits, `.`, `_`, `-` and `@`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek address hamesha hota hai, aur har address ki ek line hoti hai."
+      },
+      "hints": [
+        "Ek library function character ki pehli jagah dhoondhta hai, doosra aakhri jagah.",
+        "Agar `strchr` aur `strrchr` `@` ke liye same pointer dein, to wo theek ek hai.",
+        "Pointer mein se `s` ghatao to index milta hai, aur aakhri `.` `strrchr` se lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har address par index se chalo, `@` gino aur aakhri `.` yaad rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "`strchr` aur `strrchr` nishaan dhoondhte hain, aur pointer ghatane se index milta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Doosre address mein `@` nahi hai. Baaki do mein ek `@` hai aur uske baad dot."
+            },
+            {
+              "explanation": "Pehla aakhri dot par katta hai. Phir do `@`, khaali user aur khaali domain wale hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "String mein koi character theek ek baar hai, ye kaise check karoge?",
+        "back": "`strchr` pehla dhoondhta hai aur `strrchr` aakhri; dono NULL na hon aur barabar hon."
+      }
+    }
+  }
+}

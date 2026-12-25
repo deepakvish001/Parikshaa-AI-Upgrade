@@ -1,0 +1,555 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-post-office-command-parser",
+  "version": 1,
+  "title": "The post office counter log",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1600,
+  "tags": {
+    "topics": [
+      "c-strings",
+      "parsing",
+      "validation"
+    ],
+    "patterns": [
+      "split-and-validate",
+      "trim"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of parsing and checking command lines.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Strings by hand",
+      "position": 110
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines holds one line of the log between `<` and `>`. `main` removes these two marks.",
+  "output_format": "For every line: `ERR` and the code, or `POST [name] pin grams`, `HOLD pin days`, `CANCEL pin`. After the last one, `total` and the sum of the grams of all good `POST` lines.",
+  "constraints": "- `1 ≤ q ≤ 20000`\n- all lines together hold at most `400000` characters between the marks\n- a line holds printable ASCII characters, but no `<` or `>`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If there is no good `POST` line, the last line is `total 0`.",
+    "case": "Command words are case sensitive: `post` is not a command."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-splits-with-strtok.c"
+      },
+      "expect": "WA",
+      "why": "strtok skips empty fields, so the count and the order of the fields are wrong."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-cuts-long-names.c"
+      },
+      "expect": "WA",
+      "why": "Cuts a long name down to 15 characters instead of refusing it."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-number-stops-at-junk.c"
+      },
+      "expect": "WA",
+      "why": "Stops reading a number at the first other character, so 12kg is taken as 12."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-cuts-off-the-front.c"
+      },
+      "expect": "TLE",
+      "why": "After every field it shifts the rest of the line to the front."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n<POST;Asha;411001;750>\n<HOLD ; 110001 ; 07>\n<CANCEL;999999>\n",
+          "expected": "POST [Asha] 411001 750\nHOLD 110001 7\nCANCEL 999999\ntotal 750\n",
+          "explanation": "All three are good. The spaces around the fields of `HOLD` are dropped and `07` is 7."
+        },
+        {
+          "input": "5\n<post;Om;411001;5>\n<POST;;411001;5>\n<POST;Om;411001>\n<HOLD;041100;3>\n<POST; Ram Lal ;560001;12kg>\n",
+          "expected": "ERR 1\nERR 3\nERR 2\nERR 4\nERR 5\ntotal 0\n",
+          "explanation": "One line for each code. The empty name is still a field, so the second line has four fields."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n<>\n",
+          "note": "an empty line"
+        },
+        {
+          "input": "1\n<CANCEL>\n",
+          "note": "only the command word"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n<POST;Abcdefghijklmno;100000;1>\n<POST;Abcdefghijklmnop;100000;1>\n",
+          "note": "name of 15 and of 16"
+        },
+        {
+          "input": "6\n<POST;A;999999;35000>\n<POST;A;999999;35001>\n<POST;A;999999;0>\n<HOLD;999999;30>\n<HOLD;999999;31>\n<HOLD;999999;1>\n",
+          "note": "limits of grams and days"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n<;POST>\n<POST;Om;;5>\n<HOLD;;5>\n<CANCEL;>\n<CANCEL;411001;>\n",
+          "note": "empty fields in every place"
+        },
+        {
+          "input": "4\n<SEND;;;>\n<POST;R2;1;x;y>\n<POST;R2;1;x>\n<POST;Om;1;x>\n",
+          "note": "order of the checks"
+        },
+        {
+          "input": "4\n<POST;Om;411 001;5>\n<POST;Om;411001;5 0>\n<PO ST;Om;411001;5>\n<   POST   ;   A B   ;   411001   ;   0005   >\n",
+          "note": "spaces inside a field"
+        },
+        {
+          "input": "2\n<POST;Om;411001;99999999999999999999>\n<POST;Om;411001;00000000000000000000035000>\n",
+          "note": "huge numbers"
+        },
+        {
+          "input": "3\n<CANCEL;41100>\n<CANCEL;4110010>\n<CANCEL;41100x>\n",
+          "note": "pin of wrong length"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n<x>\n<y;z>\n<;;;;;;>\n",
+          "note": "no good line"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          0,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          0,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          0,
+          "mix"
+        ],
+        [
+          4,
+          4,
+          0,
+          "mix"
+        ],
+        [
+          5,
+          5,
+          0,
+          "mix"
+        ],
+        [
+          6,
+          6,
+          0,
+          "mix"
+        ],
+        [
+          7,
+          8,
+          0,
+          "mix"
+        ],
+        [
+          8,
+          8,
+          0,
+          "mix"
+        ],
+        [
+          9,
+          10,
+          0,
+          "mix"
+        ],
+        [
+          10,
+          10,
+          0,
+          "mix"
+        ],
+        [
+          11,
+          12,
+          0,
+          "mix"
+        ],
+        [
+          12,
+          12,
+          0,
+          "mix"
+        ],
+        [
+          13,
+          14,
+          0,
+          "mix"
+        ],
+        [
+          14,
+          14,
+          0,
+          "mix"
+        ],
+        [
+          15,
+          16,
+          0,
+          "mix"
+        ],
+        [
+          16,
+          16,
+          0,
+          "mix"
+        ],
+        [
+          17,
+          4,
+          0,
+          "good"
+        ],
+        [
+          18,
+          6,
+          0,
+          "good"
+        ],
+        [
+          19,
+          8,
+          0,
+          "good"
+        ],
+        [
+          20,
+          4,
+          10,
+          "bars"
+        ],
+        [
+          21,
+          4,
+          8,
+          "bars"
+        ],
+        [
+          22,
+          3,
+          6,
+          "wide"
+        ],
+        [
+          23,
+          3,
+          20,
+          "wide"
+        ],
+        [
+          24,
+          10,
+          0,
+          "mix"
+        ],
+        [
+          25,
+          12,
+          0,
+          "mix"
+        ],
+        [
+          26,
+          15,
+          0,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          8000,
+          0,
+          "mix"
+        ],
+        [
+          32,
+          8000,
+          0,
+          "good"
+        ],
+        [
+          33,
+          10000,
+          0,
+          "mix"
+        ],
+        [
+          34,
+          10,
+          15000,
+          "wide"
+        ],
+        [
+          35,
+          500,
+          700,
+          "bars"
+        ],
+        [
+          36,
+          1,
+          190000,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          1,
+          399000,
+          "bars"
+        ],
+        [
+          42,
+          1,
+          400000,
+          "bars"
+        ],
+        [
+          43,
+          1,
+          380000,
+          "bars"
+        ],
+        [
+          44,
+          1,
+          350000,
+          "bars"
+        ],
+        [
+          45,
+          2,
+          200000,
+          "bars"
+        ],
+        [
+          46,
+          1,
+          370000,
+          "bars"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Split first, keeping empty fields, and count all of them even though you keep only four.",
+    "Trim each field: move the start past spaces, then put `'\\0'` after the last character that is not a space.",
+    "Check the length of the name before you copy it, and check every digit before you use a number."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(length)",
+      "space": "O(length)",
+      "summary": "Build every field one character at a time into a list, then check the fields with whole-string rules."
+    },
+    {
+      "name": "optimal",
+      "time": "O(length)",
+      "space": "O(1)",
+      "summary": "One pass of `strchr` cuts and trims the fields in place; then the checks run in the stated order."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In what order do you handle one command line?",
+    "back": "Split it keeping empty fields, trim each field, check the command and the field count, then check every value before using it."
+  },
+  "related": [
+    "c-hospital-form-empty-fields",
+    "c-meter-reading-own-atoi",
+    "c-badge-strncpy-and-strcat"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Post office counter ka log",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek mein `<` aur `>` ke beech log ki ek line hai. `main` ye do nishaan hata deta hai.",
+      "output_format": "Har line ke liye: `ERR` aur code, ya `POST [name] pin grams`, `HOLD pin days`, `CANCEL pin`. Aakhri line ke baad `total` aur saari sahi `POST` lines ke grams ka jod.",
+      "constraints": "- `1 ≤ q ≤ 20000`\n- saari lines mein marks ke beech kul `400000` tak characters hain\n- line mein printable ASCII characters hote hain, par `<` ya `>` nahi",
+      "statement_rules": {
+        "output_when_empty": "Koi sahi `POST` line na ho to aakhri line `total 0` hai.",
+        "case": "Command words case sensitive hain: `post` command nahi hai."
+      },
+      "hints": [
+        "Pehle split karo, khaali fields ke saath, aur sab gino chahe rakhne sirf chaar hain.",
+        "Har field trim karo: start ko spaces ke aage le jao, phir aakhri non-space character ke baad `'\\0'` rakho.",
+        "Name copy karne se pehle uski length check karo, aur number use karne se pehle har digit check karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har field ek ek character karke list mein banao, phir fields ko poore string wale rules se check karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "`strchr` ka ek pass fields ko usi jagah kaat kar trim karta hai; phir checks bataye gaye order mein chalte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teeno sahi hain. `HOLD` ke fields ke aas paas ke spaces hat jaate hain aur `07` 7 hai."
+            },
+            {
+              "explanation": "Har code ke liye ek line. Khaali name bhi ek field hai, isliye doosri line mein chaar fields hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Ek command line ko kis order mein sambhalte ho?",
+        "back": "Khaali fields rakhte hue split karo, har field trim karo, command aur field count check karo, phir har value use karne se pehle check karo."
+      }
+    }
+  }
+}

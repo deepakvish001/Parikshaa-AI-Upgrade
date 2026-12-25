@@ -1,0 +1,500 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-bus-ticket-snprintf-line",
+  "version": 1,
+  "title": "The route printed on a ticket",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "c-strings",
+      "formatted-output"
+    ],
+    "patterns": [
+      "snprintf",
+      "truncation"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of building a line into a buffer of fixed size.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Strings by hand",
+      "position": 107
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines holds `size`, `seat`, `k`, the name and then the `k` stops, separated by spaces.",
+  "output_format": "For every ticket one line: the returned length, the text of `out` between `[` and `]`, and the word `full` if the whole line is in `out` or `cut` if not. If `out` was not ended properly or bytes after it changed, `main` prints `overflow`.",
+  "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ size ≤ 100000`, and all sizes together are at most `200000`\n- `1 ≤ seat ≤ 999`\n- `1 ≤ k`, and all `k` together are at most `400000`\n- a name has 1 to 20 letters, a stop 1 to 10 letters",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "size",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "seat",
+      "type": "int",
+      "min": 1,
+      "max": 999
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 400000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With `size = 1` the buffer holds only `'\\0'` and the brackets are empty."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-returns-stored-length.c"
+      },
+      "expect": "WA",
+      "why": "Returns the length of what fitted, not of the whole line."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-whole-stops-only.c"
+      },
+      "expect": "WA",
+      "why": "Leaves out a stop that does not fit completely, though the start of it must be printed."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-joins-with-strcat.c"
+      },
+      "expect": "TLE",
+      "why": "Every strcat walks the whole line again to find its end."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n40 7 2 Asha Pune Nashik\n",
+          "expected": "20 [07 Asha: Pune>Nashik] full\n",
+          "explanation": "The line has 20 characters and the buffer holds 39, so all of it fits."
+        },
+        {
+          "input": "2\n12 15 2 Ravi Agra Delhi\n1 3 1 Om Goa\n",
+          "expected": "19 [15 Ravi: Ag] cut\n10 [] cut\n",
+          "explanation": "Only 11 characters fit in the first ticket, but the length is still 19. A buffer of 1 byte holds only the end mark."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 A B\n",
+          "note": "smallest buffer"
+        },
+        {
+          "input": "1\n2 1 1 A B\n",
+          "note": "two bytes"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7 5 1 A B\n",
+          "note": "size equal to the length, one character lost"
+        },
+        {
+          "input": "1\n8 5 1 A B\n",
+          "note": "size one more than the length"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n50 100 2 Ila Surat Vapi\n",
+          "note": "three digit seat"
+        },
+        {
+          "input": "1\n12 8 2 Om Pune Goa\n",
+          "note": "cut exactly before a separator"
+        },
+        {
+          "input": "1\n6 42 1 Lakshman Kota\n",
+          "note": "cut inside the name"
+        },
+        {
+          "input": "1\n10 9 6 Jo Ab Cd Ef Gh Ij Kl\n",
+          "note": "many stops, small buffer"
+        },
+        {
+          "input": "3\n4 1 2 Ann Pune Goa\n90 1 2 Ann Pune Goa\n9 2 1 Bo Ooty\n",
+          "note": "a big buffer after a small one"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 1 1 A B\n1 22 2 Cy Da Ea\n1 333 1 Fa Ga\n",
+          "note": "nothing but end marks"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          1,
+          "short"
+        ],
+        [
+          2,
+          2,
+          2,
+          "short"
+        ],
+        [
+          3,
+          3,
+          3,
+          "exact"
+        ],
+        [
+          4,
+          1,
+          4,
+          "exact"
+        ],
+        [
+          5,
+          4,
+          3,
+          "exact"
+        ],
+        [
+          6,
+          5,
+          2,
+          "tiny"
+        ],
+        [
+          7,
+          3,
+          4,
+          "tiny"
+        ],
+        [
+          8,
+          2,
+          5,
+          "long"
+        ],
+        [
+          9,
+          3,
+          6,
+          "long"
+        ],
+        [
+          10,
+          6,
+          3,
+          "short"
+        ],
+        [
+          11,
+          4,
+          4,
+          "exact"
+        ],
+        [
+          12,
+          5,
+          5,
+          "short"
+        ],
+        [
+          13,
+          2,
+          8,
+          "long"
+        ],
+        [
+          14,
+          8,
+          2,
+          "exact"
+        ],
+        [
+          15,
+          1,
+          6,
+          "tiny"
+        ],
+        [
+          16,
+          3,
+          3,
+          "wide"
+        ],
+        [
+          17,
+          2,
+          7,
+          "many"
+        ],
+        [
+          18,
+          6,
+          6,
+          "short"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          200,
+          "long"
+        ],
+        [
+          22,
+          1000,
+          100,
+          "short"
+        ],
+        [
+          23,
+          2,
+          20000,
+          "wide"
+        ],
+        [
+          24,
+          500,
+          300,
+          "exact"
+        ],
+        [
+          25,
+          1000,
+          150,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          390000,
+          "many"
+        ],
+        [
+          32,
+          1,
+          400000,
+          "many"
+        ],
+        [
+          33,
+          2,
+          200000,
+          "many"
+        ],
+        [
+          34,
+          1,
+          300000,
+          "many"
+        ],
+        [
+          35,
+          4,
+          100000,
+          "many"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`snprintf` returns the length it would have written, not the length it did write.",
+    "Keep the full length in one variable, and write the next piece at that position only while it is inside the buffer.",
+    "When no room is left, `snprintf(NULL, 0, ...)` still counts the piece and writes nothing."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(length * k)",
+      "space": "O(length)",
+      "summary": "Join the whole line in a big buffer with `strcat`, then copy as much as fits."
+    },
+    {
+      "name": "optimal",
+      "time": "O(length)",
+      "space": "O(1)",
+      "summary": "Add piece after piece at the known position; the returns of `snprintf` sum to the full length."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does snprintf return when the text does not fit?",
+    "back": "The length of the whole text it wanted to write; it stores at most `size - 1` characters and the `'\\0'`."
+  },
+  "related": [
+    "c-badge-strncpy-and-strcat",
+    "c-post-office-command-parser"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ticket par chhapa route",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek mein `size`, `seat`, `k`, naam aur phir `k` stops hain, spaces se alag.",
+      "output_format": "Har ticket ke liye ek line: return hui length, `out` ka text `[` aur `]` ke beech, aur `full` agar poori line `out` mein hai, warna `cut`. Agar `out` theek se khatam nahi hua ya uske baad ke bytes badle, to `main` `overflow` print karta hai.",
+      "constraints": "- `1 ≤ q ≤ 1000`\n- `1 ≤ size ≤ 100000`, aur saare sizes milakar `200000` tak\n- `1 ≤ seat ≤ 999`\n- `1 ≤ k`, aur saare `k` milakar `400000` tak\n- naam mein 1 se 20 letters, stop mein 1 se 10 letters",
+      "statement_rules": {
+        "output_when_empty": "`size = 1` ho to buffer mein sirf `'\\0'` aata hai aur brackets khaali rehte hain."
+      },
+      "hints": [
+        "`snprintf` wo length return karta hai jo wo likhta, wo nahi jo usne sach mein likhi.",
+        "Poori length ek variable mein rakho, aur agla tukda us position par tabhi likho jab wo buffer ke andar ho.",
+        "Jagah na bache to bhi `snprintf(NULL, 0, ...)` tukde ko gin leta hai aur kuch nahi likhta."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poori line `strcat` se ek bade buffer mein jodo, phir jitna fit ho utna copy karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Tukda tukda pata position par jodo; `snprintf` ke returns ka jod hi poori length hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Line mein 20 characters hain aur buffer mein 39 aa sakte hain, to poori line fit hoti hai."
+            },
+            {
+              "explanation": "Pehle ticket mein sirf 11 characters aate hain, par length phir bhi 19 hai. 1 byte ke buffer mein sirf end mark aata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Text fit na ho to snprintf kya return karta hai?",
+        "back": "Us poore text ki length jo wo likhna chahta tha; store zyada se zyada `size - 1` characters aur `'\\0'` hote hain."
+      }
+    }
+  }
+}
