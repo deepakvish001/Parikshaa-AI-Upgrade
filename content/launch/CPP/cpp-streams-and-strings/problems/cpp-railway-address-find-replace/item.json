@@ -1,0 +1,482 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cpp-railway-address-find-replace",
+  "version": 1,
+  "title": "The parcel office's renamed roads",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1300,
+  "tags": {
+    "topics": [
+      "strings"
+    ],
+    "patterns": [
+      "string-find",
+      "substr-replace",
+      "string-compare",
+      "stoi"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea of replacing every occurrence of a word, with a home city check and a pin code.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-cpp",
+      "module": "C++ beyond C",
+      "position": 104
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `home`, the second `from`, the third `to`, the fourth `n`. Then `n` labels follow, one on each line.",
+  "output_format": "For every label: the fixed label, its pin as a number, and `BEFORE`, `SAME` or `AFTER`, with `|` between them.",
+  "constraints": "- `1 ≤ n ≤ 100`\n- `home`, `from` and `to` are `1` to `20` letters or spaces, without a space at either end\n- a label is at most `300` characters before fixing: letters, spaces, `-`, digits and one `,`\n- the label ends with `-` and a pin of `6` digits (it may start with `0`)",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100
+    },
+    {
+      "name": "home",
+      "type": "string",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "from",
+      "type": "string",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "to",
+      "type": "string",
+      "min": 1,
+      "max": 20
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one label.",
+    "case": "Capital and small letters are different."
+  },
+  "languages": [
+    "cpp"
+  ],
+  "starters": {
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-only-first.cpp"
+      },
+      "expect": "WA",
+      "why": "Only the first occurrence is replaced."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-first-dash.cpp"
+      },
+      "expect": "WA",
+      "why": "The pin is taken after the first `-`, but house numbers can hold a `-` too."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-whole-label.cpp"
+      },
+      "expect": "WA",
+      "why": "The whole label is compared with `home` instead of only the city, so it is never `SAME`."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "Delhi\nRoad\nMarg\n2\nAgra,Old Road near Road No 4-282001\nSurat,Ring Road-395002\n",
+          "expected": "Agra,Old Marg near Marg No 4-282001|282001|BEFORE\nSurat,Ring Marg-395002|395002|AFTER\n",
+          "explanation": "Both places of `Road` in the first label change. `Agra` comes before `Delhi` and `Surat` after it."
+        },
+        {
+          "input": "Pune\nNagar\nShivaji Nagar\n2\nPune,12-B Nagar-004110\nNagpur,Nagar Chowk-440001\n",
+          "expected": "Pune,12-B Shivaji Nagar-004110|4110|SAME\nNagpur,Shivaji Nagar Chowk-440001|440001|BEFORE\n",
+          "explanation": "The new text holds `Nagar` again but is not searched. The pin `004110` as a number is `4110`, and `12-B` has its own dash."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\nx\ny\n1\na,b-000000\n",
+          "note": "one short label, nothing to replace"
+        },
+        {
+          "input": "B\na\nb\n1\na,-999999\n",
+          "note": "the label is only commas and dashes around one letter"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "Zed\nabcdefghij\nAbcdefghij Klmnopqrs\n1\nZed,abcdefghij-100000\n",
+          "note": "from is the whole street and to is the longest"
+        },
+        {
+          "input": "Kota\nLane\nGali\n1\nKota,Lane-000001\n",
+          "note": "pin of zeros with one last digit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "Agra\nSadar\nSadar Bazar\n2\nAgra,Sadar and Sadar-282002\nAgrah,Sadar-282003\n",
+          "note": "to holds from at its start"
+        },
+        {
+          "input": "ab\naa\nb\n2\nab,aaaaa-123456\naaa,aaaa-000010\n",
+          "note": "overlapping occurrences go left to right"
+        },
+        {
+          "input": "Prayagraj\nAllahabad\nPrayagraj\n2\nAllahabad,Civil Lines-211001\nNaini,near Allahabad-211008\n",
+          "note": "the city itself is renamed before comparing"
+        },
+        {
+          "input": "agra\nroad\nmarg\n3\nAgra,road Road-111111\nagr,road-222222\nagraa,x-333333\n",
+          "note": "capital letters come before small ones"
+        },
+        {
+          "input": "Bina\nGate\nDwar\n1\nBina,4-5-6 Gate-7-470113\n",
+          "note": "several dashes before the pin"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "x\nab\na\n2\nx,abb abab-050505\nxab,abbb-600006\n",
+          "note": "shrinking makes a new match that must stay"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "plain"
+        ],
+        [
+          2,
+          3,
+          "grow"
+        ],
+        [
+          3,
+          4,
+          "shrink"
+        ],
+        [
+          4,
+          5,
+          "same"
+        ],
+        [
+          5,
+          3,
+          "zeros"
+        ],
+        [
+          6,
+          4,
+          "plain"
+        ],
+        [
+          7,
+          6,
+          "grow"
+        ],
+        [
+          8,
+          7,
+          "plain"
+        ],
+        [
+          9,
+          8,
+          "shrink"
+        ],
+        [
+          10,
+          9,
+          "grow"
+        ],
+        [
+          11,
+          5,
+          "zeros"
+        ],
+        [
+          12,
+          6,
+          "same"
+        ],
+        [
+          13,
+          2,
+          "grow"
+        ],
+        [
+          14,
+          10,
+          "plain"
+        ],
+        [
+          15,
+          8,
+          "shrink"
+        ],
+        [
+          16,
+          7,
+          "grow"
+        ],
+        [
+          17,
+          4,
+          "zeros"
+        ],
+        [
+          18,
+          9,
+          "plain"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          100,
+          "plain"
+        ],
+        [
+          22,
+          100,
+          "grow"
+        ],
+        [
+          23,
+          100,
+          "shrink"
+        ],
+        [
+          24,
+          100,
+          "long"
+        ],
+        [
+          25,
+          99,
+          "zeros"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100,
+          "max"
+        ],
+        [
+          32,
+          100,
+          "long"
+        ],
+        [
+          33,
+          100,
+          "grow"
+        ],
+        [
+          34,
+          100,
+          "same"
+        ],
+        [
+          35,
+          100,
+          "max"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "cpp": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "`find` can start from any position, and returns `string::npos` when nothing is left.",
+    "After replacing at position `p`, the next search must start after the new text, not after the old length.",
+    "Use `p += to.size()`; take the pin with `rfind`, `substr` and `stoi`; test only the sign of `compare`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n * L^2)",
+      "space": "O(L)",
+      "summary": "Walk the label one position at a time and copy either `to` or one character into a new string."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n * L^2)",
+      "space": "O(L)",
+      "summary": "Loop with `find`, call `replace`, and jump past the new text; then `rfind`, `substr`, `stoi` and `compare`."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "After `s.replace(p, from.size(), to)`, where does the next `find` start?",
+    "back": "At `p + to.size()`, just past the new text. Use `rfind` for the last separator, and only the sign of `compare`."
+  },
+  "related": [
+    "cpp-railway-log-line-splitter",
+    "cpp-school-longest-name-reader"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Parcel office ki badli hui sadkein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `home`, doosri mein `from`, teesri mein `to`, chauthi mein `n`. Phir `n` labels, har line par ek.",
+      "output_format": "Har label ke liye: theek hua label, uska pin number ki tarah, aur `BEFORE`, `SAME` ya `AFTER`, beech mein `|`.",
+      "constraints": "- `1 ≤ n ≤ 100`\n- `home`, `from` aur `to` `1` se `20` letters ya spaces ke hain, dono siron par space nahi\n- theek karne se pehle label zyada se zyada `300` characters ka hai: letters, spaces, `-`, digits aur ek `,`\n- label `-` aur `6` digits ke pin par khatam hota hai (pin `0` se shuru ho sakta hai)",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek label hamesha hota hai.",
+        "case": "Capital aur small letters alag hain."
+      },
+      "hints": [
+        "`find` kisi bhi position se shuru ho sakta hai, aur kuch na bache to `string::npos` deta hai.",
+        "Position `p` par replace karne ke baad agli search naye text ke baad se ho, purani length ke baad se nahi.",
+        "`p += to.size()` lo; pin `rfind`, `substr` aur `stoi` se nikalo; `compare` ka sirf sign dekho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Label par ek ek position chalo aur naye string mein ya `to` copy karo ya ek character."
+        },
+        {
+          "name": "optimal",
+          "summary": "`find` ka loop, `replace`, aur naye text ke paar kood; phir `rfind`, `substr`, `stoi` aur `compare`."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehle label mein `Road` dono jagah badalta hai. `Agra` `Delhi` se pehle aata hai aur `Surat` baad mein."
+            },
+            {
+              "explanation": "Naye text mein `Nagar` phir hai par use dobara nahi dhundte. Pin `004110` number mein `4110` hai, aur `12-B` ka apna dash hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`s.replace(p, from.size(), to)` ke baad agla `find` kahan se shuru ho?",
+        "back": "`p + to.size()` se, naye text ke theek baad. Aakhri separator ke liye `rfind`, aur `compare` ka sirf sign."
+      }
+    }
+  }
+}
