@@ -7,12 +7,12 @@ Input   Output
 4       YES
 5 7 6
 5 2 1
-3 7 2
-9 7 6
-1 4 6
+3 7 6
+1 4 2
+2 2 2
 ```
 
-Jar 3 ka namak 9 hai jabki target namak 5 hai, to wo mix ka hissa kabhi nahi ho sakta. Baaki teen jar milkar namak 5, mirch 7 aur khatta 6 dete hain.
+Koi jar target (5, 7, 6) se upar nahi. Jar 1 se namak 5 aata hai, aur jar 2 se mirch 7 aur khatta 6, to dono milane se target banta hai.
 
 ## Samasya samjho
 

@@ -4,12 +4,12 @@
 
 ```text
 Input       Output
-5 3 2       22
+5 4 2       22
 9 8 7 5 4
-2 2 2 1 3
+2 2 2 1 2
 ```
 
-Going down the scores, 9 and 8 are bought from subject 2. The score 7 is also subject 2, which is now full, so it is skipped. The score 5 takes the third place, and the total is 22.
+Going down the scores, 9 and 8 are bought from subject 2. The score 7 is also subject 2, which is now full, so it is skipped. The score 5 is bought, the score 4 is skipped, and the total is 22 with one place left empty.
 
 ## Understand The Problem
 

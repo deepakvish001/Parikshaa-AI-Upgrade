@@ -3,12 +3,12 @@
 **Buy as few tokens as possible so that every amount from 1 to the target can be paid.**
 
 ```text
-Input    Output
-3 20     2
-1 5 10
+Input   Output
+3 16    2
+2 5 6
 ```
 
-Token 1 pays only 1. The amount 2 is missing, so buy 2, giving 1 to 3. Then buy 4, giving 1 to 7. Now 5 fits and gives 12, and 10 gives 22.
+The amount 1 is missing, so buy 1. Token 2 then gives 1 to 3. The token 5 leaves a hole at 4, so buy 4, giving 1 to 7. Now 5 gives 12 and 6 gives 18.
 
 ## Understand The Problem
 
