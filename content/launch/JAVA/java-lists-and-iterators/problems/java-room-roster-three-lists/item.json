@@ -1,0 +1,453 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-room-roster-three-lists",
+  "version": 1,
+  "title": "Three lists of one room",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "collections",
+      "immutability"
+    ],
+    "patterns": [
+      "arrays-as-list",
+      "list-of"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic difference between an array view, an immutable list and a copy.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Collections in depth",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`, the second `n` names. Each of the next `q` lines is one of: `W i name` (write into the array), `B i name` (set on the board), `N i name` (set on the notice), `D i name` (set on the draft), `X name` (add to the board), `Y name` (add to the notice), `Z name` (add to the draft), `S` (show).",
+  "output_format": "For every `B`, `N`, `D`, `X`, `Y`, `Z` print `ok` if it worked and `refused` if it threw `UnsupportedOperationException`. For every `S` print four lines: the array, the board, the notice and the draft, each with names separated by spaces.",
+  "constraints": "- `1 ≤ n ≤ 30`\n- `1 ≤ q ≤ 300`\n- `1 ≤ i ≤ n`\n- A name has 1 to 8 lowercase letters. Names may repeat.",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 300
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no operation prints anything, the program prints an empty line."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-notice-is-only-a-wrapper.java"
+      },
+      "expect": "WA",
+      "why": "An unmodifiable wrapper around `Arrays.asList` cannot be changed but still shows later writes to the array."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-board-is-a-copy.java"
+      },
+      "expect": "WA",
+      "why": "A new `ArrayList` is cut off from the array and accepts `add`."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-draft-cannot-grow.java"
+      },
+      "expect": "WA",
+      "why": "`Arrays.asList` on a cloned array is a copy, but its size is fixed, so `add` is refused."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 4\namit ravi\nY om\nN 1 om\nD 1 om\nS\n",
+          "expected": "refused\nrefused\nok\namit ravi\namit ravi\namit ravi\nom ravi\n",
+          "explanation": "The notice accepts no new name and no new value; a change in the draft stays in the draft."
+        },
+        {
+          "input": "2 3\namit ravi\nW 2 neha\nB 1 zoya\nS\n",
+          "expected": "ok\nzoya neha\nzoya neha\namit ravi\namit ravi\n",
+          "explanation": "The array and the board move together. The notice and the draft keep the old names."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nom\nS\n",
+          "note": "one bed, one show"
+        },
+        {
+          "input": "1 1\nom\nW 1 tara\n",
+          "note": "only an array write, nothing printed"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "30 3\na b c d e f g h i j k l m n o p q r s t u v w x y z a b c d\nB 30 om\nW 30 tara\nS\n",
+          "note": "thirty beds and the last index"
+        },
+        {
+          "input": "2 3\nabcdefgh abcdefgh\nN 2 abcdefgh\nD 2 zzzzzzzz\nS\n",
+          "note": "names of eight letters"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\nom\nW 1 tara\nS\n",
+          "note": "write after the lists are made"
+        },
+        {
+          "input": "3 2\na b c\nB 2 z\nS\n",
+          "note": "set on the board changes the array"
+        },
+        {
+          "input": "2 4\na b\nX c\nY c\nZ c\nS\n",
+          "note": "every add"
+        },
+        {
+          "input": "2 3\na b\nD 1 z\nW 1 y\nS\n",
+          "note": "draft set stays private"
+        },
+        {
+          "input": "2 2\na b\nN 2 z\nS\n",
+          "note": "set on the notice refused"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 6\na\nZ b\nZ c\nZ d\nZ e\nZ f\nS\n",
+          "note": "the draft grows many times"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "mix",
+          1,
+          8
+        ],
+        [
+          2,
+          "mix",
+          2,
+          10
+        ],
+        [
+          3,
+          "mix",
+          3,
+          12
+        ],
+        [
+          4,
+          "write",
+          1,
+          8
+        ],
+        [
+          5,
+          "write",
+          3,
+          10
+        ],
+        [
+          6,
+          "write",
+          4,
+          14
+        ],
+        [
+          7,
+          "add",
+          1,
+          8
+        ],
+        [
+          8,
+          "add",
+          3,
+          12
+        ],
+        [
+          9,
+          "show",
+          2,
+          8
+        ],
+        [
+          10,
+          "show",
+          4,
+          12
+        ],
+        [
+          11,
+          "mix",
+          5,
+          20
+        ],
+        [
+          12,
+          "mix",
+          4,
+          6
+        ],
+        [
+          13,
+          "write",
+          2,
+          16
+        ],
+        [
+          14,
+          "show",
+          1,
+          10
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          15,
+          "mix",
+          30,
+          300
+        ],
+        [
+          16,
+          "write",
+          30,
+          250
+        ],
+        [
+          17,
+          "show",
+          30,
+          200
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          18,
+          "write",
+          30,
+          300
+        ],
+        [
+          19,
+          "add",
+          30,
+          250
+        ],
+        [
+          20,
+          "show",
+          25,
+          300
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Java can give a list that is only a window on an array, and a list that nobody can change.",
+    "One of `Arrays.asList` and `List.of` follows the array; the other takes its own copy.",
+    "`Arrays.asList(beds)`, `List.of(beds)`, and `new ArrayList<>(...)` around the names."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Keep two copies and treat the board as the array itself."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "`Arrays.asList` is a fixed-size view, `List.of` an immutable copy, and `new ArrayList<>` a free copy."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do `Arrays.asList(a)`, `List.of(a)` and `new ArrayList<>(Arrays.asList(a))` differ?",
+    "back": "A fixed-size view of the array; an immutable copy; a free copy that can grow."
+  },
+  "related": [
+    "java-hostel-shelf-expiry-sweep",
+    "java-night-duty-turns"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek room ki teen lists",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q`, doosri mein `n` naam. Agli `q` lines mein se har ek in mein se hai: `W i name` (array mein likho), `B i name` (board par set), `N i name` (notice par set), `D i name` (draft par set), `X name` (board mein add), `Y name` (notice mein add), `Z name` (draft mein add), `S` (dikhao).",
+      "output_format": "Har `B`, `N`, `D`, `X`, `Y`, `Z` par kaam hua to `ok`, aur `UnsupportedOperationException` aaye to `refused` print karo. Har `S` par chaar lines: array, board, notice aur draft, har ek mein naam space se alag.",
+      "constraints": "- `1 ≤ n ≤ 30`\n- `1 ≤ q ≤ 300`\n- `1 ≤ i ≤ n`\n- A name has 1 to 8 lowercase letters. Names may repeat.",
+      "statement_rules": {
+        "output_when_empty": "Agar koi operation kuch print na kare, to program ek khali line print karta hai."
+      },
+      "hints": [
+        "Java aisi list de sakta hai jo array ki sirf khidki ho, aur aisi bhi jise koi na badal sake.",
+        "`Arrays.asList` aur `List.of` mein se ek array ke saath chalti hai; doosri apni copy leti hai.",
+        "`Arrays.asList(beds)`, `List.of(beds)`, aur naamon par `new ArrayList<>(...)`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Do copies rakho aur board ko array hi maano."
+        },
+        {
+          "name": "optimal",
+          "summary": "`Arrays.asList` fixed size ki view hai, `List.of` immutable copy, aur `new ArrayList<>` azaad copy."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Notice na naya naam leta hai na nayi value; draft ka badlaav draft mein hi rehta hai."
+            },
+            {
+              "explanation": "Array aur board saath saath badalte hain. Notice aur draft purane naam rakhte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`Arrays.asList(a)`, `List.of(a)` aur `new ArrayList<>(Arrays.asList(a))` mein kya farak hai?",
+        "back": "Array ki fixed size view; immutable copy; azaad copy jo badh sakti hai."
+      }
+    }
+  }
+}

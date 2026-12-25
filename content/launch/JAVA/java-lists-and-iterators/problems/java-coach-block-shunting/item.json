@@ -1,0 +1,489 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-coach-block-shunting",
+  "version": 1,
+  "title": "Shunting coach blocks",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1250,
+  "tags": {
+    "topics": [
+      "collections",
+      "arraylist"
+    ],
+    "patterns": [
+      "sublist-view"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own railway story and tests; the classic idea of editing a part of a list through its subList view.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Collections in depth",
+      "position": 6
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. The second line holds `n` coach numbers. Then `q` lines follow, each `kind l r`. `l` and `r` are valid for the train as it is at that moment.",
+  "output_format": "One line per command: the size, then the first and last coach (only the `0` if the train is empty). Then one line with all coaches in order, or `EMPTY`.",
+  "constraints": "- `1 ≤ n ≤ 30000`\n- `0 ≤ q ≤ 2000`\n- `1 ≤ coach number ≤ 1000000`\n- `1 ≤ l ≤ r ≤ current size`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty train prints `EMPTY` on the last line.",
+    "ties": "Coach numbers may repeat; only the positions decide which coaches move."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-add-then-clear.java"
+      },
+      "expect": "RE",
+      "why": "Adds the view itself to the list and then uses the old view, which throws ConcurrentModificationException."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-remove-all.java"
+      },
+      "expect": "WA",
+      "why": "removeAll deletes every coach with a number found in the block, also the ones outside it."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-one-at-a-time.java"
+      },
+      "expect": "TLE",
+      "why": "Moves the block coach by coach, shifting the whole list on every move."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 2\n11 12 13 14 15\nF 3 4\nD 2 3\n",
+          "expected": "5 13 15\n3 13 15\n13 12 15\n",
+          "explanation": "`F 3 4` brings 13 and 14 to the front: 13 14 11 12 15. `D 2 3` is applied to this new train: positions 2 and 3 hold 14 and 11."
+        },
+        {
+          "input": "4 1\n7 8 7 9\nB 1 2\n",
+          "expected": "4 7 8\n7 9 7 8\n",
+          "explanation": "The block 7 8 goes behind 7 9."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n5\n",
+          "note": "one coach, no command"
+        },
+        {
+          "input": "1 1\n5\nD 1 1\n",
+          "note": "one coach detached"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n1 2 3 4\nF 1 4\nB 1 4\n",
+          "note": "the whole train to the front changes nothing"
+        },
+        {
+          "input": "4 2\n1 2 3 4\nF 4 4\nB 4 4\n",
+          "note": "the last position"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 2\n5 5 6 5 6 5\nF 2 3\nD 1 2\n",
+          "note": "equal numbers inside and outside the block"
+        },
+        {
+          "input": "4 2\n9 9 9 9\nD 2 3\nB 1 1\n",
+          "note": "all equal"
+        },
+        {
+          "input": "5 2\n1 2 3 4 5\nD 1 2\nD 1 1\n",
+          "note": "detach from the front twice"
+        },
+        {
+          "input": "3 2\n100000 200000 100000\nB 1 1\nF 2 3\n",
+          "note": "numbers above the Integer cache"
+        },
+        {
+          "input": "3 3\n1 2 3\nB 1 1\nB 1 1\nB 1 1\n",
+          "note": "first position to the back repeatedly"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n4 5 6\nD 2 2\nD 1 2\n",
+          "note": "the train ends up empty"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          4,
+          "mix"
+        ],
+        [
+          2,
+          6,
+          5,
+          "dup"
+        ],
+        [
+          3,
+          8,
+          6,
+          "mix"
+        ],
+        [
+          4,
+          10,
+          8,
+          "dup"
+        ],
+        [
+          5,
+          4,
+          3,
+          "whole"
+        ],
+        [
+          6,
+          9,
+          9,
+          "front"
+        ],
+        [
+          7,
+          9,
+          9,
+          "back"
+        ],
+        [
+          8,
+          3,
+          5,
+          "mix"
+        ],
+        [
+          9,
+          7,
+          7,
+          "big"
+        ],
+        [
+          10,
+          12,
+          10,
+          "mix"
+        ],
+        [
+          11,
+          2,
+          4,
+          "dup"
+        ],
+        [
+          12,
+          15,
+          10,
+          "mix"
+        ],
+        [
+          13,
+          15,
+          10,
+          "dup"
+        ],
+        [
+          14,
+          20,
+          12,
+          "big"
+        ],
+        [
+          15,
+          6,
+          6,
+          "mix"
+        ],
+        [
+          16,
+          8,
+          8,
+          "dup"
+        ],
+        [
+          17,
+          11,
+          9,
+          "mix"
+        ],
+        [
+          18,
+          5,
+          10,
+          "whole"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          30000,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          30000,
+          2000,
+          "dup"
+        ],
+        [
+          23,
+          20000,
+          2000,
+          "big"
+        ],
+        [
+          24,
+          30000,
+          1000,
+          "whole"
+        ],
+        [
+          25,
+          25000,
+          2000,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          2000,
+          "front"
+        ],
+        [
+          32,
+          30000,
+          2000,
+          "back"
+        ],
+        [
+          33,
+          30000,
+          2000,
+          "big"
+        ],
+        [
+          34,
+          30000,
+          1900,
+          "front"
+        ],
+        [
+          35,
+          29999,
+          2000,
+          "back"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A list can give you a window onto a part of itself. Changes to the window change the list.",
+    "Clearing that window removes the whole block in one go.",
+    "Copy the window into a new list first, clear the window, then add the copy at the front or the back."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n * n)",
+      "space": "O(1)",
+      "summary": "Move the block one coach at a time with `remove` and `add`; every single move shifts the rest of the list."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Take `train.subList(l - 1, r)`, copy it, clear the view and add the copy once."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does `list.subList(a, b)` give you, and what breaks it?",
+    "back": "A view of positions a to b-1: changes go to the list. After a direct add or remove on the list, the old view throws."
+  },
+  "related": [
+    "java-rake-passenger-walker",
+    "java-platform-line-boarding-order"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Coach blocks ki shunting",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Doosri line mein `n` coach numbers hain. Phir `q` lines, har ek `kind l r`. `l` aur `r` us waqt ki train ke liye valid hain.",
+      "output_format": "Har command ke liye ek line: size, phir pehla aur aakhri coach (train khaali ho to sirf `0`). Phir ek line mein saare coaches order mein, ya `EMPTY`.",
+      "constraints": "- `1 ≤ n ≤ 30000`\n- `0 ≤ q ≤ 2000`\n- `1 ≤ coach number ≤ 1000000`\n- `1 ≤ l ≤ r ≤ current size`",
+      "statement_rules": {
+        "output_when_empty": "Khaali train ki aakhri line `EMPTY` hai.",
+        "ties": "Coach numbers repeat ho sakte hain; kaunse coach hilenge ye sirf positions batati hain."
+      },
+      "hints": [
+        "List apne ek hisse ki window de sakti hai. Window badlo to list badalti hai.",
+        "Window ko clear karne se poora block ek saath hat jaata hai.",
+        "Pehle window ko nayi list mein copy karo, window clear karo, phir copy ko aage ya peeche jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Block ko `remove` aur `add` se ek ek coach karke hilao; har chaal baaki list ko shift karti hai."
+        },
+        {
+          "name": "optimal",
+          "summary": "`train.subList(l - 1, r)` lo, copy karo, view clear karo aur copy ek baar jod do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "`F 3 4` 13 aur 14 ko aage laata hai: 13 14 11 12 15. Phir `D` isi nayi train par lagta hai."
+            },
+            {
+              "explanation": "Block 7 8, 7 9 ke peeche chala jaata hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`list.subList(a, b)` kya deta hai, aur wo kab tootta hai?",
+        "back": "a se b-1 tak ki view: badlaav list mein jaate hain. List par seedha add ya remove karne ke baad purani view exception deti hai."
+      }
+    }
+  }
+}

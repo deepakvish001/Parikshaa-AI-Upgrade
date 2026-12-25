@@ -1,0 +1,433 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "java-study-hall-bag-list",
+  "version": 1,
+  "title": "The laundry bag list",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 900,
+  "tags": {
+    "topics": [
+      "arraylist",
+      "collections"
+    ],
+    "patterns": [
+      "remove-by-index-vs-object",
+      "autoboxing"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic trap of the two `remove` methods of a list of integers.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-java",
+      "module": "Collections in depth",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Each of the next `q` lines is `A room`, `D room` (cancel) or `W place` (wash).",
+  "output_format": "For every `D` print `yes` or `no`; for every `W` print the number returned. Then one last line with the room numbers left, separated by spaces, or `empty`.",
+  "constraints": "- `1 ≤ q ≤ 3000`\n- `0 ≤ room ≤ 100000`\n- `1 ≤ place ≤ 100000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 3000
+    },
+    {
+      "name": "room",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "place",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no bag is left, the last line is `empty`."
+  },
+  "languages": [
+    "java"
+  ],
+  "starters": {
+    "java": {
+      "$file": "starters/starter.java"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-room-used-as-index.java"
+      },
+      "expect": "WA",
+      "why": "`bags.remove(room)` with an `int` removes the entry at that index, not the room."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-cancels-every-bag.java"
+      },
+      "expect": "WA",
+      "why": "`removeIf` takes out all the bags of the room, not only the earliest."
+    },
+    {
+      "role": "wrong",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/wrong-washes-first-copy.java"
+      },
+      "expect": "WA",
+      "why": "It reads the room at the position and removes the first entry with that number, which may be an earlier one."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\nA 7\nA 1\nA 5\nD 1\nW 2\nD 9\n",
+          "expected": "yes\n5\nno\n7\n",
+          "explanation": "Room `1` takes its bag back, leaving `7 5`. Position 2 holds room `5`. Room `9` has no bag."
+        },
+        {
+          "input": "3\nW 1\nA 4\nD 4\n",
+          "expected": "-1\nyes\nempty\n",
+          "explanation": "There is nothing to wash at first. Then room `4` adds a bag and takes it back."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\nD 0\n",
+          "note": "cancel on an empty list"
+        },
+        {
+          "input": "1\nA 0\n",
+          "note": "one bag stays"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nA 100000\nA 100000\nD 100000\nW 1\n",
+          "note": "largest room number above the Integer cache"
+        },
+        {
+          "input": "2\nA 3\nW 100000\n",
+          "note": "largest position"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\nA 5\nA 6\nA 0\nD 0\n",
+          "note": "room number that is also a valid index of another entry"
+        },
+        {
+          "input": "6\nA 2\nA 8\nA 2\nA 9\nD 2\nD 2\n",
+          "note": "earliest of several copies"
+        },
+        {
+          "input": "4\nA 3\nA 4\nA 3\nW 3\n",
+          "note": "wash a later copy of a repeated room"
+        },
+        {
+          "input": "3\nA 1\nW 2\nW 1\n",
+          "note": "position one past the end"
+        },
+        {
+          "input": "4\nA 9\nA 9\nA 9\nD 1\n",
+          "note": "room number smaller than size but absent"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\nA 1\nA 2\nW 2\nD 1\nW 1\n",
+          "note": "everything removed"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "small",
+          8
+        ],
+        [
+          2,
+          "small",
+          10
+        ],
+        [
+          3,
+          "small",
+          12
+        ],
+        [
+          4,
+          "same",
+          8
+        ],
+        [
+          5,
+          "same",
+          12
+        ],
+        [
+          6,
+          "index",
+          10
+        ],
+        [
+          7,
+          "index",
+          15
+        ],
+        [
+          8,
+          "index",
+          20
+        ],
+        [
+          9,
+          "small",
+          20
+        ],
+        [
+          10,
+          "big",
+          8
+        ],
+        [
+          11,
+          "small",
+          5
+        ],
+        [
+          12,
+          "index",
+          8
+        ],
+        [
+          13,
+          "same",
+          20
+        ],
+        [
+          14,
+          "small",
+          25
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          15,
+          "big",
+          3000
+        ],
+        [
+          16,
+          "small",
+          3000
+        ],
+        [
+          17,
+          "index",
+          3000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          18,
+          "same",
+          3000
+        ],
+        [
+          19,
+          "index",
+          2500
+        ],
+        [
+          20,
+          "small",
+          2500
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "java": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A `List<Integer>` has two methods called `remove`. Which one does `bags.remove(5)` call?",
+    "`remove(int)` takes a position; `remove(Object)` takes a value.",
+    "For the room use `bags.remove(Integer.valueOf(room))`; for the position check the range and use `bags.remove(place - 1)`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Search the list by hand and rebuild it without the one entry."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Call `remove(Object)` for a room number and `remove(int)` for a position."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "In a `List<Integer>`, what do `remove(2)` and `remove(Integer.valueOf(2))` do?",
+    "back": "The first removes the entry at index 2; the second removes the first entry equal to 2."
+  },
+  "related": [
+    "java-mess-queue-cut-in",
+    "java-hostel-shelf-expiry-sweep"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Laundry bag ki list",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Agli `q` lines mein se har ek `A room`, `D room` (cancel) ya `W place` (wash) hai.",
+      "output_format": "Har `D` ke liye `yes` ya `no` print karo; har `W` ke liye return hua number. Phir aakhri line mein bache room numbers, space se alag, ya `empty`.",
+      "constraints": "- `1 ≤ q ≤ 3000`\n- `0 ≤ room ≤ 100000`\n- `1 ≤ place ≤ 100000`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi bag nahi bacha, to aakhri line `empty` hai."
+      },
+      "hints": [
+        "`List<Integer>` mein `remove` naam ke do methods hain. `bags.remove(5)` kaunsa chalata hai?",
+        "`remove(int)` position leta hai; `remove(Object)` value leta hai.",
+        "Room ke liye `bags.remove(Integer.valueOf(room))`; position ke liye range check karke `bags.remove(place - 1)`."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "List mein haath se dhoondo aur us ek entry ke bina nayi list banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Room number ke liye `remove(Object)` aur position ke liye `remove(int)` bulao."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Room `1` apna bag wapas leta hai, bachta hai `7 5`. Position 2 par room `5` hai. Room `9` ka koi bag nahi."
+            },
+            {
+              "explanation": "Shuru mein dhone ko kuch nahi. Phir room `4` bag deta hai aur wapas le leta hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "`List<Integer>` mein `remove(2)` aur `remove(Integer.valueOf(2))` kya karte hain?",
+        "back": "Pehla index 2 wali entry hatata hai; doosra value 2 wali pehli entry."
+      }
+    }
+  }
+}
