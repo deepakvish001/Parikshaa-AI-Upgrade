@@ -205,7 +205,7 @@ aur TUF se behtar features. Pehle text-only launch; video phase 2 me DRM ke saat
 ## 5. Abhi chal raha / agla kadam
 
 - **Owner, 25 Dec ~14:25 UTC: AUTOPILOT.** "S10 live hote hi S11, S12, S13 aur SQL chala do, sab kar do; sab decision khud lo, mujhse kuch mat poocho, wait mat karo." Supabase ki permission bhi de di: `.claude/settings.json` me `mcp__Supabase__execute_sql` pehle se allowed (owner, 25 Dec; hatana ho to wahi line hatao). Matlab: staging ke saare imports, deploy, apne PR ka merge (CI hara hone par), bug fix: khud karo, poochho mat. Ye haan **in cheezon ki nahi**: production, paisa kharch, learners ka data delete, migration ke bina schema badalna, bahar kuch publish karna; inhe "Ruka hua kaam" me likho aur baaki kaam jaari rakho.
-- **25 Dec 20:45 UTC (session 15): ABHI YAHAN, SABSE NAYA.** #176–#182 `main` me (`8f95df58d`); staging ka API bhi usi par. Haal dekhne ke liye `scripts/staging-live.sh` (SQL nahi, isliye permission box nahi). Ab:
+- **25 Dec 20:45 UTC (session 15): ABHI YAHAN, SABSE NAYA.** #176–#183 `main` me; staging ka API bhi usi par. Haal dekhne ke liye `scripts/staging-live.sh` (SQL nahi, isliye permission box nahi). Ab:
   1. **S9–S12 poore live** (20:34 par dekha: S11 432+224=656, S12 100+80=180). **Import chal raha hai: run 51844324563**, stages `S13 SQL C CPP JAVA PYTHON JAVASCRIPT MATHS`, `concurrency=4` (20:34 UTC se; 26 Dec 02:24 par kat jayega). Run ka status aur `scripts/staging-live.sh` dono dekho.
   2. Fail/kat jaye to wahi stages phir dispatch karo: jaanche hue dobara nahi jaanchte, naya run purana container hatata hai (#179).
   3. Phir: `NUMPY PANDAS CONCURRENCY SHELL CLASSICS COMPANIES`; `S0 S1 S2 S3 S4 S5`; `S6 S7 S8`; `APTITUDE CORECS CODEQUIZ`; aakhir me `PLANS` → Staging acceptance.
