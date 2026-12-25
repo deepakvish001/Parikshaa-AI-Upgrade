@@ -1,0 +1,691 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "station-jingle-loop-seconds-heard",
+  "version": 1,
+  "title": "How long was your message on air?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1500,
+  "tags": {
+    "topics": [
+      "math",
+      "prefix-sums",
+      "debugging"
+    ],
+    "patterns": [
+      "periodic-prefix",
+      "range-as-difference",
+      "clamp-partial"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a looping station announcement, with our own numbers and tests; counting inside a repeating cycle with prefix sums is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Contest craft",
+      "position": 303
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n q`. The second line has `len[1], ..., len[n]`. Each of the next `q` lines has three integers `l r j`.",
+  "output_format": "Print `q` lines, one answer for each question in order.",
+  "constraints": "- `1 ≤ n ≤ 2·10^4`\n- `1 ≤ q ≤ 10^4`\n- `1 ≤ len[i] ≤ 10^9`\n- `1 ≤ l ≤ r ≤ 10^18`\n- `1 ≤ j ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "len",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "l",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000000000
+    },
+    {
+      "name": "r",
+      "type": "int64",
+      "min": 1,
+      "max": 1000000000000000000
+    },
+    {
+      "name": "j",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "at most n"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is at least one question, and a question with no second of message j gets 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-loses-the-first-second.py"
+      },
+      "expect": "WA",
+      "why": "Takes away the count of the first l seconds instead of the first l - 1, so second l itself is lost."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-no-upper-clamp.py"
+      },
+      "expect": "WA",
+      "why": "Never limits the unfinished round's part to the message's length, so time of later messages is counted too."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-rounds-in-an-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Stores the number of full rounds in a 32-bit integer, which is far too small for 10^18 seconds."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-plays-every-round.py"
+      },
+      "expect": "TLE",
+      "why": "Plays the messages one by one up to second r, which can be 10^18."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3\n3 2 4\n2 12 3\n3 14 2\n5 30 3\n",
+          "expected": "4\n4\n12\n",
+          "explanation": "A round takes 9 seconds. Message 3 plays at seconds 6-9, 15-18, 24-27. Message 2 plays at seconds 4-5 and 13-14."
+        },
+        {
+          "input": "2 1\n2 3\n2 8 2\n",
+          "expected": "4\n",
+          "explanation": "Message 2 plays at seconds 3-5 and 8-10. Between 2 and 8 these are seconds 3, 4, 5 and 8."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n1\n1 1 1\n",
+          "note": "one message of one second"
+        },
+        {
+          "input": "1 1\n7\n100 100 1\n",
+          "note": "one message, a single late second"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n2 5 1\n9 16 1\n9 16 2\n9 16 3\n",
+          "note": "a range that is exactly one round"
+        },
+        {
+          "input": "1 2\n1000000000\n1 100000000000000 1\n100000000000000 100000000000000 1\n",
+          "note": "large times with one long message"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\n4 4 4\n5 5 2\n8 8 2\n9 9 2\n4 4 2\n",
+          "note": "single seconds at both ends of a message"
+        },
+        {
+          "input": "2 2\n100 1\n10 20 1\n10 20 2\n",
+          "note": "a range inside one message"
+        },
+        {
+          "input": "4 3\n1 2 3 4\n11 11 1\n20 21 4\n20 20 1\n",
+          "note": "the start and the end of a later round"
+        },
+        {
+          "input": "2 2\n3 3\n1 60 1\n1 60 2\n",
+          "note": "a whole number of rounds from the start"
+        },
+        {
+          "input": "2 2\n1000000000 7\n1 100000000000000 1\n3000000007 99999999999999 2\n",
+          "note": "rounds and seconds past 32 bits"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n10 10\n11 20 1\n",
+          "note": "the answer is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          5,
+          30,
+          "tiny"
+        ],
+        [
+          2,
+          2,
+          6,
+          30,
+          "tiny"
+        ],
+        [
+          3,
+          3,
+          6,
+          40,
+          "tiny"
+        ],
+        [
+          4,
+          4,
+          8,
+          50,
+          "tiny"
+        ],
+        [
+          5,
+          5,
+          8,
+          60,
+          "tiny"
+        ],
+        [
+          6,
+          2,
+          8,
+          40,
+          "one"
+        ],
+        [
+          7,
+          3,
+          8,
+          30,
+          "one"
+        ],
+        [
+          8,
+          1,
+          6,
+          25,
+          "tiny"
+        ],
+        [
+          9,
+          6,
+          8,
+          80,
+          "tiny"
+        ],
+        [
+          10,
+          2,
+          10,
+          40,
+          "tiny"
+        ],
+        [
+          11,
+          3,
+          10,
+          50,
+          "tiny"
+        ],
+        [
+          12,
+          4,
+          10,
+          60,
+          "tiny"
+        ],
+        [
+          13,
+          5,
+          10,
+          90,
+          "tiny"
+        ],
+        [
+          14,
+          3,
+          4,
+          20,
+          "one"
+        ],
+        [
+          15,
+          2,
+          4,
+          20,
+          "tiny"
+        ],
+        [
+          16,
+          7,
+          10,
+          100,
+          "tiny"
+        ],
+        [
+          17,
+          4,
+          6,
+          45,
+          "tiny"
+        ],
+        [
+          18,
+          3,
+          9,
+          35,
+          "tiny"
+        ],
+        [
+          19,
+          1,
+          8,
+          50,
+          "tiny"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20000,
+          8000,
+          0,
+          "mixed"
+        ],
+        [
+          22,
+          20000,
+          8000,
+          0,
+          "huge"
+        ],
+        [
+          23,
+          10000,
+          8000,
+          0,
+          "tiny"
+        ],
+        [
+          24,
+          5000,
+          8000,
+          0,
+          "mixed"
+        ],
+        [
+          25,
+          20000,
+          5000,
+          0,
+          "huge"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1,
+          8000,
+          0,
+          "one"
+        ],
+        [
+          32,
+          2,
+          8000,
+          0,
+          "tiny"
+        ],
+        [
+          33,
+          20000,
+          8000,
+          0,
+          "one"
+        ],
+        [
+          34,
+          3,
+          8000,
+          0,
+          "huge"
+        ],
+        [
+          35,
+          20000,
+          8000,
+          0,
+          "tiny"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First answer an easier question: how many seconds of message j lie in the first x seconds?",
+    "Cut the first x seconds into full rounds and one unfinished round. A full round gives len[j] seconds.",
+    "The unfinished round gives the part of x mod P that lies past the start of message j, never below 0 and never above len[j]. Then subtract the count for l - 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · r)",
+      "space": "O(n)",
+      "summary": "Play the messages one after another up to second r and add the overlap of each play of message j with the asked range."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "summary": "Prefix sums give where each message starts in a round; count the first r seconds and take away the first l - 1."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "station-jingle-loop-seconds-he-run",
+      "kind": "dry-run",
+      "alt": "The first sample with messages of 3, 2 and 4 seconds, so a round is 9 seconds. Each question is answered by two prefix counts.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "ask",
+          "l",
+          "r",
+          "j",
+          "before",
+          "period",
+          "answers"
+        ],
+        "steps": {
+          "ask": {
+            "caption": "Seconds {l} to {r}, message {j}. It starts after {before[j-1]} seconds of each round of {period}. Count the first {r} seconds and take away the first {l-1}.",
+            "focus": {
+              "layer": "before",
+              "at": "j - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed the answers {join($out)} for the three questions."
+        },
+        "view": [
+          {
+            "id": "before",
+            "layer": "array",
+            "label": "seconds used before each message starts",
+            "value": "before"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "period",
+              "l",
+              "r",
+              "j"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A pattern repeats with period P. How many seconds of part j lie in [l, r]?",
+    "back": "heard(x) = (x // P)·len_j + clamp(x % P - start_j, 0, len_j), and the answer is heard(r) - heard(l-1)."
+  },
+  "related": [
+    "days-between-far-dates",
+    "big-table-output"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aapka message kitni der baja?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n q` hain. Doosri line me `len[1], ..., len[n]` hain. Agli `q` lines me har ek me teen integers `l r j` hain.",
+      "output_format": "`q` lines print karo, har sawaal ka jawab kram se.",
+      "constraints": "- `1 ≤ n ≤ 2·10^4`\n- `1 ≤ q ≤ 10^4`\n- `1 ≤ len[i] ≤ 10^9`\n- `1 ≤ l ≤ r ≤ 10^18`\n- `1 ≤ j ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek sawaal hota hai, aur jis sawaal me message j ka ek bhi second nahi uska jawab 0 hai."
+      },
+      "hints": [
+        "Pehle aasaan sawaal hal karo: pehle x seconds me message j ke kitne seconds hain?",
+        "Pehle x seconds ko poore rounds aur ek adhoore round me baanto. Ek poora round len[j] seconds deta hai.",
+        "Adhoora round x mod P ka wo hissa deta hai jo message j ke start ke aage hai, na 0 se kam, na len[j] se zyada. Phir l - 1 ka count ghatao."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Messages ko second r tak ek ek karke bajao aur message j ke har play ka asked range se overlap jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Prefix sums batate hain ki round me har message kahan shuru hota hai; pehle r seconds gino aur pehle l - 1 ghata do."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Ek round 9 second ka hai. Message 3 seconds 6-9, 15-18, 24-27 par bajta hai. Message 2 seconds 4-5 aur 13-14 par."
+            },
+            {
+              "explanation": "Message 2 seconds 3-5 aur 8-10 par bajta hai. 2 se 8 ke beech ye seconds 3, 4, 5 aur 8 hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "station-jingle-loop-seconds-he-run",
+          "alt": "Pehla sample, messages 3, 2 aur 4 second ke hain, to ek round 9 second ka hai. Har sawaal do prefix counts se hal hota hai.",
+          "data": {
+            "steps": {
+              "ask": {
+                "caption": "Seconds {l} se {r}, message {j}. Ye {period} second ke har round me {before[j-1]} second ke baad shuru hota hai. Pehle {r} seconds gino aur pehle {l-1} ghata do."
+              }
+            },
+            "end": {
+              "caption": "Teeno sawaalon ke jawab print hue: {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Pattern period P se repeat hota hai. [l, r] me part j ke kitne seconds hain?",
+        "back": "heard(x) = (x // P)·len_j + clamp(x % P - start_j, 0, len_j), aur jawab heard(r) - heard(l-1) hai."
+      }
+    }
+  }
+}
