@@ -241,7 +241,7 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
                 "checkpoints": {
                   "description": "v1.1 (plan D20; DSA-CP §16 #4, #7): timed tests after a module. sets[0] is the first try and each later set a retake, with other questions: each set lists problem or MCQ slugs (the reserved pool), each in this bundle or on the site already. after_module names a module as a stage does.",
                   "type": "array",
-                  "maxItems": 60,
+                  "maxItems": 100,
                   "items": {
                     "type": "object",
                     "additionalProperties": false,
@@ -346,7 +346,7 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
                       },
                       "checkpoints": {
                         "type": "array",
-                        "maxItems": 60,
+                        "maxItems": 100,
                         "items": {
                           "type": "object",
                           "additionalProperties": false,

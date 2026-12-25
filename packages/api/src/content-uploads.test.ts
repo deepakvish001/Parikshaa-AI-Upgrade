@@ -502,7 +502,7 @@ describe("v1.1 at intake and publish (plan P02b)", () => {
   });
 
   it("does not walk the checkpoints of a manifest its schema refuses, and walks a large one once", async () => {
-    // At the schema's limits: 60 checkpoints of 10 sets of 60 slugs, each slug in one set of its checkpoint.
+    // Large: 60 checkpoints of 10 sets of 60 slugs, each slug in one set of its checkpoint.
     const checkpoints = Array.from({ length: 60 }, (_, c) => ({
       ...DSA_CP_TRACK_V11.checkpoints[0],
       id: `cp-${c}`,
@@ -518,8 +518,8 @@ describe("v1.1 at intake and publish (plan P02b)", () => {
     expect(named[0]).toBe("manifest: tracks dsa-cp: checkpoints cp-0: q-0-0-0 is not a problem or MCQ of this bundle or one uploaded to the site already");
     expect(named[20]).toBe("manifest: … and 35980 more checkpoint slugs like these");
     // Past the schema's limits: refused for that alone, the checkpoints not walked.
-    const tooMany = { ...manifest, tracks: [MANIFEST.tracks[0], { ...DSA_CP_TRACK_V11, checkpoints: [...checkpoints, { ...checkpoints[0], id: "cp-60" }], translations: undefined }] };
-    expect((await upload([dsaItem()], tooMany)).problems.map((p: { message: string }) => p.message)).toEqual([expect.stringMatching(/tracks\[1\]\.checkpoints: must NOT have more than 60 items$/)]);
+    const tooMany = { ...manifest, tracks: [MANIFEST.tracks[0], { ...DSA_CP_TRACK_V11, checkpoints: Array.from({ length: 101 }, (_, i) => ({ ...checkpoints[i % 60], id: `cp-${i}` })), translations: undefined }] };
+    expect((await upload([dsaItem()], tooMany)).problems.map((p: { message: string }) => p.message)).toEqual([expect.stringMatching(/tracks\[1\]\.checkpoints: must NOT have more than 100 items$/)]);
     const tracks = { ...MANIFEST, tracks: Array.from({ length: 61 }, (_, i) => ({ ...MANIFEST.tracks[0], slug: `track-${i}` })) };
     expect((await upload([dsaItem()], tracks)).problems.map((p: { message: string }) => p.message)).toEqual([expect.stringMatching(/tracks: must NOT have more than 60 items$/)]);
   });
