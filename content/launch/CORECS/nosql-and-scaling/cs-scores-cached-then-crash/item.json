@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-scores-cached-then-crash",
+  "version": 1,
+  "title": "Scores lost before the flush",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-dbms",
+  "topic": "nosql-and-scaling",
+  "tags": {
+    "topics": [
+      "nosql-and-scaling"
+    ],
+    "patterns": [
+      "caching",
+      "write-back"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A game saves scores through a write-back cache: the cache node acknowledges a write at once and copies changed entries to the database every 5 seconds. The node keeps data only in memory, has no replica, and crashes 3 seconds after its last flush. What happens to scores written in those 3 seconds?",
+  "options": [
+    "They are safe, as each write reached the database before the reply",
+    "They are safe, as the database fetches them when the node restarts",
+    "They are lost, although the game was told they were saved",
+    "They were never acknowledged, so the game still holds each one as pending"
+  ],
+  "correct": 2,
+  "explanation": "Write-back (write-behind) replies as soon as the cache has the value and updates the database later. That makes writes fast and lets many updates to one key become a single database write. The price is a window in which the only copy is in the cache. Here the node loses its memory in that window, so those scores are gone even though success was reported.\n\nReaching the database before the reply is write-through, which is slower but does not have this window. A restarted node starts empty, so there is nothing to fetch. The writes were acknowledged at once; the reply did not wait for the flush.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "described write-through, not write-back"
+    },
+    {
+      "option": 1,
+      "mistake": "thought memory survives a crash and can be pulled"
+    },
+    {
+      "option": 3,
+      "mistake": "thought the reply waits for the flush"
+    }
+  ],
+  "time_target_sec": 70,
+  "revision_card": {
+    "front": "Main risk of write-back caching?",
+    "back": "Acknowledged writes are lost if the cache dies before flushing."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Flush se pehle gaye scores",
+      "stem": "Ek game write-back cache se scores save karta hai: cache node write ko turant acknowledge karta hai aur har 5 second me badli entries database me copy karta hai. Node data sirf memory me rakhta hai, uski replica nahi, aur aakhri flush ke 3 second baad crash hota hai. Un 3 second me likhe scores ka kya hota hai?",
+      "options": [
+        "Wo safe hain, kyunki har write reply se pehle database pahunch gaya tha",
+        "Wo safe hain, kyunki node restart hone par database unhe le leta hai",
+        "Wo kho jaate hain, jabki game ko saved bataya gaya tha",
+        "Wo acknowledge hi nahi hue, to game har ek ko pending rakhe hai"
+      ],
+      "explanation": "Write-back (write-behind) value cache me aate hi reply deta hai aur database baad me update karta hai. Isse writes tez hote hain aur ek key ke kai updates database ka ek write ban sakte hain. Keemat ye hai ki kuch der tak sirf cache me copy hoti hai. Yahan node usi dauran apni memory kho deta hai, to success batane ke bawajood wo scores gaye.\n\nReply se pehle database tak pahunchna write-through hai, jo dheema hai par isme ye khatra nahi. Restart hua node khali shuru hota hai, to fetch karne ko kuch nahi. Writes turant acknowledge hue the; reply ne flush ka intezaar nahi kiya.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "write-through bata diya, write-back nahi"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki memory crash me bachti hai aur khinchi ja sakti hai"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki reply flush ka intezaar karta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Write-back caching ka bada risk?",
+        "back": "Flush se pehle cache gira to acknowledged writes gaye."
+      }
+    }
+  }
+}

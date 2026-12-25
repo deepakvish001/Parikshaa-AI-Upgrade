@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-five-copies-smallest-read",
+  "version": 1,
+  "title": "How many copies must a read ask?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-dbms",
+  "topic": "nosql-and-scaling",
+  "tags": {
+    "topics": [
+      "nosql-and-scaling"
+    ],
+    "patterns": [
+      "quorum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A store keeps N = 5 replicas of each key and uses a strict quorum: a write succeeds only after W = 3 of those 5 replicas store it, and a read asks R of the same 5. What is the smallest R such that every possible read set includes at least one replica that stored the latest successful write?",
+  "options": [
+    "2",
+    "4",
+    "3",
+    "1"
+  ],
+  "correct": 2,
+  "explanation": "A write may be stored on any 3 of the 5 replicas, so up to 2 replicas may still hold the old value. A read that asks only 2 replicas could ask exactly those two. Asking 3 forces at least one of them to be among the three that stored the write, because 3 + 3 = 6 is more than 5. This is the rule W + R > N.\n\nChoosing 2 gives R + W = N, so the two sets can be completely separate. Choosing 4 works but is not the smallest. Choosing 1 is only safe when W = 5. The overlap only finds the value; the reader still picks the newest one by its version number.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "used R + W = N, which still allows two sets that do not meet"
+    },
+    {
+      "option": 1,
+      "mistake": "asked for a majority of the reads to be fresh instead of one"
+    },
+    {
+      "option": 3,
+      "mistake": "thought a successful write reaches all replicas"
+    }
+  ],
+  "time_target_sec": 70,
+  "solver": "import json\nfrom itertools import combinations\nreps = range(5)\nok = [r for r in range(1, 6) if all(set(w) & set(s) for w in combinations(reps, 3) for s in combinations(reps, r))]\nprint(json.dumps({\"answer\": str(min(ok))}))\n",
+  "revision_card": {
+    "front": "Strict quorum overlap rule?",
+    "back": "W + R > N."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Read ko kitni copies se poochna hai?",
+      "stem": "Ek store har key ki N = 5 replicas rakhta hai aur strict quorum use karta hai: write tabhi successful hota hai jab un 5 me se W = 3 replicas use store kar lein, aur read unhi 5 me se R se poochta hai. Sabse chhota R kya hai jisse har mumkin read set me kam se kam ek aisi replica ho jisne latest successful write store kiya tha?",
+      "options": [
+        "2",
+        "4",
+        "3",
+        "1"
+      ],
+      "explanation": "Write 5 me se kisi bhi 3 replicas par ho sakta hai, to 2 replicas par abhi purani value ho sakti hai. Sirf 2 se poochne wala read theek unhi do se pooch sakta hai. 3 se poochne par kam se kam ek write wale teen me se hogi hi, kyunki 3 + 3 = 6, 5 se zyada hai. Yahi W + R > N ka niyam hai.\n\n2 lene par R + W = N hota hai, to dono sets bilkul alag ho sakte hain. 4 kaam karta hai par sabse chhota nahi. 1 tabhi safe hai jab W = 5 ho. Overlap se value sirf mil jaati hai; reader version number se sabse nayi chunta hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "R + W = N le liya, jisme do sets bina mile reh sakte hain"
+        },
+        {
+          "option": 1,
+          "mistake": "ek ki jagah zyadatar reads ko taaza maanga"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki successful write sab replicas tak pahunchta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Strict quorum overlap ka niyam?",
+        "back": "W + R > N."
+      }
+    }
+  }
+}
