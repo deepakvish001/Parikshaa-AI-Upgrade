@@ -1,0 +1,477 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-house-star-cards-pointers",
+  "version": 1,
+  "title": "Star cards",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1200,
+  "tags": {
+    "topics": [
+      "structs",
+      "pointers"
+    ],
+    "patterns": [
+      "struct-pointer",
+      "pass-by-value",
+      "arrow-operator"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic contrast of passing a record by value and by pointer.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Structs and memory",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. Then `n` lines follow with the stars and points of cards 1 to `n`. Then `q` lines follow, each with three numbers: `1 i p` (award), `2 i p` (preview) or `3 i j` (move a star from card `i` to card `j`).",
+  "output_format": "For request 1: the stars and points of card `i`. For request 2: the stars and points of the preview, then those of card `i`, four numbers on one line. For request 3: the returned value, then the stars of card `i` and of card `j`.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 2000`\n- `0 ≤ stars ≤ 1000`\n- `0 ≤ points ≤ 99`\n- `0 ≤ p ≤ 10000`\n- `1 ≤ i, j ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "stars",
+      "type": "int",
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "name": "points",
+      "type": "int",
+      "min": 0,
+      "max": 99
+    },
+    {
+      "name": "p",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "j",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-works-on-copies.c"
+      },
+      "expect": "WA",
+      "why": "Copies both cards, changes the copies and writes them back, so one card given to itself gains a star."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-only-one-star.c"
+      },
+      "expect": "WA",
+      "why": "Makes at most one star at a time, so a large award leaves 100 or more points."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-exactly-hundred-stays.c"
+      },
+      "expect": "WA",
+      "why": "Turns points into stars only when they are above 100, so exactly 100 stays as points."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2 4\n1 90\n0 0\n1 1 20\n2 2 30\n3 1 2\n2 1 5\n",
+          "expected": "2 10\n0 30 0 0\n1 1 1\n1 15 1 10\n",
+          "explanation": "Card 1 passes 100 and gains a star. The preview for card 2 leaves it empty. Then one star moves from card 1 to card 2."
+        },
+        {
+          "input": "1 2\n0 40\n3 1 1\n2 1 70\n",
+          "expected": "0 0 0\n1 10 0 40\n",
+          "explanation": "The card has no star to move. The preview shows one star, but the card keeps 40 points."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n0 0\n1 1 0\n",
+          "note": "one card, nothing added"
+        },
+        {
+          "input": "1 1\n0 0\n3 1 1\n",
+          "note": "a move from an empty card to itself"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 2\n1000 99\n2 1 10000\n1 1 10000\n",
+          "note": "the largest award"
+        },
+        {
+          "input": "1 3\n0 99\n2 1 1\n1 1 1\n1 1 100\n",
+          "note": "exactly one hundred"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 3\n3 0\n3 1 1\n3 1 1\n1 1 0\n",
+          "note": "a card gives a star to itself"
+        },
+        {
+          "input": "3 3\n1 0\n0 0\n0 0\n3 1 2\n3 1 3\n3 2 3\n",
+          "note": "the only star moves twice"
+        },
+        {
+          "input": "2 2\n0 0\n0 0\n1 2 950\n2 1 399\n",
+          "note": "several stars in one award"
+        },
+        {
+          "input": "1 3\n0 60\n2 1 50\n2 1 50\n2 1 50\n",
+          "note": "previews one after another"
+        },
+        {
+          "input": "2 3\n0 99\n0 0\n3 1 2\n1 1 1\n3 1 2\n",
+          "note": "a new star is given away"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 3\n0 0\n0 0\n3 1 2\n2 1 0\n1 2 0\n",
+          "note": "every request gives zeros"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          4,
+          "self"
+        ],
+        [
+          2,
+          2,
+          6,
+          "self"
+        ],
+        [
+          3,
+          3,
+          8,
+          "mix"
+        ],
+        [
+          4,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          5,
+          3,
+          6,
+          "hundred"
+        ],
+        [
+          6,
+          1,
+          6,
+          "hundred"
+        ],
+        [
+          7,
+          2,
+          8,
+          "poor"
+        ],
+        [
+          8,
+          4,
+          8,
+          "poor"
+        ],
+        [
+          9,
+          3,
+          6,
+          "big"
+        ],
+        [
+          10,
+          2,
+          5,
+          "rich"
+        ],
+        [
+          11,
+          4,
+          10,
+          "mix"
+        ],
+        [
+          12,
+          5,
+          10,
+          "self"
+        ],
+        [
+          13,
+          3,
+          7,
+          "hundred"
+        ],
+        [
+          14,
+          6,
+          9,
+          "mix"
+        ],
+        [
+          15,
+          2,
+          9,
+          "hundred"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          1000,
+          2000,
+          "hundred"
+        ],
+        [
+          23,
+          999,
+          2000,
+          "big"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          2000,
+          "self"
+        ],
+        [
+          32,
+          1000,
+          2000,
+          "rich"
+        ],
+        [
+          33,
+          1,
+          2000,
+          "hundred"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A function that gets a struct gets a copy; a function that gets a pointer can change the original.",
+    "With a pointer write `c->points`, with a struct value write `c.points`. `preview` can reuse `award` on its own copy.",
+    "In `give_star`, change the two cards directly through the pointers, one after the other, so that the same card gives and takes back."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * p)",
+      "space": "O(n)",
+      "summary": "Add the points one at a time and turn every hundredth point into a star."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q)",
+      "space": "O(n)",
+      "summary": "Add, then move points / 100 into stars; change the real card through a pointer and a preview through a copy."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "When must a C function take a pointer to a struct instead of the struct?",
+    "back": "When it has to change the caller's struct. A struct passed by value is a copy; through a pointer you reach members with `->`."
+  },
+  "related": [
+    "c-merit-list-three-rules",
+    "c-admission-age-nested-dates"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Star cards",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q` hain. Phir `n` lines mein cards 1 se `n` ke stars aur points hain. Phir `q` lines hain, har ek mein teen numbers: `1 i p` (award), `2 i p` (preview) ya `3 i j` (card `i` se card `j` par ek star).",
+      "output_format": "Request 1 ke liye: card `i` ke stars aur points. Request 2 ke liye: preview ke stars aur points, phir card `i` ke, ek line mein chaar numbers. Request 3 ke liye: return hui value, phir card `i` aur card `j` ke stars.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 2000`\n- `0 ≤ stars ≤ 1000`\n- `0 ≤ points ≤ 99`\n- `0 ≤ p ≤ 10000`\n- `1 ≤ i, j ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai."
+      },
+      "hints": [
+        "Struct lene wale function ko copy milti hai; pointer lene wala function original badal sakta hai.",
+        "Pointer ke saath `c->points` likho, struct value ke saath `c.points`. `preview` apni copy par `award` dobara use kar sakta hai.",
+        "`give_star` mein dono cards ko seedha pointers se ek ke baad ek badlo, taaki ek hi card de aur wapas le."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Points ek ek karke jodo aur har sauwe point ko star banao."
+        },
+        {
+          "name": "optimal",
+          "summary": "Jodo, phir points / 100 ko stars mein daalo; asli card pointer se badlo aur preview copy se."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Card 1, 100 paar karta hai aur ek star paata hai. Card 2 ka preview use khali hi chhodta hai. Phir ek star card 1 se card 2 par jaata hai."
+            },
+            {
+              "explanation": "Card par dene ke liye star nahi hai. Preview ek star dikhata hai, par card ke paas 40 points hi rehte hain."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "C function ko struct ki jagah struct ka pointer kab lena zaroori hai?",
+        "back": "Jab use caller ka struct badalna ho. Value se diya struct copy hota hai; pointer se members tak `->` se pahunchte hain."
+      }
+    }
+  }
+}

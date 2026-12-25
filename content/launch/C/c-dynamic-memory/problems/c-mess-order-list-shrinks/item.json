@@ -1,0 +1,427 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-mess-order-list-shrinks",
+  "version": 1,
+  "title": "The mess order list",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "dynamic-memory"
+    ],
+    "patterns": [
+      "dynamic-array",
+      "realloc",
+      "ownership"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic growing list, here with a rule for becoming smaller.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Structs and memory",
+      "position": 105
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `q`. Then `q` lines follow: `1 x` push, `2` pop, `3 i` get, `4` free the list.",
+  "output_format": "After every operation one line: the value returned (for kinds `2` and `3`, and `0` for the others), then `size`, `cap` and blocks held. At the end the program calls `list_free` and prints the blocks held.",
+  "constraints": "- `1 ≤ q ≤ 10000`\n- `1 ≤ x ≤ 1000000`\n- `0 ≤ i ≤ 10000`",
+  "constraints_structured": [
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "i",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "An empty list that never had a block shows size, cap and held all `0`.",
+    "no_answer": "Pop on an empty list and get past the end give `-1` and change nothing."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-shrinks-at-half.c"
+      },
+      "expect": "WA",
+      "why": "It halves the capacity as soon as the list is half empty."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-never-shrinks.c"
+      },
+      "expect": "WA",
+      "why": "The capacity stays large after many pops."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-stale-after-free.c"
+      },
+      "expect": "WA",
+      "why": "After freeing, the capacity is not reset, so the next list is measured wrongly."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6\n1 5\n1 8\n1 2\n3 1\n2\n2\n",
+          "expected": "0 1 1 1\n0 2 2 1\n0 3 4 1\n8 3 4 1\n2 2 4 1\n8 1 2 1\n0\n",
+          "explanation": "The capacity goes 1, 2, 4. After the second pop one order is left, which is a quarter of 4, so the capacity becomes 2."
+        },
+        {
+          "input": "3\n2\n3 0\n4\n",
+          "expected": "-1 0 0 0\n-1 0 0 0\n0 0 0 0\n0\n",
+          "explanation": "Nothing was ever added, so pop and get give -1 and freeing an empty list is safe."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n2\n",
+          "note": "pop on empty"
+        },
+        {
+          "input": "1\n4\n",
+          "note": "free on empty"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 1000000\n3 10000\n3 0\n",
+          "note": "largest value and far index"
+        },
+        {
+          "input": "3\n1 7\n2\n2\n",
+          "note": "one item pushed and popped"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n1 1\n1 2\n1 3\n4\n1 4\n1 5\n3 0\n",
+          "note": "push after free"
+        },
+        {
+          "input": "4\n1 9\n4\n4\n3 0\n",
+          "note": "free twice"
+        },
+        {
+          "input": "10\n1 1\n1 2\n1 3\n1 4\n1 5\n2\n2\n2\n2\n2\n",
+          "note": "grow and empty out"
+        },
+        {
+          "input": "6\n1 1\n1 2\n2\n1 3\n2\n1 4\n",
+          "note": "push and pop at a full list"
+        },
+        {
+          "input": "4\n1 3\n1 4\n3 2\n3 1\n",
+          "note": "get at size"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n2\n2\n2\n",
+          "note": "nothing ever"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          "mix"
+        ],
+        [
+          2,
+          12,
+          "mix"
+        ],
+        [
+          3,
+          15,
+          "pop"
+        ],
+        [
+          4,
+          20,
+          "pop"
+        ],
+        [
+          5,
+          10,
+          "free"
+        ],
+        [
+          6,
+          16,
+          "free"
+        ],
+        [
+          7,
+          16,
+          "wave"
+        ],
+        [
+          8,
+          9,
+          "wave"
+        ],
+        [
+          9,
+          20,
+          "grow"
+        ],
+        [
+          10,
+          30,
+          "mix"
+        ],
+        [
+          11,
+          40,
+          "wave"
+        ],
+        [
+          12,
+          25,
+          "free"
+        ],
+        [
+          13,
+          30,
+          "pop"
+        ],
+        [
+          14,
+          35,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          10000,
+          "mix"
+        ],
+        [
+          22,
+          10000,
+          "grow"
+        ],
+        [
+          23,
+          10000,
+          "wave"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          9999,
+          "wave"
+        ],
+        [
+          32,
+          10000,
+          "pop"
+        ],
+        [
+          33,
+          10000,
+          "free"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Which three numbers describe the list, and which function changes which?",
+    "Grow before writing, shrink after removing, and reset all three fields when freeing.",
+    "In `list_pop`, return early when `size` is 0; else read the last value, lower `size`, and resize to `cap / 2` if `cap > 1 && size <= cap / 4`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * q)",
+      "space": "O(q)",
+      "summary": "Keep a fixed array of the largest size and only compute cap by the rules."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q)",
+      "space": "O(q)",
+      "summary": "Grow by doubling and shrink by half only at a quarter, so resizes stay rare."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "What does a growing array in C need, and when should it shrink?",
+    "back": "A pointer, a size and a capacity; double when full, halve only at a quarter, and after freeing reset all three."
+  },
+  "related": [
+    "c-mess-token-notebook-grows",
+    "c-shop-counter-slots-ownership"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mess ki order list",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `q` hai. Phir `q` lines hain: `1 x` push, `2` pop, `3 i` get, `4` list free.",
+      "output_format": "Har operation ke baad ek line: return hui value (kind `2` aur `3` ke liye, baaki mein `0`), phir `size`, `cap` aur bache blocks. Ant mein program `list_free` call karke bache blocks print karta hai.",
+      "constraints": "- `1 ≤ q ≤ 10000`\n- `1 ≤ x ≤ 1000000`\n- `0 ≤ i ≤ 10000`",
+      "statement_rules": {
+        "output_when_empty": "Jis khaali list ne kabhi block nahi liya, uska size, cap aur held sab `0` hain.",
+        "no_answer": "Khaali list par pop aur ant ke bahar get `-1` dete hain aur kuch nahi badalte."
+      },
+      "hints": [
+        "Kaunse teen numbers list ko batate hain, aur kaunsa function kise badalta hai?",
+        "Likhne se pehle badhao, hatane ke baad chhota karo, aur free karte waqt teeno fields reset karo.",
+        "`list_pop` mein `size` 0 ho to turant return karo; warna aakhri value padho, `size` ghatao, aur `cap > 1 && size <= cap / 4` ho to `cap / 2` par resize karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sabse bade size ka fixed array rakho aur cap sirf niyam se nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Double karke badhao aur chauthai par hi aadha karo, to resizes kam rehte hain."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Capacity 1, 2, 4 hoti hai. Doosre pop ke baad ek order bachta hai, jo 4 ka chauthai hai, to capacity 2 ho jaati hai."
+            },
+            {
+              "explanation": "Kuch kabhi joda hi nahi, to pop aur get -1 dete hain aur khaali list free karna safe hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "C mein badhne wale array ko kya chahiye, aur chhota kab karna chahiye?",
+        "back": "Pointer, size aur capacity; bharne par double, chauthai par hi aadha, aur free ke baad teeno reset."
+      }
+    }
+  }
+}
