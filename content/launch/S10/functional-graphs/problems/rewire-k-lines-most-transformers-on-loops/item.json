@@ -1,0 +1,688 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "rewire-k-lines-most-transformers-on-loops",
+  "version": 1,
+  "title": "Rewire a few lines to build loops",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1850,
+  "tags": {
+    "topics": [
+      "graphs",
+      "greedy",
+      "trees"
+    ],
+    "patterns": [
+      "functional-graph",
+      "long-path-decomposition",
+      "greedy-largest-chains"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of rewiring signal lines, with our own numbers and tests; splitting trees into longest vertical chains is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Graphs II and trees",
+      "position": 103
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `k`. The second line has `n` integers `to[1], ..., to[n]`.",
+  "output_format": "Print one integer: the largest number of safe transformers.",
+  "constraints": "- `1 ≤ n ≤ 100000`\n- `0 ≤ k ≤ n`\n- `1 ≤ to[i] ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "to",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With k = 0 nothing changes, so print how many transformers are on loops now."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-chains-that-overlap.py"
+      },
+      "expect": "WA",
+      "why": "Takes the k deepest starting transformers and adds their full depths, counting shared parts twice."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-one-chain-per-tree.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps only the longest chain of each tree that enters a loop and ignores the side branches."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-adds-only-k.cpp"
+      },
+      "expect": "WA",
+      "why": "Thinks each rewired line makes just one more transformer safe."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-peel-the-longest-k-times.py"
+      },
+      "expect": "TLE",
+      "why": "Finds the longest remaining chain from scratch for every one of the k rewirings."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "7 2\n2 1 1 3 4 4 2\n",
+          "expected": "6\n",
+          "explanation": "Loop 1, 2 is already safe. Rewire 3 to point to 5, so 5, 4, 3 become a loop. Then point 7 to itself. In all 2 + 3 + 1 = 6."
+        },
+        {
+          "input": "5 0\n2 1 1 1 1\n",
+          "expected": "2\n",
+          "explanation": "Nothing may be rewired. Only 1 and 2 are on a loop."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0\n1\n",
+          "note": "one transformer, already a loop"
+        },
+        {
+          "input": "2 1\n1 1\n",
+          "note": "a tail that one rewiring saves"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 5\n1 1 1 1 1\n",
+          "note": "k = n on a star"
+        },
+        {
+          "input": "4 4\n2 3 4 1\n",
+          "note": "everything is already one loop"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 2\n1 1 2 3 4 3 6\n",
+          "note": "two branches that share their upper part"
+        },
+        {
+          "input": "8 1\n2 1 2 3 4 5 2 7\n",
+          "note": "a long branch and a short side branch near the root"
+        },
+        {
+          "input": "8 2\n2 1 1 3 5 5 6 7\n",
+          "note": "trees on two different loops"
+        },
+        {
+          "input": "8 1\n2 1 1 3 5 5 6 7\n",
+          "note": "the same trees with one rewiring only"
+        },
+        {
+          "input": "6 1\n1 1 2 3 4 5\n",
+          "note": "chain into a self loop, one line"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 6\n1 1 2 3 1 5\n",
+          "note": "every transformer becomes safe"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "random",
+          6
+        ],
+        [
+          2,
+          "perm",
+          6
+        ],
+        [
+          3,
+          "loop",
+          5
+        ],
+        [
+          4,
+          "path",
+          3
+        ],
+        [
+          5,
+          "tail",
+          8
+        ],
+        [
+          6,
+          "half",
+          6
+        ],
+        [
+          7,
+          "star",
+          4
+        ],
+        [
+          8,
+          "selfs",
+          2
+        ],
+        [
+          9,
+          "pairs",
+          7
+        ],
+        [
+          10,
+          "broom",
+          5
+        ],
+        [
+          11,
+          "bushy",
+          3
+        ],
+        [
+          12,
+          "parts",
+          8
+        ],
+        [
+          13,
+          "random",
+          6
+        ],
+        [
+          14,
+          "perm",
+          4
+        ],
+        [
+          15,
+          "loop",
+          2
+        ],
+        [
+          16,
+          "path",
+          7
+        ],
+        [
+          17,
+          "tail",
+          5
+        ],
+        [
+          18,
+          "half",
+          3
+        ],
+        [
+          19,
+          "star",
+          8
+        ],
+        [
+          20,
+          "selfs",
+          6
+        ],
+        [
+          21,
+          "pairs",
+          4
+        ],
+        [
+          22,
+          "broom",
+          2
+        ],
+        [
+          23,
+          "bushy",
+          7
+        ],
+        [
+          24,
+          "parts",
+          5
+        ],
+        [
+          25,
+          "random",
+          3
+        ],
+        [
+          26,
+          "perm",
+          8
+        ],
+        [
+          27,
+          "loop",
+          6
+        ],
+        [
+          28,
+          "path",
+          4
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          "random",
+          100000
+        ],
+        [
+          102,
+          "parts",
+          100000
+        ],
+        [
+          103,
+          "bushy",
+          100000
+        ],
+        [
+          104,
+          "half",
+          100000
+        ],
+        [
+          105,
+          "perm",
+          100000
+        ],
+        [
+          106,
+          "broom",
+          100000
+        ],
+        [
+          107,
+          "random",
+          100000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          "loop",
+          100000
+        ],
+        [
+          202,
+          "path",
+          100000
+        ],
+        [
+          203,
+          "tail",
+          100000
+        ],
+        [
+          204,
+          "half",
+          100000
+        ],
+        [
+          205,
+          "broom",
+          100000
+        ],
+        [
+          206,
+          "pairs",
+          100000
+        ],
+        [
+          207,
+          "loop",
+          99999
+        ],
+        [
+          208,
+          "path",
+          99999
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "What can one rewired line add? Look at the transformers that are not on any loop: they form trees that lead into the loops.",
+    "One rewired line can turn one upward chain of a tree into a loop, by pointing the top of the chain back to its bottom. The loops you already have need not be touched.",
+    "Split the trees into chains that share no transformer, always continuing with the deepest branch. Take the k longest chains."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(C(n, k) · n^(k+2))",
+      "space": "O(n)",
+      "summary": "Try every choice of at most k transformers and every new target for them, then count the transformers on loops."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Cut the trees outside the loops into vertical chains, always extending the deepest child. Add the k longest chains to the transformers already on loops."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "rewire-k-lines-most-transforme-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The trees outside the loop split into chains of length 3, 1 and 1.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "w",
+          "length",
+          "down",
+          "chains",
+          "to"
+        ],
+        "steps": {
+          "chain": {
+            "caption": "The chain ending at {v} has length {length}. It continues into {to[v]} only if it is the longest branch there.",
+            "focus": {
+              "layer": "down",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: 2 loop transformers plus the chains of length 3 and 1."
+        },
+        "view": [
+          {
+            "id": "down",
+            "layer": "array",
+            "label": "longest chain below each transformer (index 0 is not used)",
+            "value": "down"
+          },
+          {
+            "id": "chains",
+            "layer": "stack",
+            "label": "finished chains",
+            "value": "chains"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v",
+              "w",
+              "length"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "In a one-way-out network you may change k arrows. How many nodes can lie on cycles at most?",
+    "back": "Cycle nodes stay. Each change turns one vertical chain of a tail tree into a cycle. Take the k longest chains of the long-path decomposition."
+  },
+  "related": [
+    "cheapest-test-pulses-for-all-transformers",
+    "transformers-still-holding-a-surge-later"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Kuch lines badal kar loops banao",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `k` hain. Doosri line me `n` integers `to[1], ..., to[n]` hain.",
+      "output_format": "Ek integer print karo: safe transformers ki sabse badi ginti.",
+      "constraints": "- `1 ≤ n ≤ 100000`\n- `0 ≤ k ≤ n`\n- `1 ≤ to[i] ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "k = 0 ho to kuch nahi badalta, to print karo ki abhi kitne transformer loops par hain."
+      },
+      "hints": [
+        "Ek rewired line kya jod sakti hai? Un transformers ko dekho jo kisi loop par nahi: wo trees banate hain jo loops me jaate hain.",
+        "Ek rewired line tree ki ek upar jaati chain ko loop bana sakti hai, chain ke upar wale ko neeche wale par point karke. Pehle se bane loops ko chhedne ki zaroorat nahi.",
+        "Trees ko aisi chains me baanto jinme koi transformer common na ho, hamesha sabse gehri branch ke saath aage badho. k sabse lambi chains lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Zyada se zyada k transformers ka har chunaav aur unke har naye target try karo, phir loop wale transformers gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "Loops ke bahar ke trees ko seedhi chains me kaato, hamesha sabse gehre child ko aage badhao. Pehle se loop wale transformers me k sabse lambi chains jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Loop 1, 2 pehle se safe hai. 3 ko 5 par point karo, to 5, 4, 3 loop ban jaate hain. Phir 7 ko khud par point karo. Kul 2 + 3 + 1 = 6."
+            },
+            {
+              "explanation": "Kuch rewire nahi kar sakte. Sirf 1 aur 2 loop par hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "rewire-k-lines-most-transforme-run",
+          "alt": "Pehla sample. Loop ke bahar ke trees 3, 1 aur 1 lambai ki chains me bat jaate hain.",
+          "data": {
+            "steps": {
+              "chain": {
+                "caption": "{v} par khatam chain ki lambai {length} hai. Ye {to[v]} me tabhi aage jaati hai jab wahan sabse lambi branch ho."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: 2 loop wale transformer aur 3 aur 1 lambai ki chains."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Har node se ek teer hai aur k teer badal sakte ho. Zyada se zyada kitne nodes cycles par aa sakte hain?",
+        "back": "Cycle nodes waise hi rehte hain. Har badlaav tail tree ki ek seedhi chain ko cycle banata hai. Long-path decomposition ki k sabse lambi chains lo."
+      }
+    }
+  }
+}
