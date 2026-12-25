@@ -1,0 +1,697 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "cheapest-permit-set-for-shops",
+  "version": 1,
+  "title": "The cheapest set of road permits",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "graphs",
+      "bit-manipulation"
+    ],
+    "patterns": [
+      "bitwise-greedy",
+      "connectivity"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own delivery story with permits whose fees are powers of two, with our own tests; deciding the answer bit by bit is a classic idea, here with the rule that only some of the marked shops must be reached.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n`, `m`, `s` and `need`. The second line has the `s` different shop towns. Then `m` lines follow, each with `u v mask`: a two-way road between towns `u` and `v`.",
+  "output_format": "Print one integer: the smallest fee, or -1.",
+  "constraints": "- `1 ≤ n ≤ 30000`\n- `0 ≤ m ≤ 60000`\n- `1 ≤ need ≤ s ≤ n`\n- `1 ≤ u, v ≤ n`\n- `0 ≤ mask < 2^20`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "m",
+      "type": "int",
+      "min": 0,
+      "max": 60000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "need",
+      "type": "int",
+      "min": 1,
+      "max": 30000,
+      "note": "at most s"
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "mask",
+      "type": "int",
+      "min": 0,
+      "max": 1048575
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Print -1 when fewer than need shops can be reached even with all permits.",
+    "no_answer": "-1"
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-best-path-per-town.py"
+      },
+      "expect": "WA",
+      "why": "Runs a Dijkstra that keeps only one smallest permit set per town and then joins the sets of the cheapest shops."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cheap-roads-first.py"
+      },
+      "expect": "WA",
+      "why": "Joins roads in order of their mask until enough shops connect and pays for every road used so far."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-low-bits-first.cpp"
+      },
+      "expect": "WA",
+      "why": "Drops bits from the cheapest upwards, which can keep an expensive permit that several cheap ones could replace."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-all-shops.py"
+      },
+      "expect": "WA",
+      "why": "Asks for every shop to be reachable instead of at least need of them."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-permit-set.py"
+      },
+      "expect": "TLE",
+      "why": "Tries the fees one by one, which is up to a million graph searches."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 3 1 1\n3\n1 3 8\n1 2 2\n2 3 1\n",
+          "expected": "3\n",
+          "explanation": "The direct road needs permit 3, fee 8. Going through town 2 needs permits 1 and 0, fee 2 + 1 = 3."
+        },
+        {
+          "input": "4 2 2 2\n2 4\n1 2 0\n3 4 5\n",
+          "expected": "-1\n",
+          "explanation": "Town 4 is not joined to town 1 by any road, so two shops can never be reached."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 0 1 1\n1\n",
+          "note": "one town that is a shop"
+        },
+        {
+          "input": "2 1 1 1\n2\n1 2 1048575\n",
+          "note": "one road"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 0 1 1\n2\n",
+          "note": "shop with no roads at all"
+        },
+        {
+          "input": "2 1 1 1\n2\n1 2 0\n",
+          "note": "free road"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 6 1 1\n6\n1 6 16\n1 2 1\n2 3 2\n3 4 4\n4 5 8\n5 6 1\n",
+          "note": "one expensive permit against many cheap ones"
+        },
+        {
+          "input": "4 3 3 1\n2 3 4\n1 2 12\n1 3 3\n1 4 16\n",
+          "note": "need only one of three shops"
+        },
+        {
+          "input": "3 1 2 1\n1 3\n2 3 9\n",
+          "note": "town 1 itself counts as a shop"
+        },
+        {
+          "input": "5 4 3 2\n2 3 4\n1 2 3\n1 5 8\n5 3 0\n5 4 0\n",
+          "note": "shared permits make the far pair cheaper than the two cheapest shops"
+        },
+        {
+          "input": "2 3 1 1\n2\n1 1 0\n1 2 6\n1 2 5\n",
+          "note": "parallel roads and a self road"
+        },
+        {
+          "input": "4 4 1 1\n4\n1 2 4\n1 2 3\n2 3 4\n3 4 0\n",
+          "note": "per town minimum is not enough"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2 2 2\n2 3\n1 2 1048575\n2 3 1\n",
+          "note": "answer is all twenty permits"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          "random"
+        ],
+        [
+          2,
+          7,
+          "sparse"
+        ],
+        [
+          3,
+          8,
+          "dense"
+        ],
+        [
+          4,
+          10,
+          "twoways"
+        ],
+        [
+          5,
+          12,
+          "chain"
+        ],
+        [
+          6,
+          9,
+          "cut"
+        ],
+        [
+          7,
+          6,
+          "random"
+        ],
+        [
+          8,
+          15,
+          "random"
+        ],
+        [
+          9,
+          20,
+          "twoways"
+        ],
+        [
+          10,
+          11,
+          "sparse"
+        ],
+        [
+          11,
+          14,
+          "dense"
+        ],
+        [
+          12,
+          18,
+          "twoways"
+        ],
+        [
+          13,
+          25,
+          "random"
+        ],
+        [
+          14,
+          30,
+          "twoways"
+        ],
+        [
+          15,
+          12,
+          "cut"
+        ],
+        [
+          16,
+          16,
+          "random"
+        ],
+        [
+          17,
+          22,
+          "sparse"
+        ],
+        [
+          18,
+          10,
+          "dense"
+        ],
+        [
+          19,
+          35,
+          "twoways"
+        ],
+        [
+          20,
+          40,
+          "random"
+        ],
+        [
+          21,
+          9,
+          "twoways"
+        ],
+        [
+          22,
+          13,
+          "twoways"
+        ],
+        [
+          23,
+          17,
+          "cut"
+        ],
+        [
+          24,
+          8,
+          "chain"
+        ],
+        [
+          25,
+          19,
+          "random"
+        ],
+        [
+          26,
+          24,
+          "twoways"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          "random"
+        ],
+        [
+          42,
+          30000,
+          "dense"
+        ],
+        [
+          43,
+          30000,
+          "wide"
+        ],
+        [
+          44,
+          30000,
+          "twoways"
+        ],
+        [
+          45,
+          30000,
+          "sparse"
+        ],
+        [
+          46,
+          30000,
+          "cut"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          30000,
+          "high"
+        ],
+        [
+          52,
+          30000,
+          "chain"
+        ],
+        [
+          53,
+          30000,
+          "high"
+        ],
+        [
+          54,
+          30000,
+          "wide"
+        ],
+        [
+          55,
+          20000,
+          "high"
+        ],
+        [
+          56,
+          30000,
+          "chain"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "For one fixed set of permits, how do you check whether enough shops are reachable?",
+    "Permit 19 costs more than all smaller permits together. So the first question is whether you can live without it.",
+    "Start with all permits. From bit 19 down to 0, drop the bit if enough shops stay reachable with the rest; otherwise keep it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^20 · (n + m))",
+      "space": "O(n + m)",
+      "summary": "Try the fees 0, 1, 2 and so on as permit sets, search from town 1 for each, and stop at the first that reaches enough shops."
+    },
+    {
+      "name": "optimal",
+      "time": "O(20 · (n + m))",
+      "space": "O(n + m)",
+      "summary": "Check that all permits are enough. Then try to drop bits from 19 down to 0, each time searching from town 1 using only roads whose mask fits in the remaining set."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "cheapest-permit-set-for-shops-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Permits are tried from the most expensive down. Each one is dropped when the shops stay reachable without it.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "bit",
+          "have",
+          "ok"
+        ],
+        "steps": {
+          "try": {
+            "caption": "Try without permit {bit}: search again using only roads that fit.",
+            "focus": {
+              "layer": "vars",
+              "at": "'bit'"
+            }
+          },
+          "drop": {
+            "caption": "Without permit {bit} enough shops are still reachable, so the fee is now {have}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'have'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the bits that could not be dropped."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "permits 0 to 4 still held",
+            "value": "[have % 2, have // 2 % 2, have // 4 % 2, have // 8 % 2, have // 16 % 2]"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "bit",
+              "have"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Cost of a set is a sum of powers of two, and more permits never hurt. How do you find the cheapest set that works?",
+    "back": "Start with all bits. From the top bit down, drop a bit if the check still passes. About 20 checks, here 20 graph searches."
+  },
+  "related": [
+    "all-ferries-run-except-cancelled",
+    "fest-teams-from-rumours",
+    "best-and-pair",
+    "cheapest-pass-within-ride-limit"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Road permits ka sabse sasta set",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n`, `m`, `s` aur `need` hain. Doosri line me `s` alag-alag shop towns hain. Phir `m` lines hain, har ek me `u v mask`: towns `u` aur `v` ke beech do-tarfa road.",
+      "output_format": "Ek integer print karo: sabse chhoti fee, ya -1.",
+      "constraints": "- `1 ≤ n ≤ 30000`\n- `0 ≤ m ≤ 60000`\n- `1 ≤ need ≤ s ≤ n`\n- `1 ≤ u, v ≤ n`\n- `0 ≤ mask < 2^20`",
+      "statement_rules": {
+        "output_when_empty": "Saare permits ke saath bhi need se kam dukaanein pahunch me hon to -1 print karo.",
+        "no_answer": "-1"
+      },
+      "hints": [
+        "Permits ka ek set tay ho, to kaise check karoge ki kaafi dukaanein pahunch me hain?",
+        "Permit 19 ki fee saare chhote permits ko milakar bhi zyada hai. To pehla sawaal ye hai ki kya uske bina kaam chal sakta hai.",
+        "Saare permits se shuru karo. Bit 19 se 0 tak, bit hata do agar baaki ke saath kaafi dukaanein pahunch me rahein; warna rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Fee 0, 1, 2 aur aage ko permit set maan kar try karo, har ek ke liye town 1 se search karo, aur pehle kaafi dukaanein pahunchane wale par ruko."
+        },
+        {
+          "name": "optimal",
+          "summary": "Pehle dekho ki saare permits kaafi hain. Phir bits 19 se 0 tak hatane ki koshish karo, har baar town 1 se sirf un roads par search jinka mask bache set me fit ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Seedha road permit 3 maangta hai, fee 8. Town 2 se jaane par permits 1 aur 0 chahiye, fee 2 + 1 = 3."
+            },
+            {
+              "explanation": "Town 4 kisi road se town 1 se juda nahi hai, to do dukaanein kabhi nahi pahunch sakte."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "cheapest-permit-set-for-shops-run",
+          "alt": "Pehla sample. Permits sabse mehenge se neeche try hote hain. Har ek hata diya jaata hai jab uske bina dukaanein pahunch me rahein.",
+          "data": {
+            "steps": {
+              "try": {
+                "caption": "Permit {bit} ke bina try karo: sirf fit hone wale roads se dobara search karo."
+              },
+              "drop": {
+                "caption": "Permit {bit} ke bina bhi kaafi dukaanein pahunch me hain, to fee ab {have} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: wo bits jo hataye nahi ja sake."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Set ki cost powers of two ka jod hai, aur zyada permit se nuksaan nahi. Kaam karne wala sabse sasta set kaise nikaaloge?",
+        "back": "Saare bits se shuru karo. Sabse bade bit se neeche, check pass rahe to bit hata do. Karib 20 checks, yahan 20 graph searches."
+      }
+    }
+  }
+}
