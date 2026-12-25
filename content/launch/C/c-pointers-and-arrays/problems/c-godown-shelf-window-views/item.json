@@ -1,0 +1,472 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "c-godown-shelf-window-views",
+  "version": 1,
+  "title": "Windows inside windows",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 1000,
+  "tags": {
+    "topics": [
+      "pointers",
+      "arrays",
+      "structs"
+    ],
+    "patterns": [
+      "pointer-and-length",
+      "array-slices"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own godown story and tests; the classic idea of a slice as a pointer and a length, with our own clipping rule.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-c",
+      "module": "Pointers",
+      "position": 105
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `n` and `q`. The second line holds the `n` weights. Then `q` lines follow: either `C from count` or `R`.",
+  "output_format": "For every request one line with three numbers: the start of the view in the row (from 0), its length and its heaviest weight.",
+  "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ weight ≤ 1000000`\n- `-1000000000 ≤ from ≤ 1000000000`\n- `0 ≤ count ≤ 1000000000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 2000
+    },
+    {
+      "name": "weight",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "from",
+      "type": "int",
+      "min": -1000000000,
+      "max": 1000000000
+    },
+    {
+      "name": "count",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one request. An empty view still prints its start, `0` and `0`."
+  },
+  "languages": [
+    "c"
+  ],
+  "starters": {
+    "c": {
+      "$file": "starters/starter.c"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-keeps-full-count.c"
+      },
+      "expect": "WA",
+      "why": "A negative from is moved to 0 but the count is not made smaller."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-counts-from-end.c"
+      },
+      "expect": "WA",
+      "why": "Treats a negative from as counting from the end of the view."
+    },
+    {
+      "role": "wrong",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/wrong-empty-stays-at-start.c"
+      },
+      "expect": "WA",
+      "why": "Returns the old pointer for an empty result instead of v.p + s."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 3\n4 9 2 7 5\nC 1 3\nC -1 3\nR\n",
+          "expected": "1 3 9\n1 2 9\n0 5 9\n",
+          "explanation": "The first request keeps crates 9 2 7. In it, positions -1, 0, 1 are asked; -1 does not exist, so 9 and 2 stay."
+        },
+        {
+          "input": "3 2\n6 1 8\nC 5 2\nC 0 1\n",
+          "expected": "3 0 0\n3 0 0\n",
+          "explanation": "Position 5 is past the end, so the view is empty and starts at 3, one past the last crate."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5\nC 0 1\n",
+          "note": "one crate, taken"
+        },
+        {
+          "input": "1 1\n5\nC 0 0\n",
+          "note": "one crate, nothing asked"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 2\n1 2 3\nC 1000000000 1000000000\nC 0 1000000000\n",
+          "note": "the largest from and count"
+        },
+        {
+          "input": "3 2\n3 2 1\nC -1000000000 1000000000\nR\n",
+          "note": "the smallest from"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1\n5 6 7 8\nC -2 2\n",
+          "note": "the request ends exactly at 0"
+        },
+        {
+          "input": "4 1\n9 6 7 8\nC -2 3\n",
+          "note": "the request ends one past 0"
+        },
+        {
+          "input": "4 3\n1 2 3 4\nC 2 0\nC 0 5\nR\n",
+          "note": "empty view in the middle"
+        },
+        {
+          "input": "6 4\n6 5 4 3 2 1\nC 1 5\nC 1 5\nC 1 5\nC 1 5\n",
+          "note": "nested windows keep moving right"
+        },
+        {
+          "input": "5 2\n2 8 3 9 1\nC 1 2\nC -10 100\n",
+          "note": "larger than the view on both sides"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 3\n1 1 1 1\nC -9 2\nC 0 0\nC -1 1\n",
+          "note": "every request gives an empty view at 0"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          2,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          3,
+          8,
+          "neg"
+        ],
+        [
+          4,
+          4,
+          10,
+          "far"
+        ],
+        [
+          5,
+          5,
+          10,
+          "mix"
+        ],
+        [
+          6,
+          6,
+          12,
+          "neg"
+        ],
+        [
+          7,
+          7,
+          12,
+          "deep"
+        ],
+        [
+          8,
+          8,
+          10,
+          "same"
+        ],
+        [
+          9,
+          9,
+          14,
+          "up"
+        ],
+        [
+          10,
+          10,
+          14,
+          "mix"
+        ],
+        [
+          11,
+          5,
+          15,
+          "far"
+        ],
+        [
+          12,
+          8,
+          15,
+          "neg"
+        ],
+        [
+          13,
+          12,
+          20,
+          "deep"
+        ],
+        [
+          14,
+          12,
+          20,
+          "mix"
+        ],
+        [
+          15,
+          9,
+          18,
+          "up"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          1000,
+          2000,
+          "mix"
+        ],
+        [
+          22,
+          1000,
+          2000,
+          "neg"
+        ],
+        [
+          23,
+          999,
+          2000,
+          "far"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          1000,
+          2000,
+          "deep"
+        ],
+        [
+          32,
+          1000,
+          2000,
+          "up"
+        ],
+        [
+          33,
+          1000,
+          2000,
+          "neg"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First find the first and the one-past-last position that are asked for, then keep only what lies inside `0` to `v.len`.",
+    "The new start is `v.p` plus the clipped first position; the length is the difference of the two clipped positions.",
+    "Clip both ends separately; if the end falls before the start, make the length `0`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q * n)",
+      "space": "O(n)",
+      "summary": "Walk over every position of the current view and keep the ones inside the asked range."
+    },
+    {
+      "name": "optimal",
+      "time": "O(q * n)",
+      "space": "O(1)",
+      "summary": "Clip the two ends of the request to the view and move the pointer; only the heaviest crate needs a walk."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you take a part of an array in C without copying it?",
+    "back": "Keep a pointer to its first element and a length; a part of it is pointer plus offset with a smaller length, after both ends are clipped."
+  },
+  "related": [
+    "c-fair-bulbs-skip-rotate",
+    "c-godown-exchange-two-stacks"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Window ke andar window",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `n` aur `q`. Doosri line mein `n` weights. Phir `q` lines: ya to `C from count` ya `R`.",
+      "output_format": "Har request ke liye ek line mein teen numbers: view ki shuruaat row mein (0 se), uski length aur sabse bada weight.",
+      "constraints": "- `1 ≤ n ≤ 1000`\n- `1 ≤ q ≤ 2000`\n- `1 ≤ weight ≤ 1000000`\n- `-1000000000 ≤ from ≤ 1000000000`\n- `0 ≤ count ≤ 1000000000`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek request hamesha hoti hai. Khaali view bhi apni shuruaat, `0` aur `0` print karta hai."
+      },
+      "hints": [
+        "Pehle maangi hui pehli aur aakhri-ke-baad wali position nikalo, phir sirf `0` se `v.len` ke andar wala hissa rakho.",
+        "Naya start `v.p` plus clip ki hui pehli position hai; length dono clip ki hui positions ka farq hai.",
+        "Dono ends ko alag clip karo; end start se pehle gire to length `0` kar do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Current view ki har position par chalo aur jo maangi hui range mein hai use rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Request ke dono ends ko view tak clip karo aur pointer aage badhao; sirf sabse bhaari crate ke liye walk chahiye."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehli request 9 2 7 rakhti hai. Usme positions -1, 0, 1 maangi gayi; -1 hai hi nahi, isliye 9 aur 2 bachte hain."
+            },
+            {
+              "explanation": "Position 5 end ke baad hai, isliye view khaali hai aur 3 par shuru hota hai, aakhri crate ke theek baad."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "C mein bina copy kiye array ka hissa kaise lete ho?",
+        "back": "Pehle element ka pointer aur length rakho; uska hissa matlab pointer plus offset aur chhoti length, dono ends clip karne ke baad."
+      }
+    }
+  }
+}
