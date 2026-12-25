@@ -1,0 +1,204 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-food-delivery-ordered-order-funnel",
+  "version": 1,
+  "title": "Food delivery: the view, cart, pay funnel in order",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "joins",
+      "conditional-aggregation",
+      "dates"
+    ],
+    "patterns": [
+      "funnel"
+    ],
+    "extra": [
+      "self-join",
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Analyst patterns",
+      "position": 101
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A food delivery app wants a daily **order funnel** for every restaurant: how many people saw the menu, then added to the cart, then paid, **in that order**.\n\n**Table** `events`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `event_id` | INTEGER, primary key | |\n| `user_id` | TEXT | **NULL for a guest** who has not logged in; guest events are ignored |\n| `restaurant` | TEXT, not null | Restaurant name |\n| `event_type` | TEXT, not null | `view`, `cart` or `pay` |\n| `event_at` | TEXT, not null | `YYYY-MM-DD HH:MM:SS` |\n\nRules, for one user, one restaurant and one calendar date:\n\n- The user is a **viewer** if they have a `view` on that date.\n- They are **carted** if they have a `cart` strictly later than one of those views, on the same date.\n- They are **paid** if they have a `pay` strictly later than such a `cart`, on the same date.\n- Events with the same `event_at` are not later than each other. A `cart` or `pay` that happened too early is ignored; a later one still counts.\n- Nothing carries over past midnight, and a user counts at most once per date and restaurant at each step.\n\n**Task:** return `day` (`YYYY-MM-DD`), `restaurant`, `viewers`, `carted`, `paid`, one row per date and restaurant that has at least one viewer. Sort by `day`, then `restaurant`, both ascending.",
+  "schema_sql": "CREATE TABLE events (\n  event_id INTEGER PRIMARY KEY,\n  user_id TEXT,\n  restaurant TEXT NOT NULL,\n  event_type TEXT NOT NULL,\n  event_at TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO events VALUES (1,'asha','Biryani Ghar','view','2027-03-05 12:00:00'), (2,'asha','Biryani Ghar','cart','2027-03-05 12:03:00'), (3,'asha','Biryani Ghar','pay','2027-03-05 12:06:00'), (4,'ravi','Biryani Ghar','view','2027-03-05 13:00:00'), (5,'ravi','Biryani Ghar','cart','2027-03-05 13:05:00'), (6,'neha','Biryani Ghar','view','2027-03-05 20:00:00'), (7,'neha','Dosa Point','view','2027-03-05 20:10:00'), (8,'asha','Biryani Ghar','view','2027-03-06 12:00:00');",
+      "explanation": "On 5 March, Biryani Ghar has three viewers (asha, ravi, neha); asha and ravi added to cart after viewing, and only asha paid. Dosa Point has one viewer. On 6 March asha only viewed."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO events VALUES (1,'kabir','Dosa Point','view','2027-03-10 09:00:00'), (2,'kabir','Dosa Point','cart','2027-03-10 09:02:00'), (3,'kabir','Dosa Point','pay','2027-03-10 09:04:00'), (4,'meera','Chaat Adda','view','2027-03-10 18:00:00');",
+      "explanation": "kabir completes all three steps at Dosa Point. meera only views at Chaat Adda."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "guests",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO events VALUES (1,NULL,'Dosa Point','view','2027-04-01 10:00:00'), (2,NULL,'Dosa Point','cart','2027-04-01 10:01:00'), (3,'om','Tiffin Box','view','2027-04-01 10:00:00'), (4,NULL,'Tiffin Box','view','2027-04-01 10:00:00'), (5,NULL,'Tiffin Box','cart','2027-04-01 10:02:00'), (6,'om','Tiffin Box','pay','2027-04-01 10:05:00');"
+    },
+    {
+      "id": "same-second",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO events VALUES (1,'a','R','view','2027-04-02 10:00:00'), (2,'a','R','cart','2027-04-02 10:00:00'), (3,'b','R','view','2027-04-02 11:00:00'), (4,'b','R','cart','2027-04-02 11:01:00'), (5,'b','R','pay','2027-04-02 11:01:00');"
+    },
+    {
+      "id": "repeat-taps",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO events VALUES (1,'a','R','view','2027-04-03 10:00:00'), (2,'a','R','view','2027-04-03 10:00:00'), (3,'a','R','cart','2027-04-03 10:01:00'), (4,'a','R','cart','2027-04-03 10:02:00'), (5,'a','R','pay','2027-04-03 10:03:00'), (6,'a','R','pay','2027-04-03 10:04:00'), (7,'a','R','view','2027-04-03 18:00:00');"
+    },
+    {
+      "id": "no-views",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO events VALUES (1,'a','R','cart','2027-04-04 10:00:00'), (2,'a','R','pay','2027-04-04 10:01:00'), (3,'b','S','view','2027-04-04 10:00:00');"
+    },
+    {
+      "id": "out-of-order",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO events VALUES (1,'a','R','cart','2027-04-05 09:00:00'), (2,'a','R','view','2027-04-05 10:00:00'), (3,'a','R','cart','2027-04-05 10:05:00'), (4,'a','R','pay','2027-04-05 10:10:00'), (5,'b','R','pay','2027-04-05 09:00:00'), (6,'b','R','view','2027-04-05 09:30:00'), (7,'b','R','cart','2027-04-05 09:40:00'), (8,'b','R','pay','2027-04-05 09:50:00'), (9,'c','R','pay','2027-04-05 12:00:00'), (10,'c','R','view','2027-04-05 12:10:00');"
+    },
+    {
+      "id": "cart-without-view",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO events VALUES (1,'a','R','cart','2027-04-06 09:00:00'), (2,'a','R','view','2027-04-06 10:00:00'), (3,'a','R','pay','2027-04-06 10:30:00'), (4,'b','R','view','2027-04-06 09:00:00'), (5,'b','S','cart','2027-04-06 09:05:00'), (6,'b','R','pay','2027-04-06 09:10:00');"
+    },
+    {
+      "id": "across-midnight",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO events VALUES (1,'a','R','view','2027-12-31 23:55:00'), (2,'a','R','cart','2028-01-01 00:02:00'), (3,'a','R','pay','2028-01-01 00:05:00'), (4,'b','R','view','2028-02-29 23:50:00'), (5,'b','R','cart','2028-02-29 23:58:00'), (6,'b','R','pay','2028-03-01 00:01:00');"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "7 30 1500"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "19 120 3000"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-window-steps.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-ignores-order.sql"
+      },
+      "why": "Counts users who have each event type, whatever order they happened in."
+    },
+    {
+      "src": {
+        "$file": "wrong-first-of-each.sql"
+      },
+      "why": "Compares the first event of each type, so one early cart or pay hides a later valid one."
+    },
+    {
+      "src": {
+        "$file": "wrong-past-midnight.sql"
+      },
+      "why": "Does not require the cart and pay to be on the same date as the view."
+    }
+  ],
+  "starter": "-- day, restaurant, viewers, carted, paid\n-- By day, then restaurant.\nSELECT date(event_at) AS day, restaurant, 0 AS viewers, 0 AS carted, 0 AS paid\nFROM events\nGROUP BY date(event_at), restaurant\nORDER BY day, restaurant;",
+  "hints": [
+    "First make one row per user, restaurant and date from the `view` events, keeping the earliest view time.",
+    "The cart that counts is the earliest `cart` with `event_at` after that view and the same date. Use `LEFT JOIN` so viewers without it stay.",
+    "Join `pay` events later than that cart time the same way, then count: `COUNT(*)` viewers, `COUNT(cart_at)` carted."
+  ],
+  "approaches": [
+    {
+      "name": "Step by step joins",
+      "summary": "Anchor each step on the earliest time of the previous one with a LEFT JOIN, then count."
+    },
+    {
+      "name": "Window minimums",
+      "summary": "Use MIN() OVER to put the first view and first later cart on every row, then take MAX of the step flags per user."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 230
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Food delivery: view, cart, pay funnel sahi order me",
+      "stem": "Ek food delivery app ko har restaurant ka daily **order funnel** chahiye: kitne logon ne menu dekha, phir cart me dala, phir pay kiya, **isi order me**.\n\n**Table** `events`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `event_id` | INTEGER, primary key | |\n| `user_id` | TEXT | Guest (login nahi kiya) ke liye **NULL**; guest events ignore hote hain |\n| `restaurant` | TEXT, not null | Restaurant ka naam |\n| `event_type` | TEXT, not null | `view`, `cart` ya `pay` |\n| `event_at` | TEXT, not null | `YYYY-MM-DD HH:MM:SS` |\n\nRules, ek user, ek restaurant aur ek calendar date ke liye:\n\n- User **viewer** hai agar us date par uska `view` hai.\n- Woh **carted** hai agar usi date par un views me se kisi ke strictly baad uska `cart` hai.\n- Woh **paid** hai agar usi date par aise `cart` ke strictly baad uska `pay` hai.\n- Same `event_at` wale events ek dusre ke baad nahi maane jaate. Jo `cart` ya `pay` bahut jaldi hua woh ignore hota hai; baad wala phir bhi ginta hai.\n- Midnight ke paar kuch carry nahi hota, aur har step par user ek date aur restaurant me zyada se zyada ek baar ginta hai.\n\n**Task:** `day` (`YYYY-MM-DD`), `restaurant`, `viewers`, `carted`, `paid` return karo, har us date aur restaurant ki ek row jisme kam se kam ek viewer ho. `day`, phir `restaurant` se ascending sort karo.",
+      "hints": [
+        "Pehle `view` events se har user, restaurant aur date ki ek row banao aur sabse pehla view time rakho.",
+        "Ginne wala cart woh sabse pehla `cart` hai jiska `event_at` us view ke baad aur usi date par ho. `LEFT JOIN` lagao taaki bina cart wale viewers bache rahen.",
+        "Us cart time ke baad wale `pay` events ko bhi aise hi join karo, phir gino: viewers ke liye `COUNT(*)`, carted ke liye `COUNT(cart_at)`."
+      ],
+      "approaches": [
+        {
+          "name": "Step by step joins",
+          "summary": "Har step ko LEFT JOIN se pichhle step ke sabse pehle time par tikao, phir gino."
+        },
+        {
+          "name": "Window minimums",
+          "summary": "MIN() OVER se har row par pehla view aur uske baad ka pehla cart lao, phir user ke hisaab se flags ka MAX lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

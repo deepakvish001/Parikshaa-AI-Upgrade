@@ -1,0 +1,221 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-learning-app-monthly-learner-status",
+  "version": 1,
+  "title": "Learning app: new, retained, churned, reactivated",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "recursive-cte",
+      "window-functions",
+      "dates"
+    ],
+    "patterns": [
+      "calendar-fill",
+      "retention"
+    ],
+    "extra": [
+      "lag",
+      "churn"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Analyst patterns",
+      "position": 106
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A learning app wants a monthly health report: who is new, who stayed, who left and who came back.\n\n**Table** `study_log`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `log_id` | INTEGER, primary key | |\n| `learner_id` | INTEGER, not null | |\n| `studied_on` | TEXT, not null | ISO date |\n| `minutes` | INTEGER | Minutes studied; 0 or NULL means the app was only opened |\n\nA learner is **active** in a calendar month if at least one of their rows in that month has `minutes > 0`. The report covers **every calendar month** from the first month with any active learner to the last such month, even a month in which nobody studied.\n\nFor each learner, starting from their first active month:\n\n- `new`: that first active month;\n- `retained`: active this month and in the previous calendar month;\n- `reactivated`: active this month, not in the previous one, and not their first month;\n- `churned`: not active this month, but active in the previous calendar month.\n\nA learner gets **no row** for a month in which they are inactive and were also inactive the month before, or for any month before their first active month.\n\n**Task:** return `month` (as `'YYYY-MM'`), `learner_id` and `status`, sorted by `month`, then `learner_id`.",
+  "schema_sql": "CREATE TABLE study_log (\n  log_id INTEGER PRIMARY KEY,\n  learner_id INTEGER NOT NULL,\n  studied_on TEXT NOT NULL,\n  minutes INTEGER\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO study_log VALUES (1, 1, '2026-03-04', 30), (2, 2, '2026-03-20', 45), (3, 1, '2026-04-02', 20), (4, 3, '2026-04-15', 10), (5, 2, '2026-05-09', 25), (6, 3, '2026-05-31', 40), (7, 3, '2026-05-31', 15);",
+      "expected": "2026-03\t1\tnew\n2026-03\t2\tnew\n2026-04\t1\tretained\n2026-04\t2\tchurned\n2026-04\t3\tnew\n2026-05\t1\tchurned\n2026-05\t2\treactivated\n2026-05\t3\tretained\n",
+      "explanation": "Learner 1 is new in March, retained in April and churned in May. Learner 2 is new in March, churned in April and reactivated in May. Learner 3 is new in April and retained in May."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO study_log VALUES (1, 7, '2026-07-01', 5), (2, 8, '2026-07-12', 60), (3, 7, '2026-08-31', 5);",
+      "expected": "2026-07\t7\tnew\n2026-07\t8\tnew\n2026-08\t7\tretained\n2026-08\t8\tchurned\n",
+      "explanation": "Learner 8 studied only in July, so August shows churned. Learner 7 is retained."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "idle-opens",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO study_log VALUES (1, 1, '2026-02-01', NULL), (2, 1, '2026-03-01', 30), (3, 1, '2026-04-01', 0), (4, 1, '2026-05-01', 30), (5, 2, '2026-05-02', NULL), (6, 3, '2026-06-02', 0), (7, 3, '2026-03-02', 10);"
+    },
+    {
+      "id": "same-pattern",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO study_log VALUES (1, 9, '2026-01-10', 10), (2, 4, '2026-01-10', 10), (3, 6, '2026-01-10', 10), (4, 9, '2026-02-10', 10), (5, 4, '2026-02-10', 10), (6, 6, '2026-03-10', 10), (7, 9, '2026-03-10', 10);"
+    },
+    {
+      "id": "many-sessions-one-month",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO study_log VALUES (1, 1, '2026-09-01', 10), (2, 1, '2026-09-01', 10), (3, 1, '2026-09-02', 10), (4, 1, '2026-10-05', 10), (5, 1, '2026-10-05', 10), (6, 2, '2026-10-07', 10), (7, 2, '2026-10-08', 0);"
+    },
+    {
+      "id": "one-month",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO study_log VALUES (1, 5, '2026-11-11', 10), (2, 2, '2026-11-30', 10);"
+    },
+    {
+      "id": "new-year",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO study_log VALUES (1, 1, '2025-11-30', 20), (2, 1, '2025-12-31', 20), (3, 1, '2026-01-01', 20), (4, 2, '2025-12-15', 20), (5, 2, '2026-02-28', 20);"
+    },
+    {
+      "id": "silent-months",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO study_log VALUES (1, 1, '2026-01-15', 20), (2, 2, '2026-01-20', 20), (3, 1, '2026-04-15', 20), (4, 2, '2026-05-01', 20);"
+    },
+    {
+      "id": "leap-day",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO study_log VALUES (1, 3, '2028-01-31', 20), (2, 3, '2028-02-29', 20), (3, 3, '2028-03-31', 20), (4, 4, '2028-02-29', 20), (5, 4, '2028-05-01', 20);"
+    },
+    {
+      "id": "school-year",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 250 18"
+      }
+    },
+    {
+      "id": "big-batch",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "12 500 14"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-exists-union.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-months-from-data.sql"
+      },
+      "why": "Builds the month list from months present in the data, so a month where nobody studied disappears and the wrong months are compared."
+    },
+    {
+      "src": {
+        "$file": "wrong-month-number-minus-one.sql"
+      },
+      "why": "Finds the previous month by the month number minus one, which breaks from December to January."
+    },
+    {
+      "src": {
+        "$file": "wrong-counts-app-opens.sql"
+      },
+      "why": "Treats every row as activity, including 0 and NULL minutes."
+    },
+    {
+      "src": {
+        "$file": "wrong-churned-forever.sql"
+      },
+      "why": "Marks every later silent month as churned instead of only the first one."
+    }
+  ],
+  "starter": "-- month ('YYYY-MM'), learner_id, status: new, retained, reactivated or churned.\n-- Sorted by month, learner_id.\nSELECT strftime('%Y-%m', studied_on) AS month, learner_id, 'new' AS status\nFROM study_log\nORDER BY 1, 2;",
+  "hints": [
+    "A churned learner has no row in that month. You must create the month before you can label it.",
+    "Build one row per learner and active month, then a recursive calendar, then cross each learner with the months from their first one and LEFT JOIN the activity.",
+    "On that grid, LAG of the active flag per learner tells you last month. Keep rows where this flag or the previous one is true."
+  ],
+  "approaches": [
+    {
+      "name": "Calendar grid + LAG",
+      "summary": "Fill every learner-month from the first active one, then compare each flag with the previous one."
+    },
+    {
+      "name": "EXISTS + a churn branch",
+      "summary": "Label active months with EXISTS and add churned rows with UNION ALL one month after a last active month."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 260
+  },
+  "revision_card": {
+    "front": "Monthly new / retained / reactivated / churned: how do you get the churned rows?",
+    "back": "Churned has no source row. Build a learner x calendar-month grid from each first active month, LAG the active flag, keep rows where now or previous is active."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Learning app: new, retained, churned, reactivated",
+      "stem": "Ek learning app ko har mahine ki health report chahiye: kaun naya hai, kaun tika, kaun gaya aur kaun wapas aaya.\n\n**Table** `study_log`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `log_id` | INTEGER, primary key | |\n| `learner_id` | INTEGER, not null | |\n| `studied_on` | TEXT, not null | ISO date |\n| `minutes` | INTEGER | Kitne minute padha; 0 ya NULL ka matlab app sirf kholi gayi |\n\nKoi learner kisi calendar month mein **active** hai agar us month ki uski kam se kam ek row mein `minutes > 0` ho. Report pehle month se (jisme koi bhi active ho) aakhri aise month tak **har calendar month** cover karti hai, us month ko bhi jisme kisi ne nahi padha.\n\nHar learner ke liye, uske pehle active month se:\n\n- `new`: wahi pehla active month;\n- `retained`: is month active aur pichhle calendar month mein bhi;\n- `reactivated`: is month active, pichhle mein nahi, aur yeh pehla month nahi;\n- `churned`: is month active nahi, par pichhle calendar month mein active tha.\n\nJis month mein learner inactive hai aur pichhle month bhi inactive tha, ya jo month uske pehle active month se pehle hai, uski **koi row nahi** aati.\n\n**Task:** `month` (`'YYYY-MM'` mein), `learner_id` aur `status` return karo, `month` aur phir `learner_id` se sorted.",
+      "hints": [
+        "Churned learner ki us month mein koi row nahi hoti. Label karne se pehle tumhe woh month banana hoga.",
+        "Har learner aur active month ki ek row banao, phir recursive calendar, phir har learner ko uske pehle month se saare months ke saath jodo aur activity LEFT JOIN karo.",
+        "Us grid par har learner ke active flag ka LAG pichhla month batata hai. Woh rows rakho jahan yeh flag ya pichhla wala true ho."
+      ],
+      "approaches": [
+        {
+          "name": "Calendar grid + LAG",
+          "summary": "Pehle active month se har learner-month bharo, phir har flag ko pichhle se compare karo."
+        },
+        {
+          "name": "EXISTS + a churn branch",
+          "summary": "Active months ko EXISTS se label karo aur UNION ALL se aakhri active month ke ek month baad churned rows jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "revision_card": {
+        "front": "Monthly new / retained / reactivated / churned: churned rows kaise aayengi?",
+        "back": "Churned ki koi source row nahi. Har pehle active month se learner x calendar-month grid banao, active flag ka LAG lo, woh rows rakho jahan abhi ya pichhle mein active ho."
+      }
+    }
+  }
+}

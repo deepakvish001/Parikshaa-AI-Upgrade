@@ -1,0 +1,217 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-music-weekly-signup-cohort-retention",
+  "version": 1,
+  "title": "Music app: weekly signup cohorts, weeks 1 to 3",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "dates",
+      "conditional-aggregation",
+      "joins"
+    ],
+    "patterns": [
+      "cohort-retention"
+    ],
+    "extra": [
+      "left-join",
+      "count-distinct",
+      "strftime"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Analyst patterns",
+      "position": 104
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A music app wants to know whether new listeners come back. Group them into **weekly signup cohorts** and follow each cohort for three weeks.\n\n**Tables**\n\n`listeners`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `listener_id` | INTEGER, primary key | |\n| `signed_up_on` | TEXT | ISO date; **NULL for old imported accounts**, which are ignored |\n\n`plays`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `play_id` | INTEGER, primary key | |\n| `listener_id` | INTEGER, not null | |\n| `played_on` | TEXT, not null | ISO date of one song played; many rows per day are normal |\n\nRules:\n\n- A week runs **Monday to Sunday**. A listener's cohort is the Monday of the week they signed up in, `cohort_week`.\n- **Week 1** is the calendar week right after the cohort week (cohort Monday + 7 to + 13 days), week 2 is + 14 to + 20, week 3 is + 21 to + 27.\n- A listener is active in a week if they have at least one play in it. Count each listener at most once per week. Plays in the signup week or after week 3 count for nothing.\n\n**Task:** return `cohort_week` (`YYYY-MM-DD`), `signups`, `week1_active`, `week2_active`, `week3_active` for every cohort week that has a signup. A week with nobody active shows 0. Sort by `cohort_week` ascending.",
+  "schema_sql": "CREATE TABLE listeners (\n  listener_id INTEGER PRIMARY KEY,\n  signed_up_on TEXT\n);\nCREATE TABLE plays (\n  play_id INTEGER PRIMARY KEY,\n  listener_id INTEGER NOT NULL REFERENCES listeners(listener_id),\n  played_on TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO listeners VALUES (1,'2027-03-02'), (2,'2027-03-03'), (3,'2027-03-09');\nINSERT INTO plays VALUES (1,1,'2027-03-02'), (2,1,'2027-03-10'), (3,1,'2027-03-17'), (4,2,'2027-03-11'), (5,2,'2027-03-25'), (6,3,'2027-03-18');",
+      "explanation": "Listeners 1 and 2 signed up in the week of 1 March. Both played in week 1 (8 to 14 March), listener 1 in week 2 and listener 2 in week 3. Listener 3 is in the week of 8 March and played only in week 1."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO listeners VALUES (1,'2027-04-07'), (2,'2027-04-08');\nINSERT INTO plays VALUES (1,1,'2027-04-15'), (2,2,'2027-04-16');",
+      "explanation": "Both listeners of the week of 5 April return in week 1 only; the other two columns are 0."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unknown-signup",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO listeners VALUES (1,NULL), (2,'2027-03-02'), (3,NULL);\nINSERT INTO plays VALUES (1,1,'2027-03-10'), (2,2,'2027-03-10'), (3,3,'2027-03-17');"
+    },
+    {
+      "id": "same-week-cohorts",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO listeners VALUES (1,'2027-03-01'), (2,'2027-03-07'), (3,'2027-03-08'), (4,'2027-03-14');\nINSERT INTO plays VALUES (1,1,'2027-03-08'), (2,2,'2027-03-08'), (3,3,'2027-03-15'), (4,4,'2027-03-22');"
+    },
+    {
+      "id": "binge-listening",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO listeners VALUES (1,'2027-03-03'), (2,'2027-03-03');\nINSERT INTO plays VALUES (1,1,'2027-03-08'), (2,1,'2027-03-08'), (3,1,'2027-03-09'), (4,1,'2027-03-14'), (5,1,'2027-03-15'), (6,1,'2027-03-16'), (7,2,'2027-03-22'), (8,2,'2027-03-22');"
+    },
+    {
+      "id": "silent-cohort",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO listeners VALUES (1,'2027-03-02'), (2,'2027-03-09'), (3,'2027-03-10');\nINSERT INTO plays VALUES (1,1,'2027-03-02'), (2,1,'2027-03-03'), (3,2,'2027-04-20');"
+    },
+    {
+      "id": "week-boundaries",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO listeners VALUES (1,'2027-03-06'), (2,'2027-03-06'), (3,'2027-03-06');\nINSERT INTO plays VALUES (1,1,'2027-03-07'), (2,1,'2027-03-14'), (3,1,'2027-03-15'), (4,2,'2027-03-21'), (5,2,'2027-03-22'), (6,3,'2027-03-28'), (7,3,'2027-03-29');"
+    },
+    {
+      "id": "year-end",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO listeners VALUES (1,'2027-12-28'), (2,'2028-01-02'), (3,'2028-02-23');\nINSERT INTO plays VALUES (1,1,'2028-01-03'), (2,1,'2028-01-11'), (3,1,'2028-01-18'), (4,2,'2028-01-05'), (5,3,'2028-02-29'), (6,3,'2028-03-07');"
+    },
+    {
+      "id": "monday-signups",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO listeners VALUES (1,'2027-05-03'), (2,'2027-05-09'), (3,'2027-05-10'), (4,'2027-05-12');\nINSERT INTO plays VALUES (1,1,'2027-05-10'), (2,2,'2027-05-23'), (3,3,'2027-05-30'), (4,4,'2027-06-07');"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 120 60"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 400 90"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-week-numbers-from-monday.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-inner-join.sql"
+      },
+      "why": "Inner join drops listeners with no later play, so signups shrink and silent cohorts vanish."
+    },
+    {
+      "src": {
+        "$file": "wrong-counts-plays.sql"
+      },
+      "why": "Counts plays instead of distinct listeners."
+    },
+    {
+      "src": {
+        "$file": "wrong-monday-slips-back.sql"
+      },
+      "why": "Uses 'weekday 1', '-7 days', which puts a Monday signup in the previous week."
+    },
+    {
+      "src": {
+        "$file": "wrong-weeks-from-signup.sql"
+      },
+      "why": "Measures weeks from each person's signup date instead of calendar weeks."
+    },
+    {
+      "src": {
+        "$file": "wrong-week-numbers.sql"
+      },
+      "why": "Subtracts strftime('%W') numbers, which restart at every new year."
+    }
+  ],
+  "starter": "-- cohort_week, signups, week1_active, week2_active, week3_active\n-- Oldest cohort first.\nSELECT signed_up_on AS cohort_week, COUNT(*) AS signups,\n       0 AS week1_active, 0 AS week2_active, 0 AS week3_active\nFROM listeners\nGROUP BY signed_up_on\nORDER BY cohort_week;",
+  "hints": [
+    "First turn each signup date into the Monday of its week. Check what happens to a date that is already a Monday or a Sunday.",
+    "`(strftime('%w', d) + 6) % 7` is the number of days since Monday. All three weeks are measured from that Monday.",
+    "`LEFT JOIN` the plays with the date range in `ON`, then `COUNT(DISTINCT CASE ...)` once for each week."
+  ],
+  "approaches": [
+    {
+      "name": "Join and count distinct",
+      "summary": "LEFT JOIN plays of the next three weeks to the cohort and count distinct listeners per week."
+    },
+    {
+      "name": "One flag row per listener",
+      "summary": "Number each play's week from the cohort Monday, reduce to one row of flags per listener, then add them up."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 230
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Music app: weekly signup cohorts, week 1 se 3",
+      "stem": "Music app jaanna chahta hai ki naye listeners wapas aate hain ya nahi. Unhe **weekly signup cohorts** me baanto aur har cohort ko teen hafte follow karo.\n\n**Tables**\n\n`listeners`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `listener_id` | INTEGER, primary key | |\n| `signed_up_on` | TEXT | ISO date; **purane imported accounts ke liye NULL**, unhe ignore karo |\n\n`plays`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `play_id` | INTEGER, primary key | |\n| `listener_id` | INTEGER, not null | |\n| `played_on` | TEXT, not null | Ek bajaye gaye gaane ki ISO date; ek din me kai rows normal hain |\n\nRules:\n\n- Hafta **Monday se Sunday** tak hai. Listener ka cohort uske signup wale hafte ka Monday hai, `cohort_week`.\n- **Week 1** cohort week ke theek baad wala calendar hafta hai (cohort Monday + 7 se + 13 din), week 2 hai + 14 se + 20, week 3 hai + 21 se + 27.\n- Listener kisi hafte me active hai agar us hafte me uska kam se kam ek play hai. Har listener ko ek hafte me zyada se zyada ek baar gino. Signup wale hafte ya week 3 ke baad ke plays kisi me nahi ginte.\n\n**Task:** har us cohort week ke liye jisme signup hai, `cohort_week` (`YYYY-MM-DD`), `signups`, `week1_active`, `week2_active`, `week3_active` return karo. Jis hafte me koi active nahi wahan 0 dikhe. `cohort_week` se ascending sort karo.",
+      "hints": [
+        "Pehle har signup date ko uske hafte ka Monday banao. Check karo ki jo date pehle se Monday ya Sunday hai uska kya hota hai.",
+        "`(strftime('%w', d) + 6) % 7` Monday se beete din hain. Teeno hafte usi Monday se naape jaate hain.",
+        "Date range ko `ON` me rakhkar plays ko `LEFT JOIN` karo, phir har hafte ke liye ek `COUNT(DISTINCT CASE ...)` likho."
+      ],
+      "approaches": [
+        {
+          "name": "Join and count distinct",
+          "summary": "Agle teen hafton ke plays ko cohort se LEFT JOIN karo aur har hafte ke distinct listeners gino."
+        },
+        {
+          "name": "One flag row per listener",
+          "summary": "Har play ke hafte ko cohort Monday se number do, har listener ki flags wali ek row banao, phir jodo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

@@ -1,0 +1,217 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-payments-checkout-step-deadline-funnel",
+  "version": 1,
+  "title": "Payments: checkout funnel with a deadline on every step",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "tags": {
+    "topics": [
+      "joins",
+      "ctes",
+      "dates"
+    ],
+    "patterns": [
+      "funnel"
+    ],
+    "extra": [
+      "conditional-aggregation",
+      "null-handling",
+      "strftime"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Analyst patterns",
+      "position": 103
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A payments team wants the **conversion rate of its checkout funnel** for each payment method. The steps are `start` → `details` → `otp` → `paid`, and a slow step loses the customer.\n\n**Tables**\n\n`checkouts`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `checkout_id` | INTEGER, primary key | |\n| `method` | TEXT | Payment method; **NULL if none was chosen**. No method is literally `unknown` |\n\n`checkout_events`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `event_id` | INTEGER, primary key | Not in time order |\n| `checkout_id` | INTEGER, not null | |\n| `step` | TEXT, not null | `start`, `details`, `otp` or `paid` |\n| `happened_at` | TEXT, not null | `YYYY-MM-DD HH:MM:SS` |\n\n`funnel_settings` (exactly one row when there are checkouts)\n\n| Column | Type | Meaning |\n|---|---|---|\n| `window_minutes` | INTEGER, not null | The limit N, in minutes |\n\nRules:\n\n- A checkout **has started** if it has at least one `start` event. Others are not counted anywhere.\n- It **has completed** if you can pick one event of each of the four steps of that checkout such that every picked event is at the same time as or later than the previous one, and at most N minutes after it. Exactly N minutes is allowed.\n- Any step may be repeated (a resent OTP, a restart). **Any** choice of events that satisfies the rule is enough. The limit applies between neighbouring steps only, not to the whole checkout.\n\n**Task:** return `method` (`unknown` for NULL), `started`, `completed` and `conversion_pct` = 100 × completed / started, rounded to 1 decimal. One row per method with at least one started checkout. Sort by `conversion_pct` descending, then `method` ascending.",
+  "schema_sql": "CREATE TABLE checkouts (\n  checkout_id INTEGER PRIMARY KEY,\n  method TEXT\n);\nCREATE TABLE checkout_events (\n  event_id INTEGER PRIMARY KEY,\n  checkout_id INTEGER NOT NULL REFERENCES checkouts(checkout_id),\n  step TEXT NOT NULL,\n  happened_at TEXT NOT NULL\n);\nCREATE TABLE funnel_settings (\n  window_minutes INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO funnel_settings VALUES (10);\nINSERT INTO checkouts VALUES (1,'upi'), (2,'upi'), (3,'card'), (4,'card');\nINSERT INTO checkout_events VALUES (1,1,'start','2027-07-01 10:00:00'), (2,1,'details','2027-07-01 10:02:00'), (3,1,'otp','2027-07-01 10:03:00'), (4,1,'paid','2027-07-01 10:05:00'), (5,2,'start','2027-07-01 11:00:00'), (6,2,'details','2027-07-01 11:04:00'), (7,3,'start','2027-07-01 12:00:00'), (8,3,'details','2027-07-01 12:01:00'), (9,3,'otp','2027-07-01 12:02:00'), (10,3,'paid','2027-07-01 12:03:00'), (11,4,'start','2027-07-01 13:00:00'), (12,4,'details','2027-07-01 13:01:00'), (13,4,'otp','2027-07-01 13:20:00'), (14,4,'paid','2027-07-01 13:21:00');",
+      "explanation": "The window is 10 minutes. Both upi checkouts started and one reached paid: 50.0. Both card checkouts started, but checkout 4 waited 19 minutes between details and otp, so card is 50.0 too. Equal rates are sorted by method name."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO funnel_settings VALUES (15);\nINSERT INTO checkouts VALUES (1,'wallet'), (2,'wallet'), (3,'netbanking');\nINSERT INTO checkout_events VALUES (1,1,'start','2027-07-01 09:00:00'), (2,1,'details','2027-07-01 09:05:00'), (3,1,'otp','2027-07-01 09:06:00'), (4,1,'paid','2027-07-01 09:07:00'), (5,2,'start','2027-07-01 09:10:00'), (6,2,'details','2027-07-01 09:12:00'), (7,2,'otp','2027-07-01 09:13:00'), (8,2,'paid','2027-07-01 09:15:00'), (9,3,'start','2027-07-01 09:20:00'), (10,3,'details','2027-07-01 09:21:00'), (11,3,'otp','2027-07-01 09:22:00'), (12,3,'paid','2027-07-01 09:23:00');",
+      "explanation": "The window is 15 minutes and every checkout reaches paid in time."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "no-method",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO funnel_settings VALUES (10);\nINSERT INTO checkouts VALUES (1,NULL), (2,NULL), (3,'upi');\nINSERT INTO checkout_events VALUES (1,1,'start','2027-07-01 10:00:00'), (2,1,'details','2027-07-01 10:01:00'), (3,1,'otp','2027-07-01 10:02:00'), (4,1,'paid','2027-07-01 10:03:00'), (5,2,'start','2027-07-01 10:00:00'), (6,3,'start','2027-07-01 10:00:00'), (7,3,'details','2027-07-01 10:01:00'), (8,3,'otp','2027-07-01 10:02:00'), (9,3,'paid','2027-07-01 10:03:00');"
+    },
+    {
+      "id": "exact-window",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO funnel_settings VALUES (10);\nINSERT INTO checkouts VALUES (1,'upi'), (2,'card'), (3,'wallet');\nINSERT INTO checkout_events VALUES (1,1,'start','2027-07-01 10:00:00'), (2,1,'details','2027-07-01 10:10:00'), (3,1,'otp','2027-07-01 10:20:00'), (4,1,'paid','2027-07-01 10:30:00'), (5,2,'start','2027-07-01 10:00:00'), (6,2,'details','2027-07-01 10:10:01'), (7,2,'otp','2027-07-01 10:11:00'), (8,2,'paid','2027-07-01 10:12:00'), (9,3,'start','2027-07-01 10:00:00'), (10,3,'details','2027-07-01 10:00:00'), (11,3,'otp','2027-07-01 10:00:00'), (12,3,'paid','2027-07-01 10:00:00');"
+    },
+    {
+      "id": "retried-otp",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO funnel_settings VALUES (10);\nINSERT INTO checkouts VALUES (1,'upi'), (2,'card');\nINSERT INTO checkout_events VALUES (1,1,'start','2027-07-01 10:00:00'), (2,1,'details','2027-07-01 10:02:00'), (3,1,'otp','2027-07-01 10:05:00'), (4,1,'otp','2027-07-01 10:09:00'), (5,1,'paid','2027-07-01 10:18:00'), (6,2,'start','2027-07-01 11:00:00'), (7,2,'details','2027-07-01 11:01:00'), (8,2,'otp','2027-07-01 11:02:00'), (9,2,'paid','2027-07-01 11:03:00'), (10,2,'paid','2027-07-01 11:04:00'), (11,2,'start','2027-07-01 11:05:00');"
+    },
+    {
+      "id": "restarted",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO funnel_settings VALUES (10);\nINSERT INTO checkouts VALUES (1,'upi'), (2,'upi');\nINSERT INTO checkout_events VALUES (1,1,'start','2027-07-01 09:00:00'), (2,1,'start','2027-07-01 10:00:00'), (3,1,'details','2027-07-01 10:01:00'), (4,1,'otp','2027-07-01 10:02:00'), (5,1,'paid','2027-07-01 10:03:00'), (6,2,'start','2027-07-01 09:00:00'), (7,2,'details','2027-07-01 09:30:00'), (8,2,'details','2027-07-01 09:05:00'), (9,2,'otp','2027-07-01 09:14:00'), (10,2,'paid','2027-07-01 09:20:00');"
+    },
+    {
+      "id": "nobody-starts",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO funnel_settings VALUES (10);\nINSERT INTO checkouts VALUES (1,'upi'), (2,'card');\nINSERT INTO checkout_events VALUES (1,1,'details','2027-07-01 10:00:00'), (2,1,'otp','2027-07-01 10:01:00'), (3,1,'paid','2027-07-01 10:02:00'), (4,2,'start','2027-07-01 10:00:00');"
+    },
+    {
+      "id": "out-of-order",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO funnel_settings VALUES (10);\nINSERT INTO checkouts VALUES (1,'upi'), (2,'card'), (3,'card');\nINSERT INTO checkout_events VALUES (1,1,'start','2027-07-01 10:05:00'), (2,1,'details','2027-07-01 10:00:00'), (3,1,'otp','2027-07-01 10:06:00'), (4,1,'paid','2027-07-01 10:07:00'), (5,2,'start','2027-07-01 10:00:00'), (6,2,'details','2027-07-01 10:01:00'), (7,2,'otp','2027-07-01 10:03:00'), (8,2,'paid','2027-07-01 10:02:00'), (9,3,'start','2027-07-01 10:00:00'), (10,3,'details','2027-07-01 10:01:00'), (11,3,'paid','2027-07-01 10:02:00');"
+    },
+    {
+      "id": "all-zero",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO funnel_settings VALUES (10);\nINSERT INTO checkouts VALUES (1,'netbanking'), (2,'upi'), (3,'card');\nINSERT INTO checkout_events VALUES (1,1,'start','2027-07-01 10:00:00'), (2,2,'start','2027-07-01 10:00:00'), (3,2,'details','2027-07-01 10:01:00'), (4,3,'start','2027-07-01 10:00:00'), (5,3,'details','2027-07-01 10:01:00'), (6,3,'otp','2027-07-01 10:02:00'), (7,3,'paid','2027-07-01 10:03:00');"
+    },
+    {
+      "id": "thirds-over-new-year",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO funnel_settings VALUES (8);\nINSERT INTO checkouts VALUES (1,'upi'), (2,'upi'), (3,'upi'), (4,'card'), (5,'card'), (6,'card');\nINSERT INTO checkout_events VALUES (1,1,'start','2027-12-31 23:55:00'), (2,1,'details','2028-01-01 00:03:00'), (3,1,'otp','2028-01-01 00:05:00'), (4,1,'paid','2028-01-01 00:06:00'), (5,2,'start','2027-07-01 10:00:00'), (6,3,'start','2027-07-01 10:00:00'), (7,4,'start','2027-07-01 10:00:00'), (8,4,'details','2027-07-01 10:01:00'), (9,4,'otp','2027-07-01 10:02:00'), (10,4,'paid','2027-07-01 10:03:00'), (11,5,'start','2027-07-01 11:00:00'), (12,5,'details','2027-07-01 11:01:00'), (13,5,'otp','2027-07-01 11:02:00'), (14,5,'paid','2027-07-01 11:03:00'), (15,6,'start','2027-07-01 12:00:00');"
+    },
+    {
+      "id": "many-rows-a",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "11 150 10"
+      }
+    },
+    {
+      "id": "many-rows-b",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "29 500 7"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-recursive-reach.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-first-event-per-step.sql"
+      },
+      "why": "Takes the earliest event of each step independently, so an early stray or abandoned try hides a good chain."
+    },
+    {
+      "src": {
+        "$file": "wrong-first-next-event.sql"
+      },
+      "why": "Follows only the first next event, so a later retry that would meet the next deadline is ignored."
+    },
+    {
+      "src": {
+        "$file": "wrong-strict-window.sql"
+      },
+      "why": "Uses < N, so a gap of exactly N minutes is rejected."
+    },
+    {
+      "src": {
+        "$file": "wrong-drops-zero-methods.sql"
+      },
+      "why": "Inner joins the completed checkouts, so a method with no completion disappears."
+    }
+  ],
+  "starter": "-- method, started, completed, conversion_pct\n-- Best rate first, then method.\nSELECT method, COUNT(*) AS started, 0 AS completed, 0.0 AS conversion_pct\nFROM checkouts\nGROUP BY method\nORDER BY method;",
+  "hints": [
+    "A repeated step means there can be several possible chains. Do not reduce a step to one time too early.",
+    "Build the set of reachable events step by step: a `details` event is reachable if a `start` of the same checkout is at most N minutes before it, and so on.",
+    "Compare `strftime('%s', happened_at)` values, use `DISTINCT` in each step, and count over all started checkouts so zero rows stay."
+  ],
+  "approaches": [
+    {
+      "name": "One CTE per step",
+      "summary": "Join each step to the reachable events of the previous step inside the window."
+    },
+    {
+      "name": "Recursive reach",
+      "summary": "A recursive CTE walks the step numbers and keeps every reachable event; it stops after step four."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 230
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Payments: har step par deadline wala checkout funnel",
+      "stem": "Payments team ko har payment method ke liye **checkout funnel ka conversion rate** chahiye. Steps hain `start` → `details` → `otp` → `paid`, aur dheema step customer kho deta hai.\n\n**Tables**\n\n`checkouts`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `checkout_id` | INTEGER, primary key | |\n| `method` | TEXT | Payment method; **koi nahi chuna to NULL**. Koi method sach me `unknown` naam ka nahi |\n\n`checkout_events`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `event_id` | INTEGER, primary key | Time order me nahi |\n| `checkout_id` | INTEGER, not null | |\n| `step` | TEXT, not null | `start`, `details`, `otp` ya `paid` |\n| `happened_at` | TEXT, not null | `YYYY-MM-DD HH:MM:SS` |\n\n`funnel_settings` (checkouts hone par theek ek row)\n\n| Column | Type | Matlab |\n|---|---|---|\n| `window_minutes` | INTEGER, not null | Limit N, minutes me |\n\nRules:\n\n- Checkout **started** hai agar uska kam se kam ek `start` event hai. Baaki kahin nahi gine jaate.\n- Woh **completed** hai agar us checkout ke chaaron steps me se har ek ka ek event aise chun sako ki har chuna event pichhle wale ke same time ya baad me ho, aur uske zyada se zyada N minutes baad. Theek N minutes allowed hai.\n- Koi bhi step repeat ho sakta hai (OTP dobara bheja, restart). Rule poora karne wala events ka **koi bhi** choice kaafi hai. Limit sirf padosi steps ke beech hai, poore checkout par nahi.\n\n**Task:** `method` (NULL ke liye `unknown`), `started`, `completed` aur `conversion_pct` = 100 × completed / started, 1 decimal tak round karke return karo. Jis method ka kam se kam ek started checkout hai uski ek row. `conversion_pct` descending, phir `method` ascending sort karo.",
+      "hints": [
+        "Step repeat hone ka matlab hai ki kai chains possible hain. Kisi step ko jaldi me ek time par mat simto.",
+        "Reachable events ka set step by step banao: `details` event reachable hai agar usi checkout ka `start` usse zyada se zyada N minutes pehle hai, aur aise hi aage.",
+        "`strftime('%s', happened_at)` values compare karo, har step me `DISTINCT` lagao, aur saare started checkouts par gino taaki zero wali rows bachi rahen."
+      ],
+      "approaches": [
+        {
+          "name": "One CTE per step",
+          "summary": "Har step ko pichhle step ke reachable events se window ke andar join karo."
+        },
+        {
+          "name": "Recursive reach",
+          "summary": "Recursive CTE step numbers par chalta hai aur har reachable event rakhta hai; step chaar ke baad ruk jaata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}
