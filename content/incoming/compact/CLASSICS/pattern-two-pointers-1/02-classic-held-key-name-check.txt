@@ -1,0 +1,395 @@
+=== meta
+n: 2
+slug: classic-held-key-name-check
+title: The sticky keys in the computer lab
+title_hg: Computer lab ke atke hue keys
+level: L1
+rating: 1200
+topics: strings, two-pointers
+patterns: two-pointers, run-matching
+fn: couldBeTyped
+related: classic-mirror-banner-one-card, classic-trim-matching-end-flags
+origin: Our own story of a school computer lab, with our own names and tests; matching a typed string with held keys against a word is a classic idea.
+=== statement.en
+In the school computer lab, every student typed a word once, letter by letter. The keys are sticky: when a key is pressed, its letter may appear once, or many times in a row. A key never fails to type, and no other letter ever appears.
+
+**Given the word the student meant and the text on the screen, say whether the screen could come from typing that word.**
+
+Write the function `couldBeTyped(word, typed)` (in Python and C: `could_be_typed`) that returns true or false.
+=== statement.hg
+School computer lab me har student ne ek word ek baar, letter-letter karke type kiya. Keys atakti hain: key dabane par uska letter ek baar, ya lagataar kai baar aa sakta hai. Koi key type karne se chookti nahi, aur koi doosra letter kabhi nahi aata.
+
+**Student jo word likhna chahta tha aur screen ka text diya hai. Batao ki kya wo screen usi word ko type karne se ban sakti hai.**
+
+Function `couldBeTyped(word, typed)` likho (Python aur C me: `could_be_typed`) jo true ya false lautaye.
+=== input.en
+The first line has the string `word`. The second line has the string `typed`. Both have only lowercase English letters.
+=== input.hg
+Pehli line me string `word` hai. Doosri line me string `typed` hai. Dono me sirf lowercase English letters hain.
+=== output.en
+Print `YES` if `typed` could come from `word`, else print `NO`.
+=== output.hg
+Agar `typed`, `word` se ban sakta hai to `YES`, warna `NO` print karo.
+=== constraints
+- `1 ≤ |word| ≤ 10^5`
+- `1 ≤ |typed| ≤ 10^5`
+- both have only the letters `a` to `z`
+=== vars
+word string 1 1e5
+typed string 1 1e5
+=== rules.en
+output_when_empty: Neither string is empty. If typed is shorter than word, print NO.
+=== rules.hg
+output_when_empty: Koi bhi string khaali nahi hoti. Agar typed, word se chhota hai to NO print karo.
+=== hints.en
+- Read the screen from left to right and keep one finger on the next letter of the word you still expect.
+- A screen letter is fine in two cases: it is the expected letter, or it repeats the screen letter just before it.
+- At the end of the screen, check that no letter of the word is left over.
+=== hints.hg
+- Screen ko left se right padho aur ek ungli word ke us agle letter par rakho jiska intezaar hai.
+- Screen ka letter do case me theek hai: wo wahi letter hai jiska intezaar tha, ya wo screen ke pichhle letter ka repeat hai.
+- Screen khatam hone par check karo ki word ka koi letter bacha to nahi.
+=== brute
+time: O(|typed| · |word|)
+space: O(|word|)
+en: Keep the set of all counts of word letters that the screen read so far could have produced.
+hg: Ab tak padhi screen se word ke kitne letters ban sakte the, un saare counts ka set rakho.
+code:
+def main():
+    data = sys.stdin.read().split()
+    word, typed = data[0], data[1]
+    states = {0}
+    for c in typed:
+        nxt = set()
+        for k in states:
+            if k < len(word) and word[k] == c:
+                nxt.add(k + 1)
+            if k > 0 and word[k - 1] == c:
+                nxt.add(k)
+        states = nxt
+    print("YES" if len(word) in states else "NO")
+
+
+main()
+=== optimal
+time: O(|word| + |typed|)
+space: O(1)
+en: One pointer on the word and one on the screen text. Advance the word pointer on a match, else accept only a repeat. An interviewer may next ask for many words against one screen: compare run by run.
+hg: Ek pointer word par aur ek screen text par. Match ho to word pointer badhao, warna sirf repeat chalega. Interviewer aage kai words pooch sakta hai: tab run-by-run milao.
+=== py
+def could_be_typed(word, typed):
+    #> # TODO: your code here ~ return False
+    i = 0
+    for j in range(len(typed)):
+        if i < len(word) and typed[j] == word[i]:
+            i += 1  # viz: take
+        elif j == 0 or typed[j] != typed[j - 1]:
+            return False
+    return i == len(word)
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    data = sys.stdin.read().split()
+    print("YES" if could_be_typed(data[0], data[1]) else "NO")
+    #<
+
+
+main()
+=== cpp
+bool couldBeTyped(const string& word, const string& typed) {
+    //> // TODO: your code here ~ return false;
+    size_t i = 0;
+    for (size_t j = 0; j < typed.size(); j++) {
+        if (i < word.size() && typed[j] == word[i]) {
+            i++;  // viz: take
+        } else if (j == 0 || typed[j] != typed[j - 1]) {
+            return false;
+        }
+    }
+    return i == word.size();
+    //<
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    //> // read the input, solve, print
+    string word, typed;
+    cin >> word >> typed;
+    cout << (couldBeTyped(word, typed) ? "YES" : "NO") << '\n';
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    static boolean couldBeTyped(String word, String typed) {
+        //> // TODO: your code here ~ return false;
+        int i = 0;
+        for (int j = 0; j < typed.length(); j++) {
+            if (i < word.length() && typed.charAt(j) == word.charAt(i)) {
+                i++;  // viz: take
+            } else if (j == 0 || typed.charAt(j) != typed.charAt(j - 1)) {
+                return false;
+            }
+        }
+        return i == word.length();
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        String word = in.next();
+        String typed = in.next();
+        System.out.println(couldBeTyped(word, typed) ? "YES" : "NO");
+        //<
+    }
+}
+=== c
+int could_be_typed(const char* word, const char* typed) {
+    //> /* TODO: your code here */ ~ return 0;
+    int n = (int)strlen(word), m = (int)strlen(typed), i = 0;
+    for (int j = 0; j < m; j++) {
+        if (i < n && typed[j] == word[i]) {
+            i++;
+        } else if (j == 0 || typed[j] != typed[j - 1]) {
+            return 0;
+        }
+    }
+    return i == n;
+    //<
+}
+
+static char word_text[100005];
+static char typed_text[100005];
+
+int main(void) {
+    //> /* read the input, solve, print */
+    if (scanf("%100000s %100000s", word_text, typed_text) != 2) return 0;
+    puts(could_be_typed(word_text, typed_text) ? "YES" : "NO");
+    //<
+    return 0;
+}
+=== js
+const data = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean);
+
+function couldBeTyped(word, typed) {
+  //> // TODO: your code here ~ return false;
+  let i = 0;
+  for (let j = 0; j < typed.length; j++) {
+    if (i < word.length && typed[j] === word[i]) {
+      i++;
+    } else if (j === 0 || typed[j] !== typed[j - 1]) {
+      return false;
+    }
+  }
+  return i === word.length;
+  //<
+}
+
+//> // read the input, solve, print
+console.log(couldBeTyped(data[0], data[1]) ? "YES" : "NO");
+//<
+=== wrong word-left-over cpp WA
+why: Returns true when the screen ends, without checking that all letters of the word were reached.
+<<<
+    return i == word.size();
+---
+    return true;
+>>>
+=== wrong any-extra-letter py WA
+why: Only checks that the word appears in order inside the screen text, so foreign letters are accepted.
+<<<
+        elif j == 0 or typed[j] != typed[j - 1]:
+            return False
+---
+        elif j < 0:
+            return False
+>>>
+=== wrong letters-only-no-counts py WA
+why: Squeezes every run to one letter and compares, so it forgets that a double letter needs at least two on the screen.
+<<<
+    i = 0
+    for j in range(len(typed)):
+---
+    a = [c for k, c in enumerate(word) if k == 0 or c != word[k - 1]]
+    b = [c for k, c in enumerate(typed) if k == 0 or c != typed[k - 1]]
+    return a == b
+    i = 0
+    for j in range(len(typed)):
+>>>
+=== gen
+kind, n = A[1], A[2]
+letters = rng.choice(["ab", "abc", "abcdefghijklmnopqrstuvwxyz"])
+
+
+def word_of(k):
+    w = []
+    while len(w) < k:
+        w.extend(rng.choice(letters) * rng.choice([1, 1, 2, 3]))
+    return "".join(w[:k])
+
+
+def stretch(w, limit):
+    extra = max(limit - len(w), 0)
+    times = [1] * len(w)
+    for _ in range(extra):
+        times[rng.randrange(len(w))] += 1
+    return "".join(c * t for c, t in zip(w, times))
+
+
+if kind == "yes":
+    w = word_of(max(n // 2, 1))
+    t = stretch(w, n)
+elif kind in ("drop", "add", "swap"):
+    w = word_of(max(n // 2, 1))
+    t = stretch(w, n)
+    p = rng.randrange(len(t))
+    if kind == "drop":
+        t = t[:p] + t[p + 1:] or "a"
+    elif kind == "add":
+        t = t[:p] + rng.choice(letters + "z") + t[p:]
+    else:
+        t = t[:p] + rng.choice(letters) + t[p + 1:]
+elif kind == "short":
+    w = word_of(n)
+    t = w[:-1] or w
+elif kind == "tail":
+    w = "a" * (n // 2) + "bb"
+    t = "a" * (n - 1) + "b"
+elif kind == "same":
+    w = "a" * (n // 2 or 1)
+    t = "a" * rng.randint(max(len(w) - 1, 1), n)
+else:
+    w = word_of(rng.randint(1, n))
+    t = word_of(n)
+print(w[:100000])
+print(t[:100000])
+=== valid
+for _ in range(2):
+    s = line()
+    need(1 <= len(s) <= 10**5, "the length is out of range")
+    need(all("a" <= c <= "z" for c in s), "only lowercase letters")
+=== dry
+watch: word, typed, i, j
+vars: i, j
+array: list(typed) | the screen
+array: list(word) | the word
+step: take | list(word) @ i - 1 | Screen letter '{typed[j]}' is the one expected, so {i} letters of the word are done. | Screen ka letter '{typed[j]}' wahi hai jiska intezaar tha, to word ke {i} letters ho gaye.
+end_en: Printed {join($out)}: every letter of the word was found, and all other screen letters are repeats.
+end_hg: Print hua {join($out)}: word ka har letter mil gaya, aur baaki screen letters repeat hain.
+alt_en: The first sample. The word priya is read along the screen ppriiyaa, and every extra letter repeats the one before it.
+alt_hg: Pehla sample. Word priya ko screen ppriiyaa ke saath padha jaata hai, aur har extra letter pichhle ka repeat hai.
+=== sample
+priya
+ppriiyaa
+->
+YES
+en: The keys p, i and a stuck. All the letters of priya are there, in order.
+hg: Keys p, i aur a atak gayi. priya ke saare letters order me maujood hain.
+=== sample
+anil
+aanll
+->
+NO
+en: The screen has no i, and a key never fails to type.
+hg: Screen par i hai hi nahi, aur koi key type karne se chookti nahi.
+=== tests minimal
+# same single letter
+a
+a
+---
+# different single letters
+a
+b
+=== tests boundary
+# the screen is one letter short
+ab
+a
+---
+# one key held for long
+z
+zzzzzzzz
+=== tests edge
+# a double letter typed only once
+sameer
+saamerr
+---
+# a double letter typed exactly twice
+aab
+aab
+---
+# a foreign letter at the end
+kabir
+kaabbirs
+---
+# the screen starts with a foreign letter
+om
+xom
+---
+# an old letter comes back later
+ab
+abab
+=== tests output_edge
+# the word is longer than the screen
+banana
+ban
+=== args random_small
+1 yes 6
+2 yes 10
+3 yes 12
+4 drop 6
+5 drop 10
+6 add 8
+7 add 10
+8 swap 8
+9 swap 12
+10 short 5
+11 same 8
+12 rand 5
+13 tail 7
+14 yes 3
+=== args random_large nobrute
+21 yes 100000
+22 yes 100000
+23 drop 99999
+=== args anti nobrute
+31 tail 100000
+32 add 99999
+33 short 100000
+=== card.en
+front: When can a typed string come from a word if keys may be held down?
+back: Walk both. Take the word letter on a match, else the typed letter must equal the one before it. At the end the whole word must be used. O(n + m).
+=== card.hg
+front: Keys atakne par typed string kisi word se kab ban sakti hai?
+back: Dono par chalo. Match ho to word ka letter lo, warna typed letter pichhle wale ke barabar ho. Aakhir me poora word use hona chahiye. O(n + m).
+=== editorial.en
+task: Say whether the screen text could be the word with some letters repeated.
+sample: The screen ppriiyaa shows p twice, then r, then i twice, then y, then a twice. Squeezed with care, it holds p, r, i, y, a in this order, which is the word priya.
+points: - `word` is what the student meant, and `typed` is what appeared.
+- A letter may show up more times than in the word, never fewer.
+- No new letter can appear, and the order cannot change.
+note: A repeat is only a copy of the screen letter just before it, not of any letter seen long ago.
+example: a double letter that is too short
+walk: Take word `look` and screen `llok`. The l matches, the second l repeats it, and the o matches. Now k arrives, but the word still waits for its second o. k is not a repeat of o, so the answer is `NO`.
+why: Both strings show the letters l, o, k in order, yet one o is missing. Only counting letter by letter catches it.
+brute: For every screen letter, keep the set of all places in the word that can be reached. It can cost 100000 times 100000, too slow.
+optimal: Keep `i` on the word. Read the screen letter by letter. If it equals `word[i]`, take it and move `i`. If not, it must equal the screen letter just before it, else answer `NO`. At the end, `i` must be at the end of the word. Taking a matching letter at once is safe, because any later copy can still count as a repeat.
+mistake: forgetting the last check. Then a screen that stops early is accepted.
+last: Match the word first, excuse repeats second, and finish only when the word is used up.
+=== editorial.hg
+task: Batao ki screen ka text word ho sakta hai jisme kuch letters repeat hue hain.
+sample: Screen ppriiyaa par p do baar, phir r, phir i do baar, phir y, phir a do baar hai. Isme p, r, i, y, a isi order me hain, jo word priya hai.
+points: - `word` wo hai jo student likhna chahta tha, aur `typed` jo screen par aaya.
+- Letter word se zyada baar aa sakta hai, kam baar nahi.
+- Koi naya letter nahi aa sakta, aur order nahi badalta.
+note: Repeat sirf screen ke theek pichhle letter ki copy hai, bahut pehle dekhe letter ki nahi.
+example: double letter jo kam pad gaya
+walk: Word `look` aur screen `llok` lo. l match hua, doosra l uska repeat hai, aur o match hua. Ab k aata hai, par word abhi doosre o ka intezaar kar raha hai. k, o ka repeat nahi hai, to jawab `NO` hai.
+why: Dono strings me l, o, k isi order me dikhte hain, phir bhi ek o kam hai. Letter-letter ginne se hi ye pakda jaata hai.
+brute: Har screen letter par word ki un saari jagahon ka set rakho jahan tak pahunch sakte hain. Ye 100000 guna 100000 tak ja sakta hai, bahut slow.
+optimal: `i` ko word par rakho. Screen ko letter-letter padho. Agar wo `word[i]` ke barabar hai, to use lo aur `i` badhao. Warna wo screen ke theek pichhle letter ke barabar hona chahiye, nahi to jawab `NO`. Aakhir me `i` word ke end par hona chahiye. Match hote hi letter lena safe hai, kyunki baad ki copy repeat gini ja sakti hai.
+mistake: aakhri check bhool jaana. Tab beech me hi ruk gayi screen bhi maan li jaati hai.
+last: Pehle word se match karo, phir repeat maaf karo, aur khatam tabhi maano jab word poora ho jaye.
