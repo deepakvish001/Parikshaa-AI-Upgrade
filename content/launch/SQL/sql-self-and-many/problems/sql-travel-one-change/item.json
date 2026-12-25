@@ -1,0 +1,190 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-travel-one-change",
+  "version": 1,
+  "title": "One change: stitch 2 coach rides",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "joins",
+      "dates"
+    ],
+    "patterns": [
+      "self-join"
+    ],
+    "extra": [
+      "datetime-arithmetic"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai",
+    "tool": "Claude Code (claude-sonnet-5-6)",
+    "originality": "Written for Parikshaa: our own travel agency story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "draft"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Joins",
+      "position": 202
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "A travel agency sells coach rides. When there is no direct coach, the clerk stitches **2 rides with one change** in between.\n\n**Table** `legs`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `leg_id` | INTEGER, primary key | One coach ride |\n| `from_city` | TEXT, not null | Start city |\n| `to_city` | TEXT, not null | End city, different from `from_city` |\n| `depart_at` | TEXT, not null | Departure as `'YYYY-MM-DD HH:MM'` |\n| `arrive_at` | TEXT | Arrival, same format; **NULL if not announced yet** |\n\n**Task:** list every connection: a first leg and a second leg where\n\n- the second leg starts in the city where the first one ends;\n- the second leg does **not** go back to the first leg's `from_city`;\n- the wait, from the first arrival to the second departure, is **at least 45 and at most 240 minutes**. It may cross midnight, a month end or a year end.\n\nA first leg with no arrival time cannot be used as a first leg (it can still be a second leg). Return `first_leg`, `second_leg` (the ids), `from_city`, `via_city`, `to_city` and `wait_minutes`, sorted by `first_leg`, then `second_leg`, ascending.",
+  "schema_sql": "CREATE TABLE legs (\n  leg_id INTEGER PRIMARY KEY,\n  from_city TEXT NOT NULL,\n  to_city TEXT NOT NULL,\n  depart_at TEXT NOT NULL,\n  arrive_at TEXT\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO legs VALUES (1, 'Pune', 'Goa', '2026-05-01 06:00', '2026-05-01 12:00'), (2, 'Goa', 'Mangaluru', '2026-05-01 13:00', '2026-05-01 18:00'), (3, 'Goa', 'Hubballi', '2026-05-01 12:20', '2026-05-01 15:00'), (4, 'Goa', 'Karwar', '2026-05-01 18:30', '2026-05-01 20:00');",
+      "explanation": "Only 1 then 2 works: the wait is 60 minutes. Leg 3 leaves after 20 minutes (too tight) and leg 4 after 390 minutes (too long)."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "unknown-arrivals",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO legs VALUES (1, 'Agra', 'Jaipur', '2026-05-02 06:00', NULL), (2, 'Jaipur', 'Ajmer', '2026-05-02 10:00', NULL), (3, 'Delhi', 'Jaipur', '2026-05-02 04:00', '2026-05-02 09:00'), (4, 'Ajmer', 'Udaipur', '2026-05-02 12:00', '2026-05-02 17:00');"
+    },
+    {
+      "id": "equal-waits",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO legs VALUES (8, 'Indore', 'Bhopal', '2026-06-03 08:00', '2026-06-03 11:00'), (2, 'Ujjain', 'Bhopal', '2026-06-03 09:00', '2026-06-03 11:00'), (5, 'Bhopal', 'Sagar', '2026-06-03 12:00', '2026-06-03 15:00'), (3, 'Bhopal', 'Jabalpur', '2026-06-03 12:00', '2026-06-03 18:00');"
+    },
+    {
+      "id": "twin-coaches",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO legs VALUES (1, 'Surat', 'Vadodara', '2026-06-04 07:00', '2026-06-04 09:00'), (2, 'Surat', 'Vadodara', '2026-06-04 07:00', '2026-06-04 09:00'), (3, 'Vadodara', 'Anand', '2026-06-04 10:00', '2026-06-04 11:00'), (4, 'Vadodara', 'Anand', '2026-06-04 10:00', '2026-06-04 11:00'), (5, 'Vadodara', 'Surat', '2026-06-04 10:00', '2026-06-04 12:00');"
+    },
+    {
+      "id": "no-change-city",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO legs VALUES (1, 'Kochi', 'Munnar', '2026-07-01 08:00', '2026-07-01 12:00'), (2, 'Kochi', 'Thekkady', '2026-07-01 13:00', '2026-07-01 18:00');"
+    },
+    {
+      "id": "exact-limits",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO legs VALUES (1, 'Mysuru', 'Ooty', '2026-07-05 06:00', '2026-07-05 10:00'), (2, 'Ooty', 'Coonoor', '2026-07-05 10:45', '2026-07-05 11:30'), (3, 'Ooty', 'Kotagiri', '2026-07-05 14:00', '2026-07-05 15:00'), (4, 'Ooty', 'Salem', '2026-07-05 10:44', '2026-07-05 15:00'), (5, 'Ooty', 'Erode', '2026-07-05 14:01', '2026-07-05 18:00');"
+    },
+    {
+      "id": "over-the-night",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO legs VALUES (1, 'Leh', 'Kargil', '2026-12-31 18:00', '2026-12-31 23:00'), (2, 'Kargil', 'Srinagar', '2027-01-01 00:30', '2027-01-01 08:00'), (3, 'Manali', 'Keylong', '2028-02-28 20:00', '2028-02-28 23:30'), (4, 'Keylong', 'Leh', '2028-02-29 01:00', '2028-02-29 12:00'), (5, 'Kargil', 'Drass', '2027-01-02 00:30', '2027-01-02 02:00'), (6, 'Keylong', 'Kaza', '2028-02-28 23:00', '2028-02-29 06:00');"
+    },
+    {
+      "id": "many-small",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "8 80 4"
+      }
+    },
+    {
+      "id": "many-large",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "31 600 8"
+      }
+    }
+  ],
+  "order_matters": true,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-julianday.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-clock-only.sql"
+      },
+      "why": "Subtracts clock times and ignores the date: waits over midnight are lost and rides on other days are matched."
+    },
+    {
+      "src": {
+        "$file": "wrong-goes-back.sql"
+      },
+      "why": "Offers a connection that returns to the start city."
+    },
+    {
+      "src": {
+        "$file": "wrong-strict-limits.sql"
+      },
+      "why": "Leaves out the waits of exactly 45 and exactly 240 minutes."
+    }
+  ],
+  "starter": "-- first_leg, second_leg, from_city, via_city, to_city, wait_minutes.\n-- Sorted by first_leg, then second_leg.\nSELECT leg_id AS first_leg, leg_id AS second_leg, from_city, to_city AS via_city, to_city, 0 AS wait_minutes\nFROM legs;",
+  "hints": [
+    "A connection is 2 rows of one table. Which column of the first must equal which column of the second?",
+    "The times carry a date. What function turns a full date and time into a number you can subtract?",
+    "Self join on `b.from_city = a.to_city`, drop the return trip, and keep `(strftime('%s', b.depart_at) - strftime('%s', a.arrive_at)) / 60` between 45 and 240."
+  ],
+  "approaches": [
+    {
+      "name": "Self join with epoch seconds",
+      "summary": "Match the change city, then subtract full timestamps to get minutes."
+    },
+    {
+      "name": "Shift the arrival time",
+      "summary": "Add 45 and 240 minutes to the arrival and compare the departure text with those 2 limits."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek change: 2 coach rides jodo",
+      "stem": "Ek travel agency coach ki rides bechti hai. Direct coach na ho to clerk **beech mein ek change wali 2 rides** jodta hai.\n\n**Table** `legs`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `leg_id` | INTEGER, primary key | Ek coach ride |\n| `from_city` | TEXT, not null | Shuruaat ka shehar |\n| `to_city` | TEXT, not null | Aakhri shehar, `from_city` se alag |\n| `depart_at` | TEXT, not null | Departure, `'YYYY-MM-DD HH:MM'` format mein |\n| `arrive_at` | TEXT | Arrival, same format; **abhi announce nahi to NULL** |\n\n**Task:** har connection list karo: ek first leg aur ek second leg jahan\n\n- second leg usi shehar se shuru ho jahan first leg khatam hota hai;\n- second leg first leg ke `from_city` wapas **na** jaaye;\n- first arrival se second departure tak wait **kam se kam 45 aur zyada se zyada 240 minutes** ho. Wait midnight, month end ya year end paar kar sakta hai.\n\nBina arrival time wali leg first leg nahi ban sakti (second leg phir bhi ban sakti hai). `first_leg`, `second_leg` (ids), `from_city`, `via_city`, `to_city` aur `wait_minutes` return karo, `first_leg`, phir `second_leg` se ascending sorted.",
+      "hints": [
+        "Connection ek table ki 2 rows hai. Pehli ka kaunsa column doosri ke kis column ke barabar ho?",
+        "Times ke saath date bhi hai. Kaunsa function poori date aur time ko ghataane layak number banata hai?",
+        "`b.from_city = a.to_city` par self join karo, wapsi wali trip hatao, aur `(strftime('%s', b.depart_at) - strftime('%s', a.arrive_at)) / 60` ko 45 aur 240 ke beech rakho."
+      ],
+      "approaches": [
+        {
+          "name": "Self join with epoch seconds",
+          "summary": "Change wala shehar match karo, phir poore timestamps ghata kar minutes nikalo."
+        },
+        {
+          "name": "Shift the arrival time",
+          "summary": "Arrival mein 45 aur 240 minutes jodo aur departure ko un 2 limits se compare karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}
