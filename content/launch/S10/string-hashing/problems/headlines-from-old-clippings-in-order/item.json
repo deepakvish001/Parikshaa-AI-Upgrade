@@ -1,0 +1,764 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "headlines-from-old-clippings-in-order",
+  "version": 1,
+  "title": "Sort the headlines made of clippings",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1830,
+  "tags": {
+    "topics": [
+      "hashing",
+      "strings",
+      "sorting"
+    ],
+    "patterns": [
+      "polynomial-hash",
+      "compare-composite-strings",
+      "custom-comparator"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an editor who builds headlines from clippings, with our own numbers and tests; comparing concatenations of substrings by hashes without building them is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Strings II",
+      "position": 5
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `h`. The second line is the page. Each of the next `h` lines describes one headline: the number of its clippings `t`, and then `t` pairs `l r`.",
+  "output_format": "Print `h` numbers on one line, the headline numbers in sorted order.",
+  "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ h ≤ 10^4`\n- `1 ≤ t`, and the sum of all `t` is at most `5 · 10^4`\n- `1 ≤ l ≤ r ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    },
+    {
+      "name": "page",
+      "type": "string",
+      "min": 1,
+      "max": 100000,
+      "note": "lowercase letters"
+    },
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 50000,
+      "note": "summed over all headlines"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Every headline has at least one clipping, so there are always h numbers to print.",
+    "ties": "Headlines with the same text are listed with the smaller number first."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-wrapping-hash.py"
+      },
+      "expect": "WA",
+      "why": "Lets the hash wrap around 2^64 with a fixed base, so two different Thue-Morse clippings look equal."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-start-counts-as-equal.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that a headline which is the start of another one comes first, and orders such a pair by number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-text-larger-number-first.py"
+      },
+      "expect": "WA",
+      "why": "Puts headlines with the same text in the wrong order of their numbers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-letter-by-letter.py"
+      },
+      "expect": "TLE",
+      "why": "Compares two headlines one letter at a time, and long headlines that start alike take billions of steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "11 3\nsunrainnews\n1 1 3\n2 4 5 6 7\n2 4 7 11 11\n",
+          "expected": "2 3 1\n",
+          "explanation": "The headlines are `sun`, `rain` and `rains`. `rain` is the start of `rains`, so it comes first, and `sun` is last."
+        },
+        {
+          "input": "4 3\nabab\n1 2 3\n2 1 2 3 3\n2 1 1 3 3\n",
+          "expected": "3 2 1\n",
+          "explanation": "The headlines are `ba`, `aba` and `aa`. In order they are `aa`, `aba`, `ba`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\nz\n1 1 1\n",
+          "note": "one headline"
+        },
+        {
+          "input": "1 2\na\n1 1 1\n1 1 1\n",
+          "note": "two equal headlines"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 4\nabcabc\n1 1 6\n2 1 3 4 6\n6 1 1 2 2 3 3 4 4 5 5 6 6\n3 4 5 6 6 1 3\n",
+          "note": "the same text cut in different ways"
+        },
+        {
+          "input": "3 2\naaa\n4 1 3 1 3 1 3 1 3\n1 1 3\n",
+          "note": "the whole page many times against once"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 3\nabcde\n1 1 5\n2 1 2 3 3\n1 1 2\n",
+          "note": "the longer headline has the smaller number"
+        },
+        {
+          "input": "8 2\naaaaabaa\n1 1 6\n1 1 5\n",
+          "note": "the difference is the last letter of a long clipping"
+        },
+        {
+          "input": "8 2\nabcdabce\n2 1 2 3 4\n1 5 8\n",
+          "note": "the difference lies after a cut of one headline only"
+        },
+        {
+          "input": "6 4\nxyzxyz\n1 4 6\n1 1 3\n2 1 2 3 3\n1 1 1\n",
+          "note": "equal texts at the end of the list"
+        },
+        {
+          "input": "6 3\nababcd\n2 1 2 5 5\n2 3 4 6 6\n2 1 2 3 3\n",
+          "note": "later clippings decide"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 5\nedcba\n1 1 1\n1 2 2\n1 3 3\n1 4 4\n1 5 5\n",
+          "note": "already in reverse order"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          3,
+          3,
+          2,
+          "two"
+        ],
+        [
+          2,
+          4,
+          4,
+          2,
+          "same"
+        ],
+        [
+          3,
+          5,
+          4,
+          3,
+          "cuts"
+        ],
+        [
+          4,
+          6,
+          5,
+          3,
+          "cuts"
+        ],
+        [
+          5,
+          6,
+          6,
+          2,
+          "two"
+        ],
+        [
+          6,
+          8,
+          6,
+          3,
+          "same"
+        ],
+        [
+          7,
+          8,
+          6,
+          4,
+          "cuts"
+        ],
+        [
+          8,
+          10,
+          6,
+          3,
+          "two"
+        ],
+        [
+          9,
+          10,
+          8,
+          4,
+          "cuts"
+        ],
+        [
+          10,
+          12,
+          8,
+          3,
+          "random"
+        ],
+        [
+          11,
+          12,
+          8,
+          5,
+          "cuts"
+        ],
+        [
+          12,
+          14,
+          8,
+          2,
+          "two"
+        ],
+        [
+          13,
+          6,
+          10,
+          3,
+          "same"
+        ],
+        [
+          14,
+          15,
+          10,
+          4,
+          "cuts"
+        ],
+        [
+          15,
+          16,
+          10,
+          3,
+          "two"
+        ],
+        [
+          16,
+          18,
+          12,
+          4,
+          "cuts"
+        ],
+        [
+          17,
+          20,
+          12,
+          3,
+          "random"
+        ],
+        [
+          18,
+          20,
+          14,
+          5,
+          "cuts"
+        ],
+        [
+          19,
+          25,
+          16,
+          4,
+          "two"
+        ],
+        [
+          20,
+          4,
+          12,
+          4,
+          "same"
+        ],
+        [
+          21,
+          30,
+          20,
+          6,
+          "cuts"
+        ],
+        [
+          22,
+          3,
+          15,
+          3,
+          "two"
+        ],
+        [
+          23,
+          40,
+          20,
+          5,
+          "cuts"
+        ],
+        [
+          24,
+          50,
+          30,
+          4,
+          "two"
+        ],
+        [
+          25,
+          6,
+          9,
+          4,
+          "same"
+        ],
+        [
+          26,
+          35,
+          25,
+          5,
+          "cuts"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          100000,
+          10000,
+          5,
+          "random"
+        ],
+        [
+          32,
+          100000,
+          10000,
+          5,
+          "two"
+        ],
+        [
+          33,
+          100000,
+          10000,
+          5,
+          "cuts"
+        ],
+        [
+          34,
+          100000,
+          2000,
+          25,
+          "cuts"
+        ],
+        [
+          35,
+          100000,
+          10000,
+          5,
+          "same"
+        ],
+        [
+          36,
+          100000,
+          5,
+          10000,
+          "cuts"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          100000,
+          10000,
+          5,
+          "long"
+        ],
+        [
+          42,
+          100000,
+          2,
+          25000,
+          "long"
+        ],
+        [
+          43,
+          100000,
+          5000,
+          2,
+          "thue"
+        ],
+        [
+          44,
+          100000,
+          100,
+          2,
+          "thue"
+        ],
+        [
+          45,
+          100000,
+          1000,
+          50,
+          "long"
+        ],
+        [
+          46,
+          100000,
+          10000,
+          1,
+          "long"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A headline can have about 5 billion letters, so you cannot build it. What do you really need to compare two of them?",
+    "Walk both clipping lists together. Each time take the shorter remaining clipping piece and check in one step whether the two pieces are equal.",
+    "When two pieces differ, binary search the length of their equal start with hashes and compare the next letter. Give this comparison to your sort."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total length · log h)",
+      "space": "O(total length)",
+      "summary": "Build the text of every headline and sort the texts, using the number to break ties."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + (C + h) · log h + h · log h · log n), C is the number of clippings",
+      "space": "O(n + C)",
+      "summary": "Sort the headline numbers with a comparison that moves through both clipping lists piece by piece and binary searches only inside the first differing pieces."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "headlines-from-old-clippings-i-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The sort compares headlines two at a time, one clipping piece after another.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "b",
+          "x",
+          "y",
+          "length",
+          "lo"
+        ],
+        "steps": {
+          "piece": {
+            "caption": "Headlines {a + 1} and {b + 1}: check the next {length} letters, from page positions {x + 1} and {y + 1}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'length'"
+            }
+          },
+          "differ": {
+            "caption": "The pieces differ after {lo} equal letters, so that letter decides.",
+            "focus": {
+              "layer": "vars",
+              "at": "'a'"
+            }
+          },
+          "ended": {
+            "caption": "One headline ran out while all letters matched, so the shorter one comes first.",
+            "focus": {
+              "layer": "vars",
+              "at": "'b'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: rain, then rains, then sun."
+        },
+        "view": [
+          {
+            "id": "array1",
+            "layer": "array",
+            "label": "the two headlines being compared",
+            "value": "[a + 1, b + 1]"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "a",
+              "b",
+              "length"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How do you compare two very long strings given as lists of substrings of one text?",
+    "back": "Walk both lists, taking the shorter remaining piece each time; compare by hash. In the first unequal piece binary search the common start and compare one letter."
+  },
+  "related": [
+    "typist-one-missed-letter",
+    "ink-blots-hide-the-misprints",
+    "upside-down-plate-largest-square"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Clippings se bani headlines ko sort karo",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `h` hain. Doosri line page hai. Agli har `h` lines me ek headline hai: uski clippings ki ginti `t`, aur phir `t` pairs `l r`.",
+      "output_format": "Ek line me `h` numbers print karo, sorted order me headlines ke number.",
+      "constraints": "- `1 ≤ n ≤ 10^5`\n- `1 ≤ h ≤ 10^4`\n- `1 ≤ t`, aur saare `t` ka sum zyada se zyada `5 · 10^4`\n- `1 ≤ l ≤ r ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Har headline me kam se kam ek clipping hai, isliye hamesha h numbers print hote hain.",
+        "ties": "Same text wali headlines me chhota number pehle likha jaata hai."
+      },
+      "hints": [
+        "Ek headline me lagbhag 5 billion letters ho sakte hain, to use bana nahi sakte. Do headlines ko milaane ke liye asal me kya chahiye?",
+        "Dono ki clipping lists saath saath chalo. Har baar bachi hui chhoti clipping jitna tukda lo aur ek step me check karo ki dono tukde barabar hain ya nahi.",
+        "Jab tukde alag hon, to hashes se unki barabar shuruaat ki length binary search karo aur agla letter milaao. Ye comparison apne sort ko do."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har headline ka text banao aur texts ko sort karo, barabari me number dekho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Headline numbers ko aise comparison se sort karo jo dono clipping lists me tukda tukda chale aur sirf pehle alag tukdon ke andar binary search kare."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Headlines `sun`, `rain` aur `rains` hain. `rain` `rains` ki shuruaat hai, isliye wo pehle aati hai, aur `sun` aakhri hai."
+            },
+            {
+              "explanation": "Headlines `ba`, `aba` aur `aa` hain. Order me ye `aa`, `aba`, `ba` hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "headlines-from-old-clippings-i-run",
+          "alt": "Pehla sample. Sort do do headlines ko milaata hai, ek clipping tukde ke baad doosra.",
+          "data": {
+            "steps": {
+              "piece": {
+                "caption": "Headlines {a + 1} aur {b + 1}: agle {length} letters check karo, page positions {x + 1} aur {y + 1} se."
+              },
+              "differ": {
+                "caption": "Tukde {lo} barabar letters ke baad alag hain, to wahi letter faisla karta hai."
+              },
+              "ended": {
+                "caption": "Saare letters match hue aur ek headline khatam ho gayi, to chhoti wali pehle aati hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: rain, phir rains, phir sun."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ek text ke substrings ki lists se bani do bahut lambi strings ko kaise milaaoge?",
+        "back": "Dono lists saath chalo, har baar chhota bacha tukda lo aur hash se milaao. Pehle alag tukde me common shuruaat binary search karke ek letter milaao."
+      }
+    }
+  }
+}
