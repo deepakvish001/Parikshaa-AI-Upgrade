@@ -12,6 +12,10 @@
 #   strtie   - codes like 5, 9, 10, 50, 99, 100, ... with equal counts: string order differs from number order
 #   stairs   - code v appears about v times for small v, shuffled: the larger code is the more frequent one
 #   skew     - 1 code on about half the slips, the rest uniform
+#   backties - about sqrt(n) codes with equal counts, in blocks from the largest code to the smallest
+#              (catches breaking a tie by first appearance)
+#   nearcount - the larger half of the codes has 1 slip more than the smaller half (catches a combined
+#              sort key that lets the code outweigh the count)
 import random
 import sys
 
@@ -50,6 +54,20 @@ elif mode == "stairs":
 elif mode == "skew":
     hot = rng.randint(1, vmax)
     a = [hot if rng.random() < 0.5 else rng.randint(1, vmax) for _ in range(n)]
+elif mode == "backties":
+    g = min(vmax, max(1, int(n ** 0.5)))
+    codes = sorted(rng.sample(range(1, vmax + 1), g), reverse=True)
+    a = [codes[i * g // n] for i in range(n)]
+elif mode == "nearcount":
+    g = min(vmax, max(2, int(n ** 0.5) // 2 * 2))
+    codes = sorted(rng.sample(range(1, vmax + 1), g))
+    c = n // g
+    a = []
+    for i, code in enumerate(codes):
+        a += [code] * (c + (1 if i >= g // 2 else 0))
+    a = a[:n]
+    a += [codes[-1]] * (n - len(a))
+    rng.shuffle(a)
 else:
     raise SystemExit("unknown mode " + mode)
 
