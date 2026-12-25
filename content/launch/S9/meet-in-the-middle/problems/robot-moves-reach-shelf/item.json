@@ -1,0 +1,692 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "robot-moves-reach-shelf",
+  "version": 1,
+  "title": "The robot and the marked shelf",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1950,
+  "tags": {
+    "topics": [
+      "recursion",
+      "math",
+      "binary-search",
+      "sorting"
+    ],
+    "patterns": [
+      "meet-in-the-middle",
+      "rotate-coordinates",
+      "independent-axes"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own warehouse-robot story, numbers and tests; turning grid moves by 45 degrees to get two independent sign choices is a classic idea, joined here with counting by halves.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Sweep, search and new formats",
+      "position": 207
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `X` and `Y`. The second line has `n` integers `d_1, ..., d_n`.",
+  "output_format": "Print one integer: the number of plans.",
+  "constraints": "- `1 ≤ n ≤ 30`\n- `1 ≤ d_i ≤ 10^9`\n- `-3·10^10 ≤ X, Y ≤ 3·10^10`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30
+    },
+    {
+      "name": "X",
+      "type": "int64",
+      "min": -30000000000,
+      "max": 30000000000
+    },
+    {
+      "name": "Y",
+      "type": "int64",
+      "min": -30000000000,
+      "max": 30000000000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000,
+      "note": "length of each move"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no plan ends on the shelf, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-parity-not-checked.py"
+      },
+      "expect": "WA",
+      "why": "Rounds the needed sum down without checking that it is a whole number."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-diagonal-twice.py"
+      },
+      "expect": "WA",
+      "why": "Counts the target x+y and uses it for both new axes, which is right only when y is 0."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-small-product.cpp"
+      },
+      "expect": "WA",
+      "why": "Multiplies the two counts in 32-bit integers, which overflows."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-plan.py"
+      },
+      "expect": "TLE",
+      "why": "Tries all four directions of every move, about 10^18 plans."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3 2 0\n2 1 1\n",
+          "expected": "4\n",
+          "explanation": "The first move goes east, and the two moves of length 1 must cancel each other: east-west, west-east, north-south or south-north. No other plan reaches (2, 0)."
+        },
+        {
+          "input": "2 3 0\n5 5\n",
+          "expected": "0\n",
+          "explanation": "With two moves of length 5 the robot can never stand at x = 3."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 7 0\n7\n",
+          "note": "one move to the east"
+        },
+        {
+          "input": "1 7 7\n7\n",
+          "note": "one move cannot go diagonal"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 10000000000 0\n1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000 1000000000\n",
+          "note": "farthest shelf with largest moves"
+        },
+        {
+          "input": "2 -30000000000 -30000000000\n1 1\n",
+          "note": "outside the reach"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 0 0\n3 3\n",
+          "note": "back to the start"
+        },
+        {
+          "input": "3 -1 -2\n1 1 1\n",
+          "note": "negative target"
+        },
+        {
+          "input": "3 1 1\n1 1 1\n",
+          "note": "wrong parity on both axes"
+        },
+        {
+          "input": "2 2 2\n2 1\n",
+          "note": "sum of x and y too large on one diagonal only"
+        },
+        {
+          "input": "5 0 0\n1 2 3 4 5\n",
+          "note": "odd number of moves to the start"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 0 0\n1 1 1 1 1 1 1 1 1 1\n",
+          "note": "many plans return to the start"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "tiny"
+        ],
+        [
+          2,
+          2,
+          "tiny"
+        ],
+        [
+          3,
+          3,
+          "tiny"
+        ],
+        [
+          4,
+          4,
+          "tiny"
+        ],
+        [
+          5,
+          5,
+          "tiny"
+        ],
+        [
+          6,
+          6,
+          "tiny"
+        ],
+        [
+          7,
+          7,
+          "tiny"
+        ],
+        [
+          8,
+          8,
+          "tiny"
+        ],
+        [
+          9,
+          9,
+          "tiny"
+        ],
+        [
+          10,
+          10,
+          "tiny"
+        ],
+        [
+          11,
+          6,
+          "ones"
+        ],
+        [
+          12,
+          8,
+          "ones"
+        ],
+        [
+          13,
+          10,
+          "ones",
+          "zero"
+        ],
+        [
+          14,
+          7,
+          "equal"
+        ],
+        [
+          15,
+          10,
+          "equal",
+          "zero"
+        ],
+        [
+          16,
+          6,
+          "even"
+        ],
+        [
+          17,
+          9,
+          "even"
+        ],
+        [
+          18,
+          5,
+          "off"
+        ],
+        [
+          19,
+          8,
+          "off"
+        ],
+        [
+          20,
+          10,
+          "off"
+        ],
+        [
+          21,
+          9,
+          "big"
+        ],
+        [
+          22,
+          10,
+          "big"
+        ],
+        [
+          23,
+          8,
+          "random"
+        ],
+        [
+          24,
+          9,
+          "powers"
+        ],
+        [
+          25,
+          7,
+          "far"
+        ],
+        [
+          26,
+          10,
+          "tiny",
+          "edge"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          27,
+          30,
+          "tiny"
+        ],
+        [
+          28,
+          29,
+          "tiny"
+        ],
+        [
+          29,
+          30,
+          "big"
+        ],
+        [
+          30,
+          30,
+          "random"
+        ],
+        [
+          31,
+          28,
+          "powers"
+        ],
+        [
+          32,
+          30,
+          "equal"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          33,
+          30,
+          "ones",
+          "zero"
+        ],
+        [
+          34,
+          30,
+          "equal",
+          "zero"
+        ],
+        [
+          35,
+          30,
+          "even"
+        ],
+        [
+          36,
+          30,
+          "off"
+        ],
+        [
+          37,
+          30,
+          "big"
+        ],
+        [
+          38,
+          30,
+          "far"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "There are `4^30` plans, and even two halves of `4^15` are a lot. Is there a way to look at one move as two smaller choices?",
+    "Follow the two numbers `x + y` and `x - y`. What does each of the four directions do to them?",
+    "Every move adds `+d` or `-d` to `x + y`, and independently `+d` or `-d` to `x - y`. Count the sign choices for each of the two targets and multiply."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(4^n)",
+      "space": "O(n)",
+      "summary": "Try all four directions for every move and count the plans that end on the shelf."
+    },
+    {
+      "name": "optimal",
+      "time": "O(2^(n/2) · n)",
+      "space": "O(2^(n/2))",
+      "summary": "Turn the floor so that x+y and x-y are chosen independently, count each target by joining subset sums of two halves, and multiply."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "robot-moves-reach-shelf-run",
+      "kind": "dry-run",
+      "alt": "The same two half lists answer the target x+y and then the target x-y.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "left",
+          "seen",
+          "target",
+          "need",
+          "found",
+          "ways",
+          "s"
+        ],
+        "steps": {
+          "look": {
+            "caption": "Target {target}: left sum {s} needs {need - s} from the right half. Found so far: {found}.",
+            "focus": {
+              "layer": "seen",
+              "at": "need - s"
+            }
+          },
+          "axis": {
+            "caption": "Target {target} can be made in {found} ways.",
+            "focus": {
+              "layer": "ways",
+              "at": "len(ways) - 1"
+            }
+          }
+        },
+        "end": {
+          "caption": "The two counts are {ways}, and their product is the answer."
+        },
+        "view": [
+          {
+            "id": "left",
+            "layer": "array",
+            "label": "first half sums |",
+            "value": "left"
+          },
+          {
+            "id": "seen",
+            "layer": "map",
+            "label": "second half sum: how often |",
+            "value": "seen"
+          },
+          {
+            "id": "ways",
+            "layer": "array",
+            "label": "ways for x+y, then x-y |",
+            "value": "ways"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "target",
+              "found"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Count 4-direction move lists that end at (X, Y), about 30 moves.",
+    "back": "Use x+y and x-y: each move picks two free signs. Count each target by halves and multiply."
+  },
+  "related": [
+    "kth-subset-in-dictionary-order",
+    "closest-equal-teams"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Robot aur nishaan wali shelf",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `X` aur `Y` hain. Doosri line me `n` integers `d_1, ..., d_n` hain.",
+      "output_format": "Ek integer print karo: plans ki ginti.",
+      "constraints": "- `1 ≤ n ≤ 30`\n- `1 ≤ d_i ≤ 10^9`\n- `-3·10^10 ≤ X, Y ≤ 3·10^10`",
+      "statement_rules": {
+        "output_when_empty": "Agar koi plan shelf par khatam nahi hota, to 0 print karo."
+      },
+      "hints": [
+        "Plans `4^30` hain, aur `4^15` wale do aadhe bhi bahut bade hain. Kya ek move ko do chhote choices ki tarah dekh sakte ho?",
+        "Do numbers `x + y` aur `x - y` par nazar rakho. Chaaron directions inke saath kya karti hain?",
+        "Har move `x + y` me `+d` ya `-d` jodta hai, aur alag se `x - y` me `+d` ya `-d`. Dono targets ke sign choices alag alag gino aur guna karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har move ki chaaron directions try karo aur shelf par khatam hone wale plans gino."
+        },
+        {
+          "name": "optimal",
+          "summary": "x+y aur x-y ko alag alag sign choices maano, har target ko do aadhon ke subset sums se gino, aur guna karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Pehla move east jaata hai, aur lambai 1 wale do moves ek doosre ko cancel karte hain: east-west, west-east, north-south ya south-north. Aur koi plan (2, 0) nahi pahunchta."
+            },
+            {
+              "explanation": "Lambai 5 ke do moves se robot kabhi x = 3 par nahi ho sakta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "robot-moves-reach-shelf-run",
+          "alt": "Wahi do aadhi lists pehle x+y aur phir x-y wale target ka jawab deti hain.",
+          "data": {
+            "steps": {
+              "look": {
+                "caption": "Target {target}: left sum {s} ko right se {need - s} chahiye. Ab tak mile: {found}."
+              },
+              "axis": {
+                "caption": "Target {target} {found} tareekon se banta hai."
+              }
+            },
+            "end": {
+              "caption": "Dono ginti {ways} hain, aur unka guna hi jawab hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "4 directions wale moves jo (X, Y) par khatam hon, lagbhag 30 moves, gino.",
+        "back": "x+y aur x-y lo: har move do azaad signs chunta hai. Har target ko aadhon se gino aur guna karo."
+      }
+    }
+  }
+}

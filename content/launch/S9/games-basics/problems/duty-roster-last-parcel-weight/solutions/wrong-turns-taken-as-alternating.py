@@ -1,0 +1,24 @@
+import sys
+
+
+def flips_needed(weights, roster, targets):
+    # Return a list: for each target the fewest L to H changes, or -1.
+    order = sorted(weights)
+    heavy = len(roster) // 2
+    answer = []
+    for target in targets:
+        light = bisect.bisect_left(order, target)
+        answer.append(-1 if light == len(order) else max(0, light - heavy))  # viz: ask
+    return answer
+
+
+def main():
+    data = sys.stdin.read().split()
+    n, q = int(data[0]), int(data[1])
+    weights = [int(x) for x in data[2:2 + n]]
+    print(*flips_needed(weights, data[2 + n], [int(x) for x in data[3 + n:3 + n + q]]))
+
+
+import bisect
+
+main()

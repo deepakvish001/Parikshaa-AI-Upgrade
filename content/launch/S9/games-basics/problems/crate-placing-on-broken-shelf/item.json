@@ -1,0 +1,641 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "crate-placing-on-broken-shelf",
+  "version": 1,
+  "title": "Wide crates on a shelf with blocked slots",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "rating": 1550,
+  "tags": {
+    "topics": [
+      "game-theory",
+      "dynamic-programming",
+      "strings"
+    ],
+    "patterns": [
+      "sprague-grundy",
+      "independent-games",
+      "mex",
+      "xor-sum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own godown shelf story of placing wide crates in turns; the classic idea is adding Grundy values of independent gaps, with our own crate width and question.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Sweep, search and new formats",
+      "position": 406
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `k`. The second line has the shelf, a string of `n` characters.",
+  "output_format": "Print one integer: the leftmost winning start slot, or `-1`.",
+  "constraints": "- `1 ≤ k ≤ n ≤ 4000`\n- the shelf has only `.` and `#`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 4000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 4000
+    },
+    {
+      "name": "shelf",
+      "type": "string",
+      "min": 1,
+      "max": 4000,
+      "note": ". and # only"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no crate fits anywhere, or every first crate loses, print -1.",
+    "ties": "Among all winning start slots, print the smallest."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-other-gaps-forgotten.py"
+      },
+      "expect": "WA",
+      "why": "Judges each gap alone and ignores the Grundy numbers of the other gaps."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-win-or-lose-instead-of-grundy.py"
+      },
+      "expect": "WA",
+      "why": "Keeps only win or lose for each length and XORs those bits, which loses the information needed to add gaps."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-sum-in-place-of-xor.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the Grundy numbers of the gaps instead of XOR."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-game-search.py"
+      },
+      "expect": "TLE",
+      "why": "Searches every arrangement of crates, which grows exponentially with the shelf."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "8 2\n...#....\n",
+          "expected": "5\n",
+          "explanation": "The gaps have 3 and 4 slots. A crate on slots 5 and 6 leaves a gap of 3 and a gap of 2, which cancel each other. No start on the left gap wins."
+        },
+        {
+          "input": "5 2\n.....\n",
+          "expected": "-1\n",
+          "explanation": "With 5 free slots every first crate leaves a position from which the second worker can force a win."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n.\n",
+          "note": "one free slot"
+        },
+        {
+          "input": "1 1\n#\n",
+          "note": "one blocked slot"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 6\n......\n",
+          "note": "crate as wide as the shelf"
+        },
+        {
+          "input": "10 3\n##########\n",
+          "note": "every slot blocked"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "11 4\n...#...#...\n",
+          "note": "no gap is wide enough"
+        },
+        {
+          "input": "9 2\n....#....\n",
+          "note": "two equal gaps cancel"
+        },
+        {
+          "input": "12 2\n..#..#......\n",
+          "note": "the winning start is in the last gap"
+        },
+        {
+          "input": "9 1\n..#..#...\n",
+          "note": "width one is only about parity"
+        },
+        {
+          "input": "14 3\n#.......#....#\n",
+          "note": "blocked ends and wide crates"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "12 3\n....#....###\n",
+          "note": "the winning start is near the far right"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          8,
+          1,
+          "random"
+        ],
+        [
+          2,
+          10,
+          2,
+          "open"
+        ],
+        [
+          3,
+          12,
+          2,
+          "random"
+        ],
+        [
+          4,
+          13,
+          2,
+          "rare"
+        ],
+        [
+          5,
+          14,
+          3,
+          "open"
+        ],
+        [
+          6,
+          14,
+          2,
+          "pairs"
+        ],
+        [
+          7,
+          14,
+          3,
+          "pairs"
+        ],
+        [
+          8,
+          13,
+          2,
+          "twins"
+        ],
+        [
+          9,
+          14,
+          2,
+          "many"
+        ],
+        [
+          10,
+          12,
+          3,
+          "rare"
+        ],
+        [
+          11,
+          14,
+          4,
+          "open"
+        ],
+        [
+          12,
+          14,
+          2,
+          "rare"
+        ],
+        [
+          13,
+          11,
+          3,
+          "random"
+        ],
+        [
+          14,
+          14,
+          3,
+          "rare"
+        ],
+        [
+          15,
+          9,
+          2,
+          "full"
+        ],
+        [
+          16,
+          12,
+          1,
+          "random"
+        ],
+        [
+          17,
+          14,
+          3,
+          "twins"
+        ],
+        [
+          18,
+          14,
+          5,
+          "rare"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          4000,
+          2,
+          "rare"
+        ],
+        [
+          22,
+          4000,
+          3,
+          "pairs"
+        ],
+        [
+          23,
+          4000,
+          2,
+          "many"
+        ],
+        [
+          24,
+          4000,
+          1,
+          "random"
+        ],
+        [
+          25,
+          4000,
+          7,
+          "twins"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          4000,
+          1,
+          "open"
+        ],
+        [
+          32,
+          4000,
+          2,
+          "open"
+        ],
+        [
+          33,
+          4000,
+          3,
+          "open"
+        ],
+        [
+          34,
+          3999,
+          2,
+          "twins"
+        ],
+        [
+          35,
+          4000,
+          2,
+          "rare"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A crate never spans a blocked slot. What happens to a free stretch after you place a crate inside it?",
+    "It splits into two shorter stretches that never affect each other. Give every length a number, so that independent stretches combine with XOR.",
+    "The number of a length is the smallest value missing among number[left] XOR number[right] over all placements. A start wins when the XOR of the whole shelf becomes 0."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "exponential in the number of free slots",
+      "space": "O(2^n)",
+      "summary": "Search the whole game on the set of free slots with memory."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "summary": "Compute the Grundy number of every gap length, XOR the gaps, and find the first placement whose result is 0."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "crate-placing-on-broken-shelf-run",
+      "kind": "dry-run",
+      "alt": "The first sample with k = 2. The Grundy numbers of lengths 0 to 4 are built one split at a time.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "length",
+          "p",
+          "rest",
+          "seen",
+          "g",
+          "k",
+          "both"
+        ],
+        "steps": {
+          "split": {
+            "caption": "Gap of {length}: a crate at offset {p} leaves gaps {p} and {rest - p}, whose XOR is {both}.",
+            "focus": {
+              "layer": "g",
+              "at": "length"
+            }
+          }
+        },
+        "end": {
+          "caption": "Then the gaps of the shelf are XORed and the first placement that gives 0 is found."
+        },
+        "view": [
+          {
+            "id": "g",
+            "layer": "array",
+            "label": "Grundy number of each gap length",
+            "value": "g"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "length",
+              "p",
+              "rest"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Players place a length k block on free cells of a line with blocked cells. How to decide the winner?",
+    "back": "Each gap is its own game. g[L] = mex of g[p] XOR g[L-k-p]. XOR all gaps; a move wins if it makes the total 0."
+  },
+  "related": [
+    "ring-and-row-parcel-pickup",
+    "garba-steps-chain-bonus",
+    "half-pile-winning-first-moves"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Band slots wali shelf par chaude crates",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `k` hain. Doosri line me shelf hai, `n` characters ki string.",
+      "output_format": "Ek integer print karo: sabse left jeetne wala start slot, ya `-1`.",
+      "constraints": "- `1 ≤ k ≤ n ≤ 4000`\n- shelf me sirf `.` aur `#` hain",
+      "statement_rules": {
+        "output_when_empty": "Agar koi crate kahin nahi aata, ya har pehla crate haarta hai, -1 print karo.",
+        "ties": "Saare jeetne wale start slots me sabse chhota print karo."
+      },
+      "hints": [
+        "Crate kabhi band slot ke paar nahi jaata. Khali hisse ke andar crate rakhne par us hisse ka kya hota hai?",
+        "Wo do chhote hisson me bant jaata hai jo ek doosre par asar nahi karte. Har length ko ek number do, taaki alag hisse XOR se jud jaayen.",
+        "Length ka number wo sabse chhoti value hai jo saari placements ke number[left] XOR number[right] me nahi aati. Start tab jeetta hai jab poori shelf ka XOR 0 ho jaaye."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Khali slots ke set par poora game memory ke saath search karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har gap length ka Grundy number nikaalo, gaps ko XOR karo, aur pehli placement dhundo jiska nateeja 0 ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Gaps me 3 aur 4 slots hain. Slots 5 aur 6 par crate rakhne se 3 aur 2 ke gap bachte hain, jo ek doosre ko kaat dete hain. Left gap ka koi start nahi jeetta."
+            },
+            {
+              "explanation": "5 khali slots me har pehle crate ke baad aisi haalat bachti hai jahan se doosra worker jeet pakki kar leta hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "crate-placing-on-broken-shelf-run",
+          "alt": "Pehla sample, k = 2. Length 0 se 4 ke Grundy numbers ek-ek split se bante hain.",
+          "data": {
+            "steps": {
+              "split": {
+                "caption": "{length} ka gap: offset {p} par crate se {p} aur {rest - p} ke gaps bachte hain, XOR {both}."
+              }
+            },
+            "end": {
+              "caption": "Phir shelf ke gaps XOR hote hain aur 0 dene wali pehli placement milti hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Players band cells wali line ke khali cells par length k ka block rakhte hain. Winner kaise tay karein?",
+        "back": "Har gap apna alag game hai. g[L] = g[p] XOR g[L-k-p] ka mex. Saare gaps XOR karo; jo chaal total 0 kare wo jeetti hai."
+      }
+    }
+  }
+}
