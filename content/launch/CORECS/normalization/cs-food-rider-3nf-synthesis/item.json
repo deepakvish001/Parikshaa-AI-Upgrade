@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-food-rider-3nf-synthesis",
+  "version": 1,
+  "title": "Riders, zones and menu items",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-dbms",
+  "topic": "normalization",
+  "tags": {
+    "topics": [
+      "normalization"
+    ],
+    "patterns": [
+      "3nf-synthesis"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "`Drop(rider, zone, supervisor, item, price)` has the minimal cover `rider → zone`, `zone → supervisor`, `item → price`. Its only candidate key is `{rider, item}`. Which schema does the standard **3NF synthesis** algorithm produce?",
+  "options": [
+    "(rider, zone), (zone, supervisor), (item, price), (rider, item)",
+    "(rider, zone), (zone, supervisor), (item, price)",
+    "(rider, zone, supervisor), (item, price), (rider, item)",
+    "(rider, zone), (zone, supervisor), (item, price), (supervisor, item)"
+  ],
+  "correct": 0,
+  "explanation": "3NF synthesis works from a minimal cover:\n\n1. Make one table for each left side: `(rider, zone)`, `(zone, supervisor)`, `(item, price)`.\n2. If no table contains a candidate key, add one: `(rider, item)`.\n3. Drop any table that lies inside another; none does here.\n\nWhy the others fail:\n\n- Without `(rider, item)` the three tables do not record which rider carried which item, and the join is lossy.\n- `(rider, zone, supervisor)` still has `zone → supervisor` with a non-superkey left side, so it is not in 3NF.\n- `(supervisor, item)` contains no key; a zone supervisor cannot say which of the riders took the item.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "forgot to add a table holding a candidate key"
+    },
+    {
+      "option": 2,
+      "mistake": "merged a chain of two dependencies into one table"
+    },
+    {
+      "option": 3,
+      "mistake": "linked the parts by columns that are not the key"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\nfrom itertools import combinations\ndef clo(x, F):\n    x = set(x)\n    while True:\n        n = set(x)\n        for l, r in F:\n            if set(l) <= n: n |= set(r)\n        if n == x: return x\n        x = n\ndef subs(a):\n    a = sorted(a)\n    return [set(c) for k in range(len(a) + 1) for c in combinations(a, k)]\nR = set(\"rzsip\")\nF = [(\"r\", \"z\"), (\"z\", \"s\"), (\"i\", \"p\")]\nD = {}\nfor l, r in F: D.setdefault(l, set(l)).update(r)\nD = list(D.values())\nkeys = [k for k in subs(R) if clo(k, F) >= R and not any(clo(k - {a}, F) >= R for a in k)]\nassert keys == [{\"r\", \"i\"}]\nif not any(k <= d for k in keys for d in D): D.append(keys[0])\nD = [d for d in D if not any(d < e for e in D)]\nopts = {\"(rider, zone), (zone, supervisor), (item, price), (rider, item)\": [\"rz\", \"zs\", \"ip\", \"ri\"],\n        \"(rider, zone), (zone, supervisor), (item, price)\": [\"rz\", \"zs\", \"ip\"],\n        \"(rider, zone, supervisor), (item, price), (rider, item)\": [\"rzs\", \"ip\", \"ri\"],\n        \"(rider, zone), (zone, supervisor), (item, price), (supervisor, item)\": [\"rz\", \"zs\", \"ip\", \"si\"]}\nwant = {frozenset(d) for d in D}\ngood = [n for n, o in opts.items() if {frozenset(d) for d in o} == want]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "Steps of 3NF synthesis?",
+    "back": "One table per left side of the minimal cover, add a key table if none has a key, drop subsets."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Rider, zone aur menu item",
+      "stem": "`Drop(rider, zone, supervisor, item, price)` ka minimal cover `rider → zone`, `zone → supervisor`, `item → price` hai. Iski ek hi candidate key `{rider, item}` hai. Standard **3NF synthesis** algorithm kaunsa schema banata hai?",
+      "options": [
+        "(rider, zone), (zone, supervisor), (item, price), (rider, item)",
+        "(rider, zone), (zone, supervisor), (item, price)",
+        "(rider, zone, supervisor), (item, price), (rider, item)",
+        "(rider, zone), (zone, supervisor), (item, price), (supervisor, item)"
+      ],
+      "explanation": "3NF synthesis minimal cover se chalta hai:\n\n1. Har left side ki ek table: `(rider, zone)`, `(zone, supervisor)`, `(item, price)`.\n2. Kisi table me candidate key na ho to ek jodo: `(rider, item)`.\n3. Jo table kisi doosri ke andar ho use hatao; yahan koi nahi.\n\nBaaki kyun galat:\n\n- `(rider, item)` ke bina teeno tables yeh record nahi karti ki kis rider ne kaunsa item liya, aur join lossy hai.\n- `(rider, zone, supervisor)` me `zone → supervisor` ka left side superkey nahi, to yeh 3NF me nahi.\n- `(supervisor, item)` me koi key nahi; supervisor se pata nahi chalta ki kaunsa rider item le gaya.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "candidate key wali table jodna bhool gaye"
+        },
+        {
+          "option": 2,
+          "mistake": "do dependencies ki chain ko ek table me mila diya"
+        },
+        {
+          "option": 3,
+          "mistake": "hisson ko aise columns se joda jo key nahi"
+        }
+      ],
+      "revision_card": {
+        "front": "3NF synthesis ke steps?",
+        "back": "Minimal cover ke har left side ki ek table, key na ho to key table jodo, subsets hatao."
+      }
+    }
+  }
+}

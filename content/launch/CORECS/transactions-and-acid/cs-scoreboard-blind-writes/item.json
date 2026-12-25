@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-scoreboard-blind-writes",
+  "version": 1,
+  "title": "Blind writes on a scoreboard",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-dbms",
+  "topic": "transactions-and-acid",
+  "tags": {
+    "topics": [
+      "transactions-and-acid"
+    ],
+    "patterns": [
+      "view-serialisability",
+      "blind-writes"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A live scoreboard produces this schedule of three committed transactions. Here r1(A) means T1 reads A, w1(A) means T1 writes A, c1 means T1 commits and a1 means T1 aborts.\n\n`r1(A) w2(A) w1(A) w3(A)`\n\nWhich statement about it is true?",
+  "options": [
+    "Both view serialisable and conflict serialisable",
+    "Conflict serialisable but not view serialisable",
+    "View serialisable but not conflict serialisable",
+    "Neither view serialisable nor conflict serialisable"
+  ],
+  "correct": 2,
+  "explanation": "**Conflict test**: r1(A) before w2(A) gives T1 → T2; w2(A) before w1(A) gives T2 → T1. That is a cycle, so it is not conflict serialisable.\n\n**View test** against the serial order T1, T2, T3:\n- T1 reads the initial value of A in both.\n- No transaction reads a value written by another, in both.\n- T3 makes the final write of A in both.\n\nAll three conditions hold, so it is view serialisable. The writes w2(A) and w1(A) are never read and are overwritten by T3, so their order does not matter. Such **blind writes** are what make a schedule view serialisable without being conflict serialisable.\n\nThe reverse case cannot exist, because conflict serialisability implies view serialisability.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "missed the cycle between T1 and T2"
+    },
+    {
+      "option": 1,
+      "mistake": "had the containment backwards: every conflict serialisable schedule is view serialisable"
+    },
+    {
+      "option": 3,
+      "mistake": "stopped at the precedence cycle and did not test view equivalence"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import re, json\nfrom itertools import permutations\ndef parse(s):\n    return [(o, int(t), x) for o, t, x in re.findall(r\"([rwca])(\\d)(?:\\((\\w)\\))?\", s)]\ndef serial_orders(ops):\n    ts = sorted({t for _, t, _ in ops})\n    out = []\n    for order in permutations(ts):\n        pos = {t: i for i, t in enumerate(order)}\n        ok = all(not (a[2] and a[2] == b[2] and a[1] != b[1] and \"w\" in (a[0], b[0]) and pos[a[1]] > pos[b[1]])\n                 for i, a in enumerate(ops) for b in ops[i+1:])\n        if ok: out.append(order)\n    return out\ndef view(ops):\n    last, reads, n = {}, [], {}\n    for o, t, x in ops:\n        if o == \"r\":\n            n[t] = n.get(t, 0) + 1\n            reads.append((t, n[t], x, last.get(x, 0)))\n        elif o == \"w\": last[x] = t\n    return sorted(reads), last\nops = parse(\"r1(A) w2(A) w1(A) w3(A)\")\nts = sorted({t for _, t, _ in ops})\nv = any(view([o for t in order for o in ops if o[1] == t]) == view(ops) for order in permutations(ts))\nc = bool(serial_orders(ops))\nnames = {(True, False): \"View serialisable but not conflict serialisable\", (True, True): \"Both view serialisable and conflict serialisable\",\n         (False, True): \"Conflict serialisable but not view serialisable\", (False, False): \"Neither view serialisable nor conflict serialisable\"}\nprint(json.dumps({\"answer\": names[(v, c)]}))\n",
+  "revision_card": {
+    "front": "When can a schedule be view but not conflict serialisable?",
+    "back": "Only if it has a blind write."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Scoreboard par blind writes",
+      "stem": "Live scoreboard teen committed transactions ka yeh schedule banata hai. Yahan r1(A) matlab T1 A ko read karta hai, w1(A) matlab T1 A ko write karta hai, c1 matlab T1 commit aur a1 matlab T1 abort.\n\n`r1(A) w2(A) w1(A) w3(A)`\n\nIske baare me kaun sa statement sahi hai?",
+      "options": [
+        "View serialisable aur conflict serialisable dono",
+        "Conflict serialisable hai par view serialisable nahi",
+        "View serialisable hai par conflict serialisable nahi",
+        "Na view serialisable, na conflict serialisable"
+      ],
+      "explanation": "**Conflict test**: r1(A), w2(A) se pehle, to T1 → T2; w2(A), w1(A) se pehle, to T2 → T1. Yeh cycle hai, isliye conflict serialisable nahi.\n\nSerial order T1, T2, T3 ke saath **view test**:\n- Dono me T1 A ki initial value padhta hai.\n- Dono me koi transaction doosre ki likhi value nahi padhta.\n- Dono me A ka final write T3 ka hai.\n\nTeeno shartein poori, to view serialisable hai. w2(A) aur w1(A) ko koi nahi padhta aur T3 unhe overwrite karta hai, isliye unka order maayne nahi rakhta. Aise **blind writes** hi schedule ko conflict serialisable hue bina view serialisable banate hain.\n\nUlta case ho hi nahi sakta, kyunki conflict serialisability se view serialisability aati hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "T1 aur T2 ke beech ka cycle chhod diya"
+        },
+        {
+          "option": 1,
+          "mistake": "ulta samjha: har conflict serialisable schedule view serialisable hota hai"
+        },
+        {
+          "option": 3,
+          "mistake": "precedence cycle par ruk gaye, view equivalence check nahi ki"
+        }
+      ],
+      "revision_card": {
+        "front": "Schedule view serialisable par conflict serialisable nahi kab?",
+        "back": "Sirf tab jab usme blind write ho."
+      }
+    }
+  }
+}

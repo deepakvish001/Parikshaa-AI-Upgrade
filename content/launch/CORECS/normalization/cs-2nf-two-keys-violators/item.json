@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-2nf-two-keys-violators",
+  "version": 1,
+  "title": "Two keys and the 2NF culprits",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-dbms",
+  "topic": "normalization",
+  "tags": {
+    "topics": [
+      "normalization"
+    ],
+    "patterns": [
+      "second-normal-form-two-keys"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "R(A, B, C, D, E) is in 1NF and has the dependencies AB → C, C → A, C → D and B → E. Which of them break 2NF?",
+  "options": [
+    "Only B → E",
+    "C → A, C → D and B → E",
+    "C → D and B → E",
+    "C → A and C → D"
+  ],
+  "correct": 2,
+  "explanation": "**Keys.** B is on no right side, so it is in every key. AB⁺ is all five. C → A, so BC⁺ is all five too. The candidate keys are AB and BC: A, B, C are prime, D and E are non-prime.\n\n**2NF** forbids a non-prime attribute depending on a proper part of **any** candidate key.\n- B → E: B is part of both keys and E is non-prime. Violation.\n- C → D: C is part of BC and D is non-prime. Violation.\n- C → A: C is part of BC, but A is prime. Allowed by 2NF.\n- AB → C: the left side is a whole key.\n\n\"Only B → E\" forgets the key BC. The options naming C → A forget that 2NF protects only non-prime attributes.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "checked parts of the key AB only and missed the second key BC"
+    },
+    {
+      "option": 1,
+      "mistake": "counted C → A although A is prime"
+    },
+    {
+      "option": 3,
+      "mistake": "treated everything starting from C as a violation and forgot B"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json, itertools\ndef parse(s):\n    return [(frozenset(l.replace(\" \", \"\")), frozenset(r.replace(\" \", \"\"))) for l, r in (f.split(\"->\") for f in s.split(\";\"))]\ndef subsets(a, lo=1):\n    return [frozenset(c) for n in range(lo, len(a) + 1) for c in itertools.combinations(sorted(a), n)]\ndef clo(x, F):\n    c = set(x)\n    while True:\n        add = set().union(*[r for l, r in F if l <= c]) - c\n        if not add:\n            return frozenset(c)\n        c |= add\ndef keys(R, F):\n    sup = [s for s in subsets(R) if clo(s, F) >= set(R)]\n    return [s for s in sup if not any(t < s for t in sup)]\nF = parse(\"AB->C;C->A;C->D;B->E\")\nks = keys(\"ABCDE\", F)\nprime = set().union(*ks)\nbad = {i for i, (l, r) in enumerate(F) if (r - prime) and any(l < k for k in ks)}\nnames = [\"AB → C\", \"C → A\", \"C → D\", \"B → E\"]\nopts = {\"C → D and B → E\": {2, 3}, \"Only B → E\": {3}, \"C → A, C → D and B → E\": {1, 2, 3}, \"C → A and C → D\": {1, 2}}\nprint(json.dumps({\"answer\": [n for n, s in opts.items() if s == bad][0]}))\n",
+  "revision_card": {
+    "front": "Which keys and attributes matter for 2NF?",
+    "back": "Every candidate key; only non-prime attributes can be violators."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Do keys aur 2NF ke doshi",
+      "stem": "R(A, B, C, D, E) 1NF me hai aur uski dependencies AB → C, C → A, C → D aur B → E hain. In me se kaunsi 2NF todti hain?",
+      "options": [
+        "Sirf B → E",
+        "C → A, C → D aur B → E",
+        "C → D aur B → E",
+        "C → A aur C → D"
+      ],
+      "explanation": "**Keys.** B kisi right side par nahin aata, to har key me hoga. AB⁺ me paanchon hain. C → A, to BC⁺ me bhi paanchon. Candidate keys AB aur BC hain: A, B, C prime, D aur E non-prime.\n\n**2NF** kehta hai ki non-prime attribute **kisi bhi** candidate key ke ek hisse par depend na kare.\n- B → E: B dono keys ka hissa hai aur E non-prime. Violation.\n- C → D: C, BC ka hissa hai aur D non-prime. Violation.\n- C → A: C, BC ka hissa hai, par A prime hai. 2NF me allowed.\n- AB → C: left side poori key hai.\n\n\"Only B → E\" key BC ko bhool jaata hai. C → A wale options bhoolte hain ki 2NF sirf non-prime attributes ko bachata hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "sirf key AB ke hisse dekhe, doosri key BC chhoot gayi"
+        },
+        {
+          "option": 1,
+          "mistake": "C → A bhi gin liya, jabki A prime hai"
+        },
+        {
+          "option": 3,
+          "mistake": "C se shuru hone wali har cheez ko violation maana aur B bhool gaye"
+        }
+      ],
+      "revision_card": {
+        "front": "2NF me kaunsi keys aur attributes dekhein?",
+        "back": "Har candidate key; violation sirf non-prime attribute par hota hai."
+      }
+    }
+  }
+}

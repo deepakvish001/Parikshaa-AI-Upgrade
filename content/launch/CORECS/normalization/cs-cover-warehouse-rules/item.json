@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-cover-warehouse-rules",
+  "version": 1,
+  "title": "Trimming the warehouse rules",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-dbms",
+  "topic": "normalization",
+  "tags": {
+    "topics": [
+      "normalization"
+    ],
+    "patterns": [
+      "minimal-cover"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A warehouse table R(A, B, C, D, E) has the dependencies F = { A → B, B → C, A → C, AD → CE }.\n\nWhich of these is a minimal (canonical) cover of F? Right sides may be written with one attribute each.",
+  "options": [
+    "{ A → B, B → C, A → C, AD → E }",
+    "{ A → B, B → C, AD → CE }",
+    "{ A → B, B → C, AD → E }",
+    "{ A → B, B → C, A → E }"
+  ],
+  "correct": 2,
+  "explanation": "A minimal cover equals F, nothing spare.\n\n1. Split right sides: A → B, B → C, A → C, AD → C, AD → E.\n2. A → C is redundant: A → B and B → C already give it.\n3. AD → C is redundant too: A → C follows, so adding D changes nothing.\n4. Can AD → E lose an attribute? A⁺ = {A, B, C} and D⁺ = {D}, neither has E, so no.\n\nResult: { A → B, B → C, AD → E }.\n\n\"{ A → B, B → C, A → C, AD → E }\" and \"{ A → B, B → C, AD → CE }\" equal F but carry something extra. \"{ A → B, B → C, A → E }\" claims more than F does, so it is not equivalent.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "kept A → C, which already follows from A → B and B → C"
+    },
+    {
+      "option": 1,
+      "mistake": "kept C on the right of AD, though A alone already gives C"
+    },
+    {
+      "option": 3,
+      "mistake": "dropped D from AD → E, but A alone never reaches E"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json, itertools\ndef parse(s):\n    return [(frozenset(l.replace(\" \", \"\")), frozenset(r.replace(\" \", \"\"))) for l, r in (f.split(\"->\") for f in s.split(\";\"))]\ndef subsets(a, lo=1):\n    return [frozenset(c) for n in range(lo, len(a) + 1) for c in itertools.combinations(sorted(a), n)]\ndef clo(x, F):\n    c = set(x)\n    while True:\n        add = set().union(*[r for l, r in F if l <= c]) - c\n        if not add:\n            return frozenset(c)\n        c |= add\ndef keys(R, F):\n    sup = [s for s in subsets(R) if clo(s, F) >= set(R)]\n    return [s for s in sup if not any(t < s for t in sup)]\nF = parse(\"A->B;B->C;A->C;AD->CE\")\ndef implies(G, H):\n    return all(r <= clo(l, G) for l, r in H)\ndef minimal(G):\n    G = [(l, frozenset(a)) for l, r in G for a in r]\n    for i, (l, r) in enumerate(G):\n        if implies(G[:i] + G[i + 1:], [(l, r)]):\n            return False\n        if any(implies(G, [(l - {x}, r)]) for x in l if len(l) > 1):\n            return False\n    return True\nopts = {\"{ A → B, B → C, AD → E }\": \"A->B;B->C;AD->E\", \"{ A → B, B → C, A → C, AD → E }\": \"A->B;B->C;A->C;AD->E\",\n        \"{ A → B, B → C, AD → CE }\": \"A->B;B->C;AD->CE\", \"{ A → B, B → C, A → E }\": \"A->B;B->C;A->E\"}\ngood = [t for t, s in opts.items() if implies(F, parse(s)) and implies(parse(s), F) and minimal(parse(s))]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "Three things a minimal cover has none of?",
+    "back": "Extra right-side attributes, extra left-side attributes, redundant FDs."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Warehouse ke rules ki chhantai",
+      "stem": "Ek warehouse table R(A, B, C, D, E) par dependencies hain F = { A → B, B → C, A → C, AD → CE }.\n\nIn me se F ka minimal (canonical) cover kaunsa hai? Right side me ek-ek attribute likh sakte hain.",
+      "options": [
+        "{ A → B, B → C, A → C, AD → E }",
+        "{ A → B, B → C, AD → CE }",
+        "{ A → B, B → C, AD → E }",
+        "{ A → B, B → C, A → E }"
+      ],
+      "explanation": "Minimal cover: F ke barabar, kuch faltu nahin.\n\n1. Right sides todo: A → B, B → C, A → C, AD → C, AD → E.\n2. A → C faltu hai: A → B aur B → C se mil jaata hai.\n3. AD → C bhi faltu hai: A → C milta hai, D jodne se kuch nahin badalta.\n4. Kya AD → E se koi attribute hat sakta hai? A⁺ = {A, B, C} aur D⁺ = {D}, kisi me E nahin, to nahin.\n\nJawab: { A → B, B → C, AD → E }.\n\n\"{ A → B, B → C, A → C, AD → E }\" aur \"{ A → B, B → C, AD → CE }\" F ke barabar hain par extra hai. \"{ A → B, B → C, A → E }\" F se zyada daava karta hai, to equivalent nahin.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "A → C rakh liya, jo A → B aur B → C se pehle hi milta hai"
+        },
+        {
+          "option": 1,
+          "mistake": "AD ke right me C rakha, jabki akela A hi C de deta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "AD → E se D hata diya, par akela A kabhi E tak nahin pahunchta"
+        }
+      ],
+      "revision_card": {
+        "front": "Minimal cover me kaunsi teen cheezein nahin hoti?",
+        "back": "Faltu right-side attributes, faltu left-side attributes, faltu FDs."
+      }
+    }
+  }
+}

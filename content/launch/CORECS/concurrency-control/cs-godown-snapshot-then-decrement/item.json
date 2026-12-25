@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-godown-snapshot-then-decrement",
+  "version": 1,
+  "title": "A snapshot read, then a decrement in InnoDB",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-dbms",
+  "topic": "concurrency-control",
+  "tags": {
+    "topics": [
+      "concurrency-control"
+    ],
+    "patterns": [
+      "mvcc",
+      "consistent-read"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "In **MySQL InnoDB** at REPEATABLE READ, a godown row has `qty = 10`. Autocommit is off for T1 and these run in order:\n\n1. T1: `SELECT qty` (a plain, non-locking read) returns 10.\n2. T2: `UPDATE ... SET qty = qty - 4`, then commits.\n3. T1: `UPDATE ... SET qty = qty - 1` on the same row.\n4. T1: `SELECT qty` again.\n\nWhat does step 4 return?",
+  "options": [
+    "9",
+    "5",
+    "10",
+    "6"
+  ],
+  "correct": 1,
+  "explanation": "Step 1 is a **consistent read**: it creates T1's snapshot, and later plain reads of rows that T1 has not changed use it.\n\nAn UPDATE does not work from the snapshot. InnoDB does a **current read**: it locks the newest committed version, which holds 10 − 4 = 6, and subtracts 1, giving 5. A transaction always sees its own changes, so step 4 returns **5**, even though T1 never saw 6.\n\n9 would overwrite T2's committed change. 10 ignores that T1 wrote a new version itself. 6 leaves out T1's subtraction. PostgreSQL at the same level would instead reject step 3 with a serialization error.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "let T1's update work on its old snapshot"
+    },
+    {
+      "option": 2,
+      "mistake": "thought the snapshot hides even T1's own update"
+    },
+    {
+      "option": 3,
+      "mistake": "saw T2's change but dropped T1's own update"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json\ncommitted = 10\nsnapshot = committed\ncommitted = committed - 4\nown = committed - 1\nseen = own if own is not None else snapshot\nassert seen not in (9, 10, 6)\nprint(json.dumps({\"answer\": str(seen)}))\n",
+  "revision_card": {
+    "front": "InnoDB REPEATABLE READ: which version does UPDATE change?",
+    "back": "The latest committed one (current read), not the snapshot."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "InnoDB me snapshot read ke baad decrement",
+      "stem": "**MySQL InnoDB** me REPEATABLE READ par godown ki ek row me `qty = 10` hai. T1 me autocommit off hai aur yeh kram se chalte hain:\n\n1. T1: `SELECT qty` (simple, non-locking read) 10 deta hai.\n2. T2: `UPDATE ... SET qty = qty - 4`, phir commit.\n3. T1: usi row par `UPDATE ... SET qty = qty - 1`.\n4. T1: dobara `SELECT qty`.\n\nStep 4 kya return karta hai?",
+      "options": [
+        "9",
+        "5",
+        "10",
+        "6"
+      ],
+      "explanation": "Step 1 ek **consistent read** hai: yeh T1 ka snapshot banata hai, aur jin rows ko T1 ne nahi badla unke baad ke simple reads usi se hote hain.\n\nUPDATE snapshot se kaam nahi karta. InnoDB **current read** karta hai: sabse naya committed version lock karta hai, jisme 10 − 4 = 6 hai, aur 1 ghatakar 5 banata hai. Transaction ko apne badlaav hamesha dikhte hain, isliye step 4 **5** deta hai, jabki T1 ne 6 kabhi dekha hi nahi.\n\n9 T2 ke committed badlaav ko overwrite kar deta. 10 bhool jaata hai ki T1 ne khud naya version likha. 6 me T1 ka ghataav chhoot gaya. Isi level par PostgreSQL step 3 ko serialization error se reject karta.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "T1 ke update ko purane snapshot par chalaya"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki snapshot T1 ka apna update bhi chhupa deta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "T2 ka badlaav liya par T1 ka apna update chhod diya"
+        }
+      ],
+      "revision_card": {
+        "front": "InnoDB REPEATABLE READ: UPDATE kis version ko badalta hai?",
+        "back": "Latest committed wale ko (current read), snapshot ko nahi."
+      }
+    }
+  }
+}

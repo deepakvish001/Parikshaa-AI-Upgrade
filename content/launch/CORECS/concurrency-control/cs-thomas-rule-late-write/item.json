@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-thomas-rule-late-write",
+  "version": 1,
+  "title": "A write that arrives too late",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-dbms",
+  "topic": "concurrency-control",
+  "tags": {
+    "topics": [
+      "concurrency-control"
+    ],
+    "patterns": [
+      "thomas-write-rule",
+      "timestamp-ordering"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "Timestamp ordering with the **Thomas write rule** is used. TS(T1) = 5 and TS(T2) = 8; Q's read and write timestamps start at 0. The order is `r1(Q)`, then `w2(Q)`, then `w1(Q)`, with no commits in between. What happens at `w1(Q)`?",
+  "options": [
+    "T1 is rolled back, and write_TS(Q) stays 8",
+    "The write is performed, and write_TS(Q) drops to 5",
+    "The write is skipped, T1 goes on, and write_TS(Q) stays 8",
+    "T2 is rolled back, and T1 writes, so write_TS(Q) is 5"
+  ],
+  "correct": 2,
+  "explanation": "Check `w1(Q)` in order. First the read timestamp: read_TS(Q) is 5, set by T1 itself, and 5 < 5 is false, so no younger transaction has read Q. Next the write timestamp: write_TS(Q) is 8, and 5 < 8, so this write is **obsolete**.\n\nBasic timestamp ordering would roll T1 back here. The Thomas write rule instead **ignores** the write: in timestamp order T1 writes before T2, so T2's value would have replaced it anyway. T1 continues, Q keeps T2's value and write_TS(Q) stays 8.\n\nPerforming the write would leave the older value on top. T2 did nothing wrong, so it is not rolled back.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "applied basic timestamp ordering, without the Thomas rule"
+    },
+    {
+      "option": 1,
+      "mistake": "let an older value overwrite a newer one"
+    },
+    {
+      "option": 3,
+      "mistake": "rolled back the younger transaction instead"
+    }
+  ],
+  "time_target_sec": 75,
+  "solver": "import json\nts = {\"T1\": 5, \"T2\": 8}\nrts = wts = 0\nrts = max(rts, ts[\"T1\"])\nassert not ts[\"T2\"] < rts and not ts[\"T2\"] < wts\nwts = ts[\"T2\"]\nt = ts[\"T1\"]\nif t < rts:\n    ans = \"T1 is rolled back, and write_TS(Q) stays 8\"\nelif t < wts:\n    ans = f\"The write is skipped, T1 goes on, and write_TS(Q) stays {wts}\"\nelse:\n    ans = \"The write is performed, and write_TS(Q) drops to 5\"\nprint(json.dumps({\"answer\": ans}))\n",
+  "revision_card": {
+    "front": "What does the Thomas write rule do with an obsolete write?",
+    "back": "Ignores it, if no younger transaction has read the item."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Der se aaya hua write",
+      "stem": "**Thomas write rule** wala timestamp ordering chal raha hai. TS(T1) = 5 aur TS(T2) = 8; Q ke read aur write timestamp 0 se shuru hote hain. Order hai `r1(Q)`, phir `w2(Q)`, phir `w1(Q)`, beech me koi commit nahi. `w1(Q)` par kya hota hai?",
+      "options": [
+        "T1 is rolled back, and write_TS(Q) stays 8",
+        "The write is performed, and write_TS(Q) drops to 5",
+        "The write is skipped, T1 goes on, and write_TS(Q) stays 8",
+        "T2 is rolled back, and T1 writes, so write_TS(Q) is 5"
+      ],
+      "explanation": "`w1(Q)` ko kram se check karo. Pehle read timestamp: read_TS(Q) 5 hai, jo T1 ne khud set kiya, aur 5 < 5 galat hai, yaani kisi younger transaction ne Q nahi padha. Phir write timestamp: write_TS(Q) 8 hai aur 5 < 8, isliye yeh write **obsolete** hai.\n\nBasic timestamp ordering yahan T1 ko rollback karta. Thomas write rule write ko **ignore** karta hai: timestamp order me T1 pehle aur T2 baad me likhta, to T2 ki value ise waise bhi badal deti. T1 aage chalta hai, Q me T2 ki value rehti hai aur write_TS(Q) 8 hi rehta hai.\n\nWrite kar dene se purani value upar aa jaati. T2 ki koi galti nahi, isliye woh rollback nahi hota.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "Thomas rule ke bina basic timestamp ordering laga diya"
+        },
+        {
+          "option": 1,
+          "mistake": "purani value ko nayi ke upar likhne diya"
+        },
+        {
+          "option": 3,
+          "mistake": "ulta younger transaction ko rollback kar diya"
+        }
+      ],
+      "revision_card": {
+        "front": "Thomas write rule obsolete write ke saath kya karta hai?",
+        "back": "Ignore karta hai, agar kisi younger transaction ne item nahi padha."
+      }
+    }
+  }
+}

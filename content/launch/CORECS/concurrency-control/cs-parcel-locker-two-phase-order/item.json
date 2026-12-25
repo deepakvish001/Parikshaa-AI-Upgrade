@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-parcel-locker-two-phase-order",
+  "version": 1,
+  "title": "Which lock sequence follows two-phase locking",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "section": "cs-dbms",
+  "topic": "concurrency-control",
+  "tags": {
+    "topics": [
+      "concurrency-control"
+    ],
+    "patterns": [
+      "two-phase-rule"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A parcel locker app runs a transaction that works on rows A and B. Here `L(A)` means it locks A and `U(A)` means it unlocks A. Which sequence obeys the basic two-phase locking (2PL) rule?",
+  "options": [
+    "L(A), U(A), L(B), U(B)",
+    "L(A), L(B), U(A), U(B)",
+    "L(B), U(B), L(A), U(A)",
+    "L(A), U(A), L(B), L(A)"
+  ],
+  "correct": 1,
+  "explanation": "2PL splits a transaction into two phases:\n\n1. **Growing**: it may take locks but not release any.\n2. **Shrinking**: it may release locks but not take any.\n\nSo the first unlock ends the growing phase for good. In L(A), L(B), U(A), U(B), both locks come before the first unlock.\n\nL(A), U(A), L(B), U(B) takes B after releasing A. Locking each row while using it is not enough: another transaction can slip in between. The sequence starting with L(B) has the same fault in the other order. L(A), U(A), L(B), L(A) takes two locks after an unlock, and taking A again does not undo the release.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought each row only has to be locked while it is used"
+    },
+    {
+      "option": 2,
+      "mistake": "thought changing the order of the rows fixes it"
+    },
+    {
+      "option": 3,
+      "mistake": "thought taking a released lock again keeps the phase open"
+    }
+  ],
+  "time_target_sec": 45,
+  "solver": "import json\ndef ok(seq):\n    released = False\n    for s in seq.split(\", \"):\n        if s[0] == \"U\":\n            released = True\n        elif released:\n            return False\n    return True\nopts = [\"L(A), L(B), U(A), U(B)\", \"L(A), U(A), L(B), U(B)\", \"L(B), U(B), L(A), U(A)\", \"L(A), U(A), L(B), L(A)\"]\ngood = [o for o in opts if ok(o)]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "What does two-phase locking forbid?",
+    "back": "Taking any new lock after the first unlock."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Kaunsa lock sequence two-phase locking follow karta hai",
+      "stem": "Ek parcel locker app ka transaction rows A aur B par kaam karta hai. Yahan `L(A)` matlab A par lock lena aur `U(A)` matlab A ka lock chhodna. Kaunsa sequence basic two-phase locking (2PL) rule maanta hai?",
+      "options": [
+        "L(A), U(A), L(B), U(B)",
+        "L(A), L(B), U(A), U(B)",
+        "L(B), U(B), L(A), U(A)",
+        "L(A), U(A), L(B), L(A)"
+      ],
+      "explanation": "2PL transaction ko do phases me baantta hai:\n\n1. **Growing**: locks le sakta hai, chhod nahi sakta.\n2. **Shrinking**: locks chhod sakta hai, naya le nahi sakta.\n\nYaani pehla unlock growing phase ko hamesha ke liye khatam kar deta hai. L(A), L(B), U(A), U(B) me dono locks pehle unlock se pehle aate hain.\n\nL(A), U(A), L(B), U(B) A chhodne ke baad B leta hai. Har row ko use ke waqt lock karna kaafi nahi: beech me doosra transaction ghus sakta hai. L(B) se shuru hone wale sequence me yahi galti ulte order me hai. L(A), U(A), L(B), L(A) unlock ke baad do locks leta hai, aur A dobara lene se release wapas nahi hota.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki har row sirf use ke waqt lock ho to kaafi hai"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki rows ka order badalne se baat ban jaati hai"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki chhoda hua lock dobara lene se phase khula rehta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Two-phase locking kya mana karta hai?",
+        "back": "Pehle unlock ke baad koi bhi naya lock lena."
+      }
+    }
+  }
+}

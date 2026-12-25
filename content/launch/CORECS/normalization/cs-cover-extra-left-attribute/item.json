@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-cover-extra-left-attribute",
+  "version": 1,
+  "title": "An attribute hiding on the left",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-dbms",
+  "topic": "normalization",
+  "tags": {
+    "topics": [
+      "normalization"
+    ],
+    "patterns": [
+      "extraneous-attribute"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "Find a minimal cover of F = { AB → C, A → D, D → B, A → B } over R(A, B, C, D). Which option is it?",
+  "options": [
+    "{ AB → C, A → D, D → B }",
+    "{ A → C, A → D, D → B, A → B }",
+    "{ A → C, A → D, D → B }",
+    "{ A → C, A → B, D → B }"
+  ],
+  "correct": 2,
+  "explanation": "**Left sides first.** In AB → C, is B needed? A⁺ has: A → D, D → B, so B is already reached, and then AB → C gives C. So A alone determines C, and B is extraneous: A → C.\n\n**Then redundant dependencies.** F is now { A → C, A → D, D → B, A → B }. A → B follows from A → D and D → B, so drop it. No other rule is derivable.\n\nCover: { A → C, A → D, D → B }.\n\n\"{ AB → C, A → D, D → B }\" means the same as F but is not minimal. \"{ A → C, A → D, D → B, A → B }\" still has a redundant rule. \"{ A → C, A → B, D → B }\" loses A → D, so it is not equivalent.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "removed the redundant A → B but left the extra B in AB → C"
+    },
+    {
+      "option": 1,
+      "mistake": "trimmed AB → C but kept A → B, which follows through D"
+    },
+    {
+      "option": 3,
+      "mistake": "removed A → D, which nothing else can give back"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json, itertools\ndef parse(s):\n    return [(frozenset(l.replace(\" \", \"\")), frozenset(r.replace(\" \", \"\"))) for l, r in (f.split(\"->\") for f in s.split(\";\"))]\ndef subsets(a, lo=1):\n    return [frozenset(c) for n in range(lo, len(a) + 1) for c in itertools.combinations(sorted(a), n)]\ndef clo(x, F):\n    c = set(x)\n    while True:\n        add = set().union(*[r for l, r in F if l <= c]) - c\n        if not add:\n            return frozenset(c)\n        c |= add\ndef keys(R, F):\n    sup = [s for s in subsets(R) if clo(s, F) >= set(R)]\n    return [s for s in sup if not any(t < s for t in sup)]\nF = parse(\"AB->C;A->D;D->B;A->B\")\ndef implies(G, H):\n    return all(r <= clo(l, G) for l, r in H)\ndef minimal(G):\n    for i, (l, r) in enumerate(G):\n        if implies(G[:i] + G[i + 1:], [(l, r)]):\n            return False\n        if len(l) > 1 and any(implies(G, [(l - {x}, r)]) for x in l):\n            return False\n    return True\nopts = {\"{ A → C, A → D, D → B }\": \"A->C;A->D;D->B\", \"{ AB → C, A → D, D → B }\": \"AB->C;A->D;D->B\",\n        \"{ A → C, A → D, D → B, A → B }\": \"A->C;A->D;D->B;A->B\", \"{ A → C, A → B, D → B }\": \"A->C;A->B;D->B\"}\ngood = [t for t, s in opts.items() if implies(F, parse(s)) and implies(parse(s), F) and minimal(parse(s))]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "When is B extraneous in AB → C?",
+    "back": "When C is already in the closure of A under the full set of FDs."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Left side me chhupa faaltu attribute",
+      "stem": "R(A, B, C, D) par F = { AB → C, A → D, D → B, A → B } ka minimal cover nikaalo. Woh kaunsa option hai?",
+      "options": [
+        "{ AB → C, A → D, D → B }",
+        "{ A → C, A → D, D → B, A → B }",
+        "{ A → C, A → D, D → B }",
+        "{ A → C, A → B, D → B }"
+      ],
+      "explanation": "**Pehle left sides.** AB → C me kya B zaroori hai? A⁺ dekho: A → D, D → B, to B pehle hi mil gaya, phir AB → C se C. Yaani akela A, C tay karta hai, B extraneous hai: A → C.\n\n**Phir faltu dependencies.** Ab F hai { A → C, A → D, D → B, A → B }. A → B, A → D aur D → B se nikal aata hai, to hatao. Baaki koi derive nahin hota.\n\nCover: { A → C, A → D, D → B }.\n\n\"{ AB → C, A → D, D → B }\" F ke barabar hai par minimal nahin. \"{ A → C, A → D, D → B, A → B }\" me ek faltu rule bacha hai. \"{ A → C, A → B, D → B }\" me A → D kho gaya, to equivalent nahin.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "faltu A → B hataya par AB → C me extra B chhod diya"
+        },
+        {
+          "option": 1,
+          "mistake": "AB → C chhota kiya par A → B rakha, jo D ke through milta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "A → D hata diya, jise aur koi wapas nahin de sakta"
+        }
+      ],
+      "revision_card": {
+        "front": "AB → C me B extraneous kab hai?",
+        "back": "Jab poore FD set ke under A ke closure me C aa jaata hai."
+      }
+    }
+  }
+}

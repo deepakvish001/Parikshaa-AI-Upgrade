@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-cinema-shows-bcnf-split",
+  "version": 1,
+  "title": "Breaking the cinema show table",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-dbms",
+  "topic": "normalization",
+  "tags": {
+    "topics": [
+      "normalization"
+    ],
+    "patterns": [
+      "bcnf-decomposition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A cinema has `Show(show_id, screen, capacity, film, minutes)` with `show_id → screen, film`, `screen → capacity` and `film → minutes`. Which is a **lossless BCNF** decomposition of it?",
+  "options": [
+    "(screen, capacity), (show_id, screen, film, minutes)",
+    "(show_id, screen, capacity), (show_id, film, minutes)",
+    "(screen, capacity), (film, minutes), (show_id, capacity, minutes)",
+    "(screen, capacity), (film, minutes), (show_id, screen, film)"
+  ],
+  "correct": 3,
+  "explanation": "The key is `show_id`. Both `screen → capacity` and `film → minutes` have a left side that is not a superkey, so each breaks BCNF.\n\n1. Split on `screen → capacity`: `(screen, capacity)` and `(show_id, screen, film, minutes)`.\n2. In the second, split on `film → minutes`: `(film, minutes)` and `(show_id, screen, film)`.\n\nWhy the others fail:\n\n- With `(show_id, screen, film, minutes)` kept whole, `film → minutes` still breaks BCNF.\n- `(show_id, screen, capacity)` and `(show_id, film, minutes)` each still hold a transitive dependency.\n- With `(show_id, capacity, minutes)`, two screens of equal size cannot be told apart, so the join is lossy.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "stopped after one split, leaving film → minutes"
+    },
+    {
+      "option": 1,
+      "mistake": "grouped by subject but kept both transitive dependencies"
+    },
+    {
+      "option": 2,
+      "mistake": "linked the shows through columns that are not keys"
+    }
+  ],
+  "time_target_sec": 90,
+  "solver": "import json\nfrom itertools import combinations\ndef clo(x, F):\n    x = set(x)\n    while True:\n        n = set(x)\n        for l, r in F:\n            if set(l) <= n: n |= set(r)\n        if n == x: return x\n        x = n\ndef subs(a):\n    a = sorted(a)\n    return [set(c) for k in range(len(a) + 1) for c in combinations(a, k)]\ndef lossless(R, F, D):\n    t = [{a: (a if a in d else a + str(i)) for a in R} for i, d in enumerate(D)]\n    again = True\n    while again:\n        again = False\n        for l, r in F:\n            for x in t:\n                for y in t:\n                    if all(x[a] == y[a] for a in l):\n                        for a in r:\n                            if x[a] != y[a]:\n                                old, new = sorted([x[a], y[a]], key=lambda v: (len(v), v), reverse=True)\n                                for z in t:\n                                    if z[a] == old: z[a] = new\n                                again = True\n    return any(all(z[a] == a for a in R) for z in t)\ndef keeps(F, D, l, r):\n    z = set(l)\n    while True:\n        n = set(z)\n        for d in D: n |= clo(n & set(d), F) & set(d)\n        if n == z: return set(r) <= z\n        z = n\nR = set(\"sncfm\")\nF = [([\"s\"], [\"n\", \"f\"]), ([\"n\"], [\"c\"]), ([\"f\"], [\"m\"])]\ndef bcnf(d):\n    return all(clo(x, F) & d <= x or clo(x, F) >= d for x in subs(d))\nopts = {\"(screen, capacity), (film, minutes), (show_id, screen, film)\": [\"nc\", \"fm\", \"snf\"],\n        \"(screen, capacity), (show_id, screen, film, minutes)\": [\"nc\", \"snfm\"],\n        \"(show_id, screen, capacity), (show_id, film, minutes)\": [\"snc\", \"sfm\"],\n        \"(screen, capacity), (film, minutes), (show_id, capacity, minutes)\": [\"nc\", \"fm\", \"scm\"]}\ngood = [n for n, D in opts.items() if all(bcnf(set(d)) for d in D) and lossless(R, F, D)]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "How to reach BCNF?",
+    "back": "While some X → Y has a non-superkey X, split into (X, Y) and the rest keeping X."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Cinema show table ke tukde",
+      "stem": "Ek cinema ke paas `Show(show_id, screen, capacity, film, minutes)` hai, jahan `show_id → screen, film`, `screen → capacity` aur `film → minutes`. Iska **lossless BCNF** decomposition kaunsa hai?",
+      "options": [
+        "(screen, capacity), (show_id, screen, film, minutes)",
+        "(show_id, screen, capacity), (show_id, film, minutes)",
+        "(screen, capacity), (film, minutes), (show_id, capacity, minutes)",
+        "(screen, capacity), (film, minutes), (show_id, screen, film)"
+      ],
+      "explanation": "Key `show_id` hai. `screen → capacity` aur `film → minutes` dono ka left side superkey nahi, isliye dono BCNF todti hain.\n\n1. `screen → capacity` par todo: `(screen, capacity)` aur `(show_id, screen, film, minutes)`.\n2. Doosre ko `film → minutes` par todo: `(film, minutes)` aur `(show_id, screen, film)`.\n\nBaaki kyun galat:\n\n- `(show_id, screen, film, minutes)` poora rakhne par `film → minutes` ab bhi BCNF todti hai.\n- `(show_id, screen, capacity)` aur `(show_id, film, minutes)` dono me transitive dependency bachi hai.\n- `(show_id, capacity, minutes)` me barabar size ki do screens alag nahi pehchani jaatin, to join lossy hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "ek hi split par ruk gaye, film → minutes reh gayi"
+        },
+        {
+          "option": 1,
+          "mistake": "vishay se baanta par dono transitive dependencies rehne di"
+        },
+        {
+          "option": 2,
+          "mistake": "shows ko aise columns se joda jo key nahi"
+        }
+      ],
+      "revision_card": {
+        "front": "BCNF tak kaise pahunchein?",
+        "back": "Jab tak kisi X → Y ka X superkey na ho, (X, Y) aur baaki (X ke saath) me todo."
+      }
+    }
+  }
+}

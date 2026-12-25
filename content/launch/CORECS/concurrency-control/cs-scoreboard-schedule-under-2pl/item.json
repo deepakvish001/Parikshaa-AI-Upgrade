@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-scoreboard-schedule-under-2pl",
+  "version": 1,
+  "title": "Which write order can two-phase locking produce",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-dbms",
+  "topic": "concurrency-control",
+  "tags": {
+    "topics": [
+      "concurrency-control"
+    ],
+    "patterns": [
+      "schedules-under-2pl"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "A scoreboard system uses basic two-phase locking with only exclusive locks. A transaction may take a lock before it needs it, and may release it any time after its last use, as long as the two-phase rule holds. `w1(A)` means T1 writes A. Which schedule can this system produce exactly in the order shown?",
+  "options": [
+    "w1(A), w2(A), w3(B), w1(B)",
+    "w1(A), w2(A), w1(B), w3(B)",
+    "w3(B), w1(A), w1(B), w3(B)",
+    "w1(A), w2(B), w2(A), w1(B)"
+  ],
+  "correct": 1,
+  "explanation": "Where T2 writes A after T1, T1 must release A before that. If T1 writes B later, it must **already hold B** at that moment, because it cannot lock anything after a release.\n\n- **w1(A), w2(A), w1(B), w3(B)**: T1 locks A, writes it, locks B, releases A. T2 writes A. T1 writes B and releases it. T3 writes B. Legal.\n- **w1(A), w2(A), w3(B), w1(B)**: T1 holds B from before w2(A), so T3 cannot write B first. It is conflict-serialisable (T3, T1, T2), yet 2PL cannot produce it.\n- **w3(B), w1(A), w1(B), w3(B)**: T3 must release B for T1, and then it cannot lock B again for its second write.\n- **w1(A), w2(B), w2(A), w1(B)**: T2 holds B while needing A, and T1 needs B: neither order works.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought every conflict-serialisable schedule passes 2PL"
+    },
+    {
+      "option": 2,
+      "mistake": "thought a released lock can be taken again"
+    },
+    {
+      "option": 3,
+      "mistake": "thought starting on different items keeps the two apart"
+    }
+  ],
+  "time_target_sec": 180,
+  "solver": "import json\ndef possible(s):\n    ops = [(x[1], x[3]) for x in s.split(\", \")]\n    start = (0, frozenset(), frozenset(), frozenset())\n    todo, seen = [start], {start}\n    while todo:\n        pos, held, shrunk, done = todo.pop()\n        if pos == len(ops):\n            return True\n        nxt = []\n        t, i = ops[pos]\n        if (t, i) in held:\n            nxt.append((pos + 1, held, shrunk, done))\n        rest = set(ops[pos:])\n        for u, j in rest:\n            if u not in shrunk and (u, j) not in done and all(k != j for _, k in held):\n                nxt.append((pos, held | {(u, j)}, shrunk, done))\n        for u, j in held:\n            if (u, j) not in rest:\n                nxt.append((pos, held - {(u, j)}, shrunk | {u}, done | {(u, j)}))\n        for n in nxt:\n            if n not in seen:\n                seen.add(n)\n                todo.append(n)\n    return False\nopts = [\"w1(A), w2(A), w1(B), w3(B)\", \"w1(A), w2(A), w3(B), w1(B)\", \"w3(B), w1(A), w1(B), w3(B)\", \"w1(A), w2(B), w2(A), w1(B)\"]\ngood = [o for o in opts if possible(o)]\nassert len(good) == 1\nprint(json.dumps({\"answer\": good[0]}))\n",
+  "revision_card": {
+    "front": "Can 2PL produce every conflict-serialisable schedule?",
+    "back": "No. It produces only conflict-serialisable ones, but not all of them."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Two-phase locking kaunsa write order bana sakta hai",
+      "stem": "Ek scoreboard system sirf exclusive locks ke saath basic two-phase locking use karta hai. Transaction zaroorat se pehle lock le sakta hai, aur aakhri use ke baad kabhi bhi chhod sakta hai, bas two-phase rule na toote. `w1(A)` matlab T1 ne A likha. Ye system kaunsa schedule bilkul dikhaye gaye order me bana sakta hai?",
+      "options": [
+        "w1(A), w2(A), w3(B), w1(B)",
+        "w1(A), w2(A), w1(B), w3(B)",
+        "w3(B), w1(A), w1(B), w3(B)",
+        "w1(A), w2(B), w2(A), w1(B)"
+      ],
+      "explanation": "Jahan T2 ko T1 ke baad A likhna hai, wahan T1 ko usse pehle A chhodna hoga. Agar T1 baad me B likhta hai, to us pal **B pehle se uske paas** hona chahiye, kyunki release ke baad woh naya lock nahi le sakta.\n\n- **w1(A), w2(A), w1(B), w3(B)**: T1 A lock karke likhta hai, B lock karta hai, A chhodta hai. T2 A likhta hai. T1 B likhkar chhodta hai. T3 B likhta hai. Legal.\n- **w1(A), w2(A), w3(B), w1(B)**: T1 w2(A) se pehle se B pakde hai, isliye T3 pehle B nahi likh sakta. Ye conflict-serialisable (T3, T1, T2) hai, phir bhi 2PL ise nahi bana sakta.\n- **w3(B), w1(A), w1(B), w3(B)**: T1 ke liye T3 ko B chhodna padega, aur phir woh apne doosre write ke liye B dobara lock nahi kar sakta.\n- **w1(A), w2(B), w2(A), w1(B)**: T2 B pakadkar A chahta hai aur T1 ko B chahiye: koi order nahi chalta.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki har conflict-serialisable schedule 2PL se ban sakta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki chhoda hua lock dobara le sakte hain"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki alag items se shuru karne par dono takrate nahi"
+        }
+      ],
+      "revision_card": {
+        "front": "Kya 2PL har conflict-serialisable schedule bana sakta hai?",
+        "back": "Nahi. Sirf conflict-serialisable banata hai, par saare nahi."
+      }
+    }
+  }
+}

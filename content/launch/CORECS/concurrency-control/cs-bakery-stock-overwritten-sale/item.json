@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-bakery-stock-overwritten-sale",
+  "version": 1,
+  "title": "Two sales, one stock figure",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-dbms",
+  "topic": "concurrency-control",
+  "tags": {
+    "topics": [
+      "concurrency-control"
+    ],
+    "patterns": [
+      "lost-update"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "In PostgreSQL at READ COMMITTED, a bakery's cake stock is 10. The application reads the stock with a plain `SELECT` (no `FOR UPDATE`), subtracts in its own code, and writes the result as a fixed number.\n\n| Step | T1 (sells 3) | T2 (sells 2) |\n|---|---|---|\n| 1 | reads stock | |\n| 2 | | reads stock |\n| 3 | writes its result, commits | |\n| 4 | | writes its result, commits |\n\nWhat is the stock after step 4?",
+  "options": [
+    "5",
+    "7",
+    "8",
+    "10"
+  ],
+  "correct": 2,
+  "explanation": "Both transactions read 10. T1 computes 10 − 3 = 7 and commits it. T2 still holds the old 10 in application code, computes 10 − 2 = 8, and writes that constant over 7. The final stock is **8**: T1's sale is a **lost update**. READ COMMITTED does not stop this, because T2's write raises no error.\n\n5 would need the database to do the arithmetic, as in `SET stock = stock - 2`, or a locking read with `FOR UPDATE`. 7 assumes T2 is rejected, which PostgreSQL would do at REPEATABLE READ, not here. 10 would need both to roll back, and nothing fails.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "assumed both subtractions are applied"
+    },
+    {
+      "option": 1,
+      "mistake": "assumed the first committer wins at this level"
+    },
+    {
+      "option": 3,
+      "mistake": "assumed the conflict rolls both transactions back"
+    }
+  ],
+  "time_target_sec": 75,
+  "solver": "import json\nstock = 10\nlocal = {}\nfor txn, act, sold in [(\"T1\", \"r\", 3), (\"T2\", \"r\", 2), (\"T1\", \"w\", 3), (\"T2\", \"w\", 2)]:\n    if act == \"r\":\n        local[txn] = stock\n    else:\n        stock = local[txn] - sold\nassert stock not in (5, 7, 10)\nprint(json.dumps({\"answer\": str(stock)}))\n",
+  "revision_card": {
+    "front": "How does a read, compute in the app, write back cycle lose an update?",
+    "back": "The later write is based on a stale read; use an atomic update or a locking read."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Do sale, stock ka ek hi aankda",
+      "stem": "PostgreSQL me READ COMMITTED par ek bakery ka cake stock 10 hai. Application stock ko simple `SELECT` se padhti hai (`FOR UPDATE` nahi), apne code me ghatati hai, aur result ko fixed number ke roop me likhti hai.\n\n| Step | T1 (3 bechta hai) | T2 (2 bechta hai) |\n|---|---|---|\n| 1 | stock padhta hai | |\n| 2 | | stock padhta hai |\n| 3 | apna result likhta hai, commit | |\n| 4 | | apna result likhta hai, commit |\n\nStep 4 ke baad stock kitna hai?",
+      "options": [
+        "5",
+        "7",
+        "8",
+        "10"
+      ],
+      "explanation": "Dono transaction 10 padhte hain. T1 10 − 3 = 7 nikaal kar commit karta hai. T2 ke application code me abhi bhi purana 10 hai, woh 10 − 2 = 8 nikaalta hai aur 7 ke upar yeh constant likh deta hai. Aakhri stock **8** hai: T1 ki sale **lost update** ho gayi. READ COMMITTED ise nahi rokta, kyunki T2 ke write par koi error nahi aata.\n\n5 tab aata jab hisaab database karta, jaise `SET stock = stock - 2`, ya `FOR UPDATE` wala locking read hota. 7 maanta hai ki T2 reject hua, jo PostgreSQL REPEATABLE READ par karta, yahan nahi. 10 ke liye dono ka rollback chahiye, par kuch fail nahi hota.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "maan liya ki dono ghataav lag jaate hain"
+        },
+        {
+          "option": 1,
+          "mistake": "maan liya ki is level par pehla committer jeet-ta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "maan liya ki conflict dono ko rollback kar deta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "App me read, hisaab, write wale cycle me update kaise kho jaata hai?",
+        "back": "Baad wala write purane read par bana hota hai; atomic update ya locking read use karo."
+      }
+    }
+  }
+}
