@@ -1,0 +1,625 @@
+=== meta
+n: 6
+slug: classic-long-ledger-numbers-product
+title: Multiply two very long ledger numbers
+title_hg: Ledger ke do bahut lambe numbers ka product
+level: L3
+rating: 1900
+topics: divide-and-conquer, strings, math
+patterns: divide-and-conquer, karatsuba, big-integer
+fn: multiply
+related: classic-mango-crates-no-middle-average, classic-shop-floor-l-tiles-one-gap
+origin: Our own story of long numbers in a seed shop ledger, with our own tests; the classic idea is multiplying long digit strings with three half-size products.
+memory: 512
+time: 2
+=== statement.en
+Manpreet runs a seed shop for the farms around her village. For fun she multiplies the two longest numbers in her ledger, and they have far too many digits for any built-in integer type of most languages.
+
+**Given two whole numbers `a` and `b` as strings of digits, print their product** in the usual decimal form, without leading zeros. If the product is zero, print `0`.
+
+The numbers can have `400000` digits each. Multiplying every digit of one with every digit of the other is far too slow at that size.
+
+Write the function `multiply(a, b)` that returns the product as a string.
+=== statement.hg
+Manpreet apne gaon ke aas-paas ke kheton ke liye beej ki shop chalati hai. Mazey ke liye wo apne ledger ke do sabse lambe numbers ko multiply karti hai, aur unme itne digits hain ki zyadatar languages ka koi built-in integer type unhe nahi rakh sakta.
+
+**Do poore numbers `a` aur `b` digits ki strings ke roop me diye hain, unka product print karo** aam decimal roop me, bina leading zeros ke. Agar product zero hai to `0` print karo.
+
+Har number me `400000` digits tak ho sakte hain. Itne size par ek ke har digit ko doosre ke har digit se multiply karna bahut slow hai.
+
+Function `multiply(a, b)` likho jo product ko string me lautaye.
+=== input.en
+The first line has the number `a`, the second line the number `b`. Each is a string of digits without leading zeros; zero itself is written as `0`.
+=== input.hg
+Pehli line me number `a` hai, doosri line me number `b`. Dono bina leading zeros ke digits ki string hain; zero khud `0` likha jaata hai.
+=== output.en
+Print one line: the product of `a` and `b`.
+=== output.hg
+Ek line print karo: `a` aur `b` ka product.
+=== constraints
+- `1 ≤ digits in a ≤ 400000`
+- `1 ≤ digits in b ≤ 400000`
+- `a` and `b` have no leading zeros
+=== vars
+a string 1 4e5 # digits only
+b string 1 4e5 # digits only
+=== rules.en
+output_when_empty: There is no empty number; a zero product is printed as the single digit 0.
+=== rules.hg
+output_when_empty: Koi number khali nahi hota; zero product ek digit 0 print hota hai.
+=== hints.en
+- Cut both numbers at the same place into a high part and a low part. The product then needs four smaller products.
+- The two middle products are only ever added together. Can their sum come from the product of the two part sums?
+- `(ah + al)(bh + bl) - ah·bh - al·bl` is exactly the middle part, so three products are enough. Recurse, and handle short pieces directly.
+=== hints.hg
+- Dono numbers ko ek hi jagah se high part aur low part me kaato. Tab product ko chaar chhote products chahiye.
+- Beech ke do products hamesha jod kar hi kaam aate hain. Kya unka sum dono parts ke jod ke product se nikal sakta hai?
+- `(ah + al)(bh + bl) - ah·bh - al·bl` theek beech wala hissa hai, to teen products kaafi hain. Recursion chalao, aur chhote tukdon ko seedha multiply karo.
+=== brute
+time: O(n · m)
+space: O(n + m)
+en: School multiplication: multiply every digit of a with every digit of b, add into the right place, then carry.
+hg: School wala multiplication: a ke har digit ko b ke har digit se multiply karo, sahi jagah jodo, phir carry karo.
+code:
+def main():
+    a, b = sys.stdin.read().split()
+    total = [0] * (len(a) + len(b))
+    for i, x in enumerate(reversed(a)):
+        for j, y in enumerate(reversed(b)):
+            total[i + j] += (ord(x) - 48) * (ord(y) - 48)
+    carry = 0
+    for i in range(len(total)):
+        carry, total[i] = divmod(total[i] + carry, 10)
+    while len(total) > 1 and total[-1] == 0:
+        total.pop()
+    print("".join(map(str, reversed(total))))
+
+
+main()
+=== optimal
+time: O(n^1.585)
+space: O(n)
+en: Split both numbers at the same place, get the middle part from one product of sums, and recurse on three products; an interviewer may next ask about FFT for O(n log n).
+hg: Dono numbers ko ek jagah se kaato, beech wala hissa jod ke product se nikaalo, aur teen products par recursion chalao; interviewer aage O(n log n) wale FFT ke baare me pooch sakta hai.
+=== py
+from decimal import MAX_EMAX, MAX_PREC, MIN_EMIN, ROUND_FLOOR, Decimal, getcontext
+
+getcontext().prec = MAX_PREC
+getcontext().Emax = MAX_EMAX
+getcontext().Emin = MIN_EMIN
+
+
+def multiply(a, b):
+    # a and b are strings of digits; return their product as a string.
+    #> # TODO: your code here ~ return ""
+    # Decimal keeps long numbers in base ten, so cutting and shifting them is cheap.
+    longest = max(len(a), len(b))
+    limit = max(2, longest // 64)
+    done = []
+
+    def solve(x, y, size):
+        if size <= limit:
+            done.append(x * y)  # viz: small
+            return
+        half = size // 2
+        x_high = x.scaleb(-half).to_integral_value(rounding=ROUND_FLOOR)
+        y_high = y.scaleb(-half).to_integral_value(rounding=ROUND_FLOOR)
+        x_low = x - x_high.scaleb(half)
+        y_low = y - y_high.scaleb(half)
+        solve(x_high, y_high, size - half)
+        solve(x_low, y_low, half)
+        x_sum = x_high + x_low
+        y_sum = y_high + y_low
+        solve(x_sum, y_sum, max(x_sum.adjusted(), y_sum.adjusted()) + 1)
+        both = done.pop()
+        low = done.pop()
+        high = done.pop()
+        middle = both - high - low
+        done.append(high.scaleb(2 * half) + middle.scaleb(half) + low)  # viz: join
+
+    solve(Decimal(a), Decimal(b), longest)
+    return format(done[0].quantize(Decimal(1)), "f")
+    #<
+
+
+def main():
+    #> # read the input, solve, print ~ pass
+    a, b = sys.stdin.read().split()
+    print(multiply(a, b))
+    #<
+
+
+main()
+=== cpp
+//>
+// res gets the 2n products by place of a and b, before any carry.
+static void karatsuba(const long long* a, const long long* b, int n, long long* res) {
+    if (n <= 32) {
+        fill(res, res + 2 * n, 0LL);
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++) res[i + j] += a[i] * b[j];  // viz: small
+        return;
+    }
+    int h = n / 2, m = n - h;
+    karatsuba(a, b, h, res);
+    karatsuba(a + h, b + h, m, res + 2 * h);
+    vector<long long> sa(a + h, a + n), sb(b + h, b + n), mid(2 * m);
+    for (int i = 0; i < h; i++) {
+        sa[i] += a[i];
+        sb[i] += b[i];
+    }
+    karatsuba(sa.data(), sb.data(), m, mid.data());
+    for (int i = 0; i < 2 * h; i++) mid[i] -= res[i];
+    for (int i = 0; i < 2 * m; i++) mid[i] -= res[2 * h + i];
+    for (int i = 0; i < 2 * m; i++) res[h + i] += mid[i];  // viz: join
+}
+//<
+
+// a and b are strings of digits; return their product as a string.
+string multiply(const string& a, const string& b) {
+    //> // TODO: your code here ~ return "";
+    int n = (max(a.size(), b.size()) + 3) / 4;
+    auto limbs = [n](const string& s) {
+        vector<long long> out(n, 0);
+        int place = 1;
+        for (int i = 0; i < (int)s.size(); i++) {
+            if (i % 4 == 0) place = 1;
+            out[i / 4] += (s[s.size() - 1 - i] - '0') * place;
+            place *= 10;
+        }
+        return out;
+    };
+    vector<long long> x = limbs(a), y = limbs(b), res(2 * n);
+    karatsuba(x.data(), y.data(), n, res.data());
+    string out;
+    long long carry = 0;
+    for (int i = 0; i < 2 * n; i++) {
+        long long value = res[i] + carry;
+        carry = value / 10000;
+        value %= 10000;
+        for (int d = 0; d < 4; d++) {
+            out += char('0' + value % 10);
+            value /= 10;
+        }
+    }
+    while (out.size() > 1 && out.back() == '0') out.pop_back();
+    reverse(out.begin(), out.end());
+    return out;
+    //<
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    //> // read the input, solve, print
+    string a, b;
+    cin >> a >> b;
+    cout << multiply(a, b) << '\n';
+    //<
+    return 0;
+}
+=== java
+public class Main {
+    //>
+    // res[at..at+2n) gets the products by place of a[i..i+n) and b[i..i+n), before any carry.
+    static void karatsuba(long[] a, long[] b, int from, int n, long[] res, int at) {
+        if (n <= 32) {
+            for (int i = 0; i < 2 * n; i++) res[at + i] = 0;
+            for (int i = 0; i < n; i++)
+                for (int j = 0; j < n; j++) res[at + i + j] += a[from + i] * b[from + j];  // viz: small
+            return;
+        }
+        int h = n / 2, m = n - h;
+        karatsuba(a, b, from, h, res, at);
+        karatsuba(a, b, from + h, m, res, at + 2 * h);
+        long[] sa = new long[m], sb = new long[m], mid = new long[2 * m];
+        for (int i = 0; i < m; i++) {
+            sa[i] = a[from + h + i] + (i < h ? a[from + i] : 0);
+            sb[i] = b[from + h + i] + (i < h ? b[from + i] : 0);
+        }
+        karatsuba(sa, sb, 0, m, mid, 0);
+        for (int i = 0; i < 2 * h; i++) mid[i] -= res[at + i];
+        for (int i = 0; i < 2 * m; i++) mid[i] -= res[at + 2 * h + i];
+        for (int i = 0; i < 2 * m; i++) res[at + h + i] += mid[i];  // viz: join
+    }
+
+    static long[] limbs(String s, int n) {
+        long[] out = new long[n];
+        int place = 1;
+        for (int i = 0; i < s.length(); i++) {
+            if (i % 4 == 0) place = 1;
+            out[i / 4] += (s.charAt(s.length() - 1 - i) - '0') * place;
+            place *= 10;
+        }
+        return out;
+    }
+    //<
+
+    // a and b are strings of digits; return their product as a string.
+    static String multiply(String a, String b) {
+        //> // TODO: your code here ~ return "";
+        int n = (Math.max(a.length(), b.length()) + 3) / 4;
+        long[] res = new long[2 * n];
+        karatsuba(limbs(a, n), limbs(b, n), 0, n, res, 0);
+        StringBuilder out = new StringBuilder();
+        long carry = 0;
+        for (int i = 0; i < 2 * n; i++) {
+            long value = res[i] + carry;
+            carry = value / 10000;
+            value %= 10000;
+            for (int d = 0; d < 4; d++) {
+                out.append((char) ('0' + value % 10));
+                value /= 10;
+            }
+        }
+        int length = out.length();
+        while (length > 1 && out.charAt(length - 1) == '0') length--;
+        out.setLength(length);
+        return out.reverse().toString();
+        //<
+    }
+
+    public static void main(String[] args) throws IOException {
+        In in = new In();
+        //> // read the input, solve, print
+        String a = in.next();
+        String b = in.next();
+        System.out.println(multiply(a, b));
+        //<
+    }
+}
+=== c
+//>
+/* res gets the 2n products by place of a and b, before any carry; spare is free room. */
+static void karatsuba(const long long* a, const long long* b, int n, long long* res, long long* spare) {
+    if (n <= 32) {
+        for (int i = 0; i < 2 * n; i++) res[i] = 0;
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++) res[i + j] += a[i] * b[j];
+        return;
+    }
+    int h = n / 2, m = n - h;
+    karatsuba(a, b, h, res, spare);
+    karatsuba(a + h, b + h, m, res + 2 * h, spare);
+    long long* sa = spare;
+    long long* sb = spare + m;
+    long long* mid = spare + 2 * m;
+    for (int i = 0; i < m; i++) {
+        sa[i] = a[h + i] + (i < h ? a[i] : 0);
+        sb[i] = b[h + i] + (i < h ? b[i] : 0);
+    }
+    karatsuba(sa, sb, m, mid, spare + 4 * m);
+    for (int i = 0; i < 2 * h; i++) mid[i] -= res[i];
+    for (int i = 0; i < 2 * m; i++) mid[i] -= res[2 * h + i];
+    for (int i = 0; i < 2 * m; i++) res[h + i] += mid[i];
+}
+
+static void to_limbs(const char* s, long long* out, int n) {
+    int length = (int)strlen(s), place = 1;
+    for (int i = 0; i < n; i++) out[i] = 0;
+    for (int i = 0; i < length; i++) {
+        if (i % 4 == 0) place = 1;
+        out[i / 4] += (s[length - 1 - i] - '0') * place;
+        place *= 10;
+    }
+}
+//<
+
+/* a and b are strings of digits; returns their product in a new string. */
+char* multiply(const char* a, const char* b) {
+    //> /* TODO: your code here */ ~ return (char*)calloc(1, 1);
+    int longest = (int)(strlen(a) > strlen(b) ? strlen(a) : strlen(b));
+    int n = (longest + 3) / 4;
+    long long* x = (long long*)malloc(n * sizeof(long long));
+    long long* y = (long long*)malloc(n * sizeof(long long));
+    long long* res = (long long*)malloc(2 * n * sizeof(long long));
+    long long* spare = (long long*)malloc((8 * n + 2000) * sizeof(long long));
+    to_limbs(a, x, n);
+    to_limbs(b, y, n);
+    karatsuba(x, y, n, res, spare);
+    char* out = (char*)malloc(8 * n + 1);
+    int length = 0;
+    long long carry = 0;
+    for (int i = 0; i < 2 * n; i++) {
+        long long value = res[i] + carry;
+        carry = value / 10000;
+        value %= 10000;
+        for (int d = 0; d < 4; d++) {
+            out[length++] = (char)('0' + value % 10);
+            value /= 10;
+        }
+    }
+    while (length > 1 && out[length - 1] == '0') length--;
+    out[length] = '\0';
+    for (int i = 0, j = length - 1; i < j; i++, j--) {
+        char keep = out[i];
+        out[i] = out[j];
+        out[j] = keep;
+    }
+    free(x);
+    free(y);
+    free(res);
+    free(spare);
+    return out;
+    //<
+}
+
+int main(void) {
+    //> /* read the input, solve, print */
+    static char a[400005], b[400005];
+    if (scanf("%400000s %400000s", a, b) != 2) return 0;
+    char* answer = multiply(a, b);
+    puts(answer);
+    free(answer);
+    //<
+    return 0;
+}
+=== js
+const [a, b] = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean);
+
+//>
+// res[at..at+2n) gets the products by place of x[i..i+n) and y[j..j+n), before any carry.
+// stack is one buffer for the sums and the middle products, used from position free on.
+function karatsuba(x, i, y, j, n, res, at, stack, free) {
+  if (n <= 32) {
+    for (let p = 0; p < 2 * n; p++) res[at + p] = 0;
+    for (let p = 0; p < n; p++) {
+      const v = x[i + p];
+      for (let q = 0; q < n; q++) res[at + p + q] += v * y[j + q];
+    }
+    return;
+  }
+  const h = n >> 1;
+  const m = n - h;
+  karatsuba(x, i, y, j, h, res, at, stack, free);
+  karatsuba(x, i + h, y, j + h, m, res, at + 2 * h, stack, free);
+  const sx = free;
+  const sy = free + m;
+  const mid = free + 2 * m;
+  for (let p = 0; p < m; p++) {
+    stack[sx + p] = x[i + h + p] + (p < h ? x[i + p] : 0);
+    stack[sy + p] = y[j + h + p] + (p < h ? y[j + p] : 0);
+  }
+  karatsuba(stack, sx, stack, sy, m, stack, mid, stack, free + 4 * m);
+  for (let p = 0; p < 2 * h; p++) stack[mid + p] -= res[at + p];
+  for (let p = 0; p < 2 * m; p++) stack[mid + p] -= res[at + 2 * h + p];
+  for (let p = 0; p < 2 * m; p++) res[at + h + p] += stack[mid + p];
+}
+//<
+
+// a and b are strings of digits; return their product as a string.
+function multiply(a, b) {
+  //> // TODO: your code here ~ return "";
+  const n = Math.ceil(Math.max(a.length, b.length) / 3);
+  const limbs = (s) => {
+    const out = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      const end = s.length - 3 * i;
+      if (end > 0) out[i] = Number(s.slice(Math.max(0, end - 3), end));
+    }
+    return out;
+  };
+  const res = new Float64Array(2 * n);
+  karatsuba(limbs(a), 0, limbs(b), 0, n, res, 0, new Float64Array(8 * n + 2000), 0);
+  const parts = [];
+  let carry = 0;
+  for (let i = 0; i < 2 * n; i++) {
+    const value = res[i] + carry;
+    carry = Math.floor(value / 1000);
+    parts.push(String(value % 1000).padStart(3, "0"));
+  }
+  return parts.reverse().join("").replace(/^0+(?=\d)/, "");
+  //<
+}
+
+//> // read the input, solve, print
+console.log(multiply(a, b));
+//<
+=== wrong every-pair-of-limbs cpp TLE
+why: Multiplies every group of four digits with every group of the other number, which is 10^10 steps at the largest size.
+<<<
+    karatsuba(x.data(), y.data(), n, res.data());
+---
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++) res[i + j] += x[i] * y[j];
+>>>
+=== wrong top-limb-left-out cpp WA
+why: Adds the two halves only up to the shorter half, so the top piece of the longer half is lost when the length is odd.
+<<<
+    vector<long long> sa(a + h, a + n), sb(b + h, b + n), mid(2 * m);
+---
+    vector<long long> sa(m, 0), sb(m, 0), mid(2 * m);
+    for (int i = 0; i < h; i++) {
+        sa[i] = a[h + i];
+        sb[i] = b[h + i];
+    }
+>>>
+=== wrong zero-prints-nothing py WA
+why: Strips every leading zero from the answer, so a product of zero becomes an empty line.
+<<<
+    return format(done[0].quantize(Decimal(1)), "f")
+---
+    return format(done[0].quantize(Decimal(1)), "f").lstrip("0")
+>>>
+=== wrong floating-numbers js WA
+why: Converts the strings to ordinary numbers, which keep only about 16 digits.
+const [a, b] = require("fs").readFileSync(0, "utf8").split(/\s+/).filter(Boolean);
+const value = Number(a) * Number(b);
+console.log(Number.isFinite(value) ? BigInt(value).toString() : "0");
+=== gen
+kind = A[1]
+
+
+def digits(n, style="random"):
+    if style == "nines":
+        return "9" * n
+    if style == "power":
+        return "1" + "0" * (n - 1)
+    if style == "sparse":
+        row = ["0"] * n
+        for _ in range(20):
+            row[rng.randrange(n)] = str(rng.randint(1, 9))
+        row[0] = str(rng.randint(1, 9))
+        return "".join(row)
+    pool = "0123456789" if style == "random" else "0009"
+    return str(rng.randint(1, 9)) + "".join(rng.choices(pool, k=n - 1))
+
+
+if kind == "small":
+    for _ in range(2):
+        if rng.random() < 0.05:
+            print(0)
+        else:
+            print(digits(rng.randint(1, 40), rng.choice(["random", "random", "random", "nines", "power", "few"])))
+elif kind == "middle":
+    print(digits(rng.randint(100, 3000), rng.choice(["random", "nines", "few"])))
+    print(digits(rng.randint(100, 3000)))
+elif kind == "large":
+    print(digits(rng.randint(100000, 250000)))
+    print(digits(rng.randint(100000, 250000), rng.choice(["random", "few", "sparse"])))
+else:
+    print(digits(A[2], A[4]))
+    if A[3] == 0:
+        print(0)
+    else:
+        print(digits(A[3], A[4]))
+=== valid
+for _ in range(2):
+    s = line().strip()
+    need(1 <= len(s) <= 400000, "the number of digits is out of range")
+    need(all(ch in "0123456789" for ch in s), "only digits are allowed")
+    need(s == "0" or s[0] != "0", "no leading zeros")
+=== dry
+watch: x, y, size, half, done
+vars: size
+stack: done | finished products
+step: small | done @ len(done) - 1 | A short pair of size {size} is multiplied directly, and its product is kept. | Size {size} ka chhota jodaa seedha multiply hota hai, aur uska product rakh lete hain.
+step: join | done @ len(done) - 1 | The three products are joined: the middle part is the third minus the other two. | Teeno products jodte hain: beech wala hissa teesre me se baaki do ghata kar milta hai.
+end_en: Printed {join($out)}, built from three products in place of four.
+end_hg: Print hua {join($out)}, jo chaar ki jagah teen products se bana.
+alt_en: 12 times 21, 34 times 43 and 46 times 64 are found, then joined into one answer.
+alt_hg: 12 guna 21, 34 guna 43 aur 46 guna 64 nikalte hain, phir ek jawab me judte hain.
+=== sample
+1234
+2143
+->
+2644462
+en: Cut both into two halves. The three products are 12·21 = 252, 34·43 = 1462 and 46·64 = 2944. The middle part is 2944 - 252 - 1462 = 1230, so the answer is 252·10000 + 1230·100 + 1462.
+hg: Dono ko do halves me kaato. Teen products hain 12·21 = 252, 34·43 = 1462 aur 46·64 = 2944. Beech wala hissa 2944 - 252 - 1462 = 1230 hai, to jawab 252·10000 + 1230·100 + 1462 hai.
+=== sample
+999
+99
+->
+98901
+en: The numbers may have different lengths. 999 times 99 is 999 times 100 minus 999, which is 98901.
+hg: Numbers ki length alag ho sakti hai. 999 guna 99, 999 guna 100 me se 999 ghatane jitna hai, yaani 98901.
+=== tests minimal
+# zero times zero
+0
+0
+---
+# one digit each with a carry
+9
+9
+=== tests edge
+# a long number times zero
+123456789012345678901234567890
+0
+---
+# one digit times many digits
+7
+142857142857142857142857142857142857
+---
+# powers of ten leave many zeros
+1000000000000000000000
+1000000000000000000000
+---
+# all nines of different lengths
+99999999999999999999999999999999999999
+999999999
+---
+# a length just over one block of the recursion
+123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012
+987654321098765432109876543210987654321098765432109876543210987654321098765432109876543210987654321098765432109876543210987654321098765432109876543210987654321
+=== args boundary nobrute
+1 fixed 400000 400000 nines
+2 fixed 400000 1 nines
+=== args output_edge nobrute
+3 fixed 400000 400000 power
+=== args random_small
+4 small
+5 small
+6 small
+7 small
+8 small
+9 small
+10 small
+11 small
+12 small
+13 small
+14 small
+15 small
+16 small
+17 small
+18 small
+19 small
+20 small
+21 small
+22 small
+23 small
+24 small
+25 small
+40 small
+41 small
+=== args random_large nobrute
+26 middle
+27 middle
+28 middle
+29 middle
+30 middle
+31 middle
+32 large
+33 large
+=== args anti nobrute
+34 fixed 400000 400000 random
+35 fixed 399999 399999 random
+36 fixed 400000 399997 nines
+37 fixed 400000 400000 few
+38 fixed 390001 400000 random
+39 fixed 400000 0 random
+=== card.en
+front: How do you multiply two long numbers faster than digit by digit?
+back: Split both at the same place. Compute high·high, low·low and (sum)·(sum); the middle is the third minus the other two. Three calls of half size give O(n^1.585).
+=== card.hg
+front: Do lambe numbers ko digit-by-digit se tez kaise multiply karein?
+back: Dono ko ek jagah se kaato. high·high, low·low aur (jod)·(jod) nikaalo; beech wala hissa teesre me se baaki do ghata kar. Aadhe size ke teen calls se O(n^1.585).
+=== editorial.en
+task: Multiply two whole numbers given as strings of up to 400000 digits each.
+sample: Both numbers split into `12|34` and `21|43`. The high product is 252, the low one 1462, and the product of the sums 46 and 64 is 2944. So the middle part is 1230 and the answer is 2644462.
+points:
+- The numbers are text; no ordinary integer type can hold them.
+- The two numbers may have very different lengths.
+- Zero is written as a single `0`, and so is a zero product.
+note: Some languages have a big integer type. It hides the whole idea; in an interview write the split yourself.
+example: 58 times 47
+walk: High parts 5 and 4, low parts 8 and 7. High product 20, low product 56. Sums 13 and 11 give 143. The middle is 143 - 20 - 56 = 67. So the answer is 20·100 + 67·10 + 56 = 2726.
+why: Small numbers show the subtraction and the carry clearly.
+brute: Multiply every digit with every digit. With 400000 digits each that is 1.6·10^11 steps. Packing four digits into one cell still needs 10^10.
+optimal: Write `a = ah·B + al` and `b = bh·B + bl`, where `B` is a power of ten. The product is `ah·bh·B² + (ah·bl + al·bh)·B + al·bl`. The middle bracket equals `(ah + al)(bh + bl) - ah·bh - al·bl`. So three products of half the length are enough, instead of four. Recurse until the pieces are short, then multiply directly. Carry only once, at the end.
+mistake: Cutting the two numbers at different places, or losing the extra top piece of a sum when the length is odd.
+last: Saving one product out of four at every level changes the growth from n² to about n^1.585.
+=== editorial.hg
+task: Do poore numbers ko multiply karo jo strings ke roop me diye hain, har ek me 400000 digits tak.
+sample: Dono numbers `12|34` aur `21|43` me katte hain. High product 252, low wala 1462, aur jod 46 aur 64 ka product 2944 hai. To beech wala hissa 1230 hai aur jawab 2644462.
+points:
+- Numbers text hain; koi aam integer type unhe nahi rakh sakta.
+- Dono numbers ki length bahut alag ho sakti hai.
+- Zero ek `0` likha jaata hai, aur zero product bhi.
+note: Kuch languages me big integer type hota hai. Wo poora idea chhupa deta hai; interview me split khud likho.
+example: 58 guna 47
+walk: High parts 5 aur 4, low parts 8 aur 7. High product 20, low product 56. Jod 13 aur 11 se 143 milta hai. Beech wala 143 - 20 - 56 = 67. To jawab 20·100 + 67·10 + 56 = 2726.
+why: Chhote numbers me ghatana aur carry saaf dikhte hain.
+brute: Har digit ko har digit se multiply karo. Har number me 400000 digits hon to ye 1.6·10^11 steps hain. Chaar digits ek cell me pack karne par bhi 10^10 lagte hain.
+optimal: `a = ah·B + al` aur `b = bh·B + bl` likho, jahan `B` das ki power hai. Product `ah·bh·B² + (ah·bl + al·bh)·B + al·bl` hai. Beech wala bracket `(ah + al)(bh + bl) - ah·bh - al·bl` ke barabar hai. To chaar ki jagah aadhi length ke teen products kaafi hain. Tukde chhote hone tak recursion, phir seedha multiply. Carry sirf ek baar, aakhir me.
+mistake: Dono numbers ko alag jagah se kaatna, ya length odd hone par jod ka extra top tukda kho dena.
+last: Har level par chaar me se ek product bachane se growth n² se lagbhag n^1.585 ho jaati hai.
