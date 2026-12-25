@@ -35,7 +35,7 @@ Minute 4 par cave A ki heat 20 aur speed 2 hai, cave B ki heat 9 aur speed 5. Le
 
 ### Brute force
 
-Har raaste par chalo: 50000 guna 30000 caves tak.
+Har raaste par chalo: 50000 guna 75000 caves tak.
 
 ### Optimal
 

@@ -33,7 +33,7 @@ def ints(count=None, lo=None, hi=None):
 
 
 n, q = ints(2)
-need(2 <= n <= 30000 and 1 <= q <= 50000, "n or q is out of range")
+need(2 <= n <= 75000 and 1 <= q <= 50000, "n or q is out of range")
 for i, x in enumerate(ints(n - 1, 1)):
     need(x < i + 2, f"cave {i + 2} must be dug from a smaller number")
 asked = 0

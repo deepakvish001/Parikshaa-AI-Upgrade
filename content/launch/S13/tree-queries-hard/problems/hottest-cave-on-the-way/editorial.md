@@ -35,7 +35,7 @@ At minute 4 cave A has heat 20 and speed 2, cave B has heat 9 and speed 5. The l
 
 ### Brute force
 
-Walk along each route: up to 50000 times 30000 caves.
+Walk along each route: up to 50000 times 75000 caves.
 
 ### Optimal
 

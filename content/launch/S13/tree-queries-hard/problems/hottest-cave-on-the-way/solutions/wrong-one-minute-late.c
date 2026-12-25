@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define MOST 30005
+#define MOST 75005
 #define NEVER 1000000000
 static int under[MOST], heavy[MOST], top[MOST], depth[MOST];  // of a cave: the caves below it with itself, the next cave of its chain, the head of its chain, its depth in the chain
 static int first[MOST], length[MOST];  // of a head: its tree has the nodes first + 1, first + 2, ...; the caves of its chain
