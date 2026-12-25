@@ -1,0 +1,884 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "flag-lines-that-can-match",
+  "version": 1,
+  "title": "The flag line drill",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1900,
+  "tags": {
+    "topics": [
+      "invariants",
+      "prefix-sums",
+      "hashing"
+    ],
+    "patterns": [
+      "alternating-signature",
+      "prefix-hash-count"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own scout drill with our own numbers and tests; an invariant by odd and even positions with prefix counting is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has the string `s`. The second line has the string `t`.",
+  "output_format": "Print one integer, the number of pieces of `s` that can be changed into `t`.",
+  "constraints": "- `1 ≤ |s|, |t| ≤ 200000`\n- `s` and `t` use only the letters `a`, `b`, `c`",
+  "constraints_structured": [
+    {
+      "name": "s",
+      "type": "string",
+      "min": 1,
+      "max": 200000
+    },
+    {
+      "name": "t",
+      "type": "string",
+      "min": 1,
+      "max": 200000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no piece can be changed into t, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-start-place-ignored.py"
+      },
+      "expect": "WA",
+      "why": "Forgets that the signs flip for a piece that starts at an even place of s."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-parity-of-colours.py"
+      },
+      "expect": "WA",
+      "why": "Looks only at whether each colour appears an odd or even number of times."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-same-length-only.py"
+      },
+      "expect": "WA",
+      "why": "Slides a window of the length of t, though a longer or shorter piece can be changed into t too."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-small-counter.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the answer in 32 bits, though there are up to 20 billion pieces."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-piece.py"
+      },
+      "expect": "TLE",
+      "why": "Computes the signature of every piece from every start, about 20 billion steps."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "abcab\nc\n",
+          "expected": "2\n",
+          "explanation": "The piece `c` is the pattern itself. The whole line `abcab` works too: turn its last three flags to get `abbac`, then take down `bb`, then `aa`. Only `c` is left."
+        },
+        {
+          "input": "aabba\nbb\n",
+          "expected": "4\n",
+          "explanation": "The line `bb` can be taken down to nothing, so a piece works when it can be emptied: `aa`, `aabb`, `bb` and `abba`. There are 4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "a\na\n",
+          "note": "one flag that matches"
+        },
+        {
+          "input": "a\nb\n",
+          "note": "one flag that does not"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "aa\ncc\n",
+          "note": "two equal flags against a pair of another colour"
+        },
+        {
+          "input": "ab\nabccc\n",
+          "note": "a pattern longer than the line"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "abcabc\ncbacba\n",
+          "note": "turning three flags is needed"
+        },
+        {
+          "input": "ababab\nba\n",
+          "note": "same colours on the other places"
+        },
+        {
+          "input": "cab\nab\n",
+          "note": "a piece that starts at an even place"
+        },
+        {
+          "input": "abcabc\naa\n",
+          "note": "emptying needs turns first"
+        },
+        {
+          "input": "bbbbbab\naccbbba\n",
+          "note": "a long pattern that shrinks to one flag"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "ababab\nc\n",
+          "note": "nothing can match"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          1,
+          "random"
+        ],
+        [
+          2,
+          6,
+          2,
+          "random"
+        ],
+        [
+          3,
+          7,
+          2,
+          "random"
+        ],
+        [
+          4,
+          7,
+          3,
+          "random"
+        ],
+        [
+          5,
+          8,
+          1,
+          "random"
+        ],
+        [
+          6,
+          8,
+          4,
+          "random"
+        ],
+        [
+          7,
+          6,
+          6,
+          "random"
+        ],
+        [
+          8,
+          8,
+          2,
+          "two"
+        ],
+        [
+          9,
+          8,
+          3,
+          "two"
+        ],
+        [
+          10,
+          8,
+          4,
+          "cut"
+        ],
+        [
+          11,
+          8,
+          5,
+          "cut"
+        ],
+        [
+          12,
+          7,
+          7,
+          "turned"
+        ],
+        [
+          13,
+          8,
+          5,
+          "turned"
+        ],
+        [
+          14,
+          8,
+          3,
+          "turned"
+        ],
+        [
+          15,
+          8,
+          2,
+          "same"
+        ],
+        [
+          16,
+          8,
+          3,
+          "same"
+        ],
+        [
+          17,
+          8,
+          2,
+          "pairs"
+        ],
+        [
+          18,
+          8,
+          4,
+          "alt"
+        ],
+        [
+          19,
+          8,
+          3,
+          "alt"
+        ],
+        [
+          20,
+          8,
+          3,
+          "shifted"
+        ],
+        [
+          21,
+          8,
+          3,
+          "cycle"
+        ],
+        [
+          22,
+          6,
+          1,
+          "nothing"
+        ],
+        [
+          23,
+          8,
+          2,
+          "erasable"
+        ],
+        [
+          24,
+          8,
+          1,
+          "one"
+        ],
+        [
+          25,
+          8,
+          7,
+          "bias"
+        ],
+        [
+          26,
+          4,
+          7,
+          "random"
+        ],
+        [
+          27,
+          8,
+          6,
+          "cycle"
+        ],
+        [
+          101,
+          8,
+          7,
+          "random"
+        ],
+        [
+          102,
+          5,
+          1,
+          "two"
+        ],
+        [
+          103,
+          5,
+          5,
+          "cut"
+        ],
+        [
+          104,
+          7,
+          1,
+          "turned"
+        ],
+        [
+          105,
+          7,
+          2,
+          "erasable"
+        ],
+        [
+          106,
+          7,
+          7,
+          "bias"
+        ],
+        [
+          107,
+          7,
+          6,
+          "random"
+        ],
+        [
+          108,
+          5,
+          4,
+          "two"
+        ],
+        [
+          109,
+          4,
+          1,
+          "cut"
+        ],
+        [
+          110,
+          4,
+          3,
+          "turned"
+        ],
+        [
+          111,
+          7,
+          7,
+          "erasable"
+        ],
+        [
+          112,
+          6,
+          4,
+          "bias"
+        ],
+        [
+          113,
+          5,
+          3,
+          "random"
+        ],
+        [
+          114,
+          5,
+          1,
+          "two"
+        ],
+        [
+          115,
+          4,
+          3,
+          "cut"
+        ],
+        [
+          116,
+          5,
+          2,
+          "turned"
+        ],
+        [
+          117,
+          7,
+          7,
+          "erasable"
+        ],
+        [
+          118,
+          6,
+          4,
+          "bias"
+        ],
+        [
+          119,
+          8,
+          4,
+          "random"
+        ],
+        [
+          120,
+          7,
+          2,
+          "two"
+        ],
+        [
+          121,
+          7,
+          4,
+          "cut"
+        ],
+        [
+          122,
+          4,
+          3,
+          "turned"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          200000,
+          2,
+          "random"
+        ],
+        [
+          32,
+          200000,
+          5,
+          "cut"
+        ],
+        [
+          33,
+          200000,
+          1000,
+          "turned"
+        ],
+        [
+          34,
+          200000,
+          100000,
+          "turned"
+        ],
+        [
+          35,
+          200000,
+          3,
+          "two"
+        ],
+        [
+          36,
+          200000,
+          201,
+          "bias"
+        ],
+        [
+          37,
+          150000,
+          7,
+          "random"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          200000,
+          2,
+          "same"
+        ],
+        [
+          42,
+          200000,
+          1,
+          "same"
+        ],
+        [
+          43,
+          200000,
+          200000,
+          "same"
+        ],
+        [
+          44,
+          200000,
+          2,
+          "pairs"
+        ],
+        [
+          45,
+          200000,
+          2,
+          "erasable"
+        ],
+        [
+          46,
+          200000,
+          2000,
+          "alt"
+        ],
+        [
+          47,
+          200000,
+          2000,
+          "shifted"
+        ],
+        [
+          48,
+          200000,
+          3,
+          "cycle"
+        ],
+        [
+          49,
+          200000,
+          5,
+          "nothing"
+        ],
+        [
+          50,
+          199999,
+          1,
+          "one"
+        ],
+        [
+          51,
+          100,
+          200000,
+          "random"
+        ],
+        [
+          201,
+          200000,
+          4,
+          "turned"
+        ],
+        [
+          202,
+          200000,
+          99999,
+          "erasable"
+        ],
+        [
+          203,
+          200000,
+          1000,
+          "bias"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Number the places of a line 1, 2, 3, ... Where can one flag travel with the third move, and what does a removed pair take away?",
+    "A flag always stays on an odd place or always on an even place. For each colour, look at (number on odd places) minus (number on even places).",
+    "Two lines match exactly when these three numbers agree. Take them with prefix sums over `s`, remember that the signs flip for a piece that starts at an even place, and count with a map."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(3^L + n^2), L is the longest line used",
+      "space": "O(3^L)",
+      "summary": "Explore every line reachable from t with the three moves, then look up every piece of s among them. Only for very short lines."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + m)",
+      "space": "O(n)",
+      "summary": "A line is fixed, up to the moves, by odd-minus-even counts of the three colours. Count pieces with that signature using prefix sums and a map."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "flag-lines-that-can-match-run",
+      "kind": "dry-run",
+      "alt": "The first sample. After each flag the three running counts are updated and matching starts are looked up.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "ch",
+          "now",
+          "total",
+          "side"
+        ],
+        "steps": {
+          "flag": {
+            "caption": "Flag {ch}: the running counts are updated; pieces that end here bring the total to {total}.",
+            "focus": {
+              "layer": "now",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the number of pieces that match."
+        },
+        "view": [
+          {
+            "id": "now",
+            "layer": "array",
+            "label": "odd minus even count of a, b, c so far",
+            "value": "now"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "ch",
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Moves delete or insert equal neighbours and reverse any three in a row. When can one word become another?",
+    "back": "Letters keep the parity of their place. The invariant, and it is complete, is (odd places - even places) per letter. Count substrings with prefix vectors; the sign flips with the start parity."
+  },
+  "related": [
+    "retiring-room-nearest-wanted-number-queue",
+    "handshakes-big",
+    "forest-guard-stretches-pieces-and-share",
+    "chessboard-squares-big"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Flag line ki drill",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me string `s` hai. Doosri line me string `t` hai.",
+      "output_format": "Ek integer print karo, `s` ke un pieces ki ginti jinhe `t` me badla ja sakta hai.",
+      "constraints": "- `1 ≤ |s|, |t| ≤ 200000`\n- `s` aur `t` me sirf `a`, `b`, `c` letters hain",
+      "statement_rules": {
+        "output_when_empty": "Agar koi piece t me nahi badal sakta, to 0 print karo."
+      },
+      "hints": [
+        "Line ki jagahon ko 1, 2, 3, ... number do. Teesre move se ek flag kahan tak ja sakta hai, aur hataaya gaya pair kya le jaata hai?",
+        "Flag hamesha odd jagah par ya hamesha even jagah par rehta hai. Har rang ke liye (odd jagahon par ginti) minus (even jagahon par ginti) dekho.",
+        "Do lines tabhi match karti hain jab ye teen numbers barabar hon. Inhe `s` par prefix sums se nikalo, yaad rakho ki even jagah se shuru piece me sign ulte ho jaate hain, aur map se gino."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Teen moves se t se banne wali har line explore karo, phir s ka har piece unme dhoondo. Sirf bahut chhoti lines ke liye."
+        },
+        {
+          "name": "optimal",
+          "summary": "Moves ke andar line teeno rangon ke odd-minus-even counts se tay hoti hai. Prefix sums aur map se us signature wale pieces gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Piece `c` khud pattern hai. Poori line `abcab` bhi chalti hai: aakhri teen flags ulto to `abbac` banta hai, phir `bb` utaaro, phir `aa`. Sirf `c` bachta hai."
+            },
+            {
+              "explanation": "Line `bb` poori utaari ja sakti hai, to wahi piece chalta hai jo khaali ho sake: `aa`, `aabb`, `bb` aur `abba`. Kul 4."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "flag-lines-that-can-match-run",
+          "alt": "Pehla sample. Har flag ke baad teen running counts update hote hain aur match karne wale starts dhoonde jaate hain.",
+          "data": {
+            "steps": {
+              "flag": {
+                "caption": "Flag {ch}: running counts update hue; yahan khatam hone wale pieces se total {total} hua."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: match karne wale pieces ki ginti."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Moves barabar padosi delete ya insert karte hain aur koi teen ulta dete hain. Ek word doosra kab ban sakta hai?",
+        "back": "Letters apni jagah ki parity rakhte hain. Invariant, aur ye poora hai, har letter ka (odd jagah - even jagah) hai. Prefix vectors se substrings gino; start parity se sign ulta hota hai."
+      }
+    }
+  }
+}

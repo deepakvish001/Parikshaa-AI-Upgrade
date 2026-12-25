@@ -1,0 +1,659 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "folded-walk-note-farthest-point",
+  "version": 1,
+  "title": "The folded walk note",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 1700,
+  "tags": {
+    "topics": [
+      "strings",
+      "stacks",
+      "math"
+    ],
+    "patterns": [
+      "nested-format-stack",
+      "segment-composition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own ranger story with our own note format, numbers and tests; summarising a repeated block of moves without unfolding it is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "reserved": true,
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "One line with the note. It has only digits, the letters `N`, `S`, `E`, `W` and brackets, with no spaces.",
+  "output_format": "Print three integers: the largest distance, then `x` and `y` of the end point.",
+  "constraints": "- `1 ≤ length of note ≤ 10^5`\n- Every number is from `1` to `10^12`, with no leading zero, and is followed by a letter or `(`.\n- Brackets match, and no group is empty.\n- The whole walk has at most `10^15` steps.",
+  "constraints_structured": [
+    {
+      "name": "note",
+      "type": "string",
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "The note is never empty. A walk that ends at the camp still prints its largest distance and then 0 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-last-copy.cpp"
+      },
+      "expect": "WA",
+      "why": "Looks for the peak only in the first copy of a repeated block and at its end, but not inside the last copy."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-group-keeps-outer-peaks.py"
+      },
+      "expect": "WA",
+      "why": "Starts a new group with the peaks of the outer note instead of zeros, so old distances are shifted and counted again."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-digit-counts.py"
+      },
+      "expect": "WA",
+      "why": "Reads only the last digit of a number, so a count such as 12 becomes 2."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-small-integers.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the repeat count in a 32-bit int."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-copy-by-copy.py"
+      },
+      "expect": "TLE",
+      "why": "Adds a repeated block once for every copy, and there can be 10^12 copies."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "2N3(2EN)4S\n",
+          "expected": "11 6 1\n",
+          "explanation": "The walk goes 2 north to (0, 2). The group is walked 3 times and ends at (6, 5), which is 11 from the camp. Then 4 steps south end it at (6, 1)."
+        },
+        {
+          "input": "W3(NS)2E\n",
+          "expected": "2 1 0\n",
+          "explanation": "After `W` the walk is at (-1, 0). Each copy of the group goes to (-1, 1) and back, distance 2. It ends at (1, 0)."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "N\n",
+          "note": "one step"
+        },
+        {
+          "input": "1(W)\n",
+          "note": "one step in a group"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1000000000000E\n",
+          "note": "the longest single run"
+        },
+        {
+          "input": "500(1000000000000N1000000000000S)\n",
+          "note": "the walk of exactly 10^15 steps back and forth"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3(E5N5S)\n",
+          "note": "the peak is inside the last copy"
+        },
+        {
+          "input": "5N5S5E\n",
+          "note": "the two peaks happen at different moments"
+        },
+        {
+          "input": "20W4(3E2N2S)\n",
+          "note": "the block drifts back towards the camp and past it"
+        },
+        {
+          "input": "7(NESW)\n",
+          "note": "a group that does not move at all"
+        },
+        {
+          "input": "12(10N2(11E))105S\n",
+          "note": "counts with several digits and nested groups"
+        },
+        {
+          "input": "((N(E))S)W\n",
+          "note": "groups inside groups with no numbers"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "9(999(50W49S))\n",
+          "note": "a long walk with negative coordinates"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          "random",
+          4
+        ],
+        [
+          2,
+          "random",
+          5
+        ],
+        [
+          3,
+          "random",
+          6
+        ],
+        [
+          4,
+          "random",
+          3
+        ],
+        [
+          5,
+          "random",
+          4
+        ],
+        [
+          6,
+          "random",
+          7
+        ],
+        [
+          7,
+          "random",
+          5
+        ],
+        [
+          8,
+          "line",
+          5
+        ],
+        [
+          9,
+          "line",
+          6
+        ],
+        [
+          10,
+          "line",
+          4
+        ],
+        [
+          11,
+          "digits",
+          4
+        ],
+        [
+          12,
+          "digits",
+          5
+        ],
+        [
+          13,
+          "digits",
+          3
+        ],
+        [
+          14,
+          "random",
+          2
+        ],
+        [
+          15,
+          "random",
+          8
+        ],
+        [
+          16,
+          "random",
+          4
+        ],
+        [
+          17,
+          "random",
+          5
+        ],
+        [
+          18,
+          "line",
+          3
+        ],
+        [
+          19,
+          "random",
+          6
+        ],
+        [
+          20,
+          "random",
+          3
+        ],
+        [
+          21,
+          "digits",
+          4
+        ],
+        [
+          22,
+          "random",
+          5
+        ],
+        [
+          23,
+          "line",
+          7
+        ],
+        [
+          24,
+          "random",
+          6
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          "flat",
+          100000
+        ],
+        [
+          32,
+          "groups",
+          100000
+        ],
+        [
+          33,
+          "groups",
+          100000
+        ],
+        [
+          34,
+          "tower",
+          100000
+        ],
+        [
+          35,
+          "tower",
+          90000
+        ],
+        [
+          36,
+          "flat",
+          50000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          "deep",
+          100000
+        ],
+        [
+          42,
+          "brackets",
+          100000
+        ],
+        [
+          43,
+          "giant",
+          0
+        ],
+        [
+          44,
+          "giant",
+          1
+        ],
+        [
+          45,
+          "swing",
+          7
+        ],
+        [
+          46,
+          "swing",
+          1000
+        ],
+        [
+          47,
+          "plain",
+          100000
+        ],
+        [
+          48,
+          "groups",
+          100000
+        ],
+        [
+          49,
+          "deep",
+          99999
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "You cannot unfold the note. What must you know about a group to use it as one block?",
+    "`|x| + |y|` is the largest of `x + y`, `x - y`, `-x + y` and `-x - y`. Track the four maximums separately.",
+    "A group is its move and four peaks. When repeated `k` times, the peak of a direction is in the first copy or in the last one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(total steps)",
+      "space": "O(total steps)",
+      "summary": "Unfold the innermost group again and again until only letters are left, then walk step by step."
+    },
+    {
+      "name": "optimal",
+      "time": "O(length of note)",
+      "space": "O(depth of brackets)",
+      "summary": "A block is its total move and the peak of four linear functions. Repeating it shifts copy i by i moves, so only the first or last copy gives a peak."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "folded-walk-note-farthest-poin-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each step, and then the whole group, is added as one block while four peaks are kept.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "x",
+          "y",
+          "peak",
+          "times",
+          "dx",
+          "dy",
+          "note"
+        ],
+        "steps": {
+          "block": {
+            "caption": "A block that moves ({dx}, {dy}) is walked {times} times. The walk is now at ({x}, {y}) before adding it.",
+            "focus": {
+              "layer": "peak",
+              "at": "0"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the largest distance is 11 and the walk ends at (6, 1)."
+        },
+        "view": [
+          {
+            "id": "peak",
+            "layer": "array",
+            "label": "peaks of x+y, x-y, -x+y, -x-y",
+            "value": "peak"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "x",
+              "y",
+              "times"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A walk is written with nested repeats too long to unfold. How do you get the farthest point?",
+    "back": "Keep for each block its move and the peaks of x+y, x-y, -x+y, -x-y. Join blocks by shifting. For k copies add max(0, (k-1) * move)."
+  },
+  "related": [
+    "handshakes-big",
+    "retiring-room-nearest-wanted-number-queue",
+    "chessboard-squares-big",
+    "forest-guard-stretches-pieces-and-share"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Mode hue walk note ka sabse door point",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Ek line me note hai. Usme sirf digits, letters `N`, `S`, `E`, `W` aur brackets hain, koi space nahi.",
+      "output_format": "Teen integers print karo: sabse badi doori, phir end point ka `x` aur `y`.",
+      "constraints": "- `1 ≤ length of note ≤ 10^5`\n- Har number `1` se `10^12` tak hai, shuru me zero nahi, aur uske baad letter ya `(` aata hai.\n- Brackets sahi se match hote hain, aur koi group khaali nahi.\n- Poori walk me zyada se zyada `10^15` steps hain.",
+      "statement_rules": {
+        "output_when_empty": "Note kabhi khaali nahi hota. Jo walk camp par khatam ho, wo bhi apni sabse badi doori aur phir 0 0 print karti hai."
+      },
+      "hints": [
+        "Note ko khol nahi sakte. Group ko ek block ki tarah use karne ke liye uske baare me kya pata hona chahiye?",
+        "`|x| + |y|` in chaar me sabse bada hai: `x + y`, `x - y`, `-x + y` aur `-x - y`. Chaaron maximum alag alag rakho.",
+        "Group uska move aur chaar peaks hai. `k` baar chalne par kisi direction ka peak pehli copy me hota hai ya aakhri me."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Sabse andar wale group ko baar baar kholte raho jab tak sirf letters bachein, phir ek ek step chalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Ek block uska total move aur chaar linear functions ke peaks hai. Repeat karne par copy i, i moves se khisakti hai, to peak pehli ya aakhri copy me hi hota hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Walk 2 step north (0, 2) tak jaati hai. Group 3 baar chalta hai aur (6, 5) par khatam hota hai, jo camp se 11 door hai. Phir 4 step south use (6, 1) par le jaate hain."
+            },
+            {
+              "explanation": "`W` ke baad walk (-1, 0) par hai. Group ki har copy (-1, 1) tak jaakar lautti hai, doori 2. Walk (1, 0) par khatam hoti hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "folded-walk-note-farthest-poin-run",
+          "alt": "Pehla sample. Har step, aur phir poora group, ek block ki tarah juda jaata hai aur chaar peaks rakhe jaate hain.",
+          "data": {
+            "steps": {
+              "block": {
+                "caption": "Ek block jo ({dx}, {dy}) chalta hai, {times} baar chalna hai. Use jodne se pehle walk ({x}, {y}) par hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse badi doori 11 hai aur walk (6, 1) par khatam hoti hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Walk nested repeats me likhi hai jo kholne ke liye bahut lambi hai. Sabse door point kaise nikaaloge?",
+        "back": "Har block ka move aur x+y, x-y, -x+y, -x-y ke peaks rakho. Blocks ko shift karke jodo. k copies ke liye max(0, (k-1) * move) jodo."
+      }
+    }
+  }
+}
