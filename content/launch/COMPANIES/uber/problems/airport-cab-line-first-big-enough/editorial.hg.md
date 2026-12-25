@@ -34,7 +34,7 @@ Seats 2, 8, 3 wali cabs lo. 3 ka group cab 2 leta hai, aage 1 cab, aur line 1, 3
 
 ### Brute force
 
-List rakho, aage se scan karo aur cab ko end par le jao. 50000 cabs aur 50000 groups me ye billions of steps le sakta hai.
+List rakho, aage se scan karo aur cab ko end par le jao. 150000 cabs aur 70000 groups me ye billions of steps le sakta hai.
 
 ### Optimal
 
