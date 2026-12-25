@@ -536,6 +536,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s9-contest-craft",
             "title": "Contest ka hunar",
+            "title_en": "Contest craft",
             "chapters": [
               "cpp-for-java-learners",
               "cp-setup-and-templates",
@@ -549,6 +550,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s9-math-1",
             "title": "CP maths I",
+            "title_en": "CP maths I",
             "chapters": [
               "big-integers-and-precision",
               "modular-inverse-and-ncr",
@@ -559,6 +561,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s9-greedy-constructive",
             "title": "Greedy proofs, constructive aur bits",
+            "title_en": "Greedy proofs, constructive and bits",
             "chapters": [
               "greedy-proofs-exchange-argument",
               "constructive-algorithms-2",
@@ -570,6 +573,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s9-search-sweep",
             "title": "Sweep, search aur naye formats",
+            "title_en": "Sweep, search and new formats",
             "chapters": [
               "sweep-line-and-coordinate-compression",
               "binary-search-on-reals-and-ternary",
@@ -581,6 +585,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s9-practice",
             "title": "Rating ka plan aur S9 ka ladder",
+            "title_en": "The rating plan and the S9 ladder",
             "chapters": [
               "virtual-contests-and-rating-plan",
               "ladder-1500-1700"
@@ -595,6 +600,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s10-range-queries",
             "title": "Range query structures",
+            "title_en": "Range query structures",
             "chapters": [
               "sparse-table-and-rmq",
               "fenwick-tree",
@@ -606,6 +612,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s10-graphs-2",
             "title": "Graphs II aur trees",
+            "title_en": "Graphs II and trees",
             "chapters": [
               "lca-and-binary-lifting",
               "functional-graphs",
@@ -620,6 +627,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s10-dp-2",
             "title": "DP II",
+            "title_en": "DP II",
             "chapters": [
               "dp-optimizations-intro",
               "bitmask-dp",
@@ -632,6 +640,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s10-strings-2",
             "title": "Strings II",
+            "title_en": "Strings II",
             "chapters": [
               "string-hashing",
               "kmp-and-z-function",
@@ -641,6 +650,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s10-math-3",
             "title": "Maths III aur geometry I",
+            "title_en": "Maths III and geometry I",
             "chapters": [
               "extended-euclid-and-crt",
               "euler-phi-and-exponent-towers",
@@ -654,6 +664,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s10-adhoc",
             "title": "Ad-hoc, greedy aur maths: Div 2 C/D ka dil",
+            "title_en": "Ad hoc, greedy and maths: the heart of Div 2 C and D",
             "chapters": [
               "greedy-and-observations-1800",
               "constructive-and-math-adhoc-1800",
@@ -663,6 +674,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s10-icpc-team",
             "title": "ICPC team ki shuruaat: format aur roles",
+            "title_en": "Starting an ICPC team: format and roles",
             "chapters": [
               "icpc-format-and-rules",
               "team-roles-and-strategy"
@@ -671,6 +683,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s10-ladder",
             "title": "S10 ka ladder",
+            "title_en": "The S10 ladder",
             "chapters": [
               "ladder-1700-1900"
             ]
@@ -684,6 +697,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s11-advanced-ds",
             "title": "Advanced data structures",
+            "title_en": "Advanced data structures",
             "chapters": [
               "merge-sort-tree-and-dynamic-segment-tree",
               "persistent-segment-tree",
@@ -698,6 +712,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s11-advanced-trees",
             "title": "Advanced trees",
+            "title_en": "Advanced trees",
             "chapters": [
               "heavy-light-decomposition",
               "centroid-decomposition",
@@ -707,6 +722,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s11-dp-optimizations",
             "title": "DP optimizations",
+            "title_en": "DP optimizations",
             "chapters": [
               "convex-hull-trick-and-li-chao",
               "divide-and-conquer-dp",
@@ -719,6 +735,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s11-graphs-3",
             "title": "Graphs III",
+            "title_en": "Graphs III",
             "chapters": [
               "max-flow-and-min-cut",
               "bipartite-matching-hall-and-konig",
@@ -731,6 +748,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s11-strings-3",
             "title": "Strings III",
+            "title_en": "Strings III",
             "chapters": [
               "suffix-array-and-lcp",
               "aho-corasick",
@@ -740,6 +758,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s11-math-4",
             "title": "Maths IV aur geometry II",
+            "title_en": "Maths IV and geometry II",
             "chapters": [
               "mobius-and-multiplicative-functions",
               "number-theory-advanced",
@@ -754,6 +773,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s11-problem-solving-2000",
             "title": "2000 par problem solving",
+            "title_en": "Problem solving at 2000",
             "chapters": [
               "constructive-and-adhoc-hard",
               "interactive-problems-advanced",
@@ -771,6 +791,7 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s12-contest-craft",
             "title": "Contest craft",
+            "title_en": "Contest craft II",
             "chapters": [
               "contest-strategy-individual",
               "mixed-practice-blind-sets"
@@ -779,10 +800,80 @@ export const CURRICULA: Readonly<Record<string, Curriculum>> = {
           {
             "slug": "s12-icpc",
             "title": "ICPC team practice",
+            "title_en": "ICPC team practice",
             "chapters": [
               "icpc-notebook",
               "icpc-problem-archetypes",
               "icpc-mock-regionals"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "S13",
+        "title": "CP 4: Candidate Master se Master (CF 2200-2500)",
+        "modules": [
+          {
+            "slug": "s13-hard-adhoc",
+            "title": "Hard ad-hoc, constructive aur games",
+            "title_en": "Hard ad hoc, constructive and games",
+            "chapters": [
+              "invariants-and-extremal-hard",
+              "constructive-hard",
+              "games-and-interactive-hard",
+              "greedy-with-proof-hard"
+            ]
+          },
+          {
+            "slug": "s13-hard-dp",
+            "title": "Hard DP",
+            "title_en": "Hard DP",
+            "chapters": [
+              "profile-and-plug-dp",
+              "dp-of-dp-and-automata",
+              "slope-trick-and-aliens-hard",
+              "state-reduction-dp",
+              "tree-dp-hard"
+            ]
+          },
+          {
+            "slug": "s13-mixed-ds",
+            "title": "Data structures milakar",
+            "title_en": "Data structures together",
+            "chapters": [
+              "tree-queries-hard",
+              "persistent-and-offline-hard",
+              "segment-tree-beats-and-history",
+              "sqrt-and-bitset-hard"
+            ]
+          },
+          {
+            "slug": "s13-graphs-strings",
+            "title": "Graphs, flows aur strings",
+            "title_en": "Graphs, flows and strings",
+            "chapters": [
+              "min-cut-modelling",
+              "block-cut-and-dominators",
+              "suffix-structures-hard",
+              "matching-and-flow-hard"
+            ]
+          },
+          {
+            "slug": "s13-counting",
+            "title": "Ginti aur number theory: hard",
+            "title_en": "Hard counting and number theory",
+            "chapters": [
+              "generating-functions",
+              "mobius-and-sums-hard",
+              "linear-recurrences-and-expectation-hard"
+            ]
+          },
+          {
+            "slug": "s13-mixed",
+            "title": "Timed mixed sets 2200-2500",
+            "title_en": "Timed mixed sets 2200-2500",
+            "chapters": [
+              "mixed-sets-2200-2500"
             ]
           }
         ]

@@ -17,7 +17,9 @@ type Compact = {
   card(chapter: string): { stage: string; module: string; base: number; problems: number };
   shortCard(chapter: string): string;
   pool(name: string): { module: string; base: number; tests: { id: string }[]; slots: { level: string; set: number }[] } | null;
-  checkpointsOf(name: string, slugs: Map<number, string>): { id: string; minutes: number; sets: string[][] }[];
+  tooEasy(level: string, plan: { group: string; tests?: unknown[]; args?: unknown[] }[], solutions: { role: string; expect?: string }[]): string | null;
+  relatedOf(chapters: string[], level: string): string[];
+  checkpointsOf(name: string, slugs: Map<number, string>): { id: string; minutes: number; kind?: string; sets: string[][] }[];
   manifest(stage: string): { manifest: { bundle_id: string; tracks: { modules: string[]; translations: Record<string, { modules: string[] }> }[] } };
 };
 
@@ -102,5 +104,27 @@ describe("the compact form of a DSA problem", () => {
       for (const t of tests) expect(t.sets.map((set) => set.length)).toEqual([t.sets[0]!.length, t.sets[0]!.length]);
       expect(() => compact.checkpointsOf(name, new Map([[1, "p-1"]]))).toThrow("no problem at n 2");
     }
+  });
+
+  it("holds S9 and up, and every contest, to more and harder tests", () => {
+    for (const [name, hard] of [["checkpoints-s8", false], ["checkpoints-s9", true], ["contests-s3", true]] as const) expect(compact.pool(name)).toMatchObject({ hard });
+    expect(compact.card("fenwick-tree")).toMatchObject({ stage: "S10", hard: true });
+    expect(() => compact.make(example.replace(/^n: .*/m, "n: 4"), compact.pool("contests-s3")!, { runSamples: false })).toThrow("too few or too easy for L1");
+    const args = (group: string, n: number) => ({ group, args: Array.from({ length: n }, () => [1]) });
+    const plan = [args("random_small", 22), args("random_large", 6), args("anti", 6), args("edge", 16)];
+    const wrong = [{ role: "wrong", expect: "WA" }, { role: "wrong", expect: "WA" }, { role: "wrong", expect: "WA" }];
+    expect(compact.tooEasy("L3", plan, [...wrong, { role: "wrong", expect: "TLE" }])).toBeNull();
+    expect(compact.tooEasy("L3", plan, [...wrong, wrong[0]!])).toContain("too slow");
+    expect(compact.tooEasy("L4", plan, wrong)).toMatch(/random_small 22 of 26.*anti 6 of 8.*50 tests of 60.*3 wrong solutions of 4/);
+  });
+
+  it("has the practice contests' 424 slots, one set each, and finds the practice problems of the chapters one tests", () => {
+    const stages = ["s3", "s4", "s5", "s6", "s7", "s9", "s10", "s11", "s12"].map((s) => `contests-${s}`);
+    // DSA-CP.md §10, the contest pool.
+    expect(stages.map((s) => compact.pool(s)!.slots.length)).toEqual([20, 20, 20, 20, 20, 60, 111, 131, 22]);
+    const slugs = new Map(compact.pool("contests-s3")!.slots.map((_, i) => [i + 1, `p-${i + 1}`]));
+    expect(compact.checkpointsOf("contests-s3", slugs).every((t) => t.kind === "contest" && t.sets.length === 1)).toBe(true);
+    expect(compact.relatedOf(["ladder-800", "time-complexity-big-o"], "L1").length).toBeGreaterThanOrEqual(2);
+    expect(() => compact.relatedOf(["no-such-chapter"], "L1")).toThrow("no chapter no-such-chapter");
   });
 });

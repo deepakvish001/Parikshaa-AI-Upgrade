@@ -229,6 +229,13 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
                         "$ref": "common.schema.json#/$defs/slug",
                         "description": "Stable, and once per organisation."
                       },
+                      "kind": {
+                        "enum": [
+                          "test",
+                          "contest"
+                        ],
+                        "description": "test (default): a stage's timed test. contest: a practice contest, open at any time, with no retake and no rating."
+                      },
                       "title": {
                         "type": "string",
                         "minLength": 3,
@@ -250,9 +257,9 @@ export const CONTENT_SCHEMAS: Readonly<Record<string, Readonly<Record<string, un
                         "maximum": 100
                       },
                       "sets": {
-                        "description": "At least 2: the first try and a retake.",
+                        "description": "The first try and its retakes; one for a contest, or a test without a retake.",
                         "type": "array",
-                        "minItems": 2,
+                        "minItems": 1,
                         "maxItems": 10,
                         "items": {
                           "type": "array",

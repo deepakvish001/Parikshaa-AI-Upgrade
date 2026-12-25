@@ -79,6 +79,42 @@ in both captions; no functions but `len min max abs sum join`) · `end_en:`, `en
 **Counts.** samples 2, minimal 2, boundary 2, edge 5, output_edge 1, random_small 10, random_large 3, anti 1 or more; in all
 at least L0 15, L1 20, L2 30, L3 40, L4 50 (more `args` lines are the cheap way there).
 
+**Hard tests** (stage S9 and up, and every practice contest; `build` refuses an item with less). At least, by level:
+
+| | tests in all | random_small | random_large | anti | wrong solutions |
+|---|---|---|---|---|---|
+| L0 | 25 | 12 | 3 | 2 | 2 |
+| L1 | 30 | 14 | 3 | 3 | 3 |
+| L2 | 40 | 18 | 5 | 5 | 3, one `TLE` |
+| L3 | 50 | 22 | 6 | 6 | 4, one `TLE` |
+| L4 | 60 | 26 | 6 | 8 | 4, one `TLE` |
+
+More is welcome, up to 90. Numbers alone do not make tests hard: first list the ways a good coder gets this problem wrong or
+almost right, then aim tests at each.
+- `random_small` runs against the brute: small values and small `n` so that ties, repeats, zeros and impossible cases happen
+  often; give `gen` a `kind` argument (all equal, sorted, reversed, two values, path, star, dense, answer at the edge, answer
+  impossible) and use every kind.
+- `anti` names its victim in the generator's `kind`: the natural greedy, a wrong tie rule, 32-bit overflow, a missing case
+  of the proof, a quadratic walk, a hash with a fixed modulus, a recursion as deep as `n`, a worst case for a lazy pruning.
+  At least one is at the largest size with the largest values.
+- The wrong solutions are what strong learners would really send: the greedy that passes the samples, the right idea with
+  one missing case, the right idea one log or one power too slow. Each must pass both samples and still be caught.
+- A `checker` part when several answers are right (never "print the smallest" only to avoid a checker, unless that is the
+  problem). It reads nothing of the program's idea: it checks the answer against the input.
+
+**`checker`** (optional). A Python 3 program, run as `checker.py input expected output` (three file names): exit 0 accepts, exit 1
+rejects with a one-line reason printed. It must judge any valid answer right, refuse extra or missing tokens and numbers
+out of range without crashing, and stop a better answer than the reference's from passing silently (print that and reject).
+
+**Limited questions** ("interactive"). The judge cannot talk back, so the input holds the hidden data and the starter's own
+`ask(...)` reads it, counts the calls and ends the program with `Too many questions` after the limit; the learner's
+function gets only what a contest would tell. All five references and starters use the same `ask`. The program
+prints the answer; the limit holds by that rule. An adaptive judge is written the same way: `ask` keeps the set of
+answers still possible and gives the reply that keeps the larger part.
+
+**`chapters`** (reserved problems, in `meta`). `chapters: a, b` names 1 to 3 chapters the problem tests, `related: auto` lets the tool
+pick their practice problems.
+
 **Marks.** In each reference, `#> stub` (`//> stub` in C++, Java, C and JavaScript) and `#<` (`//<`) hold what the learner
 writes. The starter gets the stub in their place; ` ~ ` (with its spaces) starts a new line in it. Mark the function's body with
 `//> // TODO: your code here ~ return 0;` and main's body with `//> // read the input, solve, print`; put helper functions

@@ -85,6 +85,12 @@ export const MODULE_EN = Object.freeze({
   "s11-problem-solving-2000": "Problem solving at 2000",
   "s12-contest-craft": "Contest craft II",
   "s12-icpc": "ICPC team practice",
+  "s13-hard-adhoc": "Hard ad hoc, constructive and games",
+  "s13-hard-dp": "Hard DP",
+  "s13-mixed-ds": "Data structures together",
+  "s13-graphs-strings": "Graphs, flows and strings",
+  "s13-counting": "Hard counting and number theory",
+  "s13-mixed": "Timed mixed sets 2200-2500",
 });
 
 /** The rating buckets of the ladder chapters (DSA-CP.md §5d), "rating: count". */
