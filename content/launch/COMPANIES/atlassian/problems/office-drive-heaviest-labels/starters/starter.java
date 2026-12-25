@@ -4,8 +4,8 @@ import java.util.*;
 public class Main {
     static List<String> top = new ArrayList<>();
 
-    // tags[i] is "-" or labels joined by commas. Add the lines "label size" to top and return the total.
-    static long heaviestLabels(int n, int k, long[] ids, long[] sizes, String[] tags) {
+    // labels[i] is a path like "a/b/c". Add the lines "label size" to top and return the total.
+    static long heaviestLabels(int n, int k, long[] sizes, String[] labels) {
         // TODO: your code here
         return 0;
     }
