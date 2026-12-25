@@ -2,7 +2,7 @@ Ek wholesale dukaan me saare clerks ke liye ek hi rate board hai. Har **item** k
 
 Jo changes undo nahi hue wo **active** hain. Board har item ke liye uske latest active change ka result dikhata hai. Change undo karne par item wahi dikhata hai jo us change se theek pehle dikhata tha.
 
-**Class `PriceBoard` likho aur commands ka ek-ek karke jawab do.**
+**Class `PriceBoard` likho aur commands ka ek-ek karke jawab do.** Har command tez honi chahiye, tab bhi jab bahut saare changes active hon.
 
 - `SET c i p`: clerk `c` item `i` ka price `p` karta hai. `OK` print karo.
 - `REMOVE c i`: clerk `c` item `i` hatata hai. Agar item par abhi koi price nahi, to `NO_ITEM` print karo aur kuch mat badlo. Warna `OK`.

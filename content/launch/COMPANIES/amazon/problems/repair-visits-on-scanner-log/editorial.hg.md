@@ -22,7 +22,7 @@ Input     Output
 
 ### Example 1: left par kati hui run
 
-`1111100`, `m = 3` aur 1 visit lo. Poore log me 5 ki run hai, jise 2 visits chahiye. Parcel 2 se shuru karo to andar 3 failures hain, to 1 visit. Stretch `11100` ki length 5 hai.
+`1111100`, `m = 3` aur 1 visit lo. Poore log me 5 ki run hai, jise 2 visits chahiye. Teesre parcel se shuru karo to andar 3 failures hain, to 1 visit. Stretch `11100` ki length 5 hai.
 
 **Kyun ye example?** Best stretch run ke beech se shuru hota hai, isliye run ke start se gine blocks galat honge.
 

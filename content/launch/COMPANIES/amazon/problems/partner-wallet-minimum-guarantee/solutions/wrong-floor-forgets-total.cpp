@@ -103,9 +103,14 @@ void show(long long r) {
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    int q;
-    cin >> q;
+    int n, q;
+    cin >> n >> q;
     WalletBook book;
+    for (int id = 1; id <= n; id++) { // the wallets that are already open
+        long long x;
+        cin >> x;
+        book.open(id, x);
+    }
     while (q--) {
         string op;
         cin >> op;

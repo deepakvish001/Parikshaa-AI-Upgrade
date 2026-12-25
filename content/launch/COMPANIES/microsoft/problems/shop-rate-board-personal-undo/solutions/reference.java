@@ -3,7 +3,7 @@ import java.util.*;
 
 public class Main {
     static class PriceBoard {
-        int[] who = new int[30001], on = new int[30001], cost = new int[30001], prev = new int[30001], link = new int[30001];
+        int[] who = new int[120001], on = new int[120001], cost = new int[120001], prev = new int[120001], link = new int[120001];
         int[] top = new int[10001], done = new int[10001], undone = new int[10001];
         int used = 0;
 

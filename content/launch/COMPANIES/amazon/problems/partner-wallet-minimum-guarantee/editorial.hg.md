@@ -4,7 +4,7 @@
 
 ```text
 Input       Output
-8           OK
+0 8         OK
 OPEN 7 20   OK
 OPEN 3 50   2
 BONUS 5     1 15
@@ -35,11 +35,11 @@ Wallets 7 aur 3 me 20 aur 50 hain, aur bonus se 25 aur 55 ho jaate hain. FLOOR 4
 
 ### Brute force
 
-List rakho aur BONUS, FLOOR aur TOTAL ke liye har open wallet par jao. 25000 wallets aur 25000 floors me ye 600 million se zyada visits hain.
+List rakho aur BONUS, FLOOR aur TOTAL ke liye har open wallet par jao. 150000 wallets aur 40000 floors me ye 6 billion visits hain. Bonus ko ek common number me rakhne wala tight array loop bhi itne ke liye bahut dheema hai.
 
 ### Optimal
 
-Har value ko balance minus saare bonus ke jod ke roop me rakho, to bonus sirf ek number badalta hai. Uthaye gaye wallets barabar ho jaate hain aur barabar rehte hain, isliye unhe size wala ek group maano. Groups min-heap me rakho. FLOOR target se neeche ka har group nikaalta hai, sizes aur paisa jodta hai, aur unhe ek naye group se link karta hai. Wallet links follow karke apna group dhoondta hai, union-find ki tarah. PAY size ghata kar wallet ko nikaalta hai aur naya group banata hai. Har command zyada se zyada ek group banati hai aur har group ek hi baar nikalta hai.
+Har value ko balance minus saare bonus ke jod ke roop me rakho, to bonus sirf ek number badalta hai. Uthaye gaye wallets barabar ho jaate hain aur barabar rehte hain, isliye unhe size wala ek group maano. Groups min-heap me rakho. FLOOR target se neeche ka har group nikaalta hai, sizes aur paisa jodta hai, aur unhe ek naye group se link karta hai. Wallet links follow karke apna group dhoondta hai, union-find ki tarah. PAY size ghata kar wallet ko nikaalta hai aur naya group banata hai. Har shuru ka wallet aur har command zyada se zyada ek group banata hai aur har group ek hi baar nikalta hai.
 
 ## Code likho
 
@@ -51,7 +51,7 @@ Ek `WalletBook` banao, input ke operations kram se us par chalao, aur har jawab 
 
 [[visual:partner-wallet-minimum-guarant-run]]
 
-Time complexity O(q log q) hai aur extra space O(q) hai.
+Time complexity O((n + q) log(n + q)) hai aur extra space O(n + q) hai.
 
 Aam galti: uthaye gaye wallets ko ek ek karke wapas daalna. Tab agla FLOOR un sab ka kharcha phir se deta hai.
 

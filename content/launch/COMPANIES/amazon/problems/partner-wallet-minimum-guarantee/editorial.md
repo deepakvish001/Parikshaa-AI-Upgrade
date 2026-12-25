@@ -4,7 +4,7 @@
 
 ```text
 Input       Output
-8           OK
+0 8         OK
 OPEN 7 20   OK
 OPEN 3 50   2
 BONUS 5     1 15
@@ -35,11 +35,11 @@ Open wallets with 1 and 4. FLOOR 6 pops both values, counts 2 wallets and adds 5
 
 ### Brute force
 
-Keep a list and visit every open wallet for BONUS, FLOOR and TOTAL. With 25000 wallets and 25000 floors this is over 600 million visits.
+Keep a list and visit every open wallet for BONUS, FLOOR and TOTAL. With 150000 wallets and 40000 floors this is 6 billion visits. Even a tight array loop, with the bonus kept as one shared number, is too slow for that.
 
 ### Optimal
 
-Store each value as balance minus the sum of all bonuses, so a bonus changes one number. Raised wallets become equal and stay equal, so treat them as one group with a size. Keep groups in a min-heap. FLOOR pops every group below the target, adds up sizes and money, and links them to one new group. A wallet finds its group by following links, as in union-find. A PAY takes the wallet out by lowering the size and making a new group. Each command creates at most one group and each group is popped once.
+Store each value as balance minus the sum of all bonuses, so a bonus changes one number. Raised wallets become equal and stay equal, so treat them as one group with a size. Keep groups in a min-heap. FLOOR pops every group below the target, adds up sizes and money, and links them to one new group. A wallet finds its group by following links, as in union-find. A PAY takes the wallet out by lowering the size and making a new group. Each starting wallet and each command creates at most one group, and each group is popped once.
 
 ## Writing The Solution
 
@@ -51,7 +51,7 @@ Make one `WalletBook`, run the operations of the input on it in order, and print
 
 [[visual:partner-wallet-minimum-guarant-run]]
 
-The time complexity is O(q log q) and the extra space is O(q).
+The time complexity is O((n + q) log(n + q)) and the extra space is O(n + q).
 
 Common mistake: putting raised wallets back one by one. Then the next FLOOR pays for all of them again.
 

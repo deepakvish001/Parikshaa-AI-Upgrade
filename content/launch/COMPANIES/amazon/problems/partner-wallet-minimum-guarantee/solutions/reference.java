@@ -6,8 +6,8 @@ public class Main {
     // -1 UNKNOWN, -2 EXISTS, -3 LOW. open returns 0 when it works.
     static class WalletBook {
         private final HashMap<Integer, Integer> where = new HashMap<>();
-        private final int[] up = new int[200005];
-        private final long[] value = new long[200005], size = new long[200005];
+        private final int[] up = new int[250005];
+        private final long[] value = new long[250005], size = new long[250005];
         private final PriorityQueue<long[]> heap = new PriorityQueue<>((a, b) -> Long.compare(a[0], b[0]));
         private long extra = 0, money = 0;
         private int groups = 0;
@@ -104,8 +104,9 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
         In in = new In();
-        int q = in.nextInt();
+        int n = in.nextInt(), q = in.nextInt();
         WalletBook book = new WalletBook();
+        for (int id = 1; id <= n; id++) book.open(id, in.nextLong()); // already open
         StringBuilder out = new StringBuilder();
         while (q-- > 0) {
             String op = in.next();

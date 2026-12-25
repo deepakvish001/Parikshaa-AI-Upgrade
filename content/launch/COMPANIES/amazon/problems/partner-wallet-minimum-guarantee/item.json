@@ -32,10 +32,16 @@
   "statement": {
     "$file": "statement.md"
   },
-  "input_format": "The first line has one integer `q`, the number of commands. Each of the next `q` lines has one command in the form shown in the table.",
+  "input_format": "The first line has two integers `n` and `q`: the number of wallets that are already open, and the number of commands. If `n > 0`, the second line has `n` integers, the balances of the wallets `1, 2, …, n`. Each of the next `q` lines has one command in the form shown in the table.",
   "output_format": "Print one line for every command, as the table and the error list say.",
-  "constraints": "- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ id ≤ 10^5`\n- `0 ≤ x ≤ 10^6` in `OPEN`\n- `-10^9 ≤ x ≤ 10^9`, `x ≠ 0` in `PAY`\n- `1 ≤ v ≤ 10^5`\n- `0 ≤ f ≤ 10^9`",
+  "constraints": "- `0 ≤ n ≤ 2 · 10^5`\n- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ id ≤ 2 · 10^5`\n- `0 ≤ x ≤ 10^6` for a starting balance and in `OPEN`\n- `-10^9 ≤ x ≤ 10^9`, `x ≠ 0` in `PAY`\n- `1 ≤ v ≤ 10^5`\n- `0 ≤ f ≤ 10^9`",
   "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 0,
+      "max": 200000
+    },
     {
       "name": "q",
       "type": "int",
@@ -46,7 +52,7 @@
       "name": "id",
       "type": "int",
       "min": 1,
-      "max": 100000
+      "max": 200000
     },
     {
       "name": "x",
@@ -182,6 +188,15 @@
       },
       "expect": "TLE",
       "why": "Puts every raised wallet back into the heap on its own, so the same wallets are popped again by every later FLOOR."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-array-loop.cpp"
+      },
+      "expect": "TLE",
+      "why": "Keeps a plain array of balances and loops over all of it for every FLOOR, even with one shared bonus number and a running total."
     }
   ],
   "generators": [
@@ -205,14 +220,14 @@
       "hidden": false,
       "tests": [
         {
-          "input": "8\nOPEN 7 20\nOPEN 3 50\nBONUS 5\nFLOOR 40\nBAL 7\nOPEN 9 10\nFLOOR 45\nTOTAL\n",
+          "input": "0 8\nOPEN 7 20\nOPEN 3 50\nBONUS 5\nFLOOR 40\nBAL 7\nOPEN 9 10\nFLOOR 45\nTOTAL\n",
           "expected": "OK\nOK\n2\n1 15\n40\nOK\n2 40\n145\n",
           "explanation": "After the bonus the balances are 25 and 55. FLOOR 40 raises wallet 7 by 15. Wallet 9 then opens with 10, and FLOOR 45 raises wallets 7 and 9 by 5 and 35."
         },
         {
-          "input": "7\nOPEN 1 5\nOPEN 1 8\nPAY 1 -6\nPAY 2 4\nPAY 1 -5\nCLOSE 1\nFLOOR 10\n",
-          "expected": "OK\nEXISTS\nLOW\nUNKNOWN\n0\n0\n0 0\n",
-          "explanation": "Wallet 1 keeps 5 after the two failed commands. Taking all 5 is allowed. After CLOSE there is no wallet, so FLOOR raises nobody."
+          "input": "1 6\n5\nOPEN 1 8\nPAY 1 -6\nPAY 2 4\nPAY 1 -5\nCLOSE 1\nFLOOR 10\n",
+          "expected": "EXISTS\nLOW\nUNKNOWN\n0\n0\n0 0\n",
+          "explanation": "Wallet 1 is already open with 5, so OPEN fails. It keeps 5 after the two failed commands, and taking all 5 is allowed. After CLOSE there is no wallet, so FLOOR raises nobody."
         }
       ]
     },
@@ -221,11 +236,11 @@
       "hidden": true,
       "tests": [
         {
-          "input": "1\nTOTAL\n",
+          "input": "0 1\nTOTAL\n",
           "note": "a single command with no wallet"
         },
         {
-          "input": "2\nFLOOR 1000000000\nBONUS 100000\n",
+          "input": "0 2\nFLOOR 1000000000\nBONUS 100000\n",
           "note": "floor and bonus with no wallet"
         }
       ]
@@ -235,12 +250,16 @@
       "hidden": true,
       "tests": [
         {
-          "input": "4\nOPEN 100000 1000000\nFLOOR 1000000000\nBONUS 100000\nTOTAL\n",
+          "input": "0 4\nOPEN 100000 1000000\nFLOOR 1000000000\nBONUS 100000\nTOTAL\n",
           "note": "largest open amount and floor"
         },
         {
-          "input": "4\nOPEN 1 10\nOPEN 2 9\nFLOOR 10\nBAL 1\n",
+          "input": "0 4\nOPEN 1 10\nOPEN 2 9\nFLOOR 10\nBAL 1\n",
           "note": "a wallet at exactly the floor is not raised"
+        },
+        {
+          "input": "2 3\n1000000 0\nFLOOR 1000000\nBAL 2\nTOTAL\n",
+          "note": "wallets that are open from the start"
         }
       ]
     },
@@ -249,23 +268,23 @@
       "hidden": true,
       "tests": [
         {
-          "input": "8\nOPEN 1 1\nOPEN 2 2\nOPEN 3 3\nFLOOR 10\nPAY 2 7\nFLOOR 20\nTOTAL\nBAL 2\n",
+          "input": "0 8\nOPEN 1 1\nOPEN 2 2\nOPEN 3 3\nFLOOR 10\nPAY 2 7\nFLOOR 20\nTOTAL\nBAL 2\n",
           "note": "one wallet leaves a floored group by paying"
         },
         {
-          "input": "7\nOPEN 4 5\nBONUS 100\nFLOOR 500\nCLOSE 4\nOPEN 4 1\nBAL 4\nTOTAL\n",
+          "input": "0 7\nOPEN 4 5\nBONUS 100\nFLOOR 500\nCLOSE 4\nOPEN 4 1\nBAL 4\nTOTAL\n",
           "note": "a closed id opened again gets no old bonus"
         },
         {
-          "input": "8\nBAL 1\nCLOSE 1\nPAY 1 5\nOPEN 1 0\nOPEN 1 3\nPAY 1 -1\nBAL 1\nTOTAL\n",
+          "input": "0 8\nBAL 1\nCLOSE 1\nPAY 1 5\nOPEN 1 0\nOPEN 1 3\nPAY 1 -1\nBAL 1\nTOTAL\n",
           "note": "every error"
         },
         {
-          "input": "7\nOPEN 1 2\nOPEN 2 2\nFLOOR 9\nCLOSE 1\nCLOSE 2\nFLOOR 50\nTOTAL\n",
+          "input": "0 7\nOPEN 1 2\nOPEN 2 2\nFLOOR 9\nCLOSE 1\nCLOSE 2\nFLOOR 50\nTOTAL\n",
           "note": "the whole group closes, then a floor"
         },
         {
-          "input": "9\nOPEN 1 1\nFLOOR 3\nOPEN 2 2\nFLOOR 5\nOPEN 3 4\nBONUS 2\nFLOOR 8\nBAL 1\nBAL 3\n",
+          "input": "0 9\nOPEN 1 1\nFLOOR 3\nOPEN 2 2\nFLOOR 5\nOPEN 3 4\nBONUS 2\nFLOOR 8\nBAL 1\nBAL 3\n",
           "note": "groups merged many times, then read the first wallet"
         }
       ]
@@ -275,7 +294,7 @@
       "hidden": true,
       "tests": [
         {
-          "input": "6\nOPEN 1 0\nOPEN 2 0\nOPEN 3 0\nFLOOR 1000000000\nFLOOR 1000000000\nTOTAL\n",
+          "input": "0 6\nOPEN 1 0\nOPEN 2 0\nOPEN 3 0\nFLOOR 1000000000\nFLOOR 1000000000\nTOTAL\n",
           "note": "money added past 32 bits"
         }
       ]
@@ -468,33 +487,39 @@
       "args": [
         [
           41,
-          50000,
-          "climb"
+          42000,
+          "climb",
+          150000
         ],
         [
           42,
-          50000,
-          "climbbonus"
+          42000,
+          "climbbonus",
+          150000
         ],
         [
           43,
-          50000,
-          "huge"
+          30000,
+          "huge",
+          50000
         ],
         [
           44,
-          49999,
-          "climb"
+          36000,
+          "climb",
+          200000
         ],
         [
           45,
-          48000,
-          "climbbonus"
+          36000,
+          "climbbonus",
+          180000
         ],
         [
           46,
           40000,
-          "huge"
+          "huge",
+          30000
         ]
       ]
     }
@@ -520,14 +545,14 @@
   "approaches": [
     {
       "name": "brute",
-      "time": "O(q^2)",
-      "space": "O(q)",
+      "time": "O(q * (n + q))",
+      "space": "O(n + q)",
       "summary": "Keep a plain list of balances and visit every open wallet for BONUS, FLOOR and TOTAL."
     },
     {
       "name": "optimal",
-      "time": "O(q log q)",
-      "space": "O(q)",
+      "time": "O((n + q) log(n + q))",
+      "space": "O(n + q)",
       "summary": "Store balances minus the bonus total, in groups of equal value kept in a min-heap. FLOOR merges all lower groups into one, so each group is removed only once."
     }
   ],
@@ -650,9 +675,9 @@
       "statement": {
         "$file": "statement.hg.md"
       },
-      "input_format": "Pehli line me ek integer `q` hai, commands ki ginti. Agli `q` lines me se har ek me table wale form me ek command hai.",
+      "input_format": "Pehli line me do integers `n` aur `q` hain: pehle se open wallets ki ginti, aur commands ki ginti. Agar `n > 0` hai to doosri line me `n` integers hain, wallets `1, 2, …, n` ke balances. Agli `q` lines me se har ek me table wale form me ek command hai.",
       "output_format": "Har command ke liye ek line print karo, jaisa table aur error list me likha hai.",
-      "constraints": "- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ id ≤ 10^5`\n- `OPEN` me `0 ≤ x ≤ 10^6`\n- `PAY` me `-10^9 ≤ x ≤ 10^9`, `x ≠ 0`\n- `1 ≤ v ≤ 10^5`\n- `0 ≤ f ≤ 10^9`",
+      "constraints": "- `0 ≤ n ≤ 2 · 10^5`\n- `1 ≤ q ≤ 5 · 10^4`\n- `1 ≤ id ≤ 2 · 10^5`\n- shuru ke balance aur `OPEN` me `0 ≤ x ≤ 10^6`\n- `PAY` me `-10^9 ≤ x ≤ 10^9`, `x ≠ 0`\n- `1 ≤ v ≤ 10^5`\n- `0 ≤ f ≤ 10^9`",
       "statement_rules": {
         "output_when_empty": "Koi wallet open na ho to BONUS 0, FLOOR 0 0 aur TOTAL 0 print karta hai.",
         "no_answer": "Fail hui command EXISTS, UNKNOWN ya LOW print karti hai aur kuch nahi badalti."
@@ -683,7 +708,7 @@
               "explanation": "Bonus ke baad balances 25 aur 55 hain. FLOOR 40 wallet 7 ko 15 se uthata hai. Phir wallet 9, 10 se khulta hai, aur FLOOR 45 wallets 7 aur 9 ko 5 aur 35 se uthata hai."
             },
             {
-              "explanation": "Do fail commands ke baad wallet 1 me 5 hi hain. Poore 5 nikaalna allowed hai. CLOSE ke baad koi wallet nahi, to FLOOR kisi ko nahi uthata."
+              "explanation": "Wallet 1 pehle se 5 ke saath open hai, isliye OPEN fail hota hai. Do fail commands ke baad bhi usme 5 hain, aur poore 5 nikaalna allowed hai. CLOSE ke baad koi wallet nahi, to FLOOR kisi ko nahi uthata."
             }
           ]
         }

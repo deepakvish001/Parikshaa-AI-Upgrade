@@ -1,4 +1,4 @@
-Ek delivery app har us partner ka ek wallet rakhta hai jo abhi uske saath kaam kar raha hai. Wallet me partner number `id` aur rupees me balance hota hai. Shuru me koi wallet open nahi hai.
+Ek delivery app har us partner ka ek wallet rakhta hai jo abhi uske saath kaam kar raha hai. Wallet me partner number `id` aur rupees me balance hota hai. Shuru me wallets `1` se `n` tak diye gaye balances ke saath pehle se open hain (`n` 0 bhi ho sakta hai). Starter unhe tumhari class call karke kholta hai, aur uske liye kuch print nahi karta.
 
 Class `WalletBook` likho. Ise ye commands ek ke baad ek handle karne hain:
 

@@ -32,7 +32,7 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
-q = ints(1, 1, 30000)[0]
+q = ints(1, 1, 120000)[0]
 for _ in range(q):
     parts = line().split()
     need(len(parts) >= 2, "short command")

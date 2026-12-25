@@ -38,7 +38,7 @@ Clerk 7 sets item 2 to 30, clerk 8 sets it to 35. `UNDO 7` is blocked. After `UN
 
 ### Brute force
 
-Keep all active changes in one list and search from the end for the clerk's latest and the item's latest. With 30000 commands this takes hundreds of millions of steps.
+Keep all active changes in one list and search from the end for the clerk's latest and the item's latest. With 120000 commands this takes billions of steps, too slow in any language.
 
 ### Optimal
 

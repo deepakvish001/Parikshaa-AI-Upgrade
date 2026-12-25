@@ -22,7 +22,7 @@ With `m = 2` and 1 visit, the stretch can hold one run of at most 2 failures. Th
 
 ### Example 1: a run that is cut at the left
 
-Take `1111100`, `m = 3` and 1 visit. The whole log has a run of 5, which needs 2 visits. Start at parcel 2 and the run inside has 3 failures, so 1 visit. The stretch `11100` has length 5.
+Take `1111100`, `m = 3` and 1 visit. The whole log has a run of 5, which needs 2 visits. Start at the third parcel and the run inside has 3 failures, so 1 visit. The stretch `11100` has length 5.
 
 **Why this example?** The best stretch begins in the middle of a run, so blocks counted from the start of the run would be wrong.
 

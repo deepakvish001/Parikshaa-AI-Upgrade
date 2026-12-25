@@ -38,7 +38,7 @@ Clerk 7 item 2 ko 30 karta hai, clerk 8 use 35. `UNDO 7` block hai. `UNDO 8` ke 
 
 ### Brute force
 
-Saare active changes ek list me rakho aur clerk ka latest aur item ka latest peeche se dhoondo. 30000 commands par ye karodon steps leta hai.
+Saare active changes ek list me rakho aur clerk ka latest aur item ka latest peeche se dhoondo. 120000 commands par ye arbon steps leta hai, kisi bhi language me bahut dheema.
 
 ### Optimal
 

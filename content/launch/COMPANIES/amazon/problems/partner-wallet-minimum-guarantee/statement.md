@@ -1,4 +1,4 @@
-A delivery app keeps one wallet for every partner who is working with it. A wallet has a partner number `id` and a balance in rupees. No wallet is open at the start.
+A delivery app keeps one wallet for every partner who is working with it. A wallet has a partner number `id` and a balance in rupees. At the start, the wallets `1` to `n` are already open with the given balances (`n` may be 0). The starter opens them by calling your class, and prints nothing for that.
 
 Write the class `WalletBook`. It must handle these commands, one after another:
 

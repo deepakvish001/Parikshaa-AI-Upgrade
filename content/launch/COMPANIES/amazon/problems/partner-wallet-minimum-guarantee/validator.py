@@ -32,7 +32,10 @@ def ints(count=None, lo=None, hi=None):
     return out
 
 
-q = ints(1, 1, 5 * 10**4)[0]
+n, q = ints(2, 0, 2 * 10**5)
+need(1 <= q <= 5 * 10**4, "bad q")
+if n:
+    ints(n, 0, 10**6)
 for _ in range(q):
     parts = line().split()
     need(len(parts) > 0, "empty command")
@@ -40,7 +43,7 @@ for _ in range(q):
     need(op in ("OPEN", "PAY", "CLOSE", "BAL", "BONUS", "FLOOR", "TOTAL"), "unknown command")
     need(len(rest) == {"OPEN": 2, "PAY": 2, "TOTAL": 0}.get(op, 1), "wrong number of values")
     if op in ("OPEN", "PAY", "CLOSE", "BAL"):
-        need(1 <= rest[0] <= 10**5, "bad id")
+        need(1 <= rest[0] <= 2 * 10**5, "bad id")
     if op == "OPEN":
         need(0 <= rest[1] <= 10**6, "bad x")
     if op == "PAY":
