@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-audio-buffer-missing-third-rule",
+  "version": 1,
+  "title": "An audio buffer missing its third rule",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-oop",
+  "topic": "constructors-and-destructors",
+  "tags": {
+    "topics": [
+      "constructors-and-destructors"
+    ],
+    "patterns": [
+      "rule-of-three",
+      "shallow-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "An audio app's `Buffer` has a destructor and a deep-copying copy constructor. What happens to the arrays when this C++17 program runs?\n\n```cpp\n#include <algorithm>\nclass Buffer {\n    int* data = new int[4]{};\npublic:\n    Buffer() = default;\n    Buffer(const Buffer& o) { std::copy(o.data, o.data + 4, data); }\n    ~Buffer() { delete[] data; }\n};\nint main() {\n    Buffer a, b;\n    b = a;\n}\n```",
+  "options": [
+    "`b` gets its own array, and each array is deleted once",
+    "`b`'s first array is freed, and `a`'s array is deleted twice",
+    "`b`'s first array leaks, and `a`'s array is deleted twice",
+    "It does not compile, as copy assignment is no longer generated"
+  ],
+  "correct": 2,
+  "explanation": "`b` already exists, so `b = a;` uses copy assignment, not the copy constructor. None is written, so the compiler generates one (deprecated in this situation, but valid C++17) that just copies the pointer `data`. `b`'s original array is now unreachable and leaks. At the end both destructors run `delete[]` on the same array; the second one is undefined behaviour.\n\n\"`b` gets its own array, and each array is deleted once\" would need a hand-written `operator=`. \"`b`'s first array is freed, and `a`'s array is deleted twice\" is wrong because copying a raw pointer frees nothing. \"It does not compile, as copy assignment is no longer generated\" is false; only declaring a move operation would delete it. This is the rule of three.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "thought assignment calls the copy constructor"
+    },
+    {
+      "option": 1,
+      "mistake": "thought implicit assignment frees the old memory"
+    },
+    {
+      "option": 3,
+      "mistake": "thought a user copy constructor removes copy assignment"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "Destructor and copy constructor written, copy assignment forgotten?",
+    "back": "The implicit assignment copies the pointer: a leak and a double delete (rule of three)."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Audio buffer me rule of three adhoora",
+      "stem": "Ek audio app ke `Buffer` me destructor aur deep copy wala copy constructor hai. Is C++17 program ke chalne par arrays ke saath kya hota hai?\n\n```cpp\n#include <algorithm>\nclass Buffer {\n    int* data = new int[4]{};\npublic:\n    Buffer() = default;\n    Buffer(const Buffer& o) { std::copy(o.data, o.data + 4, data); }\n    ~Buffer() { delete[] data; }\n};\nint main() {\n    Buffer a, b;\n    b = a;\n}\n```",
+      "options": [
+        "`b` ko apna array milta hai, aur har array ek baar delete hota hai",
+        "`b` ka pehla array free hota hai, aur `a` ka array do baar delete hota hai",
+        "`b` ka pehla array leak hota hai, aur `a` ka array do baar delete hota hai",
+        "Compile nahi hota, kyunki copy assignment ab generate nahi hota"
+      ],
+      "explanation": "`b` pehle se maujood hai, isliye `b = a;` copy assignment use karta hai, copy constructor nahi. Wo likha nahi gaya, to compiler khud banata hai (is halat me deprecated, par C++17 me valid) jo bas pointer `data` copy karta hai. `b` ka pehla array ab kisi ke paas nahi, wo leak hota hai. End me dono destructors ek hi array par `delete[]` chalate hain; doosri baar undefined behaviour hai.\n\n\"`b` gets its own array, and each array is deleted once\" ke liye haath se likha `operator=` chahiye. \"`b`'s first array is freed, and `a`'s array is deleted twice\" galat hai, kyunki raw pointer copy karne se kuch free nahi hota. \"It does not compile, as copy assignment is no longer generated\" jhooth hai; sirf move operation declare karne par wo delete hota. Yahi rule of three hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "socha ki assignment copy constructor chalata hai"
+        },
+        {
+          "option": 1,
+          "mistake": "socha ki implicit assignment purani memory free karta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki apna copy constructor likhne se copy assignment hat jata hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Destructor aur copy constructor likhe, copy assignment bhool gaye?",
+        "back": "Implicit assignment pointer copy karta hai: leak aur double delete (rule of three)."
+      }
+    }
+  }
+}

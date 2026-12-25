@@ -1,0 +1,89 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-inh-one-sided-virtual-diamond",
+  "version": 1,
+  "title": "A diamond with one virtual side",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-oop",
+  "topic": "inheritance",
+  "tags": {
+    "topics": [
+      "inheritance"
+    ],
+    "patterns": [
+      "diamond",
+      "virtual-base"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "Only one of the two middle classes uses `virtual`. What does this C++17 program print? (`<iostream>` is included.)\n\n```cpp\nint made = 0;\nstruct Person  { Person() { ++made; } int age = 0; };\nstruct Student : virtual Person {};\nstruct Staff   : Person {};\nstruct Tutor   : Student, Staff {};\nint main() {\n    Tutor t;\n    static_cast<Student&>(t).age = 20;\n    static_cast<Staff&>(t).age = 30;\n    std::cout << made << ' ' << static_cast<Student&>(t).age;\n}\n```",
+  "options": [
+    "2 20",
+    "1 30",
+    "1 20",
+    "2 30"
+  ],
+  "correct": 0,
+  "explanation": "A base is shared only among the paths that inherit it as `virtual`. Student does, Staff does not, so a Tutor holds two Person subobjects: the virtual one reached through Student and an ordinary one inside Staff. The constructor runs twice. The writes go to different `age` members, so the Student side still holds 20.\n\n\"1 30\" assumes one `virtual` merges everything; Staff would need it too. \"1 20\" contradicts itself: a single Person has a single `age`, which would end as 30. \"2 30\" counts correctly but lets the Staff write reach the other subobject.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "thought one virtual keyword is enough to merge the two Person parts"
+    },
+    {
+      "option": 2,
+      "mistake": "thought the parts are merged and yet each path keeps its own value"
+    },
+    {
+      "option": 3,
+      "mistake": "counted two objects but let the second write change the Student side"
+    }
+  ],
+  "time_target_sec": 120,
+  "solver": "import json\nbases = {\"Tutor\": [(\"Student\", False), (\"Staff\", False)], \"Student\": [(\"Person\", True)], \"Staff\": [(\"Person\", False)], \"Person\": []}\nsubs = set()\ndef walk(c, path):\n    for b, virtual in bases[c]:\n        p = (\"virtual\", b) if virtual else path + (b,)\n        if b == \"Person\":\n            subs.add(p)\n        walk(b, p)\nwalk(\"Tutor\", (\"Tutor\",))\nage = {}\nage[(\"virtual\", \"Person\") if (\"virtual\", \"Person\") in subs else None] = 20\nage[(\"Tutor\", \"Staff\", \"Person\")] = 30\nprint(json.dumps({\"answer\": f\"{len(subs)} {age[('virtual', 'Person')]}\"}))\n",
+  "revision_card": {
+    "front": "How many copies of a common base if only one path inherits it virtually?",
+    "back": "Two: every path to be shared must say virtual."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Ek taraf virtual wala diamond",
+      "stem": "Do beech wali classes me se sirf ek `virtual` use karti hai. Ye C++17 program kya print karta hai? (`<iostream>` included hai.)\n\n```cpp\nint made = 0;\nstruct Person  { Person() { ++made; } int age = 0; };\nstruct Student : virtual Person {};\nstruct Staff   : Person {};\nstruct Tutor   : Student, Staff {};\nint main() {\n    Tutor t;\n    static_cast<Student&>(t).age = 20;\n    static_cast<Staff&>(t).age = 30;\n    std::cout << made << ' ' << static_cast<Student&>(t).age;\n}\n```",
+      "options": [
+        "2 20",
+        "1 30",
+        "1 20",
+        "2 30"
+      ],
+      "explanation": "Base sirf un raaston ke beech share hota hai jo use `virtual` inherit karte hain. Student karta hai, Staff nahi, isliye Tutor me do Person subobjects hain: ek virtual jo Student se milta hai aur ek aam jo Staff ke andar hai. Constructor do baar chalta hai. Dono writes alag `age` members me jaati hain, isliye Student side par 20 hi rehta hai.\n\n\"1 30\" maanta hai ki ek `virtual` sab jod deta hai; Staff me bhi chahiye. \"1 20\" khud se takraata hai: ek Person ka ek hi `age` hota, jo aakhir me 30 hota. \"2 30\" ginti sahi karta hai par Staff wali write ko doosre subobject tak pahuncha deta hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "socha ki ek virtual keyword dono Person hisse jod deta hai"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki hisse jud gaye phir bhi har raasta apni value rakhta hai"
+        },
+        {
+          "option": 3,
+          "mistake": "do objects gine par doosre write ko Student wali side par maan liya"
+        }
+      ],
+      "revision_card": {
+        "front": "Sirf ek raasta virtual ho to common base ki kitni copies?",
+        "back": "Do: share hone wale har raaste par virtual chahiye."
+      }
+    }
+  }
+}

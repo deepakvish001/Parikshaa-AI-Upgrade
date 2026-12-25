@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-export-job-db-file-close-order",
+  "version": 1,
+  "title": "An export job fails with two things open",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "section": "cs-oop",
+  "topic": "constructors-and-destructors",
+  "tags": {
+    "topics": [
+      "constructors-and-destructors"
+    ],
+    "patterns": [
+      "try-with-resources",
+      "resource-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "An export job opens a database and a file, then fails. What does this Java 17 program print?\n\n```java\npublic class Main {\n    static AutoCloseable open(String name) {\n        System.out.print(name + \" \");\n        return () -> System.out.print(\"~\" + name + \" \");\n    }\n    public static void main(String[] args) {\n        try (AutoCloseable db = open(\"db\"); AutoCloseable file = open(\"file\")) {\n            throw new IllegalStateException();\n        } catch (Exception e) {\n            System.out.print(\"catch\");\n        }\n    }\n}\n```",
+  "options": [
+    "`db file ~db ~file catch`",
+    "`db file ~file ~db catch`",
+    "`db file catch ~file ~db`",
+    "`db file catch`"
+  ],
+  "correct": 1,
+  "explanation": "try-with-resources closes every resource that was opened, whether the body finishes normally or throws. It closes them in the reverse of the order they were declared, so `file` closes before `db`. This happens as control leaves the try block, before any `catch` or `finally` of the same statement runs. Hence: both opens, both closes, then `catch`.\n\n`db file ~db ~file catch` closes in opening order, which could shut a resource that a later one still depends on. `db file catch ~file ~db` confuses this with a hand-written `finally`, which runs after `catch`. `db file catch` would mean a leak, which is exactly what the statement exists to prevent.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "closed resources in the order they were opened"
+    },
+    {
+      "option": 2,
+      "mistake": "ran the catch block before closing"
+    },
+    {
+      "option": 3,
+      "mistake": "thought an exception skips the closing"
+    }
+  ],
+  "time_target_sec": 75,
+  "revision_card": {
+    "front": "When and in what order does try-with-resources close?",
+    "back": "In reverse declaration order, before its own catch and finally run."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Do resources khule, export job fail",
+      "stem": "Ek export job database aur file kholta hai, phir fail ho jata hai. Ye Java 17 program kya print karta hai?\n\n```java\npublic class Main {\n    static AutoCloseable open(String name) {\n        System.out.print(name + \" \");\n        return () -> System.out.print(\"~\" + name + \" \");\n    }\n    public static void main(String[] args) {\n        try (AutoCloseable db = open(\"db\"); AutoCloseable file = open(\"file\")) {\n            throw new IllegalStateException();\n        } catch (Exception e) {\n            System.out.print(\"catch\");\n        }\n    }\n}\n```",
+      "options": [
+        "`db file ~db ~file catch`",
+        "`db file ~file ~db catch`",
+        "`db file catch ~file ~db`",
+        "`db file catch`"
+      ],
+      "explanation": "try-with-resources har khule resource ko band karta hai, body normally khatam ho ya exception phenke. Band karne ka order declaration ka ulta hota hai, isliye `file` pehle aur `db` baad me band hota hai. Ye try block se bahar nikalte hi hota hai, usi statement ke `catch` ya `finally` se pehle. Isliye: dono open, dono close, phir `catch`.\n\n`db file ~db ~file catch` khulne ke order me band karta hai, jisse wo resource pehle band ho sakta hai jis par baad wala tika ho. `db file catch ~file ~db` ise haath se likhe `finally` jaisa samajhta hai, jo `catch` ke baad chalta hai. `db file catch` ka matlab leak hota, jise rokne ke liye hi ye statement bana hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "resources ko khulne ke order me band kiya"
+        },
+        {
+          "option": 2,
+          "mistake": "band karne se pehle catch block chalaya"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki exception aane par close skip ho jata hai"
+        }
+      ],
+      "revision_card": {
+        "front": "try-with-resources kab aur kis order me band karta hai?",
+        "back": "Declaration ke ulte order me, apne catch aur finally se pehle."
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-godown-stock-cap-reentrant-notify",
+  "version": 1,
+  "title": "An observer that edits the subject",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-oop",
+  "topic": "design-patterns",
+  "tags": {
+    "topics": [
+      "design-patterns"
+    ],
+    "patterns": [
+      "observer"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "In a godown program, one observer caps the stock at 100 sacks and another records what the display board is told. What does this Python 3 program print?\n\n```python\nclass Stock:\n    def __init__(self):\n        self.qty, self.subs = 0, []\n    def set(self, q):\n        self.qty = q\n        for f in self.subs:\n            f(q)\ns, shown = Stock(), []\ndef cap(q):\n    if q > 100:\n        s.set(100)\ns.subs = [cap, shown.append]\ns.set(130)\nprint(shown, s.qty)\n```",
+  "options": [
+    "[100, 130] 100",
+    "[130, 100] 100",
+    "[100] 100",
+    "[100, 100] 100"
+  ],
+  "correct": 0,
+  "explanation": "`set(130)` stores 130 and calls `cap(130)` first. `cap` calls `set(100)` right there, inside the first loop. That nested run stores 100, calls `cap(100)`, which does nothing, and then tells the board 100. Only after it returns does the outer loop move to the board, still holding its own argument `q` = 130. So the board hears 100 and then the stale 130, while the real stock is 100. \"[130, 100] 100\" would need the changes to be queued; plain method calls nest instead. \"[100] 100\" is wrong because nothing stops the outer loop. \"[100, 100] 100\" would need the loop to pass `self.qty`, but it passes `q`.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "expected the outer notification to finish before the inner one"
+    },
+    {
+      "option": 2,
+      "mistake": "thought the new value cancels the older notification"
+    },
+    {
+      "option": 3,
+      "mistake": "thought the outer loop rereads the stock before each call"
+    }
+  ],
+  "time_target_sec": 150,
+  "solver": "import json\nshown, state = [], {\"qty\": 0}\nstack = [(\"set\", 130)]\nwhile stack:\n    kind, q = stack.pop()\n    if kind == \"set\":\n        state[\"qty\"] = q\n        stack.append((\"show\", q))\n        stack.append((\"cap\", q))\n    elif kind == \"cap\":\n        if q > 100:\n            stack.append((\"set\", 100))\n    else:\n        shown.append(q)\nprint(json.dumps({\"answer\": f\"{shown} {state['qty']}\"}))\n",
+  "revision_card": {
+    "front": "An observer changes the subject during notify: what can later observers see?",
+    "back": "The new value first, then the stale old one, because notifications nest."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Subject ko badalne wala observer",
+      "stem": "Ek godown program me ek observer stock ko 100 boriyon par rokta hai aur doosra record karta hai ki display board ko kya bataya gaya. Ye Python 3 program kya print karta hai?\n\n```python\nclass Stock:\n    def __init__(self):\n        self.qty, self.subs = 0, []\n    def set(self, q):\n        self.qty = q\n        for f in self.subs:\n            f(q)\ns, shown = Stock(), []\ndef cap(q):\n    if q > 100:\n        s.set(100)\ns.subs = [cap, shown.append]\ns.set(130)\nprint(shown, s.qty)\n```",
+      "options": [
+        "[100, 130] 100",
+        "[130, 100] 100",
+        "[100] 100",
+        "[100, 100] 100"
+      ],
+      "explanation": "`set(130)` 130 rakhta hai aur pehle `cap(130)` call karta hai. `cap` wahin, pehle loop ke andar, `set(100)` call karta hai. Wo nested run 100 rakhta hai, `cap(100)` call karta hai jo kuch nahi karta, aur phir board ko 100 batata hai. Uske lautne ke baad hi bahar ka loop board tak pahunchta hai, apna purana argument `q` = 130 liye hue. To board pehle 100 aur phir baasi 130 sunta hai, jabki asli stock 100 hai. \"[130, 100] 100\" ke liye changes queue hone chahiye the; seedhi method calls to nest hoti hain. \"[100] 100\" galat hai kyunki bahar ka loop koi nahi rokta. \"[100, 100] 100\" tab hota jab loop `self.qty` bhejta, par wo `q` bhejta hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "socha bahar wali notification andar wali se pehle poori hogi"
+        },
+        {
+          "option": 2,
+          "mistake": "socha nayi value purani notification cancel kar deti hai"
+        },
+        {
+          "option": 3,
+          "mistake": "socha bahar ka loop har call se pehle stock dobara padhta hai"
+        }
+      ],
+      "revision_card": {
+        "front": "Observer notify ke beech subject badle to baad wale observers kya dekh sakte hain?",
+        "back": "Pehle nayi value, phir baasi purani, kyunki notifications nest hoti hain."
+      }
+    }
+  }
+}

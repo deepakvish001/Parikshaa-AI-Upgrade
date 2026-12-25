@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-ticket-kiosk-fails-at-startup",
+  "version": 1,
+  "title": "A ticket kiosk that fails while starting",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-oop",
+  "topic": "constructors-and-destructors",
+  "tags": {
+    "topics": [
+      "constructors-and-destructors"
+    ],
+    "patterns": [
+      "exceptions-in-constructors",
+      "raii"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "The constructor of `Kiosk` throws. What does this C++17 program print?\n\n```cpp\n#include <iostream>\nstruct Part {\n    char id;\n    Part(char c) : id(c) { std::cout << id << ' '; }\n    ~Part() { std::cout << '~' << id << ' '; }\n};\nstruct Kiosk {\n    Part screen{'S'}, printer{'P'};\n    Kiosk() { std::cout << \"K \"; throw 1; }\n    ~Kiosk() { std::cout << \"~K \"; }\n};\nint main() {\n    try { Kiosk k; } catch (int) { std::cout << 'C'; }\n}\n```",
+  "options": [
+    "`S P K ~K ~P ~S C`",
+    "`S P K ~P ~S C`",
+    "`S P K C`",
+    "`S P K ~S ~P C`"
+  ],
+  "correct": 1,
+  "explanation": "Both members are fully built before the body of `Kiosk()` starts. When the body throws, the `Kiosk` object itself never finished construction, so `~Kiosk` is not called. Every member that was completely constructed is destroyed, in reverse order: `printer`, then `screen`. All this happens during stack unwinding, before the handler runs, so `C` comes last.\n\n`S P K ~K ~P ~S C` calls a destructor for an object whose lifetime never began. `S P K C` would leak everything the members own; C++ guarantees their cleanup, which is why a resource held by a member such as `std::unique_ptr` is safe, while a raw `new` in the body is not. `S P K ~S ~P C` forgets the reverse order.",
+  "distractors": [
+    {
+      "option": 0,
+      "mistake": "ran the destructor of a half-built object"
+    },
+    {
+      "option": 2,
+      "mistake": "thought nothing is cleaned up after a failed constructor"
+    },
+    {
+      "option": 3,
+      "mistake": "destroyed members in construction order"
+    }
+  ],
+  "time_target_sec": 100,
+  "revision_card": {
+    "front": "A constructor body throws. What gets destroyed?",
+    "back": "Fully built members and bases, in reverse order; the class's own destructor does not run."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Start hote hi fail hua kiosk",
+      "stem": "`Kiosk` ka constructor exception phenkta hai. Ye C++17 program kya print karta hai?\n\n```cpp\n#include <iostream>\nstruct Part {\n    char id;\n    Part(char c) : id(c) { std::cout << id << ' '; }\n    ~Part() { std::cout << '~' << id << ' '; }\n};\nstruct Kiosk {\n    Part screen{'S'}, printer{'P'};\n    Kiosk() { std::cout << \"K \"; throw 1; }\n    ~Kiosk() { std::cout << \"~K \"; }\n};\nint main() {\n    try { Kiosk k; } catch (int) { std::cout << 'C'; }\n}\n```",
+      "options": [
+        "`S P K ~K ~P ~S C`",
+        "`S P K ~P ~S C`",
+        "`S P K C`",
+        "`S P K ~S ~P C`"
+      ],
+      "explanation": "`Kiosk()` ki body shuru hone se pehle dono members poori tarah ban chuke hote hain. Body throw karti hai to `Kiosk` object ka construction kabhi poora nahi hua, isliye `~Kiosk` call nahi hota. Jo members poori tarah bane the wo ulte order me destroy hote hain: pehle `printer`, phir `screen`. Ye sab stack unwinding me, handler chalne se pehle hota hai, isliye `C` aakhir me aata hai.\n\n`S P K ~K ~P ~S C` aise object ka destructor chalata hai jiski lifetime shuru hi nahi hui. `S P K C` me members ka sab kuch leak hota; C++ unki safai ki guarantee deta hai, isliye `std::unique_ptr` jaise member me rakha resource safe hai, jabki body me raw `new` safe nahi. `S P K ~S ~P C` ulta order bhool jata hai.",
+      "distractors": [
+        {
+          "option": 0,
+          "mistake": "adhoore bane object ka destructor chalaya"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki constructor fail hone par kuch saaf nahi hota"
+        },
+        {
+          "option": 3,
+          "mistake": "members ko banne ke order me destroy kiya"
+        }
+      ],
+      "revision_card": {
+        "front": "Constructor body throw kare to kya destroy hota hai?",
+        "back": "Poore bane members aur bases, ulte order me; class ka apna destructor nahi chalta."
+      }
+    }
+  }
+}
