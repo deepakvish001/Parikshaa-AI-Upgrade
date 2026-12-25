@@ -10,7 +10,7 @@ public class Main {
             if (baskets[mid] >= n - mid) high = mid;
             else low = mid + 1;
         }
-        return n - low;
+        return n - low;  // viz: done
     }
 
     public static void main(String[] args) throws IOException {

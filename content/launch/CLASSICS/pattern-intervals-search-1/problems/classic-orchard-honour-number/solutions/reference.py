@@ -10,7 +10,7 @@ def h_index(n, baskets):
             high = mid
         else:
             low = mid + 1
-    return n - low
+    return n - low  # viz: done
 
 
 def main():
