@@ -1,0 +1,690 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "diesel-drum-delivery-and-storage",
+  "version": 1,
+  "title": "When to call the diesel tanker",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2150,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "math",
+      "geometry"
+    ],
+    "patterns": [
+      "li-chao-tree",
+      "dp-with-lines",
+      "prefix-sums"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a tractor fleet buying diesel with a delivery fee, daily prices and nightly storage costs that change; the classic idea is dynamic lot sizing solved with lines.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP optimizations",
+      "position": 4
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. Line `i` of the next `n` lines has four integers: `need`, `price`, `fee` and `keep` of day `i`.",
+  "output_format": "Print one integer: the smallest total cost.",
+  "constraints": "- `1 ≤ n ≤ 3·10^4`\n- `0 ≤ need[i] ≤ 10^4`\n- `1 ≤ price[i] ≤ 10^6`\n- `0 ≤ fee[i] ≤ 10^9`\n- `0 ≤ keep[i] ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "need",
+      "type": "int",
+      "min": 0,
+      "max": 10000
+    },
+    {
+      "name": "price",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    },
+    {
+      "name": "fee",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "keep",
+      "type": "int",
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If no day needs diesel, call nobody and print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-fee-even-with-no-need.cpp"
+      },
+      "expect": "WA",
+      "why": "Makes every day belong to some call, so it pays a fee for the days before the first need."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cheapest-day-by-day.py"
+      },
+      "expect": "WA",
+      "why": "For each day picks the cheapest source for that day alone, so it never pays a fee that only several days together can repay."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-call-day-never-goes-back.py"
+      },
+      "expect": "WA",
+      "why": "Believes that once a later call day wins, earlier ones can never win again, which needs slopes that only fall."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-money-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Returns the total through an int, which holds only about 2 * 10^9 rupees."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-call-day.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every call day for every day, about 450 million steps for 30000 days."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n5 10 20 1\n3 30 20 1\n4 12 50 2\n25 9 100 1\n",
+          "expected": "476\n",
+          "explanation": "A call on day 1 buys 12 litres for days 1 to 3, costing 151 with storage. A call on day 4 costs 100 + 225. Carrying day 4's diesel from day 1 would cost 350."
+        },
+        {
+          "input": "3\n10 5 100 1\n0 1 1 1\n10 9 100 1\n",
+          "expected": "171\n",
+          "explanation": "Day 1 pays 150. Day 2 needs nothing, but its price is 1: buy 10 litres for 1 + 10 and store them one night for 10."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n0 5 100 0\n",
+          "note": "one day with no need"
+        },
+        {
+          "input": "1\n10000 1000000 1000000000 100\n",
+          "note": "one day with need"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n0 1 5 0\n0 1 0 1\n0 2 3 0\n0 1 9 1\n",
+          "note": "no day needs diesel"
+        },
+        {
+          "input": "2\n1 4 10 1\n9 4 10 1\n",
+          "note": "two days, carrying is cheaper"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5\n0 9 9 1\n0 2 0 1\n0 8 9 1\n0 8 9 1\n6 20 0 1\n",
+          "note": "only the last day needs diesel and it was cheaper earlier"
+        },
+        {
+          "input": "5\n3 9 4 0\n3 7 4 0\n3 8 4 0\n3 9 4 0\n3 9 4 0\n",
+          "note": "storage is free"
+        },
+        {
+          "input": "4\n1 2 0 0\n1 9 0 0\n1 9 0 0\n100 9 1000 0\n",
+          "note": "a later need goes back to the first call"
+        },
+        {
+          "input": "6\n4 5 7 1\n0 9 9 1\n0 9 9 1\n4 9 9 1\n0 1 1 1\n0 1 1 1\n",
+          "note": "zeros in the middle and at the end"
+        },
+        {
+          "input": "4\n10 1 0 100\n10 2 0 100\n10 3 0 100\n10 4 0 100\n",
+          "note": "every day is worth its own call"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n10000 1000000 1000000000 100\n10000 1000000 1000000000 100\n10000 1000000 1000000000 100\n",
+          "note": "a total far above 2^32"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "small"
+        ],
+        [
+          2,
+          2,
+          "small"
+        ],
+        [
+          3,
+          3,
+          "small"
+        ],
+        [
+          4,
+          5,
+          "small"
+        ],
+        [
+          5,
+          7,
+          "small"
+        ],
+        [
+          6,
+          9,
+          "small"
+        ],
+        [
+          7,
+          10,
+          "small"
+        ],
+        [
+          8,
+          11,
+          "small"
+        ],
+        [
+          9,
+          4,
+          "lead"
+        ],
+        [
+          10,
+          7,
+          "lead"
+        ],
+        [
+          11,
+          10,
+          "lead"
+        ],
+        [
+          12,
+          5,
+          "cheap"
+        ],
+        [
+          13,
+          8,
+          "cheap"
+        ],
+        [
+          14,
+          11,
+          "cheap"
+        ],
+        [
+          15,
+          6,
+          "flat"
+        ],
+        [
+          16,
+          9,
+          "flat"
+        ],
+        [
+          17,
+          11,
+          "flat"
+        ],
+        [
+          18,
+          6,
+          "sparse"
+        ],
+        [
+          19,
+          9,
+          "sparse"
+        ],
+        [
+          20,
+          11,
+          "sparse"
+        ],
+        [
+          21,
+          6,
+          "fees"
+        ],
+        [
+          22,
+          9,
+          "fees"
+        ],
+        [
+          23,
+          11,
+          "fees"
+        ],
+        [
+          24,
+          10,
+          "small"
+        ],
+        [
+          25,
+          8,
+          "flat"
+        ],
+        [
+          26,
+          11,
+          "lead"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          "random"
+        ],
+        [
+          32,
+          30000,
+          "waves"
+        ],
+        [
+          33,
+          30000,
+          "onecall"
+        ],
+        [
+          34,
+          30000,
+          "big"
+        ],
+        [
+          35,
+          25000,
+          "rising"
+        ],
+        [
+          36,
+          30000,
+          "flat"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          "falling"
+        ],
+        [
+          42,
+          30000,
+          "falling"
+        ],
+        [
+          43,
+          29999,
+          "falling"
+        ],
+        [
+          44,
+          30000,
+          "waves"
+        ],
+        [
+          45,
+          30000,
+          "big"
+        ],
+        [
+          46,
+          30000,
+          "onecall"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "There is always a best plan in which each call serves an unbroken run of days, starting on or after its own day.",
+    "Take the best over the last call day `j`: `dp[j-1]`, plus `fee[j]`, `price[j]` per litre, and storage. Use running sums of need and of nightly costs to write storage for days `j..i`.",
+    "Each `j` becomes a line with slope `price[j] - K[j]`, where `K[j]` is the storage sum before day `j`, asked at the total need up to `i`. Slopes are in no order."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n^2)",
+      "space": "O(n)",
+      "summary": "Choose every set of call days; each day takes its diesel from the chosen earlier day where buying and storing is cheapest."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Write the cost of a run of days with prefix sums, so each call day is a line asked at the total need; keep the lines in a Li Chao tree and skip the fee on days with no need."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "diesel-drum-delivery-and-stora-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each day adds one line and then asks the lowest value at the litres needed so far. The answer is 476.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "need",
+          "price",
+          "fee",
+          "keep",
+          "i",
+          "m",
+          "c",
+          "dp",
+          "total"
+        ],
+        "steps": {
+          "line": {
+            "caption": "A call on day {i+1} becomes a line with slope {m}.",
+            "focus": {
+              "layer": "total",
+              "at": "i"
+            }
+          },
+          "day": {
+            "caption": "The cheapest cost up to day {i+1} is {dp}.",
+            "focus": {
+              "layer": "total",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: one call on day 1 for three days, and one call on day 4."
+        },
+        "view": [
+          {
+            "id": "total",
+            "layer": "array",
+            "label": "litres needed up to each day |",
+            "value": "total"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "dp"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Lot sizing: call fee, price per litre, changing storage cost per night. How does the O(n^2) DP become fast?",
+    "back": "With K = storage sum before a day, a call on day j is the line (price[j] - K[j]) * D + const, asked at D = total need up to i. Slopes in any order: Li Chao. A day with no need may keep dp."
+  },
+  "related": [
+    "weighted-job-order",
+    "product-mod-billion"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Diesel tanker kab bulayein",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Agli `n` lines me se line `i` me din `i` ke chaar integers hain: `need`, `price`, `fee` aur `keep`.",
+      "output_format": "Ek integer print karo: sabse kam kul kharch.",
+      "constraints": "- `1 ≤ n ≤ 3·10^4`\n- `0 ≤ need[i] ≤ 10^4`\n- `1 ≤ price[i] ≤ 10^6`\n- `0 ≤ fee[i] ≤ 10^9`\n- `0 ≤ keep[i] ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi din diesel ki zarurat nahi, to kisi ko mat bulao aur 0 print karo."
+      },
+      "hints": [
+        "Ek din ka diesel do calls se todne me faayda nahi: har call apne din se shuru hone wale lagataar dinon ko serve karti hai.",
+        "Aakhri call ke din `j` par best lo: `dp[j-1]`, saath me `fee[j]`, har litre ka `price[j]`, aur storage. Need aur raat ke kharch ke running sums se din `j..i` ka storage likho.",
+        "Har `j` ek line banta hai jiski slope `price[j] - K[j]` hai, jahan `K[j]` din `j` se pehle ka storage sum hai, aur query `i` tak ki kul need par. Slopes kisi kram me nahi hain."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Call ke dinon ka har set chuno; har din apna diesel chune hue pichhle din se le jahan khareedna aur rakhna sabse sasta ho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Dinon ke block ka kharch prefix sums se likho, to har call din ek line hai jo kul need par poochhi jaati hai; lines Li Chao tree me rakho aur bina zarurat wale din par fee chhod sakte ho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Din 1 ki call din 1 se 3 ke liye 12 litre leti hai, storage ke saath 151. Din 4 ki call 100 + 225 ki hai. Din 4 ka diesel din 1 se laana 350 ka padta."
+            },
+            {
+              "explanation": "Din 1 par 150 lagte hain. Din 2 ko kuch nahi chahiye, par daam 1 hai: 10 litre 1 + 10 me lo aur ek raat 10 me rakho."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "diesel-drum-delivery-and-stora-run",
+          "alt": "Pehla sample. Har din ek line judti hai, phir ab tak ke litre par sabse neechi value poochhi jaati hai. Jawab 476 hai.",
+          "data": {
+            "steps": {
+              "line": {
+                "caption": "Din {i+1} ki call ek line banti hai, slope {m}."
+              },
+              "day": {
+                "caption": "Din {i+1} tak sabse kam kharch {dp} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: din 1 ki ek call teen dinon ke liye, aur din 4 ki ek call."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Lot sizing: call fee, litre ka daam, har raat badalta storage kharch. O(n^2) DP tez kaise ho?",
+        "back": "K = din se pehle ka storage sum lo; din j ki call line (price[j] - K[j]) * D + const hai, D = i tak ki kul need par. Slopes kisi bhi kram me: Li Chao. Bina need wala din dp wahi rakh sakta hai."
+      }
+    }
+  }
+}

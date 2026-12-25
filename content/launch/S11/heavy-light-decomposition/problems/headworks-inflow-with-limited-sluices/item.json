@@ -1,0 +1,908 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "headworks-inflow-with-limited-sluices",
+  "version": 1,
+  "title": "Spring water through sluices with limits",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "trees",
+      "segment-tree"
+    ],
+    "patterns": [
+      "heavy-light-decomposition",
+      "dynamic-tree-dp",
+      "function-composition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of springs and capped sluices in a delta, with our own numbers and tests; keeping tree DP up to date with function composition on heavy chains is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Advanced trees",
+      "position": 9
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. The second line has `n - 1` integers `parent[2..n]`, with `parent[v] < v`. The third line has `n` integers `spring[1..n]`, and the fourth has `n` integers `cap[1..n]`. Each of the next `q` lines is `1 v x`, `2 v x` or `3 v`.",
+  "output_format": "For every query of type 3, print the outflow on its own line.",
+  "constraints": "- `2 ≤ n ≤ 2·10^4`\n- `1 ≤ q ≤ 2·10^4`, at least one of type 3\n- `1 ≤ parent[v] < v`\n- `0 ≤ spring[v] ≤ 10^9`, also after a change\n- `0 ≤ cap[v] ≤ 10^12`, also after a change\n- `1 ≤ v ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 20000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "parent",
+      "type": "int",
+      "min": 1,
+      "max": 19999,
+      "note": "parent[v] < v"
+    },
+    {
+      "name": "spring",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    },
+    {
+      "name": "cap",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A junction with no water to pass has outflow 0. A junction that receives from no one gets only its spring."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-light-sum-overwritten.py"
+      },
+      "expect": "WA",
+      "why": "Stores the new flow of a light child in place of its parent's light sum, losing the other light children."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-answer-is-the-chain-top.py"
+      },
+      "expect": "WA",
+      "why": "Answers with the outflow of the top of v's chain instead of v itself."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-flows-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Adds the arriving flows in 32-bit integers."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-climb-junction-by-junction.py"
+      },
+      "expect": "TLE",
+      "why": "After each change recomputes the outflows one junction at a time up to the headworks, which is too slow on a long line."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 8\n1 1 2 2\n1 2 3 4 5\n100 6 100 100 100\n3 1\n3 3\n1 4 0\n2 2 20\n3 1\n2 1 8\n3 1\n3 4\n",
+          "expected": "10\n3\n11\n8\n0\n",
+          "explanation": "Junctions 4 and 5 send 4 and 5 to junction 2, which holds 2 + 9 = 11 but passes 6. So junction 1 gives 1 + 6 + 3 = 10. Later spring 4 stops and sluice 2 opens to 20: junction 2 passes 7 and junction 1 passes 11, then only 8 after its own sluice is narrowed."
+        },
+        {
+          "input": "2 3\n1\n5 7\n10 3\n3 1\n2 2 100\n3 1\n",
+          "expected": "8\n10\n",
+          "explanation": "Junction 2 passes only 3 of its 7, so junction 1 gives 8. With a wider sluice at 2, junction 1 would have 12 but its own limit is 10."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1\n0 0\n0 0\n3 1\n",
+          "note": "two junctions, nothing flows"
+        },
+        {
+          "input": "2 3\n1\n1 2\n5 5\n3 1\n1 2 9\n3 1\n",
+          "note": "two junctions, one change"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 2\n1 2 3\n1000000000 1000000000 1000000000 1000000000\n1000000000000 1000000000000 1000000000000 1000000000000\n3 1\n3 3\n",
+          "note": "the largest springs, sluices wide open"
+        },
+        {
+          "input": "3 5\n1 2\n7 7 7\n100 100 100\n2 2 0\n3 1\n2 2 100\n3 1\n3 2\n",
+          "note": "a sluice closed and opened again"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 8\n1 1 1 2 2 2\n1 1 1 1 1 1 1\n50 50 50 50 50 50 50\n3 1\n1 3 10\n1 4 20\n3 1\n1 3 0\n3 1\n3 2\n3 4\n",
+          "note": "two light children of one junction"
+        },
+        {
+          "input": "6 7\n1 2 3 4 5\n1 1 1 1 1 1\n9 9 2 9 9 9\n3 1\n1 6 1000\n3 1\n3 3\n3 4\n2 3 500\n3 1\n",
+          "note": "a tight sluice hides changes below it"
+        },
+        {
+          "input": "5 5\n1 2 3 4\n3 3 3 3 3\n100 100 100 100 100\n2 1 4\n3 1\n3 3\n1 5 0\n3 3\n",
+          "note": "change high up, ask low down"
+        },
+        {
+          "input": "9 5\n1 1 2 2 4 1 7 8\n1 2 3 4 5 6 7 8 9\n99 99 9 99 99 99 99 10 99\n3 1\n2 4 100\n3 1\n3 7\n3 2\n",
+          "note": "light child that is itself a chain"
+        },
+        {
+          "input": "4 5\n1 1 1\n5 5 5 5\n9 9 9 9\n1 2 5\n3 1\n2 1 30\n1 4 5\n3 1\n",
+          "note": "same value written again"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 4\n1 1\n5 5 5\n0 0 0\n3 1\n3 2\n1 3 9\n3 3\n",
+          "note": "every outflow is zero"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          20,
+          "random",
+          "small"
+        ],
+        [
+          2,
+          6,
+          25,
+          "path",
+          "small"
+        ],
+        [
+          3,
+          7,
+          25,
+          "star",
+          "small"
+        ],
+        [
+          4,
+          8,
+          25,
+          "binary",
+          "small"
+        ],
+        [
+          5,
+          9,
+          25,
+          "deep",
+          "small"
+        ],
+        [
+          6,
+          10,
+          30,
+          "random",
+          "small"
+        ],
+        [
+          7,
+          12,
+          30,
+          "comb",
+          "small"
+        ],
+        [
+          8,
+          12,
+          30,
+          "broom",
+          "small"
+        ],
+        [
+          9,
+          13,
+          30,
+          "arms",
+          "small"
+        ],
+        [
+          10,
+          14,
+          30,
+          "binary",
+          "small"
+        ],
+        [
+          11,
+          15,
+          30,
+          "random",
+          "mix"
+        ],
+        [
+          12,
+          16,
+          30,
+          "path",
+          "small"
+        ],
+        [
+          13,
+          20,
+          35,
+          "bush",
+          "small"
+        ],
+        [
+          14,
+          25,
+          35,
+          "random",
+          "small"
+        ],
+        [
+          15,
+          30,
+          35,
+          "arms",
+          "small"
+        ],
+        [
+          16,
+          30,
+          35,
+          "comb",
+          "small"
+        ],
+        [
+          17,
+          40,
+          40,
+          "binary",
+          "small"
+        ],
+        [
+          18,
+          40,
+          40,
+          "deep",
+          "small"
+        ],
+        [
+          19,
+          50,
+          40,
+          "random",
+          "mix"
+        ],
+        [
+          20,
+          3,
+          15,
+          "path",
+          "small"
+        ],
+        [
+          21,
+          4,
+          15,
+          "random",
+          "small"
+        ],
+        [
+          22,
+          4,
+          15,
+          "star",
+          "small"
+        ],
+        [
+          23,
+          90,
+          50,
+          "bush",
+          "small"
+        ],
+        [
+          24,
+          80,
+          50,
+          "arms",
+          "small"
+        ],
+        [
+          1001,
+          5,
+          20,
+          "random",
+          "small"
+        ],
+        [
+          1002,
+          6,
+          25,
+          "path",
+          "small"
+        ],
+        [
+          1003,
+          7,
+          25,
+          "star",
+          "small"
+        ],
+        [
+          1004,
+          8,
+          25,
+          "binary",
+          "small"
+        ],
+        [
+          1005,
+          9,
+          25,
+          "deep",
+          "small"
+        ],
+        [
+          1006,
+          10,
+          30,
+          "random",
+          "small"
+        ],
+        [
+          1007,
+          12,
+          30,
+          "comb",
+          "small"
+        ],
+        [
+          1008,
+          12,
+          30,
+          "broom",
+          "small"
+        ],
+        [
+          1009,
+          13,
+          30,
+          "arms",
+          "small"
+        ],
+        [
+          1010,
+          14,
+          30,
+          "binary",
+          "small"
+        ],
+        [
+          1011,
+          15,
+          30,
+          "random",
+          "mix"
+        ],
+        [
+          1012,
+          16,
+          30,
+          "path",
+          "small"
+        ],
+        [
+          1013,
+          20,
+          35,
+          "bush",
+          "small"
+        ],
+        [
+          1014,
+          25,
+          35,
+          "random",
+          "small"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          20000,
+          20000,
+          "random",
+          "mix"
+        ],
+        [
+          102,
+          20000,
+          20000,
+          "binary",
+          "mix"
+        ],
+        [
+          103,
+          20000,
+          20000,
+          "deep",
+          "open"
+        ],
+        [
+          104,
+          20000,
+          20000,
+          "comb",
+          "mix"
+        ],
+        [
+          105,
+          20000,
+          20000,
+          "broom",
+          "mix"
+        ],
+        [
+          106,
+          20000,
+          20000,
+          "arms",
+          "small"
+        ],
+        [
+          107,
+          20000,
+          20000,
+          "random",
+          "small"
+        ],
+        [
+          1107,
+          20000,
+          20000,
+          "random",
+          "small"
+        ],
+        [
+          1106,
+          20000,
+          20000,
+          "arms",
+          "small"
+        ],
+        [
+          1105,
+          20000,
+          20000,
+          "broom",
+          "mix"
+        ],
+        [
+          1104,
+          20000,
+          20000,
+          "comb",
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          20000,
+          20000,
+          "path",
+          "full"
+        ],
+        [
+          202,
+          20000,
+          20000,
+          "path",
+          "open"
+        ],
+        [
+          203,
+          20000,
+          20000,
+          "arms",
+          "open"
+        ],
+        [
+          204,
+          20000,
+          20000,
+          "bush",
+          "full"
+        ],
+        [
+          205,
+          20000,
+          20000,
+          "comb",
+          "full"
+        ],
+        [
+          206,
+          20000,
+          20000,
+          "star",
+          "mix"
+        ],
+        [
+          207,
+          20000,
+          20000,
+          "path",
+          "mix"
+        ],
+        [
+          1207,
+          20000,
+          20000,
+          "path",
+          "mix"
+        ],
+        [
+          1206,
+          20000,
+          20000,
+          "star",
+          "mix"
+        ],
+        [
+          1205,
+          20000,
+          20000,
+          "comb",
+          "full"
+        ],
+        [
+          1204,
+          20000,
+          20000,
+          "bush",
+          "full"
+        ],
+        [
+          1203,
+          20000,
+          20000,
+          "arms",
+          "open"
+        ],
+        [
+          1202,
+          20000,
+          20000,
+          "path",
+          "open"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "One change only affects the junctions on the way from `v` to the headworks. That way can be very long.",
+    "If the flow arriving from one chosen child is `y`, the outflow of `v` is `min(cap, y + rest)`. What do two such steps make together?",
+    "Choose the heavy child. A chain becomes a composition of `y -> min(b, y + a)` in a segment tree; the light children are kept as one sum, and a change crosses only a few light edges."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n)",
+      "space": "O(n)",
+      "summary": "For every question, compute all outflows again from the last junction to the first."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q log² n)",
+      "space": "O(n)",
+      "summary": "Along a heavy chain each junction is the function y -> min(cap, y + spring + light flows). A segment tree composes them; a change climbs chain by chain, passing only the difference upward."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "headworks-inflow-with-limited-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The outflows are 10, 3, 11, 8 and 0.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "queries",
+          "answers",
+          "v"
+        ],
+        "steps": {
+          "ask": {
+            "caption": "Compose the chain below junction {v}: its outflow is {answers[len(answers)-1]}.",
+            "focus": {
+              "layer": "answers",
+              "at": "len(answers)-1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "outflows printed so far",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "f(v) = min(cap, own + sum of children's f), with point changes. How to keep it fast?",
+    "back": "Heavy child is the variable: y -> min(b, y + a), closed under composition. Segment tree on chains; light children's outflows kept as one sum; a change climbs O(log n) chains, passing differences."
+  },
+  "related": [
+    "headworks-site-with-least-relining",
+    "longest-test-route-one-old-cable"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Limit wale sluices se behta jharne ka paani",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Doosri line me `n - 1` integers `parent[2..n]` hain, jahan `parent[v] < v`. Teesri line me `n` integers `spring[1..n]`, chauthi me `n` integers `cap[1..n]` hain. Agli `q` lines me `1 v x`, `2 v x` ya `3 v` hai.",
+      "output_format": "Har type 3 query ka outflow alag line me print karo.",
+      "constraints": "- `2 ≤ n ≤ 2·10^4`\n- `1 ≤ q ≤ 2·10^4`, kam se kam ek type 3 ki\n- `1 ≤ parent[v] < v`\n- `0 ≤ spring[v] ≤ 10^9`, badlaav ke baad bhi\n- `0 ≤ cap[v] ≤ 10^12`, badlaav ke baad bhi\n- `1 ≤ v ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Jis junction ke paas paani nahi uska outflow 0 hai. Jise koi paani nahi bhejta use sirf apna jharna milta hai."
+      },
+      "hints": [
+        "Ek badlaav sirf `v` se headworks tak ke raaste ke junctions par asar karta hai. Wo raasta bahut lamba ho sakta hai.",
+        "Agar ek chune hue child se aane wala flow `y` hai, to `v` ka outflow `min(cap, y + rest)` hai. Aise do steps milkar kya banate hain?",
+        "Heavy child chuno. Chain segment tree me `y -> min(b, y + a)` ka composition ban jaati hai; light children ek sum ki tarah rakhe jaate hain, aur badlaav sirf kuch light edges paar karta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har sawaal par aakhri junction se pehle tak saare outflow dobara nikaalo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Heavy chain par har junction function y -> min(cap, y + spring + light flows) hai. Segment tree unhe jodta hai; badlaav chain-dar-chain upar chadhta hai aur sirf farak upar bhejta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Junctions 4 aur 5, junction 2 ko 4 aur 5 bhejte hain; wahan 2 + 9 = 11 hai par 6 hi nikalta hai. To junction 1 ka outflow 1 + 6 + 3 = 10. Phir jharna 4 band hota hai aur sluice 2, 20 tak khulta hai: junction 2 se 7 aur junction 1 se 11 nikalta hai, aur apna sluice chhota hone par sirf 8."
+            },
+            {
+              "explanation": "Junction 2 apne 7 me se sirf 3 bhejta hai, to junction 1 se 8. Sluice 2 chauda hone par junction 1 ke paas 12 hota, par uski apni limit 10 hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "headworks-inflow-with-limited-run",
+          "alt": "Pehla sample. Outflow 10, 3, 11, 8 aur 0 hain.",
+          "data": {
+            "steps": {
+              "ask": {
+                "caption": "Junction {v} ke neeche ki chain jodo: outflow {answers[len(answers)-1]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "f(v) = min(cap, apna + children ke f ka sum), point changes ke saath. Fast kaise rakhoge?",
+        "back": "Heavy child ko variable maano: y -> min(b, y + a), composition me band. Chains par segment tree; light children ke outflow ek sum me; badlaav O(log n) chains chadhta hai aur farak upar bhejta hai."
+      }
+    }
+  }
+}

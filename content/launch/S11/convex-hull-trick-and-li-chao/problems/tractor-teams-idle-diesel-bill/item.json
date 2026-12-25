@@ -1,0 +1,719 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "tractor-teams-idle-diesel-bill",
+  "version": 1,
+  "title": "Harvest teams and the idle diesel",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2050,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "sorting",
+      "geometry"
+    ],
+    "patterns": [
+      "convex-hull-trick",
+      "monotone-deque",
+      "sort-then-partition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a co-operative splitting its tractors into harvest teams, with our own cost rule, limits and tests; sorting and then cutting into groups with a hull is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP optimizations",
+      "position": 2
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has three integers `n`, `k` and `fee`. The second line has `n` integers: the horsepower of the tractors.",
+  "output_format": "Print one integer: the smallest total cost.",
+  "constraints": "- `1 ≤ k ≤ n ≤ 8·10^4`\n- `0 ≤ fee ≤ 10^12`\n- `1 ≤ power[i] ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 80000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 80000,
+      "note": "at most n"
+    },
+    {
+      "name": "fee",
+      "type": "int64",
+      "min": 0,
+      "max": 1000000000000
+    },
+    {
+      "name": "power",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always at least one team, because k ≤ n; all tractors together is always allowed."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-teams-never-double.py"
+      },
+      "expect": "WA",
+      "why": "Lets a team have at most 2k - 1 tractors, as if splitting a bigger team were always better; with a large fee it is not."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cut-when-gap-big.py"
+      },
+      "expect": "WA",
+      "why": "Sorts, then closes a team as soon as it has k members and the next tractor would raise its cost by more than one fee."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-doubles-for-money.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the costs in double, which cannot hold every integer near 10^18, so large answers lose their last digits."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-cut.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every earlier cut for every position, which is about 3 billion steps for 80000 tractors."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5 2 10\n30 12 14 31 13\n",
+          "expected": "25\n",
+          "explanation": "Teams `{12, 13, 14}` and `{30, 31}` cost 10 + 4 and 10 + 1. One team of all five would cost 10 + 361."
+        },
+        {
+          "input": "5 2 50\n10 1 11 2 9\n",
+          "expected": "105\n",
+          "explanation": "The teams are `{1, 2}` for 51 and `{9, 10, 11}` for 54. A single team would cost 150."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1 0\n7\n",
+          "note": "one tractor"
+        },
+        {
+          "input": "1 1 1000000000000\n1000000000\n",
+          "note": "one tractor with a large fee"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 4 3\n9 1 5 7\n",
+          "note": "k equals n"
+        },
+        {
+          "input": "5 1 0\n8 3 3 100 5\n",
+          "note": "k is 1 and no fee"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1 5\n1 2 100 101\n",
+          "note": "k equals 1 and each tractor alone is not best"
+        },
+        {
+          "input": "7 1 1000\n5 5 5 6 6 7 7\n",
+          "note": "a team of more than 2k-1 is best"
+        },
+        {
+          "input": "7 4 0\n1 2 3 100 101 102 103\n",
+          "note": "n below 2k, so only one team"
+        },
+        {
+          "input": "8 2 4\n1 100 2 101 3 102 4 103\n",
+          "note": "teams are not neighbours in the input order"
+        },
+        {
+          "input": "6 2 9\n4 4 4 4 4 4\n",
+          "note": "every tractor has the same horsepower"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 2 1000000000000\n1 1000000000\n",
+          "note": "the answer is close to 10^18"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "small",
+          1
+        ],
+        [
+          2,
+          2,
+          "small",
+          1
+        ],
+        [
+          3,
+          4,
+          "small",
+          2
+        ],
+        [
+          4,
+          6,
+          "small",
+          2
+        ],
+        [
+          5,
+          8,
+          "small",
+          2
+        ],
+        [
+          6,
+          9,
+          "small",
+          3
+        ],
+        [
+          7,
+          9,
+          "small",
+          1
+        ],
+        [
+          8,
+          7,
+          "two",
+          2
+        ],
+        [
+          9,
+          9,
+          "two",
+          1
+        ],
+        [
+          10,
+          8,
+          "two",
+          3
+        ],
+        [
+          11,
+          6,
+          "bigfee",
+          1
+        ],
+        [
+          12,
+          9,
+          "bigfee",
+          2
+        ],
+        [
+          13,
+          8,
+          "free",
+          3
+        ],
+        [
+          14,
+          9,
+          "free",
+          2
+        ],
+        [
+          15,
+          8,
+          "clusters",
+          2
+        ],
+        [
+          16,
+          9,
+          "clusters",
+          1
+        ],
+        [
+          17,
+          7,
+          "wide",
+          2
+        ],
+        [
+          18,
+          9,
+          "wide",
+          3
+        ],
+        [
+          19,
+          6,
+          "huge",
+          2
+        ],
+        [
+          20,
+          9,
+          "huge",
+          1
+        ],
+        [
+          21,
+          8,
+          "equal",
+          3
+        ],
+        [
+          22,
+          9,
+          "line",
+          2
+        ],
+        [
+          23,
+          10,
+          "small",
+          4
+        ],
+        [
+          24,
+          10,
+          "clusters",
+          3
+        ],
+        [
+          25,
+          10,
+          "bigfee",
+          3
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          80000,
+          "wide",
+          1
+        ],
+        [
+          32,
+          80000,
+          "wide",
+          300
+        ],
+        [
+          33,
+          80000,
+          "huge",
+          2
+        ],
+        [
+          34,
+          80000,
+          "clusters",
+          50
+        ],
+        [
+          35,
+          80000,
+          "small",
+          1
+        ],
+        [
+          36,
+          70000,
+          "equal",
+          7
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          80000,
+          "line",
+          1
+        ],
+        [
+          42,
+          80000,
+          "line",
+          2
+        ],
+        [
+          43,
+          80000,
+          "ends",
+          1
+        ],
+        [
+          44,
+          80000,
+          "huge",
+          1
+        ],
+        [
+          45,
+          80000,
+          "wide",
+          39000
+        ],
+        [
+          46,
+          80000,
+          "line",
+          100
+        ],
+        [
+          47,
+          79999,
+          "line",
+          5
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Line the tractors up by horsepower. Could two teams that overlap in this line swap tractors and cost no more?",
+    "After sorting, each team is a block of neighbours. So the question is where to cut, with blocks of length at least `k`.",
+    "`dp[i] = min over j ≤ i-k of dp[j] + fee + (a[i] - a[j+1])^2`. Expand the square: each `j` is a line, its slope falls as `j` grows, and the query point only rises."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(3^n)",
+      "space": "O(2^n)",
+      "summary": "Try every way of choosing the team of the first unused tractor among all the unused ones, with at least k members."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Sort, so teams are blocks of neighbours; then run the cutting DP with a deque of lines, adding the line of j only when i reaches j + k."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "tractor-teams-idle-diesel-bill-run",
+      "kind": "dry-run",
+      "alt": "The first sample. After sorting, each dp value is filled from left to right, and lines for allowed cuts are added. The last value is 25.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "k",
+          "a",
+          "i",
+          "j",
+          "x",
+          "m",
+          "c",
+          "dp"
+        ],
+        "steps": {
+          "add": {
+            "caption": "A cut after {j} tractors becomes allowed: its line has slope {m} and height {c}.",
+            "focus": {
+              "layer": "dp",
+              "at": "j"
+            }
+          },
+          "cut": {
+            "caption": "The best cost for the first {i} tractors is {dp[i]}.",
+            "focus": {
+              "layer": "dp",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: two teams, 12-14 and 30-31."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "horsepower after sorting |",
+            "value": "a"
+          },
+          {
+            "id": "dp",
+            "layer": "array",
+            "label": "smallest cost of the first i sorted tractors |",
+            "value": "dp"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "x"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Split n numbers into groups of size at least k; a group costs F + (max - min)^2. First move?",
+    "back": "Sort: groups can be taken as blocks. dp[i] = F + min over j ≤ i-k of dp[j] + (a[i]-a[j+1])^2. Lines in falling slope, queries rising: deque, add line j when i = j+k. Compare crossings in 128 bits."
+  },
+  "related": [
+    "weighted-job-order",
+    "handshakes-big"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Harvest teams aur khaali jalta diesel",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me teen integers `n`, `k` aur `fee` hain. Doosri line me `n` integers hain: tractors ka horsepower.",
+      "output_format": "Ek integer print karo: sabse kam kul kharch.",
+      "constraints": "- `1 ≤ k ≤ n ≤ 8·10^4`\n- `0 ≤ fee ≤ 10^12`\n- `1 ≤ power[i] ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Kam se kam ek team hamesha banti hai, kyunki k ≤ n; saare tractor ek saath rakhna hamesha allowed hai."
+      },
+      "hints": [
+        "Tractors ko horsepower ke kram me khada karo. Kya is line me overlap karti do teams tractor badal kar bina mehenga hue alag ho sakti hain?",
+        "Sort karne ke baad har team padosiyon ka ek block hai. To sawaal hai kahan kaatein, aur har block ki lambai kam se kam `k`.",
+        "`dp[i] = min over j ≤ i-k of dp[j] + fee + (a[i] - a[j+1])^2`. Square kholo: har `j` ek line hai, `j` badhne par uski slope girti hai, aur query point sirf badhta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Pehle bache tractor ki team ke liye bache hue tractors ke saare subsets try karo, kam se kam k members ke saath."
+        },
+        {
+          "name": "optimal",
+          "summary": "Sort karo, to teams padosiyon ke blocks hain; phir lines ki deque se katne wala DP chalao, aur j ki line tabhi daalo jab i, j + k tak pahunche."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Teams `{12, 13, 14}` aur `{30, 31}` ka kharch 10 + 4 aur 10 + 1 hai. Paanchon ki ek team 10 + 361 ki padti."
+            },
+            {
+              "explanation": "Teams `{1, 2}` (51) aur `{9, 10, 11}` (54) hain. Ek hi team 150 ki padti."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "tractor-teams-idle-diesel-bill-run",
+          "alt": "Pehla sample. Sorting ke baad dp ki har value bayein se daayein bharti hai, aur allowed cuts ki lines judti hain. Aakhri value 25 hai.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "{j} tractors ke baad ka cut ab allowed hai: uski line ki slope {m} aur unchai {c} hai."
+              },
+              "cut": {
+                "caption": "Pehle {i} tractors ka sabse kam kharch {dp[i]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: do teams, 12-14 aur 30-31."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "n numbers ko kam se kam k size ke groups me baanto; group ka kharch F + (max - min)^2. Pehla kadam?",
+        "back": "Sort karo: groups ko blocks maan sakte ho. dp[i] = F + min j ≤ i-k par dp[j] + (a[i]-a[j+1])^2. Slope girti, query badhti: deque, line j ko i = j+k par daalo. Crossing 128 bit me milao."
+      }
+    }
+  }
+}

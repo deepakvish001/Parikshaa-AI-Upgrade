@@ -1,0 +1,752 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "terrace-plots-fill-or-cut",
+  "version": 1,
+  "title": "Fill or cut the plots along the field channel",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2100,
+  "tags": {
+    "topics": [
+      "heap",
+      "dynamic-programming"
+    ],
+    "patterns": [
+      "slope-trick",
+      "weighted-breakpoints",
+      "priority-queue-dp"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of levelling farm plots for flow irrigation, with our own numbers and tests; the classic idea of fitting a monotone sequence with the least weighted change is used.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP optimizations",
+      "position": 301
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has `a_1 ... a_n`. The third line has `up_1 ... up_n`. The fourth line has `down_1 ... down_n`.",
+  "output_format": "Print one integer: the smallest total cost.",
+  "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `0 ≤ a_i ≤ 10^6`\n- `1 ≤ up_i, down_i ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 50000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "up",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "name": "down",
+      "type": "int",
+      "min": 1,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the heights already never rise, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-cut-to-the-lowest-so-far.py"
+      },
+      "expect": "WA",
+      "why": "Keeps the height of the previous plot as a ceiling and cuts every higher plot down to it, never raising an earlier one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-whole-point-taken-at-once.py"
+      },
+      "expect": "WA",
+      "why": "Takes only the lowest point and charges the full weight up to it, though that point may carry less weight than needed."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-total-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "The total is kept in a 32-bit integer, which overflows on large heights and costs."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-scan-for-the-lowest.py"
+      },
+      "expect": "TLE",
+      "why": "Keeps the points in a plain list and searches the whole list for the lowest one, so the work is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "3\n5 3 8\n4 4 4\n1 1 1\n",
+          "expected": "5\n",
+          "explanation": "Cutting is cheap here. Cut plot 3 from 8 to 3, which is 5 cm at 1 rupee each. The heights 5 3 3 never rise."
+        },
+        {
+          "input": "2\n4 1\n1 1\n1 1\n",
+          "expected": "0\n",
+          "explanation": "The heights 4 and 1 already fall, so nothing is changed."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7\n3\n4\n",
+          "note": "one plot"
+        },
+        {
+          "input": "2\n1 9\n5 7\n3 4\n",
+          "note": "two plots that rise"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n0 1000000\n1 1\n1000 1000\n",
+          "note": "rising pair with cheaper raising"
+        },
+        {
+          "input": "2\n0 1000000\n1000 1000\n1 1\n",
+          "note": "rising pair with cheaper cutting"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n6 6 6 6\n1 2 3 4\n4 3 2 1\n",
+          "note": "equal heights"
+        },
+        {
+          "input": "5\n1 2 9 2 1\n1 1 1 1 1\n1 1 500 1 1\n",
+          "note": "one costly plot holds the level"
+        },
+        {
+          "input": "4\n2 2 2 10\n1 1 1 100\n100 100 100 100\n",
+          "note": "a cheap early plot is raised for a high last one"
+        },
+        {
+          "input": "6\n9 1 2 3 4 5\n4 2 2 2 2 2\n3 5 5 5 5 5\n",
+          "note": "many small rises after a fall"
+        },
+        {
+          "input": "5\n1 5 3 7 2\n9 1 8 2 7\n2 9 1 8 3\n",
+          "note": "partial weights are needed"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6\n0 1000000 0 1000000 0 1000000\n1000 1000 1000 1000 1000 1000\n1000 1000 1000 1000 1000 1000\n",
+          "note": "the largest heights and costs on a short row"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          1,
+          "random",
+          8,
+          5
+        ],
+        [
+          2,
+          2,
+          "rising",
+          8,
+          5
+        ],
+        [
+          3,
+          3,
+          "random",
+          8,
+          5
+        ],
+        [
+          4,
+          4,
+          "random",
+          6,
+          9
+        ],
+        [
+          5,
+          5,
+          "zigzag",
+          7,
+          5
+        ],
+        [
+          6,
+          6,
+          "rising",
+          9,
+          9
+        ],
+        [
+          7,
+          7,
+          "falling",
+          8,
+          4
+        ],
+        [
+          8,
+          8,
+          "equal",
+          8,
+          4
+        ],
+        [
+          9,
+          8,
+          "two",
+          8,
+          6
+        ],
+        [
+          10,
+          9,
+          "pile",
+          9,
+          9
+        ],
+        [
+          11,
+          9,
+          "cheapup",
+          9,
+          9
+        ],
+        [
+          12,
+          7,
+          "lastheavy",
+          9,
+          4
+        ],
+        [
+          13,
+          10,
+          "random",
+          10,
+          1
+        ],
+        [
+          14,
+          10,
+          "random",
+          3,
+          9
+        ],
+        [
+          15,
+          12,
+          "random",
+          9,
+          9
+        ],
+        [
+          16,
+          12,
+          "other",
+          10,
+          7
+        ],
+        [
+          17,
+          6,
+          "two",
+          5,
+          3
+        ],
+        [
+          18,
+          15,
+          "random",
+          10,
+          8
+        ],
+        [
+          19,
+          15,
+          "zigzag",
+          9,
+          9
+        ],
+        [
+          20,
+          20,
+          "random",
+          8,
+          9
+        ],
+        [
+          21,
+          20,
+          "rising",
+          9,
+          9
+        ],
+        [
+          22,
+          25,
+          "random",
+          10,
+          9
+        ],
+        [
+          23,
+          5,
+          "cheapup",
+          9,
+          9
+        ],
+        [
+          24,
+          6,
+          "pile",
+          9,
+          9
+        ],
+        [
+          25,
+          8,
+          "other",
+          9,
+          3
+        ],
+        [
+          26,
+          30,
+          "random",
+          6,
+          9
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          50000,
+          "random",
+          1000000,
+          1000
+        ],
+        [
+          32,
+          50000,
+          "random",
+          100,
+          1000
+        ],
+        [
+          33,
+          40000,
+          "two",
+          1000000,
+          1000
+        ],
+        [
+          34,
+          50000,
+          "other",
+          1000000,
+          1000
+        ],
+        [
+          35,
+          50000,
+          "random",
+          1000000,
+          2
+        ],
+        [
+          36,
+          30000,
+          "rising",
+          1000000,
+          1000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "pile",
+          1000000,
+          1000
+        ],
+        [
+          42,
+          50000,
+          "zigzag",
+          1000000,
+          1000
+        ],
+        [
+          43,
+          50000,
+          "rising",
+          1000000,
+          1000
+        ],
+        [
+          44,
+          50000,
+          "falling",
+          1000000,
+          1000
+        ],
+        [
+          45,
+          50000,
+          "cheapup",
+          1000000,
+          1000
+        ],
+        [
+          46,
+          50000,
+          "lastheavy",
+          1000000,
+          1000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Think of the cheapest cost of the first i plots as a function of the lowest height you allow for plot i. What shape does it have?",
+    "The function is convex and made of straight pieces. You only need the points where its slope changes, and by how much.",
+    "Keep those points with their weights in a min-heap. For each plot add one point of weight `up + down`, then take away weight `down` from the lowest points and add up what each move costs."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · V), V is the range of heights",
+      "space": "O(V)",
+      "summary": "For every plot and every height, keep the cheapest cost when the earlier plots are all at least that high."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Store the slope changes of the cost function in a min-heap with their weights. Each plot adds weight up + down at its height and removes weight down from the lowest points, paying for the distance."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "terrace-plots-fill-or-cut-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Points are added for each plot and weight is taken from the lowest ones. Only a plot higher than the lowest point costs money.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "a",
+          "up",
+          "down",
+          "heap",
+          "total"
+        ],
+        "steps": {
+          "add": {
+            "caption": "Plot with height {x}: add the point ({x}, {u} + {d}).",
+            "focus": {
+              "layer": "list(heap)",
+              "at": "0"
+            }
+          },
+          "pay": {
+            "caption": "Take weight {take} from height {low}; cost {take} x ({x} - {low}), so total is {total}.",
+            "focus": {
+              "layer": "vars",
+              "at": "'total'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the smallest total cost."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "current heights",
+            "value": "a"
+          },
+          {
+            "id": "array2",
+            "layer": "array",
+            "label": "points (height, weight)",
+            "value": "list(heap)"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "total"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "The heights must never rise and every plot has its own raise and cut cost. What do you keep?",
+    "back": "The slope changes of the convex cost function in a min-heap with weights. Add weight up + down at a, remove weight down from the bottom, paying the distance. O(n log n)."
+  },
+  "related": [
+    "bank-flow-window-median",
+    "haveli-roof-rainwater",
+    "last-stone-heap"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Khet ki naali ke plot bharo ya kaato",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `a_1 ... a_n`. Teesri line me `up_1 ... up_n`. Chauthi line me `down_1 ... down_n`.",
+      "output_format": "Ek integer print karo: sabse kam total kharch.",
+      "constraints": "- `1 ≤ n ≤ 5·10^4`\n- `0 ≤ a_i ≤ 10^6`\n- `1 ≤ up_i, down_i ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Agar unchaiyan pehle se hi nahi badhti, to 0 print karo."
+      },
+      "hints": [
+        "Pehle i plots ka sabse sasta kharch, plot i ki allowed sabse kam unchai ke function ki tarah socho. Uska shape kaisa hai?",
+        "Ye function convex hai aur seedhe tukdon se bana hai. Sirf wo points chahiye jahan slope badalta hai, aur kitna badalta hai.",
+        "Un points ko unke weight ke saath min-heap me rakho. Har plot ke liye `up + down` weight ka ek point daalo, phir sabse neeche wale points se `down` weight nikaalo aur har nikaalne ka kharch jodo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har plot aur har unchai ke liye sabse sasta kharch rakho, jab pehle wale plot kam se kam utne unche hon."
+        },
+        {
+          "name": "optimal",
+          "summary": "Cost function ke slope changes ko weight ke saath min-heap me rakho. Har plot apni unchai par up + down weight jodta hai aur sabse neeche wale points se down weight hatata hai, doori ka kharch dekar."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Yahan katai sasti hai. Plot 3 ko 8 se 3 tak kaato, yani 1 rupaye per cm se 5 cm. Unchaiyan 5 3 3 kabhi nahi badhti."
+            },
+            {
+              "explanation": "Unchaiyan 4 aur 1 pehle se ghat rahi hain, to kuch nahi badalna."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "terrace-plots-fill-or-cut-run",
+          "alt": "Pehla sample. Har plot ka point judta hai aur sabse neeche wale points se weight nikalta hai. Kharch tabhi lagta hai jab plot sabse neeche wale point se uncha ho.",
+          "data": {
+            "steps": {
+              "add": {
+                "caption": "Unchai {x} wala plot: point ({x}, {u} + {d}) daalo."
+              },
+              "pay": {
+                "caption": "Unchai {low} se weight {take} nikaalo; kharch {take} x ({x} - {low}), total {total}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: sabse kam total kharch."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Unchaiyan badhni nahi chahiye aur har plot ka raise aur cut kharch alag hai. Kya rakhoge?",
+        "back": "Convex cost function ke slope changes, weight ke saath min-heap me. a par up + down weight jodo, neeche se down weight hatao aur doori ka kharch do. O(n log n)."
+      }
+    }
+  }
+}

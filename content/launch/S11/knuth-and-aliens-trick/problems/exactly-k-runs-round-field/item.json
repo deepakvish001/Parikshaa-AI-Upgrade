@@ -1,0 +1,725 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "exactly-k-runs-round-field",
+  "version": 1,
+  "title": "Exactly k harvest runs on the round field",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2150,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "binary-search"
+    ],
+    "patterns": [
+      "aliens-trick",
+      "lagrangian-relaxation",
+      "circular-dp"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of a harvester on a ring of plots around a borewell; it uses the classic penalty search for an exact number of segments, on a circle.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP optimizations",
+      "position": 201
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `k`. The second line has `n` integers `a[1..n]`.",
+  "output_format": "Print one integer: the largest total profit with exactly `k` runs.",
+  "constraints": "- `2 ≤ n ≤ 50000`\n- `1 ≤ k ≤ n / 2`\n- `-100 ≤ a[i] ≤ 100`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 50000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 25000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": -100,
+      "max": 100
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "There is always a valid choice because k is at most n / 2, so a number is always printed (it can be negative)."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-forgets-the-wrap.py"
+      },
+      "expect": "WA",
+      "why": "Treats plots n and 1 as not neighbours, so a run can never pass from plot n to plot 1."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fee-times-runs-found.py"
+      },
+      "expect": "WA",
+      "why": "Adds back the fee times the number of runs the last pass returned, not times k, which fails when several run counts tie."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-fee-never-negative.py"
+      },
+      "expect": "WA",
+      "why": "Searches only fees of zero or more, but when k is forced to be large each extra run can lose profit."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-table-over-run-count.py"
+      },
+      "expect": "TLE",
+      "why": "Keeps one state for every number of runs, which is O(n k) work."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 2\n5 -2 4 -7 -1 6\n",
+          "expected": "15\n",
+          "explanation": "Plots 6 and 1 are neighbours across the ring, so they form one run worth 11. Plot 3 forms the second run worth 4."
+        },
+        {
+          "input": "4 2\n-1 -2 -3 -4\n",
+          "expected": "-4\n",
+          "explanation": "Two runs need a gap between them on both sides, so they are plots 1 and 3, with total -4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n3 8\n",
+          "note": "two plots, one run"
+        },
+        {
+          "input": "2 1\n-5 -2\n",
+          "note": "two plots, both negative"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 1\n4 5 6\n",
+          "note": "three plots, all positive: one must stay empty"
+        },
+        {
+          "input": "4 2\n100 -100 100 -100\n",
+          "note": "smallest and largest values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 1\n9 -20 -20 -20 -20 9\n",
+          "note": "the best run passes from plot n to plot 1"
+        },
+        {
+          "input": "5 1\n10 10 -100 10 10\n",
+          "note": "one bad plot, the run goes all around it"
+        },
+        {
+          "input": "8 3\n0 0 0 0 0 0 0 0\n",
+          "note": "all zero"
+        },
+        {
+          "input": "8 4\n9 1 9 1 9 1 9 1\n",
+          "note": "k is half of n and every plot is positive"
+        },
+        {
+          "input": "7 3\n50 50 50 50 50 50 -1\n",
+          "note": "splitting one long arc is forced"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 3\n-100 -100 -100 -100 -100 -100\n",
+          "note": "the most negative answer for 6 plots"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          "tiny",
+          "any"
+        ],
+        [
+          2,
+          5,
+          "tiny",
+          "half"
+        ],
+        [
+          3,
+          6,
+          "tiny",
+          "one"
+        ],
+        [
+          4,
+          7,
+          "tiny",
+          "any"
+        ],
+        [
+          5,
+          8,
+          "tiny",
+          "half"
+        ],
+        [
+          6,
+          9,
+          "tiny",
+          "mid"
+        ],
+        [
+          7,
+          10,
+          "tiny",
+          "any"
+        ],
+        [
+          8,
+          11,
+          "tiny",
+          "half"
+        ],
+        [
+          9,
+          12,
+          "tiny",
+          "any"
+        ],
+        [
+          10,
+          6,
+          "pos",
+          "half"
+        ],
+        [
+          11,
+          7,
+          "pos",
+          "one"
+        ],
+        [
+          12,
+          9,
+          "pos",
+          "any"
+        ],
+        [
+          13,
+          6,
+          "neg",
+          "half"
+        ],
+        [
+          14,
+          8,
+          "neg",
+          "any"
+        ],
+        [
+          15,
+          9,
+          "neg",
+          "one"
+        ],
+        [
+          16,
+          7,
+          "same",
+          "any"
+        ],
+        [
+          17,
+          10,
+          "same",
+          "half"
+        ],
+        [
+          18,
+          8,
+          "alt",
+          "half"
+        ],
+        [
+          19,
+          10,
+          "alt",
+          "any"
+        ],
+        [
+          20,
+          12,
+          "alt",
+          "mid"
+        ],
+        [
+          21,
+          8,
+          "wrap",
+          "one"
+        ],
+        [
+          22,
+          10,
+          "wrap",
+          "any"
+        ],
+        [
+          23,
+          12,
+          "wrap",
+          "mid"
+        ],
+        [
+          24,
+          11,
+          "any",
+          "any"
+        ],
+        [
+          25,
+          12,
+          "any",
+          "half"
+        ],
+        [
+          26,
+          12,
+          "any",
+          "mid"
+        ],
+        [
+          27,
+          2,
+          "tiny",
+          "one"
+        ],
+        [
+          28,
+          3,
+          "any",
+          "one"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          50000,
+          "any",
+          "any"
+        ],
+        [
+          42,
+          50000,
+          "any",
+          "mid"
+        ],
+        [
+          43,
+          50000,
+          "tiny",
+          "any"
+        ],
+        [
+          44,
+          49999,
+          "any",
+          "one"
+        ],
+        [
+          45,
+          30000,
+          "any",
+          "half"
+        ],
+        [
+          46,
+          50000,
+          "pos",
+          "any"
+        ],
+        [
+          47,
+          50000,
+          "alt",
+          "mid"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          51,
+          50000,
+          "any",
+          "half"
+        ],
+        [
+          52,
+          50000,
+          "neg",
+          "half"
+        ],
+        [
+          53,
+          50000,
+          "same",
+          "half"
+        ],
+        [
+          54,
+          50000,
+          "pos",
+          "half"
+        ],
+        [
+          55,
+          50000,
+          "wrap",
+          "one"
+        ],
+        [
+          56,
+          50000,
+          "alt",
+          "half"
+        ],
+        [
+          57,
+          50000,
+          "tiny",
+          "mid"
+        ],
+        [
+          58,
+          50000,
+          "neg",
+          "mid"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 2000,
+      "cpp": 2000,
+      "java": 4000,
+      "python": 6000,
+      "javascript": 4000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "First solve it with a table over plots and number of runs. Which of the two dimensions is too big?",
+    "Let the best profit for exactly x runs be f(x). Its gains shrink as x grows. Charge a fee for every run and drop the count.",
+    "Binary search the fee. Handle the ring with three passes: plot 1 unused, a run starting at plot 1, and a run that passes from plot n to plot 1."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(2^n · n)",
+      "space": "O(1)",
+      "summary": "Try every set of harvested plots except the full ring, count its runs on the ring and keep the best set with exactly k runs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log S), S is the sum of the absolute values",
+      "space": "O(1)",
+      "summary": "Binary search a fee per run; for one fee a two-state pass finds the best profit and run count, done three times for the ring."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "exactly-k-runs-round-field-run",
+      "kind": "dry-run",
+      "alt": "The binary search tries fees. A low fee gives many runs, a high fee gives few. It stops at the smallest fee with at most 2 runs.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "low",
+          "high",
+          "mid",
+          "value",
+          "runs"
+        ],
+        "steps": {
+          "fee": {
+            "caption": "Fee {mid}: the best profit after fees is {value} with {runs} runs, so the search moves to the side that needs k runs.",
+            "focus": {
+              "layer": "vars",
+              "at": "'runs'"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the two runs take the plots with 6, 5 and 4."
+        },
+        "view": [
+          {
+            "id": "a",
+            "layer": "array",
+            "label": "profit of each plot",
+            "value": "a"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "low",
+              "high",
+              "mid",
+              "value",
+              "runs"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Exactly k segments on a ring, k up to n/2. How do you avoid the table over k?",
+    "back": "f(k) is concave: binary search a fee per segment, maximise profit minus fees, answer = value + fee * k. Cover the ring with three starting cases. O(n log S)."
+  },
+  "related": [
+    "cricket-circle-merge-gap-cost",
+    "wedding-table-exact-ribbons"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Gol khet par theek k harvest runs",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `k` hain. Doosri line me `n` integers `a[1..n]` hain.",
+      "output_format": "Ek integer print karo: theek `k` runs ke saath sabse bada total profit.",
+      "constraints": "- `2 ≤ n ≤ 50000`\n- `1 ≤ k ≤ n / 2`\n- `-100 ≤ a[i] ≤ 100`",
+      "statement_rules": {
+        "output_when_empty": "k zyada se zyada n / 2 hai, isliye valid choice hamesha hoti hai aur ek number hi print hota hai (negative bhi ho sakta hai)."
+      },
+      "hints": [
+        "Pehle plots aur runs ki ginti wali table se socho. Kaunsi dimension bahut badi hai?",
+        "Theek x runs ka best profit f(x) maano. x badhne par fayda ghatta jaata hai. Har run par ek fee lagao aur count hata do.",
+        "Fee par binary search karo. Ring ke liye teen pass: plot 1 khali, plot 1 se shuru hone wala run, aur plot n se plot 1 tak jaane wala run."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Poore ring ko chhodkar har plot set try karo, ring par uske runs gino aur theek k runs wala best rakho."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har run ki fee par binary search; ek fee ke liye do state wala pass best profit aur run count deta hai, ring ke liye teen baar."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Plot 6 aur 1 ring ke paar padosi hain, to wo 11 wala ek run banate hain. Plot 3 doosra run hai, 4 ka."
+            },
+            {
+              "explanation": "Do runs ke beech dono taraf gap chahiye, to wo plot 1 aur 3 hain, total -4."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "exactly-k-runs-round-field-run",
+          "alt": "Binary search alag fees try karti hai. Kam fee par zyada runs, zyada fee par kam. Wo sabse chhoti fee par rukti hai jahan runs 2 se zyada nahi.",
+          "data": {
+            "steps": {
+              "fee": {
+                "caption": "Fee {mid}: fee katne ke baad best profit {value} hai aur runs {runs}, to search k runs wali taraf jaati hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: do runs 6, 5 aur 4 wale plots lete hain."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Ring par theek k segments, k n/2 tak. k wali table se kaise bachoge?",
+        "back": "f(k) concave hai: har segment ki fee par binary search karo, profit minus fees maximize karo, jawab = value + fee * k. Ring ke liye teen starting cases. O(n log S)."
+      }
+    }
+  }
+}

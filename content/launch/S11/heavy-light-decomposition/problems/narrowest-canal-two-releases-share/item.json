@@ -1,0 +1,905 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "narrowest-canal-two-releases-share",
+  "version": 1,
+  "title": "The narrowest canal two water releases share",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2000,
+  "tags": {
+    "topics": [
+      "trees",
+      "segment-tree"
+    ],
+    "patterns": [
+      "heavy-light-decomposition",
+      "path-intersection",
+      "range-minimum"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of two planned water releases in a delta canal network, with our own numbers and tests; the overlap of two tree paths and path minimum are classic ideas.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Advanced trees",
+      "position": 1
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has `n` and `q`. The second line has `n - 1` integers `parent[2..n]`, with `parent[i] < i`. The third line has `n - 1` integers `width[2..n]`. Each of the next `q` lines is a query: `1 i w` or `2 a b c d`.",
+  "output_format": "For every query of type 2, print its answer on its own line.",
+  "constraints": "- `2 ≤ n ≤ 3·10^4`\n- `1 ≤ q ≤ 2·10^4`, at least one of type 2\n- `1 ≤ parent[i] < i`\n- `1 ≤ width[i], w ≤ 10^6`\n- `2 ≤ i ≤ n`, `1 ≤ a, b, c, d ≤ n`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 30000
+    },
+    {
+      "name": "q",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "parent",
+      "type": "int",
+      "min": 1,
+      "max": 29999,
+      "note": "parent[i] < i"
+    },
+    {
+      "name": "width",
+      "type": "int",
+      "min": 1,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "If the two releases share no canal, print -1. Sharing only a junction does not count. A release from a junction to itself uses no canal."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-two-deepest-without-check.py"
+      },
+      "expect": "WA",
+      "why": "Takes the two deepest of the four ancestors as the ends without checking that they lie on both routes."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-top-canal-counted.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes the canal above the highest junction of the common route too, though that canal is on neither side."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-update-only-lowers.cpp"
+      },
+      "expect": "WA",
+      "why": "After an update only pushes the new width upward while it is smaller, so a widened canal keeps its old minimum above."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-both-routes.py"
+      },
+      "expect": "TLE",
+      "why": "Walks both routes canal by canal in every query, which is far too slow when the routes are thousands of canals long."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 5\n1 1 2 2 3\n8 5 6 9 4\n2 4 3 5 6\n1 2 4\n2 4 3 5 6\n2 4 5 6 3\n2 4 6 2 1\n",
+          "expected": "5\n4\n-1\n4\n",
+          "explanation": "The releases 4 to 3 and 5 to 6 both use canals 2 and 3 (named by their lower junction), so the answer is min(8, 5) = 5, and 4 after canal 2 narrows. Releases 4 to 5 and 6 to 3 share nothing. In the last query only canal 2 is common."
+        },
+        {
+          "input": "5 2\n1 2 3 4\n7 10 9 2\n2 1 4 3 5\n2 1 1 3 5\n",
+          "expected": "9\n-1\n",
+          "explanation": "The junctions form one line. Releases 1 to 4 and 3 to 5 share only the canal between 3 and 4, of width 9. The release from 1 to 1 uses no canal, so the second query has nothing in common."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n1\n5\n2 1 2 2 1\n",
+          "note": "two junctions, the same canal both ways"
+        },
+        {
+          "input": "2 1\n1\n5\n2 1 2 2 2\n",
+          "note": "two junctions, one release goes nowhere"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 3\n1 2\n4 6\n2 1 2 2 3\n2 1 3 2 3\n2 3 1 1 3\n",
+          "note": "three in a line, both halves"
+        },
+        {
+          "input": "3 3\n1 1\n1000000 1000000\n2 2 3 2 3\n1 2 1\n2 2 3 3 2\n",
+          "note": "three around the headworks, width at the limit"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 2\n1 1 1 1\n3 4 5 6\n2 2 3 4 5\n2 2 1 1 4\n",
+          "note": "routes cross at one junction only"
+        },
+        {
+          "input": "7 2\n1 2 3 4 5 6\n9 2 8 7 1 6\n2 1 7 5 3\n2 7 1 3 5\n",
+          "note": "one route inside the other, reversed"
+        },
+        {
+          "input": "7 2\n1 1 2 2 3 3\n1 1 9 8 7 6\n2 4 6 7 4\n2 5 7 6 5\n",
+          "note": "common part bends at its highest junction"
+        },
+        {
+          "input": "4 5\n1 2 3\n9 9 9\n2 1 4 1 4\n1 3 2\n2 1 4 2 3\n1 3 20\n2 1 4 1 4\n",
+          "note": "a narrowed canal is widened again"
+        },
+        {
+          "input": "8 3\n1 2 3 4 2 3 4\n50 40 30 20 1 2 3\n2 6 8 1 5\n2 6 8 7 5\n2 1 6 7 8\n",
+          "note": "side branches touch the common part"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "6 3\n1 1 2 2 3\n1 2 3 4 5\n2 4 4 4 4\n2 4 2 5 2\n2 6 3 1 2\n",
+          "note": "every answer is -1"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          5,
+          12,
+          "random",
+          9
+        ],
+        [
+          2,
+          6,
+          12,
+          "path",
+          9
+        ],
+        [
+          3,
+          7,
+          15,
+          "star",
+          5
+        ],
+        [
+          4,
+          8,
+          15,
+          "binary",
+          20
+        ],
+        [
+          5,
+          9,
+          15,
+          "deep",
+          9
+        ],
+        [
+          6,
+          10,
+          20,
+          "random",
+          3
+        ],
+        [
+          7,
+          12,
+          20,
+          "comb",
+          9
+        ],
+        [
+          8,
+          12,
+          20,
+          "broom",
+          9
+        ],
+        [
+          9,
+          13,
+          20,
+          "arms",
+          30
+        ],
+        [
+          10,
+          14,
+          20,
+          "binary",
+          2
+        ],
+        [
+          11,
+          15,
+          25,
+          "random",
+          100
+        ],
+        [
+          12,
+          16,
+          25,
+          "path",
+          100
+        ],
+        [
+          13,
+          20,
+          25,
+          "bush",
+          9
+        ],
+        [
+          14,
+          25,
+          30,
+          "random",
+          9
+        ],
+        [
+          15,
+          30,
+          30,
+          "arms",
+          9
+        ],
+        [
+          16,
+          30,
+          30,
+          "comb",
+          1000
+        ],
+        [
+          17,
+          40,
+          30,
+          "binary",
+          9
+        ],
+        [
+          18,
+          40,
+          30,
+          "deep",
+          50
+        ],
+        [
+          19,
+          50,
+          30,
+          "random",
+          1000000
+        ],
+        [
+          20,
+          3,
+          10,
+          "path",
+          5
+        ],
+        [
+          21,
+          4,
+          10,
+          "random",
+          5
+        ],
+        [
+          22,
+          4,
+          10,
+          "star",
+          9
+        ],
+        [
+          23,
+          60,
+          40,
+          "bush",
+          9
+        ],
+        [
+          24,
+          80,
+          40,
+          "arms",
+          12
+        ],
+        [
+          1001,
+          5,
+          12,
+          "random",
+          9
+        ],
+        [
+          1002,
+          6,
+          12,
+          "path",
+          9
+        ],
+        [
+          1003,
+          7,
+          15,
+          "star",
+          5
+        ],
+        [
+          1004,
+          8,
+          15,
+          "binary",
+          20
+        ],
+        [
+          1005,
+          9,
+          15,
+          "deep",
+          9
+        ],
+        [
+          1006,
+          10,
+          20,
+          "random",
+          3
+        ],
+        [
+          1007,
+          12,
+          20,
+          "comb",
+          9
+        ],
+        [
+          1008,
+          12,
+          20,
+          "broom",
+          9
+        ],
+        [
+          1009,
+          13,
+          20,
+          "arms",
+          30
+        ],
+        [
+          1010,
+          14,
+          20,
+          "binary",
+          2
+        ],
+        [
+          1011,
+          15,
+          25,
+          "random",
+          100
+        ],
+        [
+          1012,
+          16,
+          25,
+          "path",
+          100
+        ],
+        [
+          1013,
+          20,
+          25,
+          "bush",
+          9
+        ],
+        [
+          1014,
+          25,
+          30,
+          "random",
+          9
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          101,
+          30000,
+          18000,
+          "random",
+          1000000
+        ],
+        [
+          102,
+          30000,
+          18000,
+          "binary",
+          1000000
+        ],
+        [
+          103,
+          30000,
+          18000,
+          "deep",
+          1000000
+        ],
+        [
+          104,
+          30000,
+          18000,
+          "comb",
+          1000000
+        ],
+        [
+          105,
+          30000,
+          18000,
+          "broom",
+          1000000
+        ],
+        [
+          106,
+          30000,
+          18000,
+          "arms",
+          100
+        ],
+        [
+          107,
+          20000,
+          18000,
+          "random",
+          5
+        ],
+        [
+          1107,
+          20000,
+          18000,
+          "random",
+          5
+        ],
+        [
+          1106,
+          30000,
+          18000,
+          "arms",
+          100
+        ],
+        [
+          1105,
+          30000,
+          18000,
+          "broom",
+          1000000
+        ],
+        [
+          1104,
+          30000,
+          18000,
+          "comb",
+          1000000
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          201,
+          30000,
+          18000,
+          "path",
+          1000000
+        ],
+        [
+          202,
+          30000,
+          18000,
+          "arms",
+          1000000
+        ],
+        [
+          203,
+          30000,
+          18000,
+          "bush",
+          1000000
+        ],
+        [
+          204,
+          30000,
+          18000,
+          "comb",
+          3
+        ],
+        [
+          205,
+          30000,
+          18000,
+          "star",
+          1000000
+        ],
+        [
+          206,
+          30000,
+          18000,
+          "path",
+          4
+        ],
+        [
+          207,
+          30000,
+          18000,
+          "deep",
+          1000000
+        ],
+        [
+          1207,
+          30000,
+          18000,
+          "deep",
+          1000000
+        ],
+        [
+          1206,
+          30000,
+          18000,
+          "path",
+          4
+        ],
+        [
+          1205,
+          30000,
+          18000,
+          "star",
+          1000000
+        ],
+        [
+          1204,
+          30000,
+          18000,
+          "comb",
+          3
+        ],
+        [
+          1203,
+          30000,
+          18000,
+          "bush",
+          1000000
+        ],
+        [
+          1202,
+          30000,
+          18000,
+          "arms",
+          1000000
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "The canals used by both releases are not scattered. In a tree, what shape can the common part of two routes have?",
+    "The common part is one route. Its two ends are among the lowest common ancestors of `a` or `b` with `c` or `d`.",
+    "Keep the four candidate ancestors that lie on both routes. Take the two that are farthest apart, and ask for the minimum on that one route with chains and a segment tree."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(q · n)",
+      "space": "O(n)",
+      "summary": "For each query, list the canals of both routes by walking up from parent to parent, then take the smallest width present in both lists."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n + q log² n)",
+      "space": "O(n)",
+      "summary": "The common part of two routes is one route. Find its ends among four lowest common ancestors, then take a path minimum on a segment tree over heavy chains."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "narrowest-canal-two-releases-s-run",
+      "kind": "dry-run",
+      "alt": "The first sample. The answers are 5, then 4 after canal 2 is narrowed, then -1 for two releases with no common canal, then 4.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "queries",
+          "answers",
+          "p",
+          "q",
+          "width"
+        ],
+        "steps": {
+          "ask": {
+            "caption": "The common part of the two routes has ends {p} and {q}. Its narrowest canal gives {answers[len(answers)-1]}.",
+            "focus": {
+              "layer": "answers",
+              "at": "len(answers)-1"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}."
+        },
+        "view": [
+          {
+            "id": "answers",
+            "layer": "array",
+            "label": "answers printed so far",
+            "value": "answers"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "p",
+              "q"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Two routes in a tree. How do you get the part they share?",
+    "back": "It is one route (or a single node, or nothing). Its ends are among lca(a,c), lca(a,d), lca(b,c), lca(b,d): keep those on both routes, take the farthest pair, then run a normal path query."
+  },
+  "related": [
+    "shared-trench-from-any-substation",
+    "three-sisters-least-travel-house"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Do water release ke common raaste ki sabse patli nahar",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me `n` aur `q` hain. Doosri line me `n - 1` integers `parent[2..n]` hain, jahan `parent[i] < i`. Teesri line me `n - 1` integers `width[2..n]` hain. Agli `q` lines me ek-ek query hai: `1 i w` ya `2 a b c d`.",
+      "output_format": "Har type 2 query ka jawab alag line me print karo.",
+      "constraints": "- `2 ≤ n ≤ 3·10^4`\n- `1 ≤ q ≤ 2·10^4`, kam se kam ek type 2 ki\n- `1 ≤ parent[i] < i`\n- `1 ≤ width[i], w ≤ 10^6`\n- `2 ≤ i ≤ n`, `1 ≤ a, b, c, d ≤ n`",
+      "statement_rules": {
+        "output_when_empty": "Dono releases koi nahar share na karein to -1 print karo. Sirf junction share karna nahi gina jaata. Ek junction se usi junction tak ka release koi nahar use nahi karta."
+      },
+      "hints": [
+        "Dono releases ki common naharein idhar-udhar bikhri nahi hoti. Tree me do raaston ka common hissa kis shape ka ho sakta hai?",
+        "Common hissa ek hi raasta hai. Uske dono sire `a` ya `b` ke `c` ya `d` ke saath lowest common ancestors me se hote hain.",
+        "Chaar candidate ancestors me se wo rakho jo dono raaston par hain. Sabse door wale do lo, aur us ek raaste ka minimum chains aur segment tree se nikaalo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har query me parent-parent upar chalkar dono raaston ki naharein likho, phir dono list me maujood naharon ki sabse chhoti chaudai lo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Do raaston ka common hissa ek hi raasta hota hai. Uske sire chaar lowest common ancestors me se dhoondo, phir heavy chains par bane segment tree se path minimum lo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Release 4 se 3 aur 5 se 6 dono nahar 2 aur 3 use karte hain (nahar ka naam neeche wala junction hai), to jawab min(8, 5) = 5, aur nahar 2 patli hone ke baad 4. Release 4 se 5 aur 6 se 3 me kuch common nahi. Aakhri query me sirf nahar 2 common hai."
+            },
+            {
+              "explanation": "Junctions ek line me hain. Release 1 se 4 aur 3 se 5 me sirf 3 aur 4 ke beech ki nahar common hai, chaudai 9. Release 1 se 1 koi nahar use nahi karta, to doosri query me kuch common nahi."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "narrowest-canal-two-releases-s-run",
+          "alt": "Pehla sample. Jawab hain 5, phir nahar 2 patli hone ke baad 4, phir bina common nahar wale releases ke liye -1, phir 4.",
+          "data": {
+            "steps": {
+              "ask": {
+                "caption": "Dono raaston ke common hisse ke sire {p} aur {q} hain. Uski sabse patli nahar se {answers[len(answers)-1]} milta hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tree me do raaste. Unka common hissa kaise nikaaloge?",
+        "back": "Wo ek raasta hai (ya ek node, ya kuch nahi). Uske sire lca(a,c), lca(a,d), lca(b,c), lca(b,d) me hote hain: jo dono raaston par hain unhe rakho, sabse door wali jodi lo, phir aam path query chalao."
+      }
+    }
+  }
+}

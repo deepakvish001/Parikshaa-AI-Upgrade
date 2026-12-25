@@ -1,0 +1,780 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "short-deliveries-crossing-each-pipe",
+  "version": 1,
+  "title": "How busy is each pipe with short deliveries?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2150,
+  "tags": {
+    "topics": [
+      "trees",
+      "divide-and-conquer"
+    ],
+    "patterns": [
+      "centroid-decomposition",
+      "path-contribution",
+      "binary-search"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of wear on drip pipes, with our own tests; counting short tree paths by centroid is changed to report the number of such paths through every single edge.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "Advanced trees",
+      "position": 104
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `k`. Each of the next `n - 1` lines has three integers `u v len`.",
+  "output_format": "Print `n - 1` integers on one line, separated by spaces: the count for each pipe, in input order.",
+  "constraints": "- `2 ≤ n ≤ 4 · 10^4`\n- `1 ≤ k ≤ 10^9`\n- `1 ≤ u, v ≤ n`, and the pipes form one tree\n- `1 ≤ len ≤ 10^4`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 2,
+      "max": 40000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    },
+    {
+      "name": "u",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "v",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "len",
+      "type": "int",
+      "min": 1,
+      "max": 10000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "A pipe longer than k has count 0; still print its 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-removes-only-itself.cpp"
+      },
+      "expect": "WA",
+      "why": "Takes only the junction itself out of its partners, so two junctions of the same branch are counted as a pair through the centroid."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-exactly-k-is-left-out.py"
+      },
+      "expect": "WA",
+      "why": "Counts only routes strictly shorter than k."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-load-stays-on-the-last-pipe.cpp"
+      },
+      "expect": "WA",
+      "why": "Gives a junction's partners only to the pipe next to it and never carries them up the arm."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-walk-from-every-junction.py"
+      },
+      "expect": "TLE",
+      "why": "Walks the whole tree from every junction, which is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4 5\n1 2 2\n2 3 3\n2 4 4\n",
+          "expected": "2 2 1\n",
+          "explanation": "The pairs within 5 metres are 1-2, 2-3, 2-4 and 1-3. Pipe 1 to 2 carries 1-2 and 1-3, pipe 2 to 3 carries 2-3 and 1-3, and pipe 2 to 4 only 2-4."
+        },
+        {
+          "input": "3 1\n1 2 1\n2 3 5\n",
+          "expected": "1 0\n",
+          "explanation": "Only junctions 1 and 2 are within 1 metre. The pipe of 5 metres is used by nobody."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2 1\n2 1 1\n",
+          "note": "two junctions, within reach"
+        },
+        {
+          "input": "2 6\n1 2 7\n",
+          "note": "two junctions, the pipe is too long"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3 9\n1 2 4\n2 3 5\n",
+          "note": "three junctions, the long pair is exactly k"
+        },
+        {
+          "input": "3 8\n1 2 4\n2 3 5\n",
+          "note": "three junctions, the long pair is one more than k"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 100\n1 2 1\n2 3 1\n3 4 1\n4 5 1\n",
+          "note": "every pair is within reach on a line"
+        },
+        {
+          "input": "4 3\n1 2 4\n1 3 5\n1 4 6\n",
+          "note": "nothing is within reach"
+        },
+        {
+          "input": "5 6\n3 1 5\n1 2 1\n5 1 3\n1 4 3\n",
+          "note": "star with mixed lengths given out of order"
+        },
+        {
+          "input": "7 4\n1 2 1\n2 3 1\n3 4 1\n4 5 1\n4 6 1\n4 7 1\n",
+          "note": "a long arm that needs counts carried up"
+        },
+        {
+          "input": "6 3\n1 2 1\n2 3 1\n3 4 10000\n4 5 1\n5 6 1\n",
+          "note": "one long pipe splits the farm"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4 1000000000\n1 2 10000\n2 3 10000\n3 4 10000\n",
+          "note": "the largest k"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "random",
+          "small",
+          "few"
+        ],
+        [
+          2,
+          3,
+          "path",
+          "small",
+          "few"
+        ],
+        [
+          3,
+          4,
+          "star",
+          "small",
+          "few"
+        ],
+        [
+          4,
+          5,
+          "path",
+          "unit",
+          "half"
+        ],
+        [
+          5,
+          6,
+          "binary",
+          "small",
+          "few"
+        ],
+        [
+          6,
+          7,
+          "random",
+          "unit",
+          "few"
+        ],
+        [
+          7,
+          8,
+          "deep",
+          "small",
+          "few"
+        ],
+        [
+          8,
+          8,
+          "broom",
+          "small",
+          "any"
+        ],
+        [
+          9,
+          9,
+          "spider",
+          "unit",
+          "few"
+        ],
+        [
+          10,
+          10,
+          "cater",
+          "small",
+          "few"
+        ],
+        [
+          11,
+          11,
+          "twostar",
+          "small",
+          "few"
+        ],
+        [
+          12,
+          12,
+          "random",
+          "small",
+          "one"
+        ],
+        [
+          13,
+          13,
+          "path",
+          "unit",
+          "few"
+        ],
+        [
+          14,
+          14,
+          "star",
+          "small",
+          "one_pipe"
+        ],
+        [
+          15,
+          15,
+          "random",
+          "small",
+          "all"
+        ],
+        [
+          16,
+          16,
+          "binary",
+          "unit",
+          "half"
+        ],
+        [
+          17,
+          18,
+          "deep",
+          "unit",
+          "few"
+        ],
+        [
+          18,
+          20,
+          "random",
+          "big",
+          "any"
+        ],
+        [
+          19,
+          24,
+          "broom",
+          "unit",
+          "few"
+        ],
+        [
+          20,
+          26,
+          "spider",
+          "small",
+          "few"
+        ],
+        [
+          21,
+          30,
+          "cater",
+          "small",
+          "any"
+        ],
+        [
+          22,
+          32,
+          "random",
+          "heavy",
+          "mid"
+        ],
+        [
+          23,
+          36,
+          "path",
+          "small",
+          "any"
+        ],
+        [
+          24,
+          40,
+          "random",
+          "small",
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          40000,
+          "random",
+          "big",
+          "any"
+        ],
+        [
+          32,
+          40000,
+          "binary",
+          "big",
+          "mid"
+        ],
+        [
+          33,
+          40000,
+          "deep",
+          "big",
+          "mid"
+        ],
+        [
+          34,
+          40000,
+          "random",
+          "small",
+          "few"
+        ],
+        [
+          35,
+          39999,
+          "spider",
+          "big",
+          "any"
+        ],
+        [
+          36,
+          40000,
+          "cater",
+          "small",
+          "few"
+        ],
+        [
+          37,
+          30000,
+          "random",
+          "heavy",
+          "mid"
+        ],
+        [
+          38,
+          32768,
+          "binary",
+          "unit",
+          "few"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40000,
+          "path",
+          "heavy",
+          "all"
+        ],
+        [
+          42,
+          40000,
+          "star",
+          "heavy",
+          "all"
+        ],
+        [
+          43,
+          40000,
+          "path",
+          "unit",
+          "half"
+        ],
+        [
+          44,
+          40000,
+          "star",
+          "unit",
+          "one"
+        ],
+        [
+          45,
+          40000,
+          "broom",
+          "unit",
+          "half"
+        ],
+        [
+          46,
+          40000,
+          "twostar",
+          "heavy",
+          "all"
+        ],
+        [
+          47,
+          40000,
+          "random",
+          "big",
+          "all"
+        ],
+        [
+          48,
+          40000,
+          "path",
+          "big",
+          "one"
+        ],
+        [
+          49,
+          40000,
+          "path",
+          "big",
+          "any"
+        ],
+        [
+          50,
+          40000,
+          "broom",
+          "heavy",
+          "mid"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 3000,
+      "cpp": 3000,
+      "java": 6000,
+      "python": 9000,
+      "javascript": 6000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "A pipe is used by a pair when the two ends lie on different sides of it. Think about all pairs that bend at one middle junction.",
+    "At the centroid, a junction at distance `d` has partners in other branches within `k - d`. Its arm carries exactly that many of these pairs.",
+    "Count the partners of each junction with sorted distances (all minus its own branch), then add these numbers up the arm towards the centroid. Each pipe gets the sum of the subtree below it."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "summary": "From every junction, walk the tree, mark the ends within k with a larger number, and add the marks upwards so each pipe gets the count below it."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log² n)",
+      "space": "O(n)",
+      "summary": "At each centroid, count for every junction its partners in other branches with sorted distances, add those counts up each arm, and recurse."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "short-deliveries-crossing-each-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Junction 2 is the first centroid. Each of its three neighbours finds its partners and passes them to the pipe towards 2.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "c",
+          "x",
+          "have",
+          "load",
+          "far",
+          "k",
+          "branch",
+          "pe"
+        ],
+        "steps": {
+          "up": {
+            "caption": "Centroid {c}: the pipe above junction {x} carries {have[x]} more pair(s) from here.",
+            "focus": {
+              "layer": "load",
+              "at": "pe[x]"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the doses through the three pipes."
+        },
+        "view": [
+          {
+            "id": "load",
+            "layer": "array",
+            "label": "doses through each pipe, in input order",
+            "value": "load"
+          },
+          {
+            "id": "have",
+            "layer": "array",
+            "label": "partners found below each junction",
+            "value": "have"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "k",
+              "c",
+              "x"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "How many tree paths of length at most k pass through each edge?",
+    "back": "At each centroid, a node at distance d has partners = (count within k - d overall) - (in its own branch). Add partners up the branch; each edge gets its subtree sum. O(n log² n)."
+  },
+  "related": [
+    "shared-trench-from-any-substation",
+    "headworks-site-with-least-relining"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Chhoti deliveries me kaunsi pipe kitni busy?",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `k` hain. Agli `n - 1` lines me teen integers `u v len` hain.",
+      "output_format": "Ek line me `n - 1` integers print karo, space se alag: har pipe ka count, input ke order me.",
+      "constraints": "- `2 ≤ n ≤ 4 · 10^4`\n- `1 ≤ k ≤ 10^9`\n- `1 ≤ u, v ≤ n`, aur pipes ek tree banati hain\n- `1 ≤ len ≤ 10^4`",
+      "statement_rules": {
+        "output_when_empty": "k se lambi pipe ka count 0 hai; uska 0 bhi print karo."
+      },
+      "hints": [
+        "Pipe ko pair tab use karta hai jab dono sire uske alag taraf hon. Un saare pairs ko socho jo ek beech wale junction se guzarte hain.",
+        "Centroid par distance `d` wale junction ke partners doosri branches me `k - d` ke andar hain. Uska arm in pairs me se theek utne dhota hai.",
+        "Har junction ke partners sorted distances se gino (sab minus apni branch), phir in numbers ko arm ke saath centroid ki taraf jodte jao. Har pipe ko neeche wale subtree ka sum milta hai."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har junction se tree ghoomo, k ke andar wale bade number ke ends mark karo, aur marks upar jodo taaki har pipe ko neeche ka count mile."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har centroid par sorted distances se har junction ke doosri branches wale partners gino, un counts ko har arm par upar jodo, aur recurse karo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "5 metre ke andar wale pairs 1-2, 2-3, 2-4 aur 1-3 hain. Pipe 1 se 2 par 1-2 aur 1-3, pipe 2 se 3 par 2-3 aur 1-3, aur pipe 2 se 4 par sirf 2-4."
+            },
+            {
+              "explanation": "Sirf junctions 1 aur 2 1 metre ke andar hain. 5 metre wali pipe koi use nahi karta."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "short-deliveries-crossing-each-run",
+          "alt": "Pehla sample. Pehla centroid junction 2 hai. Uske teeno padosi apne partners dhoondhte hain aur 2 ki taraf wali pipe ko dete hain.",
+          "data": {
+            "steps": {
+              "up": {
+                "caption": "Centroid {c}: junction {x} ke upar wali pipe yahan se {have[x]} aur pair dhoti hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: teeno pipes se guzri doses."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "k tak lambe kitne tree paths har edge se guzarte hain?",
+        "back": "Har centroid par distance d wale node ke partners = (k - d ke andar kul) - (apni branch wale). Partners ko branch me upar jodo; har edge ko subtree sum milta hai. O(n log² n)."
+      }
+    }
+  }
+}

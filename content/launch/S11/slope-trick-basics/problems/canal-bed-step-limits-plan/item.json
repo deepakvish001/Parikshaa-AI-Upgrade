@@ -1,0 +1,662 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "canal-bed-step-limits-plan",
+  "version": 1,
+  "title": "The canal bed plan that digs low first",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "heap"
+    ],
+    "patterns": [
+      "slope-trick",
+      "lazy-shift",
+      "plan-reconstruction"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of an engineer fixing canal bed heights with a smallest and largest step between neighbours; the classic idea is a convex cost function kept as breakpoints, with our own rule of printing the lexicographically smallest plan.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP optimizations",
+      "position": 306
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has `a_1 ... a_n`. If `n > 1`, the third line has `lo_1 ... lo_{n-1}` and the fourth line has `hi_1 ... hi_{n-1}`.",
+  "output_format": "Print the smallest work on the first line and `h_1 ... h_n` on the second line.",
+  "constraints": "- `1 ≤ n ≤ 4·10^4`\n- `0 ≤ a_i ≤ 10^6`\n- `-1000 ≤ lo_i ≤ hi_i ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 40000
+    },
+    {
+      "name": "a",
+      "type": "int",
+      "min": 0,
+      "max": 1000000
+    },
+    {
+      "name": "lo",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    },
+    {
+      "name": "hi",
+      "type": "int",
+      "min": -1000,
+      "max": 1000,
+      "note": "at least lo"
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one reach, print 0 and then a_1.",
+    "ties": "Among the cheapest plans, print the one with the smallest h_1, then the smallest h_2, and so on."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-greedy-from-the-front.py"
+      },
+      "expect": "WA",
+      "why": "Takes for each reach, from left to right, the allowed height closest to its old height, and never looks at later reaches."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-shifts-swapped.cpp"
+      },
+      "expect": "WA",
+      "why": "Slides the left corners by the lower limit and the right corners by the upper limit, which is the wrong way round."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-largest-best-height.py"
+      },
+      "expect": "WA",
+      "why": "Remembers the largest best height of each reach, so a cheapest plan is printed but not the smallest one."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-shift-every-corner.py"
+      },
+      "expect": "TLE",
+      "why": "Adds each step limit to every stored corner instead of keeping one lazy shift, which is quadratic."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "4\n5 9 4 4\n1 0 -2\n2 3 -1\n",
+          "expected": "5\n5 6 6 4\n",
+          "explanation": "Reach 2 must be 1 or 2 cm above reach 1, and reach 4 must be 1 or 2 cm below reach 3. The plan 5 6 6 4 changes reach 2 by 3 and reach 3 by 2; no plan costs less than 5 and this is the smallest one at that cost."
+        },
+        {
+          "input": "3\n7 7 7\n2 2\n2 2\n",
+          "expected": "4\n5 7 9\n",
+          "explanation": "Every step must be exactly 2, so the plan is fixed by h_1. The work is 4 when h_1 = 5, and that is the only best choice."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n17\n",
+          "note": "one reach"
+        },
+        {
+          "input": "2\n0 0\n-5\n-5\n",
+          "note": "two reaches, forced step down below zero"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n1000000 1000000\n1000\n1000\n",
+          "note": "largest step up from the largest height"
+        },
+        {
+          "input": "2\n0 1000000\n0\n0\n",
+          "note": "zero width step, many equal answers"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n0 0 0 0\n-9 -9 -9\n-7 -7 -7\n",
+          "note": "plan must go negative"
+        },
+        {
+          "input": "5\n0 10 10 10 10\n0 0 0 0\n0 0 0 0\n",
+          "note": "front greedy loses"
+        },
+        {
+          "input": "4\n1 9 1 9\n0 0 0\n0 0 0\n",
+          "note": "ties: any level between the two middle ones is cheapest"
+        },
+        {
+          "input": "5\n3 4 5 4 3\n-1 -1 -1 -1\n1 1 1 1\n",
+          "note": "already fine"
+        },
+        {
+          "input": "6\n9 9 9 9 9 9\n-4 -3 -2 -3 -4\n-1 -1 -1 -1 -1\n",
+          "note": "pure fall"
+        },
+        {
+          "input": "3\n100 0 0\n0 0\n1000 0\n",
+          "note": "first reach free to choose"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7\n0 0 0 0 0 0 0\n1000 1000 1000 -1000 -1000 -1000\n1000 1000 1000 -1000 -1000 -1000\n",
+          "note": "heights leave the input range on both sides"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "random"
+        ],
+        [
+          2,
+          3,
+          "random"
+        ],
+        [
+          3,
+          4,
+          "random"
+        ],
+        [
+          4,
+          5,
+          "random"
+        ],
+        [
+          5,
+          6,
+          "random"
+        ],
+        [
+          6,
+          7,
+          "random"
+        ],
+        [
+          7,
+          7,
+          "equal"
+        ],
+        [
+          8,
+          6,
+          "two"
+        ],
+        [
+          9,
+          5,
+          "rise"
+        ],
+        [
+          10,
+          7,
+          "fall"
+        ],
+        [
+          11,
+          6,
+          "fixed"
+        ],
+        [
+          12,
+          7,
+          "flat"
+        ],
+        [
+          13,
+          8,
+          "monotone"
+        ],
+        [
+          14,
+          6,
+          "loose"
+        ],
+        [
+          15,
+          7,
+          "zigzag"
+        ],
+        [
+          16,
+          5,
+          "bigshift"
+        ],
+        [
+          17,
+          6,
+          "spread"
+        ],
+        [
+          18,
+          7,
+          "two"
+        ],
+        [
+          19,
+          7,
+          "rise"
+        ],
+        [
+          20,
+          6,
+          "fall"
+        ],
+        [
+          21,
+          7,
+          "random"
+        ],
+        [
+          22,
+          7,
+          "loose"
+        ],
+        [
+          23,
+          8,
+          "flat"
+        ],
+        [
+          24,
+          4,
+          "fixed"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          40000,
+          "random"
+        ],
+        [
+          42,
+          40000,
+          "rise"
+        ],
+        [
+          43,
+          40000,
+          "fall"
+        ],
+        [
+          44,
+          40000,
+          "loose"
+        ],
+        [
+          45,
+          40000,
+          "two"
+        ],
+        [
+          46,
+          40000,
+          "fixed"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          61,
+          40000,
+          "zigzag"
+        ],
+        [
+          62,
+          40000,
+          "bigshift"
+        ],
+        [
+          63,
+          40000,
+          "spread"
+        ],
+        [
+          64,
+          40000,
+          "monotone"
+        ],
+        [
+          65,
+          40000,
+          "flat"
+        ],
+        [
+          66,
+          40000,
+          "equal"
+        ],
+        [
+          67,
+          39999,
+          "rise"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Ask a question about the end of the canal first: if reach `i` gets height `x`, what is the smallest work for reaches `i` to `n`?",
+    "That work is convex in `x`. Keep its corner points in two heaps. A step limit slides the left corners and the right corners by different amounts.",
+    "Build from reach `n` back to reach `1`, remembering the smallest best height of every reach. Then walk forward and pull each remembered height into the range allowed by the previous one."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · V · W), V heights and W step choices",
+      "space": "O(n · V)",
+      "summary": "For every reach and every possible height, try every allowed height of the next reach, from the back to the front."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "summary": "Build the convex suffix cost from the back with two heaps and two lazy shifts, store its smallest minimiser at every reach, then clamp forward."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "canal-bed-step-limits-plan-run",
+      "kind": "dry-run",
+      "alt": "The run goes from the last reach to the first. Each step adds one reach to the cost function and writes its smallest best height.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "i",
+          "x",
+          "work",
+          "best"
+        ],
+        "steps": {
+          "back": {
+            "caption": "Reach {i} (from 0) has old height {x}. The work for reaches {i} to the end is now {work}, and the smallest best height is {best[i]}.",
+            "focus": {
+              "layer": "best",
+              "at": "i"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the work, then the plan made by walking forward inside the step limits."
+        },
+        "view": [
+          {
+            "id": "best",
+            "layer": "array",
+            "label": "smallest best height of each reach",
+            "value": "best"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "i",
+              "work"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "|h_i - a_i| with lo <= h_{i+1} - h_i <= hi: how do you get the cheapest and lexicographically smallest plan?",
+    "back": "Build the suffix cost from the back with two heaps: shift left corners by -hi and right corners by -lo, add |x - a_i|, store the smallest minimiser. Walk forward and clamp it into the allowed window."
+  },
+  "related": [
+    "canal-gauge-pinned-reach",
+    "reach-levels-pumps-and-falls",
+    "bank-flow-window-median"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Canal bed ka plan, pehle wale reach sabse neeche",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `a_1 ... a_n` hain. Agar `n > 1` hai, to teesri line me `lo_1 ... lo_{n-1}` aur chauthi line me `hi_1 ... hi_{n-1}` hain.",
+      "output_format": "Pehli line me sabse kam kaam aur doosri line me `h_1 ... h_n` print karo.",
+      "constraints": "- `1 ≤ n ≤ 4·10^4`\n- `0 ≤ a_i ≤ 10^6`\n- `-1000 ≤ lo_i ≤ hi_i ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Ek hi reach ho to 0 aur phir a_1 print karo.",
+        "ties": "Sabse saste plans me se sabse chhote h_1 wala, phir sabse chhote h_2 wala, aur aise hi aage wala plan print karo."
+      },
+      "hints": [
+        "Pehle canal ke end se sawaal pucho: agar reach `i` ki height `x` ho, to reaches `i` se `n` ka sabse kam kaam kya hai?",
+        "Wo kaam `x` me convex hai. Uske corner points do heaps me rakho. Step limit left corners aur right corners ko alag-alag khiskati hai.",
+        "Reach `n` se reach `1` tak banao aur har reach ki sabse chhoti best height yaad rakho. Phir aage chalo aur har yaad ki hui height ko pichli reach se allowed range me khinch lo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Peeche se aage, har reach aur har possible height ke liye agli reach ki har allowed height try karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Peeche se do heaps aur do lazy shifts se convex suffix cost banao, har reach par uska sabse chhota minimiser rakho, phir aage clamp karte chalo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Reach 2 ko reach 1 se 1 ya 2 cm upar hona hai, aur reach 4 ko reach 3 se 1 ya 2 cm neeche. Plan 5 6 6 4 reach 2 ko 3 aur reach 3 ko 2 badalta hai; kharch 5 hai."
+            },
+            {
+              "explanation": "Har step theek 2 hona chahiye, to h_1 se poora plan tay hai. h_1 = 5 par kaam 4 hai, aur yahi akela best hai."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "canal-bed-step-limits-plan-run",
+          "alt": "Run aakhri reach se pehli tak chalta hai. Har step cost function me ek reach jodta hai aur uski sabse chhoti best height likhta hai.",
+          "data": {
+            "steps": {
+              "back": {
+                "caption": "Reach {i} (0 se) ki purani height {x} hai. Reaches {i} se end tak ka kaam ab {work} hai, aur sabse chhoti best height {best[i]} hai."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: pehle kaam, phir step limits ke andar aage chalkar bana plan."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "|h_i - a_i| aur lo <= h_{i+1} - h_i <= hi: sabse sasta aur lexicographically chhota plan kaise?",
+        "back": "Peeche se do heaps se suffix cost banao: left corners -hi se, right corners -lo se shift karo, |x - a_i| jodo, sabse chhota minimiser rakho. Aage chalkar use allowed window me clamp karo."
+      }
+    }
+  }
+}

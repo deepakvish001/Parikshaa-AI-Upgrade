@@ -1,0 +1,714 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "paddy-strip-terraces-fill-downstream",
+  "version": 1,
+  "title": "Soil for a strip that never dips",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L3",
+  "rating": 2300,
+  "tags": {
+    "topics": [
+      "dynamic-programming",
+      "divide-and-conquer",
+      "monotonic-stack"
+    ],
+    "patterns": [
+      "divide-and-conquer-dp",
+      "running-maximum",
+      "sparse-table"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of cutting a farm strip into sections that are filled so that no plot lies below one before it, with our own numbers and tests; splitting a row with the running-maximum fill as cost uses the classic monotone split idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP optimizations",
+      "position": 105
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has two integers `n` and `k`. The second line has `n` integers `h[1..n]`.",
+  "output_format": "Print one integer: the smallest total amount of soil.",
+  "constraints": "- `1 ≤ n ≤ 4000`\n- `1 ≤ k ≤ min(n, 20)`\n- `1 ≤ h[i] ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 4000
+    },
+    {
+      "name": "k",
+      "type": "int",
+      "min": 1,
+      "max": 20,
+      "note": "at most n"
+    },
+    {
+      "name": "h",
+      "type": "int",
+      "min": 1,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "When no section needs soil, print 0."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-cut-after-biggest-drops.py"
+      },
+      "expect": "WA",
+      "why": "Cuts at the k - 1 places where the ground falls the most from one plot to the next."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-best-cut-one-by-one.py"
+      },
+      "expect": "WA",
+      "why": "Adds one cut at a time, the one that saves most soil now, and never moves an earlier cut."
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-chain-in-int.cpp"
+      },
+      "expect": "WA",
+      "why": "Multiplies a height by a length in 32-bit ints, which overflows when heights are near 10^9."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-section-for-every-end.py"
+      },
+      "expect": "TLE",
+      "why": "Tries every start for every end in every layer, about 160 million steps at the largest size."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "6 2\n5 2 4 9 1 3\n",
+          "expected": "4\n",
+          "explanation": "The sections are plots 1-4 and 5-6. The first is raised to 5 5 5 9 and needs 4 units. The second, heights 1 3, never dips."
+        },
+        {
+          "input": "4 1\n3 1 3 2\n",
+          "expected": "3\n",
+          "explanation": "With one section the heights become 3 3 3 3, which adds 2 and 1 units."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1 1\n5\n",
+          "note": "one plot"
+        },
+        {
+          "input": "2 1\n9 4\n",
+          "note": "two plots that fall"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "5 5\n9 7 5 3 1\n",
+          "note": "every plot its own section"
+        },
+        {
+          "input": "2 2\n9 4\n",
+          "note": "two plots, two sections"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "7 3\n1 2 2 3 5 5 8\n",
+          "note": "already never dipping"
+        },
+        {
+          "input": "8 2\n100 1 1 1 1 1 1 1\n",
+          "note": "a tall first plot and low ground after"
+        },
+        {
+          "input": "9 3\n7 1 7 1 7 1 7 1 7\n",
+          "note": "equal peaks"
+        },
+        {
+          "input": "8 2\n10 9 9 9 9 9 20 1\n",
+          "note": "the biggest drop is not the best cut"
+        },
+        {
+          "input": "9 3\n8 1 1 9 1 1 10 1 1\n",
+          "note": "the first greedy cut is wrong"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "10 1\n1000000000 1 1 1 1 1 1 1 1 1\n",
+          "note": "the largest soil for ten plots"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          4,
+          2,
+          "small"
+        ],
+        [
+          2,
+          5,
+          2,
+          "small"
+        ],
+        [
+          3,
+          6,
+          2,
+          "small"
+        ],
+        [
+          4,
+          7,
+          3,
+          "small"
+        ],
+        [
+          5,
+          8,
+          2,
+          "small"
+        ],
+        [
+          6,
+          9,
+          3,
+          "small"
+        ],
+        [
+          7,
+          10,
+          3,
+          "small"
+        ],
+        [
+          8,
+          11,
+          4,
+          "small"
+        ],
+        [
+          9,
+          12,
+          3,
+          "small"
+        ],
+        [
+          10,
+          14,
+          4,
+          "small"
+        ],
+        [
+          11,
+          16,
+          3,
+          "small"
+        ],
+        [
+          12,
+          18,
+          5,
+          "small"
+        ],
+        [
+          13,
+          20,
+          4,
+          "small"
+        ],
+        [
+          14,
+          25,
+          5,
+          "small"
+        ],
+        [
+          15,
+          30,
+          6,
+          "small"
+        ],
+        [
+          16,
+          40,
+          7,
+          "small"
+        ],
+        [
+          17,
+          9,
+          3,
+          "two"
+        ],
+        [
+          18,
+          15,
+          4,
+          "two"
+        ],
+        [
+          19,
+          10,
+          2,
+          "same"
+        ],
+        [
+          20,
+          12,
+          3,
+          "up"
+        ],
+        [
+          21,
+          16,
+          3,
+          "down"
+        ],
+        [
+          22,
+          25,
+          4,
+          "saw"
+        ],
+        [
+          23,
+          30,
+          5,
+          "peaks"
+        ],
+        [
+          24,
+          20,
+          3,
+          "valley"
+        ],
+        [
+          25,
+          40,
+          6,
+          "steps"
+        ],
+        [
+          26,
+          20,
+          5,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          4000,
+          20,
+          "rand"
+        ],
+        [
+          32,
+          4000,
+          20,
+          "small"
+        ],
+        [
+          33,
+          4000,
+          10,
+          "peaks"
+        ],
+        [
+          34,
+          4000,
+          20,
+          "steps"
+        ],
+        [
+          35,
+          3000,
+          7,
+          "two"
+        ],
+        [
+          36,
+          4000,
+          2,
+          "rand"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          4000,
+          20,
+          "same"
+        ],
+        [
+          42,
+          4000,
+          20,
+          "up"
+        ],
+        [
+          43,
+          4000,
+          20,
+          "down"
+        ],
+        [
+          44,
+          4000,
+          20,
+          "saw"
+        ],
+        [
+          45,
+          4000,
+          1,
+          "first"
+        ],
+        [
+          46,
+          4000,
+          20,
+          "peaks"
+        ],
+        [
+          47,
+          4000,
+          5,
+          "valley"
+        ],
+        [
+          48,
+          4000,
+          19,
+          "two"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Inside one section, where does the raised height change? Follow from each plot to the next plot that is at least as high.",
+    "Soil is the sum of raised heights minus the sum of the old heights. Sums of running maxima can be read from chains of next-higher plots, and the highest plot of the section ends the chain.",
+    "A longer section to the left never has a lower running maximum, so the best last cut only moves forward. Use divide and conquer, with a sparse table for the highest plot and one precomputed value per start."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(k · n^2)",
+      "space": "O(n)",
+      "summary": "For every layer and every start, walk right keeping the running maximum and offer that section to every end."
+    },
+    {
+      "name": "optimal",
+      "time": "O(k · n log n)",
+      "space": "O(n log n)",
+      "summary": "A section's cost is read in O(1) from next-higher chains and a sparse table, and the cost satisfies the monotone split property, so fill each layer by divide and conquer."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "paddy-strip-terraces-fill-down-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Each layer solves a middle prefix first, and its best cut limits the cuts on both sides.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "layer",
+          "mid",
+          "pick",
+          "best",
+          "h",
+          "new"
+        ],
+        "steps": {
+          "mid": {
+            "caption": "Layer {layer}, first {mid} plots: least soil {best}, with the last section starting after {pick} plots.",
+            "focus": {
+              "layer": "new",
+              "at": "mid"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the cut comes just before the low plot that follows the high one."
+        },
+        "view": [
+          {
+            "id": "h",
+            "layer": "array",
+            "label": "ground height of each plot",
+            "value": "h"
+          },
+          {
+            "id": "new",
+            "layer": "array",
+            "label": "least soil for each prefix, in this layer",
+            "value": "new"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "layer",
+              "mid",
+              "pick"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "A segment costs the sum of (running maximum - value). Is the k-split DP's best cut monotone, and how is one cost found fast?",
+    "back": "Yes: a longer segment to the left only raises the maxima. Sum of maxima = chain of next-higher positions up to the segment's maximum (sparse table), O(1). Then D&C."
+  },
+  "related": [
+    "travel-kth-longest-tour",
+    "border-beads-mirror-through-each"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Aisi patti ke liye mitti jo kabhi neeche na utre",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me do integers `n` aur `k` hain. Doosri line me `n` integers `h[1..n]` hain.",
+      "output_format": "Ek integer print karo: sabse kam total mitti.",
+      "constraints": "- `1 ≤ n ≤ 4000`\n- `1 ≤ k ≤ min(n, 20)`\n- `1 ≤ h[i] ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Agar kisi section ko mitti na chahiye, to 0 print karo."
+      },
+      "hints": [
+        "Ek section ke andar uthi hui height kahan badalti hai? Har plot se agle utne hi ya usse oonche plot par jao.",
+        "Mitti = uthi heights ka jod minus purani heights ka jod. Running maximum ka jod next-higher plots ki chain se milta hai, aur section ka sabse ooncha plot chain ko khatam karta hai.",
+        "Left me lamba section kabhi chhota running maximum nahi deta, to best aakhri cut sirf aage badhta hai. Divide and conquer lagao, sabse oonche plot ke liye sparse table aur har start ke liye ek pehle se nikali value rakho."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har layer aur har start se right me chalo, running maximum rakho aur wo section har end ko do."
+        },
+        {
+          "name": "optimal",
+          "summary": "Section ki cost next-higher chains aur sparse table se O(1) me milti hai, aur best split monotone rehta hai, to har layer divide and conquer se bharo."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Sections plots 1-4 aur 5-6 hain. Pehla 5 5 5 9 tak uthta hai aur 4 units leta hai. Doosra, heights 1 3, kabhi neeche nahi utarta."
+            },
+            {
+              "explanation": "Ek hi section me heights 3 3 3 3 ho jaati hain, jisme 2 aur 1 unit lagti hain."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "paddy-strip-terraces-fill-down-run",
+          "alt": "Pehla sample. Har layer beech wala prefix pehle solve karti hai, aur uska best cut dono taraf ke cuts baandhta hai.",
+          "data": {
+            "steps": {
+              "mid": {
+                "caption": "Layer {layer}, pehle {mid} plots: sabse kam mitti {best}, aakhri section {pick} plots ke baad shuru."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: cut oonche plot ke baad wale neeche plot se theek pehle aata hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Segment ki cost (running maximum - value) ka jod hai. k-split DP ka best cut monotone hai? Ek cost tez kaise nikaaloge?",
+        "back": "Haan: left me lamba segment maxima ko sirf badhata hai. Maxima ka jod = segment maximum (sparse table) tak next-higher chain, O(1). Phir D&C."
+      }
+    }
+  }
+}

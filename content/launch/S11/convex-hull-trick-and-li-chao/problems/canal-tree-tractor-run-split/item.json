@@ -1,0 +1,729 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "canal-tree-tractor-run-split",
+  "version": 1,
+  "title": "Cut the canal tree into tractor runs",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "level": "L4",
+  "rating": 2400,
+  "tags": {
+    "topics": [
+      "trees",
+      "dynamic-programming",
+      "data-structures"
+    ],
+    "patterns": [
+      "li-chao-merge",
+      "lazy-add",
+      "tree-dp",
+      "path-partition"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story of desilting a branching canal with tractors that each cover one downward run, with our own cost rule and tests; merging line structures up a tree is a classic idea.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "dsa-cp",
+      "module": "DP optimizations",
+      "position": 10
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line has one integer `n`. The second line has `parent[2], ..., parent[n]` (it is missing when `n = 1`). The third line has `w[1..n]`, the fourth `s[1..n]` and the fifth `g[1..n]`.",
+  "output_format": "Print one integer: the smallest total cost.",
+  "constraints": "- `1 ≤ n ≤ 3·10^4`\n- `1 ≤ parent[i] < i`\n- `1 ≤ w[i] ≤ 10^5`\n- `0 ≤ s[i] ≤ 10^5`\n- `0 ≤ g[i] ≤ 10^9`",
+  "constraints_structured": [
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 30000
+    },
+    {
+      "name": "parent",
+      "type": "int",
+      "min": 1,
+      "max": 29999,
+      "note": "smaller than the junction it feeds"
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "name": "s",
+      "type": "int",
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "name": "g",
+      "type": "int",
+      "min": 0,
+      "max": 1000000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With one junction there is one run, so the answer is g[1] + s[1] * w[1].",
+    "ties": "Only the cost is printed, so equal ways of cutting change nothing."
+  },
+  "languages": [
+    "c",
+    "cpp",
+    "java",
+    "python",
+    "javascript"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    },
+    "cpp": {
+      "$file": "starters/starter.cpp"
+    },
+    "java": {
+      "$file": "starters/starter.java"
+    },
+    "c": {
+      "$file": "starters/starter.c"
+    },
+    "javascript": {
+      "$file": "starters/starter.js"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/reference.cpp"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "java",
+      "src": {
+        "$file": "solutions/reference.java"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "c",
+      "src": {
+        "$file": "solutions/reference.c"
+      }
+    },
+    {
+      "role": "reference",
+      "lang": "javascript",
+      "src": {
+        "$file": "solutions/reference.js"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "cpp",
+      "src": {
+        "$file": "solutions/wrong-total-in-32-bits.cpp"
+      },
+      "expect": "WA",
+      "why": "Keeps the sum of the hanging costs in a 32-bit int, which overflows on a large canal."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-each-child-passes-one-bottom.py"
+      },
+      "expect": "WA",
+      "why": "From each child it keeps only the bottom that was best for the child's own hours, but a junction with other hours may want another bottom."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-runs-reach-the-end.py"
+      },
+      "expect": "WA",
+      "why": "Lets a run stop only at a junction with no branch below it, though stopping early can be cheaper."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-every-bottom-of-the-subtree.py"
+      },
+      "expect": "TLE",
+      "why": "Carries every possible bottom up to each junction as a list, which is quadratic on a long canal."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "5\n1 1 2 2\n10 2 3 1 4\n5 1 2 3 1\n50 4 10 1 6\n",
+          "expected": "36\n",
+          "explanation": "The runs are `1-2-5`, `3` and `4`. Their costs are `6 + 1*10 = 16`, `10 + 2*3 = 16` and `1 + 3*1 = 4`, in all 36."
+        },
+        {
+          "input": "3\n1 2\n1 5 2\n4 2 1\n3 1 20\n",
+          "expected": "21\n",
+          "explanation": "One run `1-2-3` costs `20 + 1*1 = 21`. The run `1-2` plus run `3` would cost `3 + 22 = 25`."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n7\n3\n5\n",
+          "note": "one junction"
+        },
+        {
+          "input": "2\n1\n4 9\n6 1\n100 0\n",
+          "note": "two junctions"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 1\n100000 100000 100000\n100000 100000 100000\n1000000000 1000000000 1000000000\n",
+          "note": "largest values on three junctions"
+        },
+        {
+          "input": "4\n1 2 2\n5 6 7 8\n0 0 0 0\n0 0 0 0\n",
+          "note": "all rates and fees zero"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "3\n1 2\n1 1 1\n1 1 100\n0 0 100\n",
+          "note": "a run should stop early"
+        },
+        {
+          "input": "3\n1 2\n1 100 1\n9 0 5\n500 500 0\n",
+          "note": "the child's best bottom is not the parent's best bottom"
+        },
+        {
+          "input": "5\n1 1 1 1\n10 1 1 1 1\n2 2 2 2 2\n100 1 1 1 1\n",
+          "note": "a star, only one branch can continue"
+        },
+        {
+          "input": "5\n1 2 3 4\n3 3 3 3 3\n9 9 9 9 1\n90 90 90 90 1\n",
+          "note": "one run down a path"
+        },
+        {
+          "input": "5\n1 1 2 3\n5 5 5 5 5\n1 1 1 1 1\n1 1 1 40 1\n",
+          "note": "the sibling sum decides the branch"
+        }
+      ]
+    },
+    {
+      "group": "output_edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "4\n1 1 1\n100000 100000 100000 100000\n100000 100000 100000 100000\n1000000000 1000000000 1000000000 1000000000\n",
+          "note": "the total is as large as it gets for a star"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          2,
+          "random"
+        ],
+        [
+          2,
+          3,
+          "path"
+        ],
+        [
+          3,
+          4,
+          "random"
+        ],
+        [
+          4,
+          5,
+          "random"
+        ],
+        [
+          5,
+          6,
+          "random"
+        ],
+        [
+          6,
+          7,
+          "random"
+        ],
+        [
+          7,
+          8,
+          "random"
+        ],
+        [
+          8,
+          9,
+          "random"
+        ],
+        [
+          9,
+          10,
+          "random"
+        ],
+        [
+          10,
+          5,
+          "path"
+        ],
+        [
+          11,
+          8,
+          "path"
+        ],
+        [
+          12,
+          10,
+          "path"
+        ],
+        [
+          13,
+          11,
+          "path"
+        ],
+        [
+          14,
+          6,
+          "star"
+        ],
+        [
+          15,
+          9,
+          "star"
+        ],
+        [
+          16,
+          7,
+          "binary"
+        ],
+        [
+          17,
+          10,
+          "binary"
+        ],
+        [
+          18,
+          12,
+          "binary"
+        ],
+        [
+          19,
+          8,
+          "comb"
+        ],
+        [
+          20,
+          11,
+          "comb"
+        ],
+        [
+          21,
+          9,
+          "broom"
+        ],
+        [
+          22,
+          12,
+          "broom"
+        ],
+        [
+          23,
+          10,
+          "deep"
+        ],
+        [
+          24,
+          12,
+          "deep"
+        ],
+        [
+          25,
+          11,
+          "random"
+        ],
+        [
+          26,
+          12,
+          "random"
+        ],
+        [
+          27,
+          7,
+          "deep"
+        ],
+        [
+          28,
+          12,
+          "random"
+        ],
+        [
+          29,
+          11,
+          "deep"
+        ],
+        [
+          30,
+          12,
+          "star"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          31,
+          30000,
+          "random"
+        ],
+        [
+          32,
+          30000,
+          "deep"
+        ],
+        [
+          33,
+          30000,
+          "binary"
+        ],
+        [
+          34,
+          30000,
+          "comb"
+        ],
+        [
+          35,
+          30000,
+          "broom"
+        ],
+        [
+          36,
+          30000,
+          "envelope"
+        ],
+        [
+          37,
+          30000,
+          "path"
+        ],
+        [
+          38,
+          30000,
+          "star"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "brute": false,
+      "gen": "gen",
+      "args": [
+        [
+          41,
+          30000,
+          "path"
+        ],
+        [
+          42,
+          30000,
+          "path"
+        ],
+        [
+          43,
+          30000,
+          "big"
+        ],
+        [
+          44,
+          30000,
+          "envelope"
+        ],
+        [
+          45,
+          30000,
+          "comb"
+        ],
+        [
+          46,
+          30000,
+          "broom"
+        ],
+        [
+          47,
+          30000,
+          "envelope"
+        ],
+        [
+          48,
+          200,
+          "envelope"
+        ],
+        [
+          49,
+          300,
+          "path"
+        ],
+        [
+          50,
+          1000,
+          "deep"
+        ],
+        [
+          51,
+          30000,
+          "deep"
+        ],
+        [
+          52,
+          30000,
+          "binary"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "c": 1000,
+      "cpp": 1000,
+      "java": 2000,
+      "python": 3000,
+      "javascript": 2000
+    },
+    "memory_mb": 256
+  },
+  "hints": [
+    "Look at the run that starts at `v`. Once you fix its bottom `u`, what is left are separate smaller canals hanging off the path.",
+    "`dp[v] = min of (hanging[u] + g[u] + s[u] * w[v])` over all `u` below `v`, where `hanging[u]` is the sum of `dp` of all junctions fed by the path but not on it. Each `u` is a line asked at `w[v]`.",
+    "Moving from a child `c` up to `v` adds `S - dp[c]` to every line of `c`, where `S` is the sum of `dp` over the children of `v`. Merge Li Chao trees from the children, with a lazy add."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(product of (children + 1) · n)",
+      "space": "O(n)",
+      "summary": "Try every choice, at every junction, of which child the run continues into, or none, and price the runs."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n log² W) at worst, O(n log W) amortized",
+      "space": "O(n log W)",
+      "summary": "Keep for each subtree a Li Chao tree of possible bottoms. Add the sibling costs as a lazy constant, merge into the parent, add the parent's own line and ask at w."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "visuals": [
+    {
+      "id": "canal-tree-tractor-run-split-run",
+      "kind": "dry-run",
+      "alt": "The first sample. Junctions are solved from the last to the first, and the costs are 10, 4, 16, 12 and 36.",
+      "data": {
+        "schema": "parikshaa.visual/trace@1",
+        "input": {
+          "test": "samples-1"
+        },
+        "watch": [
+          "v",
+          "w",
+          "below",
+          "dp"
+        ],
+        "steps": {
+          "junction": {
+            "caption": "Junction {v} has {w[v]} hours; its subtree costs {dp[v]}, with {below[v]} for its children's subtrees cut apart.",
+            "focus": {
+              "layer": "dp",
+              "at": "v"
+            }
+          }
+        },
+        "end": {
+          "caption": "Printed {join($out)}: the run from junction 1 ends at junction 5."
+        },
+        "view": [
+          {
+            "id": "dp",
+            "layer": "array",
+            "label": "cheapest cost of the canal hanging at each junction (index 0 is not used)",
+            "value": "dp"
+          },
+          {
+            "id": "vars",
+            "layer": "vars",
+            "names": [
+              "v"
+            ]
+          },
+          {
+            "id": "out",
+            "layer": "output"
+          }
+        ],
+        "frames": {
+          "min": 3,
+          "max": 12,
+          "sample": "spread"
+        },
+        "code_sync": [
+          "cpp",
+          "java",
+          "python"
+        ]
+      }
+    }
+  ],
+  "revision_card": {
+    "front": "Split a tree into downward paths; a path costs a line of its bottom asked at its top. How?",
+    "back": "dp[v] = best bottom u: line (s[u], g[u] + hanging dp) at w[v]. Keep a Li Chao tree per subtree, lazily add sibling dp, merge upwards, add v's own line, query."
+  },
+  "related": [
+    "weighted-job-order",
+    "product-mod-billion"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Nahar ke ped ko tractor runs me baanto",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line me ek integer `n` hai. Doosri line me `parent[2], ..., parent[n]` hain (`n = 1` ho to ye line nahi hoti). Teesri line me `w[1..n]`, chauthi me `s[1..n]` aur paanchvi me `g[1..n]` hain.",
+      "output_format": "Ek integer print karo: sabse kam kul kharch.",
+      "constraints": "- `1 ≤ n ≤ 3·10^4`\n- `1 ≤ parent[i] < i`\n- `1 ≤ w[i] ≤ 10^5`\n- `0 ≤ s[i] ≤ 10^5`\n- `0 ≤ g[i] ≤ 10^9`",
+      "statement_rules": {
+        "output_when_empty": "Ek junction ho to ek hi run hai, to jawab g[1] + s[1] * w[1] hai.",
+        "ties": "Sirf kharch print hota hai, to barabar tareekon se kuch nahi badalta."
+      },
+      "hints": [
+        "`v` se shuru hone wale run ko dekho. Uska bottom `u` tay karte hi, path se latakti hui alag alag chhoti nahar bachti hain.",
+        "`dp[v] = min of (hanging[u] + g[u] + s[u] * w[v])`, `v` ke neeche ke saare `u` par, jahan `hanging[u]` un junctions ke `dp` ka jod hai jinhe path paani deta hai par jo path par nahi. Har `u` ek line hai jo `w[v]` par poochi jaati hai.",
+        "Child `c` se `v` par aate waqt `c` ki har line me `S - dp[c]` judta hai, jahan `S`, `v` ke children ke `dp` ka jod hai. Children ke Li Chao trees lazy add ke saath merge karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har junction par har chunaav try karo ki run kis child me aage jaayega, ya kahin nahi, aur runs ki keemat jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Har subtree ke liye sambhav bottoms ka Li Chao tree rakho. Bhai-behno ka kharch lazy constant ki tarah jodo, parent me merge karo, parent ki apni line daalo aur w par poochho."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Runs hain `1-2-5`, `3` aur `4`. Inke kharch `6 + 1*10 = 16`, `10 + 2*3 = 16` aur `1 + 3*1 = 4` hain, kul 36."
+            },
+            {
+              "explanation": "Ek run `1-2-3` ka kharch `20 + 1*1 = 21` hai. Run `1-2` aur run `3` milkar `3 + 22 = 25` hote."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "canal-tree-tractor-run-split-run",
+          "alt": "Pehla sample. Junctions aakhri se pehle ki taraf hal hote hain, aur kharch 10, 4, 16, 12 aur 36 aate hain.",
+          "data": {
+            "steps": {
+              "junction": {
+                "caption": "Junction {v} ke {w[v]} ghante hain; uske subtree ka kharch {dp[v]} hai, aur children ke subtrees alag karein to {below[v]}."
+              }
+            },
+            "end": {
+              "caption": "Print hua {join($out)}: junction 1 wala run junction 5 par khatam hota hai."
+            }
+          }
+        }
+      ],
+      "revision_card": {
+        "front": "Tree ko neeche jaane wale paths me baanto; path ka kharch bottom ki line hai jo top par poochi jaati hai. Kaise?",
+        "back": "dp[v] = best bottom u: line (s[u], g[u] + latakta dp) w[v] par. Har subtree ka Li Chao tree rakho, siblings ka dp lazy jodo, upar merge karo, v ki line daalo, poochho."
+      }
+    }
+  }
+}
