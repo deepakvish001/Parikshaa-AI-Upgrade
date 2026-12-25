@@ -27,7 +27,7 @@ Take cap 1, nothing busy, 2 takes and 2 give-backs. The only safe order is T G T
 
 ### Brute force
 
-A table of ways for every busy count, updated for each event, costs about events times cap. That is close to a trillion steps at the limits.
+A table of ways for every busy count, updated for each event, costs about events times cap. That is about two trillion steps at the limits.
 
 ### Optimal
 

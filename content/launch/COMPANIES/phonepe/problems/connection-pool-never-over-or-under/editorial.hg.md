@@ -27,7 +27,7 @@ cap 1 lo, kuch busy nahi, 2 takes aur 2 give-backs. Sirf T G T G safe hai, to ja
 
 ### Brute force
 
-Har busy ginti ke liye tareekon ki table, har event par update, karib events guna cap leti hai. Limits par ye lagbhag ek trillion steps hai.
+Har busy ginti ke liye tareekon ki table, har event par update, karib events guna cap leti hai. Limits par ye lagbhag do trillion steps hai.
 
 ### Optimal
 

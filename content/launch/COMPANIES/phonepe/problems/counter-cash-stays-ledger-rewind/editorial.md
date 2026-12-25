@@ -36,7 +36,7 @@ Account 1 gets 8 rupees and sends 8 to account 2. Put a mark, then reverse that 
 
 ### Brute force
 
-Scan all accounts for every RICH, or copy all balances at every MARK. With 100000 accounts and 50000 commands this is billions of steps.
+Scan all accounts for every RICH, or copy all balances at every MARK. With a million accounts and 80000 commands this is tens of billions of steps.
 
 ### Optimal
 

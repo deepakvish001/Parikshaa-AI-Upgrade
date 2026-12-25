@@ -91,7 +91,15 @@ def some_send():
         x = min(10**9, rng.choice([bal[a], rng.randint(1, min(bal[a], 10**9))]))
     send(a, acct(), x)
 
-if kind == "deep":
+if kind == "wide":
+    # many accounts hold money, the richest one keeps losing a rupee
+    cash(1, 10**9)
+    for a in rng.sample(range(3, n + 1), 30000):
+        cash(a, rng.randint(1, 9))
+    while len(out) < q:
+        send(1, 2, 1)
+        out.extend(["RICH"] * min(3, q - len(out)))
+elif kind == "deep":
     for a in range(1, min(n, 50) + 1):
         cash(a, 10**9)
     mark("start")

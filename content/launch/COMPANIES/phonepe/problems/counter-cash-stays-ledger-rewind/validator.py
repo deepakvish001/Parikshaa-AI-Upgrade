@@ -37,8 +37,8 @@ import re
 def num(s, lo, hi):
     need(re.fullmatch("[1-9][0-9]*", s) is not None and lo <= int(s) <= hi, "bad number")
 
-n, q = ints(2, 1, 10**5)
-need(q <= 50000, "q too large")
+n, q = ints(2, 1, 10**6)
+need(q <= 80000, "q too large")
 for _ in range(q):
     w = line().split()
     need(len(w) > 0, "empty command")
@@ -53,7 +53,7 @@ for _ in range(q):
         num(w[3], 1, 10**9)
     elif w[0] == "REVERSE":
         need(len(w) == 2, "REVERSE")
-        num(w[1], 1, 50000)
+        num(w[1], 1, 80000)
     elif w[0] in ("MARK", "BACK", "DROP"):
         need(len(w) == 2 and re.fullmatch("[a-z]{1,6}", w[1]) is not None, "name")
     elif w[0] == "BALANCE":
