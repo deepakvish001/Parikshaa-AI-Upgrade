@@ -1,0 +1,88 @@
+{
+  "schema": "parikshaa.content/mcq@1",
+  "slug": "cs-parent-keeps-pipe-write-end",
+  "version": 1,
+  "title": "A pipe reader that never finishes",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "hard",
+  "section": "cs-os",
+  "topic": "system-calls-and-linux",
+  "tags": {
+    "topics": [
+      "system-calls-and-linux"
+    ],
+    "patterns": [
+      "pipes",
+      "end-of-file"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: own numbers, story and explanation; no text from any question bank.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "kind": "mcq",
+  "stem": "The needed headers are included and all calls succeed. What does this Linux program do?\n\n```c\nint main(void) {\n    int fd[2];\n    char c;\n    pipe(fd);\n    if (fork() == 0) {\n        close(fd[0]);\n        write(fd[1], \"ok\", 2);\n        _exit(0);\n    }\n    while (read(fd[0], &c, 1) > 0)\n        write(1, &c, 1);\n    write(1, \" done\\n\", 6);\n}\n```",
+  "options": [
+    "Prints `ok` and then waits forever",
+    "Prints `ok done` and then exits",
+    "Prints ` done` without `ok` and exits",
+    "Prints nothing and then waits forever"
+  ],
+  "correct": 0,
+  "explanation": "`read` on a pipe returns 0, meaning end of file, only when the pipe is empty and every copy of the write end is closed, in every process.\n\nAfter `fork`, both processes hold `fd[1]`. The child's copy closes when it exits, but the parent never closed its own. The parent reads `o` and `k`, which stay in the pipe even after the child has gone. On the next `read` the pipe is empty but a writer still exists (the parent itself), so it blocks for ever.\n\nThe fix is `close(fd[1]);` in the parent before the loop; then it prints `ok done`. The data is not lost, and `read` returns as soon as any bytes are there.",
+  "distractors": [
+    {
+      "option": 1,
+      "mistake": "thought the child's exit alone gives end of file"
+    },
+    {
+      "option": 2,
+      "mistake": "thought data is lost when the writer exits before it is read"
+    },
+    {
+      "option": 3,
+      "mistake": "thought read gives nothing until the pipe is full or closed"
+    }
+  ],
+  "time_target_sec": 120,
+  "revision_card": {
+    "front": "When does read on a pipe report end of file?",
+    "back": "When the pipe is empty and all write descriptors in all processes are closed."
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Pipe reader jo kabhi khatam nahi hota",
+      "stem": "Zaroori headers included hain aur saari calls safal hoti hain. Yeh Linux program kya karta hai?\n\n```c\nint main(void) {\n    int fd[2];\n    char c;\n    pipe(fd);\n    if (fork() == 0) {\n        close(fd[0]);\n        write(fd[1], \"ok\", 2);\n        _exit(0);\n    }\n    while (read(fd[0], &c, 1) > 0)\n        write(1, &c, 1);\n    write(1, \" done\\n\", 6);\n}\n```",
+      "options": [
+        "`ok` chhapta hai aur phir hamesha ke liye ruka rehta hai",
+        "`ok done` chhapta hai aur phir exit karta hai",
+        "`ok` ke bina ` done` chhapta hai aur exit karta hai",
+        "Kuch nahi chhapta aur hamesha ke liye ruka rehta hai"
+      ],
+      "explanation": "Pipe par `read` 0, yaani end of file, tabhi lautata hai jab pipe khaali ho aur write end ki har copy, har process me, band ho.\n\n`fork` ke baad dono processes ke paas `fd[1]` hota hai. Child ki copy uske exit par band hoti hai, par parent ne apni copy kabhi band nahi ki. Parent `o` aur `k` padhta hai, jo child ke jaane ke baad bhi pipe me rehte hain. Agle `read` par pipe khaali hai par ek writer (khud parent) abhi hai, isliye woh hamesha ke liye block ho jaata hai.\n\nIlaaj hai loop se pehle parent me `close(fd[1]);`; tab `ok done` chhapta hai. Data khota nahi, aur koi bhi bytes hote hi `read` laut aata hai.",
+      "distractors": [
+        {
+          "option": 1,
+          "mistake": "socha ki child ke exit se hi end of file aa jaata hai"
+        },
+        {
+          "option": 2,
+          "mistake": "socha ki padhne se pehle writer exit kare to data kho jaata hai"
+        },
+        {
+          "option": 3,
+          "mistake": "socha ki pipe bharne ya band hone tak read kuch nahi deta"
+        }
+      ],
+      "revision_card": {
+        "front": "Pipe par read end of file kab batata hai?",
+        "back": "Jab pipe khaali ho aur sabhi processes ke saare write descriptors band hon."
+      }
+    }
+  }
+}
