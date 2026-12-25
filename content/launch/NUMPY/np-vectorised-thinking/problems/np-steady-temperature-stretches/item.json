@@ -1,0 +1,382 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "np-steady-temperature-stretches",
+  "version": 1,
+  "title": "Steady stretches in the lab log",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "numpy",
+      "vectorisation"
+    ],
+    "patterns": [
+      "sliding-window",
+      "window-view"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own chemistry lab story and tests; the classic idea of looking at every window of fixed length.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-numpy",
+      "module": "Working without loops",
+      "position": 301
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `n`, `w` and `d`, then a line with the `n` readings.",
+  "output_format": "One line for every case: the count and the first start minute.",
+  "constraints": "- `1 ≤ t ≤ 20`\n- `1 ≤ n ≤ 20000`, the sum of `n` is at most `40000`\n- `1 ≤ w ≤ min(n, 200)`\n- `0 ≤ d ≤ 2000`\n- `-1000 ≤ temps[i] ≤ 1000`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 20
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "w",
+      "type": "int",
+      "min": 1,
+      "max": 200
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": 0,
+      "max": 2000
+    },
+    {
+      "name": "temps",
+      "type": "int",
+      "min": -1000,
+      "max": 1000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "With no steady stretch print 0 and -1."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-misses-last-window.py"
+      },
+      "expect": "WA",
+      "why": "Looks at only n - w stretches and never at the one that ends at the last reading."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-only-the-two-ends.py"
+      },
+      "expect": "WA",
+      "why": "Compares the first and last reading of a stretch and misses a jump in the middle."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-strictly-less.py"
+      },
+      "expect": "WA",
+      "why": "Uses < and so rejects a stretch whose spread is exactly d."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 3 2\n10 11 12 20 21\n",
+          "expected": "1 1\n",
+          "explanation": "The stretches are 10 11 12, 11 12 20 and 12 20 21. Only the first has a spread of at most 2."
+        },
+        {
+          "input": "1\n4 2 0\n5 7 7 7\n",
+          "expected": "2 2\n",
+          "explanation": "With d = 0 both readings must be equal. That happens for minutes 2-3 and 3-4."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 0\n-5\n",
+          "note": "one reading"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n4 4 2000\n-1000 0 5 1000\n",
+          "note": "the window is the whole log, spread exactly d"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n5 2 1\n0 10 20 30 40\n",
+          "note": "nothing is steady"
+        },
+        {
+          "input": "1\n5 2 0\n1 2 3 4 4\n",
+          "note": "only the last stretch is steady"
+        },
+        {
+          "input": "1\n5 5 3\n7 7 90 7 7\n",
+          "note": "a jump in the middle, both ends equal"
+        },
+        {
+          "input": "1\n4 1 0\n3 -3 3 -3\n",
+          "note": "windows of length one"
+        },
+        {
+          "input": "3\n3 3 5\n-10 -8 -5\n3 2 4\n-1 -5 -10\n6 3 0\n2 2 2 2 2 2\n",
+          "note": "negative readings, spread exactly d"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          1,
+          8,
+          "flat"
+        ],
+        [
+          2,
+          6,
+          1,
+          10,
+          "walk"
+        ],
+        [
+          3,
+          6,
+          3,
+          9,
+          "spike"
+        ],
+        [
+          4,
+          6,
+          1,
+          12,
+          "flat"
+        ],
+        [
+          5,
+          6,
+          5,
+          15,
+          "walk"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          2,
+          20000,
+          20000,
+          "walk"
+        ],
+        [
+          12,
+          2,
+          19000,
+          20000,
+          "wide"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          20,
+          2000,
+          2000,
+          "spike"
+        ],
+        [
+          22,
+          20,
+          1500,
+          2000,
+          "walk"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "There are `n - w + 1` stretches; each one needs its largest and smallest value.",
+    "NumPy can give you all the stretches as rows of a 2-D view, without copying.",
+    "Use `sliding_window_view`, take max and min along the rows, and compare the difference with `d`."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n · w)",
+      "space": "O(w)",
+      "summary": "For every start, cut out the w readings, find their largest and smallest and compare."
+    },
+    {
+      "name": "optimal",
+      "time": "O(n · w)",
+      "space": "O(n)",
+      "summary": "Take all windows as a view, compute max minus min of every row, and count the rows within d."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "How do you look at every window of length w without a loop?",
+    "back": "sliding_window_view(a, w) gives an (n-w+1) by w view; reduce along axis 1."
+  },
+  "related": [
+    "np-village-tank-best-line",
+    "np-festival-walks-between-stalls"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Lab log ke steady hisse",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t`, cases ki ginti. Har case mein `n`, `w` aur `d` ki line, phir `n` readings ki line.",
+      "output_format": "Har case ke liye ek line: count aur pehla start minute.",
+      "constraints": "- `1 ≤ t ≤ 20`\n- `1 ≤ n ≤ 20000`, the sum of `n` is at most `40000`\n- `1 ≤ w ≤ min(n, 200)`\n- `0 ≤ d ≤ 2000`\n- `-1000 ≤ temps[i] ≤ 1000`",
+      "statement_rules": {
+        "output_when_empty": "Koi steady hissa na ho to 0 aur -1 print hota hai."
+      },
+      "hints": [
+        "Kul `n - w + 1` hisse hain; har ek ka sabse bada aur sabse chhota value chahiye.",
+        "NumPy saare hisson ko bina copy kiye ek 2-D view ki rows ke roop mein de sakta hai.",
+        "`sliding_window_view` lo, rows ke saath max aur min nikaalo aur farak ko `d` se compare karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Har start ke liye w readings kaato, unka sabse bada aur chhota nikaalo aur compare karo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Saari windows ko view ki tarah lo, har row ka max minus min nikaalo aur d ke andar wali rows gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Hisse hain 10 11 12, 11 12 20 aur 12 20 21. Sirf pehle ka spread 2 ke andar hai."
+            },
+            {
+              "explanation": "d = 0 par dono readings barabar honi chahiye. Ye minutes 2-3 aur 3-4 par hota hai."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Length w ki har window bina loop ke kaise dekhte ho?",
+        "back": "sliding_window_view(a, w) (n-w+1) by w view deta hai; axis 1 par reduce karo."
+      }
+    }
+  }
+}
