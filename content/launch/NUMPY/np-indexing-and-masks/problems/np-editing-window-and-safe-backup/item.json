@@ -1,0 +1,381 @@
+{
+  "schema": "parikshaa.content/dsa-problem@1",
+  "slug": "np-editing-window-and-safe-backup",
+  "version": 1,
+  "title": "The editing window and the safe backup",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "rating": 950,
+  "tags": {
+    "topics": [
+      "numpy",
+      "views-and-copies"
+    ],
+    "patterns": [
+      "array-view",
+      "array-copy"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Our own story and tests; the classic idea is telling a view of an array from a copy of it.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "learn-numpy",
+      "module": "Arrays",
+      "position": 102
+    }
+  ],
+  "statement": {
+    "$file": "statement.md"
+  },
+  "input_format": "The first line holds `t`, the number of cases. Each case has a line with `n`, `l`, `r` and `d`, then a line with the `n` values of `reel`.",
+  "output_format": "For each case two lines: all of `reel` after the change, then `backup`.",
+  "constraints": "- `1 ≤ t ≤ 500`\n- `1 ≤ n`, and the sum of `n` over all cases is at most `20000`\n- `1 ≤ l ≤ r ≤ n`\n- `-10^6 ≤ reel[i], d ≤ 10^6`",
+  "constraints_structured": [
+    {
+      "name": "t",
+      "type": "int",
+      "min": 1,
+      "max": 500
+    },
+    {
+      "name": "n",
+      "type": "int",
+      "min": 1,
+      "max": 20000,
+      "note": "the sum over all cases"
+    },
+    {
+      "name": "l",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "r",
+      "type": "int",
+      "min": 1,
+      "max": 20000
+    },
+    {
+      "name": "d",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000
+    },
+    {
+      "name": "x",
+      "type": "int",
+      "min": -1000000,
+      "max": 1000000
+    }
+  ],
+  "statement_rules": {
+    "output_when_empty": "Since `l ≤ r`, both arrays hold at least one frame."
+  },
+  "languages": [
+    "python"
+  ],
+  "starters": {
+    "python": {
+      "$file": "starters/starter.py"
+    }
+  },
+  "solutions": [
+    {
+      "role": "reference",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/reference.py"
+      }
+    },
+    {
+      "role": "brute",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/brute.py"
+      }
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-one-view-for-both.py"
+      },
+      "expect": "WA",
+      "why": "Returns the same view twice, so the backup changes together with the reel."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-window-is-a-copy.py"
+      },
+      "expect": "WA",
+      "why": "Copies the window too, so the change never reaches the reel."
+    },
+    {
+      "role": "wrong",
+      "lang": "python",
+      "src": {
+        "$file": "solutions/wrong-last-frame-left-out.py"
+      },
+      "expect": "WA",
+      "why": "Uses r - 1 as the stop, forgetting that the stop of a slice is already excluded."
+    }
+  ],
+  "generators": [
+    {
+      "name": "gen",
+      "lang": "python",
+      "src": {
+        "$file": "gen.py"
+      }
+    }
+  ],
+  "validator": {
+    "lang": "python",
+    "src": {
+      "$file": "validator.py"
+    }
+  },
+  "test_plan": [
+    {
+      "group": "samples",
+      "hidden": false,
+      "tests": [
+        {
+          "input": "1\n5 2 4 10\n1 2 3 4 5\n",
+          "expected": "1 12 13 14 5\n2 3 4\n",
+          "explanation": "Frames 2 to 4 get 10 more in the reel, while the backup keeps 2, 3 and 4."
+        },
+        {
+          "input": "2\n3 1 1 -5\n8 9 7\n2 1 2 0\n6 6\n",
+          "expected": "3 9 7\n8\n6 6\n6 6\n",
+          "explanation": "The first window is only frame 1, which drops from 8 to 3. In the second case d is 0, so nothing changes."
+        }
+      ]
+    },
+    {
+      "group": "minimal",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n1 1 1 3\n4\n",
+          "note": "one frame"
+        }
+      ]
+    },
+    {
+      "group": "boundary",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "2\n4 1 4 1000000\n1000000 -1000000 0 1000000\n3 1 3 -1000000\n-1000000 -1000000 -1000000\n",
+          "note": "the whole reel with the largest values"
+        }
+      ]
+    },
+    {
+      "group": "edge",
+      "hidden": true,
+      "tests": [
+        {
+          "input": "1\n6 1 3 7\n1 2 3 4 5 6\n",
+          "note": "window at the start"
+        },
+        {
+          "input": "1\n6 4 6 7\n1 2 3 4 5 6\n",
+          "note": "window at the end"
+        },
+        {
+          "input": "2\n5 3 3 -1\n9 9 9 9 9\n5 5 5 2\n9 8 7 6 5\n",
+          "note": "one frame in the middle and one at the end"
+        },
+        {
+          "input": "1\n4 2 3 0\n1 2 3 4\n",
+          "note": "nothing is added"
+        },
+        {
+          "input": "2\n5 2 5 1\n2 2 2 2 2\n2 2 2 4\n3 3\n",
+          "note": "every value the same"
+        }
+      ]
+    },
+    {
+      "group": "random_small",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          1,
+          6,
+          6,
+          "mix"
+        ],
+        [
+          2,
+          8,
+          8,
+          "mix"
+        ],
+        [
+          3,
+          8,
+          5,
+          "single"
+        ],
+        [
+          4,
+          6,
+          7,
+          "whole"
+        ],
+        [
+          5,
+          10,
+          9,
+          "mix"
+        ]
+      ]
+    },
+    {
+      "group": "random_large",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          11,
+          100,
+          200,
+          "full"
+        ],
+        [
+          12,
+          1,
+          20000,
+          "whole"
+        ]
+      ]
+    },
+    {
+      "group": "anti",
+      "hidden": true,
+      "gen": "gen",
+      "args": [
+        [
+          21,
+          200,
+          100,
+          "single"
+        ],
+        [
+          22,
+          2,
+          10000,
+          "still"
+        ]
+      ]
+    }
+  ],
+  "checker": {
+    "kind": "exact"
+  },
+  "limits": {
+    "time_ms": {
+      "python": 6000
+    },
+    "memory_mb": 1024
+  },
+  "hints": [
+    "One of the two results should share memory with `reel`, the other should not.",
+    "A basic slice gives a view; `.copy()` gives new memory.",
+    "Slice `reel[l - 1:r]` once for the window, and copy a slice for the backup."
+  ],
+  "approaches": [
+    {
+      "name": "brute",
+      "time": "O(n)",
+      "space": "O(n)",
+      "summary": "Copy the chosen values into a backup list, then add d to the same positions of the reel one by one."
+    },
+    {
+      "name": "optimal",
+      "time": "O(r - l + 1)",
+      "space": "O(r - l + 1)",
+      "summary": "A basic slice is the connected window, and calling copy on it gives the independent backup."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 200
+  },
+  "revision_card": {
+    "front": "Does a[2:5] copy the data?",
+    "back": "No. A basic slice is a view of the same memory; a[2:5].copy() makes independent data."
+  },
+  "related": [
+    "np-cinema-seats-from-the-back",
+    "np-post-scale-weight-correction"
+  ],
+  "translations": {
+    "hi-Latn": {
+      "title": "Editing window aur safe backup",
+      "statement": {
+        "$file": "statement.hg.md"
+      },
+      "input_format": "Pehli line mein `t`, yaani cases ki ginti. Har case mein ek line `n`, `l`, `r` aur `d` ki, phir ek line `reel` ki `n` values ki.",
+      "output_format": "Har case ke liye do lines: badlav ke baad poora `reel`, phir `backup`.",
+      "constraints": "- `1 ≤ t ≤ 500`\n- `1 ≤ n`, and the sum of `n` over all cases is at most `20000`\n- `1 ≤ l ≤ r ≤ n`\n- `-10^6 ≤ reel[i], d ≤ 10^6`",
+      "statement_rules": {
+        "output_when_empty": "`l ≤ r` hai, isliye dono arrays mein kam se kam ek frame hota hai."
+      },
+      "hints": [
+        "Dono results mein se ek `reel` ki memory share kare, doosra nahi.",
+        "Basic slice view deta hai; `.copy()` nayi memory deta hai.",
+        "Window ke liye `reel[l - 1:r]` slice lo, aur backup ke liye slice ko copy karo."
+      ],
+      "approaches": [
+        {
+          "name": "brute",
+          "summary": "Chuni hui values ek backup list mein copy karo, phir reel ki unhi positions mein ek ek karke d jodo."
+        },
+        {
+          "name": "optimal",
+          "summary": "Basic slice hi juda hua window hai, aur uspar copy call karne se alag backup milta hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      },
+      "test_plan": [
+        {
+          "group": "samples",
+          "tests": [
+            {
+              "explanation": "Reel mein frames 2 se 4 mein 10 judta hai, jabki backup mein 2, 3 aur 4 rehte hain."
+            },
+            {
+              "explanation": "Pehla window sirf frame 1 hai, jo 8 se 3 ho jaata hai. Doosre case mein d 0 hai, to kuch nahi badalta."
+            }
+          ]
+        }
+      ],
+      "revision_card": {
+        "front": "Kya a[2:5] data copy karta hai?",
+        "back": "Nahi. Basic slice usi memory ka view hai; a[2:5].copy() alag data banata hai."
+      }
+    }
+  }
+}
