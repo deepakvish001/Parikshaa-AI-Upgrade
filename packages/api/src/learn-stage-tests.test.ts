@@ -430,6 +430,8 @@ describe("a practice contest", () => {
     await submit("Hema", mine!.id, "reserved-a1");
     const over = await ok<StageTestAttemptView>("POST", `${T}/attempts/${mine!.id}/finish`, token["Hema"]!);
     expect(over.result).toMatchObject({ solved: 1, total: 2, passed: true, repair: [{ lesson: { slug: "for-loop" } }, { lesson: { slug: "arrays-intro" } }] });
+    // A new try starts after the one before it ended: the last of two in the same millisecond would be either.
+    now += 1000;
     const again = await ok<StageTestAttemptView>("POST", `${T}/contest-s1-1/start`, token["Hema"]!);
     expect(again).toMatchObject({ set: 1, sets: 1 });
     expect(again.problems.map((p) => [p.slug, p.status])).toEqual(over.problems.map((p) => [p.slug, null]));
