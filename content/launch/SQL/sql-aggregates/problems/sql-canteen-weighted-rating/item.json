@@ -1,0 +1,205 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-canteen-weighted-rating",
+  "version": 1,
+  "title": "Canteen kiosk: the true star rating of the dosa",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "medium",
+  "level": "L2",
+  "tags": {
+    "topics": [
+      "aggregates",
+      "null-handling"
+    ],
+    "patterns": [
+      "weighted-average"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Counting and grouping",
+      "position": 7
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The canteen kiosk asks students to rate the dosa from 1 to 5 stars. It does not store each tap. Every evening it saves one row per star button: how many students pressed it that day. Sometimes the kiosk loses the button number, and `stars` is NULL. Those votes cannot be used.\n\n**Table** `dosa_taps`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `entry_id` | INTEGER, primary key | |\n| `day` | TEXT, not null | `'2026-11-17'` |\n| `stars` | INTEGER, may be NULL | 1 to 5 |\n| `votes` | INTEGER, not null | 0 or more |\n\n**Task:** return one row:\n\n- `votes_counted`: the total `votes` of rows where `stars` is known (0 if there are none),\n- `weighted_rating`: the average stars **per student**, not per row, over those votes, rounded to 2 decimal places. It is NULL when `votes_counted` is 0.",
+  "schema_sql": "CREATE TABLE dosa_taps (\n  entry_id INTEGER PRIMARY KEY,\n  day TEXT NOT NULL,\n  stars INTEGER,\n  votes INTEGER NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO dosa_taps VALUES (1, '2026-11-17', 3, 2), (2, '2026-11-17', 4, 5), (3, '2026-11-17', 5, 2);",
+      "explanation": "9 students voted. They gave 3x2 + 4x5 + 5x2 = 36 stars, so the rating is 36 / 9 = 4.0."
+    },
+    {
+      "id": "sample-2",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO dosa_taps VALUES (1, '2026-11-18', 2, 6), (2, '2026-11-19', 4, 6);",
+      "explanation": "12 students voted and gave 12 + 24 = 36 stars, so the rating is 3.0."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "lost-buttons",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO dosa_taps VALUES (1, '2026-11-20', 5, 10), (2, '2026-11-20', NULL, 30), (3, '2026-11-20', 2, 5);"
+    },
+    {
+      "id": "all-lost",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO dosa_taps VALUES (1, '2026-11-21', NULL, 8), (2, '2026-11-21', NULL, 3);"
+    },
+    {
+      "id": "zero-votes",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO dosa_taps VALUES (1, '2026-11-22', 1, 0), (2, '2026-11-22', 5, 0), (3, '2026-11-22', NULL, 4);"
+    },
+    {
+      "id": "one-loud-row",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO dosa_taps VALUES (1, '2026-12-31', 1, 97), (2, '2027-01-01', 5, 1), (3, '2027-01-02', 5, 1), (4, '2027-01-03', 5, 1), (5, '2027-01-04', 4, 0);"
+    },
+    {
+      "id": "equal-votes",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO dosa_taps VALUES (1, '2028-02-29', 1, 7), (2, '2028-02-29', 2, 7), (3, '2028-02-29', 2, 7), (4, '2028-03-01', 5, 7);"
+    },
+    {
+      "id": "repeated-rows",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO dosa_taps VALUES (1, '2026-11-23', 5, 3), (2, '2026-11-23', 5, 3), (3, '2026-11-23', 4, 1);"
+    },
+    {
+      "id": "single-row",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO dosa_taps VALUES (1, '2026-11-24', 3, 1);"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "3 700"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "41 1000"
+      }
+    }
+  ],
+  "order_matters": false,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-total.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-plain-avg.sql"
+      },
+      "why": "AVG(stars) gives every row the same weight, whether 1 student or 90 pressed that button."
+    },
+    {
+      "src": {
+        "$file": "wrong-unknown-votes-kept.sql"
+      },
+      "why": "Votes with unknown stars add nothing to the top of the fraction but still add to the bottom."
+    },
+    {
+      "src": {
+        "$file": "wrong-integer-division.sql"
+      },
+      "why": "Both sums are integers, so the rating is cut down to a whole number."
+    },
+    {
+      "src": {
+        "$file": "wrong-sum-null.sql"
+      },
+      "why": "SUM over no rows is NULL, but the task asks for 0 votes."
+    }
+  ],
+  "starter": "-- One row: votes_counted, weighted_rating.\nSELECT 0 AS votes_counted, 0 AS weighted_rating\nFROM dosa_taps;",
+  "hints": [
+    "A row with 40 votes must count 40 times. What number do the stars of one row add up to?",
+    "The rating is total stars given divided by total students. Rows with unknown `stars` must be left out of both totals.",
+    "Filter with `stars IS NOT NULL`, divide `SUM(stars * votes) * 1.0` by `SUM(votes)`, and use `COALESCE` for the count."
+  ],
+  "approaches": [
+    {
+      "name": "Two sums",
+      "summary": "Add up stars times votes and divide by the votes, after removing rows with unknown stars."
+    },
+    {
+      "name": "TOTAL and NULLIF",
+      "summary": "`TOTAL` gives 0.0 on no rows, and `NULLIF` turns a zero divisor into NULL on purpose."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Canteen kiosk: dosa ki asli star rating",
+      "stem": "Canteen ka kiosk students se dosa ko 1 se 5 stars tak rate karwata hai. Wo har tap store nahi karta. Har shaam wo har star button ki ek row save karta hai: us din kitne students ne use dabaya. Kabhi kiosk button number kho deta hai, aur `stars` NULL hota hai. Un votes ko use nahi kar sakte.\n\n**Table** `dosa_taps`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `entry_id` | INTEGER, primary key | |\n| `day` | TEXT, not null | `'2026-11-17'` |\n| `stars` | INTEGER, may be NULL | 1 to 5 |\n| `votes` | INTEGER, not null | 0 or more |\n\n**Task:** ek row return karo:\n\n- `votes_counted`: un rows ke `votes` ka total jinme `stars` pata hai (aisi koi row na ho to 0),\n- `weighted_rating`: un votes par average stars **har student** ke hisaab se, har row ke hisaab se nahi, 2 decimal places tak round. Jab `votes_counted` 0 ho to ye NULL hai.",
+      "hints": [
+        "40 votes wali row 40 baar ginni chahiye. Ek row ke stars milakar kitne bante hain?",
+        "Rating hai diye gaye total stars divided by total students. Jin rows me `stars` pata nahi unhe dono totals se bahar rakhna hai.",
+        "`stars IS NOT NULL` se filter karo, `SUM(stars * votes) * 1.0` ko `SUM(votes)` se divide karo, aur ginti ke liye `COALESCE` lagao."
+      ],
+      "approaches": [
+        {
+          "name": "Two sums",
+          "summary": "Stars guna votes ko jodo aur votes se divide karo, unknown stars wali rows hatane ke baad."
+        },
+        {
+          "name": "TOTAL and NULLIF",
+          "summary": "`TOTAL` bina rows ke 0.0 deta hai, aur `NULLIF` zero divisor ko jaan-bujhkar NULL banata hai."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}

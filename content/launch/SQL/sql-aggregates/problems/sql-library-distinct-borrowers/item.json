@@ -1,0 +1,189 @@
+{
+  "schema": "parikshaa.content/sql-problem@1",
+  "slug": "sql-library-distinct-borrowers",
+  "version": 1,
+  "title": "Library: how many members borrowed in February?",
+  "tier": "public",
+  "text_language": "en",
+  "difficulty": "easy",
+  "level": "L1",
+  "tags": {
+    "topics": [
+      "aggregation"
+    ],
+    "patterns": [
+      "count-distinct"
+    ],
+    "extra": [
+      "null-handling"
+    ]
+  },
+  "authoring": {
+    "author": "Parikshaa content team",
+    "generated_with": "ai+human",
+    "originality": "Written for Parikshaa: our own story, tables, datasets, queries and editorial; no text from any problem site.",
+    "review": {
+      "state": "self-checked"
+    }
+  },
+  "placement": [
+    {
+      "track": "sql",
+      "module": "Counting and grouping",
+      "position": 3
+    }
+  ],
+  "dialect": "sqlite",
+  "stem": "The librarian is writing the report for **February 2028**, a leap year.\n\n**Table** `loans`\n\n| Column | Type | Meaning |\n|---|---|---|\n| `loan_id` | INTEGER, primary key | One row per book lent |\n| `member_id` | INTEGER | **NULL for a walk-in guest without a card** |\n| `member_name` | TEXT | NULL for guests; two members can share a name |\n| `loaned_on` | TEXT, not null | ISO date |\n\n**Task:** return exactly one row with `loans` (books lent from `'2028-02-01'` to `'2028-02-29'`, guests included) and `borrowers` (how many different members borrowed in those days; guests are not members). With no loans, both are 0.",
+  "schema_sql": "CREATE TABLE loans (\n  loan_id INTEGER PRIMARY KEY,\n  member_id INTEGER,\n  member_name TEXT,\n  loaned_on TEXT NOT NULL\n);",
+  "datasets": [
+    {
+      "id": "sample-1",
+      "hidden": false,
+      "purpose": "sample",
+      "rows_sql": "INSERT INTO loans VALUES (1, 7, 'Ravi', '2028-02-03'), (2, 7, 'Ravi', '2028-02-10'), (3, 9, 'Sana', '2028-02-10'), (4, 12, 'Tom', '2028-02-21'), (5, 15, 'Uzma', '2028-03-01');",
+      "expected": "4\t3\n",
+      "explanation": "Four books went out in February. Ravi took two but is one borrower, so there are 3. Uzma's loan is in March."
+    },
+    {
+      "id": "empty",
+      "hidden": true,
+      "purpose": "empty",
+      "rows_sql": ""
+    },
+    {
+      "id": "with-guests",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO loans VALUES (1, NULL, NULL, '2028-02-05'), (2, NULL, NULL, '2028-02-06'), (3, 4, 'Vani', '2028-02-07'), (4, 4, 'Vani', '2028-02-08');"
+    },
+    {
+      "id": "guests-only",
+      "hidden": true,
+      "purpose": "null",
+      "rows_sql": "INSERT INTO loans VALUES (1, NULL, NULL, '2028-02-11'), (2, NULL, NULL, '2028-02-12');"
+    },
+    {
+      "id": "same-names",
+      "hidden": true,
+      "purpose": "duplicates",
+      "rows_sql": "INSERT INTO loans VALUES (1, 21, 'Aman', '2028-02-02'), (2, 22, 'Aman', '2028-02-02'), (3, 23, 'Aman', '2028-02-15'), (4, 21, 'Aman', '2028-02-15');"
+    },
+    {
+      "id": "one-loan",
+      "hidden": true,
+      "purpose": "fewer-rows",
+      "rows_sql": "INSERT INTO loans VALUES (1, 30, 'Bela', '2028-02-14');"
+    },
+    {
+      "id": "month-ends",
+      "hidden": true,
+      "purpose": "edge",
+      "rows_sql": "INSERT INTO loans VALUES (1, 1, 'Chetan', '2028-01-31'), (2, 2, 'Divya', '2028-02-01'), (3, 3, 'Eklavya', '2028-02-29'), (4, 4, 'Farah', '2028-03-01'), (5, 5, 'Gopal', '2027-02-15');"
+    },
+    {
+      "id": "one-member",
+      "hidden": true,
+      "purpose": "ties",
+      "rows_sql": "INSERT INTO loans VALUES (1, 8, 'Hina', '2028-02-29'), (2, 8, 'Hina', '2028-02-29'), (3, 8, 'Hina', '2028-02-29');"
+    },
+    {
+      "id": "big-1",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "9 900"
+      }
+    },
+    {
+      "id": "big-2",
+      "hidden": true,
+      "purpose": "many-rows",
+      "gen": {
+        "src": {
+          "$file": "gen.py"
+        },
+        "args": "71 1600"
+      }
+    }
+  ],
+  "order_matters": false,
+  "reference": {
+    "$file": "reference.sql"
+  },
+  "alternatives": [
+    {
+      "$file": "alt-subquery.sql"
+    }
+  ],
+  "wrong": [
+    {
+      "src": {
+        "$file": "wrong-distinct-name.sql"
+      },
+      "why": "Two members with one name are counted once."
+    },
+    {
+      "src": {
+        "$file": "wrong-day-28.sql"
+      },
+      "why": "Leaves out 29 February."
+    },
+    {
+      "src": {
+        "$file": "wrong-guest-counted.sql"
+      },
+      "why": "All guests become one extra member 0."
+    }
+  ],
+  "starter": "-- One row for February 2028: loans, borrowers.\nSELECT 0 AS loans, 0 AS borrowers;",
+  "hints": [
+    "Keep only February's rows first. One member can appear in many of them.",
+    "`COUNT(DISTINCT ...)` counts each value once. Which column identifies a member?",
+    "Use `COUNT(DISTINCT member_id)`; it ignores the NULL of guests by itself."
+  ],
+  "approaches": [
+    {
+      "name": "COUNT DISTINCT",
+      "summary": "Filter the month, then count rows and different member ids."
+    },
+    {
+      "name": "Distinct list first",
+      "summary": "Make the list of different member ids in a subquery and count it."
+    }
+  ],
+  "editorial": {
+    "$file": "editorial.md"
+  },
+  "editorial_length": {
+    "form": "standard",
+    "target_words": 250
+  },
+  "translations": {
+    "hi-Latn": {
+      "title": "Library: February me kitne members ne kitab li?",
+      "stem": "Librarian **February 2028** ki report likh rahi hai, jo leap year hai.\n\n**Table** `loans`\n\n| Column | Type | Matlab |\n|---|---|---|\n| `loan_id` | INTEGER, primary key | Har di gayi kitab ki ek row |\n| `member_id` | INTEGER | **bina card wale walk-in guest ke liye NULL** |\n| `member_name` | TEXT | Guests ke liye NULL; do members ka naam same ho sakta hai |\n| `loaned_on` | TEXT, not null | ISO date |\n\n**Kaam:** theek ek row lautao jisme `loans` (`'2028-02-01'` se `'2028-02-29'` tak di gayi kitabein, guests samet) aur `borrowers` (un dino me kitne alag members ne kitab li; guests member nahi hain) ho. Koi loan na ho to dono 0.",
+      "hints": [
+        "Pehle sirf February ki rows rakho. Ek member unme kai baar aa sakta hai.",
+        "`COUNT(DISTINCT ...)` har value ek baar ginta hai. Member ko kaunsa column pehchaanta hai?",
+        "`COUNT(DISTINCT member_id)` lagao; guests ka NULL wo khud chhod deta hai."
+      ],
+      "approaches": [
+        {
+          "name": "COUNT DISTINCT",
+          "summary": "Mahina filter karo, phir rows aur alag member ids gino."
+        },
+        {
+          "name": "Distinct list first",
+          "summary": "Subquery me alag member ids ki list banao aur use gino."
+        }
+      ],
+      "editorial": {
+        "$file": "editorial.hg.md"
+      }
+    }
+  }
+}
